@@ -1045,6 +1045,45 @@ mod tests {
         let _ = std::fs::remove_dir_all(base);
     }
 
+    /// A dok edited in place stores its links as every other writer does
+    /// (yaks-ca59): a bare yak id is written as the path a markdown host can
+    /// follow, while the editor saw what was typed.
+    #[test]
+    fn a_dok_edited_in_the_tui_stores_a_bare_yak_id_as_its_path() {
+        let (base, root) = branch_farm();
+        let Ok(farm) = crate::farm::Farm::at(&root) else {
+            panic!("open the branch farm")
+        };
+        let new = crate::farm::NewTask {
+            title: "Linked".into(),
+            ..Default::default()
+        };
+        let Ok(crate::farm::CreateOutcome::Created(t)) = farm.create(new) else {
+            panic!("create a yak")
+        };
+        let id = t.id;
+        let mut app = App::with_farm(farm).unwrap();
+        let i = app
+            .views
+            .iter()
+            .position(|v| v.key == view::DOKS_KEY)
+            .unwrap();
+        app.set_view(i);
+        press(&mut app, "j");
+        press(&mut app, "E");
+        set_editor_text(
+            &mut app,
+            &format!("---\ntype: topic\ntitle: Full-text search\n---\n\nSee [it]({id}).\n"),
+        );
+        ctrl(&mut app, 's');
+        let saved = std::fs::read_to_string(root.join("doks/topics/full-text-search.md")).unwrap();
+        assert!(
+            saved.contains(&format!("See [it](/yak/yaks/{id}.md).")),
+            "{saved}"
+        );
+        let _ = std::fs::remove_dir_all(base);
+    }
+
     /// An app with no farm (so a star is not persisted to the user's config)
     /// holding one yak and the fixture's entries, on the Doks tab.
     fn on_doks_unpersisted() -> App {

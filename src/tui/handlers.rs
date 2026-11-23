@@ -1879,6 +1879,20 @@ impl App {
             self.reopen_attachment_edit(v, from, &text);
             return;
         }
+        // A markdown file is stored with its links in the form a markdown
+        // host can follow, as every other farm writer stores them (yaks-ca59;
+        // idempotent, so an unchanged link stays as it was). Other files (a
+        // log, a code attachment) are written byte for byte.
+        let text = if dok || v.markdown {
+            let from = v.from();
+            let own = match from {
+                crate::links::From::Attachment(id) => Some(id),
+                _ => None,
+            };
+            crate::locate::stored_text(&root, &text, from, own)
+        } else {
+            text
+        };
         let saved = (|| -> anyhow::Result<Result<String, String>> {
             let _lock = crate::store::lock(&root)?;
             let on_disk = std::fs::read_to_string(&v.path)?;
