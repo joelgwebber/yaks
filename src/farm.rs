@@ -1117,6 +1117,20 @@ impl Farm {
         store::NoteShape::of_farm(&self.root)
     }
 
+    /// `text` as a writer stores it (yaks-ca59): its links in the form a
+    /// markdown host can follow ([`crate::locate::stored_text`]). Only the
+    /// text a caller hands over is rewritten, never what is already in the
+    /// farm. `own` is the yak whose file the text lands in; `None` for a dok
+    /// or a session note.
+    fn stored(&self, text: &str, from: crate::links::From, own: Option<&str>) -> String {
+        crate::locate::stored_text(&self.root, text, from, own)
+    }
+
+    /// [`Farm::stored`] for text of yak `id`.
+    fn stored_yak(&self, id: &str, text: &str) -> String {
+        self.stored(text, crate::links::From::Yak, Some(id))
+    }
+
     // -- queries ----------------------------------------------------------
 
     /// Tasks matching `spec`, grouped by status then id (the `list`/`search` view).
@@ -1162,13 +1176,14 @@ impl Farm {
         };
         let before = task.needs.replace(needs.to_string());
         let ts = store::now_iso();
+        let question = question.map(|q| self.stored_yak(id, q));
         task.body = store::append_note_meta_in(
             self.shape(),
             &task.body,
             &ts,
             actor,
             &[("kind", "ask"), ("needs", needs)],
-            &store::ask_text(needs, question),
+            &store::ask_text(needs, question.as_deref()),
         );
         task.updated = Some(ts);
         store::write::save(&self.root, &task)?;
@@ -1212,7 +1227,7 @@ impl Farm {
                 &ts,
                 actor,
                 &[("kind", "answer"), ("needs", after)],
-                n,
+                &self.stored_yak(id, n),
             );
         }
         task.updated = Some(ts);
@@ -1245,7 +1260,7 @@ impl Farm {
             &ts,
             actor,
             &[("kind", "request")],
-            &store::request_text(note),
+            &store::request_text(note.map(|n| self.stored_yak(id, n)).as_deref()),
         );
         task.updated = Some(ts);
         store::write::save(&self.root, &task)?;
@@ -1297,7 +1312,7 @@ impl Farm {
             &ts,
             actor,
             &[("kind", "pickup")],
-            &store::pickup_text(note),
+            &store::pickup_text(note.map(|n| self.stored_yak(id, n)).as_deref()),
         );
         task.updated = Some(ts);
         store::write::save(&self.root, &task)?;
@@ -2219,6 +2234,7 @@ impl Farm {
         };
         let id = store::generate_id(&self.root, &prefix)?;
         let now = store::now_iso();
+        let body = self.stored_yak(&id, &new.description.unwrap_or_default());
         let task = Task {
             id,
             title: new.title,
@@ -2245,7 +2261,7 @@ impl Farm {
                 }
                 extra
             },
-            body: new.description.unwrap_or_default(),
+            body,
         };
         store::write::save(&self.root, &task)?;
         Ok(CreateOutcome::Created(Box::new(task)))
@@ -2270,6 +2286,7 @@ impl Farm {
             changed = true;
         }
         if let Some(d) = edit.description {
+            let d = self.stored_yak(id, &d);
             task.body = match edit.base {
                 None => d,
                 Some(base) => match rebase_description(&base, &task.body, d) {
@@ -2336,7 +2353,7 @@ impl Farm {
                 &ts,
                 edit.actor.as_deref(),
                 &meta,
-                &n,
+                &self.stored_yak(id, &n),
             );
             changed = true;
         }
@@ -2421,7 +2438,9 @@ impl Farm {
             let now = chrono::Utc::now().format("%Y-%m-%dT%H:%M:%SZ").to_string();
             all.insert(0, ("created".into(), Value::Str(now)));
         }
-        let dok = crate::doks::new_dok(&self.root, path, kind, title, &all, body)?;
+        let rel = crate::doks::normalize(path);
+        let body = self.stored(body, crate::links::From::Dok(&rel), None);
+        let dok = crate::doks::new_dok(&self.root, path, kind, title, &all, &body)?;
         crate::doks::save(&self.root, &dok)
     }
 
@@ -2474,6 +2493,9 @@ impl Farm {
         };
         let _lock = store::lock(&self.root)?;
         let dok = crate::sessions::build(&self.root, title, &body, origin, chrono::Utc::now())?;
+        // Its path is only known once built; its links read from there.
+        let mut dok = dok;
+        dok.body = self.stored(&dok.body, crate::links::From::Dok(&dok.path), None);
         crate::doks::save(&self.root, &dok)?;
         Ok(dok.path)
     }
@@ -2536,14 +2558,17 @@ impl Farm {
             }
         }
         if let Some(b) = body {
-            dok.body = b.to_string();
+            dok.body = self.stored(b, crate::links::From::Dok(&dok.path), None);
         }
         if let Some(e) = edit {
             if e.old.is_empty() {
                 anyhow::bail!("--old is empty; give the exact text to replace");
             }
             match dok.body.matches(&e.old).count() {
-                1 => dok.body = dok.body.replacen(&e.old, &e.new, 1),
+                1 => {
+                    let new = self.stored(&e.new, crate::links::From::Dok(&dok.path), None);
+                    dok.body = dok.body.replacen(&e.old, &new, 1)
+                }
                 0 => anyhow::bail!(
                     "{}: --old text matches 0 times in the body; nothing was written \
                      (it must match exactly once: `yaks dok show` for the current text)",
@@ -2583,7 +2608,12 @@ impl Farm {
         let Some(mut dok) = crate::doks::load(&self.root, path)? else {
             return Ok(None);
         };
-        let (body, change) = crate::rows::set_row(&dok.body, key, cells)
+        let from = crate::links::From::Dok(&dok.path);
+        let cells: Vec<(String, String)> = cells
+            .iter()
+            .map(|(k, v)| (k.clone(), self.stored(v, from, None)))
+            .collect();
+        let (body, change) = crate::rows::set_row(&dok.body, key, &cells)
             .with_context(|| format!("{}", crate::doks::normalize(path)))?;
         if change != crate::rows::RowChange::Unchanged {
             dok.body = body;
@@ -3230,7 +3260,7 @@ impl Farm {
                     &now,
                     actor,
                     &change.meta(),
-                    &change.text,
+                    &self.stored_yak(id, &change.text),
                 );
                 t.updated = Some(now);
                 store::write::save(&self.root, &t)?;

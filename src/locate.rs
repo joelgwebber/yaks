@@ -211,6 +211,20 @@ struct Memo {
     commit: HashMap<(PathBuf, String), Option<String>>,
     remote_has: HashMap<(PathBuf, String, String), bool>,
     remote_branch: HashMap<(PathBuf, String, String), bool>,
+    ancestor: HashMap<(PathBuf, String, String), bool>,
+    /// [`Space::farm_host`]: `None` until asked, then the answer.
+    farm_host: Option<Option<FarmHost>>,
+}
+
+/// This farm's place on its git host: its worktree, where the farm root sits
+/// in it, its branch, and the recognised host repository of the remote that
+/// branch syncs with.
+#[derive(Clone)]
+struct FarmHost {
+    top: PathBuf,
+    prefix: String,
+    branch: Option<String>,
+    repo: hosting::Repo,
 }
 
 /// [`gitrepo::hosting_repo`]'s answer, its error kept as text to be cloned.
@@ -277,6 +291,35 @@ impl Space {
         })
     }
 
+    fn is_ancestor(&self, dir: &Path, sha: &str, branch: &str) -> bool {
+        let key = (dir.to_path_buf(), sha.to_string(), branch.to_string());
+        memo(&mut self.memo.borrow_mut().ancestor, key, || {
+            gitrepo::is_ancestor(dir, sha, branch)
+        })
+    }
+
+    /// The farm's git host, asked once per `Space`; `None` when the farm is
+    /// not on its own farm branch, has no remote, or the remote is not a
+    /// recognised host.
+    fn farm_host(&self) -> Option<FarmHost> {
+        if let Some(known) = &self.memo.borrow().farm_host {
+            return known.clone();
+        }
+        let found = (|| {
+            let (top, prefix) = self.farm_top().ok()?;
+            let branch = store::farm_branch(&self.farm);
+            let (_, repo) = self.hosting_repo(&top, branch.as_deref()).ok()?;
+            Some(FarmHost {
+                top,
+                prefix,
+                branch,
+                repo,
+            })
+        })();
+        self.memo.borrow_mut().farm_host = Some(found.clone());
+        found
+    }
+
     /// What `link` names. The one place that knows a link can name a
     /// directory: a farm path written with a trailing `/`, or any farm path
     /// or attachment that is a directory on disk or an archive ([`dir_of`]),
@@ -330,7 +373,15 @@ impl Space {
     /// names (yaks-274c, also yaks-390f): `https://<host>/<o>/<r>/commit/<sha>`
     /// is a [`Link::Commit`], and a file pinned to a commit
     /// (`.../blob/<sha>/<path>#L12-L20`, and the GitLab and Gitea forms) is a
-    /// pinned [`Link::Code`]. Every other link comes back as it was: another
+    /// pinned [`Link::Code`]. The farm's own host URLs read the same way as
+    /// pinned farm links (yaks-ca59): `.../blob/<sha>/<path>[#anchor]` and the
+    /// `.../raw/<sha>/<path>` an image loads are [`Link::Farm`] with a `rev`,
+    /// what a writer stores a `path@<sha>` as ([`Space::host_form`]).
+    ///
+    /// The farm and the code can share one repository (this one does). A URL
+    /// of the farm's repository names the farm when the commit is on the farm
+    /// branch, the code otherwise; with a repository of its own the farm
+    /// needs no telling apart. Every other link comes back as it was: another
     /// repository's URL, a file at a branch (it moves, so it stays a URL), or
     /// a farm with no code checkout or no recognised host. Readers that care
     /// what a URL is call this on what [`links::parse`] gave them.
@@ -338,7 +389,43 @@ impl Space {
         let Link::Url(u) = &link else {
             return link;
         };
-        let Some(repo) = self.code_repo() else {
+        if !u.starts_with("http") {
+            return link;
+        }
+        let code = self.code_repo();
+        // Only a file page or its raw bytes can be the farm's: skip the farm's
+        // git facts for every other URL.
+        let file_url = u.contains("/blob/") || u.contains("/raw/") || u.contains("/src/commit/");
+        if file_url
+            && let Some(fh) = self.farm_host()
+            && let Some(hosting::HostRef::File {
+                commit,
+                path,
+                lines,
+                heading,
+            }) = fh.repo.parse_url(u)
+            && let Some(rel) = path.strip_prefix(&fh.prefix)
+        {
+            let shared = code.as_ref() == Some(&fh.repo);
+            let on_farm = !shared
+                || fh
+                    .branch
+                    .as_deref()
+                    .is_some_and(|b| self.is_ancestor(&fh.top, &commit, b));
+            if on_farm {
+                let anchor = match (lines, heading) {
+                    (Some((a, b)), _) => Some(Anchor::Lines(a, b)),
+                    (None, Some(h)) => links::parse_anchor(&h),
+                    (None, None) => None,
+                };
+                return Link::Farm {
+                    path: rel.to_string(),
+                    rev: Some(commit),
+                    anchor,
+                };
+            }
+        }
+        let Some(repo) = code else {
             return link;
         };
         match repo.parse_url(u) {
@@ -347,6 +434,7 @@ impl Space {
                 commit,
                 path,
                 lines,
+                ..
             }) => Link::Code {
                 path,
                 rev: Some(commit),
@@ -354,6 +442,57 @@ impl Space {
             },
             None => link,
         }
+    }
+
+    /// The host URL a pinned link is stored as (yaks-ca59), so a markdown
+    /// host can follow it: `path@<sha>` is yaks' own form, which GitHub reads
+    /// as part of the file name. An image gets the URL that serves its bytes
+    /// (`raw/<sha>/<path>`, [`hosting::Repo::raw_url`]: what an `<img>`
+    /// loads); any other file the page at that commit
+    /// (`blob/<sha>/<path>[#anchor]`). A farm path is the farm's host and
+    /// remote, a `code:` path the code checkout's.
+    ///
+    /// `None` leaves the link as written: not pinned, a directory, a commit
+    /// this checkout does not have, no remote or no recognised host, or a
+    /// private farm (it never leaves the machine, so no URL for it).
+    /// [`Space::read_url`] reads what this writes.
+    pub fn host_form(&self, link: &Link, image: bool) -> Option<String> {
+        let (dir, repo, repo_path, rev, anchor) = match link {
+            Link::Farm {
+                path,
+                rev: Some(rev),
+                anchor,
+            } if !path.ends_with('/') => {
+                let fh = self.farm_host()?;
+                if self.is_private(&fh.top) {
+                    return None;
+                }
+                let path = format!("{}{}", fh.prefix, farm_file(path));
+                (fh.top, fh.repo, path, rev, anchor)
+            }
+            Link::Code {
+                path,
+                rev: Some(rev),
+                anchor,
+            } => {
+                let code = self.code.as_ref()?;
+                let branch = self.current_branch(code);
+                let (_, repo) = self.hosting_repo(code, branch.as_deref()).ok()?;
+                (code.clone(), repo, path.clone(), rev, anchor)
+            }
+            _ => return None,
+        };
+        let full = self.commit_of(&dir, rev)?;
+        Some(if image {
+            repo.raw_url(&full, &repo_path)
+        } else {
+            let frag = match anchor {
+                None => Frag::None,
+                Some(Anchor::Lines(a, b)) => Frag::Lines(*a, *b),
+                Some(Anchor::Heading(h)) => Frag::Heading(h.clone()),
+            };
+            repo.file_url(Ref::Commit(&full), &repo_path, &frag)
+        })
     }
 
     /// The code checkout's host repository, asked of git once per checkout
@@ -724,6 +863,49 @@ impl Space {
             note,
         })
     }
+}
+
+/// `text`, a markdown text a writer is about to save into the farm at
+/// `root`, with its links in the form a markdown host can follow (yaks-ca59).
+/// `from` is where the text sits and `own` the yak whose file it is (`None`
+/// for a dok or a session note). Two rules, both idempotent, code spans and
+/// fences untouched:
+///
+/// - a bare yak id or `<id>/<file>` is the canonical path
+///   ([`links::canonical_dest`]);
+/// - a link pinned with `@<sha>` (a farm path, or a `code:` path) is the host
+///   URL at that commit ([`Space::host_form`]) when the repository has a
+///   recognised host and, for the farm, is not private; otherwise as written.
+///
+/// Only the links of `text` change, never the rest of the farm: a writer
+/// passes the text it was given, not the document it lands in.
+pub fn stored_text(root: &Path, text: &str, from: links::From, own: Option<&str>) -> String {
+    use std::cell::OnceCell;
+    if !text.contains("](") {
+        return text.to_string();
+    }
+    let ids = OnceCell::new();
+    let space = OnceCell::new();
+    links::rewrite_kind(text, |dest, image| {
+        let ids = ids.get_or_init(|| store::all_ids(root));
+        if let Some((new, _)) = links::canonical_dest(ids, from, own, dest) {
+            return Some(new);
+        }
+        let link = links::parse(dest, from, |s| ids.contains(s));
+        let pinned = matches!(
+            &link,
+            Link::Farm { rev: Some(_), .. } | Link::Code { rev: Some(_), .. }
+        );
+        if !pinned {
+            return None;
+        }
+        let space = space.get_or_init(|| {
+            let cwd = std::env::current_dir().ok();
+            Space::new(root, links::code_base(root, cwd.as_deref()))
+        });
+        space.host_form(&link, image)
+    })
+    .0
 }
 
 fn git(base: &Path, args: &[&str]) -> std::io::Result<std::process::Output> {

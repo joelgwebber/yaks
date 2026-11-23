@@ -216,7 +216,7 @@ fn notes(b: &Brief) -> String {
          - A note can carry fields: `--meta key=value` (repeatable, with a note), e.g. `--meta kind=checkpoint --commit` (HEAD, in full; refused when not pushed).\n\
          - Record every choice a reviewer could argue about as its own note starting `Decision:`, naming the alternatives you rejected.\n\
          - Write a multi-line note as markdown with real line breaks, piped on stdin (`yaks update {id} --note - <<'EOF'` ... `EOF`, the quoted `'EOF'` keeps backticks and `$` literal), never as one long argument and never inside `$( )` or a double-quoted string, where backticks and `$` in the note run as commands.\n\
-         - Notes render as CommonMark: a single newline joins lines into one paragraph. Put a blank line between every block (paragraph, list, fence), and parallel facts on list lines (`- `), never enumerated inline (`(1) ... (2) ...`, or `X, or Y, or Z` across clauses). HTML comments (`<!-- -->`) are hidden; other HTML shows as literal text."
+         - Notes render as CommonMark: a single newline joins lines into one paragraph. Put a blank line between every block (paragraph, list, fence), and parallel facts on list lines (`- `), never enumerated inline (`(1) ... (2) ...`, or `X, or Y, or Z` across clauses). HTML comments (`<!-- -->`) are hidden; other HTML shows as literal text. A yak link you write bare (`[x](yak-0af1)`) is stored as its file path, and a pin (`path@<sha>`) as the host URL at that commit when the farm has a host remote and is not private; write either form, yaks keeps what a host can follow."
     )
 }
 

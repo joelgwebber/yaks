@@ -189,6 +189,8 @@ pub enum HostRef {
         commit: String,
         path: String,
         lines: Option<(u32, u32)>,
+        /// A `#heading` fragment (a farm document's section), decoded.
+        heading: Option<String>,
     },
 }
 
@@ -203,8 +205,9 @@ impl Repo {
     }
 
     /// What `url` names when it is a commit, or a file pinned to a commit, of
-    /// *this* repository: the inverse of [`Repo::commit_url`] and of
-    /// [`Repo::file_url`] with [`Ref::Commit`]. `None` for any other URL
+    /// *this* repository: the inverse of [`Repo::commit_url`], of
+    /// [`Repo::file_url`] with [`Ref::Commit`] and of [`Repo::raw_url`] (the
+    /// bytes of a file at a commit, what an `<img>` loads). `None` for any other URL
     /// (another repository or host, a branch, a page that is neither).
     /// The host and path compare without case, as hosts serve them.
     pub fn parse_url(&self, url: &str) -> Option<HostRef> {
@@ -232,8 +235,12 @@ impl Repo {
             return is_sha(sha).then(|| HostRef::Commit(sha.to_ascii_lowercase()));
         }
         let file = match self.forge {
-            Forge::GitHub | Forge::GitLab => tail.strip_prefix("blob/"),
-            Forge::Gitea => tail.strip_prefix("src/commit/"),
+            Forge::GitHub | Forge::GitLab => tail
+                .strip_prefix("blob/")
+                .or_else(|| tail.strip_prefix("raw/")),
+            Forge::Gitea => tail
+                .strip_prefix("src/commit/")
+                .or_else(|| tail.strip_prefix("raw/commit/")),
         }?;
         let (commit, path) = file.split_once('/')?;
         if !is_sha(commit) || path.is_empty() {
@@ -248,10 +255,14 @@ impl Repo {
             let (a, b): (u32, u32) = (a.parse().ok()?, b.parse().ok()?);
             (a > 0 && b > 0).then(|| (a.min(b), a.max(b)))
         });
+        let heading = frag
+            .filter(|f| lines.is_none() && !f.is_empty())
+            .map(decode);
         Some(HostRef::File {
             commit: commit.to_ascii_lowercase(),
             path: decode(path),
             lines,
+            heading,
         })
     }
 }
@@ -472,6 +483,38 @@ mod tests {
     }
 
     #[test]
+    fn raw_urls_and_headings_read_back_as_pinned_files() {
+        for r in [
+            repo("git@github.com:o/r.git"),
+            repo("https://gitlab.com/g/s/r.git"),
+            repo("https://codeberg.org/o/r"),
+        ] {
+            assert_eq!(
+                r.parse_url(&r.raw_url("abc1234", "doks/a b.png")),
+                Some(HostRef::File {
+                    commit: "abc1234".into(),
+                    path: "doks/a b.png".into(),
+                    lines: None,
+                    heading: None,
+                })
+            );
+            assert_eq!(
+                r.parse_url(&r.file_url(
+                    Ref::Commit("abc1234"),
+                    "doks/x.md",
+                    &Frag::Heading("setup".into())
+                )),
+                Some(HostRef::File {
+                    commit: "abc1234".into(),
+                    path: "doks/x.md".into(),
+                    lines: None,
+                    heading: Some("setup".into()),
+                })
+            );
+        }
+    }
+
+    #[test]
     fn host_urls_read_back_as_commits_and_pinned_files() {
         let gh = repo("git@github.com:o/r.git");
         assert_eq!(
@@ -484,6 +527,7 @@ mod tests {
                 commit: "abc1234".into(),
                 path: "src/a b.rs".into(),
                 lines: Some((3, 9)),
+                heading: None,
             })
         );
         assert_eq!(
@@ -492,6 +536,7 @@ mod tests {
                 commit: "abc1234".into(),
                 path: "README.md".into(),
                 lines: Some((5, 5)),
+                heading: None,
             })
         );
         // A branch moves, another repository is not ours, and a page is not a commit.
@@ -515,6 +560,7 @@ mod tests {
                 commit: "abc1234".into(),
                 path: "a.rs".into(),
                 lines: Some((1, 2)),
+                heading: None,
             })
         );
         let gt = repo("https://codeberg.org/o/r.git");
@@ -524,6 +570,7 @@ mod tests {
                 commit: "abc1234".into(),
                 path: "a.rs".into(),
                 lines: None,
+                heading: None,
             })
         );
         assert_eq!(

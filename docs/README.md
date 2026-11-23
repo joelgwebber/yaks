@@ -33,6 +33,11 @@ farm since schema 9), checked out once per machine and shared by every checkout.
   attributed notes (a `#### <ts>` heading, an italic `*actor · key: value*` line, then the text; farms below schema 9 write `▸ <ts> [actor]` instead); every status move adds a
   `moved: <from> -> <to>` entry in the same shape. The notes are the durable
   record of what happened and why; git history is the record of what *changed*.
+- **Links are stored in a form a markdown host can follow.** Write `[x](yaks-1a2b)`
+  or `path@<sha>`; the writers save `/<herd>/yaks/yaks-1a2b.md` and, on a farm with
+  a GitHub, GitLab or Gitea remote that is not private, the host URL at that
+  commit (`raw/<sha>/...` for an image). Both forms read back; see `docs/cli.md`
+  ("Links").
 
 ## Quick start
 

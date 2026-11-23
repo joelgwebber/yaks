@@ -332,6 +332,12 @@ pub(crate) fn pushed(dir: &Path, branch: Option<&str>, sha: &str) -> Pushed {
     }
 }
 
+/// Whether commit `sha` is an ancestor of (or is) `rev` in `dir`: on that
+/// branch's history.
+pub(crate) fn is_ancestor(dir: &Path, sha: &str, rev: &str) -> bool {
+    git(dir, &["merge-base", "--is-ancestor", sha, rev]).is_ok()
+}
+
 /// Whether `path` (repo-relative) exists at `rev` (a commit or ref).
 pub(crate) fn has_path(dir: &Path, rev: &str, path: &str) -> bool {
     git(dir, &["cat-file", "-e", &format!("{rev}:{path}")]).is_ok()

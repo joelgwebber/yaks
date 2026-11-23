@@ -652,32 +652,109 @@ pub fn extract(text: &str) -> Vec<Found> {
         .collect()
 }
 
+/// Which rule of [`canonical_dest`] rewrote a link.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Canonical {
+    /// A bare yak id (or its note) to `/<herd>/yaks/<id>.md[#note]`.
+    Yak,
+    /// An attachment link to the form that works from where it sits.
+    Attachment,
+}
+
+/// The link `dest`, written in `from`, as it should be stored, and which rule
+/// changed it; `None` when it is already right or is not one of ours. `ids`
+/// is every yak id of the farm and `own` the yak whose file or attachment the
+/// link sits in (`None` for a dok or a session). The one rule the schema-9
+/// migration and every farm writer share (yaks-ca59):
+///
+/// - a yak (bare id, or `<id>#<note>`) is `/<herd>/yaks/<id>.md`, with a note
+///   anchor in its slug form, which is what a markdown host gives the
+///   `#### <timestamp>` heading;
+/// - an attachment is the bare sibling name inside its own yak's attachments,
+///   `<id>/<file>` in a yak of the same herd (the file sits beside the yak's
+///   directory, so that already resolves on a host), and the path from the
+///   farm root, `/<herd>/yaks/<id>/<file>`, everywhere else.
+///
+/// Code links, URLs, pins and relative document links are left as written.
+pub fn canonical_dest(
+    ids: &std::collections::HashSet<String>,
+    from: From,
+    own: Option<&str>,
+    dest: &str,
+) -> Option<(String, Canonical)> {
+    let link = parse(dest, from, |s| ids.contains(s));
+    let frag = match dest.split_once('#') {
+        Some((_, f)) => format!("#{f}"),
+        None => String::new(),
+    };
+    let herd = crate::store::herd_of;
+    let (want, kind) = match &link {
+        Link::Yak { id, note } => {
+            let anchor = note
+                .as_deref()
+                .and_then(slug_note_anchor)
+                .map(|s| format!("#{s}"))
+                .unwrap_or_default();
+            (
+                format!("/{}/yaks/{id}.md{anchor}", herd(id)),
+                Canonical::Yak,
+            )
+        }
+        // Already the path from the farm root: it resolves on a host from
+        // anywhere, so it is not shortened to a sibling name.
+        Link::Attachment { .. } if dest.starts_with('/') => return None,
+        Link::Attachment { id, name, .. } => {
+            let enc = percent_encode_path(name);
+            let own_attachment = matches!(from, From::Attachment(o) if o == id);
+            let beside_yak = matches!(from, From::Yak) && own.is_some_and(|o| herd(o) == herd(id));
+            let want = if own_attachment {
+                format!("{enc}{frag}")
+            } else if beside_yak {
+                format!("{id}/{enc}{frag}")
+            } else {
+                format!("/{}/yaks/{id}/{enc}{frag}", herd(id))
+            };
+            (want, Canonical::Attachment)
+        }
+        _ => return None,
+    };
+    (want != dest).then_some((want, kind))
+}
+
 /// Rewrite link destinations in markdown `text`: `replace(dest)` returns the
 /// new destination for a link to change, `None` to leave it. Only the
 /// destination's bytes change (inline `[x](dest)` and `![x](dest)` links,
 /// optionally with a title); code spans and blocks are untouched. Returns the
 /// new text and how many links changed.
 pub fn rewrite(text: &str, replace: impl Fn(&str) -> Option<String>) -> (String, usize) {
+    rewrite_kind(text, |dest, _| replace(dest))
+}
+
+/// [`rewrite`] where `replace` also learns whether the link is an image
+/// (`![x](dest)`): an `<img>` needs the bytes, not a viewer page.
+pub fn rewrite_kind(text: &str, replace: impl Fn(&str, bool) -> Option<String>) -> (String, usize) {
     use pulldown_cmark::{Event, LinkType, Parser, Tag};
     let mut edits: Vec<(std::ops::Range<usize>, String)> = Vec::new();
     for (e, r) in Parser::new_ext(text, crate::markdown_lint::options()).into_offset_iter() {
-        let (dest, inline) = match &e {
+        let (dest, inline, image) = match &e {
             Event::Start(Tag::Link {
                 dest_url,
                 link_type,
                 ..
-            })
-            | Event::Start(Tag::Image {
+            }) => (dest_url.to_string(), *link_type == LinkType::Inline, false),
+            Event::Start(Tag::Image {
                 dest_url,
                 link_type,
                 ..
-            }) => (dest_url.to_string(), *link_type == LinkType::Inline),
+            }) => (dest_url.to_string(), *link_type == LinkType::Inline, true),
             _ => continue,
         };
         if !inline {
             continue;
         }
-        let Some(new) = replace(&dest) else { continue };
+        let Some(new) = replace(&dest, image) else {
+            continue;
+        };
         // The destination sits inside the last `(...)` of the link's source.
         let src = &text[r.clone()];
         let Some(open) = src.rfind("](") else {

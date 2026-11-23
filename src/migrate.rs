@@ -162,19 +162,16 @@ fn namespace_fix(dest: &str) -> Option<String> {
 /// The link `dest` as it should be stored at schema 9, and which kind of edit
 /// that was; `None` when it is already right or is not one of ours.
 ///
-/// - a yak (bare id, or `<id>#<note>`) is `/<herd>/yaks/<id>.md`, with a note
-///   anchor in its slug form, which is what a markdown host gives the
-///   `#### <timestamp>` heading;
-/// - an attachment is the bare sibling name inside its own yak's attachments,
-///   `<id>/<file>` in a yak of the same herd (the file sits beside the yak's
-///   directory, so that already resolves on a host), and the path from the
-///   farm root, `/<herd>/yaks/<id>/<file>`, everywhere else;
+/// The yak and attachment rules are the writers' too
+/// ([`crate::links::canonical_dest`]); this adds the two that only the
+/// migration needs:
+///
 /// - `/doks/sessions|sources/...` loses its `doks/`, and a source directory
 ///   gains its slug.
 ///
 /// Code links, URLs, pins and relative document links are left as written.
 fn canonical_dest(cx: &LinkCx, dest: &str) -> Option<(String, LinkEdits)> {
-    use crate::links::{From as At, Link};
+    use crate::links::Canonical;
     let mut e = LinkEdits::default();
     let mut cur = dest.to_string();
     if let Some(fixed) = namespace_fix(&cur) {
@@ -185,45 +182,14 @@ fn canonical_dest(cx: &LinkCx, dest: &str) -> Option<(String, LinkEdits)> {
         cur = new;
         e.source = 1;
     }
-    let link = crate::links::parse(&cur, cx.from, |s| cx.ids.contains(s));
-    let frag = match cur.split_once('#') {
-        Some((_, f)) => format!("#{f}"),
-        None => String::new(),
-    };
-    let want = match &link {
-        Link::Yak { id, note } => {
-            let anchor = note
-                .as_deref()
-                .and_then(crate::links::slug_note_anchor)
-                .map(|s| format!("#{s}"))
-                .unwrap_or_default();
-            e.yak = 1;
-            format!("/{}/yaks/{id}.md{anchor}", store::herd_of(id))
+    if let Some((new, kind)) = crate::links::canonical_dest(cx.ids, cx.from, cx.own, &cur) {
+        match kind {
+            Canonical::Yak => e.yak = 1,
+            Canonical::Attachment => e.attachment = 1,
         }
-        // Already the path from the farm root: it resolves on a host from
-        // anywhere, so it is not shortened to a sibling name.
-        Link::Attachment { .. } if cur.starts_with('/') => {
-            return (cur != dest).then_some((cur, e));
-        }
-        Link::Attachment { id, name, .. } => {
-            let enc = crate::links::percent_encode_path(name);
-            let own_attachment = matches!(cx.from, At::Attachment(o) if o == id);
-            let beside_yak = matches!(cx.from, At::Yak)
-                && cx
-                    .own
-                    .is_some_and(|o| store::herd_of(o) == store::herd_of(id));
-            e.attachment = 1;
-            if own_attachment {
-                format!("{enc}{frag}")
-            } else if beside_yak {
-                format!("{id}/{enc}{frag}")
-            } else {
-                format!("/{}/yaks/{id}/{enc}{frag}", store::herd_of(id))
-            }
-        }
-        _ => return (cur != dest).then_some((cur, e)),
-    };
-    (want != dest).then_some((want, e))
+        cur = new;
+    }
+    (cur != dest).then_some((cur, e))
 }
 
 /// Schema 9: rewrite every link of a markdown `text` that [`canonical_dest`]
