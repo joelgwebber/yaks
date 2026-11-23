@@ -331,26 +331,45 @@ the pane width, the other side following the aspect ratio, and no row cap; with
 **both** it fits inside the `WxH` box, aspect kept. The viewer above still
 fits the whole pane; the size applies to the inline image below.
 
-**Inline images** — an image in a top-level body paragraph (`![shot](<id>/shot.png)`
-in a description or a comment, alone or among text: `Here is one: ![shot](...)`) is
-drawn in the detail pane, under the paragraph, which keeps its `🖼 shot` link row
-(followable: `Enter` opens the viewer). The text is not split around the picture;
-a paragraph with several images draws them one after another, in order. It is not
-drawn in place inside a list, a quote or a table: those stay the link row. The layout reserves the image's rows
-from its file header alone, so a yak never waits on its pictures; the image is
-decoded when it first scrolls into view and kept (a handful at a time). With no
-size an image shows at its natural size, shrunk to the pane width and two thirds
-of the pane's height; an explicit size (see above) may be taller. An image
-partly scrolled out of view is **clipped** at the pane edge on every protocol
-(kitty and half-block skip rows, sixel drops bands, iTerm2 draws row slices); one
-fully out of view is not decoded. The line cursor treats an image as one row, its
-link row: one `j` crosses the whole picture, as in edit mode, and a click on the
-picture selects that row (a second click opens the viewer). An svg is drawn like
-any other image (its size comes from rasterizing it, once per content, see *Svg
-attachments*). A remote (`http://`) image, which is not kept in the farm and so
-can break later, a missing or undecodable file stays the link row. Set
-`inline_images: false` in `config.yaml` to keep every image a link row (for
-a terminal whose image protocol misbehaves).
+**Inline images** — an image in a body (`![shot](<id>/shot.png)` in a
+description, a comment, a dok or any markdown file the viewer shows) is drawn in
+the pane, under the text it is written in, which keeps its `🖼 shot` link row
+(followable: `Enter` opens the viewer). That is wherever GitHub draws one except
+a table: a **paragraph** (alone or among text), a **list item** and a **quote**,
+nested to any depth. The picture, its caption and the rows it reserves start at
+the container's gutter, the column its text hangs at (past `• `, `1. `, a
+nested list's indent), and a quote's `▎` bar runs down beside them. The text is
+not split around the picture: it goes under the last row of the text the image
+is in (a wrapped list item's last row; the paragraph's), and a paragraph with
+several images draws them one after another, in order. A **table cell** stays
+the link row: a grid row cannot hold a picture, and the table scrolls sideways
+as a block. The layout reserves the
+image's rows from its file header alone, so a yak never waits on its pictures;
+the image is decoded when it first scrolls into view and kept (a handful at a
+time). With no size an image shows at its natural size, shrunk to the pane width
+(less the gutter) and two thirds of the pane's height; an explicit size (see
+above) may be taller. An image partly scrolled out of view is **clipped** at the
+pane edge on every protocol (kitty and half-block skip rows, sixel drops bands,
+iTerm2 draws row slices); one fully out of view is not decoded. The line cursor
+treats an image as one row, its link row: one `j` crosses the whole picture, as
+in edit mode, and a click on the picture selects that row (a second click opens
+the viewer). An svg is drawn like any other image (its size comes from
+rasterizing it, once per content, see *Svg attachments*).
+
+What an image names is read as a link is (the one resolver, `locate::Place`), so
+whatever a link can name, an image can show: a yak's attachment
+(`![x](<id>/shot.png)`, or a bare `shot.png` beside an attachment document), a
+farm file (`/sources/<id>/shot.png`, or a path relative to the dok), and a farm
+file **pinned to a commit** (`/doks/x/shot.png@<sha>`), which is read at that
+commit through git (a Git LFS file as its content, not its pointer), so a
+pinned image is the picture as it was, however the working copy has changed
+since. The decoded picture is kept by file, commit and size, so a pinned and an
+unpinned image of one path are two pictures. A **pinned document**
+(`/doks/x.md@<sha>`) draws its own images at its commit too, unless an image
+pins another. A remote (`http://`) image, which is not kept in the farm and so
+can break later, a missing or undecodable file, and an image in a code file
+stays the link row. Set `inline_images: false` in `config.yaml` to keep every
+image a link row (for a terminal whose image protocol misbehaves).
 
 **Image captions** — an image's markdown **title**, `![shot](<id>/shot.png "The
 login page, on mobile")`, is its caption: shown as a dim italic line under the
@@ -358,9 +377,9 @@ picture, wrapped to the pane, and in a paragraph of several images under its own
 It is standard markdown (other viewers show it as a tooltip), so the alt text
 stays short and keeps its `=50%` size token. A caption shows whether or not the
 picture is drawn: when the image is a remote, missing or undecodable one, or
-`inline_images` is off, it sits under the `🖼 shot` link row. Like the picture,
-it belongs to an image in a top-level paragraph: an image in a list, quote or
-table stays the link row, with no caption. `yaks attach <id> shot.png --caption
+`inline_images` is off, it sits under the `🖼 shot` link row. Like the picture, it
+sits in the container's gutter, and an image in a table cell stays the link row,
+with no caption. `yaks attach <id> shot.png --caption
 "..."` writes it. Prefer it to a lead-in such as `Context: ![..](..)`.
 
 ![A captioned image drawn in the pane, and a remote image's caption under its link row](assets/tui-image-caption.svg)

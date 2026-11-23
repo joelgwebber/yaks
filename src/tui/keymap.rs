@@ -872,7 +872,7 @@ const EXTRAS: &[toque::keys::Extra] = &[
             ),
             (
                 "(body images)",
-                "A body paragraph's images are drawn under it, svg too, and their title is a caption (config inline_images)",
+                "A body image (in a paragraph, list item or quote) is drawn under its text, svg too, and its title is a caption (config inline_images)",
             ),
         ],
     ),

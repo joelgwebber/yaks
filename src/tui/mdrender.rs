@@ -52,24 +52,45 @@ pub struct MdRow {
     /// wider than the render width, and the pane clips it and scrolls the
     /// whole block sideways together (yaks-c733).
     pub nowrap: Option<NoWrap>,
-    /// The images whose `🖼` marker sits on this row, in order (an image
-    /// wrapped across rows belongs to its first row).
+    /// The images the layout draws under this row, in order: those of the
+    /// inline text this row ends (a paragraph, a tight list item's text),
+    /// whichever container it sits in. A table cell's image is none of them:
+    /// a grid row cannot hold a picture, so it stays its `🖼 alt` link.
     pub images: Vec<MdImage>,
+}
+
+/// The prefix stack of a row's containers (quote bars, list marker blanks) as
+/// it reads on a continuation row: what an image under the row is indented by
+/// and what the rows reserved for it start with, so a quote's bar runs down
+/// beside the picture and its caption.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct MdGutter {
+    /// The prefixes joined, with their trailing blanks.
+    pub text: String,
+    /// The styled runs of `text` (char coords): the bars and markers.
+    pub spans: Vec<MdSpan>,
+}
+
+impl MdGutter {
+    /// Display columns the prefix takes: where the picture starts.
+    pub fn cols(&self) -> usize {
+        disp(&self.text)
+    }
 }
 
 /// One markdown image: what the inline-image layout needs to draw it.
 #[derive(Debug, Clone, PartialEq)]
 pub struct MdImage {
-    /// The image destination, as written (the same as its link target).
-    pub target: String,
+    /// What the image names: the target of its `🖼 alt` link, so Enter opens
+    /// what is drawn and a link and an image resolve alike
+    /// (`App::place_of`).
+    pub target: Target,
     /// The alt text as shown, without the size token.
     pub alt: String,
     /// The size the author asked for (`![alt =50%](p)`), if any.
     pub size: Option<ImageSize>,
-    /// The image sits in a top-level paragraph (not in a list, quote, table
-    /// or footnote), with or without text around it: the only case drawn in
-    /// place, under that paragraph (yaks-0bf0, yaks-0370).
-    pub top_level: bool,
+    /// The containers it sits in; empty for a top-level paragraph.
+    pub gutter: MdGutter,
     /// The image's markdown title (`![alt](src "Caption")`), if it has one: a
     /// caption shown under the picture, or under the link row when the image
     /// is not drawn (yaks-0370).
@@ -191,8 +212,8 @@ struct Renderer<'k> {
     /// The image being read: its link index, where its alt text starts in
     /// `buf` and its markdown title.
     open_image: Option<(usize, usize, String)>,
-    /// Finished images by link index, waiting for the row their marker lands
-    /// on (see `emit`).
+    /// Finished images by link index, waiting for the row that ends their
+    /// text (see `flush`).
     images: HashMap<usize, MdImage>,
 }
 
@@ -573,9 +594,11 @@ impl Renderer<'_> {
                 // before (including the legacy `.yaks/<id>/x.png`).
                 let farm_ok =
                     dest_url.starts_with('/') || matches!(self.from, crate::links::From::Dok(_));
+                // A URL stays one, so the resolver can read it back (a host
+                // URL of this farm is a farm file, yaks-ca59).
                 let target = match link_target(dest_url, self.from, self.known) {
                     t @ Target::Farm { .. } if farm_ok => t,
-                    t @ Target::Artifact(_) => t,
+                    t @ (Target::Artifact(_) | Target::Url(_)) => t,
                     _ => Target::Artifact(dest_url.to_string()),
                 };
                 self.targets.push(target);
@@ -594,10 +617,7 @@ impl Renderer<'_> {
 
     fn end(&mut self, tag: &TagEnd) {
         match tag {
-            TagEnd::Paragraph => {
-                self.mark_top_level_images();
-                self.block_end();
-            }
+            TagEnd::Paragraph => self.block_end(),
             TagEnd::Heading(_) => {
                 self.block_end();
                 self.styles.pop();
@@ -647,6 +667,8 @@ impl Renderer<'_> {
                 self.containers.pop();
             }
             TagEnd::Table => {
+                // A cell's image is only its link row: nothing draws it.
+                self.images.clear();
                 self.emit_table();
                 self.pending_blank = true;
             }
@@ -680,22 +702,9 @@ impl Renderer<'_> {
         }
     }
 
-    /// The images of a top-level paragraph, whatever else it holds: flag them
-    /// so the detail layout may draw each under the paragraph.
-    fn mark_top_level_images(&mut self) {
-        if !self.containers.is_empty() || self.table.is_some() || self.parked.is_some() {
-            return;
-        }
-        for li in self.buf.iter().filter_map(|c| c.link) {
-            if let Some(img) = self.images.get_mut(&li) {
-                img.top_level = true;
-            }
-        }
-    }
-
     /// The image's alt text is in `buf`: cut a trailing size token (`=50%`) out
-    /// of what is shown and keep it, with the alt and target, for the row the
-    /// marker lands on.
+    /// of what is shown and keep it, with the alt and target, for the row that
+    /// ends the text it is in (see `flush`).
     fn end_image(&mut self) {
         let Some((link, start, title)) = self.open_image.take() else {
             return;
@@ -704,25 +713,14 @@ impl Renderer<'_> {
         let (shown, size) = imagesize::split_alt(&alt);
         let alt = shown.to_string();
         self.buf.truncate(start + alt.chars().count());
-        // The target as the inline layout resolves it: an attachment as
-        // written, a farm file from the root (`/sources/...`). A pinned farm
-        // file is not drawn in place (an empty target names nothing), but its
-        // caption still shows.
-        let target = match &self.targets[link] {
-            Target::Artifact(t) => t.clone(),
-            Target::Farm {
-                path, rev: None, ..
-            } => format!("/{path}"),
-            _ => String::new(),
-        };
         let caption = title.split_whitespace().collect::<Vec<_>>().join(" ");
         self.images.insert(
             link,
             MdImage {
-                target,
+                target: self.targets[link].clone(),
                 alt,
                 size,
-                top_level: false,
+                gutter: self.gutter(),
                 caption: (!caption.is_empty()).then_some(caption),
             },
         );
@@ -854,6 +852,12 @@ impl Renderer<'_> {
         }
         let buf = std::mem::take(&mut self.buf);
         let line = buf[0].line;
+        let images: Vec<MdImage> = buf
+            .iter()
+            .filter_map(|c| c.link)
+            .filter_map(|li| self.images.remove(&li))
+            .collect();
+        let first = self.rows.len();
         for seg in buf.split(|c| c.ch == HARD_BREAK) {
             if seg.is_empty() {
                 self.emit(&[], line, None);
@@ -878,9 +882,16 @@ impl Renderer<'_> {
                 }
             }
         }
+        // The images of this text go under its last row.
+        if self.rows.len() > first {
+            if let Some(row) = self.rows.last_mut() {
+                row.images = images;
+            }
+        }
     }
 
-    fn blank_row(&mut self) {
+    /// The prefix stack as a continuation row reads it.
+    fn gutter(&self) -> MdGutter {
         let mut text = String::new();
         let mut spans = Vec::new();
         for c in &self.containers {
@@ -894,6 +905,11 @@ impl Renderer<'_> {
             }
             text.push_str(&c.cont);
         }
+        MdGutter { text, spans }
+    }
+
+    fn blank_row(&mut self) {
+        let MdGutter { text, spans } = self.gutter();
         let line = self.rows.last().map_or(0, |r| r.lines.1);
         let trimmed = text.trim_end().to_string();
         self.rows.push(MdRow {
@@ -928,7 +944,6 @@ impl Renderer<'_> {
         }
         let gutter = disp(&text);
         let mut links: Vec<(usize, usize, Target)> = Vec::new();
-        let mut images: Vec<MdImage> = Vec::new();
         let (mut lo, mut hi) = (line, line);
         for (k, cell) in cells.iter().enumerate() {
             text.push(cell.ch);
@@ -946,8 +961,6 @@ impl Renderer<'_> {
                 }
             }
             if let Some(li) = cell.link {
-                // The first row to show an image's link carries its marker.
-                images.extend(self.images.remove(&li));
                 let target = &self.targets[li];
                 let prev_same = k > 0 && cells[k - 1].link == Some(li);
                 match links.last_mut() {
@@ -962,7 +975,7 @@ impl Renderer<'_> {
             links,
             lines: (lo, hi),
             nowrap: nowrap.map(|id| NoWrap { id, gutter }),
-            images,
+            images: Vec::new(),
         });
     }
 
@@ -1489,17 +1502,17 @@ mod tests {
             rows[0].images,
             vec![
                 MdImage {
-                    target: "a/shot.png".into(),
+                    target: Target::Artifact("a/shot.png".into()),
                     alt: "shot".into(),
                     size: Some(want_size),
-                    top_level: true,
+                    gutter: MdGutter::default(),
                     caption: None,
                 },
                 MdImage {
-                    target: "b.png".into(),
+                    target: Target::Artifact("b.png".into()),
                     alt: "plain".into(),
                     size: None,
-                    top_level: true,
+                    gutter: MdGutter::default(),
                     caption: None,
                 },
             ]
@@ -1540,34 +1553,59 @@ mod tests {
         );
     }
 
-    // yaks-0bf0, yaks-0370: an image in a top-level paragraph is flagged, with
-    // or without text around it; one in a list, quote or table is not.
+    // yaks-bc4a: an image in a paragraph, a list item or a quote (nested too)
+    // comes back under the row that ends its text, with the container's
+    // gutter; one in a table cell comes back from no row.
     #[test]
-    fn an_image_in_a_top_level_paragraph_is_flagged() {
-        let alone = |md: &str| {
+    fn an_image_carries_its_containers_gutter() {
+        let gutter = |md: &str| {
             let rows = render(md, 80, &HashSet::new());
-            let flags: Vec<bool> = rows
-                .iter()
-                .flat_map(|r| r.images.iter().map(|i| i.top_level))
-                .collect();
-            assert_eq!(flags.len(), 1, "{md:?}");
-            flags[0]
+            let imgs: Vec<_> = rows.iter().flat_map(|r| r.images.iter()).collect();
+            assert_eq!(imgs.len(), 1, "{md:?}");
+            (imgs[0].gutter.text.clone(), imgs[0].gutter.cols())
         };
-        assert!(alone("![a](p.png)"));
-        assert!(alone("Intro.\n\n![a =50%](p.png)\n\nOutro."));
-        assert!(alone("see ![a](p.png)"));
-        assert!(alone("![a](p.png) text"));
-        assert!(!alone("- ![a](p.png)"));
-        assert!(!alone("> ![a](p.png)"));
-        assert!(!alone("| h |\n|---|\n| ![a](p.png) |"));
+        assert_eq!(gutter("![a](p.png)"), (String::new(), 0));
+        assert_eq!(
+            gutter("Intro.\n\n![a =50%](p.png)\n\nOutro."),
+            (String::new(), 0)
+        );
+        assert_eq!(gutter("see ![a](p.png)"), (String::new(), 0));
+        assert_eq!(gutter("- ![a](p.png)").1, 2);
+        assert_eq!(gutter("1. ![a](p.png)").1, 3);
+        assert_eq!(gutter("> ![a](p.png)").1, 2);
+        assert_eq!(gutter("- one\n  - ![a](p.png)").1, 4);
+        assert_eq!(gutter("> - ![a](p.png)").1, 4);
+        assert_eq!(gutter("> > ![a](p.png)").1, 4);
+        let rows = render("| h |\n|---|\n| ![a](p.png) |", 80, &HashSet::new());
+        assert!(
+            rows.iter().all(|r| r.images.is_empty()),
+            "a cell stays a link"
+        );
+        assert!(rows.iter().any(|r| r.text.contains('\u{1F5BC}')));
+    }
+
+    // The image rides on the row that ends its text, so a wrapped list item
+    // draws it under its last row.
+    #[test]
+    fn a_list_items_image_is_on_the_last_row_of_its_text() {
+        let rows = render(
+            "- one two three four five six ![a](p.png)",
+            14,
+            &HashSet::new(),
+        );
+        assert!(rows.len() > 1);
+        let (last, rest) = rows.split_last().unwrap();
+        assert_eq!(last.images.len(), 1);
+        assert!(rest.iter().all(|r| r.images.is_empty()));
     }
 
     #[test]
-    fn a_wrapped_image_belongs_to_its_first_row() {
+    fn a_wrapped_image_belongs_to_the_last_row_of_its_text() {
         let rows = render("![one two three four =x120](p.png)", 10, &HashSet::new());
         assert!(rows.len() > 1);
-        assert_eq!(rows[0].images.len(), 1);
-        assert!(rows[1..].iter().all(|r| r.images.is_empty()));
+        let (last, rest) = rows.split_last().unwrap();
+        assert_eq!(last.images.len(), 1);
+        assert!(rest.iter().all(|r| r.images.is_empty()));
         assert!(rows.iter().all(|r| !r.text.contains('=')));
     }
 

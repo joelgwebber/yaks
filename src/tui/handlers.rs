@@ -395,9 +395,18 @@ impl AttachView {
             nowrap,
             image: None,
         };
-        // A pinned (`@<sha>`) document is not today's file: its images, read
-        // from disk, could be another version, so none is drawn in place.
-        let images = images.filter(|_| self.rev.is_none());
+        // A pinned (`@<sha>`) document is not today's file: its images are
+        // drawn as they were at its commit, not as the disk has them. A code
+        // file's rev is a commit of the code repository, not of the farm
+        // its links read, so it draws none.
+        let images = match (&self.doc, &self.rev) {
+            (DocKind::Code { .. }, Some(_)) => None,
+            (_, rev) => images.map(|e| detail::ImageEnv {
+                rev: rev.as_deref(),
+                ..*e
+            }),
+        };
+        let images = images.as_ref();
         let md_rows = |text: &str, block: usize| -> Vec<detail::DLine> {
             detail::md_rows(text, width, known, self.from(), block, images)
         };

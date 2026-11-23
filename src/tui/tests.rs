@@ -5596,10 +5596,11 @@ fn an_svg_attachment_is_drawn_in_place() {
 }
 
 #[test]
-fn an_image_in_a_list_or_with_inline_images_off_stays_a_link_row() {
-    for body in ["- ![shot](t0/shot.png)", "> ![shot](t0/shot.png)"] {
+fn an_image_in_a_table_or_with_inline_images_off_stays_a_link_row() {
+    for body in ["| h |\n|---|\n| ![shot](t0/shot.png) |"] {
         let (_dir, app) = app_with_inline_image(body, true);
         assert!(image_rows(&app).is_empty(), "{body:?}");
+        assert!(detail_texts(&app).iter().any(|t| t.contains("🖼 shot")));
     }
     let (_dir, app) = app_with_inline_image("![shot](t0/shot.png)", false);
     assert!(image_rows(&app).is_empty(), "inline_images off");
@@ -5608,6 +5609,64 @@ fn an_image_in_a_list_or_with_inline_images_off_stays_a_link_row() {
         let (_dir, app) = app_with_inline_image(body, true);
         assert!(image_rows(&app).is_empty(), "{body:?}");
     }
+}
+
+/// yaks-bc4a: an image in a list item or a quote, nested too, is drawn under
+/// its text, in the container's gutter, with its caption; a quote's bar runs
+/// down beside it.
+#[test]
+fn an_image_in_a_list_item_or_a_quote_is_drawn_in_the_containers_gutter() {
+    for (body, gutter, bar) in [
+        ("- ![shot](t0/shot.png)", 2, false),
+        ("1. ![shot](t0/shot.png)", 3, false),
+        ("- one\n  - ![shot](t0/shot.png)", 4, false),
+        ("> ![shot](t0/shot.png)", 2, true),
+        ("> - ![shot](t0/shot.png)", 4, true),
+        ("> > ![shot](t0/shot.png)", 4, true),
+    ] {
+        let (_dir, app) = app_with_inline_image(body, true);
+        let lines = app.detail_dlines();
+        let rows = image_rows(&app);
+        assert_eq!(rows.len(), 6, "{body:?}: {:?}", detail_texts(&app));
+        let slot = lines[rows[0]].image.as_ref().unwrap();
+        assert_eq!(usize::from(slot.x), gutter, "{body:?}");
+        assert_eq!(
+            lines[rows[0]].text.starts_with('\u{258E}'),
+            bar,
+            "{body:?}: the quote bar runs beside the picture"
+        );
+        assert_eq!(image_pixel_rows(&app, 100, 40), 6, "{body:?}: drawn");
+        // The picture starts at the gutter, not at the pane's left edge.
+        let (_dir, flat) = app_with_inline_image("![shot](t0/shot.png)", true);
+        assert_eq!(
+            draw_left(&app, 100, 40),
+            draw_left(&flat, 100, 40) + usize::from(slot.x),
+            "{body:?}"
+        );
+    }
+    // The caption sits under the picture, in the same gutter.
+    let (_dir, app) = app_with_inline_image("> - ![x](t0/shot.png \"Listed\")", true);
+    let rows = image_rows(&app);
+    let texts = detail_texts(&app);
+    assert_eq!(texts[rows[5] + 1].trim_end(), "\u{258E}   Listed");
+    // A caption in a list shows, drawn or not.
+    let (_dir, app) = app_with_inline_image("- ![x](t0/missing.png \"Gone\")", true);
+    assert!(image_rows(&app).is_empty());
+    assert!(detail_texts(&app).iter().any(|t| t == "  Gone"));
+}
+
+/// The leftmost column of any picture pixel in a frame.
+fn draw_left(app: &App, w: u16, h: u16) -> usize {
+    let mut term = Terminal::new(ratatui::backend::TestBackend::new(w, h)).unwrap();
+    term.draw(|f| render(app, f)).unwrap();
+    let buf = term.backend().buffer();
+    let is_img = |c: Color| c == Color::Rgb(255, 0, 0) || c == Color::Rgb(0, 0, 255);
+    (0..h)
+        .flat_map(|y| (0..w).map(move |x| (x, y)))
+        .filter(|&(x, y)| is_img(buf[(x, y)].fg) || is_img(buf[(x, y)].bg))
+        .map(|(x, _)| x as usize)
+        .min()
+        .unwrap_or(usize::MAX)
 }
 
 #[test]
@@ -5742,6 +5801,100 @@ fn an_inline_image_is_drawn_clipped_at_the_pane_edge_and_scrolls() {
     // Scrolled until it is off the top: nothing drawn.
     app.detail.scroll = (image_rows(&app)[5] + 1) as u16;
     assert_eq!(image_pixel_rows(&app, 100, 14), 0, "off the top: not drawn");
+}
+
+/// A farm in a git repository, whose dok-side file `doks/shot.png` is a
+/// 120x120 two-tone picture at the commit returned, and a 40x40 one today.
+/// Yak `t0` has body `body` (`{sha}` in it is the commit).
+fn app_with_pinned_image(body: &str) -> (PathBuf, App, String) {
+    let git = |dir: &Path, args: &[&str]| -> String {
+        let out = std::process::Command::new("git")
+            .arg("-C")
+            .arg(dir)
+            .args(["-c", "user.name=t", "-c", "user.email=t@t"])
+            .args(args)
+            .env_remove("GIT_DIR")
+            .env_remove("GIT_WORK_TREE")
+            .env_remove("GIT_INDEX_FILE")
+            .output()
+            .unwrap();
+        assert!(out.status.success(), "git {args:?}: {out:?}");
+        String::from_utf8_lossy(&out.stdout).trim().to_string()
+    };
+    let (dir, farm) = temp_farm(&[task("t0", "solo", Status::Hairy, 3, None)]);
+    let root = farm.root().to_path_buf();
+    std::fs::create_dir_all(root.join("doks")).unwrap();
+    std::fs::write(root.join("doks/shot.png"), two_tone_png(120, 120)).unwrap();
+    std::fs::write(
+        root.join("doks/pics.md"),
+        "# Pics\n\n- Bullet.\n\n  ![shot](shot.png)\n",
+    )
+    .unwrap();
+    git(&dir, &["init", "-q"]);
+    git(&dir, &["add", "."]);
+    git(&dir, &["commit", "-q", "-m", "pin"]);
+    let sha = git(&root, &["rev-parse", "HEAD"]);
+    // Today's file is another picture, smaller.
+    std::fs::write(root.join("doks/shot.png"), two_tone_png(40, 40)).unwrap();
+    let mut t0 = task("t0", "solo", Status::Hairy, 3, None);
+    t0.body = body.replace("{sha}", &sha);
+    crate::store::write::save(&root, &t0).unwrap();
+    let mut app = App::with_farm(Farm::at(&root).ok().unwrap()).unwrap();
+    HeadlessApp::on_resize(&mut app, 100, 40);
+    enter_key(&mut app);
+    draw(&app, 100, 40);
+    (dir, app, sha)
+}
+
+/// yaks-bc4a: an image pinned to a commit (`/doks/shot.png@<sha>`) is drawn as
+/// it was there, not as the working copy is: a pinned image in a list item is
+/// the 120x120 picture (6 rows), though the file is 40x40 (2 rows) today. The
+/// cache keys on the rev, so an unpinned image of the same file is the small
+/// one beside it.
+#[test]
+fn a_pinned_image_is_drawn_as_it_was_at_its_commit() {
+    let (_dir, app, sha) = app_with_pinned_image(
+        "- Pinned: ![then](/doks/shot.png@{sha})\n- Today: ![now](/doks/shot.png)",
+    );
+    let lines = app.detail_dlines();
+    let slots: Vec<_> = lines
+        .iter()
+        .filter_map(|l| l.image.as_ref().filter(|s| s.row == 0))
+        .collect();
+    assert_eq!(slots.len(), 2, "{:?}", detail_texts(&app));
+    assert_eq!(slots[0].rev.as_deref(), Some(sha.as_str()));
+    assert_eq!(
+        (slots[0].cols, slots[0].rows),
+        (12, 6),
+        "the pinned picture"
+    );
+    assert_eq!(slots[1].rev, None);
+    assert_eq!((slots[1].cols, slots[1].rows), (4, 2), "today's picture");
+    assert_eq!(image_pixel_rows(&app, 100, 40), 8, "both drawn");
+    assert_eq!(app.inline_cache.borrow().len(), 2, "one entry per rev");
+    // An unknown commit draws nothing, and does not crash.
+    let (_dir, app, _) = app_with_pinned_image("- ![x](/doks/shot.png@0123456789abcdef)");
+    assert!(image_rows(&app).is_empty());
+}
+
+/// yaks-bc4a: a pinned document (`x.md@<sha>`) draws its own images as they
+/// were at its commit (the 120x120 picture, 6 rows), where the unpinned one
+/// draws today's file (40x40, 2 rows).
+#[test]
+fn a_pinned_document_draws_its_images_at_its_commit() {
+    let (_dir, mut app, sha) = app_with_pinned_image("Body.");
+    let drawn = |app: &App| {
+        let (rows, _) = app.attachment_rows().unwrap();
+        let slot = rows.iter().find_map(|r| r.image.clone()).expect("drawn");
+        (slot.rev, slot.rows, image_pixel_rows(app, 100, 40))
+    };
+    app.open_dest("/doks/pics.md");
+    draw(&app, 100, 40);
+    assert_eq!(drawn(&app), (None, 2, 2), "today's file");
+    app.open_dest(&format!("/doks/pics.md@{sha}"));
+    draw(&app, 100, 40);
+    assert!(app.attach().unwrap().rev.is_some(), "pinned");
+    assert_eq!(drawn(&app), (Some(sha), 6, 6), "the file at the commit");
 }
 
 /// yaks-91d9 + yaks-c5d7: a dok in the document viewer draws a lone image

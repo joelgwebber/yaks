@@ -70,6 +70,39 @@ pub(crate) fn anchor_row(v: &AttachView, rows: &[detail::DLine], anchor: &Anchor
     })
 }
 
+/// What `link` names in `space` (`None`: no farm): the one resolution
+/// [`App::resolve`] and the inline-image layout ([`LazySpace`]) share.
+fn resolve_in(space: Option<&Space>, link: Link) -> Place {
+    match (space, link) {
+        (Some(s), link) => s.resolve(&s.read_url(link)),
+        (None, Link::Url(u)) => Place::Url(u),
+        (None, _) => Place::Missing("no farm to resolve the link against".into()),
+    }
+}
+
+/// [`App::resolve`] for a layout that resolves many links in one pass (the
+/// images of a document): the [`Space`] is made on the first link, not per
+/// link (it asks git where the code checkout is) and not at all when the
+/// document has no image to draw.
+pub(crate) struct LazySpace<'a> {
+    app: &'a App,
+    space: std::cell::OnceCell<Option<Space>>,
+}
+
+impl<'a> LazySpace<'a> {
+    pub(crate) fn new(app: &'a App) -> Self {
+        LazySpace {
+            app,
+            space: std::cell::OnceCell::new(),
+        }
+    }
+
+    pub(crate) fn resolve(&self, link: Link) -> Place {
+        let space = self.space.get_or_init(|| self.app.space());
+        resolve_in(space.as_ref(), link)
+    }
+}
+
 impl App {
     /// The farm root, when there is a farm.
     fn farm_root(&self) -> Option<PathBuf> {
@@ -243,11 +276,7 @@ impl App {
     /// What `link` names, by the farm's resolver. A URL on the code repo's
     /// own host reads as the commit or pinned file it names.
     pub(crate) fn resolve(&self, link: Link) -> Place {
-        match (self.space(), link) {
-            (Some(s), link) => s.resolve(&s.read_url(link)),
-            (None, Link::Url(u)) => Place::Url(u),
-            (None, _) => Place::Missing("no farm to resolve the link against".into()),
-        }
+        resolve_in(self.space().as_ref(), link)
     }
 
     /// What pane link `t` names; `None` for one that moves within the pane or

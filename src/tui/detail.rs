@@ -138,8 +138,13 @@ pub struct DLine {
 /// One row of the block an inline image reserves in the detail pane.
 #[derive(Clone, PartialEq, Debug)]
 pub struct ImageSlot {
-    /// The image file on disk.
+    /// The image file on disk (for a pinned image, where the farm has it
+    /// today: its bytes are read at `rev`).
     pub path: PathBuf,
+    /// The farm commit the picture is read at, for a pinned image.
+    pub rev: Option<String>,
+    /// Display columns the picture is indented by: its container's gutter.
+    pub x: u16,
     /// The image's size in cells.
     pub cols: u16,
     pub rows: u16,
@@ -147,15 +152,21 @@ pub struct ImageSlot {
     pub row: u16,
 }
 
-/// What the layout needs to reserve rows for inline images: where attachments
-/// live, the terminal's cell size in pixels, and the tallest an image without
-/// an explicit size may be. `None` (no farm, or `inline_images: false`) keeps
-/// every image a `🖼 alt` link row.
+/// What the layout needs to reserve rows for inline images: where the farm
+/// is, how a link resolves (`App::resolve`, the one resolver), the terminal's
+/// cell size in pixels, and the tallest an image without an explicit size
+/// may be. `None` (no farm, or `inline_images: false`) keeps every image a
+/// `🖼 alt` link row.
 #[derive(Clone, Copy)]
 pub struct ImageEnv<'a> {
     pub root: &'a Path,
     pub cell_px: (u16, u16),
     pub max_rows: u16,
+    /// The farm commit the document is pinned to (`x.md@sha`): its images,
+    /// unless they pin one themselves, are drawn as they were there.
+    pub rev: Option<&'a str>,
+    /// What a link names, as [`super::App::resolve`] says.
+    pub resolve: &'a dyn Fn(crate::links::Link) -> crate::locate::Place,
 }
 
 impl DLine {
@@ -688,33 +699,11 @@ pub(crate) fn md_rows<'k>(
     images: Option<&ImageEnv>,
 ) -> Vec<DLine> {
     let mut out = Vec::new();
-    // The images of a top-level paragraph reserve rows after the paragraph's
-    // last row, in order, each followed by its caption (yaks-0370); `pending`
-    // holds them until that row has gone out.
-    let mut pending: Vec<PendingImage> = Vec::new();
     for row in mdrender::render_in(text, width, known, from) {
-        // The blank row after the paragraph (a top-level paragraph has no
-        // container, so its rows are never blank) ends it: its images go here.
-        if row.text.trim().is_empty() {
-            out.extend(pending.drain(..).flat_map(|p| image_block(p, width)));
-        }
         let src = Src {
             block,
             lines: Some(row.lines),
         };
-        pending.extend(
-            row.images
-                .iter()
-                .filter(|img| img.top_level)
-                .filter_map(|img| {
-                    let slot = images.and_then(|env| image_slot(env, img, width));
-                    (slot.is_some() || img.caption.is_some()).then(|| PendingImage {
-                        src,
-                        slot,
-                        caption: img.caption.clone(),
-                    })
-                }),
-        );
         out.push(DLine {
             text: row.text,
             kind: Kind::Body,
@@ -725,42 +714,52 @@ pub(crate) fn md_rows<'k>(
             nowrap: row.nowrap,
             image: None,
         });
+        // The images of the text this row ends go right under it, in order,
+        // each followed by its caption (yaks-0370), indented to the
+        // container's gutter (yaks-bc4a).
+        for img in row.images {
+            let slot = images.and_then(|env| image_slot(env, &img, width));
+            if slot.is_some() || img.caption.is_some() {
+                out.extend(image_block(src, slot, img, width));
+            }
+        }
     }
-    out.extend(pending.drain(..).flat_map(|p| image_block(p, width)));
     out
 }
 
-/// An image of a paragraph, waiting for the paragraph's last row: the picture
-/// when it is drawn in place, and its caption (the markdown title) whether it
-/// is drawn or not.
-struct PendingImage {
+/// The rows under a paragraph for one of its images: the picture's reserved
+/// rows, then the caption wrapped to `width`, dim and italic. Each row starts
+/// with the container's prefixes (a quote's bar runs down beside the picture
+/// and its caption), and the picture and caption are indented past them.
+fn image_block(
     src: Src,
     slot: Option<ImageSlot>,
-    caption: Option<String>,
-}
-
-/// The rows under a paragraph for one of its images: the picture's reserved
-/// rows, then the caption wrapped to `width`, dim and italic.
-fn image_block(p: PendingImage, width: usize) -> Vec<DLine> {
-    let mut out: Vec<DLine> = p
-        .slot
-        .map(|s| image_rows((p.src, s)).collect())
+    img: mdrender::MdImage,
+    width: usize,
+) -> Vec<DLine> {
+    let gutter = &img.gutter;
+    let mut out: Vec<DLine> = slot
+        .map(|s| image_rows(src, s, gutter).collect())
         .unwrap_or_default();
-    if let Some(caption) = p.caption {
+    if let Some(caption) = img.caption {
         let chars: Vec<char> = caption.chars().collect();
-        for (s, e) in wrap_ranges(&chars, width.max(1)) {
+        let at = gutter.text.chars().count();
+        let avail = width.saturating_sub(gutter.cols()).max(8);
+        for (s, e) in wrap_ranges(&chars, avail) {
             let text: String = chars[s..e].iter().collect();
+            let mut md = gutter.spans.clone();
+            md.push(MdSpan {
+                start: at,
+                len: e - s,
+                style: super::palette::caption(),
+            });
             out.push(DLine {
-                md: vec![MdSpan {
-                    start: 0,
-                    len: e - s,
-                    style: super::palette::caption(),
-                }],
-                text,
+                md,
+                text: format!("{}{text}", gutter.text),
                 kind: Kind::Body,
                 links: vec![],
                 cont: false,
-                src: Some(p.src),
+                src: Some(src),
                 nowrap: None,
                 image: None,
             });
@@ -769,39 +768,78 @@ fn image_block(p: PendingImage, width: usize) -> Vec<DLine> {
     out
 }
 
-/// The image of `img` if it is drawn in place: it is a whole top-level
-/// paragraph, a local attachment (`<id>/<file>`) or a farm file from the root
-/// (`/sources/<id>/shot.png`, yaks-c5d7) whose header an image decoder can
-/// read, sized by [`imagesize::cells`] from that header alone (no decode, so
-/// laying out a yak never waits on its pictures). The slot is for row 0.
+/// The picture of `img` if it is drawn in place: what it names, resolved as a
+/// link is ([`ImageEnv::resolve`]), is an image file of the farm, a yak's
+/// attachment or a farm file, today's or pinned to a commit (`@<sha>`, the
+/// pin of the document it is in when it has none), whose header an image
+/// decoder can read, sized by [`imagesize::cells`] from that header alone (no
+/// decode, so laying out a yak never waits on its pictures). The slot is for
+/// row 0.
 fn image_slot(env: &ImageEnv, img: &mdrender::MdImage, pane_cols: usize) -> Option<ImageSlot> {
-    if !img.top_level || img.target.contains("://") {
+    use crate::locate::Place;
+    let link = match &img.target {
+        Target::Url(u) => crate::links::Link::Url(u.clone()),
+        t => t.as_link()?,
+    };
+    let (rel, rev) = match (env.resolve)(link) {
+        Place::Attachment { id, name, .. } => {
+            let path = crate::farm::attachment_path(env.root, &id, &name)?;
+            let rel = path.strip_prefix(env.root).ok()?.to_str()?.to_string();
+            (rel, env.rev.map(String::from))
+        }
+        Place::FarmFile { rel, rev, .. } => (
+            crate::locate::farm_file_in(env.root, &rel).into_owned(),
+            rev.or_else(|| env.rev.map(String::from)),
+        ),
+        _ => return None,
+    };
+    if !crate::store::is_image_name(&rel) {
         return None;
     }
-    let path = if let Some(farm_rel) = img.target.strip_prefix('/') {
-        if !crate::store::is_image_name(farm_rel) {
-            return None;
-        }
-        let p = env.root.join(farm_rel);
-        p.is_file().then_some(p)?
-    } else {
-        let rel = img.target.strip_prefix(".yaks/").unwrap_or(&img.target);
-        let (id, name) = rel.split_once('/')?;
-        let name = crate::links::percent_decode(name);
-        if !crate::store::is_image_name(&name) {
-            return None;
-        }
-        crate::farm::locate_attachment(env.root, id, &name)?.path
+    let path = env.root.join(&rel);
+    let (w, h) = match &rev {
+        None => image_dims(&path)?,
+        Some(rev) => pinned_dims(env.root, &rel, rev)?,
     };
-    let (w, h) = image_dims(&path)?;
-    let pane = pane_cols.min(u16::MAX as usize) as u16;
+    let x = img.gutter.cols();
+    let avail = pane_cols.saturating_sub(x).max(1);
+    let pane = avail.min(u16::MAX as usize) as u16;
     let (cols, rows) = super::imagesize::cells(img.size, (w, h), env.cell_px, pane, env.max_rows);
     Some(ImageSlot {
         path,
+        rev,
+        x: x.min(u16::MAX as usize) as u16,
         cols,
         rows,
         row: 0,
     })
+}
+
+thread_local! {
+    /// The pixel size of a pinned image, by (farm, path, rev). A commit never
+    /// changes, so a layout (every resize, every keypress that rebuilds one)
+    /// asks git for it once.
+    static PINNED_DIMS: std::cell::RefCell<HashMap<(PathBuf, String, String), Option<(u32, u32)>>> =
+        Default::default();
+}
+
+/// The pixel size of the image `rel` of the farm at `root` as it was at
+/// `rev`, read through git (an LFS file as its content,
+/// [`crate::links::read_bytes_at`]), the way the viewer reads it.
+fn pinned_dims(root: &Path, rel: &str, rev: &str) -> Option<(u32, u32)> {
+    let key = (root.to_path_buf(), rel.to_string(), rev.to_string());
+    if let Some(d) = PINNED_DIMS.with(|c| c.borrow().get(&key).copied()) {
+        return d;
+    }
+    let dims = (|| {
+        let bytes = crate::links::read_bytes_at(root, rel, Some(rev)).ok()?;
+        if bytes.len() as u64 > super::imageview::IMAGE_MAX_BYTES {
+            return None;
+        }
+        bytes_dims(&bytes, rel)
+    })();
+    PINNED_DIMS.with(|c| c.borrow_mut().insert(key, dims));
+    dims
 }
 
 /// The pixel size of the image at `path`: from its header for a raster image
@@ -821,8 +859,26 @@ fn image_dims(path: &Path) -> Option<(u32, u32)> {
             .into_dimensions()
             .ok();
     }
-    let svg = super::imageview::read_svg(path)?;
-    let png = super::imageview::svg_png(&svg, super::cache::svg_cache_base().as_deref())?;
+    svg_dims(&super::imageview::read_svg(path)?)
+}
+
+/// [`image_dims`] for image `name` whose content is `bytes` (a pinned file).
+fn bytes_dims(bytes: &[u8], name: &str) -> Option<(u32, u32)> {
+    if Path::new(name)
+        .extension()
+        .is_some_and(|e| e.eq_ignore_ascii_case("svg"))
+    {
+        return svg_dims(bytes);
+    }
+    image::ImageReader::new(std::io::Cursor::new(bytes))
+        .with_guessed_format()
+        .ok()?
+        .into_dimensions()
+        .ok()
+}
+
+fn svg_dims(svg: &[u8]) -> Option<(u32, u32)> {
+    let png = super::imageview::svg_png(svg, super::cache::svg_cache_base().as_deref())?;
     image::ImageReader::new(std::io::Cursor::new(png))
         .with_guessed_format()
         .ok()?
@@ -842,13 +898,18 @@ pub fn cursor_stops(lines: &[DLine]) -> Vec<usize> {
 
 /// The blank rows an inline image reserves, each tagged with its slot. They
 /// are body rows of the image's paragraph (same [`Src`]), so `E`, yank and
-/// block navigation treat them as the paragraph they belong to.
-fn image_rows((src, slot): (Src, ImageSlot)) -> impl Iterator<Item = DLine> {
+/// block navigation treat them as the paragraph they belong to. Inside a
+/// container each starts with its prefixes, as a blank row there does.
+fn image_rows<'g>(
+    src: Src,
+    slot: ImageSlot,
+    gutter: &'g mdrender::MdGutter,
+) -> impl Iterator<Item = DLine> + 'g {
     (0..slot.rows).map(move |row| DLine {
-        text: String::new(),
+        text: gutter.text.trim_end().to_string(),
         kind: Kind::Body,
         links: vec![],
-        md: vec![],
+        md: gutter.spans.clone(),
         cont: false,
         src: Some(src),
         nowrap: None,

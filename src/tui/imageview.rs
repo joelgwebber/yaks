@@ -200,12 +200,18 @@ impl App {
 /// the visible ones are rebuilt (a handful covers any yak a person scrolls).
 const INLINE_CACHE_MAX: usize = 8;
 
-/// Inline images ready to draw, by (file, its mtime in ns, columns, rows). A
-/// file that failed to decode is remembered as `None` so a broken image is not
-/// retried every frame; a new mtime is a new key, so an edited file reloads.
+/// What identifies a decoded inline image: the file, the farm commit it is
+/// read at (`None`: the file on disk), its mtime in ns (0 for a pinned one:
+/// a commit never changes), and the cells it is encoded for. The rev is part
+/// of the key because a pinned picture and today's file share a path.
+type InlineKey = (PathBuf, Option<String>, u128, u16, u16);
+
+/// Inline images ready to draw, by [`InlineKey`]. A file that failed to
+/// decode is remembered as `None` so a broken image is not retried every
+/// frame; a new mtime is a new key, so an edited file reloads.
 #[derive(Default)]
 pub(crate) struct InlineCache {
-    ready: HashMap<(PathBuf, u128, u16, u16), Option<SlicedProtocol>>,
+    ready: HashMap<InlineKey, Option<SlicedProtocol>>,
 }
 
 #[cfg(test)]
@@ -223,11 +229,25 @@ fn mtime_ns(path: &Path) -> u128 {
         .map_or(0, |d| d.as_nanos())
 }
 
-/// Decode `path` and encode it for `cols`x`rows` cells. Done once per image
-/// and size, at first draw, and only for an image on screen.
-fn build_inline(app: &App, path: &Path, cols: u16, rows: u16) -> Option<SlicedProtocol> {
+/// Decode the slot's image and encode it for its `cols`x`rows` cells. Done
+/// once per image and size, at first draw, and only for an image on screen. A
+/// pinned image is read at its commit through git, as the viewer reads it
+/// (`App::farm_image_at`), an LFS file as its content.
+fn build_inline(app: &App, slot: &detail::ImageSlot) -> Option<SlicedProtocol> {
+    let (path, cols, rows) = (&slot.path, slot.cols, slot.rows);
     let name = path.file_name()?.to_str()?;
-    let img = decode_attachment(path, name)?;
+    let img = match &slot.rev {
+        None => decode_attachment(path, name)?,
+        Some(rev) => {
+            let root = app.farm.as_ref()?.root();
+            let rel = path.strip_prefix(root).ok()?.to_str()?;
+            let bytes = crate::links::read_bytes_at(root, rel, Some(rev)).ok()?;
+            if bytes.len() as u64 > IMAGE_MAX_BYTES {
+                return None;
+            }
+            decode_bytes(&bytes, name)?
+        }
+    };
     // Stretch to exactly the reserved cells (the layout already kept the aspect
     // to within a cell), so no padding strip shows where rounding left a
     // remainder, and an author's `=50%` of a small image is enlarged to fit.
@@ -275,7 +295,12 @@ pub(crate) fn render_inline_images(
         }
         let key = (
             slot.path.clone(),
-            mtime_ns(&slot.path),
+            slot.rev.clone(),
+            if slot.rev.is_some() {
+                0
+            } else {
+                mtime_ns(&slot.path)
+            },
             slot.cols,
             slot.rows,
         );
@@ -286,8 +311,12 @@ pub(crate) fn render_inline_images(
         let proto = cache
             .ready
             .entry(key)
-            .or_insert_with(|| build_inline(app, &slot.path, slot.cols, slot.rows));
+            .or_insert_with(|| build_inline(app, slot));
         if let Some(proto) = proto {
+            // Indented to the container's gutter: a narrower area, so the
+            // clip at the pane's right edge stays the picture's.
+            let x = slot.x.min(area.width);
+            let area = Rect::new(area.x + x, area.y, area.width - x, area.height);
             frame.render_widget(
                 SlicedImage::new(proto, SignedPosition::from((0, top as i16))),
                 area,

@@ -158,11 +158,13 @@ impl App {
         let key = ViewerRowsKey {
             data_gen: self.data_gen,
             width,
-            images: self.image_env().map(|e| (e.cell_px, e.max_rows)),
+            images: self.image_key(),
         };
         let build = || {
             let known: HashSet<&str> = self.all.iter().map(|t| t.id.as_str()).collect();
-            v.rows(width, &known, self.image_env().as_ref())
+            let space = super::follow::LazySpace::new(self);
+            let resolve = |l| space.resolve(l);
+            v.rows(width, &known, self.image_env(&resolve).as_ref())
         };
         if let Some(c) = &*v.rows_cache.borrow() {
             if c.key == key {

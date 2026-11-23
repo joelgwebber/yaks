@@ -63,7 +63,7 @@ impl App {
             loc,
             width: self.detail_width.get() as usize,
             slot: self.edit_slot(),
-            images: self.image_env().map(|e| (e.cell_px, e.max_rows)),
+            images: self.image_key(),
             minute: self.clock.minute(),
         };
         if let Some(c) = &*self.dlines_cache.borrow() {
@@ -90,7 +90,9 @@ impl App {
         };
         let width = self.detail_width.get() as usize;
         let slot = self.edit_slot();
-        let env = self.image_env();
+        let space = super::follow::LazySpace::new(self);
+        let resolve = |l| space.resolve(l);
+        let env = self.image_env(&resolve);
         let lines = detail::build_at(
             t,
             &self.all,
@@ -115,16 +117,29 @@ impl App {
     /// off (`inline_images: false`) or there is no farm to resolve attachments
     /// in. No image is taller than two thirds of the detail pane unless the
     /// author asked for a size.
-    pub(crate) fn image_env(&self) -> Option<detail::ImageEnv<'_>> {
-        if !self.inline_images {
+    pub(crate) fn image_env<'a>(
+        &'a self,
+        resolve: &'a dyn Fn(crate::links::Link) -> crate::locate::Place,
+    ) -> Option<detail::ImageEnv<'a>> {
+        let (cell_px, max_rows) = self.image_key()?;
+        Some(detail::ImageEnv {
+            root: self.farm.as_ref()?.root(),
+            cell_px,
+            max_rows,
+            rev: None,
+            resolve,
+        })
+    }
+
+    /// What of the inline-image layout a layout cache must key on (the cell
+    /// size and the row cap), or `None` when images are off. Cheap, so a
+    /// cache can ask it every frame; [`App::image_env`] is for building.
+    pub(crate) fn image_key(&self) -> Option<((u16, u16), u16)> {
+        if !self.inline_images || self.farm.is_none() {
             return None;
         }
         let font = self.picker.font_size();
-        Some(detail::ImageEnv {
-            root: self.farm.as_ref()?.root(),
-            cell_px: (font.width, font.height),
-            max_rows: (self.detail_page * 2 / 3).max(4),
-        })
+        Some(((font.width, font.height), (self.detail_page * 2 / 3).max(4)))
     }
 
     /// `h`/`l` on a no-wrap block under the line cursor: scroll that block
