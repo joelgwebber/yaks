@@ -29,6 +29,7 @@ mod land;
 mod links;
 mod locate;
 mod markdown_lint;
+mod matcher;
 mod mergedriver;
 mod migrate;
 mod migrate10;

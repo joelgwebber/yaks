@@ -35,6 +35,10 @@ notify = "6"
 arboard = { version = "3", features = ["wayland-data-control"] }
 png = "0.17"
 unicode-width = "0.2"
+# The shared text matcher (yaks-7d41): NFC/accent folding and UAX #29 word
+# boundaries. Case folding is the standard library's (no caseless crate).
+unicode-normalization = "0.1"
+unicode-segmentation = "1"
 pulldown-cmark = { version = "0.13", default-features = false }
 ratatui-image = { version = "11.1", default-features = false, features = ["crossterm"] }
 image = { version = "0.25", default-features = false, features = ["png", "jpeg", "gif", "webp"] }
