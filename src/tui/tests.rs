@@ -222,10 +222,10 @@ fn tab_after_prefix_autocompletes_and_replaces_the_typed_token() {
     typ(&mut app, "yak-a1");
     tab(&mut app);
     assert!(matches!(app.overlay, Overlay::Fuzzy(_)));
-    // Commit; the whole "yak-a1" is replaced by the picked id.
+    // Commit; the whole "yak-a1" is replaced by a link to the picked yak.
     handle_key(&mut app, KeyEvent::new(KeyCode::Enter, KeyModifiers::NONE));
     match &app.overlay {
-        Overlay::Edit(ed) => assert_eq!(ed.text(), "a1"),
+        Overlay::Edit(ed) => assert_eq!(ed.text(), "[a1](/a1/yaks/a1.md)"),
         _ => panic!("expected to return to the editor"),
     }
 }
@@ -338,7 +338,7 @@ fn set_sample_doks(app: &mut App) {
 }
 
 #[test]
-fn tab_after_a_dok_link_opens_the_dok_picker_and_replaces_the_token() {
+fn tab_after_a_dok_path_opens_the_one_picker_and_replaces_the_token_with_a_link() {
     let mut app = sample();
     set_sample_doks(&mut app);
     open_body_editor(&mut app);
@@ -346,19 +346,21 @@ fn tab_after_a_dok_link_opens_the_dok_picker_and_replaces_the_token() {
     tab(&mut app);
     match &app.overlay {
         Overlay::Fuzzy(fp) => {
-            assert_eq!(fp.query_text(), "des");
-            assert!(fp.doks.is_some(), "a dok picker, not the yak picker");
-            // Only doks, matching `des` by path: the design dok first.
-            let rows = crate::tui::fuzzy::dok_candidates(fp);
-            assert_eq!(rows[0].0, "doks/design/layout.md");
-            assert!(rows.iter().all(|(p, _)| !p.starts_with("sources/")));
+            // The typed path seeds the query whole, so the path-prefix tier
+            // matches: the design dok first.
+            assert_eq!(fp.query_text(), "doks/des");
+            let rows = crate::tui::fuzzy::candidates(&app, fp);
+            assert_eq!(rows[0].key, "doks/design/layout.md");
+            assert_eq!(rows[0].kind, crate::tui::fuzzy::PickKind::Dok);
         }
-        _ => panic!("expected the dok picker"),
+        _ => panic!("expected the picker"),
     }
     insta::assert_snapshot!("dok_picker_over_editor", draw(&app, 72, 14));
     handle_key(&mut app, KeyEvent::new(KeyCode::Enter, KeyModifiers::NONE));
     match &app.overlay {
-        Overlay::Edit(ed) => assert_eq!(ed.text(), "see /doks/design/layout.md"),
+        Overlay::Edit(ed) => {
+            assert_eq!(ed.text(), "see [Layout design](/doks/design/layout.md)")
+        }
         _ => panic!("expected to return to the editor"),
     }
 }
@@ -370,7 +372,7 @@ fn tab_after_a_herd_dok_link_completes_with_the_herd_path() {
     open_body_editor(&mut app);
     typ(&mut app, "[x](/yaks/doks/no");
     tab(&mut app);
-    assert!(matches!(&app.overlay, Overlay::Fuzzy(fp) if fp.query_text() == "no"));
+    assert!(matches!(&app.overlay, Overlay::Fuzzy(fp) if fp.query_text() == "yaks/doks/no"));
     handle_key(&mut app, KeyEvent::new(KeyCode::Enter, KeyModifiers::NONE));
     match &app.overlay {
         Overlay::Edit(ed) => assert_eq!(ed.text(), "[x](/yaks/doks/notes/desk.md"),
@@ -381,7 +383,7 @@ fn tab_after_a_herd_dok_link_completes_with_the_herd_path() {
 #[test]
 fn tab_after_a_non_dok_path_is_a_plain_tab() {
     // A relative link, a heading anchor and a reserved "herd" are no dok link.
-    for text in ["../doks/x", "/doks", "/sources/doks/x", "/doks/x#top"] {
+    for text in ["../doks/x", "/doks", "/docs/doks/x", "/doks/x#top"] {
         let mut app = sample();
         open_body_editor(&mut app);
         typ(&mut app, text);
@@ -4338,11 +4340,11 @@ fn list_scroll_up_moves_viewport_minimally() {
 
 #[test]
 fn hash_opens_goto_picker_and_enter_jumps_to_detail() {
-    // `#` opens the fuzzy picker over every yak; typing an id and Enter jumps
-    // to its detail — across views — and records o/i history (yaks-63f3).
+    // `#` opens the fuzzy picker over every yak and document; typing an id and
+    // Enter jumps to its detail — across views — and records o/i history (yaks-63f3).
     let mut app = sample(); // Hairy view, cursor on a0; b0 is Shaving
     handle_key(&mut app, key('#'));
-    assert!(matches!(&app.overlay, Overlay::Fuzzy(fp) if fp.label == "Go to yak"));
+    assert!(matches!(&app.overlay, Overlay::Fuzzy(fp) if fp.label == "Go to"));
     press(&mut app, "b0");
     insta::assert_snapshot!("goto_picker_with_id_typed", draw(&app, 72, 14));
     enter_key(&mut app);
@@ -4367,6 +4369,122 @@ fn hash_from_detail_pane_matches_title_too() {
     assert_eq!(app.selected_id().as_deref(), Some("a1"));
 }
 
+fn set_goto_doks(app: &mut App) {
+    use crate::tui::doks_tab::{DocGroup, DoksEntry};
+    let entry = |path: &str, title: &str, group| DoksEntry {
+        path: path.into(),
+        title: title.into(),
+        kind: "note".into(),
+        tags: vec![],
+        group,
+        text: String::new(),
+    };
+    app.set_doks_entries(vec![
+        entry("doks/design/layout.md", "Layout design", DocGroup::Dok),
+        entry("doks/research/a0-notes.md", "Notes", DocGroup::Dok),
+        entry("sources/2026-01-01-abcd.md", "A paper", DocGroup::Source),
+        entry(
+            "sessions/2026/01/02-x.md",
+            "Session on layout",
+            DocGroup::Session,
+        ),
+    ]);
+}
+
+fn goto_rows(app: &App) -> Vec<(crate::tui::fuzzy::PickKind, String)> {
+    let Overlay::Fuzzy(fp) = &app.overlay else {
+        panic!("expected the picker")
+    };
+    crate::tui::fuzzy::candidates(app, fp)
+        .iter()
+        .map(|c| (c.kind, c.key.to_string()))
+        .collect()
+}
+
+#[test]
+fn hash_finds_a_dok_a_source_and_a_session_by_title_and_path() {
+    use crate::tui::fuzzy::PickKind::*;
+    let mut app = sample();
+    set_goto_doks(&mut app);
+    handle_key(&mut app, key('#'));
+    // Title match across kinds: a dok and a session mention "layout".
+    press(&mut app, "layout");
+    assert_eq!(
+        goto_rows(&app),
+        vec![
+            (Dok, "doks/design/layout.md".to_string()),
+            (Session, "sessions/2026/01/02-x.md".to_string()),
+        ]
+    );
+    // A path prefix (`doks/`) ranks before a path substring and a title match.
+    let mut app = sample();
+    set_goto_doks(&mut app);
+    handle_key(&mut app, key('#'));
+    press(&mut app, "sources/");
+    assert_eq!(
+        goto_rows(&app),
+        vec![(Source, "sources/2026-01-01-abcd.md".to_string())]
+    );
+}
+
+#[test]
+fn hash_ranks_id_prefix_then_substring_then_title_across_kinds() {
+    use crate::tui::fuzzy::PickKind::*;
+    // The yak `a0` is an id prefix; the dok `a0-notes` holds `a0` in its path
+    // (substring); a title match comes last.
+    let mut app = sample();
+    set_goto_doks(&mut app);
+    handle_key(&mut app, key('#'));
+    press(&mut app, "a0");
+    let rows = goto_rows(&app);
+    assert_eq!(rows[0], (Yak, "a0".to_string()));
+    assert_eq!(rows[1], (Dok, "doks/research/a0-notes.md".to_string()));
+}
+
+#[test]
+fn hash_enter_on_a_dok_opens_it_in_the_viewer_and_o_comes_back() {
+    let (_dir, farm) = temp_farm(&[
+        task("a0", "Root A", Status::Hairy, 2, None),
+        task("l1", "Layout of the board", Status::Hairy, 3, None),
+    ]);
+    std::fs::create_dir_all(farm.root().join("doks")).unwrap();
+    std::fs::write(
+        farm.root().join("doks/layout.md"),
+        "---\ntitle: Layout design\nkind: note\n---\n\nbody text\n",
+    )
+    .unwrap();
+    let mut app = App::with_farm(farm).unwrap();
+    handle_key(&mut app, key('#'));
+    press(&mut app, "layout");
+    insta::assert_snapshot!("goto_picker_yak_and_dok_rows", draw(&app, 72, 14));
+    enter_key(&mut app);
+    assert!(matches!(app.overlay, Overlay::None));
+    assert!(
+        app.attach()
+            .is_some_and(|v| v.path.ends_with("doks/layout.md")),
+        "the dok opens in the viewer"
+    );
+    handle_key(&mut app, key('o'));
+    assert!(app.attach().is_none());
+    assert_eq!(app.selected_id().as_deref(), Some("a0"));
+}
+
+#[test]
+fn dependency_and_reparent_pickers_offer_only_yaks() {
+    for k in ['D', 'R'] {
+        let mut app = sample();
+        set_goto_doks(&mut app);
+        handle_key(&mut app, key(k));
+        let rows = goto_rows(&app);
+        assert!(!rows.is_empty(), "{k}: yak rows");
+        assert!(
+            rows.iter()
+                .all(|(kind, _)| *kind == crate::tui::fuzzy::PickKind::Yak),
+            "{k}: only yaks"
+        );
+    }
+}
+
 #[test]
 fn b_opens_references_picker_over_incoming_yaks_and_enter_goes() {
     // `B` lists only the yaks that point at the selected one, each tagged with
@@ -4389,9 +4507,9 @@ fn b_opens_references_picker_over_incoming_yaks_and_enter_goes() {
         panic!("B must open the fuzzy picker")
     };
     assert_eq!(fp.label, "References to a0");
-    let rows: Vec<(String, String)> = fuzzy_candidates(&app.all, fp)
+    let rows: Vec<(String, String)> = crate::tui::fuzzy::candidates(&app, fp)
         .iter()
-        .map(|t| (t.id.clone(), fp.only.as_ref().unwrap()[&t.id].clone()))
+        .map(|c| (c.key.to_string(), fp.only.as_ref().unwrap()[c.key].clone()))
         .collect();
     let s = |a: &str, b: &str| (a.to_string(), b.to_string());
     assert_eq!(rows, vec![s("a1", "child"), s("a2", "child, depends")]);
@@ -4406,9 +4524,9 @@ fn b_opens_references_picker_over_incoming_yaks_and_enter_goes() {
     let Overlay::Fuzzy(fp) = &app.overlay else {
         panic!("B must open the fuzzy picker from detail")
     };
-    let ids: Vec<&str> = fuzzy_candidates(&app.all, fp)
+    let ids: Vec<&str> = crate::tui::fuzzy::candidates(&app, fp)
         .iter()
-        .map(|t| t.id.as_str())
+        .map(|c| c.key)
         .collect();
     assert_eq!(ids, vec!["a0", "b0"]);
     press(&mut app, "b0");
@@ -8481,6 +8599,7 @@ fn an_empty_query_lists_known_tags_first_then_by_count() {
         len: 0,
         seed: String::new(),
         kind: crate::tui::editor::CompleteKind::Tag,
+        in_dest: false,
     });
     let Overlay::Fuzzy(fp) = &app.overlay else {
         panic!("expected the tag picker");

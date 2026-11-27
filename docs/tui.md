@@ -418,10 +418,12 @@ the ancestors of a match). In a list, `n`/`N` with no query set make the last
 in-pane search the query (with one set they do nothing; `N` is the previous
 match on every row). `Esc` on a list clears the query first; the next `Esc`
 reverts the facets to the view. `V` saves the facets (the drawer's search row),
-not the query. `#` go to any yak (list or detail pane:
-a picker over every yak — type an id fragment like `a1b2`, the full id, or
-title words, then `Enter` opens its detail like following a link, the list
-staying where it is, and records the jump so `o` comes back); `f` filter drawer; `Esc` clear the query, then
+not the query. `#` go to anything (list or detail pane, the viewers and the
+directory and commit views: one picker over every yak, dok, source and session
+note, each row showing its kind — type an id fragment like `a1b2`, a path like
+`doks/design/`, or title words, then `Enter` opens the pick like following a
+link to it: a yak's detail, a document in the viewer, the list staying where it
+is, and records the jump so `o` comes back); `f` filter drawer; `Esc` clear the query, then
 revert the filter to the active view.
 
 **The search register** — `/` in a yak's detail pane or in a dok or attachment
@@ -994,14 +996,18 @@ row also close it (the click selects the row). `q` quits, as everywhere, and
 
 ![A yak's detail pane, its cursor on a link to a dok section, the same peek pane under the lines](assets/tui-yak-peek.svg)
 
-- **Completing a dok link**: in any multi-line editor, `Tab` after `/doks/…`
-  or `/<herd>/doks/…` (the farm-root link form, typed as far as you like) opens
-  a picker over the farm's doks, seeded with what follows `doks/`, and the hint
-  line says `Tab → complete dok link`. Rows show the dok's `/path` and title;
-  `Enter` replaces the typed token with the full farm-root path
-  (`/doks/design/x.md`), `Ctrl-C` (or `Esc` out of Normal mode) leaves it as typed. It is the same
-  picker as `Tab` after `<prefix>-` for a yak id; heading anchors (`#…`),
-  relative links and sources are not completed.
+- **Completing a link**: in any multi-line editor, `Tab` after `<prefix>-…`
+  (a yak id) or after a farm-root document path (`/doks/…`, `/<herd>/doks/…`,
+  `/sources/…`, `/sessions/…`, typed as far as you like) opens the same picker
+  as `#` over every yak, dok, source and session note, seeded with what you
+  typed, and the hint line says `Tab → complete link`. `Enter` replaces the
+  typed token with a markdown link to the pick: `[yaks-1a2b](/yaks/yaks/yaks-1a2b.md)`
+  for a yak, `[Title](/doks/design/x.md)` for a document (the file name when it
+  has no title). When the token sits right after `](`, as in `[text](/doks/de`,
+  only the destination is inserted. `Ctrl-C` (or `Esc` out of Normal mode)
+  leaves the text as typed. Heading anchors (`#…`) and relative links are not
+  completed. Add-dependency (`D`) and reparent (`R`) use the same picker
+  showing yaks only.
 - **Completing a tag**: in any tags field (the create/edit form's `Tags`, the
   `T` editor, and the filter drawer's tags row), `Tab` on a partial tag (the
   text since the last comma or space) opens the same picker, seeded with it,

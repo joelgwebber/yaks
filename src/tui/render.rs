@@ -1633,8 +1633,7 @@ pub(crate) fn render_status(app: &App, frame: &mut Frame, area: Rect) {
     };
     if let Some(c) = ref_context {
         let what = match c.kind {
-            CompleteKind::Yak => "yak",
-            CompleteKind::Dok => "dok link",
+            CompleteKind::Link => "link",
             CompleteKind::Tag => "tag",
         };
         frame.render_widget(

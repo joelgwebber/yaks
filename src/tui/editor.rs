@@ -257,10 +257,11 @@ pub(crate) fn token_before_cursor(state: &RefCell<EditorState>) -> (String, usiz
 /// What Tab completes at the cursor.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum CompleteKind {
-    /// A yak id, after `<prefix>-`.
-    Yak,
-    /// A dok's farm-root link path, after `/doks/` or `/<herd>/doks/`.
-    Dok,
+    /// A link to any yak, dok, source or session note: after `<prefix>-`
+    /// (a yak id) or at the start of a farm-root path (`/doks/`,
+    /// `/<herd>/doks/`, `/sources/`, `/sessions/`). One picker offers them all
+    /// ([`super::fuzzy::candidates`]).
+    Link,
     /// A tag, in a tags field: the form's, the `T` editor's or the filter
     /// drawer's ([`tag_completion`]).
     Tag,
@@ -274,6 +275,9 @@ pub(crate) struct Completion {
     pub(crate) len: usize,
     pub(crate) seed: String,
     pub(crate) kind: CompleteKind,
+    /// The token sits in a link's destination (`[text](` just before it): the
+    /// pick inserts only the destination, not a whole `[text](dest)` link.
+    pub(crate) in_dest: bool,
 }
 
 /// The run of path chars ending at the cursor — a farm-root link being typed
@@ -294,30 +298,53 @@ fn path_before_cursor(state: &RefCell<EditorState>) -> (String, usize) {
     (tok, before.len() - i)
 }
 
-/// The text after a dok-root start in `tok`: `/doks/…` or `/<herd>/doks/…`
-/// (the farm-root link form; the herd is one non-reserved path segment).
-fn dok_link_tail(tok: &str) -> Option<&str> {
-    let rest = tok.strip_prefix('/')?;
-    if let Some(tail) = rest.strip_prefix("doks/") {
-        return Some(tail);
-    }
-    let (herd, rest) = rest.split_once('/')?;
-    if herd.is_empty() || crate::store::RESERVED_HERD_NAMES.contains(&herd) {
-        return None;
-    }
-    rest.strip_prefix("doks/")
+/// Whether the `len` chars before the cursor are the start of a link's
+/// destination: a `(` right before them.
+fn in_link_dest(state: &RefCell<EditorState>, len: usize) -> bool {
+    let st = state.borrow();
+    let full = st.lines.to_string();
+    let line = full.split('\n').nth(st.cursor.row).unwrap_or("");
+    st.cursor
+        .col
+        .checked_sub(len + 1)
+        .and_then(|i| line.chars().nth(i))
+        == Some('(')
 }
 
-/// The completion context at the cursor, if any. A dok link (`/doks/…`,
-/// `/<herd>/doks/…`) is checked first, since its last segment can itself look
-/// like a yak ref; then a `<prefix>-…` yak ref token.
+/// Whether `tok` starts a farm-root document path: `/doks/…`,
+/// `/<herd>/doks/…` (the herd is one non-reserved path segment), `/sources/…`
+/// or `/sessions/…`.
+fn is_doc_path(tok: &str) -> bool {
+    let Some(rest) = tok.strip_prefix('/') else {
+        return false;
+    };
+    if ["doks/", "sources/", "sessions/"]
+        .iter()
+        .any(|d| rest.starts_with(d))
+    {
+        return true;
+    }
+    let Some((herd, rest)) = rest.split_once('/') else {
+        return false;
+    };
+    !herd.is_empty()
+        && !crate::store::RESERVED_HERD_NAMES.contains(&herd)
+        && rest.starts_with("doks/")
+}
+
+/// The completion context at the cursor, if any. A document path (`/doks/…`,
+/// `/<herd>/doks/…`, `/sources/…`, `/sessions/…`) is checked first, since its
+/// last segment can itself look like a yak ref; then a `<prefix>-…` yak ref
+/// token. The path seeds the picker whole (minus the leading `/`), so it
+/// matches the candidates' paths by prefix.
 pub(crate) fn completion_context(state: &RefCell<EditorState>, prefix: &str) -> Option<Completion> {
     let (path, path_len) = path_before_cursor(state);
-    if let Some(tail) = dok_link_tail(&path) {
+    if is_doc_path(&path) {
         return Some(Completion {
             len: path_len,
-            seed: tail.to_string(),
-            kind: CompleteKind::Dok,
+            seed: path[1..].to_string(),
+            kind: CompleteKind::Link,
+            in_dest: in_link_dest(state, path_len),
         });
     }
     let (tok, len) = token_before_cursor(state);
@@ -325,7 +352,8 @@ pub(crate) fn completion_context(state: &RefCell<EditorState>, prefix: &str) -> 
         .map(|tail| Completion {
             len,
             seed: tail.to_string(),
-            kind: CompleteKind::Yak,
+            kind: CompleteKind::Link,
+            in_dest: in_link_dest(state, len),
         })
 }
 
@@ -346,6 +374,7 @@ pub(crate) fn tag_completion(state: &RefCell<EditorState>) -> Option<Completion>
         len: before.len() - i,
         seed: before[i..].iter().collect(),
         kind: CompleteKind::Tag,
+        in_dest: false,
     })
 }
 

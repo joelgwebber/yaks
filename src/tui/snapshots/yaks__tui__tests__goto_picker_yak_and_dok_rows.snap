@@ -1,0 +1,18 @@
+---
+source: src/tui/tests.rs
+expression: "draw(&app, 72, 14)"
+---
+ 🦬  Hairy (2)   🪒  Shaving (0)   🐑  Shorn (0)   🕒  Recent (2)   ⭐  Starr
+
+◂ Go to  (2 matches)
+│     dok     doks/layout.md Layout design
+│ 🦬   yak     l1 Layout of the board
+│
+│
+│
+│
+│
+│
+│
+│
+search: layout

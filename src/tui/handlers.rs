@@ -1121,16 +1121,26 @@ impl App {
         ));
     }
 
-    /// `#` — go to any yak by id or title: the fuzzy picker over every yak;
-    /// Enter jumps to its detail with o/i history (yaks-63f3).
+    /// `#` — go to anything by id, path or title: the one picker over yaks,
+    /// doks, sources and session notes; Enter opens the pick in the pane
+    /// through the link opener, with o/i history (yaks-63f3, yaks-958d).
     pub(crate) fn open_goto_picker(&mut self) {
+        self.ensure_doks_loaded();
         self.overlay = Overlay::Fuzzy(FuzzyPick::new(
             self.editor_vim(),
-            "Go to yak".into(),
+            "Go to".into(),
             HashSet::new(),
             false,
             FuzzyAction::Goto,
         ));
+    }
+
+    /// The picker's documents: read the farm's doks, sources and sessions if
+    /// the Doks tab has not yet.
+    fn ensure_doks_loaded(&mut self) {
+        if self.doks.entries.is_none() {
+            self.reload_doks();
+        }
     }
 
     /// `B` — find references: the fuzzy picker over the yaks that point AT the
@@ -1191,41 +1201,26 @@ impl App {
     pub(crate) fn open_ref_picker(&mut self, c: &Completion) {
         let tag_items = match c.kind {
             CompleteKind::Tag => Some(self.tag_choices()),
-            _ => None,
+            CompleteKind::Link => None,
         };
-        let dok_items = match c.kind {
-            CompleteKind::Yak | CompleteKind::Tag => None,
-            CompleteKind::Dok => {
-                if self.doks.entries.is_none() {
-                    self.reload_doks();
-                }
-                Some(
-                    self.doks
-                        .entries
-                        .iter()
-                        .flatten()
-                        .filter(|e| e.group == DocGroup::Dok)
-                        .map(|e| (e.path.clone(), e.title.clone()))
-                        .collect::<Vec<_>>(),
-                )
-            }
-        };
+        if c.kind == CompleteKind::Link {
+            self.ensure_doks_loaded();
+        }
         let back = std::mem::replace(&mut self.overlay, Overlay::None);
-        let (label, action) = match c.kind {
-            CompleteKind::Yak => ("Insert yak reference", FuzzyAction::InsertRef),
-            CompleteKind::Dok => ("Insert dok link", FuzzyAction::InsertRef),
-            CompleteKind::Tag => ("Insert tag", FuzzyAction::InsertRef),
+        let label = match c.kind {
+            CompleteKind::Link => "Insert link",
+            CompleteKind::Tag => "Insert tag",
         };
         let mut fp = FuzzyPick::new(
             self.editor_vim(),
             label.into(),
             HashSet::new(),
             false,
-            action,
+            FuzzyAction::InsertRef,
         );
         fp.return_to = Some(Box::new(back));
         fp.replace_len = c.len;
-        fp.doks = dok_items;
+        fp.dest_only = c.in_dest;
         fp.tags = tag_items;
         // Pre-filter by whatever tail was already typed after the trigger.
         if !c.seed.is_empty() {
@@ -2433,7 +2428,7 @@ impl App {
                 }
             } else if down {
                 let total = match &self.overlay {
-                    Overlay::Fuzzy(fp) => fuzzy_total(&self.all, fp),
+                    Overlay::Fuzzy(fp) => fuzzy_total(self, fp),
                     _ => 0,
                 };
                 if let Overlay::Fuzzy(fp) = &mut self.overlay {
@@ -2728,45 +2723,38 @@ impl App {
     }
 
     pub(crate) fn commit_fuzzy(&mut self, fp: FuzzyPick) {
-        // A dok-link pick: the chosen farm-root path replaces the typed token.
-        if fp.doks.is_some() {
-            let picked = dok_candidates(&fp)
-                .get(fp.sel)
-                .map(|(p, _)| format!("/{p}"));
-            self.finish_insert(fp, picked);
-            return;
-        }
         // A tag pick: the chosen tag replaces the partial one in the form.
         if fp.tags.is_some() {
             let picked = tag_candidates(&fp).get(fp.sel).map(|(t, _)| t.clone());
             self.finish_insert(fp, picked);
             return;
         }
-        let cands = fuzzy_candidates(&self.all, &fp);
-        // Resolve the selection to a target: `None` = clear-parent row,
-        // `Some(id)` = a task, or bail if the selection points at nothing.
-        let target: Option<Option<String>> = if fp.allow_none {
-            if fp.sel == 0 {
-                Some(None)
-            } else {
-                cands.get(fp.sel - 1).map(|t| Some(t.id.clone()))
-            }
-        } else {
-            cands.get(fp.sel).map(|t| Some(t.id.clone()))
-        };
-        // Ref autocomplete: insert the picked id (if any) and always return to
-        // the stashed editor — even on an empty pick, so the editor is never lost.
+        let cands = candidates(self, &fp);
+        // Link completion: insert the picked link (if any) and always return
+        // to the stashed editor, even on an empty pick, so it is never lost.
         if let FuzzyAction::InsertRef = fp.action {
-            self.finish_insert(fp, target.flatten());
+            let link = cands
+                .get(fp.sel)
+                .map(|c| if fp.dest_only { c.dest() } else { c.link() });
+            self.finish_insert(fp, link);
             return;
         }
-        let Some(target) = target else {
+        // The selection: `None` = the clear-parent row, `Some` = a row. Bail
+        // if it points at nothing.
+        let picked = if fp.allow_none && fp.sel == 0 {
+            Some(None)
+        } else {
+            let at = fp.sel - (fp.allow_none as usize);
+            cands.get(at).map(|c| Some((c.kind, c.key.to_string())))
+        };
+        let Some(picked) = picked else {
             self.notification = Some("nothing selected".into());
             return;
         };
         match fp.action {
+            // Add-dependency and reparent offer only yaks (`offers_docs`).
             FuzzyAction::AddDep(id) => {
-                let Some(dep) = target else { return };
+                let Some((_, dep)) = picked else { return };
                 let Some(h) = &self.farm else { return };
                 match h.dep_add(&id, &dep) {
                     Ok(DepOutcome::Added) => {
@@ -2782,7 +2770,7 @@ impl App {
             }
             FuzzyAction::Reparent(id) => {
                 let Some(h) = &self.farm else { return };
-                match h.reparent(&id, target.clone()) {
+                match h.reparent(&id, picked.map(|(_, key)| key)) {
                     Ok(Reparent::Done { new_parent }) => {
                         self.reload();
                         self.notification = Some(match new_parent {
@@ -2794,11 +2782,12 @@ impl App {
                     Err(e) => self.notification = Some(format!("error: {e}")),
                 }
             }
-            FuzzyAction::Goto => {
-                if let Some(id) = target {
-                    self.goto_task(&id);
-                }
-            }
+            // The one opener: a yak's detail, a document in the viewer.
+            FuzzyAction::Goto => match picked {
+                Some((PickKind::Yak, id)) => self.goto_task(&id),
+                Some((_, path)) => self.open_farm_doc(&path, None, None),
+                None => {}
+            },
             FuzzyAction::InsertRef => unreachable!("InsertRef is handled before this match"),
         }
     }

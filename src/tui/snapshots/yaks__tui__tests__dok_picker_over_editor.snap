@@ -4,9 +4,8 @@ expression: "draw(&app, 72, 14)"
 ---
  🦬  Hairy (2)   🪒  Shaving (1)   🐑  Shorn (1)   🕒  Recent (4)   ⭐  Starr
 
-◂ Insert dok link  (2 matches)
-│ /doks/design/layout.md Layout design
-│ /yaks/doks/notes/desk.md Desk notes
+◂ Insert link  (1 matches)
+│     dok     doks/design/layout.md Layout design
 │
 │
 │
@@ -15,4 +14,5 @@ expression: "draw(&app, 72, 14)"
 │
 │
 │
-search: des
+│
+search: doks/des

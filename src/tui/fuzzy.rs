@@ -1,4 +1,4 @@
-//! The fuzzy task picker (add-dep / reparent / ref-autocomplete) and the inline
+//! The fuzzy picker (go to, add-dep / reparent, link completion) and the inline
 //! search box (list search + detail find). Split out of `tui.rs`
 //! (yaks-b1cc / b1cc/4). Both are single-line edtui editors; App owns their key
 //! handling and the render layer paints their query lines via
@@ -15,12 +15,14 @@ use ratatui::style::{Color, Modifier, Style};
 use ratatui::text::{Line, Span};
 use ratatui::widgets::{List, ListItem, ListState, Paragraph};
 
+use super::doks_tab::DocGroup;
 use super::{App, Overlay, make_handler};
-use crate::model::Task;
+use crate::model::Status;
 
-/// A filter-as-you-type picker over the task set. The query is an edtui
-/// single-line editor; candidates are ranked substring matches (Python's
-/// `fuzzy_pick_task` semantics). `RefCell` for the same render-purity reason.
+/// A filter-as-you-type picker over the farm's yaks, doks, sources and session
+/// notes (yaks only for add-dependency, reparent and find-references). The
+/// query is an edtui single-line editor; candidates are ranked substring
+/// matches ([`candidates`]). `RefCell` for the same render-purity reason.
 pub(crate) struct FuzzyPick {
     pub(crate) label: String,
     pub(crate) query: RefCell<EditorState>,
@@ -44,22 +46,23 @@ pub(crate) struct FuzzyPick {
     /// editor before inserting the chosen id, so autocomplete doesn't duplicate
     /// the prefix. Only meaningful for [`FuzzyAction::InsertRef`].
     pub(crate) replace_len: usize,
-    /// Dok-link completion: offer these `(farm-relative path, title)` doks
-    /// instead of the task set ([`dok_candidates`]).
-    pub(crate) doks: Option<Vec<(String, String)>>,
+    /// The token was typed inside a link's destination (`[x](/doks/…`): insert
+    /// only the destination, not a whole `[text](dest)` link.
+    pub(crate) dest_only: bool,
     /// Tag completion in the form's `tags` field: offer these `(tag, row text)`
     /// pairs, best first (the farm's known tags, then those in use by count),
-    /// instead of the task set ([`tag_candidates`]).
+    /// instead of the candidates ([`tag_candidates`]).
     pub(crate) tags: Option<Vec<(String, String)>>,
 }
 
 pub(crate) enum FuzzyAction {
     AddDep(String),
     Reparent(String),
-    /// Insert the picked task's id at the cursor of the editor stashed in
-    /// `FuzzyPick::return_to` (ref autocomplete while editing).
+    /// Insert a markdown link to the pick at the cursor of the editor stashed
+    /// in `FuzzyPick::return_to` (link completion while editing).
     InsertRef,
-    /// Jump to the picked task's detail (the `#` go-to-yak picker, yaks-63f3).
+    /// Open the pick in the pane, as following a link to it would (the `#`
+    /// picker, yaks-63f3): a yak's detail, a document in the viewer.
     Goto,
 }
 
@@ -119,7 +122,7 @@ impl FuzzyPick {
             action,
             return_to: None,
             replace_len: 0,
-            doks: None,
+            dest_only: false,
             tags: None,
         }
     }
@@ -129,67 +132,147 @@ impl FuzzyPick {
     }
 }
 
-/// Ranked substring matches over `all`, honoring the picker's exclude set and
-/// query. Empty query lists everything (capped). Score: id-prefix < id-substr
-/// < title-substr, then priority, then id.
-pub(crate) fn fuzzy_candidates<'a>(all: &'a [Task], fp: &FuzzyPick) -> Vec<&'a Task> {
+/// What a picker row is.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum PickKind {
+    Yak,
+    Dok,
+    Source,
+    Session,
+}
+
+impl PickKind {
+    fn of(group: DocGroup) -> Self {
+        match group {
+            DocGroup::Dok => PickKind::Dok,
+            DocGroup::Source => PickKind::Source,
+            DocGroup::Session => PickKind::Session,
+        }
+    }
+
+    /// The row's kind column.
+    pub(crate) fn label(self) -> &'static str {
+        match self {
+            PickKind::Yak => "yak",
+            PickKind::Dok => "dok",
+            PickKind::Source => "source",
+            PickKind::Session => "session",
+        }
+    }
+}
+
+/// One row of the picker: a yak or a document.
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct Candidate<'a> {
+    pub(crate) kind: PickKind,
+    /// A yak's id; a document's farm-relative path.
+    pub(crate) key: &'a str,
+    pub(crate) title: &'a str,
+    /// A yak's status (the row's emoji); `None` for a document.
+    pub(crate) status: Option<Status>,
+    /// A yak's priority; a document sorts after the yaks of its tier.
+    priority: u8,
+}
+
+impl Candidate<'_> {
+    /// The link destination of the pick: a yak's file, a document's path,
+    /// from the farm root (the form every farm link takes).
+    pub(crate) fn dest(&self) -> String {
+        match self.kind {
+            PickKind::Yak => format!("/{}/yaks/{}.md", crate::store::herd_of(self.key), self.key),
+            _ => format!("/{}", self.key),
+        }
+    }
+
+    /// The markdown link the picker inserts: `[id](dest)` for a yak,
+    /// `[title](dest)` for a document (its file name if it has no title).
+    pub(crate) fn link(&self) -> String {
+        let text = match self.kind {
+            PickKind::Yak => self.key,
+            _ if self.title.trim().is_empty() => self.key.rsplit('/').next().unwrap_or(self.key),
+            _ => self.title.trim(),
+        };
+        let text = text.replace('[', "\\[").replace(']', "\\]");
+        format!("[{text}]({})", self.dest())
+    }
+}
+
+/// Whether the picker offers documents as well as yaks: the pickers that
+/// open or link anything do; add-dependency, reparent and find-references are
+/// about yaks.
+pub(crate) fn offers_docs(fp: &FuzzyPick) -> bool {
+    fp.only.is_none() && matches!(fp.action, FuzzyAction::Goto | FuzzyAction::InsertRef)
+}
+
+/// Ranked substring matches over the yaks (and, for a picker that offers
+/// them, the documents), honoring the picker's exclude set and query. Empty
+/// query lists everything (capped). Score: id-or-path prefix < id-or-path
+/// substring < title substring, then priority (yaks before documents), then
+/// id or path.
+pub(crate) fn candidates<'a>(app: &'a App, fp: &FuzzyPick) -> Vec<Candidate<'a>> {
     let q = fp.query_text().to_lowercase();
-    let mut scored: Vec<(u8, u8, &Task)> = Vec::new();
-    for t in all {
+    let score = |key: &str, title: &str| -> Option<u8> {
+        if q.is_empty() {
+            return Some(0);
+        }
+        if key.to_lowercase().starts_with(&q) {
+            Some(0)
+        } else if key.to_lowercase().contains(&q) {
+            Some(1)
+        } else if title.to_lowercase().contains(&q) {
+            Some(2)
+        } else {
+            None
+        }
+    };
+    let mut scored: Vec<(u8, Candidate)> = Vec::new();
+    for t in &app.all {
         if fp.exclude.contains(&t.id) {
             continue;
         }
         if fp.only.as_ref().is_some_and(|o| !o.contains_key(&t.id)) {
             continue;
         }
-        let score = if q.is_empty() {
-            0
-        } else {
-            let tid = t.id.to_lowercase();
-            let title = t.title.to_lowercase();
-            if tid.starts_with(&q) {
-                0
-            } else if tid.contains(&q) {
-                1
-            } else if title.contains(&q) {
-                2
-            } else {
-                continue;
-            }
+        let Some(score) = score(&t.id, &t.title) else {
+            continue;
         };
-        scored.push((score, t.priority, t));
+        scored.push((
+            score,
+            Candidate {
+                kind: PickKind::Yak,
+                key: &t.id,
+                title: &t.title,
+                status: Some(t.status),
+                priority: t.priority,
+            },
+        ));
+    }
+    if offers_docs(fp) {
+        for e in app.doks.entries.iter().flatten() {
+            let Some(score) = score(&e.path, &e.title) else {
+                continue;
+            };
+            scored.push((
+                score,
+                Candidate {
+                    kind: PickKind::of(e.group),
+                    key: &e.path,
+                    title: &e.title,
+                    status: None,
+                    priority: u8::MAX,
+                },
+            ));
+        }
     }
     scored.sort_by(|a, b| {
         a.0.cmp(&b.0)
-            .then(a.1.cmp(&b.1))
-            .then_with(|| a.2.id.cmp(&b.2.id))
+            .then(a.1.priority.cmp(&b.1.priority))
+            .then_with(|| a.1.key.cmp(b.1.key))
     });
     // A restricted universe (find-references) is shown whole; the open
-    // task-set pickers stay capped.
+    // pickers stay capped.
     let cap = if fp.only.is_some() { usize::MAX } else { 20 };
-    scored.into_iter().take(cap).map(|(_, _, t)| t).collect()
-}
-
-/// The doks of a dok-link completion matching the query: path-prefix <
-/// path-substring < title-substring, then path (the list is path-sorted).
-pub(crate) fn dok_candidates(fp: &FuzzyPick) -> Vec<&(String, String)> {
-    let q = fp.query_text().to_lowercase();
-    let mut scored: Vec<(u8, &(String, String))> = Vec::new();
-    for d in fp.doks.iter().flatten() {
-        let path = d.0.to_lowercase();
-        let score = if q.is_empty() || path.starts_with(&q) {
-            0
-        } else if path.contains(&q) {
-            1
-        } else if d.1.to_lowercase().contains(&q) {
-            2
-        } else {
-            continue;
-        };
-        scored.push((score, d));
-    }
-    scored.sort_by(|a, b| a.0.cmp(&b.0).then_with(|| a.1.0.cmp(&b.1.0)));
-    scored.into_iter().take(20).map(|(_, d)| d).collect()
+    scored.into_iter().take(cap).map(|(_, c)| c).collect()
 }
 
 /// The tags of a tag completion matching the query: tag-prefix < tag-substring
@@ -216,25 +299,20 @@ pub(crate) fn tag_candidates(fp: &FuzzyPick) -> Vec<&(String, String)> {
 }
 
 /// Number of selectable rows (candidates plus the optional clear-parent row).
-pub(crate) fn fuzzy_total(all: &[Task], fp: &FuzzyPick) -> usize {
+pub(crate) fn fuzzy_total(app: &App, fp: &FuzzyPick) -> usize {
     if fp.tags.is_some() {
         return tag_candidates(fp).len();
     }
-    if fp.doks.is_some() {
-        return dok_candidates(fp).len();
-    }
-    fuzzy_candidates(all, fp).len() + fp.allow_none as usize
+    candidates(app, fp).len() + fp.allow_none as usize
 }
 
 pub(crate) fn render_fuzzy_results(app: &App, fp: &FuzzyPick, frame: &mut Frame, area: Rect) {
     let [head, body] = Layout::vertical([Constraint::Length(1), Constraint::Min(0)]).areas(area);
-    if fp.doks.is_some() {
-        return render_dok_results(fp, frame, area);
-    }
     if fp.tags.is_some() {
         return render_tag_results(fp, frame, area);
     }
-    let cands = fuzzy_candidates(&app.all, fp);
+    let cands = candidates(app, fp);
+    let kinds = offers_docs(fp);
     frame.render_widget(
         Paragraph::new(Span::styled(
             format!("{}  ({} matches)", fp.label, cands.len()),
@@ -249,58 +327,39 @@ pub(crate) fn render_fuzzy_results(app: &App, fp: &FuzzyPick, frame: &mut Frame,
             Style::new().fg(Color::DarkGray),
         ))));
     }
-    for t in &cands {
+    for c in &cands {
         // Status emoji (matching the list, tab bar and detail pane) rather than
-        // a bracketed letter glyph.
-        let mut spans = vec![
-            Span::raw(format!("{}  ", t.status.emoji())),
-            Span::styled(format!("{} ", t.id), Style::new().fg(Color::DarkGray)),
-        ];
+        // a bracketed letter glyph; a document has none (its kind says what it
+        // is, in the picker that offers more than yaks).
+        let mut spans = vec![Span::raw(match c.status {
+            Some(s) => format!("{}  ", s.emoji()),
+            None if kinds => "    ".to_string(),
+            None => String::new(),
+        })];
+        if kinds {
+            spans.push(Span::styled(
+                format!("{:<8}", c.kind.label()),
+                Style::new().fg(Color::Blue),
+            ));
+        }
+        spans.push(Span::styled(
+            format!("{} ", c.key),
+            Style::new().fg(Color::DarkGray),
+        ));
         // Find-references: how this yak refers to the subject.
-        if let Some(tag) = fp.only.as_ref().and_then(|o| o.get(&t.id)) {
+        if let Some(tag) = fp.only.as_ref().and_then(|o| o.get(c.key)) {
             spans.push(Span::styled(
                 format!("[{tag}] "),
                 Style::new().fg(Color::Yellow),
             ));
         }
-        spans.push(Span::raw(t.title.clone()));
+        spans.push(Span::raw(c.title.to_string()));
         items.push(ListItem::new(Line::from(spans)));
     }
     let total = cands.len() + fp.allow_none as usize;
     let mut state = ListState::default();
     if total > 0 {
         state.select(Some(fp.sel.min(total - 1)));
-    }
-    frame.render_stateful_widget(
-        List::new(items).highlight_style(Style::new().bg(toque::theme::selected())),
-        body,
-        &mut state,
-    );
-}
-
-/// The dok-link picker's rows: `/path` then the title.
-fn render_dok_results(fp: &FuzzyPick, frame: &mut Frame, area: Rect) {
-    let [head, body] = Layout::vertical([Constraint::Length(1), Constraint::Min(0)]).areas(area);
-    let cands = dok_candidates(fp);
-    frame.render_widget(
-        Paragraph::new(Span::styled(
-            format!("{}  ({} matches)", fp.label, cands.len()),
-            Style::new().fg(Color::Cyan).add_modifier(Modifier::BOLD),
-        )),
-        head,
-    );
-    let items: Vec<ListItem> = cands
-        .iter()
-        .map(|(path, title)| {
-            ListItem::new(Line::from(vec![
-                Span::styled(format!("/{path} "), Style::new().fg(Color::DarkGray)),
-                Span::raw(title.clone()),
-            ]))
-        })
-        .collect();
-    let mut state = ListState::default();
-    if !cands.is_empty() {
-        state.select(Some(fp.sel.min(cands.len() - 1)));
     }
     frame.render_stateful_widget(
         List::new(items).highlight_style(Style::new().bg(toque::theme::selected())),
