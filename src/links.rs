@@ -94,7 +94,7 @@ pub enum Link {
 }
 
 /// The document a link sits in, which decides what a relative link means.
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum From<'a> {
     /// A yak: legacy `../` code links are valid; a relative link is
     /// relative to the farm root (an attachment `<id>/<file>`).
@@ -256,7 +256,7 @@ pub fn parse(dest: &str, from: From, is_yak: impl Fn(&str) -> bool) -> Link {
 /// `(id, Some(file))`, when the id's herd is the directory's (`store::herd_of`).
 /// The shape of a yak's own file and attachments in the farm (a path from the
 /// farm root, no leading `/`); `None` for any other path.
-fn yak_file_parts(path: &str) -> Option<(&str, Option<&str>)> {
+pub(crate) fn yak_file_parts(path: &str) -> Option<(&str, Option<&str>)> {
     let mut parts = path.split('/');
     let (herd, dir, third) = (parts.next()?, parts.next()?, parts.next()?);
     if dir != crate::store::YAKS_SUBDIR || herd.is_empty() {
@@ -733,8 +733,48 @@ pub fn rewrite(text: &str, replace: impl Fn(&str) -> Option<String>) -> (String,
 /// [`rewrite`] where `replace` also learns whether the link is an image
 /// (`![x](dest)`): an `<img>` needs the bytes, not a viewer page.
 pub fn rewrite_kind(text: &str, replace: impl Fn(&str, bool) -> Option<String>) -> (String, usize) {
+    rewrite_spans(text, |s| {
+        replace(s.dest, s.image).map(|dest| SpanEdit {
+            dest: Some(dest),
+            ..Default::default()
+        })
+    })
+}
+
+/// One inline link or image of a text, as [`rewrite_spans`] hands it over.
+#[derive(Debug, Clone, Copy)]
+pub struct Span<'a> {
+    /// The destination as markdown reads it.
+    pub dest: &'a str,
+    /// `![x](dest)`.
+    pub image: bool,
+    /// The link text as written, between the brackets.
+    pub label: &'a str,
+}
+
+/// What to change of one [`Span`]: each part left `None` is kept.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct SpanEdit {
+    pub dest: Option<String>,
+    pub label: Option<String>,
+    /// Gain (`true`) or lose (`false`) the `!` of an image.
+    pub image: Option<bool>,
+}
+
+/// Where the parts of one inline link sit in its text (byte ranges).
+struct RawSpan {
+    whole: std::ops::Range<usize>,
+    label: std::ops::Range<usize>,
+    dest: std::ops::Range<usize>,
+    dest_url: String,
+    image: bool,
+}
+
+/// Every inline link and image of `text` whose destination can be found in
+/// its source (code spans and blocks are not links), in document order.
+fn raw_spans(text: &str) -> Vec<RawSpan> {
     use pulldown_cmark::{Event, LinkType, Parser, Tag};
-    let mut edits: Vec<(std::ops::Range<usize>, String)> = Vec::new();
+    let mut out = Vec::new();
     for (e, r) in Parser::new_ext(text, crate::markdown_lint::options()).into_offset_iter() {
         let (dest, inline, image) = match &e {
             Event::Start(Tag::Link {
@@ -752,27 +792,128 @@ pub fn rewrite_kind(text: &str, replace: impl Fn(&str, bool) -> Option<String>) 
         if !inline {
             continue;
         }
-        let Some(new) = replace(&dest, image) else {
-            continue;
-        };
         // The destination sits inside the last `(...)` of the link's source.
         let src = &text[r.clone()];
         let Some(open) = src.rfind("](") else {
             continue;
         };
+        let lead = if image { "![" } else { "[" };
+        if !src.starts_with(lead) {
+            continue;
+        }
         let inner_start = r.start + open + 2;
         let Some(pos) = text[inner_start..r.end].find(dest.as_str()) else {
             continue;
         };
         let start = inner_start + pos;
-        edits.push((start..start + dest.len(), new));
+        out.push(RawSpan {
+            label: r.start + lead.len()..r.start + open,
+            whole: r,
+            dest: start..start + dest.len(),
+            dest_url: dest,
+            image,
+        });
     }
-    let n = edits.len();
+    out
+}
+
+/// Rewrite inline links of markdown `text`: `edit(span)` says what to
+/// change of each, `None` to leave it. Only the named parts change (the
+/// destination's bytes, the link text, the image `!`); code spans and blocks
+/// are untouched. Returns the new text and how many links changed. The one
+/// link rewriter: [`rewrite`], [`rewrite_kind`] and the relocation engine
+/// ([`crate::relocate`]) are built on it.
+pub fn rewrite_spans(
+    text: &str,
+    mut edit: impl FnMut(&Span) -> Option<SpanEdit>,
+) -> (String, usize) {
+    let mut edits: Vec<(std::ops::Range<usize>, String)> = Vec::new();
+    let mut n = 0;
+    for s in raw_spans(text) {
+        let span = Span {
+            dest: &s.dest_url,
+            image: s.image,
+            label: &text[s.label.clone()],
+        };
+        let Some(e) = edit(&span) else {
+            continue;
+        };
+        let before = edits.len();
+        match e.image {
+            Some(true) if !s.image => edits.push((s.whole.start..s.whole.start, "!".into())),
+            Some(false) if s.image => edits.push((s.whole.start..s.whole.start + 1, String::new())),
+            _ => {}
+        }
+        if let Some(l) = e.label {
+            edits.push((s.label.clone(), l));
+        }
+        if let Some(d) = e.dest {
+            edits.push((s.dest.clone(), d));
+        }
+        if edits.len() > before {
+            n += 1;
+        }
+    }
+    // Nested links (`[![img](a)](b)`) give ranges inside one another: a later
+    // edit overlapping an earlier one is dropped, never applied half.
+    edits.sort_by_key(|(r, _)| (r.start, r.end));
+    let mut kept: Vec<(std::ops::Range<usize>, String)> = Vec::new();
+    for (r, s) in edits {
+        if kept.last().is_some_and(|(k, _)| r.start < k.end) {
+            continue;
+        }
+        kept.push((r, s));
+    }
     let mut out = text.to_string();
-    for (range, new) in edits.into_iter().rev() {
+    for (range, new) in kept.into_iter().rev() {
         out.replace_range(range, &new);
     }
     (out, n)
+}
+
+/// The byte ranges of the destinations of `text`'s inline links, in order:
+/// what prose scanning leaves out, since a destination is read as a link.
+pub fn dest_ranges(text: &str) -> Vec<std::ops::Range<usize>> {
+    raw_spans(text).into_iter().map(|s| s.dest).collect()
+}
+
+/// The yaks `text` (markdown sitting in `from`) refers to, as `(1-based
+/// line, id)`, ordered by line, once per id and line: every markdown link
+/// that resolves to a yak (the short form `[x](yaks-1a2b)`, the path form
+/// `/<herd>/yaks/<id>.md`, a `#note`, an attachment, a pinned path), and
+/// every bare mention of a real id in the prose around them (which the TUI
+/// still autolinks). A link's destination is never read as prose, so a path
+/// link counts once and `/<herd>/yaks/<id>.md` is not an unknown token.
+pub fn yak_mentions(text: &str, from: From, is_yak: impl Fn(&str) -> bool) -> Vec<(usize, String)> {
+    let mut out: Vec<(usize, String)> = Vec::new();
+    for f in extract(text) {
+        let id = match parse(&f.dest, from, &is_yak) {
+            Link::Yak { id, .. } | Link::Attachment { id, .. } => Some(id),
+            Link::Farm {
+                path, rev: Some(_), ..
+            } => yak_file_parts(&path)
+                .map(|(id, _)| id.to_string())
+                .filter(|id| is_yak(id)),
+            _ => None,
+        };
+        if let Some(id) = id {
+            out.push((f.line, id));
+        }
+    }
+    let mut masked = text.to_string();
+    for r in dest_ranges(text).into_iter().rev() {
+        let blank = " ".repeat(text[r.clone()].chars().count());
+        masked.replace_range(r, &blank);
+    }
+    for (n, line) in masked.lines().enumerate() {
+        for m in crate::refs::scan(&crate::refs::strip_wikilinks(line), &is_yak) {
+            out.push((n + 1, m.id));
+        }
+    }
+    out.sort_by_key(|(line, _)| *line);
+    let mut seen = std::collections::HashSet::new();
+    out.retain(|e| seen.insert(e.clone()));
+    out
 }
 
 /// The headings of a markdown document: `(level, slug, byte range of the

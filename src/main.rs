@@ -39,6 +39,7 @@ mod privatefarm;
 mod recur;
 mod refs;
 mod release;
+mod relocate;
 mod render;
 mod rollup;
 mod rows;
@@ -207,7 +208,8 @@ enum Command {
     },
     /// List the yaks a task points at, or (--incoming) what points at it.
     ///
-    /// Outgoing references are the parent, deps, and id mentions in its text;
+    /// Outgoing references are the parent, deps, and in its text every link
+    /// to a yak (short id or `/<herd>/yaks/<id>.md` path) and bare id mention;
     /// any formal reference that dangles is flagged. With --incoming, list the
     /// yaks that point at it instead, then the doks and session notes that
     /// link it (or one of its notes: `<id>#<ts>`), with path and line. Given
@@ -1161,10 +1163,13 @@ enum Command {
         #[arg(long)]
         yes: bool,
     },
-    /// Move a dok and rewrite every link to it, in yaks and doks.
+    /// Move a dok and rewrite every link to it, in every yak, markdown
+    /// attachment, dok, session note and source.
     ///
     /// Links are rewritten to the farm-root form (`/doks/new/path.md`),
-    /// keeping their `@rev` and `#anchor`. The dok's attachment directory
+    /// keeping their `#anchor` (a pinned `@rev` link keeps naming the old
+    /// path at that commit), and so are link-typed frontmatter fields
+    /// (`sources:`, `part_of:`, a schema's `link` fields). The dok's attachment directory
     /// (`doks/x/` beside `doks/x.md`) moves with it and links into it
     /// follow; refused if that directory also holds doks. `--dry-run` lists
     /// what would change.
@@ -1290,8 +1295,11 @@ enum Command {
     },
     /// Rename a yak, updating its file, id and every reference to it.
     ///
-    /// References (parent, depends_on, and body/title mentions) are rewritten
-    /// across the farm.
+    /// References are rewritten across the farm: parent and depends_on,
+    /// every link to the yak, its notes and attachments in any form (short
+    /// id, `/<herd>/yaks/<id>.md` path, `<id>/<file>`), in yaks, markdown
+    /// attachments, doks, session notes and sources, and bare id mentions in
+    /// prose.
     Rename {
         old: String,
         new: String,
@@ -1302,8 +1310,10 @@ enum Command {
     /// Rename a whole herd: move every yak to a new id prefix.
     ///
     /// Migrates every yak from one id prefix to another
-    /// (e.g. yaksrs -> yaks), rewriting all references and updating the farm's
-    /// configured herd. (`rename-prefix` still works as an alias.)
+    /// (e.g. yaksrs -> yaks), rewriting all references (as `rename` does),
+    /// moving the herd's doks (`<old>/doks/` -> `<new>/doks/`, links
+    /// following) and updating the farm's configured herd. (`rename-prefix`
+    /// still works as an alias.)
     #[command(name = "rename-herd", alias = "rename-prefix")]
     RenamePrefix {
         old: String,
@@ -2898,10 +2908,8 @@ fn main() -> Result<()> {
             match farm.rename_attachment(&id, &old, &new)? {
                 RenameAttachmentOutcome::Renamed { name, rewritten } => println!(
                     "renamed {old} -> {name} on {id} ({}); \
-                     links rewritten in {rewritten} yak(s)",
-                    store::artifact_dir(std::path::Path::new(".yaks"), &id)
-                        .join(&name)
-                        .display()
+                     links rewritten in {rewritten} document(s)",
+                    attachment_display(&farm, &id, &name)
                 ),
                 RenameAttachmentOutcome::Unchanged => println!("{old}: name unchanged"),
                 refused => {
@@ -2909,8 +2917,8 @@ fn main() -> Result<()> {
                         RenameAttachmentOutcome::TaskNotFound => format!("no such task: {id}"),
                         RenameAttachmentOutcome::NoSuchAttachment(n) => {
                             format!(
-                                "no attachment {n} on {id} ({}/)",
-                                store::artifact_dir(std::path::Path::new(".yaks"), &id).display()
+                                "no attachment {n} on {id} ({})",
+                                attachment_display(&farm, &id, "")
                             )
                         }
                         RenameAttachmentOutcome::Invalid(n) => {
@@ -5444,6 +5452,18 @@ fn render_stats(s: &Stats) {
     }
 }
 
+/// Where yak `id`'s attachment `name` lives, from the farm root
+/// (`<herd>/yaks/<id>/<name>`; an empty name is the directory, with its `/`).
+fn attachment_display(farm: &Farm, id: &str, name: &str) -> String {
+    let dir = store::artifact_dir(farm.root(), id);
+    let rel = dir
+        .strip_prefix(farm.root())
+        .unwrap_or(&dir)
+        .display()
+        .to_string();
+    format!("{rel}/{name}")
+}
+
 fn report_rename(out: RenameOutcome) {
     match out {
         RenameOutcome::NotFound(id) => {
@@ -5632,19 +5652,23 @@ fn render_rename(plan: &RenamePlan) {
     println!("Reference edits: {} file(s)", plan.edits.len());
     for e in &plan.edits {
         let mut parts: Vec<String> = Vec::new();
-        if e.new_id.is_some() {
-            parts.push("id".to_string());
+        if let Some(to) = &e.to {
+            parts.push(if e.yak {
+                "id".to_string()
+            } else {
+                format!("-> {to}")
+            });
         }
         for f in &e.fields {
-            if *f != "body" {
-                parts.push((*f).to_string());
+            if f != "body" {
+                parts.push(f.clone());
             }
         }
-        if !e.body_lines.is_empty() {
-            let lines: Vec<String> = e.body_lines.iter().map(|n| format!("L{n}")).collect();
+        if !e.lines.is_empty() {
+            let lines: Vec<String> = e.lines.iter().map(|n| format!("L{n}")).collect();
             parts.push(format!("body:{}", lines.join(",")));
         }
-        println!("  {:<14} {}", e.id, parts.join(", "));
+        println!("  {:<14} {}", e.doc, parts.join(", "));
     }
 }
 

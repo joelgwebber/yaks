@@ -2295,16 +2295,6 @@ pub fn is_image_name(name: &str) -> bool {
         .is_some_and(|e| IMAGE_EXTS.iter().any(|i| i.eq_ignore_ascii_case(e)))
 }
 
-/// The markdown link to yak `id`'s attachment `name`, relative to the yak's own
-/// file: `![stem](<id>/<name>)` for an image, `[stem](<id>/<name>)` otherwise
-/// (what GitHub and every CommonMark viewer expect), the name percent-encoded
-/// where a link cannot hold it bare (`my%20shot.png`, yaks-fd7a). The single
-/// source of the shape, shared by `attach`, `rename-attachment` and the
-/// schema-5 migration.
-pub fn attachment_link(id: &str, name: &str) -> String {
-    attachment_link_titled(id, name, None)
-}
-
 /// The markdown link to a directory attached beside `link_dir` (the yak's id,
 /// or a document's directory name): `[<dir>/](<link_dir>/<dir>/)`, one link for
 /// the whole tree.
@@ -2316,7 +2306,11 @@ pub fn attachment_dir_link(link_dir: &str, dir: &str) -> String {
     )
 }
 
-/// [`attachment_link`] with a markdown title, `![stem](<id>/<name> "Caption")`:
+/// The markdown link to yak `id`'s attachment `name`, relative to the yak's own
+/// file: `![stem](<id>/<name>)` for an image, `[stem](<id>/<name>)` otherwise
+/// (what GitHub and every CommonMark viewer expect), the name percent-encoded
+/// where a link cannot hold it bare (`my%20shot.png`, yaks-fd7a), with an
+/// optional markdown title, `![stem](<id>/<name> "Caption")`:
 /// what the TUI draws as the image's caption and other viewers show as a
 /// tooltip (yaks-0370). Backslashes and quotes in the caption are escaped and
 /// line breaks become spaces; an empty caption is none.

@@ -512,46 +512,6 @@ pub fn attachment_name(raw: &str, keep_ext_of: &str) -> Option<String> {
     Some(out)
 }
 
-/// Replace every `old` (`[stem](path)`), with or without a leading `!`, in
-/// `text` by `new` (a whole link, `!` included when it is an image).
-fn replace_link(text: &str, old: &str, new: &str) -> String {
-    let mut out = String::with_capacity(text.len());
-    let mut rest = text;
-    while let Some(i) = rest.find(old) {
-        let head = &rest[..i];
-        out.push_str(head.strip_suffix('!').unwrap_or(head));
-        out.push_str(new);
-        rest = &rest[i + old.len()..];
-    }
-    out.push_str(rest);
-    out
-}
-
-/// Replace every whole-path occurrence of `old` in `text` with `new`. A match
-/// must not be glued to a longer path/name on either side (so renaming
-/// `a.png` never touches `a.png.bak` or `xartifacts/...`).
-fn replace_path_token(text: &str, old: &str, new: &str) -> String {
-    let name_char = |c: char| c.is_alphanumeric() || matches!(c, '.' | '_' | '-' | '+');
-    let mut out = String::with_capacity(text.len());
-    let mut rest = text;
-    while let Some(i) = rest.find(old) {
-        let before = rest[..i].chars().last().or_else(|| out.chars().last());
-        let after = rest[i + old.len()..].chars().next();
-        out.push_str(&rest[..i]);
-        let glued = before.is_some_and(|c| c.is_alphanumeric() || c == '_' || c == '-')
-            || after.is_some_and(|c| name_char(c) && c != '.')
-            || (after == Some('.')
-                && rest[i + old.len() + 1..]
-                    .chars()
-                    .next()
-                    .is_some_and(name_char));
-        out.push_str(if glued { old } else { new });
-        rest = &rest[i + old.len()..];
-    }
-    out.push_str(rest);
-    out
-}
-
 pub struct Stats {
     pub total: usize,
     pub hairy: usize,
@@ -675,16 +635,24 @@ pub struct TaskBackRefs {
     pub docs: Vec<DocBackRef>,
 }
 
-/// The incoming references to `id` among `all`: children, dependents, and id
-/// mentions in another yak's title, description (one entry per line) or notes
-/// (one entry per note), matched by the same whole-real-id resolver as
-/// [`Farm::refs`] (`refs::scan`). A yak mentioning itself is not a back-ref.
+/// The incoming references to `id` among `all`: children, dependents, and
+/// references in another yak's title (a bare mention), description (one entry
+/// per line) or notes (one entry per note): a markdown link that resolves to
+/// the yak in any form, or a bare mention of its id, read as [`Farm::refs`]
+/// reads them ([`crate::links::yak_mentions`]). A yak mentioning itself is not
+/// a back-ref.
 /// Ordered by referring yak (in `all`'s order), then child, depends, title,
 /// body, notes. Pure over a task slice so the TUI can run it on what it
 /// already holds.
 pub fn backrefs_in(all: &[Task], id: &str) -> Vec<BackRef> {
     let only = |t: &str| t == id;
-    let mentions = |text: &str| !refs::scan(&refs::strip_wikilinks(text), only).is_empty();
+    let in_title = |text: &str| !refs::scan(&refs::strip_wikilinks(text), only).is_empty();
+    // Every form of a reference spells the id, so text without it is skipped
+    // before it is parsed (the TUI runs this over the whole farm).
+    let in_body = |text: &str| match text.contains(id) {
+        true => crate::links::yak_mentions(text, crate::links::From::Yak, only),
+        false => Vec::new(),
+    };
     let mut out = Vec::new();
     for t in all.iter().filter(|t| t.id != id) {
         let mut push = |via| {
@@ -701,7 +669,7 @@ pub fn backrefs_in(all: &[Task], id: &str) -> Vec<BackRef> {
         if t.depends_on.iter().any(|d| d == id) {
             push(BackRefVia::Depends);
         }
-        if mentions(&t.title) {
+        if in_title(&t.title) {
             push(BackRefVia::Title);
         }
         let lines: Vec<&str> = t.body.lines().collect();
@@ -709,13 +677,11 @@ pub fn backrefs_in(all: &[Task], id: &str) -> Vec<BackRef> {
             .first()
             .copied()
             .unwrap_or(lines.len());
-        for (n, raw) in lines[..desc_end].iter().enumerate() {
-            if mentions(raw) {
-                push(BackRefVia::Body { line: n + 1 });
-            }
+        for (line, _) in in_body(&lines[..desc_end].join("\n")) {
+            push(BackRefVia::Body { line });
         }
         for note in store::parse_notes(&t.body) {
-            if mentions(&note.text) {
+            if !in_body(&note.text).is_empty() {
                 push(BackRefVia::Note {
                     ts: note.ts,
                     actor: note.actor,
@@ -816,20 +782,9 @@ pub struct RenamePlan {
     pub applied: bool,
     /// The subject renames, `(old, new)`, sorted.
     pub renames: Vec<(String, String)>,
-    /// Every task file touched, sorted by current id.
-    pub edits: Vec<RenameEdit>,
-}
-
-/// One task file touched by a rename.
-pub struct RenameEdit {
-    /// The file's current on-disk id.
-    pub id: String,
-    /// Set when this file is itself a rename subject (its id becomes this).
-    pub new_id: Option<String>,
-    /// Which reference surfaces changed: any of `parent`, `depends_on`, `title`, `body`.
-    pub fields: Vec<&'static str>,
-    /// 1-based body line numbers whose mentions were rewritten.
-    pub body_lines: Vec<usize>,
+    /// Every document touched (yaks first, by current id; then markdown
+    /// attachments, doks, session notes and sources, by path).
+    pub edits: Vec<crate::relocate::Edit>,
 }
 
 /// One timestamped note tagged with the yak it belongs to (the `log` view).
@@ -1487,16 +1442,15 @@ impl Farm {
                 line: None,
             });
         }
-        for (n, raw) in task.body.lines().enumerate() {
-            let line = refs::strip_wikilinks(raw);
-            for m in refs::scan(&line, &known) {
-                entries.push(RefEntry {
-                    kind: RefKind::Mention,
-                    id: m.id,
-                    resolved: true,
-                    line: Some(n + 1),
-                });
-            }
+        // The body is markdown: its links that resolve to a yak (any form)
+        // and its bare mentions, read through the link grammar.
+        for (line, id) in crate::links::yak_mentions(&task.body, crate::links::From::Yak, &known) {
+            entries.push(RefEntry {
+                kind: RefKind::Mention,
+                id,
+                resolved: true,
+                line: Some(line),
+            });
         }
         Ok(Some(TaskRefs {
             id: task.id,
@@ -2021,7 +1975,23 @@ impl Farm {
                 pairs.push((t.id.clone(), format!("{new}-{tail}")));
             }
         }
-        let outcome = self.rename_many_locked(&pairs, dry_run)?;
+        // The herd's doks (`<old>/doks/`) go with it, unless the new herd
+        // already has some (refused below: two dok trees are not merged).
+        let mut also = Vec::new();
+        let old_doks = format!("{old}/{}/", crate::doks::DOKS_DIR);
+        let new_doks = format!("{new}/{}/", crate::doks::DOKS_DIR);
+        if !pairs.is_empty() && self.root.join(&old_doks).is_dir() {
+            if self.root.join(&new_doks).exists() {
+                anyhow::bail!(
+                    "{new_doks} already exists: move the doks of one herd first (`yaks mv`)"
+                );
+            }
+            also.push(crate::relocate::Move::Path {
+                old: old_doks,
+                new: new_doks,
+            });
+        }
+        let outcome = self.rename_many_locked(&pairs, also, dry_run)?;
         if !dry_run {
             if let RenameOutcome::Done(_) = &outcome {
                 store::set_config_prefix(&self.root, new)?;
@@ -2040,7 +2010,7 @@ impl Farm {
     /// bulk prefix migration (many pairs).
     pub fn rename_many(&self, pairs: &[(String, String)], dry_run: bool) -> Result<RenameOutcome> {
         let _lock = (!dry_run).then(|| store::lock(&self.root)).transpose()?;
-        self.rename_many_locked(pairs, dry_run)
+        self.rename_many_locked(pairs, Vec::new(), dry_run)
     }
 
     /// [`Farm::rename_many`] for a caller that already holds the farm lock
@@ -2048,6 +2018,7 @@ impl Farm {
     fn rename_many_locked(
         &self,
         pairs: &[(String, String)],
+        also: Vec<crate::relocate::Move>,
         dry_run: bool,
     ) -> Result<RenameOutcome> {
         let all = store::load(&self.root, &EVERY)?;
@@ -2085,93 +2056,18 @@ impl Farm {
             }
         }
 
-        let lookup = |t: &str| map.get(t).cloned();
-        let mut edits = Vec::new();
-        let mut writes = Vec::new();
-        for task in &all {
-            let mut edit = RenameEdit {
-                id: task.id.clone(),
-                new_id: map.get(&task.id).cloned(),
-                fields: Vec::new(),
-                body_lines: Vec::new(),
-            };
-            let mut next = task.clone();
-            if let Some(nid) = &edit.new_id {
-                next.id = nid.clone();
-            }
-            if let Some(p) = &task.parent {
-                if let Some(np) = map.get(p) {
-                    next.parent = Some(np.clone());
-                    edit.fields.push("parent");
-                }
-            }
-            if task.depends_on.iter().any(|d| map.contains_key(d)) {
-                next.depends_on = task
-                    .depends_on
-                    .iter()
-                    .map(|d| map.get(d).cloned().unwrap_or_else(|| d.clone()))
-                    .collect();
-                edit.fields.push("depends_on");
-            }
-            let (title, tchanged) = refs::rewrite(&task.title, &lookup);
-            if tchanged {
-                next.title = title;
-                edit.fields.push("title");
-            }
-            let mut body_changed = false;
-            let mut lines: Vec<String> = Vec::new();
-            for (n, line) in task.body.lines().enumerate() {
-                let (nl, ch) = refs::rewrite(line, &lookup);
-                if ch {
-                    body_changed = true;
-                    edit.body_lines.push(n + 1);
-                }
-                lines.push(nl);
-            }
-            if body_changed {
-                next.body = lines.join("\n");
-                edit.fields.push("body");
-            }
-            if edit.new_id.is_some() || !edit.fields.is_empty() {
-                writes.push((task.status, task.id.clone(), next));
-                edits.push(edit);
-            }
-        }
-
-        if !dry_run {
-            for (_st, _old, next) in &writes {
-                store::write::save(&self.root, next)?;
-            }
-            // Remove each vacated subject file, unless its id is reused as a
-            // rename target (a swap/chain, which stays put under its new writer).
-            for (_st, old, _next) in &writes {
-                if map.contains_key(old) && !targets.contains(old) {
-                    let _ = std::fs::remove_file(store::task_path(&self.root, old));
-                }
-            }
-            // Each renamed yak's attachment dir follows it (`.yaks/<old>/` ->
-            // `.yaks/<new>/`); the links were rewritten with the ids above. Two
-            // steps through a temp name, so a swap or chain never collides.
-            let mut moving = Vec::new();
-            for (old, new) in &map {
-                let from = store::artifact_dir(&self.root, old);
-                if from.is_dir() {
-                    let tmp = self.root.join(format!(".{new}.rename-tmp"));
-                    std::fs::rename(&from, &tmp)
-                        .with_context(|| format!("moving {}", from.display()))?;
-                    moving.push((tmp, store::artifact_dir(&self.root, new)));
-                }
-            }
-            for (tmp, to) in moving {
-                std::fs::rename(&tmp, &to)
-                    .with_context(|| format!("moving into {}", to.display()))?;
-            }
-        }
-
-        edits.sort_by(|a, b| a.id.cmp(&b.id));
         let mut renames: Vec<(String, String)> =
             map.iter().map(|(o, n)| (o.clone(), n.clone())).collect();
         renames.sort();
+        let mut moves: Vec<crate::relocate::Move> = renames
+            .iter()
+            .map(|(old, new)| crate::relocate::Move::Yak {
+                old: old.clone(),
+                new: new.clone(),
+            })
+            .collect();
+        moves.extend(also);
+        let edits = crate::relocate::run(&self.root, moves, dry_run)?;
         Ok(RenameOutcome::Done(RenamePlan {
             applied: !dry_run,
             renames,
@@ -2741,18 +2637,18 @@ impl Farm {
                 }
                 let text = std::fs::read_to_string(&found.path)?;
                 // The dok lives elsewhere: its bare sibling links (`shot.png`)
-                // keep naming the yak's attachments, as `<id>/<file>`.
-                let ids = store::all_ids(&self.root);
-                let (text, _) = crate::links::rewrite(&text, |dest| {
-                    match crate::links::parse(dest, crate::links::From::Attachment(id), |s| {
-                        ids.contains(s)
-                    }) {
-                        crate::links::Link::Attachment { name, .. } if !dest.contains('/') => {
-                            Some(format!("{id}/{}", crate::links::percent_encode_path(&name)))
-                        }
-                        _ => None,
-                    }
-                });
+                // keep naming the yak's attachments, from where it sits now.
+                let text = crate::relocate::moved_text(
+                    &self.root,
+                    vec![crate::relocate::Move::Promoted {
+                        id: id.to_string(),
+                        name: name.to_string(),
+                        path: dok.clone(),
+                    }],
+                    &text,
+                    crate::links::From::Attachment(id),
+                    crate::links::From::Dok(&dok),
+                );
                 let mut p = crate::doks::Dok::parse(&dok, &text);
                 if !p.has_frontmatter {
                     p = crate::doks::new_dok(&self.root, &dok, None, None, &[], &text)?;
@@ -2768,91 +2664,16 @@ impl Farm {
         if std::fs::read_dir(&adir).is_ok_and(|mut d| d.next().is_none()) {
             let _ = std::fs::remove_dir(&adir);
         }
-        self.rewrite_links_to(
-            &crate::links::Link::Attachment {
+        crate::relocate::run(
+            &self.root,
+            vec![crate::relocate::Move::Promoted {
                 id: id.to_string(),
                 name: name.to_string(),
-                anchor: None,
-            },
-            &new_path,
+                path: new_path.clone(),
+            }],
+            false,
         )?;
         Ok(new_path)
-    }
-
-    /// Rewrite every link that names `target` (an attachment or farm path,
-    /// any anchor) to `/<new_path>`, keeping the anchor. The caller holds the
-    /// lock.
-    fn rewrite_links_to(&self, target: &crate::links::Link, new_path: &str) -> Result<()> {
-        use crate::links::Link;
-        let same = |l: &Link| match (l, target) {
-            (Link::Attachment { id, name, .. }, Link::Attachment { id: i, name: n, .. }) => {
-                id == i && name == n
-            }
-            (Link::Farm { path, .. }, Link::Farm { path: p, .. }) => path == p,
-            _ => false,
-        };
-        let tasks = store::load(&self.root, &EVERY)?;
-        let ids: std::collections::HashSet<String> = tasks.iter().map(|t| t.id.clone()).collect();
-        let is_yak = |s: &str| ids.contains(s);
-        // `yaks attach` writes the file name as is, so a name with a space
-        // gives `](<id>/a b.png)`, which CommonMark does not read as a link:
-        // replace that literal form too.
-        let literal = match target {
-            Link::Attachment { id, name, .. } if name.contains(' ') => {
-                Some(format!("]({id}/{name}"))
-            }
-            _ => None,
-        };
-        let fix = |text: &str, doc: crate::links::From| {
-            let (mut text, mut n) = crate::links::rewrite(text, |dest| {
-                let l = crate::links::parse(dest, doc, is_yak);
-                same(&l).then(|| match dest.split_once('#') {
-                    Some((_, frag)) => format!("/{new_path}#{frag}"),
-                    None => format!("/{new_path}"),
-                })
-            });
-            if let Some(lit) = &literal {
-                let k = text.matches(lit.as_str()).count();
-                if k > 0 {
-                    text = text.replace(lit.as_str(), &format!("](/{new_path}"));
-                    n += k;
-                }
-            }
-            (text, n)
-        };
-        for mut t in tasks {
-            let (body, n) = fix(&t.body, crate::links::From::Yak);
-            if n > 0 {
-                t.body = body;
-                t.updated = Some(store::now_iso());
-                store::write::save(&self.root, &t)?;
-            }
-        }
-        for mut p in crate::doks::load_all(&self.root)? {
-            let path = p.path.clone();
-            let (body, n) = fix(&p.body, crate::links::From::Dok(&path));
-            if n > 0 {
-                p.body = body;
-                crate::doks::save(&self.root, &p)?;
-            }
-        }
-        // The markdown attachments of every yak (an evidence document
-        // linking the file by its bare name).
-        for id in &ids {
-            for a in list_attachments(&self.root, id) {
-                if !crate::links::is_markdown_name(&a.name) {
-                    continue;
-                }
-                let Ok(text) = std::fs::read_to_string(&a.path) else {
-                    continue;
-                };
-                let (text, n) = fix(&text, crate::links::From::Attachment(id));
-                if n > 0 {
-                    std::fs::write(&a.path, text)?;
-                }
-            }
-        }
-        Ok(())
     }
 
     /// Every markdown link in the farm that names the dok or file at
@@ -2903,85 +2724,20 @@ impl Farm {
                 );
             }
         }
-        let tasks = store::load(&self.root, &EVERY)?;
-        let ids: std::collections::HashSet<String> = tasks.iter().map(|t| t.id.clone()).collect();
-        let is_yak = |s: &str| ids.contains(s);
-        // Rewrite links in `text` (a document at `doc`) to the farm-root form
-        // `/<path>[@rev][#fragment as written]`: a link to `from` gets `to`;
-        // in the moved dok itself, a relative link keeps naming what it
-        // named from the old directory.
-        let fix = |text: &str, doc: crate::links::From, moved_self: bool| {
-            crate::links::rewrite(text, |dest| {
-                let crate::links::Link::Farm { path, rev, .. } =
-                    crate::links::parse(dest, doc, is_yak)
-                else {
-                    return None;
-                };
-                // A link into the attachment directory follows the dok:
-                // relative (down from the dok) where it was, else from the
-                // farm root.
-                if let Some(rest) = path.strip_prefix(&format!("{from_dir}/")) {
-                    let rest = crate::links::percent_encode_path(rest);
-                    let mut s = if moved_self && !dest.starts_with('/') {
-                        let name = to_dir.rsplit('/').next().unwrap_or(&to_dir);
-                        format!("{}/{rest}", crate::links::percent_encode_path(name))
-                    } else {
-                        format!("/{}/{rest}", crate::links::percent_encode_path(&to_dir))
-                    };
-                    if let Some((_, frag)) = dest.split_once('#') {
-                        s.push_str(&format!("#{frag}"));
-                    }
-                    return (s != dest).then_some(s);
-                }
-                let target = if path == from {
-                    to.clone()
-                } else if moved_self && !dest.starts_with('/') {
-                    path
-                } else {
-                    return None;
-                };
-                let mut s = format!("/{target}");
-                if let Some(r) = rev {
-                    s.push_str(&format!("@{r}"));
-                }
-                if let Some((_, frag)) = dest.split_once('#') {
-                    s.push_str(&format!("#{frag}"));
-                }
-                Some(s)
-            })
-        };
-        let mut changed = Vec::new();
-        for mut t in tasks {
-            let (body, n) = fix(&t.body, crate::links::From::Yak, false);
-            if n > 0 {
-                changed.push((t.id.clone(), n));
-                if !dry_run {
-                    t.body = body;
-                    store::write::save(&self.root, &t)?;
-                }
-            }
+        let mut moves = vec![crate::relocate::Move::Path {
+            old: from.clone(),
+            new: to.clone(),
+        }];
+        if moves_dir {
+            moves.push(crate::relocate::Move::Path {
+                old: format!("{from_dir}/"),
+                new: format!("{to_dir}/"),
+            });
         }
-        for mut p in crate::doks::load_all(&self.root)? {
-            let me = p.path == from;
-            let (body, n) = fix(&p.body, crate::links::From::Dok(&p.path), me);
-            if n > 0 {
-                changed.push((p.path.clone(), n));
-                p.body = body;
-            }
-            if me {
-                p.path = to.clone();
-                if !dry_run {
-                    crate::doks::save(&self.root, &p)?;
-                    std::fs::remove_file(self.root.join(&from))?;
-                    if moves_dir {
-                        std::fs::rename(self.root.join(&from_dir), self.root.join(&to_dir))?;
-                    }
-                }
-            } else if n > 0 && !dry_run {
-                crate::doks::save(&self.root, &p)?;
-            }
-        }
-        Ok(changed)
+        Ok(crate::relocate::run(&self.root, moves, dry_run)?
+            .into_iter()
+            .map(|e| (e.doc, e.refs))
+            .collect())
     }
 
     /// Bring an older farm up to the current schema: the fixups in
@@ -3004,7 +2760,7 @@ impl Farm {
 
     /// Write `data` to `.yaks/{id}/{name}` ([`store::artifact_dir`], beside the
     /// yak's file) and append its markdown link to the task body
-    /// ([`store::attachment_link`]: `![stem]({id}/{name})` for an image,
+    /// ([`store::attachment_link_titled`]: `![stem]({id}/{name})` for an image,
     /// `[stem]({id}/{name})` for any other file) (relative to the yak's own file, so it resolves in any
     /// markdown viewer). `name` should be a bare filename. The directory lives
     /// inside the farm and is committed with it (`yaks commit`), so an
@@ -3089,12 +2845,13 @@ impl Farm {
         Ok(attached(files))
     }
 
-    /// Rename `.yaks/{id}/{old}` to a sanitized `new` (see
+    /// Rename yak `id`'s attachment `old` to a sanitized `new` (see
     /// [`attachment_name`]; the old extension is kept when `new` omits one)
-    /// and rewrite every link to it across the farm — `{id}/{old}`
-    /// path mentions in any yak's body, plus the `![alt]` / `[alt]` text of a
-    /// link whose alt was the old file stem (what `attach` writes). Refuses to clobber an
-    /// existing attachment.
+    /// and rewrite every link to it across the farm ([`crate::relocate`]: any
+    /// yak, markdown attachment, dok, session note or source, in each link's
+    /// own form), plus the `![alt]` / `[alt]` text of a link whose alt was the
+    /// old file stem (what `attach` writes). Refuses to clobber an existing
+    /// attachment. `rewritten` counts the documents changed.
     pub fn rename_attachment(
         &self,
         id: &str,
@@ -3121,81 +2878,16 @@ impl Farm {
         if dir.join(&name).exists() && !name.eq_ignore_ascii_case(old) {
             return Ok(R::Collision(name));
         }
-        std::fs::rename(&src, dir.join(&name))?;
-
-        // Links hold the name percent-encoded (`a%20b.png`); older ones as is.
-        let enc = crate::links::percent_encode_path;
-        let old_path = format!("{id}/{}", enc(old));
-        let old_literal = format!("{id}/{old}");
-        let new_path = format!("{id}/{}", enc(&name));
-        // The link text follows the stem, in either form (a rename can also
-        // move the file across the image/non-image line, e.g. `.txt` -> `.png`).
-        let stem = |n: &str| {
-            Path::new(n)
-                .file_stem()
-                .and_then(|s| s.to_str())
-                .unwrap_or(n)
-                .to_string()
-        };
-        let old_text = format!("[{}]({new_path})", stem(old));
-        let new_link = store::attachment_link(id, &name);
-        let mut rewritten = 0;
-        for mut t in store::load(&self.root, &EVERY)? {
-            if !t.body.contains(&old_path) && !t.body.contains(&old_literal) {
-                continue;
-            }
-            let body = replace_path_token(&t.body, &old_path, &new_path);
-            let body = if old_literal != old_path {
-                body.replace(&format!("]({old_literal})"), &format!("]({new_path})"))
-            } else {
-                body
-            };
-            let body = replace_link(&body, &old_text, &new_link);
-            if body != t.body {
-                t.body = body;
-                t.updated = Some(store::now_iso());
-                store::write::save(&self.root, &t)?;
-                rewritten += 1;
-            }
-        }
-        // Markdown attachments (of any yak) naming it: a sibling's bare
-        // `old` stays bare, `<id>/old` stays qualified.
-        let ids = store::all_ids(&self.root);
-        for owner in &ids {
-            for a in list_attachments(&self.root, owner) {
-                if !crate::links::is_markdown_name(&a.name) {
-                    continue;
-                }
-                let Ok(text) = std::fs::read_to_string(&a.path) else {
-                    continue;
-                };
-                let (text, n) = crate::links::rewrite(&text, |dest| {
-                    let link =
-                        crate::links::parse(dest, crate::links::From::Attachment(owner), |s| {
-                            ids.contains(s)
-                        });
-                    let crate::links::Link::Attachment { id: i, name: n, .. } = link else {
-                        return None;
-                    };
-                    if i != id || n != old {
-                        return None;
-                    }
-                    let frag = dest
-                        .split_once('#')
-                        .map_or(String::new(), |(_, f)| format!("#{f}"));
-                    let bare = crate::links::percent_encode_path(&name);
-                    Some(if dest.split('#').next().is_some_and(|d| d.contains('/')) {
-                        format!("{id}/{bare}{frag}")
-                    } else {
-                        format!("{bare}{frag}")
-                    })
-                });
-                if n > 0 {
-                    std::fs::write(&a.path, text)?;
-                    rewritten += 1;
-                }
-            }
-        }
+        let rewritten = crate::relocate::run(
+            &self.root,
+            vec![crate::relocate::Move::Attachment {
+                id: id.to_string(),
+                old: old.to_string(),
+                new: name.clone(),
+            }],
+            false,
+        )?
+        .len();
         Ok(R::Renamed { name, rewritten })
     }
 
@@ -3962,12 +3654,14 @@ mod tests {
             "{}",
             renamed.body
         );
+        // From another herd's yak, `<id>/<file>` would not resolve on a
+        // markdown host: the link is written from the farm root.
         let other = store::load_task_by_id(&root, "yak-0002").unwrap().unwrap();
-        assert_eq!(other.body, "![a](yaks-0001/a.png)");
+        assert_eq!(other.body, "![a](/yaks/yaks/yaks-0001/a.png)");
         for t in [&renamed, &other] {
-            // An attachment link `<id>/<file>` resolves by id (as the TUI
-            // and `yaks attachment` do), wherever the linking yak lives.
+            // Every link names the moved file, whichever form it takes.
             for p in link_paths(&t.body) {
+                let p = p.strip_prefix("/yaks/yaks/").unwrap_or(&p);
                 let (id, name) = p.split_once('/').unwrap();
                 assert!(
                     store::artifact_dir(&root, id).join(name).is_file(),
@@ -5643,8 +5337,8 @@ mod tests {
     }
 
     /// Renaming moves the file and rewrites links in the owner's body (alt text
-    /// included) and in any other yak that references the artifact path, without
-    /// touching lookalike paths.
+    /// included). A path in prose is not a link and is left alone (yaks-3b08:
+    /// a reference is a markdown link), as is a lookalike.
     #[test]
     fn rename_attachment_moves_file_and_rewrites_links() {
         let (root, farm) = temp_farm();
@@ -5661,7 +5355,7 @@ mod tests {
             out,
             RenameAttachmentOutcome::Renamed {
                 name: "login-screen.png".into(),
-                rewritten: 2
+                rewritten: 1
             }
         );
         let dir = store::artifact_dir(&root, "yak-0001");
@@ -5678,7 +5372,7 @@ mod tests {
         let other = store::load_task_by_id(&root, "yak-0002").unwrap().unwrap();
         assert_eq!(
             other.body,
-            "see .yaks/yak-0001/login-screen.png and yak-0001/paste-1.png.bak"
+            "see .yaks/yak-0001/paste-1.png and yak-0001/paste-1.png.bak"
         );
     }
 
@@ -5769,8 +5463,9 @@ mod tests {
         farm.promote("yak-0001", "evidence.md", Some("doks/ev.md"), "t")
             .unwrap();
         let dok = std::fs::read_to_string(root.join("doks/ev.md")).unwrap();
-        assert!(dok.contains("![crop](yak-0001/b.png)"), "{dok}");
-        assert_eq!(broken(&root), ["yak-0001/nope.png"], "{dok}");
+        // In a dok, an attachment is linked from the farm root.
+        assert!(dok.contains("![crop](/yak/yaks/yak-0001/b.png)"), "{dok}");
+        assert_eq!(broken(&root), ["/yak/yaks/yak-0001/nope.png"], "{dok}");
     }
 
     /// With links (the default) `attach_many` writes the same body as one
