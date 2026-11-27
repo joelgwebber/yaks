@@ -144,6 +144,51 @@ fn update_description_and_note_from_stdin_and_file() {
     assert_eq!(file.matches("## Heading").count(), 3, "{file}");
 }
 
+/// The note blocks of a yak file: everything from the first note heading.
+fn notes_of(file: &str) -> &str {
+    let at = file.find("\n#### 20").expect("a note");
+    &file[at + 1..]
+}
+
+/// yaks-2c10: `--description` / `--description-file` replace the description
+/// only; each yak keeps its own notes byte for byte.
+#[test]
+fn update_description_keeps_the_notes() {
+    let f = Farm::new("keepnotes");
+    let (a, b) = (f.create("A"), f.create("B"));
+    f.ok(&["update", &a, "--description", "old a"], None);
+    f.ok(&["update", &a, "--note", "note a"], None);
+    f.ok(&["update", &b, "--note", "note b"], None);
+    let (notes_a, notes_b) = (f.file(&a), f.file(&b));
+    let (notes_a, notes_b) = (
+        notes_of(&notes_a).to_string(),
+        notes_of(&notes_b).to_string(),
+    );
+
+    f.ok(&["update", &a, &b, "--description", "new"], None);
+    let (fa, fb) = (f.file(&a), f.file(&b));
+    assert!(fa.contains("\nnew\n\n#### "), "{fa}");
+    assert!(!fa.contains("old a"), "{fa}");
+    assert_eq!(notes_of(&fa), notes_a);
+    assert!(fb.contains("\nnew\n\n#### "), "{fb}");
+    assert_eq!(notes_of(&fb), notes_b);
+
+    // From a file and from stdin, with the text from TEXT's shapes.
+    let path = f.write("d.md", TEXT);
+    f.ok(&["update", &a, "--description-file", &path], None);
+    let fa = f.file(&a);
+    assert!(fa.contains(&format!("\n{TEXT}\n\n#### ")), "{fa}");
+    assert_eq!(notes_of(&fa), notes_a);
+    f.ok(&["update", &a, "--description", "-"], Some("from stdin\n"));
+    assert_eq!(notes_of(&f.file(&a)), notes_a);
+
+    // An empty description clears it; the notes remain.
+    f.ok(&["update", &a, "--description", ""], None);
+    let fa = f.file(&a);
+    assert!(!fa.contains("from stdin"), "{fa}");
+    assert_eq!(notes_of(&fa), notes_a);
+}
+
 #[test]
 fn update_applies_the_same_text_to_every_id() {
     let f = Farm::new("multi");
@@ -195,9 +240,11 @@ fn inline_text_is_unchanged() {
     f.ok(&["update", &id, "--description", "one line"], None);
     f.ok(&["update", &id, "--note", "inline note"], None);
     assert!(f.file(&id).ends_with("inline note\n"));
-    // An explicit empty inline description still clears the body.
+    // An explicit empty inline description clears the description, not the notes.
     f.ok(&["update", &id, "--description", ""], None);
-    assert!(!f.file(&id).contains("inline note"));
+    let file = f.file(&id);
+    assert!(!file.contains("one line"), "{file}");
+    assert!(file.contains("inline note"), "{file}");
 }
 
 #[test]

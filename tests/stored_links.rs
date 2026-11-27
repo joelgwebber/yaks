@@ -143,11 +143,12 @@ fn create_and_update_store_links_a_host_can_follow() {
     // A note, and a description edit, the same way.
     f.run(&["update", &id, "--note", &text(&first, &sha)]);
     assert_eq!(f.yak(&id).matches(&canonical(&first, &sha)).count(), 2);
-    // A description edit replaces the body, notes included.
+    // A description edit replaces the description and keeps the note (yaks-2c10):
+    // the new description and the old note each hold the link.
     f.run(&["update", &id, "--description", &text(&first, &sha)]);
-    assert_eq!(f.yak(&id).matches(&canonical(&first, &sha)).count(), 1);
-    // The code span is the one bare id left, as typed.
-    assert_eq!(f.yak(&id).matches("](yaks-").count(), 1, "{}", f.yak(&id));
+    assert_eq!(f.yak(&id).matches(&canonical(&first, &sha)).count(), 2);
+    // The code spans are the only bare ids left, as typed: one per text.
+    assert_eq!(f.yak(&id).matches("](yaks-").count(), 2, "{}", f.yak(&id));
 }
 
 #[test]

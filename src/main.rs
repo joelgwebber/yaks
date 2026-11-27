@@ -628,10 +628,13 @@ enum Command {
         kind: Option<String>,
         #[arg(long)]
         priority: Option<u8>,
-        /// Replace the body (markdown). `-` reads it from stdin.
+        /// Replace the description (markdown): the text before the first note.
+        /// The notes are kept byte for byte; `""` clears the description.
+        /// `-` reads it from stdin.
         #[arg(long, conflicts_with = "description_file")]
         description: Option<String>,
-        /// Replace the body with this file's text (`-` is stdin).
+        /// Replace the description with this file's text (`-` is stdin); the
+        /// notes are kept.
         #[arg(long = "description-file", value_name = "PATH")]
         description_file: Option<String>,
         /// Tags to add. Commas and spaces separate tags (`ui,docs`). A tag the
@@ -3151,7 +3154,8 @@ fn main() -> Result<()> {
                 kind,
                 priority,
                 description,
-                // An explicit overwrite (yaks-9f5c): the CLI never rebases.
+                // `update_many` gives each yak's description edit its own
+                // base: the new text replaces the description, the notes stay.
                 base: None,
                 add_tags: add_tag,
                 remove_tags: remove_tag,
@@ -4220,7 +4224,8 @@ fn update_one(farm: &Farm, id: &str, edit: TaskEdit) -> Result<bool> {
             println!("No changes specified.");
             Ok(true)
         }
-        // Only an edit with a `base` can conflict; the CLI sets none.
+        // Only an edit with a `base` can conflict: a `--description` whose
+        // yak was rewritten (not just noted) while the command ran.
         UpdateOutcome::Conflict => {
             eprintln!("error: task {id} changed on disk; not updated");
             Ok(false)
@@ -4443,7 +4448,18 @@ fn warn_unknown_tags(root: &Path, tags: &[String]) {
 fn update_many(farm: &Farm, ids: &[String], edit: TaskEdit) -> Result<()> {
     let mut any_failed = false;
     for id in ids {
-        if !update_one(farm, id, edit.clone())? {
+        let mut edit = edit.clone();
+        // A description replaces the description only: each yak keeps its own
+        // notes (`store::with_description`, as the TUI does). The body it was
+        // read as is the edit's `base`, so a note appended meanwhile is kept
+        // too, and a rewrite is refused rather than overwritten.
+        if let (Some(text), None) = (&edit.description, &edit.base) {
+            if let Some(task) = store::load_task_by_id(farm.root(), id)? {
+                edit.description = Some(store::with_description(&task.body, text));
+                edit.base = Some(task.body);
+            }
+        }
+        if !update_one(farm, id, edit)? {
             any_failed = true;
         }
     }

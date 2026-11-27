@@ -156,7 +156,7 @@ Mentions are whole real ids, matched exactly as `refs` and the TUI links do. Com
 | Command | What it does |
 |---|---|
 | `create '<title>'` | New hairy yak. Title is positional or `--title`; `--type`/`--priority`/`--parent`/`--herd`/`--tags`/`--depends-on`/`--source`/`--key`/`--pr`/`--description`/`--description-file`/`--verify`/`--due`/`--every`/`--wake`; `--set key=value` (repeatable) for any other frontmatter field; `--json` prints id + file path. `--description -` reads stdin (see [Multi-line text](#multi-line-text)). [Details](#create) |
-| `update <ids…>` | Update fields/tags, replace the body (`--description`/`--description-file`) or append a `--note`/`--note-file` (with `--meta key=value`, repeatable, for the note's [metadata](#note-metadata)); `--set key=value` / `--unset key` for any other frontmatter field; the same edit applies to every id. `--note -` reads stdin (see [Multi-line text](#multi-line-text)). [Details](#update) |
+| `update <ids…>` | Update fields/tags, replace the description, keeping the notes (`--description`/`--description-file`) or append a `--note`/`--note-file` (with `--meta key=value`, repeatable, for the note's [metadata](#note-metadata)); `--set key=value` / `--unset key` for any other frontmatter field; the same edit applies to every id. `--note -` reads stdin (see [Multi-line text](#multi-line-text)). [Details](#update) |
 | `dep add\|remove <id> <dep>` | Add / remove a dependency. |
 | `render <svg> [-o PNG] [--scale N]` | Rasterize an SVG (a file, farm path or attachment) to a PNG with the built-in fonts. [Details](#links) |
 | `peek <link>` | Print only what a link names: lines, a section, a dok's head. [Details](#links) |
@@ -202,7 +202,7 @@ With neither `--herd` nor a default herd, `create` fails (non-zero) rather than 
 
 `update <ids…>`
 
-Update fields/tags, replace the body (`--description`/`--description-file`) or append a `--note`/`--note-file`; the same edit (and the same text) applies to every id.
+Update fields/tags, replace the description (`--description`/`--description-file`: the text before the first note; every note is kept byte for byte, so each id keeps its own) or append a `--note`/`--note-file`; the same edit (and the same text) applies to every id. A description edit is refused (exit 1, nothing written) if the yak was rewritten, not just noted, while the command ran.
 
 `--note -` / `--description -` read stdin (see [Multi-line text](#multi-line-text)).
 
@@ -690,7 +690,7 @@ Rules, the same for all four commands:
   interior newlines survive — except that trailing newlines are trimmed (a
   heredoc always adds one).
 - Empty (or whitespace-only) stdin or file is an error, never an empty note.
-  Inline `--description ""` still clears a body.
+  Inline `--description ""` on `update` clears the description (the notes stay).
 - Stdin can be read once: `--note -` together with `--description -` is an error.
   A `-` note with a `--description-file` is fine.
 - A flag given both inline and as a file (`--note x --note-file f`) is an error.

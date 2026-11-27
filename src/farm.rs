@@ -214,8 +214,9 @@ pub struct TaskEdit {
     pub priority: Option<u8>,
     pub description: Option<String>,
     /// The body `description` was edited against (optimistic concurrency,
-    /// yaks-9f5c). `None` overwrites the body outright (the CLI's explicit
-    /// `--description`). `Some(base)`: if the file still holds `base` the
+    /// yaks-9f5c). `None` overwrites the body outright, notes included (the
+    /// CLI's `--description` hands a [`store::with_description`] body and its
+    /// base instead, so the notes stay). `Some(base)`: if the file still holds `base` the
     /// description is written; if it holds `base` plus entries appended since
     /// (a note, a move) they are kept after the new description; anything else
     /// writes nothing and returns [`UpdateOutcome::Conflict`].
