@@ -1,11 +1,11 @@
 ---
 id: yaks-0b10
 title: Two machines can mint the same yak id; the merge driver then merges two yaks into one file
-status: shaving
+status: shorn
 type: bug
 priority: 2
 created: '2026-11-27T02:09:09Z'
-updated: '2026-11-29T21:38:29Z'
+updated: '2026-11-29T21:38:30Z'
 parent: yaks-7e32
 depends_on:
 - yaks-3b08
@@ -72,3 +72,15 @@ Summary.
 - Gate: `cargo test --workspace` PASS (recorded by `yaks verify`), `cargo fmt --check` clean.
 
 Not covered: the TUI's background sync uses `sync::run` so gets the same repair; I did not drive it. References outside the farm to the old id are not rewritten (stated in docs/cli.md).
+
+#### 2026-11-29T21:38:30Z
+
+*collide-1 · kind: move · from: shaving · to: shorn · thread: ksQQvf9tyN_TT6-lYi87QcE1GpLOAIPNKJIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: shaving -> shorn
+
+#### 2026-11-29T21:38:30Z
+
+*collide-1 · kind: change*
+
+yaks sync renames your yak when another machine minted the same id for a different one, and the merge driver no longer merges two such yaks into one file
