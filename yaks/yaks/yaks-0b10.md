@@ -5,7 +5,7 @@ status: shaving
 type: bug
 priority: 2
 created: '2026-11-27T02:09:09Z'
-updated: '2026-11-29T20:41:49Z'
+updated: '2026-11-29T21:18:45Z'
 parent: yaks-7e32
 depends_on:
 - yaks-3b08
@@ -28,3 +28,15 @@ moved: hairy -> shaving
 *herd-unify*
 
 Claim (yakherd `herd-unify`). Owner: worker `collide-1` (claude-sonnet-5-5), base `4c91ebbf`. Scope: the description. Sync side in `src/sync.rs` (after fetch, before the rebase): find yak files added on both sides since the merge base whose `created:` differ, rename the local one with `relocate::run` (the engine from yaks-3b08) in its own commit, report it, then rebase. Safety net in `src/mergedriver.rs`: at the top of `try_merge`, an empty base with two different `created:` refuses (conflict, exit non-zero) instead of merging; keep it a small separate function, since `subst-1` is reworking `try_merge`. Out of scope: id length growth (schema 11). Evidence: an integration test with two clones minting the same id (force it, e.g. an env var or test hook for the generator, or by writing the file directly) that fails before (one merged yak) and passes after (two yaks, the local one renamed, its references updated); docs for `sync` (docs/cli.md, clap help, the yaks skill's sync paragraph). Judge: the yakherd.
+
+#### 2026-11-29T21:18:45Z
+
+*collide-1*
+
+Started 2026-11-29T20:42Z (collide-1, claude-sonnet-5-5).
+
+- date -u at start: Sun Nov 29 20:42:28 UTC 2026
+- `yaks path yaks-0b10`: /Users/joel/.local/share/yaks/farms/yaks-539d3edb/yaks/yaks/yaks-0b10.md
+- checkout top-level: /Users/joel/src/yaks/.delta/worktrees/sk6zp7ajej5y/yaks
+
+Plan: new `src/idclash.rs` (detect files added on both sides with different `created:` between `git merge-base HEAD upstream` and each tip; rename the local yak with `relocate::run`; commit it alone), called from `sync::pull` after fetch. Safety net: `different_yaks` at the top of `mergedriver::try_merge`.
