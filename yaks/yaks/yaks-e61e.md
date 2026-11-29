@@ -1,11 +1,11 @@
 ---
 id: yaks-e61e
 title: 'TUI startup is quadratic in farm size (10k yaks: seconds; 50k: up to a minute)'
-status: shaving
+status: shorn
 type: bug
 priority: 1
 created: '2026-10-18T20:27:09Z'
-updated: '2026-11-29T21:26:57Z'
+updated: '2026-11-29T21:26:58Z'
 tags:
 - tui
 - perf
@@ -73,3 +73,15 @@ Timings, first headless frame (`printf 'quit\n' | YAKS_DIR=... yaks tui --headle
 The TUI now costs about what `yaks list` does. Absolute times swing 2-5x with machine load and the disk cache (the same 50k run took 4-21 s before, 1.5-7 s after when the machine was busy); `sys` time (file opens) is nearly all of it, so the remaining cost is reading 50k files, which is `store::load`'s (subst-1's) to reduce. I did not reproduce the scout's 17-57 s user-CPU numbers; they may have come from their farm shape or an older binary.
 
 Bench: `YAKS_BENCH_N=50000 cargo test --release -p yaks first_frame_of_a_big_farm -- --ignored --nocapture` (generates the farm with python3, prints the time, loose bound of 200 ms + N/12 ms; 350 ms at 10k here). Generator: `scripts/gen-farm.py DIR COUNT [--seed N --live PCT --flat PCT --deps PCT --chain PCT --star PCT]`. Chain, star and all-live shapes at 10k and 40k were all linear too.
+
+#### 2026-11-29T21:26:58Z
+
+*startup-1 · kind: move · from: shaving · to: shorn · thread: ksQQvf9tyN_TT6-lYi87QcE1GpLOAIPOU5IBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: shaving -> shorn
+
+#### 2026-11-29T21:26:58Z
+
+*startup-1 · kind: change*
+
+TUI startup reads each yak file once instead of three times: first frame of a 50k-yak farm 4.1 s -> 1.5 s
