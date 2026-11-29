@@ -5,7 +5,7 @@ status: shaving
 type: design
 priority: 2
 created: '2026-11-27T02:09:06Z'
-updated: '2026-11-27T02:43:42Z'
+updated: '2026-11-29T20:41:51Z'
 tags:
 - design
 - doks
@@ -82,3 +82,17 @@ Briefs: `~/.local/share/yaks/briefs/<worker>.md`. yaks-0b10 waits for yaks-3b08 
 *herd-unify*
 
 Batch 1b (herd-unify): `idxproto-1` on yaks-2704 (claude-sonnet-5-5, scratch project, no repo commit); `match-1` on yaks-7d41 (claude-sonnet-5-5, base `4f09d2d2`). Design pass for yaks-8fb0 recorded on it; it waits for yaks-3b08.
+
+#### 2026-11-29T20:41:51Z
+
+*herd-unify*
+
+Batch 1 landed (herd-unify, gate green after each, installed): yaks-2c10 `f1dc3b5c`, yaks-958d `501ff03b`, yaks-7d41 `5d5b71bd`, yaks-3b08 `4c91ebbf`; yaks-2704 shorn with its report, storage decided as tantivy.
+
+Batch 2 (base `4c91ebbf`):
+
+| worker | yak | model |
+|---|---|---|
+| `subst-1` | yaks-8fb0 document substrate | claude-opus-5-5 |
+| `collide-1` | yaks-0b10 id collisions at sync | claude-sonnet-5-5 |
+| `perf-1` | yaks-e61e TUI startup quadratic | claude-sonnet-5-5 |
