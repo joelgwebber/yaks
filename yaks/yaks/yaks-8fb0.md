@@ -5,7 +5,7 @@ status: shaving
 type: task
 priority: 2
 created: '2026-11-27T02:38:22Z'
-updated: '2026-11-29T20:41:49Z'
+updated: '2026-11-29T20:42:30Z'
 parent: yaks-7e32
 depends_on:
 - yaks-3b08
@@ -55,3 +55,13 @@ moved: hairy -> shaving
 *herd-unify*
 
 Claim (yakherd `herd-unify`). Owner: worker `subst-1` (claude-opus-5-5: a shared base the rest builds on), base `4c91ebbf`. Scope: the design pass note above, all of it. The 10k startup bench is a gate here (no slower than before); fixing the existing quadratic startup is yaks-e61e's, run in parallel by `startup-1`. `collide-1` (yaks-0b10) adds a small check at the top of `mergedriver::try_merge` for two added files: keep it when you rework that function. Gates: zero byte diff when every file of a copy of this farm is loaded and saved; an edit of one field changes only that key's lines; `cargo test -p yaks`; fmt. Judge: the yakherd, re-running the round trip.
+
+#### 2026-11-29T20:42:30Z
+
+*subst-1*
+
+Started (worker `subst-1`).
+
+- date -u: Sun Nov 29 20:42:26 UTC 2026
+- yaks path yaks-8fb0: /Users/joel/.local/share/yaks/farms/yaks-539d3edb/yaks/yaks/yaks-8fb0.md
+- checkout: /Users/joel/src/yaks/.delta/worktrees/k9t3t5e5ew5b/yaks (HEAD 4c91ebbf)
