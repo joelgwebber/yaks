@@ -5,7 +5,7 @@ status: shaving
 type: task
 priority: 2
 created: '2026-11-27T02:38:22Z'
-updated: '2026-11-29T23:31:22Z'
+updated: '2026-11-29T23:40:37Z'
 parent: yaks-7e32
 depends_on:
 - yaks-3b08
@@ -125,3 +125,13 @@ mtimes after the pass show every file was rewritten (e.g. `yaks-e475.md`, `READM
 Control: the same pass with base `4c91ebbf`'s writers (`write::render` and the old `Dok::render`) on the same copy gives `820 files changed, 988 insertions(+), 674 deletions(-)`, so the gate does catch churn.
 
 Gate 2 (a one-field edit changes only that key's lines) is checked in the same pass for all 861 yaks: setting `priority` changes exactly the `priority:` line. Unit tests cover it too.
+
+#### 2026-11-29T23:40:37Z
+
+*subst-1*
+
+Progress: everything builds and `cargo test -p yaks` passes (1403 unit tests plus the integration tests). Gates 1 and 2 pass (previous note).
+
+Gate 3 (startup) failed on the first measurement. 10k generated farm, first headless frame, best of 5: base 0.79 s real / 0.12 s user, this branch 0.87 s / 0.18 s. 50k: base 10.4 s / 0.68 s user, this branch 5.8 s / 0.98 s user (wall time is dominated by `open()` sys time and swings with load).
+
+Parse microbench on the same 10k files: base `parse_task` 6.6 ms, `Task::parse` 18 ms, `Fields::parse` alone 7.7 ms. The cost is allocation: `Fields` keeps every frontmatter line as its own `String`, and a yak now keeps all its lines there, where base kept only the unknown keys. Fixing it in `Fields` (one `String` per entry, the key as a range into it) rather than adding a second fast parser.
