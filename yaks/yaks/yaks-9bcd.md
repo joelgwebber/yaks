@@ -5,14 +5,14 @@ status: shaving
 type: task
 priority: 2
 created: '2026-11-27T02:38:24Z'
-updated: '2026-11-27T13:02:01Z'
+updated: '2026-11-29T20:40:01Z'
 parent: yaks-7e32
 depends_on:
 - yaks-8fb0
 - yaks-0ef9
 tags:
 - perf
-needs: human
+needs: agent
 ---
 
 Section 9 of [the design](/doks/design/one-document-model.md#9-the-index-and-modified-time): one derived per-user cache (positional postings, link edges, parsed fields, modified times from git with mechanical commits skipped). Start with the prototype: tantivy against SQLite FTS5 over the whole job, measuring a cold-cache build of this farm and a synthetic 10k one; tantivy only if it needs no second store (Joel, 2026-11-27). Takes over yaks-8f50; needs a per-user cache home (yaks-0ef9).
@@ -44,3 +44,9 @@ Index storage, from the prototype (yaks-2704, [report](/yaks/yaks/yaks-2704/inde
 Cold build is dominated by the `git log` pass for modified times either way (0.5 s here, ~9 s at 28k commits), so that pass needs to be incremental in both.
 
 Which store? **Lean: tantivy**, by your rule: pure-Rust release builds, a safe tokenizer and a smaller index matter more over time than ~3 MB of binary, and the clumsy parts (outgoing links, joins) are needs the rewrite engine meets by scanning files anyway. The 100 ms single-file update is fine for a save but means batching writes. Pick SQLite if you'd rather have the smaller dependency tree and plain tables.
+
+#### 2026-11-29T20:40:01Z
+
+*sched-1 · kind: answer · needs: agent*
+
+SGTM. I'm glad that appears to work as well as it does!
