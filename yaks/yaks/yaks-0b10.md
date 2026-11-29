@@ -5,7 +5,7 @@ status: shorn
 type: bug
 priority: 2
 created: '2026-11-27T02:09:09Z'
-updated: '2026-11-29T21:39:05Z'
+updated: '2026-11-29T21:44:05Z'
 parent: yaks-7e32
 depends_on:
 - yaks-3b08
@@ -90,3 +90,11 @@ yaks sync renames your yak when another machine minted the same id for a differe
 *herd-unify · kind: landed · commit: 86b25e6db454dfbb6134b57df499d01ec952a2fd · source: b2a149d26ead43052ba8d16699f4b634a7d31dd2 · branch: main*
 
 landed: [86b25e6d](https://github.com/joelgwebber/yaks/commit/86b25e6db454dfbb6134b57df499d01ec952a2fd) yaks-0b10: sync renames a local yak whose id another machine minted too; the merge driver refuses two different yaks added under one id
+
+#### 2026-11-29T21:44:05Z
+
+*herd-unify*
+
+Landed as `86b25e6d`, plus `cb4578a6` (herd-unify: the `docs/cli.md` sync table row now says a clash rename merges). Coordinator check: full gate 1671 passed / 0 failed, fmt clean; `a_minted_id_clash_is_repaired_by_renaming_the_local_yak` passes with my build. A hand reproduction with two plain clones on one machine is not possible (both clones share one farm checkout by design), so the two-machine test is the evidence.
+
+Reviewed the merge-instead-of-rebase decision: sound. A rebase would replay the commit that created the yak under the old id and trip the new safety net; the merge compares trees. Cost: the farm branch gets a merge commit after a clash until it is pushed; the change is rare.
