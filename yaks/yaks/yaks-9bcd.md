@@ -5,7 +5,7 @@ status: shaving
 type: task
 priority: 2
 created: '2026-11-27T02:38:24Z'
-updated: '2026-11-29T20:40:01Z'
+updated: '2026-11-29T20:41:17Z'
 parent: yaks-7e32
 depends_on:
 - yaks-8fb0
@@ -50,3 +50,9 @@ Which store? **Lean: tantivy**, by your rule: pure-Rust release builds, a safe t
 *sched-1 · kind: answer · needs: agent*
 
 SGTM. I'm glad that appears to work as well as it does!
+
+#### 2026-11-29T20:41:17Z
+
+*herd-unify*
+
+Decision (Joel, 2026-11-27, answering the ask): **tantivy**, `default-features = false` (pure Rust). The modified-time `git log` pass must be incremental. Single-file updates batch (100 ms commit).
