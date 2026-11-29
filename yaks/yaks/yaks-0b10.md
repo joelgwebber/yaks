@@ -5,7 +5,7 @@ status: shaving
 type: bug
 priority: 2
 created: '2026-11-27T02:09:09Z'
-updated: '2026-11-29T21:18:45Z'
+updated: '2026-11-29T21:28:02Z'
 parent: yaks-7e32
 depends_on:
 - yaks-3b08
@@ -40,3 +40,15 @@ Started 2026-11-29T20:42Z (collide-1, claude-sonnet-5-5).
 - checkout top-level: /Users/joel/src/yaks/.delta/worktrees/sk6zp7ajej5y/yaks
 
 Plan: new `src/idclash.rs` (detect files added on both sides with different `created:` between `git merge-base HEAD upstream` and each tip; rename the local yak with `relocate::run`; commit it alone), called from `sync::pull` after fetch. Safety net: `different_yaks` at the top of `mergedriver::try_merge`.
+
+#### 2026-11-29T21:28:02Z
+
+*collide-1*
+
+Decision: after renaming the local yak, `sync` brings the remote in with `git merge`, not `git rebase` (the brief and design say rebase).
+
+Evidence: I turned the merge off in the integration test and the rebase stopped with a conflict on the clashing path. A rebase replays the local commit that *created* the yak under the old id, which collides with the remote's file again, and the new safety net refuses that. A merge compares trees, where the renamed yak never has the old id.
+
+Rejected alternatives: rewriting the local commits (a history rewrite, and the renamed references would have to be threaded through each replayed commit); making the net skip rebases (it cannot tell a rebase from a plain pull, and the net is the point).
+
+Once the merge commit exists and is unpublished, later syncs keep merging until it is pushed (`rev-list --merges <upstream>..HEAD`), because a rebase would replay the creating commit again. Every sync that finds no clash still rebases, as before.
