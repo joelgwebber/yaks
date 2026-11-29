@@ -9246,4 +9246,52 @@ mod place_stars {
         assert_eq!(app.working_set, ["t0"]);
         let _ = std::fs::remove_dir_all(proj);
     }
+
+    /// yaks-e61e: the first frame of a big farm. Reads each yak file once (it
+    /// used to read them three times: the recurring-yak check, the list, the
+    /// startup sheds scan) and is linear in the farm. Ignored: it generates
+    /// `YAKS_BENCH_N` yaks (default 10000) with `scripts/gen-farm.py` (needs
+    /// `python3`), so it is a bench you run by hand:
+    ///
+    /// ```sh
+    /// YAKS_BENCH_N=50000 cargo test --release -p yaks first_frame_of_a_big_farm \
+    ///     -- --ignored --nocapture
+    /// ```
+    ///
+    /// The bound is loose enough for a warm cache but a cold disk cache or a busy
+    /// machine can trip it; the printed time is the evidence.
+    #[test]
+    #[ignore = "bench: generates a big farm with python3; run with --ignored --nocapture"]
+    fn first_frame_of_a_big_farm_is_prompt() {
+        let n: usize = std::env::var("YAKS_BENCH_N")
+            .ok()
+            .and_then(|v| v.parse().ok())
+            .unwrap_or(10_000);
+        let dir = std::env::temp_dir().join(format!("yaks-bench-farm-{}", std::process::id()));
+        let script = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("scripts/gen-farm.py");
+        let made = std::process::Command::new("python3")
+            .arg(script)
+            .arg(&dir)
+            .arg(n.to_string())
+            .status()
+            .expect("python3 runs scripts/gen-farm.py");
+        assert!(made.success());
+        let start = std::time::Instant::now();
+        let farm = Farm::at(&dir).ok().unwrap();
+        let mut app = App::with_farm(farm).unwrap();
+        HeadlessApp::on_resize(&mut app, 100, 40);
+        HeadlessApp::settle(&mut app);
+        let frame = draw(&app, 100, 40);
+        let took = start.elapsed();
+        println!("first frame of {n} yaks: {took:?}");
+        assert!(frame.contains("yak-"), "{frame}");
+        let _ = std::fs::remove_dir_all(&dir);
+        // 0.35 s at 10k on a warm cache; before the fix about 3x that (three
+        // reads of every file), which this bound (about 1 s at 10k) catches.
+        let bound = Duration::from_millis(200 + n as u64 / 12);
+        assert!(
+            took < bound,
+            "first frame of {n} yaks took {took:?} (> {bound:?})"
+        );
+    }
 }

@@ -514,14 +514,25 @@ impl App {
         // slaughtered yaks, and treats a dep on a dead yak as resolved (fe00).
         // Recurring yaks whose time has come are hairy again before the first
         // frame (yaks-2fc5).
-        let regrew = farm
-            .regrow_due(
-                chrono::Utc::now(),
-                false,
-                crate::actor::resolve(None).as_deref(),
-            )
-            .unwrap_or_default();
-        let all = farm.list(FilterSpec::default(), true)?;
+        let mut all = farm.list(FilterSpec::default(), true)?;
+        // Only a farm with a shorn recurring yak has anything to regrow; the
+        // rest skips a second read of every file (yaks-e61e).
+        let mut regrew = crate::recur::Report::default();
+        if all
+            .iter()
+            .any(|t| t.status == Status::Shorn && t.extra.contains(crate::recur::EVERY))
+        {
+            regrew = farm
+                .regrow_due(
+                    chrono::Utc::now(),
+                    false,
+                    crate::actor::resolve(None).as_deref(),
+                )
+                .unwrap_or_default();
+            if !regrew.regrew.is_empty() {
+                all = farm.list(FilterSpec::default(), true)?;
+            }
+        }
         let cfg = farm.config();
         views_store::adopt_legacy_state(farm.root());
         let ui = cache::load(farm.root());
@@ -569,7 +580,7 @@ impl App {
         // scans only while shown (yaks-98f1).
         app.sheds.cwd = std::env::current_dir().ok();
         app.sheds.scan = true;
-        app.request_sheds_scan();
+        app.request_sheds_scan_of_loaded();
         Ok(app)
     }
 }

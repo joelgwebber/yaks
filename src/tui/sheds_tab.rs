@@ -42,8 +42,15 @@ pub(crate) struct Snapshot {
 
 impl Snapshot {
     /// Run one scan, as `yaks sheds` would.
-    pub(crate) fn scan(farm_root: &Path) -> Snapshot {
-        match sheds::collect(farm_root) {
+    ///
+    /// `tasks`, when the caller already holds every yak of the farm, saves the
+    /// scan from reading each file again.
+    pub(crate) fn scan(farm_root: &Path, tasks: Option<&[Task]>) -> Snapshot {
+        let report = match tasks {
+            Some(tasks) => Ok(sheds::collect_from(farm_root, tasks)),
+            None => sheds::collect(farm_root),
+        };
+        match report {
             Ok(report) => Snapshot {
                 report,
                 error: None,
@@ -103,6 +110,12 @@ impl App {
 
     /// Start a scan in the background, or queue one if a scan is running.
     pub(crate) fn request_sheds_scan(&mut self) {
+        self.start_sheds_scan(None);
+    }
+
+    /// [`Self::request_sheds_scan`], feeding the scan the yaks the app
+    /// already holds (the startup scan: `all` is the farm as just loaded).
+    fn start_sheds_scan(&mut self, tasks: Option<Vec<Task>>) {
         let (true, Some(farm)) = (self.sheds.scan, self.farm.as_ref()) else {
             return;
         };
@@ -113,9 +126,17 @@ impl App {
         let root = farm.root().to_path_buf();
         let (tx, rx) = mpsc::channel();
         std::thread::spawn(move || {
-            let _ = tx.send(Snapshot::scan(&root));
+            let _ = tx.send(Snapshot::scan(&root, tasks.as_deref()));
         });
         self.sheds.in_flight = Some(rx);
+    }
+
+    /// The startup scan: from the yaks `with_farm` just loaded, not a re-read.
+    pub(crate) fn request_sheds_scan_of_loaded(&mut self) {
+        // `all` is in list order; the scan reads in id order, as `load` gives.
+        let mut tasks = self.all.clone();
+        tasks.sort_by(|a, b| a.id.cmp(&b.id));
+        self.start_sheds_scan(Some(tasks));
     }
 
     /// Pick up a finished scan, start a due one (only while the tab is

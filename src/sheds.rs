@@ -260,7 +260,13 @@ impl Freshness {
 
 /// Read the farm at `root`. Read-only; never fetches.
 pub fn collect(root: &Path) -> Result<Report> {
-    let tasks = store::load(root, &EVERY)?;
+    Ok(collect_from(root, &store::load(root, &EVERY)?))
+}
+
+/// [`collect`] for a caller that already holds the farm's yaks (every status):
+/// the TUI's startup scan reuses the load it just made instead of reading
+/// every file again.
+pub fn collect_from(root: &Path, tasks: &[Task]) -> Report {
     let now = Utc::now();
     let farm = status::sync_state(root).filter(|s| s.upstream.is_some());
     let fresh = farm
@@ -268,12 +274,12 @@ pub fn collect(root: &Path) -> Result<Report> {
         .and_then(|s| s.upstream.as_deref())
         .map(|up| Freshness::read(root, up))
         .unwrap_or_default();
-    Ok(Report {
+    Report {
         now,
         farm,
-        sheds: build(&tasks, now),
+        sheds: build(tasks, now),
         fresh,
-    })
+    }
 }
 
 /// Why `name` may already belong to someone else in the farm at `root`, or
