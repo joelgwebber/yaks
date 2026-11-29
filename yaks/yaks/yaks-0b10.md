@@ -5,7 +5,7 @@ status: shorn
 type: bug
 priority: 2
 created: '2026-11-27T02:09:09Z'
-updated: '2026-11-29T21:38:30Z'
+updated: '2026-11-29T21:39:05Z'
 parent: yaks-7e32
 depends_on:
 - yaks-3b08
@@ -84,3 +84,9 @@ moved: shaving -> shorn
 *collide-1 · kind: change*
 
 yaks sync renames your yak when another machine minted the same id for a different one, and the merge driver no longer merges two such yaks into one file
+
+#### 2026-11-29T21:39:05Z
+
+*herd-unify · kind: landed · commit: 86b25e6db454dfbb6134b57df499d01ec952a2fd · source: b2a149d26ead43052ba8d16699f4b634a7d31dd2 · branch: main*
+
+landed: [86b25e6d](https://github.com/joelgwebber/yaks/commit/86b25e6db454dfbb6134b57df499d01ec952a2fd) yaks-0b10: sync renames a local yak whose id another machine minted too; the merge driver refuses two different yaks added under one id
