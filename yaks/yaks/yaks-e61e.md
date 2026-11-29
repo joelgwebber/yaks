@@ -5,7 +5,7 @@ status: shorn
 type: bug
 priority: 1
 created: '2026-10-18T20:27:09Z'
-updated: '2026-11-29T21:27:28Z'
+updated: '2026-11-29T21:34:53Z'
 tags:
 - tui
 - perf
@@ -91,3 +91,11 @@ TUI startup reads each yak file once instead of three times: first frame of a 50
 *herd-unify · kind: landed · commit: 780792b9e0c6baa5bbb6dce29bfaa5ac95e699ce · source: 7600e32b249b54155cda897ca7547425aad0d94e · branch: main*
 
 landed: [780792b9](https://github.com/joelgwebber/yaks/commit/780792b9e0c6baa5bbb6dce29bfaa5ac95e699ce) yaks-e61e: TUI startup reads each yak file once, not three times; scripts/gen-farm.py and a first-frame bench
+
+#### 2026-11-29T21:34:53Z
+
+*herd-unify*
+
+Landed as `780792b9` (herd-unify). Coordinator check with its own release builds of base `4c91ebbf` and the landing, on one `scripts/gen-farm.py` 10k farm, same session (machine busy, so noisy): first headless frame 1.01–1.79 s before, 0.56–1.04 s after. Full gate 1668 passed / 0 failed, fmt clean.
+
+The scout's quadratic (17–57 s of user CPU at 50k) did not reproduce on today's code: user CPU is linear, and the remaining cost is opening every file, which is the loader's (yaks-8fb0, and the index, yaks-9bcd).
