@@ -5,7 +5,7 @@ status: shaving
 type: bug
 priority: 1
 created: '2026-10-18T20:27:09Z'
-updated: '2026-11-29T20:42:41Z'
+updated: '2026-11-29T21:26:43Z'
 tags:
 - tui
 - perf
@@ -37,3 +37,9 @@ Session start (startup-1): date -u Sun Nov 29 20:42:37 UTC 2026
 
 - farm file: /Users/joel/.local/share/yaks/farms/yaks-539d3edb/yaks/yaks/yaks-e61e.md
 - checkout: /Users/joel/src/yaks/.delta/worktrees/c9qzcpmwwnvv/yaks
+
+#### 2026-11-29T21:26:43Z
+
+*startup-1 · kind: verify · result: pass*
+
+verify: `cargo test --workspace` -> PASS (exit 0)
