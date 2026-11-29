@@ -93,3 +93,9 @@ Decision: `src/document.rs` holds `Document { path, fields, body, frame }`, the 
 - `pub type Dok = Document`: the dok readers `kind()`, `title()` and `tags()` would then be callable on a `Task` through `Deref`, next to its `kind`, `title` and `tags` fields, with different semantics.
 - No `Deref`: about 350 `t.body` call sites would become `t.doc.body` and add only noise.
 - A path or kind stored on `Task`: a yak's path and kind follow from its id, so its `Document.path` stays empty.
+
+#### 2026-11-29T22:42:47Z
+
+*subst-1*
+
+Decision: the body is held as its content (leading newlines and trailing whitespace taken off) and a `Frame` keeps the exact bytes around it as read: the text between the closing `---` and the body, the text after the body, and whether the file had a `---` block at all. A document renders as `---` + `fields.render()` + `---` + lead + body + trail, so an untouched file comes back byte for byte (674 yaks without a final newline, 66 files without a blank line after the fence, 84 files without frontmatter). A writer hands over any body: it is normalized to content and framed as the file was framed, or in canonical form (blank line, final newline) for a new document or a read body that was empty. Rejected: keeping the body untrimmed as the design pass suggested. `Task.body` would then end in a newline, which changes every TUI detail pane and the `show` output (snapshots), and every writer would have to know the file's ending.
