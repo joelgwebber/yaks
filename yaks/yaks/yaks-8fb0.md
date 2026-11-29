@@ -5,7 +5,7 @@ status: shaving
 type: task
 priority: 2
 created: '2026-11-27T02:38:22Z'
-updated: '2026-11-29T22:03:12Z'
+updated: '2026-11-29T22:42:46Z'
 parent: yaks-7e32
 depends_on:
 - yaks-3b08
@@ -77,3 +77,9 @@ Read the code (model.rs, store.rs parse/write, fields.rs, doks.rs, mergedriver.r
 - ~1400 reads and ~250 writes of typed `Task` fields across the crate; 69 `Task { .. }` literals.
 
 Plan: `src/document.rs` (Document + Layout, the one splitter/renderer), Task holds `fields` (every key) + body + layout, typed fields as cache, reconciled into `fields` on write. Decision notes follow as I commit to them.
+
+#### 2026-11-29T22:42:46Z
+
+*subst-1*
+
+Decision: `Task` keeps its typed built-ins as `pub` fields (the cache) and reconciles them into `fields` when it is rendered, instead of private fields behind setters. Before writing, each built-in key is read back from `fields` with the same reader `Task::parse` uses; a key whose value already equals the cache keeps its lines, and only a key that differs is rewritten (in canonical style, in place; a new key goes after the canonical keys before it, so a new yak gets today's key order). Rejected: setters only (`set_status`, ...) with private fields. That means about 1400 reads and 250 writes across the crate going through accessors, and any direct assignment that slips through would leave `fields` stale with nothing to catch it. Reconciling has the same effect ("an edit rewrites only the keys it set") and cannot be bypassed. Setters can still be added on top later.
