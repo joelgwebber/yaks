@@ -5,7 +5,7 @@ status: shaving
 type: task
 priority: 2
 created: '2026-11-27T02:38:22Z'
-updated: '2026-11-29T22:42:47Z'
+updated: '2026-11-29T23:12:19Z'
 parent: yaks-7e32
 depends_on:
 - yaks-3b08
@@ -99,3 +99,11 @@ Decision: `src/document.rs` holds `Document { path, fields, body, frame }`, the 
 *subst-1*
 
 Decision: the body is held as its content (leading newlines and trailing whitespace taken off) and a `Frame` keeps the exact bytes around it as read: the text between the closing `---` and the body, the text after the body, and whether the file had a `---` block at all. A document renders as `---` + `fields.render()` + `---` + lead + body + trail, so an untouched file comes back byte for byte (674 yaks without a final newline, 66 files without a blank line after the fence, 84 files without frontmatter). A writer hands over any body: it is normalized to content and framed as the file was framed, or in canonical form (blank line, final newline) for a new document or a read body that was empty. Rejected: keeping the body untrimmed as the design pass suggested. `Task.body` would then end in a newline, which changes every TUI detail pane and the `show` output (snapshots), and every writer would have to know the file's ending.
+
+#### 2026-11-29T23:12:19Z
+
+*subst-1*
+
+Decision: one quoting rule in `fields.rs` (`quote_str`, documented on `Value`). It is the old `store::write::scalar` rule (quote what YAML would misread or resolve to a non-string) plus two cases the old rule missed and `fields::plain_safe` caught: a value ending in `:` is quoted, and a value with a line break is double-quoted with `\n` instead of single-quoted across lines. `plain_safe` and `store::write::{scalar, needs_quotes, ...}` are deleted, and note metadata (`item_scalar`, `meta_block`) uses `quote_str` too. Rejected: keeping two rules, one per writer (the drift the yak exists to remove). The two cases change only values that are newly written, and the old output for those values was invalid YAML anyway.
+
+Decision: `Task` equality is semantic. The cache fields, the non-built-in fields (`Task::extra()`, `fields` without `BUILT_IN_KEYS`) and the body are compared; the built-in keys' raw lines and the file frame are not. Rejected: deriving `PartialEq`, under which a task built in memory never equals the same task read back, because its `fields` hold only the extras until it is rendered.
