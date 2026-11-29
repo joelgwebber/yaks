@@ -5,7 +5,7 @@ status: shaving
 type: bug
 priority: 2
 created: '2026-11-27T02:09:09Z'
-updated: '2026-11-29T21:28:02Z'
+updated: '2026-11-29T21:38:16Z'
 parent: yaks-7e32
 depends_on:
 - yaks-3b08
@@ -52,3 +52,9 @@ Evidence: I turned the merge off in the integration test and the rebase stopped 
 Rejected alternatives: rewriting the local commits (a history rewrite, and the renamed references would have to be threaded through each replayed commit); making the net skip rebases (it cannot tell a rebase from a plain pull, and the net is the point).
 
 Once the merge commit exists and is unpublished, later syncs keep merging until it is pushed (`rev-list --merges <upstream>..HEAD`), because a rebase would replay the creating commit again. Every sync that finds no clash still rebases, as before.
+
+#### 2026-11-29T21:38:16Z
+
+*collide-1 · kind: verify · result: pass*
+
+verify: `cargo test --workspace` -> PASS (exit 0)
