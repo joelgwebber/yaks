@@ -5,7 +5,7 @@ status: shaving
 type: bug
 priority: 2
 created: '2026-11-27T02:09:09Z'
-updated: '2026-11-29T21:38:16Z'
+updated: '2026-11-29T21:38:29Z'
 parent: yaks-7e32
 depends_on:
 - yaks-3b08
@@ -58,3 +58,17 @@ Once the merge commit exists and is unpublished, later syncs keep merging until 
 *collide-1 · kind: verify · result: pass*
 
 verify: `cargo test --workspace` -> PASS (exit 0)
+
+#### 2026-11-29T21:38:29Z
+
+*collide-1*
+
+Summary.
+
+- `src/sync.rs`: `pull` fetches, then `repair_id_clashes` diffs the yak files each side added since `git merge-base HEAD <upstream>`; the same path with a different `created:` is a clash. The local yak is renamed to a fresh id (not on either side) with `relocate::run`, committed alone (`yaks: renamed <old> to <new> ...`, actor-stamped via `commit::run_as`), reported as `renamed <old> to <new>: origin/yaks holds a different yak under that id`. Then the remote comes in.
+- `src/mergedriver.rs`: `two_yaks_one_id` at the top of `try_merge`: an empty base with different `created:` returns `None` (exit 1, conflict, message names the cause).
+- Tests: `tests/sync.rs::a_minted_id_clash_is_repaired_by_renaming_the_local_yak` (two real clones of a scratch bare origin; B's yak is renamed to A's id to force the clash; asserts the report, both yaks kept, B's child's `parent:` follows, rename in its own commit, doctor clean, A pulls the same four yaks, a second sync is quiet). It FAILS at base `4c91ebbf` (sync merged both into one file and pushed) and passes now. `tests/merge_driver.rs::two_different_yaks_added_under_one_id_conflict_in_git` (real `git merge`: conflict, ours untouched; the same yak added on both sides still merges). Unit test in `mergedriver.rs`.
+- Docs: `docs/cli.md` (sync "Id clashes", merge-driver), clap help on `Sync`, `README.md` sync row, `.agents/skills/yaks/SKILL.md` "Id clashes" paragraph.
+- Gate: `cargo test --workspace` PASS (recorded by `yaks verify`), `cargo fmt --check` clean.
+
+Not covered: the TUI's background sync uses `sync::run` so gets the same repair; I did not drive it. References outside the farm to the old id are not rewritten (stated in docs/cli.md).
