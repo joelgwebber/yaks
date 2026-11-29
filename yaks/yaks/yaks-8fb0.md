@@ -1,11 +1,11 @@
 ---
 id: yaks-8fb0
 title: 'Document substrate: Task as a typed view over Fields; one parser and writer'
-status: hairy
+status: shaving
 type: task
 priority: 2
 created: '2026-11-27T02:38:22Z'
-updated: '2026-11-29T20:41:47Z'
+updated: '2026-11-29T20:41:48Z'
 parent: yaks-7e32
 depends_on:
 - yaks-3b08
@@ -43,3 +43,9 @@ Design pass (yakherd `herd-unify`, 2026-11-27), before delegating. Waits for yak
 
 - `labels:` is still read as `tags:` (schema 6). Keep reading it; schema 11 can drop it.
 - `Task { .. }` literals: about 60 sites, mostly tests; a `Task::new(id, title)` builder keeps them short.
+
+#### 2026-11-29T20:41:48Z
+
+*herd-unify · kind: move · from: hairy · to: shaving · thread: ksQQvf9tyN_TT6-lYi87QcE1GpLOAHx7AZIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: hairy -> shaving
