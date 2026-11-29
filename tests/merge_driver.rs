@@ -193,6 +193,64 @@ fn a_non_yak_file_still_conflicts_in_git() {
     assert_eq!(text, "three\n", "ours left untouched for git to report");
 }
 
+/// Two machines minted the same id for different yaks (yaks-0b10): both clones
+/// add `t-1111.md`, with different `created:`. A plain `git merge` (the net
+/// under `yaks sync`, which renames one first) must conflict, never merge two
+/// yaks into one file; the same yak added on both sides still merges.
+#[test]
+fn two_different_yaks_added_under_one_id_conflict_in_git() {
+    let yak = |created: &str, title: &str| {
+        format!(
+            "---\nid: h-1111\ntitle: {title}\nstatus: hairy\ntype: task\npriority: 3\n\
+             created: {created}\nupdated: {created}\n---\n\n{title}\n"
+        )
+    };
+    let root = tmp("sameid");
+    let a = root.join("a");
+    std::fs::create_dir_all(a.join(".yaks/h/yaks")).unwrap();
+    git(&a, &["init", "-q"]);
+    std::fs::write(a.join(".yaks/h/yaks/other.md"), "x\n").unwrap();
+    git(&a, &["add", "."]);
+    git(&a, &["commit", "-qm", "base"]);
+    let branch = git(&a, &["branch", "--show-current"]).trim().to_string();
+    git(&root, &["clone", "-q", a.to_str().unwrap(), "b"]);
+    let b = root.join("b");
+    let add = |repo: &Path, created: &str, title: &str| {
+        std::fs::write(repo.join(".yaks/h/yaks/h-1111.md"), yak(created, title)).unwrap();
+        git(repo, &["add", "."]);
+        git(repo, &["commit", "-qm", title]);
+    };
+    add(&a, "2026-01-01T00:00:00Z", "from a");
+    add(&b, "2026-02-02T00:00:00Z", "from b");
+    register(&b);
+    git(&b, &["fetch", "-q", "origin"]);
+    let out = git_out(&b, &["merge", &format!("origin/{branch}")]);
+    assert!(!out.status.success(), "two yaks must not merge into one");
+    assert!(
+        String::from_utf8_lossy(&out.stderr).contains("two different yaks")
+            || String::from_utf8_lossy(&out.stdout).contains("two different yaks"),
+        "{}{}",
+        String::from_utf8_lossy(&out.stdout),
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let text = std::fs::read_to_string(b.join(".yaks/h/yaks/h-1111.md")).unwrap();
+    assert!(
+        text.contains("from b") && !text.contains("from a"),
+        "{text}"
+    );
+
+    // The same yak added on both sides is one yak and merges.
+    git(&b, &["merge", "--abort"]);
+    git(&b, &["reset", "-q", "--hard", "HEAD~1"]);
+    add(&b, "2026-01-01T00:00:00Z", "from a");
+    let out = git_out(&b, &["merge", "-q", "-m", "m", &format!("origin/{branch}")]);
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+}
+
 /// Two clones edit one dok: different fields, a tag each, and the same body
 /// line. The driver merges the fields, keeps both body versions between
 /// markers, and `yaks conflicts` and doctor list the dok (yaks-4c8c).

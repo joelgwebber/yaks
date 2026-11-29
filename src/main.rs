@@ -1515,7 +1515,9 @@ enum Command {
     /// the cwd. A private farm (`yaks private`) is never pushed. A rebase that
     /// stops on a conflict the driver cannot settle (a non-yak file such as
     /// `config.yaml`) is aborted, leaving the branch as it was, and names the
-    /// files. The CLI never syncs by itself; the TUI does, every `sync_interval`
+    /// files. When both machines minted the same id for different yaks, the
+    /// local yak is renamed to a fresh id (every reference follows) in its own
+    /// commit before the remote comes in, and the report says so. The CLI never syncs by itself; the TUI does, every `sync_interval`
     /// in `config.yaml` (default 5m, `off` disables).
     Sync {
         /// Do not commit first (a dirty farm then skips the pull too).

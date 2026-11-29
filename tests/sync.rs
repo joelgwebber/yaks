@@ -311,3 +311,95 @@ fn a_yaks_dir_farm_is_refused() {
     assert!(String::from_utf8_lossy(&out.stderr).contains("not on its own farm branch"));
     let _ = std::fs::remove_dir_all(&base);
 }
+
+/// Create a yak on `m` and return its id.
+fn create(m: &Machine, args: &[&str]) -> String {
+    let mut a = vec!["create"];
+    a.extend_from_slice(args);
+    a.push("--json");
+    let v: serde_json::Value = serde_json::from_str(&m.yaks(&a)).unwrap();
+    v["id"].as_str().unwrap().to_string()
+}
+
+/// Two machines mint the same id for different yaks between syncs (yaks-0b10;
+/// forced here by renaming B's yak to the id A's was given): `sync` renames
+/// B's through the rewrite engine in a commit of its own, keeps B's
+/// references right, and both yaks survive on both machines.
+#[test]
+fn a_minted_id_clash_is_repaired_by_renaming_the_local_yak() {
+    let (base, a, _) = origin_and_a("clash");
+    a.yaks(&["sync"]);
+    let b = clone_b(&base);
+    let theirs = create(&a, &["from A"]);
+    // `created:` has second resolution: B's yak must differ from A's.
+    std::thread::sleep(std::time::Duration::from_millis(1100));
+    let first = create(&b, &["from B"]);
+    let child = create(&b, &["B child", "--parent", &first]);
+    b.yaks(&["rename", &first, &theirs]);
+    a.yaks(&["sync"]);
+
+    let out = b.yaks(&["sync"]);
+    assert!(
+        out.contains(&format!("renamed {theirs} to ")) && out.contains("holds a different yak"),
+        "{out}"
+    );
+    let file = |m: &Machine, id: &str| m.farm().join(format!("t/yaks/{id}.md"));
+    let body = std::fs::read_to_string(file(&b, &theirs)).unwrap();
+    assert!(
+        body.contains("from A") && !body.contains("from B"),
+        "{body}"
+    );
+    let ids = |m: &Machine| -> Vec<String> {
+        let mut v: Vec<String> = std::fs::read_dir(m.farm().join("t/yaks"))
+            .unwrap()
+            .map(|e| e.unwrap().file_name().to_string_lossy().into_owned())
+            .filter_map(|n| n.strip_suffix(".md").map(String::from))
+            .collect();
+        v.sort();
+        v
+    };
+    let ids_b = ids(&b);
+    assert_eq!(
+        ids_b.len(),
+        4,
+        "shared, A's, B's renamed, B's child: {ids_b:?}"
+    );
+    let renamed = ids_b
+        .iter()
+        .find(|i| {
+            *i != &theirs
+                && std::fs::read_to_string(file(&b, i))
+                    .unwrap()
+                    .contains("title: from B")
+        })
+        .expect("B's yak keeps its title under a new id");
+    // The reference followed the rename, in B's child.
+    let child_text = std::fs::read_to_string(file(&b, &child)).unwrap();
+    assert!(
+        child_text.contains(&format!("parent: {renamed}")),
+        "{child_text}"
+    );
+    // The rename is a commit of its own, and the farm is clean.
+    let log = git(&b.farm(), &["log", "--format=%s"]);
+    assert!(
+        log.lines()
+            .any(|l| l.starts_with(&format!("yaks: renamed {theirs} to {renamed}"))),
+        "{log}"
+    );
+    assert!(git(&b.farm(), &["status", "--porcelain"]).is_empty());
+    assert!(b.yaks_out("t", &["doctor"]).status.success());
+
+    // B pushed, A pulls: the same four yaks, nothing merged into one.
+    assert!(out.contains("pushed"), "{out}");
+    a.yaks(&["sync"]);
+    assert_eq!(ids(&a), ids_b);
+    assert_eq!(
+        std::fs::read_to_string(file(&a, &theirs)).unwrap(),
+        body,
+        "A's yak is untouched"
+    );
+    // Another round changes nothing and finds no clash.
+    let again = b.yaks(&["sync"]);
+    assert!(!again.contains("renamed"), "{again}");
+    let _ = std::fs::remove_dir_all(&base);
+}

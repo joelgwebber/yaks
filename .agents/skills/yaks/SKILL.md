@@ -37,6 +37,8 @@ yaks conflicts             # documents a merge left for you to settle
 
 **Checkout weight.** Every clone of the code repository fetches the farm branch too. `yaks weight` says what it costs; `yaks lfs` stores binary originals (images, PDFs, archives) in Git LFS from then on. A farm heavy with sources belongs in a repository of its own (`yaks init --farm <checkout>`).
 
+**Id clashes.** Two machines can mint the same random id between syncs. `yaks sync` notices (the same yak file added on both sides with a different `created:`) and renames *your* yak to a fresh id, with every reference, in its own commit, and says `renamed <old> to <new>`: re-read the id if you had it in hand. The merge driver refuses to merge two such files on a plain `git pull`; run `yaks sync` instead.
+
 **Private farms.** `yaks private` keeps the farm on this machine: a `pre-push` hook refuses any push of the farm branch, and `yaks sync` never pushes. `git config yaks.private` says whether it is set.
 
 ## Vocabulary

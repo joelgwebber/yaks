@@ -11,8 +11,9 @@
 //!
 //! Nothing is automatic: yaks commits and syncs only when asked (yaks-472e).
 
-use crate::{commit, mergedriver, privatefarm, status, store};
+use crate::{commit, mergedriver, privatefarm, relocate, status, store};
 use anyhow::{Context, Result, bail};
+use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
@@ -119,28 +120,63 @@ fn fetch(top: &Path, remote: &str, branch: &str) -> Result<bool> {
     Ok(true)
 }
 
-/// Rebase the farm branch onto `<remote>/<branch>`. A rebase that stops is
-/// aborted (the branch is left exactly as it was) and reported with the
-/// conflicting paths. Returns how many remote commits were brought in.
-fn rebase(top: &Path, remote: &str, branch: &str) -> Result<usize> {
+/// Bring `<remote>/<branch>` into the farm branch: a rebase, so the history
+/// stays linear. A rebase that stops is aborted (the branch is left exactly as
+/// it was) and reported with the conflicting paths. Returns how many remote
+/// commits were brought in.
+///
+/// It is a merge instead when `merge` is set (a yak was just renamed for an id
+/// clash, see [`repair_id_clashes`]) or the unpublished history already holds a
+/// merge from such a round: a rebase replays the commit that added the clashing
+/// yak under its old id, and that is the clash again. A merge compares trees,
+/// where the renamed yak never had the old id.
+fn rebase(top: &Path, remote: &str, branch: &str, merge: bool) -> Result<usize> {
     let upstream = format!("{remote}/{branch}");
-    let behind: usize = ok(top, &["rev-list", "--count", &format!("HEAD..{upstream}")])?
+    let range = format!("HEAD..{upstream}");
+    let behind: usize = ok(top, &["rev-list", "--count", &range])?
         .parse()
         .unwrap_or(0);
     if behind == 0 {
         return Ok(0);
     }
+    let merges: usize = line(
+        top,
+        &[
+            "rev-list",
+            "--count",
+            "--merges",
+            &format!("{upstream}..HEAD"),
+        ],
+    )
+    .and_then(|n| n.parse().ok())
+    .unwrap_or(0);
+    let merge = merge || merges > 0;
     let mut args = identity_fallback(top);
-    args.extend(["rebase".to_string(), "-q".to_string(), upstream.clone()]);
+    if merge {
+        args.extend(
+            ["merge", "-q", "--no-edit", "-m"]
+                .map(String::from)
+                .into_iter()
+                .chain([format!("yaks: merge {upstream}"), upstream.clone()]),
+        );
+    } else {
+        args.extend(["rebase".to_string(), "-q".to_string(), upstream.clone()]);
+    }
     let args: Vec<&str> = args.iter().map(String::as_str).collect();
     let out = git(top, &args)?;
     if !out.status.success() {
         let conflicts = line(top, &["diff", "--name-only", "--diff-filter=U"]).unwrap_or_default();
-        let _ = git(top, &["rebase", "--abort"]);
+        let (verb, undo) = if merge {
+            ("merging", "merge")
+        } else {
+            ("rebasing", "rebase")
+        };
+        let _ = git(top, &[undo, "--abort"]);
         bail!(
-            "rebasing the farm branch onto {upstream} stopped on a conflict the yak merge driver \
-             cannot settle{}; nothing changed (the rebase was aborted). Resolve it by hand in {}: \
-             `git rebase {upstream}`, fix the files, `git rebase --continue`, then `yaks sync`",
+            "{verb} the farm branch onto {upstream} stopped on a conflict the \
+             yak merge driver cannot settle{}; nothing changed (the {undo} was \
+             aborted). Resolve it by hand in {}: `git {undo} {upstream}`, fix \
+             the files, `git {undo} --continue`, then `yaks sync`",
             if conflicts.is_empty() {
                 String::new()
             } else {
@@ -150,6 +186,106 @@ fn rebase(top: &Path, remote: &str, branch: &str) -> Result<usize> {
         );
     }
     Ok(behind)
+}
+
+/// The id of the yak file at `path` (`<herd>/yaks/<id>.md`, git's path from
+/// the farm root), `None` for any other path.
+fn yak_id(path: &str) -> Option<&str> {
+    let parts: Vec<&str> = path.split('/').collect();
+    match parts[..] {
+        [_, store::YAKS_SUBDIR, file] => file.strip_suffix(".md"),
+        _ => None,
+    }
+}
+
+/// The yak files `tip` added since `base`, as paths relative to `root`.
+fn added_yaks(root: &Path, base: &str, tip: &str) -> Result<BTreeSet<String>> {
+    let out = ok(
+        root,
+        &[
+            "diff",
+            "--name-only",
+            "-z",
+            "--relative",
+            "--no-renames",
+            "--diff-filter=A",
+            base,
+            tip,
+        ],
+    )?;
+    Ok(out
+        .split('\0')
+        .filter(|p| yak_id(p).is_some())
+        .map(String::from)
+        .collect())
+}
+
+/// The `created:` stamp of the yak at `path` in `rev`.
+fn created_at(root: &Path, rev: &str, path: &str) -> Result<Option<String>> {
+    let text = ok(root, &["show", &format!("{rev}:./{path}")])?;
+    Ok(store::parse_task(&text, crate::model::Status::Hairy).and_then(|t| t.created))
+}
+
+/// Two machines can mint one random id between syncs (yaks-0b10): the same yak
+/// path added on both sides since their merge base, with a different
+/// `created:`, is two yaks. Before the pull brings the other one in, rename the
+/// local one to a fresh id through the rewrite engine ([`relocate::run`], which
+/// updates every local reference), in a commit of its own. Returns the
+/// `(old, new)` ids. The farm lock is held by the caller.
+fn repair_id_clashes(root: &Path, upstream: &str) -> Result<Vec<(String, String)>> {
+    let Some(base) = line(root, &["merge-base", "HEAD", upstream]) else {
+        return Ok(Vec::new());
+    };
+    let theirs = added_yaks(root, &base, upstream)?;
+    let mut clashes = Vec::new();
+    for path in added_yaks(root, &base, "HEAD")?.intersection(&theirs) {
+        if created_at(root, "HEAD", path)? != created_at(root, upstream, path)? {
+            clashes.push(yak_id(path).unwrap_or_default().to_string());
+        }
+    }
+    if clashes.is_empty() {
+        return Ok(Vec::new());
+    }
+    // A fresh id must not be taken by either side.
+    let listing = ok(root, &["ls-tree", "-r", "--name-only", "-z", upstream, "."])?;
+    let mut taken: BTreeSet<String> = listing
+        .split('\0')
+        .filter_map(yak_id)
+        .map(String::from)
+        .collect();
+    let mut renames = Vec::new();
+    for old in clashes {
+        let new = loop {
+            let id = store::generate_id(root, store::herd_of(&old))?;
+            if taken.insert(id.clone()) {
+                break id;
+            }
+        };
+        renames.push((old, new));
+    }
+    let moves = renames
+        .iter()
+        .map(|(old, new)| relocate::Move::Yak {
+            old: old.clone(),
+            new: new.clone(),
+        })
+        .collect();
+    relocate::run(root, moves, false)?;
+    let list = renames
+        .iter()
+        .map(|(o, n)| format!("{o} to {n}"))
+        .collect::<Vec<_>>()
+        .join(", ");
+    let actor = crate::actor::resolve_detail(None).map(|(n, _)| n);
+    commit::run_as(
+        root,
+        Some(&format!(
+            "yaks: renamed {list} (another machine minted the same id)"
+        )),
+        false,
+        actor.as_deref(),
+    )?;
+    Ok(renames)
 }
 
 /// `-c user.name=… -c user.email=…` for a repository with no committer
@@ -338,7 +474,14 @@ fn pull(top: &Path, remote: &str, branch: &str, root: &Path, r: &mut Report) -> 
     }
     // Writers wait while the rebase rewrites the files under them.
     let _lock = store::lock_uncommitted(root)?;
-    match rebase(top, remote, branch)? {
+    let upstream = format!("{remote}/{branch}");
+    let renamed = repair_id_clashes(root, &upstream)?;
+    for (old, new) in &renamed {
+        r.say(format!(
+            "renamed {old} to {new}: {upstream} holds a different yak under that id"
+        ));
+    }
+    match rebase(top, remote, branch, !renamed.is_empty())? {
         0 => r.say(format!("up to date with {remote}/{branch}")),
         n => r.say(format!("pulled {n} commit(s) from {remote}/{branch}")),
     }

@@ -257,7 +257,19 @@ fn parse(text: &str) -> Option<Task> {
     store::parse_task(text, Status::Hairy)
 }
 
+/// Whether both sides added this path (an empty base) as yaks with different
+/// `created:` stamps: two yaks that drew the same id on two machines, which
+/// must not become one file (yaks-0b10). `yaks sync` renames one before it
+/// rebases; this is the net under a plain `git pull`.
+fn two_yaks_one_id(base: &str, ours: &str, theirs: &str) -> bool {
+    base.trim().is_empty()
+        && matches!((parse(ours), parse(theirs)), (Some(o), Some(t)) if o.created != t.created)
+}
+
 fn try_merge(base: &str, ours: &str, theirs: &str) -> Option<Merged> {
+    if two_yaks_one_id(base, ours, theirs) {
+        return None;
+    }
     let o = parse(ours)?;
     let t = parse(theirs)?;
     // Both sides adding the file hands us an empty base: nothing in common.
@@ -539,7 +551,10 @@ pub fn run(base: &Path, ours: &Path, theirs: &Path, path: &str) -> Result<i32> {
         merge_document(&b, &o, &t)
     };
     let Some(m) = merged else {
-        let what = if yak {
+        let what = if yak && two_yaks_one_id(&b, &o, &t) {
+            "two different yaks were added under this id (their `created:` differ); \
+             `yaks sync` renames one before it rebases"
+        } else if yak {
             "not a yak file"
         } else {
             "cannot be merged as text"
@@ -1073,6 +1088,20 @@ mod tests {
         let m = merge("", &a, &b);
         assert!(m.conflicts.is_empty(), "{:?}", m.conflicts);
         assert_eq!(parsed(&m).tags, ["a", "b"]);
+    }
+
+    #[test]
+    fn two_added_yaks_with_different_created_are_left_as_a_conflict() {
+        let a = yak("hairy", "", "Desc");
+        let b = a.replace(
+            "created: 2026-01-01T00:00:00Z",
+            "created: 2026-02-02T00:00:00Z",
+        );
+        assert!(try_merge("", &a, &b).is_none());
+        // The same yak added on both sides (same `created:`) still merges, and
+        // so does a yak with a real base, whatever its stamps.
+        assert!(try_merge("", &a, &a).is_some());
+        assert!(try_merge(&a, &a, &b).is_some());
     }
 
     #[test]

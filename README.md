@@ -134,7 +134,7 @@ in `<path>`.
 | `yaks whoami [--set <name>]` | the actor this checkout's notes are stamped with, and why; `--set` stores one per checkout, so fresh shells keep it |
 | `yaks brief <id> --as <name>` | print the worker brief for a yak: the actor prefix, the gate (`verify:`), how to finish, how to ask |
 | `yaks status [--check] [--json]` | the farm's uncommitted changes, one line per yak, and whether its branch is published / ahead / behind |
-| `yaks sync` | commit, pull (a merge driver merges two machines' edits to one yak or dok field by field; prose both changed keeps conflict markers, listed by `yaks conflicts`) and push the farm branch; never pushes a private farm |
+| `yaks sync` | commit, pull (a merge driver merges two machines' edits to one yak or dok field by field; prose both changed keeps conflict markers, listed by `yaks conflicts`; two machines that minted one id for different yaks get the local one renamed) and push the farm branch; never pushes a private farm |
 | `yaks weight` / `yaks lfs` | what the farm costs each clone of the repository; store its images, PDFs and archives in Git LFS |
 | `yaks private [--off]` | keep the farm on this machine: `sync` never pushes it, a `pre-push` hook refuses a manual push |
 | `yaks init [--farm <checkout>]` | start the farm branch (or share another repo's) and install the skills |
