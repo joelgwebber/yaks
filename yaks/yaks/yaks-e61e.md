@@ -5,7 +5,7 @@ status: shaving
 type: bug
 priority: 1
 created: '2026-10-18T20:27:09Z'
-updated: '2026-11-29T20:41:50Z'
+updated: '2026-11-29T20:42:41Z'
 tags:
 - tui
 - perf
@@ -28,3 +28,12 @@ moved: hairy -> shaving
 *herd-unify*
 
 Claim (yakherd `herd-unify`). Owner: worker `startup-1` (claude-sonnet-5-5), base `4c91ebbf`. Scope: the description: profile the TUI first frame on a generated 10k farm (write a small generator; the scout's /var/tmp/yakscale farms are gone; keep the generator as a test helper or script so yaks-8fb0 can reuse it as its bench), find the super-linear work and fix it in `src/tui/` (viewmodel, tree, memo, sheds startup scan, whatever the profile shows). Avoid `src/store.rs`, `src/model.rs`, `src/farm.rs`, `src/mergedriver.rs` (subst-1 is reworking them); if the hot spot is there, `yaks ask`. Evidence: before/after first-frame times at 1k, 10k, 50k on this machine, a timing test or ignored bench, the gate. Judge: the yakherd re-running the 10k timing.
+
+#### 2026-11-29T20:42:41Z
+
+*startup-1*
+
+Session start (startup-1): date -u Sun Nov 29 20:42:37 UTC 2026
+
+- farm file: /Users/joel/.local/share/yaks/farms/yaks-539d3edb/yaks/yaks/yaks-e61e.md
+- checkout: /Users/joel/src/yaks/.delta/worktrees/c9qzcpmwwnvv/yaks
