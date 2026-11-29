@@ -5,7 +5,7 @@ status: shorn
 type: bug
 priority: 1
 created: '2026-10-18T20:27:09Z'
-updated: '2026-11-29T21:26:58Z'
+updated: '2026-11-29T21:27:28Z'
 tags:
 - tui
 - perf
@@ -85,3 +85,9 @@ moved: shaving -> shorn
 *startup-1 · kind: change*
 
 TUI startup reads each yak file once instead of three times: first frame of a 50k-yak farm 4.1 s -> 1.5 s
+
+#### 2026-11-29T21:27:28Z
+
+*herd-unify · kind: landed · commit: 780792b9e0c6baa5bbb6dce29bfaa5ac95e699ce · source: 7600e32b249b54155cda897ca7547425aad0d94e · branch: main*
+
+landed: [780792b9](https://github.com/joelgwebber/yaks/commit/780792b9e0c6baa5bbb6dce29bfaa5ac95e699ce) yaks-e61e: TUI startup reads each yak file once, not three times; scripts/gen-farm.py and a first-frame bench
