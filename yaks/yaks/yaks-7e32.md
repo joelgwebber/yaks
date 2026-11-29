@@ -95,4 +95,4 @@ Batch 2 (base `4c91ebbf`):
 |---|---|---|
 | `subst-1` | yaks-8fb0 document substrate | claude-opus-5-5 |
 | `collide-1` | yaks-0b10 id collisions at sync | claude-sonnet-5-5 |
-| `perf-1` | yaks-e61e TUI startup quadratic | claude-sonnet-5-5 |
+| `startup-1` | yaks-e61e TUI startup quadratic | claude-sonnet-5-5 |
