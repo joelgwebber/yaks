@@ -5,7 +5,7 @@ status: shaving
 type: bug
 priority: 1
 created: '2026-10-18T20:27:09Z'
-updated: '2026-11-29T21:26:43Z'
+updated: '2026-11-29T21:26:57Z'
 tags:
 - tui
 - perf
@@ -43,3 +43,33 @@ Session start (startup-1): date -u Sun Nov 29 20:42:37 UTC 2026
 *startup-1 · kind: verify · result: pass*
 
 verify: `cargo test --workspace` -> PASS (exit 0)
+
+#### 2026-11-29T21:26:57Z
+
+*startup-1*
+
+Decision: fix the redundant reads, not a quadratic algorithm. The yak's premise did not reproduce: on generated farms (`scripts/gen-farm.py`) the TUI's own CPU is linear (user time 0.03 s / 0.12 s / 0.22 s / 0.6 s at 1k / 10k / 20k / 50k). The wall time was dominated by `sys` time in `open()`, because startup read every yak file **three times**:
+
+- `Farm::regrow_due` (`store::load` of the shorn yaks, to look for `every:`)
+- `Farm::list` (the TUI's own load)
+- the startup Sheds scan on a background thread (`sheds::collect` loading everything again), which `toque`'s `settle` waits for before the first frame
+
+Rejected: touching `store.rs`/`farm.rs` (out of scope; the hot spot is the caller, not the loader).
+
+Fix, all in the TUI plus one new pure entry point in `sheds.rs`:
+
+- `App::with_farm` loads once, and calls `regrow_due` only if a shorn yak carries `every:`; reloads only if something regrew
+- the startup scan is fed the loaded yaks (`sheds::collect_from`, `App::request_sheds_scan_of_loaded`) instead of re-reading; later rescans still read the farm
+
+Timings, first headless frame (`printf 'quit\n' | YAKS_DIR=... yaks tui --headless`), best of 3 on a busy machine (load 15), farms from `scripts/gen-farm.py DIR N`:
+
+| yaks | before (4c91ebbf) | after | `yaks list` |
+|---|---|---|---|
+| 1k | 0.14 s | 0.07 s | 0.04 s |
+| 10k | 0.74 s | 0.30 s | 0.24 s |
+| 20k | 1.52 s | 0.62 s | 0.52 s |
+| 50k | 4.12 s | 1.52 s | 1.34 s |
+
+The TUI now costs about what `yaks list` does. Absolute times swing 2-5x with machine load and the disk cache (the same 50k run took 4-21 s before, 1.5-7 s after when the machine was busy); `sys` time (file opens) is nearly all of it, so the remaining cost is reading 50k files, which is `store::load`'s (subst-1's) to reduce. I did not reproduce the scout's 17-57 s user-CPU numbers; they may have come from their farm shape or an older binary.
+
+Bench: `YAKS_BENCH_N=50000 cargo test --release -p yaks first_frame_of_a_big_farm -- --ignored --nocapture` (generates the farm with python3, prints the time, loose bound of 200 ms + N/12 ms; 350 ms at 10k here). Generator: `scripts/gen-farm.py DIR COUNT [--seed N --live PCT --flat PCT --deps PCT --chain PCT --star PCT]`. Chain, star and all-live shapes at 10k and 40k were all linear too.
