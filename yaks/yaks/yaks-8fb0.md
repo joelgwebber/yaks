@@ -5,7 +5,7 @@ status: shaving
 type: task
 priority: 2
 created: '2026-11-27T02:38:22Z'
-updated: '2026-11-29T23:12:19Z'
+updated: '2026-11-29T23:31:22Z'
 parent: yaks-7e32
 depends_on:
 - yaks-3b08
@@ -107,3 +107,21 @@ Decision: the body is held as its content (leading newlines and trailing whitesp
 Decision: one quoting rule in `fields.rs` (`quote_str`, documented on `Value`). It is the old `store::write::scalar` rule (quote what YAML would misread or resolve to a non-string) plus two cases the old rule missed and `fields::plain_safe` caught: a value ending in `:` is quoted, and a value with a line break is double-quoted with `\n` instead of single-quoted across lines. `plain_safe` and `store::write::{scalar, needs_quotes, ...}` are deleted, and note metadata (`item_scalar`, `meta_block`) uses `quote_str` too. Rejected: keeping two rules, one per writer (the drift the yak exists to remove). The two cases change only values that are newly written, and the old output for those values was invalid YAML anyway.
 
 Decision: `Task` equality is semantic. The cache fields, the non-built-in fields (`Task::extra()`, `fields` without `BUILT_IN_KEYS`) and the body are compared; the built-in keys' raw lines and the file frame are not. Rejected: deriving `PartialEq`, under which a task built in memory never equals the same task read back, because its `fields` hold only the extras until it is rendered.
+
+#### 2026-11-29T23:31:22Z
+
+*subst-1*
+
+Gate 1 (zero byte diff), passing. The ignored test `store::tests::real_farms_round_trip` loads every `.md` file under `$YAKS_ROUNDTRIP_DIR` and writes it back in place: a yak through `Task::render`, anything else through `Dok::render`. The farm copy is a fresh standalone git repo: the `.git` that `cp -R` brings along is a worktree pointer into the real repo, so it is deleted and the copy is committed with `git init`.
+
+```
+861 yaks and 284 other documents loaded and saved in place
+test result: ok. 1 passed
+git -C /tmp/subst-1-rt diff --stat   -> (empty)
+```
+
+mtimes after the pass show every file was rewritten (e.g. `yaks-e475.md`, `README.md` and a source all stamped at 23:30:37).
+
+Control: the same pass with base `4c91ebbf`'s writers (`write::render` and the old `Dok::render`) on the same copy gives `820 files changed, 988 insertions(+), 674 deletions(-)`, so the gate does catch churn.
+
+Gate 2 (a one-field edit changes only that key's lines) is checked in the same pass for all 861 yaks: setting `priority` changes exactly the `priority:` line. Unit tests cover it too.
