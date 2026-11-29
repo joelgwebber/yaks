@@ -5,7 +5,7 @@ status: shaving
 type: task
 priority: 2
 created: '2026-11-27T02:38:22Z'
-updated: '2026-11-29T22:42:46Z'
+updated: '2026-11-29T22:42:47Z'
 parent: yaks-7e32
 depends_on:
 - yaks-3b08
@@ -83,3 +83,13 @@ Plan: `src/document.rs` (Document + Layout, the one splitter/renderer), Task hol
 *subst-1*
 
 Decision: `Task` keeps its typed built-ins as `pub` fields (the cache) and reconciles them into `fields` when it is rendered, instead of private fields behind setters. Before writing, each built-in key is read back from `fields` with the same reader `Task::parse` uses; a key whose value already equals the cache keeps its lines, and only a key that differs is rewritten (in canonical style, in place; a new key goes after the canonical keys before it, so a new yak gets today's key order). Rejected: setters only (`set_status`, ...) with private fields. That means about 1400 reads and 250 writes across the crate going through accessors, and any direct assignment that slips through would leave `fields` stale with nothing to catch it. Reconciling has the same effect ("an edit rewrites only the keys it set") and cannot be bypassed. Setters can still be added on top later.
+
+#### 2026-11-29T22:42:47Z
+
+*subst-1*
+
+Decision: `src/document.rs` holds `Document { path, fields, body, frame }`, the one splitter and renderer for every farm markdown file. `Task` wraps one (`pub doc: Document` plus the cache), and `Dok` is a newtype over one that adds the dok readers (`kind()`, `title()`, `tags()`, ...). Both implement `Deref<Target = Document>`, so `t.body`, `t.fields` and `dok.body` read as before. Rejected:
+
+- `pub type Dok = Document`: the dok readers `kind()`, `title()` and `tags()` would then be callable on a `Task` through `Deref`, next to its `kind`, `title` and `tags` fields, with different semantics.
+- No `Deref`: about 350 `t.body` call sites would become `t.doc.body` and add only noise.
+- A path or kind stored on `Task`: a yak's path and kind follow from its id, so its `Document.path` stays empty.
