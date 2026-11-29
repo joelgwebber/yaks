@@ -5,7 +5,7 @@ status: shaving
 type: task
 priority: 2
 created: '2026-11-27T02:38:22Z'
-updated: '2026-11-29T20:42:30Z'
+updated: '2026-11-29T22:03:12Z'
 parent: yaks-7e32
 depends_on:
 - yaks-3b08
@@ -65,3 +65,15 @@ Started (worker `subst-1`).
 - date -u: Sun Nov 29 20:42:26 UTC 2026
 - yaks path yaks-8fb0: /Users/joel/.local/share/yaks/farms/yaks-539d3edb/yaks/yaks/yaks-8fb0.md
 - checkout: /Users/joel/src/yaks/.delta/worktrees/k9t3t5e5ew5b/yaks (HEAD 4c91ebbf)
+
+#### 2026-11-29T22:03:12Z
+
+*subst-1*
+
+Read the code (model.rs, store.rs parse/write, fields.rs, doks.rs, mergedriver.rs) and the real farm's shapes. Findings that shape the design:
+
+- 674 yak files have no final newline and 66 files have no blank line after the closing fence (empty bodies, some yass sources): today's `write::render` (trims the body, re-adds `\n` + body + `\n`) and `Dok::render` (always a blank line, always a final newline) both change them. Zero diff needs the document to remember its end framing.
+- 84 `.md` files have no frontmatter (README, attachments, deep source trees): `Dok::render` adds `---\n---\n` today.
+- ~1400 reads and ~250 writes of typed `Task` fields across the crate; 69 `Task { .. }` literals.
+
+Plan: `src/document.rs` (Document + Layout, the one splitter/renderer), Task holds `fields` (every key) + body + layout, typed fields as cache, reconciled into `fields` on write. Decision notes follow as I commit to them.
