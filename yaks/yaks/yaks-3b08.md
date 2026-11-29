@@ -5,7 +5,7 @@ status: shorn
 type: bug
 priority: 1
 created: '2026-11-27T02:09:07Z'
-updated: '2026-11-27T15:13:11Z'
+updated: '2026-11-29T20:41:16Z'
 parent: yaks-7e32
 tags:
 - links
@@ -188,3 +188,9 @@ refs, refs --incoming and the TUI backrefs see path-form yak links; rename, rena
 *herd-unify · kind: landed · commit: 4c91ebbf4a8fa814ed358000e7f541658d861c2f · source: fb8b0cffbf1109c7ab9777852d9e45775153084d · branch: main*
 
 landed: [4c91ebbf](https://github.com/joelgwebber/yaks/commit/4c91ebbf4a8fa814ed358000e7f541658d861c2f) yaks-3b08: one rewrite engine (src/relocate.rs) for rename, rename-herd, mv, promote and rename-attachment; refs and backrefs read yak links in every form
+
+#### 2026-11-29T20:41:16Z
+
+*herd-unify*
+
+Landed as `4c91ebbf` (herd-unify). Coordinator check with its own release build: full gate 1668 passed / 0 failed, fmt clean; on a copy of the real farm `refs yaks-7e32 --incoming` lists the dok links, `rename yaks-7e32 yaks-f00d` and back leaves no old-id text and doctor at its 3 pre-existing issues. Installed to ~/.cargo/bin.
