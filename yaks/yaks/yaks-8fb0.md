@@ -5,11 +5,10 @@ status: hairy
 type: task
 priority: 2
 created: '2026-11-27T02:38:22Z'
-updated: '2026-11-27T02:43:23Z'
+updated: '2026-11-29T20:41:47Z'
 parent: yaks-7e32
 depends_on:
 - yaks-3b08
-- yaks-e61e
 tags:
 - doks
 ---
