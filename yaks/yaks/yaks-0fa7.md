@@ -5,7 +5,7 @@ status: hairy
 type: feature
 priority: 2
 created: '2026-11-06T21:36:36Z'
-updated: '2026-11-27T02:39:06Z'
+updated: '2026-11-30T01:30:06Z'
 parent: yaks-8fb0
 tags:
 - cli
@@ -28,3 +28,9 @@ yaks-80bd's "Backdate an import" bullet is the same need for sources and doks (H
 ## Evidence
 
 A test that a backdated note lands at the right path with the right fields and commit date, and the `yaks-upkeep` skill (plus `docs/cli.md`, `--help`) saying how to import history.
+
+#### 2026-11-30T01:30:06Z
+
+*herd-unify*
+
+Graduated from yaks-8fb0 (document substrate, now landed) to directly under the umbrella yaks-7e32 by `herd-unify`: it builds on the substrate but isn't part of it.
