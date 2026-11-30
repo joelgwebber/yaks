@@ -5,7 +5,7 @@ status: shaving
 type: task
 priority: 2
 created: '2026-11-27T02:38:26Z'
-updated: '2026-11-30T23:44:19Z'
+updated: '2026-11-30T23:44:20Z'
 parent: yaks-7e32
 depends_on:
 - yaks-3b08
@@ -121,3 +121,9 @@ Decision: one path rule and one classifier. `store::yak_rel_dir` writes a yak's 
 *schema11-1*
 
 Decision: an id's tail for sharding is its alphanumeric run (a legacy dotted id `yaks-1a2b.1` shards as `1a`), and an id with a tail under 4 characters (test fixtures `t0`, `odd`) has no shard. A segment shaped like a shard is tried as a shard first, then as an id's own directory, so `t0/yaks/t0/proj/` still reads as `t0`'s attachment. Rejected: refusing short ids (they exist in tests and in `rename` targets).
+
+#### 2026-11-30T23:44:20Z
+
+*schema11-1*
+
+Decision: migration commits. The schema-11 stage makes up to three commits (move, links, fields+marker), each skipped when it has nothing; every one carries `Mechanical: migrate` via the existing `migrate::commit_all`. A farm migrated from 8 gets the schema-9 move, one commit for everything 9 and 10 wrote, then the schema-11 move and fields commits; it has no links commit because the schema-9 rewrite already writes links through the writers' rule, which is the schema-11 path now. Rejected: a fixed three-commit sequence with empty commits (noise in history).
