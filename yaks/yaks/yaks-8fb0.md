@@ -5,12 +5,13 @@ status: shaving
 type: task
 priority: 2
 created: '2026-11-27T02:38:22Z'
-updated: '2026-11-30T01:14:38Z'
+updated: '2026-11-30T01:14:48Z'
 parent: yaks-7e32
 depends_on:
 - yaks-3b08
 tags:
 - doks
+needs: human
 ---
 
 Section 6 of [the design](/doks/design/one-document-model.md#6-fields-schemas-and-tags): a `Document` (path, kind, `Fields`, body) as the one representation, with `Task` a typed view over its `Fields`. One parser, one writer, one quoting policy (`store::write::needs_quotes` vs `fields::plain_safe` today), one key order. The merge driver, JSON and filter read through it.
@@ -204,3 +205,21 @@ verify: `cargo test --workspace` -> PASS (exit 0)
 [subst-1-evidence](yaks-8fb0/subst-1-evidence.md "Gates 1-4 output: zero-diff round trip of the farm copy, base control, startup bench, fmt and snapshots")
 
 [subst-1-gen-farm](yaks-8fb0/subst-1-gen-farm.py "Minimal 10k/50k farm generator used for the startup bench (python3 gen.py DIR N)")
+
+#### 2026-11-30T01:14:48Z
+
+*subst-1 · kind: ask · needs: human*
+
+asked: needs human
+
+Gates 1, 2 and 4 pass, and `yaks verify` recorded PASS. Gate 3 (TUI first frame no slower than `4c91ebbf`) is **not met to the letter**: on a 10k generated farm the branch is about 2-5% slower in wall time (1.04 -> 1.09 s median under load 20; 0.855 -> 0.860 s in a quieter run) and about 12% slower in user CPU (0.134 -> 0.150 s). At 50k: 5.28 -> 5.73 s wall, 0.66 -> 0.73 s user.
+
+Cause: a `Task` now holds its whole frontmatter as `Fields` (the design). Building the document and the typed view costs 3.4 + 5 ms per 10k yaks, against 6.6 ms for the old line parser, and startup loads the farm twice, so the gap counts twice. File reads (about 185 ms per load) are unchanged and dominate. The optimizations done are in the progress notes.
+
+Options:
+
+- **A (recommended):** accept the residual. yaks-e61e (startup-1) removes the duplicate startup loads and saves far more than this gap; land it after or alongside this yak.
+- **B:** a listing-only fast path that fills the typed fields without building `Fields`, and builds them lazily on the first write. That brings back a second reader of the frontmatter, the thing this yak removes.
+- **C:** keep optimizing `Fields`. A few ms might remain, but diminishing returns.
+
+Nothing is committed yet. All edits are in my working tree, built and green (`cargo test -p yaks`, `cargo fmt --check`). The evidence is attached as `subst-1-evidence.md`.
