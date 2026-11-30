@@ -5,7 +5,7 @@ status: shaving
 type: feature
 priority: 2
 created: '2026-11-30T14:37:13Z'
-updated: '2026-11-30T16:33:10Z'
+updated: '2026-11-30T16:33:11Z'
 parent: yaks-da00
 tags:
 - cli
@@ -65,3 +65,9 @@ Plan (after reading `src/main.rs`, clap 4.6 internals):
 [dok-new-help](yaks-671c/dok-new-help.txt)
 
 [update-help](yaks-671c/update-help.txt)
+
+#### 2026-11-30T16:33:11Z
+
+*flags-1*
+
+Decision: `--path` matches whole path segments everywhere, so `find --scope doks/topics/marsu` no longer matches `doks/topics/marsupials.md` (the old `--scope` was a raw string prefix once the value held a `/`). This follows the approved proposal 5 ("whole segments, same as `path:`"), and one rule (`query::under`) now backs the filter flags, `find` and `dok query`/`dok list`. The `tests/find.rs` assertion changed to match. Rejected: keeping raw-prefix behaviour for `find` only, which would leave two rules under one flag name.
