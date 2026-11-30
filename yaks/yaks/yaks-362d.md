@@ -5,7 +5,7 @@ status: shaving
 type: feature
 priority: 2
 created: '2026-11-27T02:38:24Z'
-updated: '2026-11-30T02:55:33Z'
+updated: '2026-11-30T02:55:34Z'
 parent: yaks-7e32
 depends_on:
 - yaks-8fb0
@@ -78,3 +78,9 @@ Decision: one tag display style is `#tag` joined by a space (`model::tags_displa
 *kindreg-1*
 
 Decision: capabilities are a flat `Cap` enum with a `BEHAVIOUR` table (field -> capability) in `src/kinds.rs`, not per-kind field lists of "forbidden" keys. A field warns only when it has behaviour somewhere and the kind lacks that capability: `parent`/`depends_on` (deps), `due`/`every`/`wake`/`regrown`/`needs` (recurrence), `verify`/`prs` (lifecycle), `stale_after`/`verified` (freshness). Generic names (`status`, `priority`, `source`) stay plain data on every kind, so no false positives; the real farm's `doctor` gained no findings. Rejected: warning on every key a kind does not "own" (the dok schema mechanism already does that for undeclared fields).
+
+#### 2026-11-30T02:55:34Z
+
+*kindreg-1*
+
+Decision: `dok set --set tags=...` and `dok new` normalize through `farm::normalize_tags_field` (split on comma and whitespace, dedupe, written as a list of strings); only the `tags` key. The known-tag warning on dok writes runs in the CLI (`print_schema_warnings`) when the write set `tags`, like yak writes, not in the Farm method. Rejected: normalizing inside `Fields::set` (that would change every key's parse) and warning on every dok write (noise for an old unknown tag).
