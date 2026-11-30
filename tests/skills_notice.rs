@@ -3,6 +3,7 @@
 //! written. Project-local skills are never auto-written (yaks-3859); an
 //! ordinary command tells you, once per yaks version per checkout.
 
+mod common;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
@@ -21,6 +22,7 @@ fn yaks_env(cwd: &Path, autosync: &str, args: &[&str]) -> Output {
         .args(args)
         .current_dir(cwd)
         .env("HOME", top.unwrap_or(cwd).join("__home"))
+        .env("XDG_CACHE_HOME", common::shared_cache_home())
         .env("YAKS_SKILLS_AUTOSYNC", autosync)
         .env_remove("YAKS_DIR")
         .output()

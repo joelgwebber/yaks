@@ -35,10 +35,25 @@ pub fn data_home(dir: &Path) -> PathBuf {
     dir.with_file_name(format!("{name}-data"))
 }
 
-/// Remove a test repo and its data dir.
+/// The `XDG_CACHE_HOME` for a test repo at `dir`: a sibling. Every yaks run in
+/// a test sets it: without it the derived index cache is written to the
+/// developer's `~/Library/Caches/yaks/index`.
+pub fn cache_home(dir: &Path) -> PathBuf {
+    let name = dir.file_name().unwrap().to_string_lossy().into_owned();
+    dir.with_file_name(format!("{name}-cache"))
+}
+
+/// The `XDG_CACHE_HOME` for a yaks run that has no repo of its own (a fixture
+/// farm, or one repo per test binary): one dir per test binary, in the temp dir.
+pub fn shared_cache_home() -> PathBuf {
+    std::env::temp_dir().join(format!("yaks-test-cache-{}", std::process::id()))
+}
+
+/// Remove a test repo and its data and cache dirs.
 pub fn cleanup(dir: &Path) {
     let _ = std::fs::remove_dir_all(dir);
     let _ = std::fs::remove_dir_all(data_home(dir));
+    let _ = std::fs::remove_dir_all(cache_home(dir));
 }
 
 pub struct Repo {
@@ -66,7 +81,7 @@ impl Repo {
             .unwrap()
             .current_dir(&self.dir)
             .env("XDG_DATA_HOME", data_home(&self.dir))
-            .env("XDG_CACHE_HOME", data_home(&self.dir))
+            .env("XDG_CACHE_HOME", cache_home(&self.dir))
             .env("YAKS_SKILLS_AUTOSYNC", "0")
             .env("YAKS_ACTOR", "tester")
             .args(args)

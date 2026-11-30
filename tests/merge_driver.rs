@@ -3,6 +3,7 @@
 //! status both sides moved never conflict, leave no markers, and `yaks doctor`
 //! stays clean.
 
+mod common;
 use assert_cmd::Command;
 use std::path::{Path, PathBuf};
 
@@ -44,6 +45,7 @@ fn yaks_out(cwd: &Path, args: &[&str]) -> std::process::Output {
         .unwrap()
         .current_dir(cwd)
         .env("YAKS_DIR", cwd.join(".yaks"))
+        .env("XDG_CACHE_HOME", common::shared_cache_home())
         .env("YAKS_SKILLS_AUTOSYNC", "0")
         .env("YAKS_ACTOR", "tester")
         .args(args)

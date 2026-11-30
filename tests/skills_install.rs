@@ -1,6 +1,7 @@
 //! `yaks skills install` end to end: the binary run in a temp git repo with a
 //! temp `$HOME`, so nothing outside the temp dir is ever written.
 
+mod common;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
@@ -16,6 +17,7 @@ fn yaks(cwd: &Path, home: &Path, args: &[&str]) -> Output {
         .args(args)
         .current_dir(cwd)
         .env("HOME", home)
+        .env("XDG_CACHE_HOME", common::shared_cache_home())
         .env("YAKS_SKILLS_AUTOSYNC", "0")
         .output()
         .unwrap()

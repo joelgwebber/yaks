@@ -4,6 +4,7 @@
 //! repo (the farm in its own worktree, shared by every checkout), as on a
 //! real machine.
 
+mod common;
 use assert_cmd::Command;
 use serde_json::Value;
 use std::path::{Path, PathBuf};
@@ -41,6 +42,7 @@ fn yaks_as(actor: &str, cwd: &Path, args: &[&str]) -> String {
         .env_remove("DELTA_CURRENT_THREAD_ID")
         .env_remove("YAKS_THREAD")
         .env("YAKS_NO_BOOTSTRAP", "1")
+        .env("XDG_CACHE_HOME", common::shared_cache_home())
         .env("YAKS_SKILLS_AUTOSYNC", "0")
         .env("YAKS_ACTOR", actor)
         .args(args)

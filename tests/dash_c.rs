@@ -34,6 +34,7 @@ fn run(cwd: &Path, args: &[&str]) -> std::process::Output {
             "XDG_DATA_HOME",
             std::env::temp_dir().join(format!("yaks-dashc-data-{}", std::process::id())),
         )
+        .env("XDG_CACHE_HOME", common::shared_cache_home())
         .env("YAKS_SKILLS_AUTOSYNC", "0")
         .env("YAKS_ACTOR", "tester")
         .args(args)

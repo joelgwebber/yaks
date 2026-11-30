@@ -4,6 +4,7 @@
 //! no hand git, the half-syncs, a private farm, and a conflict the merge
 //! driver cannot settle (left exactly as it was).
 
+mod common;
 use assert_cmd::Command;
 use std::path::{Path, PathBuf};
 
@@ -305,6 +306,7 @@ fn a_yaks_dir_farm_is_refused() {
         .unwrap()
         .current_dir(&base)
         .env("YAKS_DIR", &farm)
+        .env("XDG_CACHE_HOME", common::shared_cache_home())
         .env("YAKS_SKILLS_AUTOSYNC", "0")
         .args(["sync"])
         .output()
