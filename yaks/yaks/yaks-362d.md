@@ -5,7 +5,7 @@ status: shaving
 type: feature
 priority: 2
 created: '2026-11-27T02:38:24Z'
-updated: '2026-11-30T03:15:27Z'
+updated: '2026-11-30T03:15:30Z'
 parent: yaks-7e32
 depends_on:
 - yaks-8fb0
@@ -115,3 +115,11 @@ Work is committed and verified (PASS). yaks-362d cannot be shorn while its child
 landed: [3aa6bed5](https://github.com/joelgwebber/yaks/commit/3aa6bed5952234cceac3c6f89105eb7c2d64bebe) yaks-362d: kind registry, schemas for every kind, one farm-wide tag vocabulary, one tag style
 
 ![k](yaks-362d/k.png "Yakherd check: the Hairy view on a copy of the real farm with the one #tag style")
+
+#### 2026-11-30T03:15:30Z
+
+*herd-unify*
+
+Landed as `3aa6bed5` (herd-unify). Coordinator check with its own build: full gate 1697 passed / 0 failed, fmt clean; on a copy of the real farm `yaks tags` lists the vocabulary with use counts across yaks and doks, doctor finds nothing new, and the Hairy view shows `#tag` on every row (frame attached). Answering kindreg-1's ask: yaks-bd59 is what this yak did, so both shear together.
+
+Follow-up for the yakherd: move this farm's tag map from `schemas/yak.md` to `schemas/tags.md` (both are read until schema 11).
