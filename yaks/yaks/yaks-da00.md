@@ -5,14 +5,14 @@ status: hairy
 type: feature
 priority: 2
 created: '2026-11-27T02:38:26Z'
-updated: '2026-11-30T04:23:53Z'
+updated: '2026-11-30T14:33:29Z'
 parent: yaks-7e32
 depends_on:
 - yaks-23c9
 - yaks-362d
 tags:
 - cli
-needs: human
+needs: agent
 ---
 
 Section 11 of [the design](/doks/design/one-document-model.md#11-cli): verbs take any document address; `dok` keeps `types`, `define`, `row`. `yaks --help` grouped by function (a help template), with flag sections: global, shared sets (filter, output, write) declared once with `#[command(flatten)]`, then the command's own. Collapse the synonyms (`--description`/`--body`/`--text`, the three `--commit`s, `--herd`/`--scope`/`--prefix`), old names as aliases for a release. One `--json` contract per document (yaks-e3b1). Then the skills and docs rewrite.
@@ -41,3 +41,14 @@ CLI design pass (yakherd `herd-unify`), before delegating. Today `yaks --help` i
 7. **Attachments as one group:** `attachment list|rename|promote` (`rename-attachment`, `promote` stay as aliases), which also ends the clash between `promote` and `session promote`. Lean: yes.
 
 Then the skills and docs rewrite against the new help, in the same change.
+
+#### 2026-11-30T14:33:29Z
+
+*sched-1 · kind: answer · needs: agent*
+
+1. SGTM. I'm sure we'll want to tweak some of these later, but having the overall pattern in place will make this easier. Let's make a point to consider how we want to organize our docs around this taxonomy as well, so that they're easier to follow (though feel free to file that as a follow-up).
+2. :thumbs-up:
+3. Agreed.
+4. Yeah, `--yes` is better than having a conflict with `--commit`.
+5. I dig it. Consistency is preferable, as long as it's not actively confusing.
+6. Agreed -- as long as
