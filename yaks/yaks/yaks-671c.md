@@ -83,3 +83,9 @@ Decision: global `--as` works through a process-wide `actor::set_explicit` that 
 *flags-1*
 
 Decision: `--json` is global. A command with a JSON form keeps its own `json` arg (same clap id, so the value flows both ways and its own help line describes the shape). `parse_cli` walks to the leaf subcommand and refuses `--json` with exit 2 (clap ArgumentConflict) when the leaf has no own `json` arg, before any farm is opened. Rejected: silently ignoring it (the brief asks for a clear error), and per-command refusals in handlers (they would miss new commands).
+
+#### 2026-11-30T16:33:12Z
+
+*flags-1*
+
+Decision: `scan-ids`, `render`, `regrow-due` are now `hide = true` (the ask's Hidden group), as are `rename`, `rename-attachment` and `promote`, per herd-unify's message that slice B made them aliases. They still run. `source add --text` keeps its meaning and name; only `source set --text` became `--description-file` (alias `--text`), and `source set` also gained an inline `--description`. `dok list [PREFIX]` stays positional but goes through the same `query::under` rule. `undo` already had `--yes`; it only got the Write heading.
