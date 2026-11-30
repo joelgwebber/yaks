@@ -5,7 +5,7 @@ status: shaving
 type: feature
 priority: 2
 created: '2026-11-30T14:37:13Z'
-updated: '2026-11-30T14:37:42Z'
+updated: '2026-11-30T15:24:25Z'
 parent: yaks-da00
 tags:
 - cli
@@ -45,3 +45,15 @@ Started (worker `flags-1`).
 - date: Mon Nov 30 14:37:33 UTC 2026
 - yak file: `/Users/joel/.local/share/yaks/farms/yaks-539d3edb/yaks/yaks/yaks-671c.md`
 - checkout: `/Users/joel/src/yaks/.delta/worktrees/ry7v3jxka84e/yaks`
+
+#### 2026-11-30T15:24:25Z
+
+*flags-1*
+
+Plan (after reading `src/main.rs`, clap 4.6 internals):
+
+- `--as`: one global arg (id `as_actor`) on `Cli`; main hands it to `actor::set_explicit`, so every `actor::resolve(None)` / `resolve_detail(None)` (handlers, autocommit trailers, TUI) sees it. Per-command `as_actor` fields go; `brief --as NAME` keeps its own required arg under the same id.
+- `--json`: global on `Cli`. A command with a JSON form keeps its own `json` arg (same id, so clap shares the value both ways and keeps its shape description); main walks the built command to the leaf and refuses `--json` where the leaf has no own `json` arg.
+- Grouped `yaks --help`: a help template built at runtime from a `GROUPS` table and each subcommand's `about`; test that every visible command is in exactly one group.
+- Shared sets with `next_help_heading`: `FilterFlags`, `PathFlags` (`--path`, aliases `--scope`/`--prefix`), `BodyFlags` (`--description[-file]`, aliases `--body[-file]`, `--text` on `source set`), `NoteFlags`.
+- `--yes` on `bulk` (hidden alias `--commit`).
