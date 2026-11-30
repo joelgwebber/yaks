@@ -5,7 +5,7 @@ status: shaving
 type: feature
 priority: 2
 created: '2026-11-27T02:38:23Z'
-updated: '2026-11-30T03:05:46Z'
+updated: '2026-11-30T03:05:47Z'
 parent: yaks-7e32
 depends_on:
 - yaks-8fb0
@@ -78,3 +78,11 @@ Rejected: keep hiding dead in `search` (the inconsistency the design names: `fin
 Decision: the shorthand scopes `tag:` `type:` `status:` `kind:` `herd:` `priority:` compile to the same `--where` equality (folded: case, accents), not a word match. So `tag:ui` does not find a `ui-design` tag, and `tag:TUI` finds `tui`. Every other scope (`title:`, `path:`, `source:`, any frontmatter key) is a word match inside that field. While typing (TUI `/`, pickers) the last shorthand is a prefix (`status:sha`).
 
 Rejected: all scopes as word matches (then `tag:ui` would match `ui-design` but `--tag ui` would not: two rules for one name); shorthand as substring (`--where` already has `~`).
+
+#### 2026-11-30T03:05:47Z
+
+*qtree-1*
+
+Decision: `--where key=x` equality and `!x` fold case and accents (NFC, case and accent folding, the matcher's normalize); before, `dok query --where` was byte-exact while `~` ignored case. `--tag TUI` now finds `tui` through the same rule; tag normalization on write stays kindreg-1's (yaks-362d). Comparisons (`<` `<=` `>` `>=`) are unchanged: numeric when both sides parse, else plain text order.
+
+Rejected: keep equality exact (then `--tag TUI` finds nothing, the bug in the design pass); fold comparisons too (dates and numbers do not need it, and folding would change ordering of mixed-case text in surprising ways).
