@@ -5,7 +5,7 @@ status: shaving
 type: design
 priority: 2
 created: '2026-11-27T02:09:06Z'
-updated: '2026-11-30T18:22:51Z'
+updated: '2026-11-30T20:38:51Z'
 tags:
 - design
 - doks
@@ -126,3 +126,9 @@ Merged `origin/main` (v0.0.42: yaks-d0e8 `archive`/`unarchive`, landed in parall
 *herd-unify*
 
 Batch 5 landed (herd-unify): yaks-f30c `12917ed7`, yaks-671c `68e5b3fd` (with yaks-b2e9), v0.0.42 merged `d64fb598`, yaks-e3b1 `c5386d84`, yaks-dd67 (yakherd, `f3e4635b` + `55e98010`); yaks-da00 and yaks-8d53 shorn, yaks-54e9 graduated. Installed. Batch 6: `doknotes-1` yaks-e052 (claude-sonnet-5-5).
+
+#### 2026-11-30T20:38:51Z
+
+*herd-unify*
+
+Batch 6 landed (herd-unify): yaks-e052 `b2b9c256`; installed. Batch 7: `schema11-1` yaks-48b6 (claude-opus-5-5, rehearsal on a clone only), `leak-1` yaks-6d18 (claude-haiku-5-5). Then a yakherd design pass on yaks-6905/yaks-abdc for Joel.
