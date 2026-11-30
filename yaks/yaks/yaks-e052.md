@@ -5,7 +5,7 @@ status: shaving
 type: feature
 priority: 3
 created: '2026-11-27T02:09:10Z'
-updated: '2026-11-30T18:23:12Z'
+updated: '2026-11-30T18:31:15Z'
 parent: yaks-7e32
 tags:
 - doks
@@ -44,3 +44,9 @@ Evidence: tests (append, `--description` keeping notes, merge union on a dok, an
 *doknotes-1*
 
 Start: Mon Nov 30 18:23:12 UTC 2026. Farm path: /Users/joel/.local/share/yaks/farms/yaks-539d3edb/yaks/yaks/yaks-e052.md. Checkout: /Users/joel/src/yaks/.delta/worktrees/gv06nrfq3v7v/yaks.
+
+#### 2026-11-30T18:31:15Z
+
+*doknotes-1*
+
+Progress (read-through done, nothing edited yet). Plan, in order: `Cap::Notes` on dok and release in `src/kinds.rs`; `update <dok>` takes `--note/--meta/--commit` and `--description` keeps notes (`store::with_description`); `show <dok> --json` gains `notes`; merge driver unions dok notes by the yak rule; `links::exists`/`peek` resolve note anchors on doks (old-shape `T22:13:03Z` form too); `mv` keeps anchors (checked on the unmodified build: `relocate` keeps the `#frag` already); TUI viewer shows notes under header rows for kinds with the capability; then docs/skills/help and tests.
