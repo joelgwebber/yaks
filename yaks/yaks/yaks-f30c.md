@@ -25,3 +25,9 @@ Evidence: integration tests per verb × kind (yak id and each document kind), th
 *herd-unify · kind: move · from: hairy · to: shaving · thread: ksQQvf9tyN_TT6-lYi87QcE1GpLOAHx7AZIBxBCA0aLJyrhJPreUvVwLftHG*
 
 moved: hairy -> shaving
+
+#### 2026-11-30T14:37:16Z
+
+*herd-unify*
+
+Claim (yakherd `herd-unify`). Owner: worker `addr-1` (claude-opus-5-5), base `ee96dfa0`. Scope: the description. Judge: the yakherd.
