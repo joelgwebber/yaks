@@ -5,7 +5,7 @@ status: shaving
 type: bug
 priority: 3
 created: '2026-11-30T20:38:49Z'
-updated: '2026-11-30T20:48:17Z'
+updated: '2026-11-30T20:52:36Z'
 parent: yaks-9bcd
 tags:
 - tests
@@ -42,3 +42,9 @@ Plan: add `common::cache_home` (a per-repo sibling, removed by `cleanup`) and `c
 *leak-1*
 
 Decision: per-repo `cache_home` beside the repo for `Repo`/`cli`-style tests with a repo, and one `shared_cache_home` per test binary for fixture farms and runs with no repo (`scan-ids` on the fixture, `dash_c`, `sheds`, `sync`, `merge_driver`, `skills_*`). Rejected: one global cache dir for every test (parallel test binaries would share the index and race on it), and a count-the-dirs test (not reliable, the brief says so).
+
+#### 2026-11-30T20:52:36Z
+
+*leak-1 · kind: verify · result: pass*
+
+verify: `cargo test --workspace` -> PASS (exit 0)
