@@ -5,7 +5,7 @@ status: shaving
 type: feature
 priority: 2
 created: '2026-11-27T02:38:23Z'
-updated: '2026-11-30T02:41:59Z'
+updated: '2026-11-30T03:05:45Z'
 parent: yaks-7e32
 depends_on:
 - yaks-8fb0
@@ -62,3 +62,11 @@ Plan (qtree-1):
 *qtree-1*
 
 Checkpoint: `src/query.rs` (tree, operators, relations, subjects for yak/dok/session/source, text compile, rank) + `FilterSpec` now compiles to it (`content()`/`scope()`/`node()`, new `wheres`), `--where` on the shared filter flags. Full `cargo test -p yaks` green at this point. Next: list/search --kind, find, dok query, bulk, session list, TUI.
+
+#### 2026-11-30T03:05:45Z
+
+*qtree-1*
+
+Decision: `yaks search` includes dead yaks (it is a lookup), and ranks best first: an id prefix, then hits weighted title 4, tags 3, id/path 2, elsewhere 1. Narrow with `--status` or `-status:dead`. `list`, `next`, `path`, `bulk` and the other list-like commands keep their `--all` semantics (dead only when asked).
+
+Rejected: keep hiding dead in `search` (the inconsistency the design names: `find` and the TUI show them); add `search --all` (a second flag for what `--status dead` already says).
