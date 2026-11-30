@@ -5,7 +5,7 @@ status: shaving
 type: feature
 priority: 2
 created: '2026-11-27T02:38:25Z'
-updated: '2026-11-30T07:56:46Z'
+updated: '2026-11-30T07:57:32Z'
 parent: yaks-7e32
 depends_on:
 - yaks-8fb0
@@ -261,3 +261,9 @@ Timings, slice 2 (release build, `scripts/gen-farm.py` 10k yaks plus 300 doks, A
 Where the time went: the index alone saved about 50 ms of ~230; the rest was the tab counts re-asking the query of every yak for every tab, per frame (48k `query_matches` calls per keystroke), and the Sheds count's per-yak linear `task(id)`. `matches_query` now keeps the latest query's answers per path and the sheds count uses an id map; with both off `YAKS_NO_INDEX`-style (no index) the cost is 28-75 ms, so the cache is most of the win and the index the rest on selective queries.
 
 `first_frame_of_a_big_farm_is_prompt` (ignored bench, 10k): 344 ms, within its bound.
+
+#### 2026-11-30T07:57:32Z
+
+*herd-unify · kind: landed · commit: ee96dfa006d3e75b200b252cb1cfd4411ecbd846 · source: f6510a28c66ebf2d20f8cd9c1064dd7de4d96123 · branch: main*
+
+landed: [ee96dfa0](https://github.com/joelgwebber/yaks/commit/ee96dfa006d3e75b200b252cb1cfd4411ecbd846) yaks-fe9b: All mixes every kind newest first by the index's modified time; / narrows through the index; the index is built off the UI thread (yaks-7183)
