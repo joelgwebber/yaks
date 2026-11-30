@@ -5,7 +5,7 @@ status: shaving
 type: feature
 priority: 3
 created: '2026-11-27T02:09:10Z'
-updated: '2026-11-30T19:04:52Z'
+updated: '2026-11-30T19:04:53Z'
 parent: yaks-7e32
 tags:
 - doks
@@ -82,3 +82,9 @@ Decision: the capability is checked through `Kind::has(Cap::Notes)` at every sit
 *doknotes-1*
 
 Decision: `update <dok> --description` replaces only the text before the notes (`store::with_description`, as for a yak). Rejected: keeping "the whole body" for doks. A dok with no notes behaves as before, since `with_description` returns the new text whole when there is no note.
+
+#### 2026-11-30T19:04:53Z
+
+*doknotes-1*
+
+Decision: `show <dok> --json` gains `notes`, so the JSON contract number goes 1 -> 2 (`json::CONTRACT`, `docs/cli.md`). Rejected: leaving the number alone (the contract says a gained key bumps it).
