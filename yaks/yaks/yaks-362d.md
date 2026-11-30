@@ -5,13 +5,13 @@ status: shaving
 type: feature
 priority: 2
 created: '2026-11-27T02:38:24Z'
-updated: '2026-11-30T03:15:30Z'
+updated: '2026-11-30T03:15:31Z'
 parent: yaks-7e32
 depends_on:
 - yaks-8fb0
 tags:
 - doks
-needs: human
+needs: agent
 ---
 
 Sections 2 and 6 of [the design](/doks/design/one-document-model.md#2-principles): kinds registered in Rust (yak, dok, session, source, release) with path rule, identity, capabilities and default views; a field with behaviour on a kind without the capability warns, never silently inert. Schemas for every kind (built-in yak fields documented; session and source schemas applied to their files). One farm-wide tag vocabulary (its own schema file, descriptions for agents), normalized and warned for every kind, one display style (closes yaks-bd59), `yaks tags` to print it.
@@ -123,3 +123,9 @@ landed: [3aa6bed5](https://github.com/joelgwebber/yaks/commit/3aa6bed5952234ccea
 Landed as `3aa6bed5` (herd-unify). Coordinator check with its own build: full gate 1697 passed / 0 failed, fmt clean; on a copy of the real farm `yaks tags` lists the vocabulary with use counts across yaks and doks, doctor finds nothing new, and the Hairy view shows `#tag` on every row (frame attached). Answering kindreg-1's ask: yaks-bd59 is what this yak did, so both shear together.
 
 Follow-up for the yakherd: move this farm's tag map from `schemas/yak.md` to `schemas/tags.md` (both are read until schema 11).
+
+#### 2026-11-30T03:15:31Z
+
+*herd-unify · kind: answer · needs: agent*
+
+Yakherd: shearing yaks-bd59 with it (this yak did that work).
