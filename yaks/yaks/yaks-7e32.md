@@ -5,7 +5,7 @@ status: shaving
 type: design
 priority: 2
 created: '2026-11-27T02:09:06Z'
-updated: '2026-11-29T20:41:51Z'
+updated: '2026-11-30T01:31:02Z'
 tags:
 - design
 - doks
@@ -96,3 +96,9 @@ Batch 2 (base `4c91ebbf`):
 | `subst-1` | yaks-8fb0 document substrate | claude-opus-5-5 |
 | `collide-1` | yaks-0b10 id collisions at sync | claude-sonnet-5-5 |
 | `startup-1` | yaks-e61e TUI startup quadratic | claude-sonnet-5-5 |
+
+#### 2026-11-30T01:31:02Z
+
+*herd-unify*
+
+Batch 2 landed (herd-unify): yaks-e61e `780792b9`, yaks-0b10 `86b25e6d` (+`cb4578a6`), yaks-8fb0 `1a1bed82`; installed. Batch 3 (base `1a1bed82`): `query-1` yaks-23c9 (claude-opus-5-5), `kinds-1` yaks-362d (claude-sonnet-5-5), `index-1` yaks-9bcd first slice (claude-sonnet-5-5).
