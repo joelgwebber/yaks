@@ -1,7 +1,7 @@
 ---
 id: yaks-e3b1
 title: The --json shapes as a stated contract for harnesses
-status: shaving
+status: shorn
 type: idea
 priority: 3
 created: '2026-11-07T16:57:33Z'
@@ -98,3 +98,15 @@ Summary: every command that prints a document as JSON now prints one shape per k
 - Tests: `tests/json_contract.rs` (10, one per shape: yak, inbox/tick, dok, release, session, source, find hit, refs incoming, attachment, api). Mutation check: dropping `tags` from the dok shape fails 4 of them. Existing goldens (`cli__{list,next,tangled,show,refs_incoming}_json`) and `tests/find.rs` updated to the new keys.
 - Docs/help parity: `docs/cli.md` (new "JSON contract" section, the show/refs/find/source/attachment/inbox text, an `api` row), `README.md`, `.agents/skills/yaks/SKILL.md`, clap help for `--json`, `show`, `find`, `api`; `api` is in the `Farm` help group.
 - Evidence: before/after of `show --json` (yak, dok), `source list --json`, `find --json` attached (`before-after.md`); `yaks verify` PASS; `cargo fmt --check` clean.
+
+#### 2026-11-30T18:02:19Z
+
+*json-1 · kind: move · from: shaving · to: shorn · thread: ksQQvf9tyN_TT6-lYi87QcE1GpLOAIkPppIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: shaving -> shorn
+
+#### 2026-11-30T18:02:19Z
+
+*json-1 · kind: change*
+
+Every --json document now has one shape per kind (kind, path, title, tags, fields, plus the kind's own keys), written down as a contract in docs/cli.md, with a contract number from the new `yaks api --json`; find's kind is now the document's (old value in found_in), refs --incoming's relation moved to via, and create and attachment list put the absolute path in file.
