@@ -5,7 +5,7 @@ status: shaving
 type: idea
 priority: 3
 created: '2026-11-07T16:57:33Z'
-updated: '2026-11-30T17:34:24Z'
+updated: '2026-11-30T17:57:38Z'
 parent: yaks-da00
 depends_on:
 - yaks-671c
@@ -76,3 +76,5 @@ Decision: `path` is always farm-relative; where a command knew an absolute file,
 Decision: attachments are files, not documents: rows are `{kind: "attachment", name, path, file, owner}`. Hit rows (`find`) and link rows carry only the identity keys `kind`, `path`, `title` (a yak hit also `id`), not `tags`/`fields`: a hit is a line, not the document.
 
 Decision: yak `extra` stays one release beside the new `fields` (the whole frontmatter parsed, as for every other kind). `description` keeps two meanings (a yak's body, a dok's description line): documented, listed as a follow-up.
+
+[before-after](yaks-e3b1/before-after.md "show --json (yak, dok), source list --json, find --json: before (base d64fb598) and after, on a scratch farm")
