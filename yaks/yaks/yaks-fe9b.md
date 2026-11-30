@@ -91,3 +91,11 @@ Rejected:
 
 - collapsing `Item` into one struct: its variants hold borrowed data the list renders per kind (yak columns, doc columns, shed tree), and that is the next slice with the mixed All;
 - keying a shed by a fake destination (`shed:<name>`): a shed is no farm document, and a fake destination would leak into stars and links.
+
+#### 2026-11-30T05:17:30Z
+
+*onerow-1*
+
+Decision: `history::PaneAt` is one struct keyed by `tree::Key` (line, scroll, from, under, folds), restored through `place_of_dest` for every non-yak destination. `history::RowKey` and `actions::Star` are gone: a star resolves to the row `Item` itself, and `App::key_exists` is the one "still there" test (moved vs gone).
+
+Rejected: keeping `PaneAt::Yak/Doc/Shed` with a shared key field, because then the three restore arms stay three.
