@@ -5,7 +5,7 @@ status: shorn
 type: feature
 priority: 2
 created: '2026-11-30T00:04:42Z'
-updated: '2026-11-30T12:26:49Z'
+updated: '2026-11-30T12:41:20Z'
 tags:
 - doks
 - links
@@ -64,3 +64,9 @@ moved: shaving -> shorn
 *delta:Design archive approach for unindexed so · kind: change*
 
 `yaks archive <path>...` takes doks and sources out of search, listings and agent context by moving them under `.archive/` in one commit, keeping them readable by path; links among the archived items follow them and links to them from live documents are removed. `yaks unarchive` brings them back, and `yaks check` reports a live link into the archive (`archived-link`).
+
+#### 2026-11-30T12:41:20Z
+
+*delta:Design archive approach for unindexed so*
+
+Landed on main (910e8425) and released as v0.0.42 (tag 95275d56; release workflow 46418937668 published @j15r/yaks 0.0.42). Installed with cargo install on the Mac and on the hearth box (~/.cargo/bin). Hearth pins 0.0.42 (hearth aaa055f), deployed; the household instance logs yaks 0.0.42 and doctor is clear on hearth-webber. Hearth's agent may run archive/unarchive only when a person asks, never from a turn that read outside content.
