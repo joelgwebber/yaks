@@ -5,7 +5,7 @@ status: shaving
 type: feature
 priority: 2
 created: '2026-11-27T02:38:23Z'
-updated: '2026-11-30T03:05:45Z'
+updated: '2026-11-30T03:05:46Z'
 parent: yaks-7e32
 depends_on:
 - yaks-8fb0
@@ -70,3 +70,11 @@ Checkpoint: `src/query.rs` (tree, operators, relations, subjects for yak/dok/ses
 Decision: `yaks search` includes dead yaks (it is a lookup), and ranks best first: an id prefix, then hits weighted title 4, tags 3, id/path 2, elsewhere 1. Narrow with `--status` or `-status:dead`. `list`, `next`, `path`, `bulk` and the other list-like commands keep their `--all` semantics (dead only when asked).
 
 Rejected: keep hiding dead in `search` (the inconsistency the design names: `find` and the TUI show them); add `search --all` (a second flag for what `--status dead` already says).
+
+#### 2026-11-30T03:05:46Z
+
+*qtree-1*
+
+Decision: the shorthand scopes `tag:` `type:` `status:` `kind:` `herd:` `priority:` compile to the same `--where` equality (folded: case, accents), not a word match. So `tag:ui` does not find a `ui-design` tag, and `tag:TUI` finds `tui`. Every other scope (`title:`, `path:`, `source:`, any frontmatter key) is a word match inside that field. While typing (TUI `/`, pickers) the last shorthand is a prefix (`status:sha`).
+
+Rejected: all scopes as word matches (then `tag:ui` would match `ui-design` but `--tag ui` would not: two rules for one name); shorthand as substring (`--where` already has `~`).
