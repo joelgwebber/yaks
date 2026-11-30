@@ -5,7 +5,7 @@ status: shaving
 type: feature
 priority: 2
 created: '2026-11-27T02:38:24Z'
-updated: '2026-11-30T02:55:34Z'
+updated: '2026-11-30T02:55:35Z'
 parent: yaks-7e32
 depends_on:
 - yaks-8fb0
@@ -84,3 +84,9 @@ Decision: capabilities are a flat `Cap` enum with a `BEHAVIOUR` table (field -> 
 *kindreg-1*
 
 Decision: `dok set --set tags=...` and `dok new` normalize through `farm::normalize_tags_field` (split on comma and whitespace, dedupe, written as a list of strings); only the `tags` key. The known-tag warning on dok writes runs in the CLI (`print_schema_warnings`) when the write set `tags`, like yak writes, not in the Farm method. Rejected: normalizing inside `Fields::set` (that would change every key's parse) and warning on every dok write (noise for an old unknown tag).
+
+#### 2026-11-30T02:55:35Z
+
+*kindreg-1*
+
+Decision: sessions and sources are checked by `kinds::documents` + `schemas::check_document`: a session note against `schemas/session-review.md`, a source against `schemas/source.md`, each with its kind's own fields exempt from the "does not list" warning. Sources enter as `Dok`s built from `sources::list`'s fields (the directory listing, so the sibling dirs are not walked). The yak check now passes `t.fields` (not `t.extra()`) with `YAK.own_fields`, so `schemas/yak.md` may document a built-in like `priority`; before, built-ins were never checked.
