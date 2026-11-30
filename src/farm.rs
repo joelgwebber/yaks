@@ -32,6 +32,15 @@ pub struct DokEdit {
     pub new: String,
 }
 
+/// A note to append to a dok's log (the notes capability, [`crate::kinds::Cap::Notes`]):
+/// what `update <dok> --note` gives, as a yak's [`TaskEdit`] carries it.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct DokNote {
+    pub text: String,
+    pub meta: Vec<(String, String)>,
+    pub actor: Option<String>,
+}
+
 /// The result of [`Farm::dok_set`]: whether the file changed, and its hash
 /// now (what the next `--if-hash` takes).
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -2552,8 +2561,10 @@ impl Farm {
     }
 
     /// Set (a [`Value::Null`] removes) frontmatter fields of the dok at
-    /// `path`, and replace its body when `body` is given or edit it in place
-    /// when `edit` is, under the farm lock. With `if_hash`, refuses (writing
+    /// `path`, replace its description (the text before its notes, which are
+    /// kept byte for byte, as a yak's) when `body` is given, edit the body in
+    /// place when `edit` is, and append `note` to its log, under the farm
+    /// lock. With `if_hash`, refuses (writing
     /// nothing) unless the file still has that [`crate::doks::text_hash`]
     /// (yaks-252c). `Ok(None)`: no such dok.
     pub fn dok_set(
@@ -2562,6 +2573,7 @@ impl Farm {
         fields: &[(String, Value)],
         body: Option<&str>,
         edit: Option<&DokEdit>,
+        note: Option<&DokNote>,
         if_hash: Option<&str>,
     ) -> Result<Option<DokSet>> {
         let _lock = store::lock(&self.root)?;
@@ -2590,7 +2602,8 @@ impl Farm {
             }
         }
         if let Some(b) = body {
-            dok.body = self.stored(b, crate::links::From::Dok(&dok.path), None);
+            let b = self.stored(b, crate::links::From::Dok(&dok.path), None);
+            dok.body = store::with_description(&dok.body, &b);
         }
         if let Some(e) = edit {
             if e.old.is_empty() {
@@ -2612,6 +2625,22 @@ impl Farm {
                     dok.path
                 ),
             }
+        }
+        if let Some(n) = note {
+            let meta: Vec<(&str, &str)> = n
+                .meta
+                .iter()
+                .map(|(k, v)| (k.as_str(), v.as_str()))
+                .collect();
+            let text = self.stored(&n.text, crate::links::From::Dok(&dok.path), None);
+            dok.body = store::append_note_meta_in(
+                self.shape(),
+                &dok.body,
+                &store::now_iso(),
+                n.actor.as_deref(),
+                &meta,
+                &text,
+            );
         }
         let after = dok.render();
         if after == before {

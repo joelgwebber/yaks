@@ -398,6 +398,18 @@ pub fn note_anchor(
     if n == 0 { name } else { format!("{name}-{n}") }
 }
 
+/// The note anchor a link's `#fragment` is, when it is one: a heading slug is
+/// lowercased on parsing (`2026-11-04t22:13:03z`), so the timestamp form is
+/// restored before it is checked. `None` for an ordinary heading or a line
+/// anchor.
+pub fn note_fragment(frag: &str) -> Option<String> {
+    if is_note_anchor(frag) {
+        return Some(frag.to_string());
+    }
+    let upper = frag.to_uppercase();
+    is_note_anchor(&upper).then_some(upper)
+}
+
 /// The index of the note an anchor names, if the yak has it, by either form.
 pub fn find_note(notes: &[crate::store::NoteEntry], anchor: &str) -> Option<usize> {
     let (ts, n) = split_note_anchor(anchor);
@@ -1098,6 +1110,22 @@ pub fn exists(root: &Path, link: &Link) -> Option<bool> {
             Some(crate::locate::dir_of(root, link).is_some())
         }
         Link::Farm { path, .. } if !checkable(path) => None,
+        // A note of a dok (the notes capability), `/doks/x.md#<timestamp>`:
+        // checked for its note, as a yak's note link is.
+        Link::Farm {
+            path,
+            rev: None,
+            anchor: Some(Anchor::Heading(h)),
+        } if crate::doks::is_dok_path(path) && note_fragment(h).is_some() => {
+            let found = std::fs::read_to_string(root.join(path))
+                .ok()
+                .is_some_and(|t| {
+                    let body = crate::store::split_frontmatter(&t).map_or(t.as_str(), |(_, b)| b);
+                    let notes = crate::store::parse_notes(body);
+                    note_fragment(h).is_some_and(|a| find_note(&notes, &a).is_some())
+                });
+            Some(found)
+        }
         Link::Attachment { name: path, .. } if path.contains(['{', '}', '<', '>']) => None,
         Link::Farm { path, .. } => Some(
             root.join(&*crate::locate::farm_file_in(root, path))
@@ -1432,6 +1460,16 @@ pub fn peek(link: &Link, bases: &Bases, context: u32) -> Result<Peek> {
         }
         Link::Farm { path, .. } if path.ends_with('/') => {
             bail!("{label}: no such directory in this farm")
+        }
+        // A note of a dok, by either anchor form (the slug a host follows or
+        // the timestamp): the note as it reads in the file.
+        Link::Farm {
+            path,
+            rev: None,
+            anchor: Some(Anchor::Heading(h)),
+        } if crate::doks::is_dok_path(path) && note_fragment(h).is_some() => {
+            let text = read_at(bases.farm, path, None)?;
+            note_text(path, &text, &note_fragment(h).unwrap_or_default())?
         }
         Link::Farm { path, rev, anchor } => {
             // `/sources/<id>` names a source: its file is `sources/<id>.md`.

@@ -830,11 +830,13 @@ enum Command {
     ///
     /// Given a dok's farm path (`doks/x.md`, a release dok), it edits the dok
     /// as `dok set` did: `--set`/`--unset` any field, `--title`, `--type`,
-    /// `--add-tag`/`--remove-tag`, `--description` (the whole body: a dok has
-    /// no notes), or one exact piece of the body with `--old`/`--new`, and
-    /// prints the file's new hash (`hash: <h>`) for `--if-hash`. The yak-only
-    /// flags (`--priority`, `--note`, `--due`, ...) are refused there. A
-    /// session note or source is written by yaks: refused.
+    /// `--add-tag`/`--remove-tag`, `--description` (the text before the dok's
+    /// notes, which are kept), or one exact piece of the body with
+    /// `--old`/`--new`, and prints the file's new hash (`hash: <h>`) for
+    /// `--if-hash`. A dok has a note log like a yak's: `--note` (with
+    /// `--meta`, `--commit`) appends to it. The yak-only flags (`--priority`,
+    /// `--due`, ...) are refused there. A session note or source is written by
+    /// yaks: refused.
     Update {
         /// Yak ids, or a dok's farm path.
         #[arg(required = true, num_args = 1..)]
@@ -3304,7 +3306,9 @@ fn main() -> Result<()> {
             };
             let is_doc = owner.yak().is_none();
             if is_doc && note.is_some() {
-                eprintln!("error: a dok or session note has no notes log; --note is for a yak");
+                eprintln!(
+                    "error: attach --note is for a yak; note a dok with `yaks update <path> --note` after attaching"
+                );
                 std::process::exit(1);
             }
             let id = owner.label().to_string();
@@ -3595,18 +3599,15 @@ fn main() -> Result<()> {
                     (due.is_some(), "--due"),
                     (every.is_some(), "--every"),
                     (wake.is_some(), "--wake"),
-                    (note.is_some() || note_file.is_some(), "--note"),
-                    (!meta.is_empty(), "--meta"),
-                    (commit.is_some(), "--commit"),
                 ]
                 .into_iter()
                 .filter_map(|(on, f)| on.then_some(f))
                 .collect();
                 if !yak_flags.is_empty() {
                     anyhow::bail!(
-                        "{} {} for a yak; {} has no notes, priority or schedule \
+                        "{} {} for a yak; {} has no priority or schedule \
                          (on a document: --set/--unset, --title, --type, --add-tag/--remove-tag, \
-                         --description, --old/--new, --if-hash)",
+                         --description, --old/--new, --note/--meta/--commit, --if-hash)",
                         yak_flags.join(", "),
                         if yak_flags.len() == 1 { "is" } else { "are" },
                         docs[0].label()
@@ -3657,6 +3658,10 @@ fn main() -> Result<()> {
                         body: description,
                         body_file: description_file,
                         body_flag: "--description",
+                        note,
+                        note_file,
+                        meta,
+                        commit,
                         if_hash,
                         old,
                         old_file,
@@ -5422,7 +5427,7 @@ fn bulk_docs(
             };
             mine.push(("tags".into(), v));
         }
-        match farm.dok_set(&d.dok.path, &mine, None, None, None)? {
+        match farm.dok_set(&d.dok.path, &mine, None, None, None, None)? {
             Some(done) if done.changed => println!("Updated {}", d.dok.path),
             Some(_) => println!("No changes to {}", d.dok.path),
             None => println!("error: no dok {}", d.dok.path),
@@ -6286,6 +6291,10 @@ fn run_dok(farm: &Farm, action: DokAction) -> Result<()> {
                 body,
                 body_file,
                 body_flag: "--body",
+                note: None,
+                note_file: None,
+                meta: Vec::new(),
+                commit: None,
                 if_hash,
                 old,
                 old_file,
@@ -6837,6 +6846,12 @@ struct DocEditArgs {
     body_file: Option<String>,
     /// How the body flag is spelt in messages (`--description`, `--body`).
     body_flag: &'static str,
+    /// The notes capability: a note for the dok's log, with its metadata
+    /// and `--commit`, as `update <id>` takes them for a yak.
+    note: Option<String>,
+    note_file: Option<String>,
+    meta: Vec<String>,
+    commit: Option<String>,
     if_hash: Option<String>,
     old: Option<String>,
     old_file: Option<String>,
@@ -6857,6 +6872,18 @@ fn update_document(farm: &Farm, path: &str, a: DocEditArgs) -> Result<()> {
         (None, None) => None,
         _ => anyhow::bail!("--old and --new go together: give both"),
     };
+    let note = resolve_text("--note", a.note, a.note_file, &mut stdin)?;
+    let mut meta = parse_meta_args(&a.meta, note.is_some())?;
+    warn_branch_under_farm(&meta, farm.root());
+    if let Some(rev) = &a.commit {
+        let full = resolve_commit_arg(farm.root(), rev, note.is_some(), &meta)?;
+        meta.push(("commit".to_string(), full));
+    }
+    let note = note.map(|text| farm::DokNote {
+        text,
+        meta,
+        actor: actor::resolve(None),
+    });
     if !a.add_tag.is_empty() || !a.remove_tag.is_empty() {
         let Some(dok) = farm.dok(path)? else {
             eprintln!("error: no dok {}", doks::normalize(path));
@@ -6878,9 +6905,9 @@ fn update_document(farm: &Farm, path: &str, a: DocEditArgs) -> Result<()> {
         };
         fields.push(("tags".into(), v));
     }
-    if fields.is_empty() && body.is_none() && edit.is_none() {
+    if fields.is_empty() && body.is_none() && edit.is_none() && note.is_none() {
         anyhow::bail!(
-            "nothing to set: give --set, --unset, {flag} or --old/--new",
+            "nothing to set: give --set, --unset, {flag}, --old/--new or --note",
             flag = a.body_flag
         );
     }
@@ -6889,6 +6916,7 @@ fn update_document(farm: &Farm, path: &str, a: DocEditArgs) -> Result<()> {
         &fields,
         body.as_deref(),
         edit.as_ref(),
+        note.as_ref(),
         a.if_hash.as_deref(),
     )? {
         None => {

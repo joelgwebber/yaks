@@ -78,6 +78,40 @@ fn merge_list<T: PartialEq + Clone>(base: &[T], ours: &[T], theirs: &[T]) -> Vec
     out
 }
 
+/// The merged note log: the union of both sides' entries, deduped by exact
+/// entry, ordered by timestamp (stable: ours first on a tie); an entry in
+/// `base` that either side dropped stays dropped. The one rule for every kind
+/// with the notes capability.
+fn union_notes(base: &[NoteEntry], ours: &[NoteEntry], theirs: &[NoteEntry]) -> Vec<NoteEntry> {
+    let mut notes: Vec<NoteEntry> = ours.to_vec();
+    for n in theirs {
+        if !ours.contains(n) {
+            notes.push(n.clone());
+        }
+    }
+    notes.retain(|n| !(base.contains(n) && !(ours.contains(n) && theirs.contains(n))));
+    notes.sort_by(|a, b| a.ts.cmp(&b.ts));
+    notes
+}
+
+/// The body of a merged document: `desc` (the text before the notes) and
+/// `notes`, in one shape (the new one when any side has it).
+fn rebuild_body(desc: String, notes: &[NoteEntry], bodies: [&str; 3]) -> String {
+    let shape = if bodies
+        .iter()
+        .any(|b| store::body_shape(b) == Some(store::NoteShape::New))
+    {
+        store::NoteShape::New
+    } else {
+        store::NoteShape::Old
+    };
+    let mut body = desc;
+    for n in notes {
+        body = store::append_entry_in(shape, &body, n);
+    }
+    body
+}
+
 /// One frontmatter key both sides changed differently: ours was kept.
 #[derive(Debug, Clone)]
 struct FieldClash {
@@ -353,14 +387,7 @@ fn try_merge(base: &str, ours: &str, theirs: &str) -> Option<Merged> {
         store::parse_notes(&o.body),
         store::parse_notes(&t.body),
     );
-    let mut notes: Vec<NoteEntry> = on.clone();
-    for n in &tn {
-        if !on.contains(n) {
-            notes.push(n.clone());
-        }
-    }
-    notes.retain(|n| !(bn.contains(n) && !(on.contains(n) && tn.contains(n))));
-    notes.sort_by(|a, b| a.ts.cmp(&b.ts)); // stable: ours first on a tie
+    let mut notes = union_notes(&bn, &on, &tn);
 
     let mut conflicts: Vec<String> = clashes.iter().map(|(f, _, _)| f.clone()).collect();
     if desc_clash {
@@ -401,18 +428,7 @@ fn try_merge(base: &str, ours: &str, theirs: &str) -> Option<Merged> {
 
     // One shape for the merged body: the new one when any side has it (the
     // sides' notes are already in one list), else the old.
-    let shape = if [&o.body, &t.body, &b.body]
-        .iter()
-        .any(|body| store::body_shape(body) == Some(store::NoteShape::New))
-    {
-        store::NoteShape::New
-    } else {
-        store::NoteShape::Old
-    };
-    let mut body = desc;
-    for n in &notes {
-        body = store::append_entry_in(shape, &body, n);
-    }
+    let body = rebuild_body(desc, &notes, [&o.body, &t.body, &b.body]);
     // The merged file is ours' document with the merged fields and body; its
     // typed view is re-read from them, and only `updated` is set from it.
     let mut doc = o.doc.clone();
@@ -437,10 +453,13 @@ pub const DOK_CONFLICTS_KEY: &str = "merge_conflicts";
 /// merge by the shared rule ([`merge_fields`]); a value both sides set
 /// differently keeps ours and adds `{field, theirs}` to `merge_conflicts:`.
 /// The body (or the whole file, without frontmatter) merges as text, keeping
-/// conflict markers where both sides changed the same lines. `conflicts`
+/// conflict markers where both sides changed the same lines. A kind with the
+/// notes capability (`notes`: a dok, [`crate::kinds::Cap::Notes`]) merges its
+/// body as a yak's: the text before the notes as text, the notes unioned by
+/// timestamp, so two appended notes never conflict. `conflicts`
 /// names the clashing fields, and `body` when markers were left. `None` when
 /// the text cannot be merged (binary content).
-pub fn merge_document(base: &str, ours: &str, theirs: &str) -> Option<Merged> {
+pub fn merge_document(base: &str, ours: &str, theirs: &str, notes: bool) -> Option<Merged> {
     use crate::doks::Dok;
     let (o, t) = (Dok::parse("", ours), Dok::parse("", theirs));
     if !(o.has_frontmatter() && t.has_frontmatter()) {
@@ -501,7 +520,28 @@ pub fn merge_document(base: &str, ours: &str, theirs: &str) -> Option<Merged> {
 
     // The body as text, each side as its content plus a final newline (so git
     // sees whole lines); the merged document keeps ours' framing.
-    let (body, markers) = merge_description(&b.body, &o.body, &t.body)?;
+    let any_notes = notes
+        && [&b.body, &o.body, &t.body]
+            .iter()
+            .any(|body| store::body_shape(body).is_some());
+    let (body, markers) = if any_notes {
+        let (desc, markers) = merge_description(
+            &store::description(&b.body),
+            &store::description(&o.body),
+            &store::description(&t.body),
+        )?;
+        let log = union_notes(
+            &store::parse_notes(&b.body),
+            &store::parse_notes(&o.body),
+            &store::parse_notes(&t.body),
+        );
+        (
+            rebuild_body(desc, &log, [&o.body, &t.body, &b.body]),
+            markers,
+        )
+    } else {
+        merge_description(&b.body, &o.body, &t.body)?
+    };
     let mut dok = o;
     dok.fields = fields;
     dok.body = body;
@@ -520,6 +560,15 @@ pub fn merge_document(base: &str, ours: &str, theirs: &str) -> Option<Merged> {
 fn is_yak_path(path: &str) -> bool {
     let parts: Vec<&str> = path.split('/').collect();
     parts.len() >= 2 && parts[parts.len() - 2] == "yaks" && !parts.contains(&crate::doks::DOKS_DIR)
+}
+
+/// Whether the farm file at repository path `path` (text `ours`) is of a kind
+/// with the notes capability: a dok or release dok. `path` may carry the
+/// `.yaks/` prefix of a farm that lives in a checkout's tree.
+fn has_notes(path: &str, ours: &str) -> bool {
+    let rel = path.strip_prefix(".yaks/").unwrap_or(path);
+    let dok = crate::doks::Dok::parse(rel, ours);
+    crate::kinds::of_path(rel, Some(&dok)).is_some_and(|k| k.has(crate::kinds::Cap::Notes))
 }
 
 /// What `yaks merge-driver %O %A %B %P` does: merge the three files git hands
@@ -542,7 +591,7 @@ pub fn run(base: &Path, ours: &Path, theirs: &Path, path: &str) -> Result<i32> {
     let merged = if yak {
         try_merge(&b, &o, &t)
     } else {
-        merge_document(&b, &o, &t)
+        merge_document(&b, &o, &t, has_notes(path, &o))
     };
     let Some(m) = merged else {
         let what = if yak && two_yaks_one_id(&b, &o, &t) {
@@ -1012,7 +1061,7 @@ mod tests {
         let base = dok("tags: [x]\nstatus: draft\n", "# P\n\none\n\ntwo\n");
         let a = dok("tags: [x, y]\nstatus: draft\n", "# P\n\nONE\n\ntwo\n");
         let b = dok("tags: [x, z]\nstatus: final\n", "# P\n\none\n\nTWO\n");
-        let m = merge_document(&base, &a, &b).unwrap();
+        let m = merge_document(&base, &a, &b, true).unwrap();
         assert!(m.conflicts.is_empty(), "{:?}", m.conflicts);
         assert_eq!(
             m.text,
@@ -1025,14 +1074,14 @@ mod tests {
         let base = dok("status: draft\n", "Body");
         let a = dok("status: review\n", "Body");
         let b = dok("status: final\n", "Body");
-        let m = merge_document(&base, &a, &b).unwrap();
+        let m = merge_document(&base, &a, &b, true).unwrap();
         assert_eq!(m.conflicts, ["status"]);
         assert_eq!(
             m.text,
             "---\ntype: topic\ntitle: Dok\nstatus: review\nmerge_conflicts:\n  - {field: status, theirs: final}\n---\n\nBody\n"
         );
         // Merging the same again (a rebase replaying it) adds nothing.
-        let again = merge_document(&a, &m.text, &b).unwrap();
+        let again = merge_document(&a, &m.text, &b, true).unwrap();
         assert_eq!(
             again.text.matches("field: status").count(),
             1,
@@ -1044,7 +1093,7 @@ mod tests {
     #[test]
     fn a_dok_body_both_sides_changed_keeps_markers_and_valid_frontmatter() {
         let base = dok("", "line");
-        let m = merge_document(&base, &dok("", "mine"), &dok("", "yours")).unwrap();
+        let m = merge_document(&base, &dok("", "mine"), &dok("", "yours"), true).unwrap();
         assert_eq!(m.conflicts, ["body"]);
         let p = crate::doks::Dok::parse("doks/p.md", &m.text);
         assert_eq!(p.title(), "Dok");
@@ -1056,7 +1105,7 @@ mod tests {
 
     #[test]
     fn a_file_without_frontmatter_merges_as_text() {
-        let m = merge_document("a\nb\nc\n", "A\nb\nc\n", "a\nb\nC\n").unwrap();
+        let m = merge_document("a\nb\nc\n", "A\nb\nc\n", "a\nb\nC\n", true).unwrap();
         assert_eq!(m.text, "A\nb\nC\n");
         assert!(m.conflicts.is_empty());
     }

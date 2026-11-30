@@ -24,7 +24,7 @@ use crate::zone::Zone;
 /// The JSON contract's number (`yaks api`): bumped whenever a contract shape
 /// gains a key or changes, so a harness can test `contract >= N` once at start.
 /// Removing or renaming a key also needs a release note.
-pub const CONTRACT: u32 = 1;
+pub const CONTRACT: u32 = 2;
 
 /// `yaks api --json`: the version and the contract number.
 pub fn api_value() -> Value {
@@ -146,6 +146,22 @@ pub fn create_value(t: &Task, file: &Path, zone: Zone) -> Value {
     v
 }
 
+/// A body's notes as `show --json` lists them (`ts`, `actor`, `meta`, `text`):
+/// one shape for every kind with the notes capability. `None` for a body with
+/// none.
+fn notes_value(body: &str) -> Option<Value> {
+    let notes = crate::store::parse_notes(body);
+    if notes.is_empty() {
+        return None;
+    }
+    Some(Value::Array(
+        notes
+            .iter()
+            .map(|n| json!({"ts": n.ts, "actor": n.actor, "meta": meta_value(&n.meta), "text": n.text}))
+            .collect(),
+    ))
+}
+
 /// A note's metadata as a JSON object, in file order.
 fn meta_value(meta: &[(String, String)]) -> Value {
     Value::Object(meta.iter().map(|(k, v)| (k.clone(), json!(v))).collect())
@@ -180,13 +196,8 @@ pub fn tangled_array(items: &[(Task, Vec<String>)], zone: Zone) -> Value {
 pub fn show_value(t: &Task, children: &[Task], zone: Zone) -> Value {
     let mut v = task_value(t, zone);
     if let Value::Object(m) = &mut v {
-        let notes = crate::store::parse_notes(&t.body);
-        if !notes.is_empty() {
-            let notes: Vec<Value> = notes
-                .iter()
-                .map(|n| json!({"ts": n.ts, "actor": n.actor, "meta": meta_value(&n.meta), "text": n.text}))
-                .collect();
-            m.insert("notes".into(), Value::Array(notes));
+        if let Some(notes) = notes_value(&t.body) {
+            m.insert("notes".into(), notes);
         }
         if !children.is_empty() {
             let kids: Vec<Value> = children
@@ -262,7 +273,8 @@ pub fn doctor_array(issues: &[crate::farm::Issue]) -> Value {
 /// A document (dok, session note, source or release dok) for `--json`: its
 /// `kind`, farm-relative `path`, `type` (the document's own `type:`), `title`,
 /// `description` (or null), `herd` (or null), `tags`, every frontmatter field
-/// parsed under `fields`, and with `body` its markdown body. A source also
+/// parsed under `fields`, and with `body` its markdown body and, for a kind
+/// with notes (a dok), its `notes` as a yak's `show --json` lists them. A source also
 /// has `media_type`, `resource` and `dir` (the stem of `path`, the old key of
 /// `source list --json`, kept one release).
 pub fn dok_value(p: &crate::doks::Dok, body: bool) -> Value {
@@ -301,6 +313,11 @@ pub fn dok_value_hashed(p: &crate::doks::Dok, body: bool, hash: Option<&str>) ->
     }
     if body {
         m.insert("body".into(), json!(p.file_body()));
+        if kind.has(kinds::Cap::Notes)
+            && let Some(notes) = notes_value(&p.body)
+        {
+            m.insert("notes".into(), notes);
+        }
     }
     Value::Object(m)
 }

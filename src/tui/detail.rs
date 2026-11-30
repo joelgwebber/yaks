@@ -731,6 +731,34 @@ fn body_rows(
     out
 }
 
+/// A document body with a note log as rows: the text before the notes (block
+/// 0), then each note under its header row, as [`body_rows`] lays out a yak's
+/// (`content::parse` first, so nothing leaks between blocks). `md` lays one
+/// block's markdown out as rows of that block index. The document viewer's
+/// body when its kind has the notes capability.
+pub(crate) fn note_rows(
+    body: &str,
+    clock: &Clock,
+    width: usize,
+    md: impl Fn(&str, usize) -> Vec<DLine>,
+) -> Vec<DLine> {
+    let mut out = Vec::new();
+    for (bi, block) in content::parse(body).iter().enumerate() {
+        let is_note = matches!(block.kind, content::BlockKind::Comment { .. });
+        if block.text.trim().is_empty() && !is_note {
+            continue;
+        }
+        if bi > 0 || !out.is_empty() {
+            out.push(empty());
+        }
+        if is_note {
+            out.push(comment_header(&block.kind, clock, width, bi));
+        }
+        out.extend(md(&block.text, bi));
+    }
+    out
+}
+
 /// One markdown document (`text`, block `block` of its view, its links read as
 /// written `from` there) as body rows wrapped to `width`, with the rows an
 /// inline image reserves after its paragraph when `images` is on. The one

@@ -128,6 +128,8 @@ pub(super) struct ViewerRowsKey {
     pub data_gen: u64,
     pub width: u16,
     pub images: Option<((u16, u16), u16)>,
+    /// Relative dates in a note's header ("5m ago") are good to the minute.
+    pub minute: i64,
 }
 
 /// A text viewer's wrapped rows, built once per [`ViewerRowsKey`] (yaks-760a):
@@ -159,12 +161,18 @@ impl App {
             data_gen: self.data_gen,
             width,
             images: self.image_key(),
+            minute: self.clock.minute(),
         };
         let build = || {
             let known: HashSet<&str> = self.all.iter().map(|t| t.id.as_str()).collect();
             let space = super::follow::LazySpace::new(self);
             let resolve = |l| space.resolve(l);
-            v.rows(width, &known, self.image_env(&resolve).as_ref())
+            v.rows(
+                width,
+                &known,
+                self.image_env(&resolve).as_ref(),
+                &self.clock,
+            )
         };
         if let Some(c) = &*v.rows_cache.borrow() {
             if c.key == key {

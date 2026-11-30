@@ -62,6 +62,10 @@ pub(crate) enum EditAction {
     /// pane is emptied while the editor is up: the view and its `from` ride
     /// here and go back to `App.doc` on commit or cancel.
     EditAttachment(super::handlers::AttachView, super::Focus),
+    /// Append the typed text as a note to the dok open in the viewer (`M`
+    /// there, the notes capability): the view rides here as for
+    /// `EditAttachment`, and goes back to the pane on commit or cancel.
+    NoteOnDok(super::handlers::AttachView, super::Focus),
     /// Create a dok at the typed farm path (`N` on the Doks tab, yaks-1532),
     /// then edit it.
     NewDok,

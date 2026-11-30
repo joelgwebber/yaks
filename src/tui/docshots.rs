@@ -315,6 +315,24 @@ fn docshots() {
     //     frontmatter as raw YAML above the body, in the editor.
     press(&mut app, 'E');
     write_svg("tui-doks-edit", &app, ww, wh);
+    // 12. A dok with a note log (yaks-e052): its description, then each note
+    //     under a header row, as a yak's pane shows them; `M` adds one.
+    press_key(&mut app, KeyCode::Esc);
+    press_key(&mut app, KeyCode::Esc);
+    let thread = proj.join(".yaks/doks/design/review-thread.md");
+    std::fs::create_dir_all(thread.parent().unwrap()).unwrap();
+    std::fs::write(
+        thread,
+        "---\ntype: topic\ntitle: Capability table\n---\n\n\
+         Which kinds keep a note log. The review thread is below.\n\n\
+         #### 2026-09-09T10:00:00Z\n\n*alice \u{b7} kind: review*\n\n\
+         The table reads well; session notes stay without a log.\n\n\
+         #### 2026-09-09T11:30:00Z\n\n*bob*\n\n\
+         Agreed. A note link such as `/doks/design/review-thread.md#2026-09-09t113000z` keeps working after `mv`.\n",
+    )
+    .unwrap();
+    app.open_farm_doc("doks/design/review-thread.md", None, None);
+    write_svg("tui-doks-notes", &app, ww, wh);
     let _ = std::fs::remove_dir_all(proj);
 }
 

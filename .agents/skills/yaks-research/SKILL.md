@@ -13,6 +13,7 @@ A farm holds more than yaks: **doks** under `doks/` and `<herd>/doks/`, **source
 |---|---|
 | What happened while working one yak: attempts, dead ends, output | That yak's notes and attachments |
 | Knowledge that outlives the yak: how something works, a comparison, a decision and why | A **dok** (`topic`, or `note` for a decision record), linked from the yak; the yak also gets its `Decision:` note |
+| A review thread on a design or finding: comments, objections, "agreed" | The **dok's own note log**: `yaks update doks/design/x.md --note "..."` (a dok has notes like a yak; `--description` rewrites only the text above them, and a link `/doks/design/x.md#<slug>` names one note). A decision still gets its `Decision:` note on the yak |
 | Facts you would list, filter or sort (vendors, platforms, appliances) | **Typed doks**, or rows of a table dok |
 | Outside material you relied on: a paper, a saved web page, a PDF, a screenshot | A **source**, cited by the dok |
 | Documentation that ships with the product (user docs, API reference) | The code repo's `docs/`, on `main`, not the farm |

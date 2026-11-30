@@ -24,7 +24,11 @@ pub enum Cap {
     /// A status that moves (hairy, shaving, shorn, dead), with the fields of
     /// work in flight (`verify`, `prs`).
     Lifecycle,
-    /// The timestamped note log in the body.
+    /// The timestamped note log in the body (`#### <timestamp>` headings and
+    /// an italic metadata line, one parser and writer in [`crate::store`]):
+    /// the text before the first note is the document's description. A yak
+    /// has it, and so does a dok. A session note and a source are written by
+    /// yaks, so their body is not a log.
     Notes,
     /// `parent` and `depends_on`.
     Deps,
@@ -131,7 +135,13 @@ pub static DOK: Kind = Kind {
     name: "dok",
     path_rule: "doks/<kebab-path>.md or <herd>/doks/<kebab-path>.md",
     identity: "its farm path",
-    caps: &[Cap::Freshness, Cap::Rows, Cap::Provenance, Cap::Attachments],
+    caps: &[
+        Cap::Notes,
+        Cap::Freshness,
+        Cap::Rows,
+        Cap::Provenance,
+        Cap::Attachments,
+    ],
     own_fields: DOK_FIELDS,
 };
 
@@ -195,7 +205,12 @@ pub static RELEASE: Kind = Kind {
     name: "release",
     path_rule: "doks/releases/<version>.md",
     identity: "its version",
-    caps: &[Cap::Freshness, Cap::Provenance, Cap::Attachments],
+    caps: &[
+        Cap::Notes,
+        Cap::Freshness,
+        Cap::Provenance,
+        Cap::Attachments,
+    ],
     // Its own fields (`version`, `tag`, `date`, `range`, `yanked`) are
     // `schemas/release.md`'s, written with the first release dok.
     own_fields: DOK_FIELDS,

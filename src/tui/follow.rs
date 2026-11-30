@@ -61,6 +61,15 @@ pub(crate) fn anchor_row(v: &AttachView, rows: &[detail::DLine], anchor: &Anchor
     let Anchor::Heading(h) = anchor else {
         return None;
     };
+    // A note of a document with a note log: its header row.
+    if v.has_notes()
+        && let Some(a) = links::note_fragment(h)
+        && let Some(i) = links::find_note(&crate::store::parse_notes(v.body()), &a)
+    {
+        return rows
+            .iter()
+            .position(|r| r.src.is_some_and(|s| s.block == i + 1 && s.lines.is_none()));
+    }
     let body = v.blocks()[0];
     let (_, _, r) = links::sections(body).into_iter().find(|(_, s, _)| s == h)?;
     let line = body[..r.start].lines().count();

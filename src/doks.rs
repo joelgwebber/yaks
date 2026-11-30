@@ -6,8 +6,9 @@
 //! A dok is frontmatter plus a markdown body, in OKF's shape (`type`,
 //! `title`, `description`, `tags`, `sources`, `status`, `stale_after`, and
 //! anything else). Frontmatter is a [`Fields`], so every key round-trips as
-//! written and an edit rewrites only the key it sets. Doks have no notes log
-//! and no `updated:` field: git says when a dok changed.
+//! written and an edit rewrites only the key it sets. A dok may have a note log
+//! ([`crate::kinds::Cap::Notes`], `update <dok> --note`) but no `updated:`
+//! field: git says when a dok changed.
 //!
 //! Untyped kinds need no schema: `note` (the default), `topic`, `howto`,
 //! `summary`. Any other `type` is a typed kind, described by

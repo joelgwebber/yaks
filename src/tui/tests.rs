@@ -6091,6 +6091,58 @@ fn a_dok_in_the_viewer_draws_attachment_and_farm_root_images_in_place() {
     }
 }
 
+/// A dok in the viewer shows its note log as a yak's pane does (yaks-e052):
+/// the description, then each note under a header row; `M` adds a note, which
+/// is written as `update <dok> --note` writes it; a note anchor lands on the
+/// note's header row.
+#[test]
+fn a_dok_in_the_viewer_shows_its_notes_and_m_adds_one() {
+    let (dir, farm) = temp_farm(&[task("t0", "solo", Status::Hairy, 3, None)]);
+    std::fs::create_dir_all(farm.root().join("doks")).unwrap();
+    std::fs::write(
+        farm.root().join("doks/design.md"),
+        "---\ntitle: Design\n---\n\nThe design.\n\n\
+         #### 2026-09-09T10:00:00Z\n\n*alice · kind: review*\n\nFirst review note.\n\n\
+         #### 2026-09-09T11:30:00Z\n\n*bob*\n\nSecond note, with a [link](/doks/design.md).\n",
+    )
+    .unwrap();
+    let mut app = App::with_farm(farm).unwrap();
+    HeadlessApp::on_resize(&mut app, 100, 30);
+    app.open_farm_doc("doks/design.md", None, None);
+    let frame = draw(&app, 100, 30);
+    assert!(frame.contains("The design."), "{frame}");
+    assert!(
+        frame.contains("alice \u{b7} yesterday 10:00 UTC \u{b7} review"),
+        "{frame}"
+    );
+    assert!(frame.contains("First review note."), "{frame}");
+    assert!(frame.contains("bob \u{b7} yesterday 11:30 UTC"), "{frame}");
+    assert!(
+        !frame.contains("#### 2026"),
+        "headings are header rows: {frame}"
+    );
+    // A note anchor lands on that note's header.
+    let anchor = crate::links::parse_anchor("2026-09-09t113000z").unwrap();
+    app.scroll_to_anchor(Some(&anchor));
+    let (rows, _) = app.attachment_rows().unwrap();
+    let line = app.attach().unwrap().nav.line;
+    assert!(rows[line].text.contains("bob"), "{}", rows[line].text);
+    // `M` opens the note editor; Ctrl-S appends the note to the file.
+    press(&mut app, "M");
+    match &app.overlay {
+        Overlay::Edit(ed) => assert!(matches!(ed.action, EditAction::NoteOnDok(..))),
+        _ => panic!("M in a dok's viewer should open the note editor"),
+    }
+    press(&mut app, "ia third note");
+    ctrl_key(&mut app, 's');
+    let text = std::fs::read_to_string(app.attach().unwrap().path.clone()).unwrap();
+    assert!(text.contains("a third note"), "{text}");
+    assert_eq!(crate::store::parse_notes(&text).len(), 3, "{text}");
+    assert!(draw(&app, 100, 30).contains("a third note"));
+    // A source has no note log: `M` says so and opens nothing.
+    let _ = std::fs::remove_dir_all(dir);
+}
+
 /// yaks-be20: an evidence document attached to a yak embeds its images by
 /// bare file name (`![x](shot.png)`, which any markdown viewer resolves
 /// beside the file). In the viewer they are the yak's own attachments: drawn

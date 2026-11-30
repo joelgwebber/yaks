@@ -344,6 +344,30 @@ impl AttachView {
         }
     }
 
+    /// Whether the document's kind has a note log ([`crate::kinds::Cap::Notes`]):
+    /// its body is a description followed by notes, shown and added to as a
+    /// yak's are.
+    pub(crate) fn has_notes(&self) -> bool {
+        self.doc
+            .kind()
+            .is_some_and(|k| k.has(crate::kinds::Cap::Notes))
+    }
+
+    /// The text of each content block, indexed like [`detail::Src::block`]:
+    /// [`AttachView::blocks`] for a document with no notes, else the
+    /// description and then each note's text ([`content::parse`]). What a
+    /// yank copies from.
+    pub(crate) fn block_texts(&self) -> Vec<String> {
+        if self.has_notes() {
+            content::parse(self.body())
+                .into_iter()
+                .map(|b| b.text)
+                .collect()
+        } else {
+            self.blocks().into_iter().map(String::from).collect()
+        }
+    }
+
     /// The text below the frontmatter (all of it when there is none).
     pub(crate) fn body(&self) -> &str {
         crate::store::split_frontmatter(&self.text).map_or(self.text.as_str(), |(_, b)| b)
@@ -364,8 +388,9 @@ impl AttachView {
         width: u16,
         known: &HashSet<&str>,
         images: Option<&detail::ImageEnv>,
+        clock: &super::when::Clock,
     ) -> Vec<detail::DLine> {
-        let all = self.all_rows(width, known, images);
+        let all = self.all_rows(width, known, images, clock);
         self.cut_to_range(all)
     }
 
@@ -375,6 +400,7 @@ impl AttachView {
         width: u16,
         known: &HashSet<&str>,
         images: Option<&detail::ImageEnv>,
+        clock: &super::when::Clock,
     ) -> Vec<detail::DLine> {
         let width = width.max(1) as usize;
         let row = |text: String, md, links, nowrap, src| detail::DLine {
@@ -429,7 +455,16 @@ impl AttachView {
                 out.push(plain_row(String::new(), detail::Kind::Empty));
             }
             out = detail::wrap(out, width);
-            out.extend(md_rows(blocks[0], 0));
+            if self.has_notes() {
+                // The kind has a note log (a dok): the text before the notes,
+                // then each note under a header row, as a yak's pane shows its
+                // own (`detail::note_rows`).
+                out.extend(detail::note_rows(blocks[0], clock, width, |text, block| {
+                    md_rows(text, block)
+                }));
+            } else {
+                out.extend(md_rows(blocks[0], 0));
+            }
             out
         } else if self.markdown {
             md_rows(&self.text, 0)
@@ -1488,7 +1523,7 @@ impl App {
     pub(crate) fn drop_editor(&mut self, ov: Overlay) {
         self.overlay = Overlay::None;
         if let Overlay::Edit(Editor {
-            action: EditAction::EditAttachment(v, from),
+            action: EditAction::EditAttachment(v, from) | EditAction::NoteOnDok(v, from),
             ..
         }) = ov
         {
@@ -1695,6 +1730,7 @@ impl App {
                 }
             }
             Cmd::DocEdit => self.open_attachment_edit(),
+            Cmd::YakComment => self.open_dok_note(),
             _ => {}
         }
         // A no-wrap block's sideways scroll lives only while the cursor is on it.
@@ -1720,7 +1756,9 @@ impl App {
             return;
         };
         v.nav.anchor = None;
-        let Some(text) = super::linenav::yank_text(lines, lo, hi, &v.blocks()) else {
+        let texts = v.block_texts();
+        let blocks: Vec<&str> = texts.iter().map(String::as_str).collect();
+        let Some(text) = super::linenav::yank_text(lines, lo, hi, &blocks) else {
             return;
         };
         let n = hi.min(lines.len().saturating_sub(1)) + 1 - lo;
@@ -1814,6 +1852,103 @@ impl App {
             &text,
             EditAction::EditAttachment(v, from),
         ));
+    }
+
+    /// `M` in the viewer: a new note on the dok open in it, when its kind has
+    /// a note log. The same editor as a yak's new comment; Ctrl-S appends it
+    /// (`Farm::dok_set`, as `update <dok> --note` does).
+    pub(crate) fn open_dok_note(&mut self) {
+        let Some(v) = self.attach() else { return };
+        if !v.has_notes() || v.rev.is_some() {
+            let why = if v.rev.is_some() {
+                "a past version is read-only"
+            } else {
+                "has no note log (only a yak, dok or release dok has)"
+            };
+            self.notification = Some(format!("{}: {why}", v.target));
+            return;
+        }
+        let label = format!(
+            "Note on {} · {} (Ctrl-S save · Ctrl-C cancel)",
+            v.target,
+            self.note_author()
+        );
+        let Some(DocPane {
+            view: DocView::Text(v),
+            from,
+        }) = self.doc.take()
+        else {
+            unreachable!()
+        };
+        self.overlay = Overlay::Edit(Editor::new(
+            self.editor_vim(),
+            false,
+            label,
+            "",
+            EditAction::NoteOnDok(v, from),
+        ));
+    }
+
+    /// Append `text` as a note to the dok in `v` and put the viewer back,
+    /// re-read from disk. An empty note writes nothing.
+    pub(crate) fn commit_dok_note(&mut self, mut v: AttachView, from: Focus, text: &str) {
+        let back = |v| {
+            Some(DocPane {
+                view: DocView::Text(v),
+                from,
+            })
+        };
+        if text.trim().is_empty() {
+            self.notification = Some(format!("{}: no note written", v.target));
+            self.doc = back(v);
+            return;
+        }
+        let note = crate::farm::DokNote {
+            text: text.trim_end().to_string(),
+            meta: Vec::new(),
+            actor: crate::actor::resolve(None),
+        };
+        let done = self
+            .farm
+            .as_ref()
+            .map(|h| h.dok_set(&v.target, &[], None, None, Some(&note), None));
+        match done {
+            Some(Ok(Some(_))) => {
+                if let Ok(written) = std::fs::read_to_string(&v.path) {
+                    v.set_text(written);
+                }
+                self.notification = Some(format!("noted {}", v.target));
+                self.doc = back(v);
+                self.reload_doks();
+                self.refresh_farm_sync();
+                // The new note is the last block: land on its header.
+                if let Some((lines, vp)) = self.attachment_rows() {
+                    let last = lines
+                        .iter()
+                        .rposition(|l| l.src.is_some_and(|s| s.lines.is_none()));
+                    if let (Some(to), Some(v)) = (last, self.attach_mut()) {
+                        v.nav.goto(&lines, vp, to);
+                    }
+                }
+            }
+            other => {
+                let why = match other {
+                    Some(Ok(None)) => "no such dok".to_string(),
+                    Some(Err(e)) => e.to_string(),
+                    _ => "no farm".to_string(),
+                };
+                self.notification = Some(format!("not noted: {why}"));
+                // Keep the typed text.
+                let label = format!("Note on {} (Ctrl-S save · Ctrl-C cancel)", v.target);
+                self.overlay = Overlay::Edit(Editor::new(
+                    self.editor_vim(),
+                    false,
+                    label,
+                    text,
+                    EditAction::NoteOnDok(v, from),
+                ));
+            }
+        }
     }
 
     /// Save an attachment or dok edit: write `text` to the viewed file under
@@ -2598,6 +2733,7 @@ impl App {
                 self.commit_rename_attachment(id, old, text)
             }
             EditAction::EditAttachment(v, from) => self.commit_attachment_edit(v, from, text),
+            EditAction::NoteOnDok(v, from) => self.commit_dok_note(v, from, &text),
             EditAction::NewDok => self.commit_new_dok(&text),
             EditAction::Ask(id) => self.commit_needs(&id, NeedsVerb::Ask, &text),
             EditAction::Answer(id) => self.commit_needs(&id, NeedsVerb::Answer, &text),

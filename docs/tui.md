@@ -464,6 +464,7 @@ and a document row has its own keys (the yak keys do nothing there):
 | `J` / `K` | (viewer) Open the next / previous row's dok in place, as `J`/`K` step yaks |
 | `/` | Search every view (a dok's body and a source's text too); `Esc` clears it |
 | `E` | Edit the dok in place (also `E` in its viewer): frontmatter and body in one editor, `Ctrl-S` saves |
+| `M` | (viewer) Add a note to the dok, when its kind has a note log (a dok, a release dok): an empty editor under a `Note on <path> · <you>` header, `Ctrl-S` appends it as `yaks update <path> --note` does. Elsewhere it says the kind has no log |
 | `c` | New dok: type its path, then write its body (`C` does nothing here) |
 | `*` | Star / unstar the dok, source or session note (also `*` in its viewer) |
 | `y` | Copy the path (also `y` in its viewer with nothing selected, as a yak's pane copies its id; `v` then `y` copies lines) |
@@ -1087,7 +1088,15 @@ dok list`, `yaks source list` and `yaks session list` read).
   register, see *The search register* above), `v`/`y`
   select and copy; `Enter` follows a link (another dok opens in its place,
   `o` comes back: see [Following links](#following-links-and-peek)); `Esc`
-  closes it.
+  closes it. A dok (and a release dok) has a **note log** like a yak's: its
+  body shows as the description, then each note under a `▸ actor · when ·
+  kind` header row, and a note link (`#2026-09-09t113000z`) lands on that
+  note's header. `M` adds a note (an editor under a provisional header;
+  `Ctrl-S` appends it), so a design dok can hold its own review thread. A
+  session note and a source have no log and show their body as it is.
+
+  ![A dok with two notes in the viewer, each under its header row](assets/tui-doks-notes.svg)
+
 - **`E` edits the dok in place**, from the list or its viewer: the multi-line
   editor opens on the whole file, the frontmatter as YAML between its `---`
   lines and the body below, so every field (a typed kind's, a `sources:` list)

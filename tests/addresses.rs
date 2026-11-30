@@ -224,11 +224,9 @@ fn update_refuses_flags_of_the_other_kind() {
     let f = Farm::new("refuse");
     let y = f.every_kind();
     for flags in [
-        &["--note", "x"][..],
-        &["--priority", "1"],
+        &["--priority", "1"][..],
         &["--due", "+1d"],
         &["--pr", "https://x/pull/1"],
-        &["--meta", "k=v"],
     ] {
         let mut a = vec!["update", "doks/a.md"];
         a.extend_from_slice(flags);
@@ -244,6 +242,11 @@ fn update_refuses_flags_of_the_other_kind() {
     );
     has(
         &f.fails(&["update", SESSION, "--set", "x=1"]),
+        "a session note is written by yaks",
+    );
+    // A session note has no note log; a dok has (`tests/dok_notes.rs`).
+    has(
+        &f.fails(&["update", SESSION, "--note", "x"]),
         "a session note is written by yaks",
     );
     has(

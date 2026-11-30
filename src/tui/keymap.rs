@@ -594,6 +594,7 @@ static BINDINGS: &[Binding] = &[
     bind(Viewer, &[c('p')], PeekToggle, "Show / hide the peek pane under the dok (the same flag as the yak pane's)", NoHint),
     bind(Viewer, &[c('*')], YakStar, "Star / unstar the file (Starred view)", NoHint),
     bind(Viewer, &[c('E')], DocEdit, "Edit the file in place (Ctrl-S saves; a past version or a source is read-only)", NoHint),
+    bind(Viewer, &[c('M')], YakComment, "Add a note to the dok (one with a note log: a dok, a release dok), as on a yak", NoHint),
     bind(Viewer, &[c('O')], TakeOut, TAKE_OUT_FILE, NoHint),
     bind(Viewer, &[c('#')], NavGoto, "Go to any yak, dok, source or session (closes the dok)", NoHint),
     bind(Viewer, &[c('W')], FarmCommit, "Commit the farm (yaks commit)", NoHint),

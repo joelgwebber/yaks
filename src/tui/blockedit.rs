@@ -266,7 +266,7 @@ impl App {
     /// Who a new note will be attributed to, for its provisional header.
     /// Resolved here (not in the read-only constructor's path) so a farm-less
     /// App shows `you` and runs no git subprocess.
-    fn note_author(&self) -> String {
+    pub(super) fn note_author(&self) -> String {
         let who = if self.farm.is_some() {
             crate::actor::resolve(None)
         } else {
