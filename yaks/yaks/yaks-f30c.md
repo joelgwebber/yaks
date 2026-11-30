@@ -5,7 +5,7 @@ status: shaving
 type: feature
 priority: 2
 created: '2026-11-30T14:37:13Z'
-updated: '2026-11-30T16:11:28Z'
+updated: '2026-11-30T16:11:46Z'
 parent: yaks-da00
 tags:
 - cli
@@ -96,3 +96,24 @@ Decision: the old spellings keep working but are hidden from `--help`: `dok show
 *addr-1 · kind: verify · result: pass*
 
 verify: `cargo test -p yaks` -> PASS (exit 0)
+
+#### 2026-11-30T16:11:46Z
+
+*addr-1*
+
+Summary (worker `addr-1`).
+
+Shape of the change:
+
+- One resolver, `src/address.rs`: an argument is a yak id (or a yak's own file), or a document's farm path read through `locate::farm_file_in` and `kinds::of_path` (a source by its bare id; an absolute path inside the farm). Every verb below goes through it.
+- `show`, `refs`, `path` take every kind; `update <dok>` is `dok set` (plus `--title`, `--type`, tags as sugar; `--description` is the body) and refuses the yak-only flags, and the reverse; session notes and sources are refused. `mv <id> <new>` is `rename`; `mv` on a session or source is refused.
+- `yaks attachment list|rename|promote <owner>` for yak, dok, session note, release dok, through a new `kinds::Cap::Attachments` (a source has none). A document's attachment rename is a new `relocate::Move::DocAttachment`; the rule that a link's text follows the renamed stem is now one rule keyed on farm paths, for both owner kinds. Promote of a document's attachment saves a source and rewrites links via `Move::Path`.
+- Old spellings kept and hidden: `dok show`, `dok set`, `rename`, `rename-attachment`, `promote`, `attachment <owner> [<file>]`.
+- Fixed on the way: `refs <source> --incoming` missed `/sources/<id>` links.
+- Docs: `docs/cli.md` (an "any address" table under `show`, `update` on a dok, the `attachment` group replacing `rename-attachment`), `README.md`, skills `yaks`, `yaks-research`, `yaks-upkeep`, `.agents/skills/README.md`, clap help, and the in-app messages that named `dok set`/`dok show`.
+
+Evidence:
+
+- `tests/addresses.rs` (5 integration tests, every verb × kind, refusals, aliases), unit tests in `src/address.rs`.
+- [scratch-farm transcript](yaks-f30c/scratch-farm-transcript.md): show/update/attach/attachment list/rename/promote/mv/refs/path on a dok, from my own build.
+- `yaks verify yaks-f30c`: PASS (`cargo test -p yaks`, 1761 passed); `cargo fmt --check` clean.
