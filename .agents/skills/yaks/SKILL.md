@@ -169,7 +169,7 @@ Few and broad (`ui`, `docs`, `cli`): reuse an existing tag before inventing one 
 A farm also holds **doks**: markdown documents that are not yaks, under `doks/` (farm-wide) or `<herd>/doks/` (one herd's), named by their path from the farm root (`doks/topics/vector-search.md`). Use a dok for working knowledge that should outlive the yak that found it: research findings, a decision record, a design note. Product docs that ship with the code stay in the code repo's `docs/`; findings scoped to one yak stay in its notes and attachments.
 
 - Search before creating (`yaks dok list`, `yaks dok query --where tags=<tag>`); extend an existing dok rather than starting a second one.
-- Create with `yaks dok new <path> --type topic --set 'tags=[a, b]' --body-file notes.md` (kinds: `note`, the default; `topic`; `howto`; `summary`). Lowercase-kebab paths; folders follow kinds, not subjects (`doks/topics/` for topics on anything, a typed kind in its own folder, subjects as tags). It stamps `created:`; a dok about one day also gets a `date:` field and a date-prefixed name (`doks/screenshots/2026-03-08-login.md`).
+- Create with `yaks dok new <path> --type topic --set 'tags=[a, b]' --description-file notes.md` (kinds: `note`, the default; `topic`; `howto`; `summary`). Lowercase-kebab paths; folders follow kinds, not subjects (`doks/topics/` for topics on anything, a typed kind in its own folder, subjects as tags). It stamps `created:`; a dok about one day also gets a `date:` field and a date-prefixed name (`doks/screenshots/2026-03-08-login.md`).
 - Give every dok a `description:`: one sentence on when to read it. `yaks dok list` shows it as the index line, and `yaks check` flags a dok without one (`yaks update <path> --set 'description=...'`).
 - Edit fields with `yaks update <path> --set key=value` (and `--title`, `--type`, `--add-tag`), or the body with your editor. When other sessions share the farm, edit through `yaks`: `yaks show <path>` prints the dok and its file's `hash:`; `yaks update <path> --if-hash <h> --old <text> --new <text>` replaces one passage that must match exactly once and is refused, writing nothing, if the dok changed since your read. It prints the new hash to chain the next edit. `yaks doctor` checks doks.
 - Facts you would list, filter or sort (appliances, vendors, platforms compared) go in **typed doks**: `yaks dok types` shows the kinds and their fields; give a dok `type: <kind>` and the fields its `schemas/<kind>.md` lists, and add or extend the schema (`yaks dok define <kind> --field name=type`) when a new kind earns one. Warnings are advice, never refusals. `yaks tags` lists the farm's known tags: pick from it before inventing one. A field with behaviour only a yak has (`due:`, `every:`, `needs:`, `parent:`, `depends_on:`) does nothing on a dok, session note or source, and `doctor` says so; `stale_after:` and `verified:` are for doks, not yaks.
@@ -180,13 +180,13 @@ A farm also holds **doks**: markdown documents that are not yaks, under `doks/` 
 
 ## Commands
 
-Every command has `--help`; this is the map. Global flags: `-C <path>` (run as if in `<path>`, like `git -C`), `--as <actor>` on any write (else `$YAKS_ACTOR`, else the checkout's `yaks whoami --set` name, else a Delta thread name, else the git user).
+Every command has `--help`, which lists all its flags; `yaks --help` groups the commands (Yaks, Find, Documents and links, Coordinate, Farm); this is the map. Global flags, accepted by every command before or after it: `-C <path>` (run as if in `<path>`, like `git -C`), `--as <actor>` (attributes every write the command makes; else `$YAKS_ACTOR`, else the checkout's `yaks whoami --set` name, else a Delta thread name, else the git user), `--json` (machine output; a command with no JSON form refuses it). A body is always `--description` / `--description-file` (`-` reads stdin; `--body` is the old name); a writer that previews by default (`bulk`, `undo`) applies with `--yes`.
 
 | Command | What it does |
 |---|---|
 | `create "title"` | New hairy yak: `--type --priority --parent --herd --tags --depends-on --source --key <url> --pr --verify --due --every --wake --description`, `--set key=value` (any other field, written with the create); `--key` returns the yak that already has that `source:` (any state) instead of creating a second |
 | `list` / `next` / `tangled` / `search` | Query (shared filters, below); `next` = hairy with deps met, `tangled` = blocked on deps; `list`/`search` take `--sort modified` (newest change first) and their `--json` rows a `modified` time |
-| `find <pattern>` | Full-text search over yak bodies and notes, doks, sources' text and sessions (`--scope <prefix>`, `--kind yaks\|doks\|sources\|sessions`, `--regex`, `-i`, `--json`); `path:line: text` per match, exit 1 when none. `search` is the yak-only id/title/description lookup |
+| `find <pattern>` | Full-text search over yak bodies and notes, doks, sources' text and sessions (`--path <prefix>`, `--kind yaks\|doks\|sources\|sessions`, `--regex`, `-i`, `--json`); `path:line: text` per match, exit 1 when none. `search` is the yak-only id/title/description lookup |
 | `show <id-or-path>` | A yak's full details, parent and children; given a farm path (`doks/x.md`, `sessions/...`, `sources/<id>`), the document and its `hash:` |
 | `path [<id-or-path>...]` | Absolute file path of yaks or documents (by id, farm path or filters); no arguments: the farm in use |
 | `update <id>...` | Fields, `--description`/`--description-file` (replaces the description only; the notes stay), `--add-tag`/`--remove-tag`, `--note` (with `--meta key=value`), `--verify`, `--source`, `--pr`/`--remove-pr`, `--set key=value`/`--unset key` (any other field). On a dok's path: `--set`/`--unset`, `--title`, `--type`, tags, `--description` (the body), `--old`/`--new`, `--if-hash` |
@@ -200,11 +200,11 @@ Every command has `--help`; this is the map. Global flags: `-C <path>` (run as i
 | `log` | Notes and moves over a filtered set, oldest first; `--since 2h`, `--by <actor>` |
 | `refs <id-or-path>` | What it points at; `--incoming` for the yaks, doks and session notes that point at it |
 | `commits <id>` | Commits recorded on the yak (`yaks land` writes them) and the branches its checkpoints name (`--fetch` fetches them), then those naming it in the code repo you run it from, then the yak file's farm history |
-| `session note` / `touched` / `list` / `promote` | Session notes: one at the end of a working session (`--title`, `--body -`; `## Saved` is written from what you wrote), what you wrote since (`touched`), unreviewed ones (`list --unreviewed`), mark reviewed (`promote`): the **yaks-upkeep** skill |
+| `session note` / `touched` / `list` / `promote` | Session notes: one at the end of a working session (`--title`, `--description -`; `## Saved` is written from what you wrote), what you wrote since (`touched`), unreviewed ones (`list --unreviewed`), mark reviewed (`promote`): the **yaks-upkeep** skill |
 | `dok list` / `new` / `query` / `types` / `define` | The farm's doks (`doks/**.md`, `<herd>/doks/**.md`): see "Doks" below; `define <kind> --field name=type[!]` writes or extends `schemas/<kind>.md` |
 | `source add` / `list` / `mark` | Outside material as write-once sources; `mark <id> --uncited "<why>"` or `--superseded-by <id>` keeps one off `yaks check`'s uncited list (`--clear` undoes it) |
 | `dep` / `reparent` | Add/remove a dependency; move under `--parent <id>` or `--unparent` |
-| `bulk` | One field edit or reparent over a filtered set; dry-run unless `--commit`; refuses without a filter |
+| `bulk` | One field edit or reparent over a filtered set; dry-run unless `--yes`; refuses without a filter |
 | `mv` / `rename-herd` | `mv <id> <new-id>` renames a yak (`rename` is the old spelling), `mv <dok> <new-path>` moves a dok; `rename-herd` a whole herd. Every reference is rewritten; `--dry-run` first |
 | `undo` | Revert farm commits: named, or `--by <actor> [--since 2h]` (lists; `--yes` reverts) |
 | `status` / `commit` / `sync` | The farm's uncommitted changes; commit them; commit, pull and push it |
@@ -223,7 +223,7 @@ Coordinating several agents (`brief`, `land`, `sheds`) is the **yaks-coordinatin
 
 ## Filtering
 
-`list`, `next`, `tangled`, `search`, `path`, `log` and `bulk` share filters: `--status`, `--type`, `--priority`, `--tag`, `--herd` (each repeatable, OR within a flag; equality ignoring case and accents), `--search Q`, `--where key=[op]value`, `--source <url>` (the yak for that external issue or PR), `--ready`, `--tangled`, `--needs`, `--run-on` (a body whose lines join into one paragraph), `--parent-of <id>` (its descendants); AND across flags. `--all` includes dead yaks.
+`list`, `next`, `tangled`, `search`, `path`, `log` and `bulk` share filters: `--status`, `--type`, `--priority`, `--tag`, `--herd` (each repeatable, OR within a flag; equality ignoring case and accents), `--path <prefix>` (farm path under a prefix, by whole segments: `doks/topics`, a herd), `--search Q`, `--where key=[op]value`, `--source <url>` (the yak for that external issue or PR), `--ready`, `--tangled`, `--needs`, `--run-on` (a body whose lines join into one paragraph), `--parent-of <id>` (its descendants); AND across flags. `--all` includes dead yaks.
 
 - **A query** (`--search`, `yaks search`, `yaks find`, the TUI `/`): words ANDed, whole words (`earch` does not find `search`), case and accents ignored, `"a phrase"` (across line breaks), `-word`, `field:value` (`title:crash`, `source:123`, any frontmatter key; `tag:` `status:` `type:` `kind:` `herd:` test equality). Frontmatter is searched too. `yaks search` includes dead yaks and ranks an id prefix first.
 - **`--where key=[op]value`** tests any frontmatter key: `=x` equals, `=~x` contains, `=<x` `=>=x` compare (dates as `YYYY-MM-DD`), `=!x` not equal (missing matches), `=` missing or empty. Fields are flat: a dotted key is an error.
@@ -232,7 +232,7 @@ Coordinating several agents (`brief`, `land`, `sheds`) is the **yaks-coordinatin
 ```sh
 yaks list --type bug --priority 1
 yaks next --tag auth
-yaks bulk --parent-of yak-c3d4 --add-tag spike --commit
+yaks bulk --parent-of yak-c3d4 --add-tag spike --yes
 yaks list --where 'due=<2026-12-01' --where tags=!wip
 yaks list --kind dok --type topic --search 'vector -draft'
 ```

@@ -78,6 +78,15 @@ use filter::FilterSpec;
 use model::{NEEDS_AGENT, Status, Task, normalize_tags};
 use std::path::{Path, PathBuf};
 
+mod help;
+
+/// The help sections every command's `--help` shares (yaks-671c): its own
+/// flags come first under `Options`, then these, in this order.
+const FILTER: &str = "Filter";
+const WRITE: &str = "Write";
+const OUTPUT: &str = "Output";
+const GLOBAL: &str = "Global options";
+
 #[derive(Parser)]
 #[command(
     name = "yaks",
@@ -85,42 +94,110 @@ use std::path::{Path, PathBuf};
     about = "Filesystem-native task tracker (Rust)"
 )]
 struct Cli {
-    /// Run as if started in <PATH> (like `git -C`).
-    ///
-    /// Farm discovery,
-    /// `commit`, `init`, `skills` and every other command see
-    /// <PATH> as the current directory. A relative <PATH> is resolved against
-    /// the real cwd; repeated `-C` compose, each relative to the previous.
-    /// `$YAKS_DIR` still wins over discovery (a relative one is read from <PATH>).
-    #[arg(short = 'C', value_name = "PATH", global = true)]
+    /// Run as if started in <PATH> (like `git -C`; repeatable, each relative
+    /// to the previous).
+    #[arg(short = 'C', value_name = "PATH", global = true, help_heading = GLOBAL)]
     chdir: Vec<PathBuf>,
+    /// Attribute this command's writes to ACTOR (else `$YAKS_ACTOR`, `git
+    /// config yaks.actor`, the harness, the git user: `yaks whoami`).
+    #[arg(
+        long = "as",
+        id = "as_actor",
+        value_name = "ACTOR",
+        global = true,
+        help_heading = GLOBAL
+    )]
+    as_actor: Option<String>,
+    /// Machine output (JSON), where the command has a JSON form; refused
+    /// where it has none.
+    #[arg(long, global = true, help_heading = GLOBAL)]
+    json: bool,
     #[command(subcommand)]
     command: Command,
+}
+
+/// `--path <PREFIX>`: keep documents whose farm path is PREFIX or lies under
+/// it, by whole path segments (`doks` is `doks/...`, never `dokstuff/`; a
+/// herd name keeps its yaks and doks). Shared by the filter flags, `find`
+/// and `dok query`; `--scope` (`find`) and `--prefix` (`dok query`) are the
+/// old names.
+#[derive(Args, Default)]
+struct PathFlags {
+    /// Only documents at or under this farm path, by whole segments (`doks`,
+    /// `doks/topics`, a herd); repeatable, ORs. `--scope`, `--prefix` are old names.
+    #[arg(
+        long = "path",
+        value_name = "PREFIX",
+        alias = "scope",
+        alias = "prefix",
+        help_heading = FILTER
+    )]
+    paths: Vec<String>,
+}
+
+/// The text before the notes: a yak's description, a dok's, session note's
+/// or source's body. One flag pair everywhere a body is written (yaks-671c);
+/// `--body` / `--body-file` are the old names.
+#[derive(Args, Default)]
+struct BodyFlags {
+    /// The body: the text before the notes (markdown); `-` reads stdin.
+    /// `--body` is the old name.
+    #[arg(
+        long,
+        alias = "body",
+        conflicts_with = "description_file",
+        help_heading = WRITE
+    )]
+    description: Option<String>,
+    /// Read the body from this file (`-` is stdin). `--body-file` is the old name.
+    #[arg(
+        long = "description-file",
+        value_name = "PATH",
+        alias = "body-file",
+        help_heading = WRITE
+    )]
+    description_file: Option<String>,
+}
+
+/// An attributed, timestamped note, inline or from a file.
+#[derive(Args, Default)]
+struct NoteFlags {
+    /// An attributed, timestamped note (markdown); `-` reads stdin.
+    #[arg(long, conflicts_with = "note_file", help_heading = WRITE)]
+    note: Option<String>,
+    /// Read the note from this file (`-` is stdin).
+    #[arg(long = "note-file", value_name = "PATH", help_heading = WRITE)]
+    note_file: Option<String>,
 }
 
 /// Shared narrowing flags (AND across fields; OR within a repeated field).
 #[derive(Args, Default)]
 struct FilterFlags {
-    #[arg(long)]
+    /// Keep only this status: hairy, shaving, shorn, dead. Repeatable; ORs.
+    #[arg(long, help_heading = FILTER)]
     status: Vec<String>,
-    #[arg(long = "type")]
+    /// Keep only this type (`type:` field). Repeatable; ORs.
+    #[arg(long = "type", help_heading = FILTER)]
     types: Vec<String>,
-    #[arg(long)]
+    /// Keep only this priority (1-5). Repeatable; ORs.
+    #[arg(long, help_heading = FILTER)]
     priority: Vec<u8>,
     /// Keep only yaks with any of these tags. Repeatable; ORs. Comma- or
     /// space-separated lists are split (`--tag ui,docs`). `--label` is the
     /// old spelling.
-    #[arg(long, alias = "label")]
+    #[arg(long, alias = "label", help_heading = FILTER)]
     tag: Vec<String>,
     /// Keep only yaks in these herds (id prefixes). Repeatable; ORs.
-    #[arg(long)]
+    #[arg(long, help_heading = FILTER)]
     herd: Vec<String>,
+    #[command(flatten)]
+    path: PathFlags,
     /// A text query: words (all must appear, whole words), `"a phrase"`
     /// (consecutive, across line breaks), `-word` (must not appear) and
     /// `field:value` scopes. Case and accents are ignored; frontmatter is
     /// searched too. `tag:` `type:` `status:` `kind:` `herd:` `priority:`
     /// test the field for equality, as `--where` does.
-    #[arg(long)]
+    #[arg(long, help_heading = FILTER)]
     search: Option<String>,
     /// A field predicate, `KEY=[OP]VALUE`, on any frontmatter key
     /// (repeatable, ANDed): `key=x` equals (ignoring case and accents; a list
@@ -129,26 +206,29 @@ struct FilterFlags {
     /// dates order right), `key=!x` does not equal (a missing field
     /// matches), `key=` is missing or empty. A dotted key is an error:
     /// fields are flat.
-    #[arg(long = "where", value_name = "KEY=[OP]VALUE")]
+    #[arg(long = "where", value_name = "KEY=[OP]VALUE", help_heading = FILTER)]
     where_: Vec<String>,
     /// Keep only yaks whose `source:` is exactly this URL (dead ones too with
     /// `--all`): find the yak for an external issue or pull request.
-    #[arg(long, value_name = "URL")]
+    #[arg(long, value_name = "URL", help_heading = FILTER)]
     source: Option<String>,
-    #[arg(long)]
+    /// Keep only hairy yaks whose dependencies are all resolved (as `next`).
+    #[arg(long, help_heading = FILTER)]
     ready: bool,
-    #[arg(long)]
+    /// Keep only hairy yaks with an unresolved dependency (as `tangled`).
+    #[arg(long, help_heading = FILTER)]
     tangled: bool,
     /// Keep only yaks with a `needs` field set: awaiting a human (`needs:
     /// human`) or awaiting an agent (`needs: agent`: answered or requested).
-    #[arg(long)]
+    #[arg(long, help_heading = FILTER)]
     needs: bool,
     /// Keep only yaks whose description or any note has run-on lines:
     /// adjacent lines that markdown joins into one paragraph (a soft line
     /// break). Candidates for a tidy.
-    #[arg(long = "run-on")]
+    #[arg(long = "run-on", help_heading = FILTER)]
     run_on: bool,
-    #[arg(long = "parent-of")]
+    /// Keep only the descendants of this yak, at any depth.
+    #[arg(long = "parent-of", value_name = "ID", help_heading = FILTER)]
     parent_of: Option<String>,
 }
 
@@ -162,6 +242,7 @@ impl FilterFlags {
             || !self.priority.is_empty()
             || !self.tag.is_empty()
             || !self.herd.is_empty()
+            || !self.path.paths.is_empty()
             || self.search.is_some()
             || !self.where_.is_empty()
             || self.source.is_some()
@@ -180,7 +261,8 @@ struct RollupArgs {
     /// Print just the external keys (one per line) for pasting into a PR body.
     #[arg(long)]
     keys: bool,
-    #[arg(long)]
+    /// Machine output (JSON).
+    #[arg(long, help_heading = OUTPUT)]
     json: bool,
 }
 
@@ -207,7 +289,8 @@ enum Command {
         /// Repeatable.
         #[arg(long, value_name = "KIND")]
         kind: Vec<String>,
-        #[arg(long)]
+        /// Include dead yaks.
+        #[arg(long, help_heading = FILTER)]
         all: bool,
         /// Only yaks with a `due:`, sorted by it (soonest first).
         #[arg(long)]
@@ -217,10 +300,10 @@ enum Command {
         before: Option<String>,
         /// Order the rows (each kind's group) newest first by when the
         /// document was last changed, instead of by status and id.
-        #[arg(long, value_enum, conflicts_with = "due")]
+        #[arg(long, value_enum, conflicts_with = "due", help_heading = OUTPUT)]
         sort: Option<SortBy>,
         /// Machine output: each row has a `modified` time (UTC, RFC 3339).
-        #[arg(long)]
+        #[arg(long, help_heading = OUTPUT)]
         json: bool,
     },
     /// Show one yak by id, or any farm document by its path.
@@ -234,7 +317,8 @@ enum Command {
     Show {
         /// A yak id, or a document's farm path (a leading `/` is accepted).
         id: String,
-        #[arg(long)]
+        /// Machine output: the yak's fields, body and notes.
+        #[arg(long, help_heading = OUTPUT)]
         json: bool,
     },
     /// Print the on-disk file path of yaks, by id or by filter flags.
@@ -280,7 +364,7 @@ enum Command {
         #[arg(long)]
         incoming: bool,
         /// Machine output (with --incoming).
-        #[arg(long, requires = "incoming")]
+        #[arg(long, requires = "incoming", help_heading = OUTPUT)]
         json: bool,
     },
     /// Show the git commits linked to a yak.
@@ -313,7 +397,7 @@ enum Command {
         #[arg(long)]
         fetch: bool,
         /// Machine output: `recorded`, `branches`, `named` and `farm_history`.
-        #[arg(long)]
+        #[arg(long, help_heading = OUTPUT)]
         json: bool,
     },
     /// What a release contains, computed from its commits (never stored).
@@ -329,9 +413,6 @@ enum Command {
     Verify {
         #[arg(required = true, num_args = 1..)]
         ids: Vec<String>,
-        /// Attribute the result note to this actor (stamped as `[actor]`).
-        #[arg(long = "as")]
-        as_actor: Option<String>,
     },
     /// Attach a local file to a yak as evidence (or to a dok or session note).
     ///
@@ -392,8 +473,6 @@ enum Command {
         /// An optional attributed note to record alongside the attachment.
         #[arg(long)]
         note: Option<String>,
-        #[arg(long = "as")]
-        as_actor: Option<String>,
     },
     /// The old spelling of `attachment rename <owner> <old> <new>`.
     #[command(hide = true)]
@@ -417,7 +496,8 @@ enum Command {
         id: Option<String>,
         /// (Old spelling) one attachment's file name.
         file: Option<String>,
-        #[arg(long)]
+        /// Machine output (JSON).
+        #[arg(long, help_heading = OUTPUT)]
         json: bool,
     },
     /// Scan text for real yak ids (a leak check for private farms).
@@ -426,12 +506,13 @@ enum Command {
     /// for private farms (pre-commit / PR hook). Reads a FILE and/or
     /// stdin, prints each found id as `line:col  id`, and EXITS NON-ZERO if
     /// any are found (clean text exits zero).
+    #[command(hide = true)]
     ScanIds {
         /// File to scan. Omit (or combine with) piped stdin; both are scanned.
         #[arg(value_name = "FILE")]
         file: Option<String>,
         /// Emit machine-readable JSON instead of `line:col  id` lines.
-        #[arg(long)]
+        #[arg(long, help_heading = OUTPUT)]
         json: bool,
     },
     /// List hairy tasks whose dependencies are all resolved.
@@ -439,7 +520,8 @@ enum Command {
     Next {
         #[command(flatten)]
         filter: FilterFlags,
-        #[arg(long)]
+        /// Machine output (JSON).
+        #[arg(long, help_heading = OUTPUT)]
         json: bool,
     },
     /// List hairy tasks with at least one unresolved dependency.
@@ -447,7 +529,8 @@ enum Command {
     Tangled {
         #[command(flatten)]
         filter: FilterFlags,
-        #[arg(long)]
+        /// Machine output (JSON).
+        #[arg(long, help_heading = OUTPUT)]
         json: bool,
     },
     /// Activity log: timestamped notes and status moves, oldest first.
@@ -463,7 +546,8 @@ enum Command {
         /// Only entries attributed to this actor (matches the `[actor]` stamp).
         #[arg(long)]
         by: Option<String>,
-        #[arg(long)]
+        /// Machine output (JSON).
+        #[arg(long, help_heading = OUTPUT)]
         json: bool,
     },
     /// Search yaks (or other kinds) with a text query, best match first.
@@ -494,7 +578,7 @@ enum Command {
         #[arg(long, value_enum)]
         sort: Option<SortBy>,
         /// Machine output: each row has a `modified` time (UTC, RFC 3339).
-        #[arg(long)]
+        #[arg(long, help_heading = OUTPUT)]
         json: bool,
     },
     /// Full-text search over the farm: yaks (notes included), doks, sources'
@@ -512,8 +596,9 @@ enum Command {
     /// Searches yak files
     /// (title, description, notes), doks (frontmatter and body), a source's
     /// file (`sources/<id>.md`) and the text files beside it, and
-    /// `sessions/**.md`. `--scope` keeps paths under a prefix (`doks/topics/`,
-    /// `sources`, a herd such as `web`; repeatable), `--kind` keeps one of
+    /// `sessions/**.md`. `--path` keeps paths under a prefix, by whole
+    /// segments (`doks/topics`, `sources`, a herd such as `web`; repeatable;
+    /// `--scope` is the old name), `--kind` keeps one of
     /// yaks, doks, sources or sessions (repeatable). `--json` prints
     /// `[{path, kind, title, line, text}]`. Exits 1 when nothing matches, like
     /// `grep`. `yaks search` is the quick yak-only lookup with the shared
@@ -525,12 +610,10 @@ enum Command {
         /// ( ) | * + ? {n,m}`.
         #[arg(long)]
         regex: bool,
-        /// Only paths under this prefix of the farm (repeatable): `doks/`,
-        /// `sources`, `doks/topics/vec`, or a herd name for its yaks and doks.
-        #[arg(long = "scope", value_name = "PREFIX")]
-        scopes: Vec<String>,
+        #[command(flatten)]
+        path: PathFlags,
         /// Only this kind of file (repeatable).
-        #[arg(long, value_parser = ["yaks", "doks", "sources", "sessions"])]
+        #[arg(long, value_parser = ["yaks", "doks", "sources", "sessions"], help_heading = FILTER)]
         kind: Vec<String>,
         /// Match case exactly: a literal, line-based substring (the default
         /// is a text query that ignores case and accents).
@@ -539,7 +622,8 @@ enum Command {
         /// Ignore case. This is already the default; accepted like grep's `-i`.
         #[arg(short = 'i', long, conflicts_with = "case_sensitive")]
         ignore_case: bool,
-        #[arg(long)]
+        /// Machine output (JSON).
+        #[arg(long, help_heading = OUTPUT)]
         json: bool,
     },
     /// Who is working on what: one row per actor, read from the farm alone.
@@ -568,7 +652,7 @@ enum Command {
     /// Read-only.
     Sheds {
         /// Emit the sheds as JSON (every actor, idle ones too).
-        #[arg(long)]
+        #[arg(long, help_heading = OUTPUT)]
         json: bool,
         /// List idle actors with no claim and no ask too, not just count them.
         #[arg(long)]
@@ -626,12 +710,13 @@ enum Command {
     /// a tag that is not here (the write still goes ahead).
     Tags {
         /// Emit `[{tag, description, yaks, doks, sessions, sources, known}]`.
-        #[arg(long)]
+        #[arg(long, help_heading = OUTPUT)]
         json: bool,
     },
     /// Show task statistics.
     Stats {
-        #[arg(long)]
+        /// Machine output (JSON).
+        #[arg(long, help_heading = OUTPUT)]
         json: bool,
     },
     /// Create a new task (in hairy).
@@ -641,8 +726,10 @@ enum Command {
         /// Task title (flag form). Prefer the positional; kept for back-compat.
         #[arg(long = "title")]
         title_flag: Option<String>,
+        /// The yak's type (`task`, `bug`, `feature`, ...; default from config).
         #[arg(long = "type")]
         kind: Option<String>,
+        /// Priority, 1 (highest) to 5 (default from config).
         #[arg(long)]
         priority: Option<u8>,
         /// Create it as a child of this yak, which must be hairy or shaving: a
@@ -671,21 +758,18 @@ enum Command {
         /// old spelling.
         #[arg(long, alias = "labels", num_args = 1..)]
         tags: Vec<String>,
+        /// Yaks this one depends on (it stays tangled until they are resolved).
         #[arg(long = "depends-on", num_args = 1..)]
         depends_on: Vec<String>,
+        /// The external issue or URL this yak comes from (its `source:`).
         #[arg(long)]
         source: Option<String>,
         /// A pull-request URL for the yak's `prs:` list. Repeat the flag for
         /// several: `--pr URL1 --pr URL2`.
         #[arg(long = "pr", value_name = "URL")]
         prs: Vec<String>,
-        /// The yak's body (markdown). `-` reads it from stdin, so a multi-line
-        /// heredoc or pipe arrives intact: `yaks create "T" --description - <<'EOF'`.
-        #[arg(long, conflicts_with = "description_file")]
-        description: Option<String>,
-        /// Read the body from this file (see `--description`; `-` is stdin).
-        #[arg(long = "description-file", value_name = "PATH")]
-        description_file: Option<String>,
+        #[command(flatten)]
+        body: BodyFlags,
         /// A rerunnable verification command for this yak (see `yaks verify`).
         #[arg(long)]
         verify: Option<String>,
@@ -718,12 +802,15 @@ enum Command {
         #[arg(long = "set", value_name = "KEY=VALUE")]
         set: Vec<String>,
         /// Print the created task's id, path, and basic fields as JSON.
-        #[arg(long)]
+        #[arg(long, help_heading = OUTPUT)]
         json: bool,
     },
     /// Update fields, tags, or append a timestamped note.
     ///
-    /// Accepts multiple ids; the same edit is applied to each.
+    /// Accepts multiple ids; the same edit is applied to each. `--description`
+    /// replaces the text before the first note (the notes are kept byte for
+    /// byte; `""` clears it). `--note` prints the note's link
+    /// (`<id>#<timestamp>`), for citing it from elsewhere.
     ///
     /// Given a dok's farm path (`doks/x.md`, a release dok), it edits the dok
     /// as `dok set` did: `--set`/`--unset` any field, `--title`, `--type`,
@@ -736,21 +823,17 @@ enum Command {
         /// Yak ids, or a dok's farm path.
         #[arg(required = true, num_args = 1..)]
         ids: Vec<String>,
+        /// A new title.
         #[arg(long)]
         title: Option<String>,
+        /// A new type.
         #[arg(long = "type")]
         kind: Option<String>,
+        /// A new priority, 1 (highest) to 5.
         #[arg(long)]
         priority: Option<u8>,
-        /// Replace the description (markdown): the text before the first note.
-        /// The notes are kept byte for byte; `""` clears the description.
-        /// `-` reads it from stdin.
-        #[arg(long, conflicts_with = "description_file")]
-        description: Option<String>,
-        /// Replace the description with this file's text (`-` is stdin); the
-        /// notes are kept.
-        #[arg(long = "description-file", value_name = "PATH")]
-        description_file: Option<String>,
+        #[command(flatten)]
+        body: BodyFlags,
         /// Tags to add. Commas and spaces separate tags (`ui,docs`). A tag the
         /// farm does not list in `schemas/tags.md` still works but
         /// prints a warning. `--add-label` is the old spelling.
@@ -796,14 +879,8 @@ enum Command {
         /// Remove a frontmatter field set with `--set` (repeatable).
         #[arg(long = "unset", value_name = "KEY")]
         unset: Vec<String>,
-        /// Append a timestamped note (markdown). `-` reads it from stdin, so a
-        /// multi-line heredoc or pipe arrives intact. Prints the note's link
-        /// (`<id>#<timestamp>`), for citing it from elsewhere.
-        #[arg(long, conflicts_with = "note_file")]
-        note: Option<String>,
-        /// Read the note from this file (`-` is stdin).
-        #[arg(long = "note-file", value_name = "PATH")]
-        note_file: Option<String>,
+        #[command(flatten)]
+        note: NoteFlags,
         /// Metadata for the note, as `key=value` (repeatable): `key: value`
         /// lines under its marker, like `kind=checkpoint`. Needs a note.
         #[arg(long, value_name = "KEY=VALUE")]
@@ -822,14 +899,6 @@ enum Command {
             default_missing_value = "HEAD"
         )]
         commit: Option<String>,
-        /// Attribute the note to this actor (stamped as `[actor]`). Defaults to
-        /// $YAKS_ACTOR, then this checkout's `git config yaks.actor` (`yaks
-        /// whoami --set`), then the harness identity (from Delta's environment:
-        /// `delta:<name>` for a thread title starting `<name>:`, else
-        /// `delta:<thread title>`, else `delta:<thread id>`), then the git user;
-        /// never implies ownership. `yaks whoami` shows which one applies.
-        #[arg(long = "as")]
-        as_actor: Option<String>,
         /// A dok: refuse (exit 1, nothing written) unless the file's hash is
         /// this one, as `show` or the last `update` reported it, so an edit
         /// built from a stale read is not written over a newer body.
@@ -867,18 +936,11 @@ enum Command {
     /// answered (`needs: agent`) flips it back to `human`.
     Ask {
         id: String,
-        /// The question for the human (recorded as an attributed note). `-`
-        /// reads it from stdin.
-        #[arg(long, conflicts_with = "note_file")]
-        note: Option<String>,
-        /// Read the question from this file (`-` is stdin).
-        #[arg(long = "note-file", value_name = "PATH")]
-        note_file: Option<String>,
+        #[command(flatten)]
+        note: NoteFlags,
         /// What the yak is waiting on. Defaults to `human`.
         #[arg(long, default_value = "human")]
         needs: String,
-        #[arg(long = "as")]
-        as_actor: Option<String>,
     },
     /// Answer a question: record the reply and hand the yak to an agent.
     ///
@@ -890,18 +952,11 @@ enum Command {
     /// records the note.
     Answer {
         id: String,
-        /// The reply/decision (recorded as an attributed note). `-` reads it
-        /// from stdin.
-        #[arg(long, conflicts_with = "note_file")]
-        note: Option<String>,
-        /// Read the reply from this file (`-` is stdin).
-        #[arg(long = "note-file", value_name = "PATH")]
-        note_file: Option<String>,
+        #[command(flatten)]
+        note: NoteFlags,
         /// Clear `needs` entirely instead of handing the yak to an agent.
         #[arg(long)]
         done: bool,
-        #[arg(long = "as")]
-        as_actor: Option<String>,
     },
     /// Pick up a yak awaiting an agent: clear `needs: agent` and note who took it.
     ///
@@ -910,21 +965,14 @@ enum Command {
     /// on a yak that is not `needs: agent`.
     Pickup {
         id: String,
-        /// Optional note (what you will do with the answer or request). `-`
-        /// reads stdin.
-        #[arg(long, conflicts_with = "note_file")]
-        note: Option<String>,
-        /// Read the note from this file (`-` is stdin).
-        #[arg(long = "note-file", value_name = "PATH")]
-        note_file: Option<String>,
+        #[command(flatten)]
+        note: NoteFlags,
         /// Finish a done request cleanly: remove its `requested` note instead
         /// of adding a `picked up` one, so the yak shows only the result (git
         /// keeps the record). Refuses a yak awaiting an agent because of an
         /// answer.
         #[arg(long = "drop-request", conflicts_with_all = ["note", "note_file"])]
         drop_request: bool,
-        #[arg(long = "as")]
-        as_actor: Option<String>,
     },
     /// Hand a yak to an agent: set `needs: agent` and record the request.
     ///
@@ -948,15 +996,8 @@ enum Command {
         /// note).
         #[arg(long, value_enum)]
         kind: Option<store::RequestKind>,
-        /// What the agent should do (recorded as an attributed note; after
-        /// the kind's instruction with `--kind`). `-` reads it from stdin.
-        #[arg(long, conflicts_with = "note_file")]
-        note: Option<String>,
-        /// Read the request from this file (`-` is stdin).
-        #[arg(long = "note-file", value_name = "PATH")]
-        note_file: Option<String>,
-        #[arg(long = "as")]
-        as_actor: Option<String>,
+        #[command(flatten)]
+        note: NoteFlags,
     },
     /// List yaks awaiting a human or awaiting an agent.
     ///
@@ -973,7 +1014,7 @@ enum Command {
         audience: Option<Audience>,
         /// JSON array of yaks, each with `needs`, `replied` and `why`
         /// (`answered`|`requested` when awaiting an agent, else null).
-        #[arg(long)]
+        #[arg(long, help_heading = OUTPUT)]
         json: bool,
     },
     /// Block until the inbox has something, then print it like `inbox`.
@@ -1003,7 +1044,7 @@ enum Command {
         #[arg(long, value_name = "DUR", default_value = "2s")]
         interval: String,
         /// Print the hit as `inbox --json` does.
-        #[arg(long)]
+        #[arg(long, help_heading = OUTPUT)]
         json: bool,
     },
     /// Start shaving one or more yaks (move to shaving).
@@ -1020,12 +1061,6 @@ enum Command {
     Shave {
         #[arg(required = true, num_args = 1..)]
         ids: Vec<String>,
-        /// Attribute the move to this actor (stamped as `[actor]` on its
-        /// `moved: <from> -> <to>` log entry). Resolved like `update --as`:
-        /// $YAKS_ACTOR, then `git config yaks.actor`, then the harness
-        /// identity, then the git user (`yaks whoami` shows which).
-        #[arg(long = "as")]
-        as_actor: Option<String>,
     },
     /// Mark one or more yaks shorn (move to shorn).
     ///
@@ -1061,12 +1096,6 @@ enum Command {
         /// `section: none`.
         #[arg(long)]
         no_change: bool,
-        /// Attribute the move to this actor (stamped as `[actor]` on its
-        /// `moved: <from> -> <to>` log entry). Resolved like `update --as`:
-        /// $YAKS_ACTOR, then `git config yaks.actor`, then the harness
-        /// identity, then the git user (`yaks whoami` shows which).
-        #[arg(long = "as")]
-        as_actor: Option<String>,
     },
     /// Regrow one or more shorn yaks (move back to hairy).
     ///
@@ -1077,12 +1106,6 @@ enum Command {
     Regrow {
         #[arg(required = true, num_args = 1..)]
         ids: Vec<String>,
-        /// Attribute the move to this actor (stamped as `[actor]` on its
-        /// `moved: <from> -> <to>` log entry). Resolved like `update --as`:
-        /// $YAKS_ACTOR, then `git config yaks.actor`, then the harness
-        /// identity, then the git user (`yaks whoami` shows which).
-        #[arg(long = "as")]
-        as_actor: Option<String>,
     },
     /// Kick off a scheduling round: reopen what is due, then say what needs you.
     ///
@@ -1101,10 +1124,9 @@ enum Command {
         /// How far ahead "due soon" looks: a number and `m`/`h`/`d`/`w`.
         #[arg(long, value_name = "SPAN", default_value = tick::DEFAULT_WITHIN)]
         within: String,
-        #[arg(long)]
+        /// Machine output (JSON).
+        #[arg(long, help_heading = OUTPUT)]
         json: bool,
-        #[arg(long = "as")]
-        as_actor: Option<String>,
     },
     /// Put off one or more open yaks: move `due:` and leave a note saying so.
     ///
@@ -1119,8 +1141,6 @@ enum Command {
         /// from today (default `+1d`).
         #[arg(long, value_name = "WHEN", default_value = "+1d")]
         to: String,
-        #[arg(long = "as")]
-        as_actor: Option<String>,
     },
     /// Reopen the recurring yaks whose next occurrence has arrived.
     ///
@@ -1134,15 +1154,14 @@ enum Command {
     /// reopens the parent too. A yak with `wake: agent|human` also gets
     /// `needs:` set (and a request or ask note), so it lands in the inbox.
     /// One commit per yak.
-    #[command(name = "regrow-due")]
+    #[command(name = "regrow-due", hide = true)]
     RegrowDue {
         /// List what would regrow without changing anything.
         #[arg(long)]
         dry_run: bool,
-        #[arg(long)]
+        /// Machine output (JSON).
+        #[arg(long, help_heading = OUTPUT)]
         json: bool,
-        #[arg(long = "as")]
-        as_actor: Option<String>,
     },
     /// Slaughter one or more yaks (move to dead).
     ///
@@ -1158,12 +1177,6 @@ enum Command {
         /// shorn.
         #[arg(long)]
         family: bool,
-        /// Attribute the move to this actor (stamped as `[actor]` on its
-        /// `moved: <from> -> <to>` log entry). Resolved like `update --as`:
-        /// $YAKS_ACTOR, then `git config yaks.actor`, then the harness
-        /// identity, then the git user (`yaks whoami` shows which).
-        #[arg(long = "as")]
-        as_actor: Option<String>,
     },
     /// Revive one or more dead yaks (move back to hairy).
     ///
@@ -1172,12 +1185,6 @@ enum Command {
     Revive {
         #[arg(required = true, num_args = 1..)]
         ids: Vec<String>,
-        /// Attribute the move to this actor (stamped as `[actor]` on its
-        /// `moved: <from> -> <to>` log entry). Resolved like `update --as`:
-        /// $YAKS_ACTOR, then `git config yaks.actor`, then the harness
-        /// identity, then the git user (`yaks whoami` shows which).
-        #[arg(long = "as")]
-        as_actor: Option<String>,
     },
     /// Add or remove a dependency.
     Dep {
@@ -1193,6 +1200,7 @@ enum Command {
     /// (`yaks-1a2b/frame.svg`). Prints the PNG's path. For a pixel-faithful
     /// look at what a browser shows (system fonts), see the Chrome recipe in
     /// docs/tui.md.
+    #[command(hide = true)]
     Render {
         svg: String,
         /// Where to write the PNG (`-` for stdout). Default: `<stem>.png` in
@@ -1252,7 +1260,7 @@ enum Command {
     /// the farm branch's whole history. Read-only.
     Weight {
         /// Machine output.
-        #[arg(long)]
+        #[arg(long, help_heading = OUTPUT)]
         json: bool,
     },
     /// The derived search index: where it is, what it holds, rebuild or drop it.
@@ -1291,7 +1299,7 @@ enum Command {
     /// Exits 1 when there is anything to settle.
     Conflicts {
         /// Machine output: `[{path, marker_lines, fields}]`.
-        #[arg(long)]
+        #[arg(long, help_heading = OUTPUT)]
         json: bool,
     },
     /// Revert farm commits: the given ones, or every commit `--by` an actor
@@ -1313,7 +1321,7 @@ enum Command {
         #[arg(long)]
         since: Option<String>,
         /// With --by/--since: revert them (without it, only list).
-        #[arg(long)]
+        #[arg(long, help_heading = WRITE)]
         yes: bool,
     },
     /// Move a dok, or rename a yak's id, and rewrite every link to it.
@@ -1339,6 +1347,7 @@ enum Command {
         from: String,
         /// The yak's new id, or the dok's new farm path.
         to: String,
+        /// List what would change; write nothing.
         #[arg(long)]
         dry_run: bool,
     },
@@ -1377,8 +1386,6 @@ enum Command {
         /// Make it a dok at this path (`doks/topics/x.md`) instead of a source.
         #[arg(long)]
         dok: Option<String>,
-        #[arg(long = "as")]
-        as_actor: Option<String>,
     },
     /// Work with the farm's doks: markdown documents that are not yaks.
     ///
@@ -1402,14 +1409,16 @@ enum Command {
     Reparent {
         #[arg(required = true, num_args = 1..)]
         ids: Vec<String>,
+        /// The new parent yak.
         #[arg(long)]
         parent: Option<String>,
+        /// Make the yaks top-level (no parent).
         #[arg(long)]
         unparent: bool,
     },
     /// Apply one field edit (and/or reparent) to every yak matching a filter.
     ///
-    /// DRY-RUN BY DEFAULT: without --commit it only prints the matched
+    /// DRY-RUN BY DEFAULT: without --yes it only prints the matched
     /// set and the mutation, changing nothing. Requires at least one filter flag
     /// (never operates on the whole farm) and at least one mutation flag. Field
     /// edits, reparent, and `--request` only — no state transitions (see
@@ -1465,9 +1474,10 @@ enum Command {
         /// refused: yaks writes their frontmatter.
         #[arg(long, value_name = "KIND", default_value = "yak")]
         kind: String,
-        /// Actually apply the mutation. Without it, this is a dry run.
-        #[arg(long)]
-        commit: bool,
+        /// Apply the mutation. Without it, this is a dry run. `--commit` is
+        /// the old name (it clashed with `update --commit`, a code sha).
+        #[arg(long, alias = "commit", help_heading = WRITE)]
+        yes: bool,
     },
     /// Rename a whole herd: move every yak to a new id prefix.
     ///
@@ -1608,7 +1618,7 @@ enum Command {
     /// docs/cli.md). Exits non-zero when any issue is found.
     Doctor {
         /// Emit the issues as JSON.
-        #[arg(long)]
+        #[arg(long, help_heading = OUTPUT)]
         json: bool,
         /// Also flag shorn yaks with no recorded note, and shorn yaks whose
         /// `verify:` command did not last PASS (evidence-before-shear). Dead
@@ -1632,7 +1642,7 @@ enum Command {
     /// `dok-problem`. Exits 1 when there is any finding.
     Check {
         /// Emit the findings as JSON: `[{kind, message, ids}]`.
-        #[arg(long)]
+        #[arg(long, help_heading = OUTPUT)]
         json: bool,
     },
     /// Read-only landing-readiness check.
@@ -1663,7 +1673,7 @@ enum Command {
         #[arg(long)]
         push_main: bool,
         /// Emit the result as JSON.
-        #[arg(long)]
+        #[arg(long, help_heading = OUTPUT)]
         json: bool,
     },
     /// Sync the farm branch with its remote: commit, rebase, push.
@@ -1716,12 +1726,6 @@ enum Command {
         /// Print the files and message without staging or committing.
         #[arg(long)]
         dry_run: bool,
-        /// Stamp the commit as this actor's: a `Yaks-Actor: <name>` trailer, so
-        /// `yaks session touched --by` and `yaks undo --by` see hand edits
-        /// (a dok edited in an editor) that actor made. Without it hand edits
-        /// carry no trailer and stay the person's.
-        #[arg(long = "as", value_name = "ACTOR")]
-        as_actor: Option<String>,
     },
     /// Land a Delta worker's commit by SHA on the current branch.
     ///
@@ -1799,7 +1803,7 @@ enum Command {
         /// `{id, changes, staged}`), `other` (farm files that are not yaks, as
         /// `{path, staged}`), `outside_farm` (count), `message` and `sync`
         /// (`{branch, upstream, ahead, behind}` on a farm branch, else null).
-        #[arg(long)]
+        #[arg(long, help_heading = OUTPUT)]
         json: bool,
     },
     /// Print the worker brief for one yak: what a cold worker needs to start.
@@ -1875,7 +1879,7 @@ enum ReleaseCmd {
         /// Machine output: the resolved `range`, every yak with its `group`,
         /// `change`, `section`, `covered_by` and `commits`, the `gaps`, and
         /// `commits_without_yak`.
-        #[arg(long)]
+        #[arg(long, help_heading = OUTPUT)]
         json: bool,
         /// Exit 1 when a shorn yak in the range has no change line and no
         /// ancestor's line covers it.
@@ -1965,7 +1969,7 @@ enum IndexAction {
     Status {
         /// Machine output: `{path, exists, enabled, documents, bytes,
         /// version, commit}`.
-        #[arg(long)]
+        #[arg(long, help_heading = OUTPUT)]
         json: bool,
     },
     /// Delete the index and build it again now.
@@ -1998,12 +2002,8 @@ enum SessionAction {
         /// A few words naming the session.
         #[arg(long)]
         title: String,
-        /// The note's markdown. `-` reads it from stdin.
-        #[arg(long, conflicts_with = "body_file")]
-        body: Option<String>,
-        /// Read the body from this file (`-` is stdin).
-        #[arg(long = "body-file")]
-        body_file: Option<String>,
+        #[command(flatten)]
+        body: BodyFlags,
         /// Start of the session, for a generated `## Saved` (`2h`, a date or
         /// an RFC 3339 time). Default: your latest session note, at most 12
         /// hours back.
@@ -2024,7 +2024,8 @@ enum SessionAction {
         /// Whose writes (default: you).
         #[arg(long)]
         by: Option<String>,
-        #[arg(long)]
+        /// Machine output (JSON).
+        #[arg(long, help_heading = OUTPUT)]
         json: bool,
     },
     /// List session notes, oldest first: path, day, actor, verdicts, title.
@@ -2044,7 +2045,8 @@ enum SessionAction {
         /// `--where` (repeatable, ANDed): `actor=qtree-1`, `failed=>0`.
         #[arg(long = "where", value_name = "KEY=[OP]VALUE")]
         where_: Vec<String>,
-        #[arg(long)]
+        /// Machine output (JSON).
+        #[arg(long, help_heading = OUTPUT)]
         json: bool,
     },
     /// Mark session notes reviewed: stamp `promoted: <today>` once their
@@ -2099,8 +2101,6 @@ enum SourceAction {
         /// file, or together with `--text`.
         #[arg(long = "text-only")]
         text_only: bool,
-        #[arg(long = "as")]
-        as_actor: Option<String>,
     },
     /// List sources: directory, media type, title and where each came from.
     ///
@@ -2109,14 +2109,15 @@ enum SourceAction {
     /// it or its parts), or what `source mark` set: `[kept uncited: why]`,
     /// `[superseded by <id>]`. `--json` is unchanged.
     List {
-        #[arg(long)]
+        /// Machine output (JSON).
+        #[arg(long, help_heading = OUTPUT)]
         json: bool,
     },
     /// Correct a source in place, as one commit: its title, its text, or
     /// both. The file keeps its name (the slug is from the title it was saved
     /// with: a rename would break every link), and `source add` of the same
-    /// bytes changes nothing, so this is the way to fix either. `--text`
-    /// replaces the body (a scan OCR'd later, a better conversion) and stamps
+    /// bytes changes nothing, so this is the way to fix either.
+    /// `--description-file` (or `--description`) replaces the body (a scan OCR'd later, a better conversion) and stamps
     /// `text_updated: {by, at}`; the provenance and `sha256` stay as saved.
     Set {
         /// The source: its id (`<date>-<sha8>`, slug or not), `sources/<id>`,
@@ -2125,12 +2126,18 @@ enum SourceAction {
         /// The new title: what the thing is, not the file.
         #[arg(long)]
         title: Option<String>,
+        /// The source's new text, its body (markdown).
+        #[arg(long, conflicts_with = "description_file", help_heading = WRITE)]
+        description: Option<String>,
         /// A file holding the source's text, which becomes its body (`-`
-        /// reads stdin).
-        #[arg(long, value_name = "FILE")]
-        text: Option<String>,
-        #[arg(long = "as")]
-        as_actor: Option<String>,
+        /// reads stdin). `--text` is the old name.
+        #[arg(
+            long = "description-file",
+            value_name = "FILE",
+            alias = "text",
+            help_heading = WRITE
+        )]
+        description_file: Option<String>,
     },
     /// Mark a source on purpose for `yaks check`: kept without a citation
     /// (`--uncited WHY`), replaced by a newer source (`--superseded-by`), or
@@ -2166,7 +2173,8 @@ enum AttachmentAction {
         owner: String,
         /// One attachment's file name (as in its link).
         file: Option<String>,
-        #[arg(long)]
+        /// Machine output (JSON).
+        #[arg(long, help_heading = OUTPUT)]
         json: bool,
     },
     /// Rename an attachment and rewrite every link to it across the farm
@@ -2195,8 +2203,6 @@ enum AttachmentAction {
         /// Make it a dok at this path (`doks/topics/x.md`) instead of a source.
         #[arg(long)]
         dok: Option<String>,
-        #[arg(long = "as")]
-        as_actor: Option<String>,
     },
 }
 
@@ -2208,7 +2214,8 @@ enum DokAction {
     List {
         /// Only doks under this path (`doks/topics`, `yaks/doks`).
         prefix: Option<String>,
-        #[arg(long)]
+        /// Machine output (JSON).
+        #[arg(long, help_heading = OUTPUT)]
         json: bool,
     },
     /// The old spelling of `yaks show <path>` (doks only): the file text, or
@@ -2216,7 +2223,8 @@ enum DokAction {
     #[command(hide = true)]
     Show {
         path: String,
-        #[arg(long)]
+        /// Machine output (JSON).
+        #[arg(long, help_heading = OUTPUT)]
         json: bool,
     },
     /// Create a dok. Refuses a path that exists or is not
@@ -2233,12 +2241,8 @@ enum DokAction {
         /// Any other field, `key=value` (repeatable): `--set 'tags=[a, b]'`.
         #[arg(long = "set", value_name = "KEY=VALUE")]
         set: Vec<String>,
-        /// The body (markdown). `-` reads it from stdin.
-        #[arg(long, conflicts_with = "body_file")]
-        body: Option<String>,
-        /// Read the body from this file (`-` is stdin).
-        #[arg(long = "body-file", value_name = "PATH")]
-        body_file: Option<String>,
+        #[command(flatten)]
+        body: BodyFlags,
     },
     /// The old spelling of `yaks update <path>`, with `--body` for
     /// `--description`: set or remove a dok's fields, replace its body, or
@@ -2252,12 +2256,8 @@ enum DokAction {
         /// Remove a field (repeatable).
         #[arg(long = "unset", value_name = "KEY")]
         unset: Vec<String>,
-        /// Replace the body (markdown). `-` reads it from stdin.
-        #[arg(long, conflicts_with = "body_file")]
-        body: Option<String>,
-        /// Replace the body with this file's text (`-` is stdin).
-        #[arg(long = "body-file", value_name = "PATH")]
-        body_file: Option<String>,
+        #[command(flatten)]
+        body: BodyFlags,
         /// Refuse (exit 1, nothing written) unless the file's hash is this
         /// one, as `show` or the last `update` reported it: an edit
         /// built from a stale read is not written over a newer body.
@@ -2266,23 +2266,23 @@ enum DokAction {
         /// Replace this exact text of the body (with `--new`). It must
         /// match exactly once, else nothing is written. `-` reads stdin;
         /// trailing newlines are dropped.
-        #[arg(long, conflicts_with_all = ["body", "body_file"])]
+        #[arg(long, conflicts_with_all = ["description", "description_file"])]
         old: Option<String>,
         /// Read the `--old` text from this file (`-` is stdin).
         #[arg(
             long = "old-file",
             value_name = "PATH",
-            conflicts_with_all = ["old", "body", "body_file"]
+            conflicts_with_all = ["old", "description", "description_file"]
         )]
         old_file: Option<String>,
         /// What replaces the `--old` text (`''` deletes it). `-` reads stdin.
-        #[arg(long, conflicts_with_all = ["body", "body_file"])]
+        #[arg(long, conflicts_with_all = ["description", "description_file"])]
         new: Option<String>,
         /// Read the `--new` text from this file (`-` is stdin).
         #[arg(
             long = "new-file",
             value_name = "PATH",
-            conflicts_with_all = ["new", "body", "body_file"]
+            conflicts_with_all = ["new", "description", "description_file"]
         )]
         new_file: Option<String>,
     },
@@ -2341,14 +2341,16 @@ enum DokAction {
         /// List table rows instead of doks.
         #[arg(long)]
         rows: bool,
+        /// Only doks of this type.
         #[arg(long = "type")]
         kind: Option<String>,
+        /// A field predicate, `KEY=[OP]VALUE` (repeatable, ANDed; see above).
         #[arg(long = "where", value_name = "KEY=[OP]VALUE")]
         where_: Vec<String>,
-        /// Only doks under this path.
-        #[arg(long)]
-        prefix: Option<String>,
-        #[arg(long)]
+        #[command(flatten)]
+        path: PathFlags,
+        /// Machine output (JSON).
+        #[arg(long, help_heading = OUTPUT)]
         json: bool,
     },
 }
@@ -2418,8 +2420,49 @@ enum SkillsAction {
     },
 }
 
+/// Parse the command line with the grouped root help, and refuse a global
+/// `--json` on a command that has no JSON form (rather than ignore it).
+fn parse_cli() -> Cli {
+    use clap::{CommandFactory, FromArgMatches};
+    let mut cmd = help::grouped(Cli::command());
+    let matches = cmd.get_matches_mut();
+    if matches.get_flag("json") {
+        if let Some(path) = without_json(&mut cmd, &matches) {
+            cmd.error(
+                clap::error::ErrorKind::ArgumentConflict,
+                format!("`yaks {path}` has no JSON form yet; drop --json"),
+            )
+            .exit();
+        }
+    }
+    Cli::from_arg_matches(&matches).unwrap_or_else(|e| e.exit())
+}
+
+/// The command path (`dok new`) when the leaf command that ran has no `--json`
+/// of its own: it only received the global one.
+fn without_json(cmd: &mut clap::Command, matches: &clap::ArgMatches) -> Option<String> {
+    cmd.build();
+    let mut cmd: &clap::Command = cmd;
+    let mut m = matches;
+    let mut path = Vec::new();
+    while let Some((name, sub)) = m.subcommand() {
+        cmd = cmd.find_subcommand(name)?;
+        path.push(name.to_string());
+        m = sub;
+    }
+    let own = cmd
+        .get_arguments()
+        .any(|a| a.get_id() == "json" && !a.is_global_set());
+    (!own).then(|| path.join(" "))
+}
+
 fn main() -> Result<()> {
-    let cli = Cli::parse();
+    let cli = parse_cli();
+    // `--as` is global (yaks-b2e9): every write in this process resolves its
+    // actor through it. `brief --as` names the worker being briefed instead.
+    if let (Some(name), false) = (&cli.as_actor, matches!(cli.command, Command::Brief { .. })) {
+        actor::set_explicit(name);
+    }
 
     // Git's merge driver runs inside a merge, on temp files: no `-C`, no farm,
     // no skill top-up. Handled before anything else touches the checkout.
@@ -2669,7 +2712,7 @@ fn main() -> Result<()> {
         Command::Find {
             pattern,
             regex,
-            scopes,
+            path,
             kind,
             case_sensitive,
             ignore_case: _,
@@ -2714,7 +2757,7 @@ fn main() -> Result<()> {
                 farm.root(),
                 &find::Options {
                     search,
-                    scopes,
+                    scopes: path.paths,
                     kinds,
                     narrow,
                 },
@@ -3017,8 +3060,8 @@ fn main() -> Result<()> {
                 }
             }
         },
-        Command::Verify { ids, as_actor } => {
-            let actor = actor::resolve(as_actor.as_deref());
+        Command::Verify { ids } => {
+            let actor = actor::resolve(None);
             let cfg = farm.config();
             let mut all_ok = true;
             for id in &ids {
@@ -3072,7 +3115,6 @@ fn main() -> Result<()> {
             no_link,
             caption,
             note,
-            as_actor,
         } => {
             if name.is_some() && paths.len() > 1 {
                 eprintln!("error: --name names one file; attach several without it");
@@ -3205,7 +3247,7 @@ fn main() -> Result<()> {
                         println!("{}", sources::skipped_summary(&dir_skipped));
                     }
                     if let Some(text) = note {
-                        let actor = actor::resolve(as_actor.as_deref());
+                        let actor = actor::resolve(None);
                         farm.update(
                             &id,
                             TaskEdit {
@@ -3332,8 +3374,11 @@ fn main() -> Result<()> {
             source,
             key,
             prs,
-            description,
-            description_file,
+            body:
+                BodyFlags {
+                    description,
+                    description_file,
+                },
             verify,
             due,
             every,
@@ -3418,8 +3463,11 @@ fn main() -> Result<()> {
             title,
             kind,
             priority,
-            description,
-            description_file,
+            body:
+                BodyFlags {
+                    description,
+                    description_file,
+                },
             add_tag,
             remove_tag,
             source,
@@ -3431,11 +3479,9 @@ fn main() -> Result<()> {
             wake,
             set,
             unset,
-            note,
-            note_file,
+            note: NoteFlags { note, note_file },
             meta,
             commit,
-            as_actor,
             if_hash,
             old,
             old_file,
@@ -3468,7 +3514,6 @@ fn main() -> Result<()> {
                     (note.is_some() || note_file.is_some(), "--note"),
                     (!meta.is_empty(), "--meta"),
                     (commit.is_some(), "--commit"),
-                    (as_actor.is_some(), "--as"),
                 ]
                 .into_iter()
                 .filter_map(|(on, f)| on.then_some(f))
@@ -3560,7 +3605,6 @@ fn main() -> Result<()> {
                         note_file,
                         meta,
                         commit,
-                        as_actor,
                     },
                     zone,
                 )?;
@@ -3568,13 +3612,11 @@ fn main() -> Result<()> {
         }
         Command::Ask {
             id,
-            note,
-            note_file,
+            note: NoteFlags { note, note_file },
             needs,
-            as_actor,
         } => {
             let note = resolve_text("--note", note, note_file, &mut StdinText::real())?;
-            let actor = actor::resolve(as_actor.as_deref());
+            let actor = actor::resolve(None);
             let Some(c) = farm.ask(&id, &needs, actor.as_deref(), note.as_deref())? else {
                 eprintln!("error: task {id} not found");
                 std::process::exit(1);
@@ -3595,13 +3637,11 @@ fn main() -> Result<()> {
         }
         Command::Answer {
             id,
-            note,
-            note_file,
+            note: NoteFlags { note, note_file },
             done,
-            as_actor,
         } => {
             let note = resolve_text("--note", note, note_file, &mut StdinText::real())?;
-            let actor = actor::resolve(as_actor.as_deref());
+            let actor = actor::resolve(None);
             let Some(c) = farm.answer(&id, actor.as_deref(), note.as_deref(), done)? else {
                 eprintln!("error: task {id} not found");
                 std::process::exit(1);
@@ -3617,13 +3657,11 @@ fn main() -> Result<()> {
         }
         Command::Pickup {
             id,
-            note,
-            note_file,
+            note: NoteFlags { note, note_file },
             drop_request,
-            as_actor,
         } => {
             let note = resolve_text("--note", note, note_file, &mut StdinText::real())?;
-            let actor = actor::resolve(as_actor.as_deref());
+            let actor = actor::resolve(None);
             match farm.pickup(&id, actor.as_deref(), note.as_deref(), drop_request)? {
                 Pickup::NotARequest => {
                     eprintln!(
@@ -3652,13 +3690,11 @@ fn main() -> Result<()> {
         Command::Request {
             id,
             kind,
-            note,
-            note_file,
-            as_actor,
+            note: NoteFlags { note, note_file },
         } => {
             let note = resolve_text("--note", note, note_file, &mut StdinText::real())?;
             let note = store::compose_request(&id, kind, note.as_deref());
-            let actor = actor::resolve(as_actor.as_deref());
+            let actor = actor::resolve(None);
             match farm.request(&id, actor.as_deref(), note.as_deref())? {
                 farm::Request::NotFound => {
                     eprintln!("error: task {id} not found");
@@ -3729,8 +3765,8 @@ fn main() -> Result<()> {
                 }
             }
         }
-        Command::Shave { ids, as_actor } => {
-            let actor = actor::resolve(as_actor.as_deref());
+        Command::Shave { ids } => {
+            let actor = actor::resolve(None);
             transition_many(
                 &farm,
                 &ids,
@@ -3743,7 +3779,6 @@ fn main() -> Result<()> {
         }
         Command::Shorn {
             ids,
-            as_actor,
             change,
             section,
             no_change,
@@ -3764,7 +3799,7 @@ fn main() -> Result<()> {
             } else {
                 None
             };
-            let actor = actor::resolve(as_actor.as_deref());
+            let actor = actor::resolve(None);
             transition_many(
                 &farm,
                 &ids,
@@ -3775,8 +3810,8 @@ fn main() -> Result<()> {
                 note.as_ref(),
             )?
         }
-        Command::Regrow { ids, as_actor } => {
-            let actor = actor::resolve(as_actor.as_deref());
+        Command::Regrow { ids } => {
+            let actor = actor::resolve(None);
             transition_many(
                 &farm,
                 &ids,
@@ -3791,14 +3826,13 @@ fn main() -> Result<()> {
             dry_run,
             within,
             json,
-            as_actor,
         } => {
             let within = store::parse_duration(&within)
                 .filter(|d| *d >= chrono::Duration::zero())
                 .with_context(|| {
                     format!("could not parse --within '{within}'; use a span like 3d, 36h or 1w")
                 })?;
-            let actor = actor::resolve(as_actor.as_deref());
+            let actor = actor::resolve(None);
             let now = chrono::Utc::now();
             let regrow = farm.regrow_due(now, dry_run, actor.as_deref())?;
             let tasks = tick::open_tasks(farm.root())?;
@@ -3813,10 +3847,10 @@ fn main() -> Result<()> {
                 print!("{}", tick::render(&digest, |t| fmt_row(t, zone)));
             }
         }
-        Command::Snooze { ids, to, as_actor } => {
+        Command::Snooze { ids, to } => {
             let due = recur::resolve_due(&to, zone.today())
                 .map_err(|why| anyhow::anyhow!("--to: {why}"))?;
-            let actor = actor::resolve(as_actor.as_deref());
+            let actor = actor::resolve(None);
             let mut any_failed = false;
             for id in &ids {
                 match farm.snooze(id, &due, actor.as_deref())? {
@@ -3838,12 +3872,8 @@ fn main() -> Result<()> {
                 std::process::exit(1);
             }
         }
-        Command::RegrowDue {
-            dry_run,
-            json,
-            as_actor,
-        } => {
-            let actor = actor::resolve(as_actor.as_deref());
+        Command::RegrowDue { dry_run, json } => {
+            let actor = actor::resolve(None);
             let report = farm.regrow_due(chrono::Utc::now(), dry_run, actor.as_deref())?;
             if json {
                 json::print(&json::regrow_due_value(&report, dry_run))?;
@@ -3851,16 +3881,12 @@ fn main() -> Result<()> {
                 print!("{}", render_regrow_due(&report, dry_run));
             }
         }
-        Command::Slaughter {
-            ids,
-            family,
-            as_actor,
-        } => {
-            let actor = actor::resolve(as_actor.as_deref());
+        Command::Slaughter { ids, family } => {
+            let actor = actor::resolve(None);
             slaughter_many(&farm, &ids, family, actor.as_deref())?
         }
-        Command::Revive { ids, as_actor } => {
-            let actor = actor::resolve(as_actor.as_deref());
+        Command::Revive { ids } => {
+            let actor = actor::resolve(None);
             transition_many(
                 &farm,
                 &ids,
@@ -3906,9 +3932,8 @@ fn main() -> Result<()> {
                 part_of,
                 refresh,
                 text_only,
-                as_actor,
             } => {
-                let actor = actor::resolve(as_actor.as_deref()).unwrap_or_default();
+                let actor = actor::resolve(None).unwrap_or_default();
                 let (saved, report) = farm.source_add_reporting(&sources::Request {
                     path,
                     title,
@@ -3940,25 +3965,24 @@ fn main() -> Result<()> {
             SourceAction::Set {
                 source,
                 title,
-                text,
-                as_actor,
+                description,
+                description_file,
             } => {
-                let text = match text.as_deref() {
-                    None => None,
+                let text = match description_file.as_deref() {
+                    None => description,
                     Some("-") => {
                         let mut s = String::new();
                         std::io::Read::read_to_string(&mut std::io::stdin(), &mut s)?;
                         Some(s)
                     }
-                    Some(p) => Some(
-                        std::fs::read_to_string(p)
-                            .with_context(|| format!("--text {p}: not a readable UTF-8 file"))?,
-                    ),
+                    Some(p) => Some(std::fs::read_to_string(p).with_context(|| {
+                        format!("--description-file {p}: not a readable UTF-8 file")
+                    })?),
                 };
                 let how = sources::SetFields {
                     title: title.clone(),
                     text: text.clone(),
-                    actor: actor::resolve(as_actor.as_deref()).unwrap_or_default(),
+                    actor: actor::resolve(None).unwrap_or_default(),
                 };
                 let (dir, changed) = farm.source_set(&source, &how)?;
                 let file = sources::source_file(&dir);
@@ -4025,11 +4049,7 @@ fn main() -> Result<()> {
                 }
             }
         },
-        Command::Promote {
-            attachment,
-            dok,
-            as_actor,
-        } => {
+        Command::Promote { attachment, dok } => {
             let Some((id, name)) = attachment.split_once('/') else {
                 anyhow::bail!("{attachment}: give the attachment as <id>/<file>");
             };
@@ -4039,7 +4059,6 @@ fn main() -> Result<()> {
                     owner: id.to_string(),
                     file: name.to_string(),
                     dok,
-                    as_actor,
                 },
             )?
         }
@@ -4071,7 +4090,7 @@ fn main() -> Result<()> {
             set,
             unset,
             kind,
-            commit,
+            yes: commit,
         } => {
             let kind = query::Kind::parse(&kind)
                 .ok_or_else(|| anyhow::anyhow!("--kind {kind:?}: expected yak or dok"))?;
@@ -4161,11 +4180,11 @@ fn main() -> Result<()> {
                     println!("  {}  {}{skip}", t.id, t.title);
                 }
                 println!("mutation: {mutation}");
-                println!("(dry run — pass --commit to apply)");
+                println!("(dry run — pass --yes to apply)");
                 return Ok(());
             }
 
-            // Safety rule 4: only with --commit do we apply, reusing the same
+            // Safety rule 4: only with --yes do we apply, reusing the same
             // per-id update/reparent path as the id-list commands. update_many /
             // reparent_many exit non-zero if any id failed.
             println!("updating {} yaks: {mutation}", rows.len());
@@ -4317,11 +4336,7 @@ fn main() -> Result<()> {
             };
             print!("{}", sync::run(farm.root(), &opts)?.render());
         }
-        Command::Commit {
-            message,
-            dry_run,
-            as_actor,
-        } => {
+        Command::Commit { message, dry_run } => {
             // Under the farm lock, so a writer's per-change commit cannot
             // land between the read and the stage (yaks-879e); a dry run
             // only reads.
@@ -4332,7 +4347,8 @@ fn main() -> Result<()> {
                 farm.root(),
                 message.as_deref(),
                 dry_run,
-                as_actor.as_deref(),
+                // Only an explicit `--as` stamps a hand edit as an actor's.
+                actor::explicit(),
             )? {
                 commit::Outcome::Nothing => println!("commit: nothing to commit under the farm"),
                 commit::Outcome::Done(plan) => {
@@ -4516,6 +4532,7 @@ fn build_spec(f: FilterFlags) -> Result<FilterSpec> {
         priorities: f.priority,
         tags: normalize_tags(&f.tag),
         herds: f.herd,
+        paths: f.path.paths,
         search: f.search,
         source: f.source,
         due_only: false,
@@ -5018,7 +5035,6 @@ struct YakEditArgs {
     note_file: Option<String>,
     meta: Vec<String>,
     commit: Option<String>,
-    as_actor: Option<String>,
 }
 
 /// `update <id>...`: the same edit applied to each yak.
@@ -5044,7 +5060,6 @@ fn update_yaks(farm: &Farm, ids: &[String], a: YakEditArgs, zone: zone::Zone) ->
         note_file,
         meta,
         commit,
-        as_actor,
     } = a;
     warn_unknown_tags(farm.root(), &add_tag);
     // The sugar flags go first, so a later `--set due=...` wins.
@@ -5059,9 +5074,7 @@ fn update_yaks(farm: &Farm, ids: &[String], a: YakEditArgs, zone: zone::Zone) ->
         let full = resolve_commit_arg(farm.root(), rev, note.is_some(), &meta)?;
         meta.push(("commit".to_string(), full));
     }
-    let actor = note
-        .as_ref()
-        .and_then(|_| actor::resolve(as_actor.as_deref()));
+    let actor = note.as_ref().and_then(|_| actor::resolve(None));
     let edit = TaskEdit {
         title,
         kind,
@@ -5301,7 +5314,7 @@ fn bulk_docs(
             println!("  {}  {}", d.dok.path, d.dok.title());
         }
         println!("mutation: {mutation}");
-        println!("(dry run — pass --commit to apply)");
+        println!("(dry run — pass --yes to apply)");
         return Ok(());
     }
     println!("updating {} doks: {mutation}", docs.len());
@@ -5912,15 +5925,19 @@ fn run_session(farm: &Farm, action: SessionAction) -> Result<()> {
     match action {
         SessionAction::Note {
             title,
-            body,
-            body_file,
+            body:
+                BodyFlags {
+                    description: body,
+                    description_file: body_file,
+                },
             since,
             harness,
         } => {
-            let Some(body) = resolve_text("--body", body, body_file, &mut StdinText::real())?
+            let Some(body) =
+                resolve_text("--description", body, body_file, &mut StdinText::real())?
             else {
                 anyhow::bail!(
-                    "give the note's markdown with --body or --body-file (`-` reads stdin)"
+                    "give the note's markdown with --description or --description-file (`-` reads stdin)"
                 );
             };
             let actor = me()?;
@@ -6078,17 +6095,13 @@ fn run_session(farm: &Farm, action: SessionAction) -> Result<()> {
 }
 
 fn run_dok(farm: &Farm, action: DokAction) -> Result<()> {
-    let under = |p: &doks::Dok, prefix: &Option<String>| {
-        prefix.as_ref().is_none_or(|x| {
-            let x = doks::normalize(x);
-            let x = x.trim_end_matches('/');
-            p.path == x || p.path.starts_with(&format!("{x}/"))
-        })
-    };
+    // `dok list [PREFIX]` and `dok query --path`: one rule, `query::under`.
+    let under = |p: &doks::Dok, prefixes: &[String]| query::under_any(&p.path, prefixes);
     match action {
         DokAction::List { prefix, json } => {
             let all = farm.doks()?;
-            let rows: Vec<&doks::Dok> = all.iter().filter(|p| under(p, &prefix)).collect();
+            let rows: Vec<&doks::Dok> =
+                all.iter().filter(|p| under(p, prefix.as_slice())).collect();
             if json {
                 json::print(&serde_json::Value::Array(
                     rows.iter().map(|p| json::dok_value(p, false)).collect(),
@@ -6112,11 +6125,14 @@ fn run_dok(farm: &Farm, action: DokAction) -> Result<()> {
             kind,
             title,
             set,
-            body,
-            body_file,
+            body:
+                BodyFlags {
+                    description: body,
+                    description_file: body_file,
+                },
         } => {
             let fields = parse_dok_fields(&set, &[])?;
-            let body = resolve_text("--body", body, body_file, &mut StdinText::real())?
+            let body = resolve_text("--description", body, body_file, &mut StdinText::real())?
                 .unwrap_or_default();
             let file = farm.dok_new(&path, kind.as_deref(), title.as_deref(), &fields, &body)?;
             println!("Created {}", doks::normalize(&path));
@@ -6128,8 +6144,11 @@ fn run_dok(farm: &Farm, action: DokAction) -> Result<()> {
             path,
             set,
             unset,
-            body,
-            body_file,
+            body:
+                BodyFlags {
+                    description: body,
+                    description_file: body_file,
+                },
             if_hash,
             old,
             old_file,
@@ -6251,7 +6270,7 @@ fn run_dok(farm: &Farm, action: DokAction) -> Result<()> {
             rows: true,
             kind,
             where_,
-            prefix,
+            path,
             json,
         } => {
             let tests = where_
@@ -6262,7 +6281,7 @@ fn run_dok(farm: &Farm, action: DokAction) -> Result<()> {
             let mut out: Vec<serde_json::Value> = Vec::new();
             for p in all
                 .iter()
-                .filter(|p| under(p, &prefix) && kind.as_ref().is_none_or(|k| &p.kind() == k))
+                .filter(|p| under(p, &path.paths) && kind.as_ref().is_none_or(|k| &p.kind() == k))
             {
                 for row in schemas::table_rows(&p.body) {
                     if tests.iter().all(|w| {
@@ -6306,7 +6325,7 @@ fn run_dok(farm: &Farm, action: DokAction) -> Result<()> {
             rows: false,
             kind,
             where_,
-            prefix,
+            path,
             json,
         } => {
             // The one query tree: `--type` is `type=<T>`, each `--where` a
@@ -6336,7 +6355,7 @@ fn run_dok(farm: &Farm, action: DokAction) -> Result<()> {
             let cx = query::Ctx::empty();
             let rows: Vec<&doks::Dok> = all
                 .iter()
-                .filter(|d| under(&d.dok, &prefix) && node.eval(*d, &cx))
+                .filter(|d| under(&d.dok, &path.paths) && node.eval(*d, &cx))
                 .map(|d| &d.dok)
                 .collect();
             if json {
@@ -6843,14 +6862,9 @@ fn run_attachment(farm: &Farm, action: AttachmentAction) -> Result<()> {
                 }
             }
         }
-        AttachmentAction::Promote {
-            owner,
-            file,
-            dok,
-            as_actor,
-        } => {
+        AttachmentAction::Promote { owner, file, dok } => {
             let (owner, dir) = owner_of(&owner)?;
-            let actor = actor::resolve(as_actor.as_deref()).unwrap_or_default();
+            let actor = actor::resolve(None).unwrap_or_default();
             let to = farm.promote_of(&owner, &file, dok.as_deref(), &actor)?;
             // As its links name it: `<id>/<file>` for a yak's, the farm path
             // for a document's.

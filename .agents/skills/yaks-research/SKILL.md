@@ -23,9 +23,9 @@ A dok is the working knowledge behind the product, and `docs/` is the product's 
 
 ## Find before you write
 
-1. `yaks dok list` (or `--prefix doks/topics/`) to see what exists, and `yaks dok query --type <kind> --where tags=<t>` to filter (a plain value matches equal text, ignoring case and accents; a list field matches when any item does; operators `~text` contains, `<x` `>=x` compare, `!x` not equal, empty = missing or empty: `--where 'renews=<2026-12-01'`; fields are flat, so a dotted key is an error). `yaks list --kind dok,session,source --where ... --search ...` runs the same tests over every kind. `yaks dok types` lists the kinds and their fields.
+1. `yaks dok list` (or `yaks dok list doks/topics`) to see what exists, and `yaks dok query --type <kind> --where tags=<t>` to filter (a plain value matches equal text, ignoring case and accents; a list field matches when any item does; operators `~text` contains, `<x` `>=x` compare, `!x` not equal, empty = missing or empty: `--where 'renews=<2026-12-01'`; fields are flat, so a dotted key is an error). `yaks list --kind dok,session,source --where ... --search ...` runs the same tests over every kind. `yaks dok types` lists the kinds and their fields.
 2. `yaks source list` to see what has been saved (a part is indented under its source; `[uncited]` marks one `yaks check` would flag).
-3. `yaks find <term>` searches everything at once: yak bodies and notes, doks, sources' text and sessions (`--kind doks`, `--scope doks/topics/`, `--regex`). A term is whole words, case and accents ignored (`cafe` finds `café`); `"a phrase"` is found across line breaks; `type:topic` or `tag:x` narrows to documents with that field. `yaks search <term>` lists matching yaks (`--kind dok` for doks), best first, rather than lines; `yaks refs <dok> --incoming` shows what already links a dok.
+3. `yaks find <term>` searches everything at once: yak bodies and notes, doks, sources' text and sessions (`--kind doks`, `--path doks/topics`, `--regex`). A term is whole words, case and accents ignored (`cafe` finds `café`); `"a phrase"` is found across line breaks; `type:topic` or `tag:x` narrows to documents with that field. `yaks search <term>` lists matching yaks (`--kind dok` for doks), best first, rather than lines; `yaks refs <dok> --incoming` shows what already links a dok.
 4. Read only what you need: `yaks peek /doks/x.md#section` prints one section, and `yaks peek code:src/foo.rs#L10-L40` prints lines of code.
 
 Extend an existing dok rather than starting a second one on the same subject. If two doks already overlap, say so on your yak rather than merging them yourself.
@@ -52,7 +52,7 @@ Binary originals make every clone of the repository heavier. `yaks weight` shows
 
 ## Write the dok
 
-- `yaks dok new doks/topics/<kebab-name>.md --type topic --title "..." --set 'tags=[a, b]' --body-file draft.md`. Kinds without a schema: `note` (the default), `topic` (a living dok about one subject), `howto` (steps), `summary` (a digest of one source, citing it).
+- `yaks dok new doks/topics/<kebab-name>.md --type topic --title "..." --set 'tags=[a, b]' --description-file draft.md`. Kinds without a schema: `note` (the default), `topic` (a living dok about one subject), `howto` (steps), `summary` (a digest of one source, citing it).
 - **Folders follow kinds, not subjects.** `doks/topics/` holds `topic` doks about any subject (`doks/projects/`, `doks/people/` likewise for those kinds); a typed kind gets its own folder (`doks/screenshots/` for `type: screenshot`); a subject never gets a folder of its own: give it a tag. A herd's own knowledge goes in `<herd>/doks/`, by the same rule.
 - **Dated doks.** A dok that is about one day (a screenshot, meeting notes, a test run) carries a `date:` field, typed `date` in its kind's schema so `dok query` sorts by it, and a date-prefixed name: `doks/screenshots/2026-03-08-composite-objects.md`. `yaks dok new` stamps every dok `created:` itself; `date:` is the day the dok is about, which can differ.
 - **Cite** every source you relied on in the frontmatter, as Hearth does:

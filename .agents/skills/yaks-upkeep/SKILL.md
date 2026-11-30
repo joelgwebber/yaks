@@ -25,7 +25,7 @@ Link one note of a yak as `[the decision](yaks-1a2b#2026-11-04T22:13:03Z)`: copy
 
 ```sh
 yaks session touched                # what yaks will put in ## Saved
-yaks session note --title "Parser first pass" --body - <<'EOF'
+yaks session note --title "Parser first pass" --description - <<'EOF'
 ## Summary
 
 Built the date parser ([the result](yaks-1a2b#2026-11-04T22:13:03Z)) and wrote up why it rejects partial dates.

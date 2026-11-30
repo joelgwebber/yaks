@@ -48,6 +48,9 @@ pub struct FilterSpec {
     pub due_only: bool,
     /// `--where key=[op]value` field predicates, ANDed (CLI-only).
     pub wheres: Vec<Where>,
+    /// `--path` prefixes: keep documents whose farm path is under one, by
+    /// whole segments ([`query::under`]). Empty = unconstrained (CLI-only).
+    pub paths: Vec<String>,
 }
 
 impl FilterSpec {
@@ -65,6 +68,7 @@ impl FilterSpec {
             || !self.herds.is_empty()
             || self.source.is_some()
             || !self.wheres.is_empty()
+            || !self.paths.is_empty()
     }
 
     /// Whether `status` is inside the status scope: the listed statuses, or
@@ -98,6 +102,9 @@ impl FilterSpec {
             Node::any_of("herd", &self.herds),
             Node::any_of("source", &self.source.iter().collect::<Vec<_>>()),
         ];
+        if !self.paths.is_empty() {
+            parts.push(Node::Rel(Rel::Under(self.paths.clone())));
+        }
         parts.extend(self.wheres.iter().cloned().map(Node::Where));
         for (on, r) in [
             (self.ready_only, Rel::Ready),

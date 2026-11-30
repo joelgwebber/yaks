@@ -202,6 +202,30 @@ pub fn test_values(op: Op, x: &str, values: &[String]) -> bool {
     }
 }
 
+/// Whether the farm path `path` is `prefix` or lies under it, by whole path
+/// segments: `doks` keeps `doks/x.md`, never `dokstuff/x.md`; `doks/topics`
+/// keeps `doks/topics/a.md`. A file named without its `.md` matches too
+/// (`web/yaks/web-1a2b`). A leading `/` or `./` and a trailing `/` are
+/// ignored; an empty prefix keeps everything. The one rule `--path` (the
+/// shared filter, `find`, `dok query`) goes through.
+pub fn under(path: &str, prefix: &str) -> bool {
+    let p = prefix.trim().trim_start_matches("./").trim_matches('/');
+    if p.is_empty() {
+        return true;
+    }
+    let path = path.trim_start_matches('/');
+    path == p
+        || path
+            .strip_prefix(p)
+            .is_some_and(|rest| rest.starts_with('/'))
+        || path.strip_suffix(".md") == Some(p)
+}
+
+/// [`under`] any of `prefixes` (none: everything).
+pub fn under_any(path: &str, prefixes: &[String]) -> bool {
+    prefixes.is_empty() || prefixes.iter().any(|p| under(path, p))
+}
+
 /// The one name a field goes by: lowercased, and the aliases folded
 /// (`tag`, `label`, `labels` are `tags`; `depends`, `deps` are `depends_on`;
 /// `pr` is `prs`).
@@ -236,6 +260,9 @@ pub enum Rel {
     /// Not a dead yak (every other document passes): the default scope of a
     /// list.
     Live,
+    /// The document's farm path is under one of these prefixes ([`under`]):
+    /// `--path`.
+    Under(Vec<String>),
 }
 
 /// A query.
@@ -402,6 +429,7 @@ fn rel(r: &Rel, s: &dyn Subject, cx: &Ctx) -> bool {
             _ => false,
         },
         Rel::Live => s.task().is_none_or(|t| t.status != Status::Dead),
+        Rel::Under(prefixes) => s.values("path").iter().any(|p| under_any(p, prefixes)),
     }
 }
 

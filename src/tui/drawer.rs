@@ -182,6 +182,8 @@ impl Drawer {
             parent: non_empty(&self.parent),
             // CLI-only: the drawer has no `--where` row; keep the view's.
             wheres: self.saved.wheres.clone(),
+            // CLI-only: the drawer has no `--path` row; keep the view's.
+            paths: self.saved.paths.clone(),
             // On multi-herd farms the herd chip row owns this scope; on
             // single-herd farms `herds` stays whatever the view carried in
             // (`from_filter` seeds it from the spec), so nothing is dropped.

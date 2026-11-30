@@ -71,7 +71,12 @@ table only to exclude the local `.edtui` clone.
   The index skips those commits when it dates a file (a rename carries the old time over).
   A new bulk rewrite stamps itself.
 - `src/store.rs` — farm discovery + frontmatter parsing (hand-rolled fast path).
-- `src/main.rs` — clap CLI + command dispatch.
+- `src/main.rs` — clap CLI + command dispatch. Shared flag sets (`FilterFlags`,
+  `PathFlags`, `BodyFlags`, `NoteFlags`) are declared once with a `help_heading`;
+  `-C`, `--as`, `--json` are global on `Cli` (`--json` refused where a command has
+  no own `json` arg).
+- `src/help.rs` — the grouped `yaks --help` (`GROUPS`): a new visible command
+  goes in exactly one group (a test enforces it).
 - `src/farm.rs` — the core facade the CLI and TUI both call.
 - `src/tui/keymap.rs` — the TUI's command table: `Cmd` (dotted names), `Ctx` (a key's
   surface), the static `BINDINGS`, `lookup` and `App::run_cmd`. The non-modal surfaces'

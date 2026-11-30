@@ -1,15 +1,35 @@
 # CLI reference
 
-Run `yaks <command> --help` for full flags. Most read commands accept the shared
-**filter flags** and `--json`; most note-writing and state-transition commands accept `--as <actor>`.
+Run `yaks <command> --help` for full flags. `yaks --help` lists the commands in
+five groups: **Yaks** (create and move yaks), **Find**, **Documents and links**,
+**Coordinate** and **Farm**. A command's own `--help` lists every flag it takes,
+each with a line saying what it does: its own under `Options`, then the shared
+sets it takes (`Filter`, `Write`, `Output`), then the global ones.
 
-**Global flag: `-C <path>`** (like `git -C`; accepted before or after the
-subcommand). Every command runs as if started in `<path>`: farm discovery,
-`status`, `commit`, `init`, `skills`, `tui`. A relative
-`<path>` is resolved against the real cwd; repeated `-C` compose, each relative
-to the previous (`yaks -C a -C b list` runs in `a/b`). A missing path is an
-error naming it. `$YAKS_DIR` still wins over discovery (a relative one is read
-from `<path>`).
+**Global flags** (accepted before or after the subcommand, by every command):
+
+- `-C <path>` (like `git -C`). Every command runs as if started in `<path>`:
+  farm discovery, `status`, `commit`, `init`, `skills`, `tui`. A relative
+  `<path>` is resolved against the real cwd; repeated `-C` compose, each
+  relative to the previous (`yaks -C a -C b list` runs in `a/b`). A missing path
+  is an error naming it. `$YAKS_DIR` still wins over discovery (a relative one is
+  read from `<path>`).
+- `--as <actor>` attributes every write the command makes to `<actor>`: notes,
+  moves, the `Yaks-Actor` trailer of its farm commit (`dok new`, `source add`,
+  `create` too). It wins over `$YAKS_ACTOR`, `git config yaks.actor`, the
+  harness and the git user (`yaks whoami` shows which applies). `brief --as
+  <name>` is different: the worker being briefed.
+- `--json` asks for machine output. A command with a JSON form prints it; one
+  without (yet) refuses with `` `yaks <command>` has no JSON form yet `` and
+  exit 2, writing nothing.
+
+**One body flag.** Everywhere a body is written (`create`, `update`, `dok new`,
+`dok set`, `session note`, `source set`) it is `--description <text>` or
+`--description-file <path>` (`-` reads stdin): the text before the notes.
+`--body` / `--body-file` and `source set --text` are the old names, kept as
+aliases. **Preview by default:** `bulk` and `undo` show what they would do and
+apply with `--yes` (`bulk --commit` is the old name; `update --commit` is a
+code sha).
 
 ## Which farm a command uses
 
@@ -74,7 +94,7 @@ Restart a running `yaks tui` afterwards.
 ## Filter flags (shared)
 
 `--status <s>` · `--type <t>` · `--priority <n>` · `--tag <l>` · `--herd <h>`
-(id prefix) · `--search <query>` · `--where <key=[op]value>` · `--source <url>` (the yak whose own `source:` is that URL) · `--parent-of <id>` (descendants at any depth) · `--ready` ·
+(id prefix) · `--path <prefix>` (the document's farm path is `<prefix>` or under it, by whole segments: `doks/topics` keeps `doks/topics/a.md`, never `doks/topicsx/`; a herd name keeps its yaks and doks; repeatable, as `path:` in a query) · `--search <query>` · `--where <key=[op]value>` · `--source <url>` (the yak whose own `source:` is that URL) · `--parent-of <id>` (descendants at any depth) · `--ready` ·
 `--tangled` · `--needs` (any `needs` value, `human` or `agent`) · `--run-on` (the description or a note has
 run-on lines: adjacent lines that markdown joins into one paragraph, which a tidy splits into blocks; a hard
 break, a list or a code fence is not run-on). They compose (AND across flags, OR within a repeated
@@ -215,7 +235,7 @@ A mention in a yak's description or note is a markdown link that resolves to the
 | `conflicts [--json]` | List farm documents holding a merge conflict to settle: conflict markers in prose, or a dok's `merge_conflicts:`. [Details](#merge-driver) |
 | `undo <commit>... \| --by <actor> [--since <when>]` | Revert farm commits as one new commit. [Details](#undo) |
 | `mv <from> <to>` | Move a dok, or rename a yak's id (`mv <id> <new-id>`; `rename` is the old spelling), and rewrite every link to it. [Details](#moving-things-keeps-links-right) |
-| `find <pattern> [--scope P] [--kind K] [--regex] [--json]` | Full-text search over yaks, doks, sources' text and sessions. [Details](#find) |
+| `find <pattern> [--path P] [--kind K] [--regex] [--json]` | Full-text search over yaks, doks, sources' text and sessions. [Details](#find) |
 | `source add <path> \| list \| mark <id>` | Save outside material as a write-once source; list them; mark one kept on purpose. [Details](#source) |
 | `session note\|touched\|list\|promote` | Session notes: save one at the end of a working session, see what you wrote, list the unreviewed, mark them reviewed. [Details](#session) |
 | `dok list\|new\|query\|row\|types\|define` (and `show`/`set`, the old spellings of `show`/`update`) | The farm's doks: markdown documents under `doks/` or `<herd>/doks/` that are not yaks. [Details](#dok) |
@@ -223,7 +243,7 @@ A mention in a yak's description or note is a markdown link that resolves to the
 | `rename-herd <old> <new>` | Rename a whole herd: migrate every id from one prefix to another (e.g. `yaksrs` → `yaks`), with the herd's doks (`<old>/doks/` → `<new>/doks/`). (`rename-prefix` still works as an alias.) [Details](#moving-things-keeps-links-right) |
 | `merge <path> [--dry-run]` | Merge another farm's yaks (all statuses + attachments, byte for byte) into this one, preserving ids and status. Non-destructive; refuses on id collisions. [Details](#merge) |
 | `merge-driver <base> <ours> <theirs> <path>` | **Internal** (hidden from `--help`): git's merge driver for farm documents. Merges the three versions of a yak or dok into `<ours>` with fields merged by rule, never conflict markers in frontmatter. Needs no farm. [Details](#merge-driver) |
-| `bulk <filter> <mutation>` | Filter-driven field edit. **Dry-run by default**: changes nothing without `--commit`. Requires ≥1 filter flag and ≥1 mutation flag. Field edits, reparent, and `--request <kind>` only. [Details](#bulk) |
+| `bulk <filter> <mutation>` | Filter-driven field edit. **Dry-run by default**: changes nothing without `--yes` (`--commit` is the old name). Requires ≥1 filter flag and ≥1 mutation flag. Field edits, reparent, and `--request <kind>` only. [Details](#bulk) |
 
 ### `create`
 
@@ -306,13 +326,13 @@ Exits 0 on a merge (conflicts included), 1 and leaves `<ours>` untouched when it
 
 `bulk <filter> <mutation>`
 
-Filter-driven field edit. **Dry-run by default** — prints the matched set + the mutation and changes nothing without `--commit`.
+Filter-driven field edit. **Dry-run by default** — prints the matched set + the mutation and changes nothing without `--yes` (`--commit`, the old name, still works).
 
 Requires ≥1 filter flag (never the whole farm) and ≥1 mutation flag (`--add-tag`/`--remove-tag`/`--set-priority`/`--set-type`/`--set key=value`/`--unset key`/`--reparent`/`--unparent`/`--request`). Field edits, reparent, and requests only — no state transitions. `--set`/`--unset` on a yak take any key but a built-in one, as `update --set` does.
 
-`--kind dok` edits doks instead: the filter flags select doks by their fields (`--type`, `--tag`, `--where`, `--search`), and the edits are `--add-tag`, `--remove-tag`, `--set-type`, `--set` and `--unset`, each written as `dok set` writes it. Session notes and sources are refused (yaks writes their frontmatter). Example: `yaks bulk --kind dok --type appliance --where 'renews=<2027-01-01' --add-tag renew-soon --commit`.
+`--kind dok` edits doks instead: the filter flags select doks by their fields (`--type`, `--tag`, `--where`, `--search`), and the edits are `--add-tag`, `--remove-tag`, `--set-type`, `--set` and `--unset`, each written as `dok set` writes it. Session notes and sources are refused (yaks writes their frontmatter). Example: `yaks bulk --kind dok --type appliance --where 'renews=<2027-01-01' --add-tag renew-soon --yes`.
 
-`--request tidy|summarize [--note '<extra>']` queues that canned request on every matched yak, exactly as [`request --kind`](#request) does (one `request` per yak). It combines with the field edits or stands alone. A yak awaiting a human is skipped and listed as skipped (answer it instead); the dry run marks it `(awaiting a human: request skipped)`. Example: `yaks bulk --tag docs --request tidy --commit`.
+`--request tidy|summarize [--note '<extra>']` queues that canned request on every matched yak, exactly as [`request --kind`](#request) does (one `request` per yak). It combines with the field edits or stands alone. A yak awaiting a human is skipped and listed as skipped (answer it instead); the dry run marks it `(awaiting a human: request skipped)`. Example: `yaks bulk --tag docs --request tidy --yes`.
 
 ### `dok`
 
@@ -324,12 +344,12 @@ A dok is markdown with YAML frontmatter in OKF's shape: `type:` (`note`, the def
 
 - `dok list [<prefix>]` prints path, type and title, sorted by path, with the dok's `description:` (its index line: when to read it) on the line below when it has one; `<prefix>` narrows it (`doks/topics`, `yaks/doks`). `--json` adds a `description` (null when none) to each dok, as `show <path> --json` does. `yaks check` lists doks with none.
 - `show <path>` prints the dok (see [`show`](#show)); `dok show <path>` is the old spelling.
-- `dok new <path> [--type T] [--title T] [--set key=value ...] [--body TEXT | --body-file PATH]` creates a dok. The path must be `doks/<parts>.md` or `<herd>/doks/<parts>.md`, every part lowercase-kebab (`a-z`, `0-9`, `-`, and a `.` inside a name, for a version); an existing file is refused. The title defaults to the file name (`heat-pump.md` → `Heat pump`). It is stamped `created:` with the time it was made (UTC, as a yak's), unless `--set created=...` gives one; nothing stamps an `updated:`, which hand edits would leave stale.
-- `update <path>` edits a dok's fields and body (see [`update`](#update)); `dok set <path>` is the old spelling, with `--body`/`--body-file` for `--description`.
-- `dok query [--type T] [--where key=[op]value ...] [--prefix P]` lists doks whose fields match, all tests ANDed, with the shared [`--where` operators](#queries): `key=x` equals (ignoring case and accents; a list field such as `tags` matches when any item does), `key=~text` contains, `key=<x` `<=x` `>x` `>=x` compare (numbers numerically, otherwise as text, so `YYYY-MM-DD` dates order correctly: `--where "renews=<2026-12-01"`), `key=!x` is not equal (a missing field, or a list without `x`, matches), and `key=` is missing or empty. A dotted key (`engagement.pct=>90`) is an error: fields are flat. The same tests filter `--rows` on a column. `yaks list --kind dok --where ...` runs the same query.
+- `dok new <path> [--type T] [--title T] [--set key=value ...] [--description TEXT | --description-file PATH]` creates a dok. The path must be `doks/<parts>.md` or `<herd>/doks/<parts>.md`, every part lowercase-kebab (`a-z`, `0-9`, `-`, and a `.` inside a name, for a version); an existing file is refused. The title defaults to the file name (`heat-pump.md` → `Heat pump`). It is stamped `created:` with the time it was made (UTC, as a yak's), unless `--set created=...` gives one; nothing stamps an `updated:`, which hand edits would leave stale.
+- `update <path>` edits a dok's fields and body (see [`update`](#update)); `dok set <path>` is the old spelling, with `--body`/`--body-file` as old names for `--description`/`--description-file`.
+- `dok query [--type T] [--where key=[op]value ...] [--path P]` lists doks whose fields match, all tests ANDed, with the shared [`--where` operators](#queries): `key=x` equals (ignoring case and accents; a list field such as `tags` matches when any item does), `key=~text` contains, `key=<x` `<=x` `>x` `>=x` compare (numbers numerically, otherwise as text, so `YYYY-MM-DD` dates order correctly: `--where "renews=<2026-12-01"`), `key=!x` is not equal (a missing field, or a list without `x`, matches), and `key=` is missing or empty. A dotted key (`engagement.pct=>90`) is an error: fields are flat. The same tests filter `--rows` on a column. `yaks list --kind dok --where ...` runs the same query.
 - `dok row set <dok>#<key> [--set column=value ...]` creates or updates the row of a **table dok** whose first column is `<key>`; `dok row delete <dok>#<key>` removes it. Only the table's lines change: the rest of the dok is kept byte for byte, untouched rows keep their text, a `|` in a value is written `\|` (and read back), and a column the table lacks is appended to the header, the separator and every row (empty cells). A new row goes at the end, or in place when the rows are already sorted by key (ignoring case). Refused, with what to do, when the dok has no table (the first line starting with `|`, followed by a `| --- |` line) or two rows share the key; `--set` cannot change the key column (delete the row and set a new one); a value is one line.
 
-`--set` values parse like `update --set`: `[a, b]` is a list, `{a: b}` a map. `--body -` reads stdin. Editing a dok by hand is fine; `yaks doctor` checks doks (below). `list` and `query` take `--json`.
+`--set` values parse like `update --set`: `[a, b]` is a list, `{a: b}` a map. `--description -` reads stdin (`--body` is the old name). `dok query --path` keeps doks under a prefix by whole segments (`--prefix` is the old name). Editing a dok by hand is fine; `yaks doctor` checks doks (below). `list` and `query` take `--json`.
 
 **Typed doks.** A kind other than the untyped four can have a schema, `schemas/<type>.md`, saying which fields its doks have, in Hearth's format:
 
@@ -368,13 +388,13 @@ The farm's one tag vocabulary: each known tag with its description, then the tag
 
 ### `find`
 
-`find <pattern> [--regex] [--scope <prefix>]... [--kind yaks|doks|sources|sessions]... [--case-sensitive] [--json]`
+`find <pattern> [--regex] [--path <prefix>]... [--kind yaks|doks|sources|sessions]... [--case-sensitive] [--json]`
 
 One search over the farm's prose. It reads yak files (title, description and notes: the whole file), doks (frontmatter and body), each source's file (`sources/<id>.md`, its provenance and text) and the text files beside it (a directory source's tree, a JSON or code original), and `sessions/**.md`. Binary files and files that are not UTF-8 are skipped. It reads only the files the [derived index](#index) says can match (every file when there is no index, with the same result): on this farm's ~700 yaks (about 10 MB) a search takes well under 0.1 s either way, and on a synthetic 10,000-yak farm about 0.15 s with the index against 0.3 s scanning.
 
 - The pattern is a [query](#queries): whole words, case and accents ignored (`find cafe` finds `café`), `"a phrase"` (found across a line break, reported on the line it starts), `-word` (files without it) and `field:value` scopes on the file's document (`type:topic`, `tag:cli`, `status:shaving`). A file is reported when the whole query matches it, at each line where a word or phrase of it starts (line 1 when only field tests or negations matched). A pattern with no letters or digits is refused.
 - `--regex` searches line by line with a regular expression: `. [a-z] [^x] \d \w \s \b ^ $ ( ) (?: ) | * + ? {n,m}`, ignoring case. A pattern with a lookaround, backreference or inline flag is refused. Matching is linear in the line, so a pattern cannot hang. `--case-sensitive` searches line by line for the literal text, case exact (with `--regex`, the expression matches case exactly). `-i` is accepted and changes nothing.
-- `--scope` keeps paths under a prefix of the farm, repeatable: `doks`, `sources`, a herd name (its yaks and its doks), or a longer prefix such as `doks/topics/vec`. A name without a `/` means that directory (`web` does not match `webby/`).
+- `--path` keeps paths under a prefix of the farm, by whole segments, repeatable: `doks`, `sources`, a herd name (its yaks and its doks), or a longer one such as `doks/topics`. `web` does not match `webby/`, and `doks/topics/vec` does not match `doks/topics/vector.md`. `--scope` is the old name.
 - `--kind` keeps one kind of file, repeatable.
 - Output is a header per file, `path  title` (the yak's, dok's or source's title), then `path:line: text` per matching line (`line` counts the file's own lines, frontmatter included), text trimmed to about 160 characters around the match. Files come yaks, doks, sources, sessions, each sorted by path.
 - `--json` gives `[{path, kind, title, line, text}]`, `kind` being a `--kind` value; `[]` when nothing matched.
@@ -384,7 +404,7 @@ One search over the farm's prose. It reads yak files (title, description and not
 
 ### `source`
 
-`source add <path> [--title T] [--url URL] [--text FILE] [--part-of sources/<id>.md] [--refresh] [--text-only]` · `source list [--json]` · `source set <id> [--title T] [--text FILE]` · `source mark <id> (--uncited WHY | --superseded-by <id> | --clear)` · `promote <id>/<file> [--dok <path>]`
+`source add <path> [--title T] [--url URL] [--text FILE] [--part-of sources/<id>.md] [--refresh] [--text-only]` · `source list [--json]` · `source set <id> [--title T] [--description-file FILE]` · `source mark <id> (--uncited WHY | --superseded-by <id> | --clear)` · `promote <id>/<file> [--dok <path>]`
 
 A **source** is a snapshot of material from outside the farm, written once and cited from doks (`sources:`) and yaks (a link). It is one markdown file, `sources/<id>-<slug>.md`, the **id** being `<YYYY-MM-DD>-<first 8 hex of its sha256>` and the **slug** a readable suffix from its title (lowercase ASCII letters and digits joined by hyphens, at most 48 characters cut on a word, `untitled` when the title has none; `Hello, World!` gives `-hello-world`). The id is the source's identity; the slug only makes a tree listing readable. The file's frontmatter says what it is and where it came from: `type: source`, `title`, `description`, `file` (the original kept beside it, when there is one), `file_count` (a directory), `media_type`, `size`, `sha256`, `previous_sha256` (after a refresh), `part_of`, `skipped:` (what a directory's walk left out), a `sources:` entry (`resource`, `last_modified`, `retrieved`; a local file's `resource` is its file name, never an absolute path, and no `host` is recorded, since a shared farm's readers can use neither; `--url` or, for `promote`, the attachment's `<id>/<file>` is the resource when there is one) and `generated: {by, at}` (Hearth's fields). Its body is the text you read: a markdown or plain-text original is the body itself and is not kept twice; with `--text` the body is your conversion (HTML and PDF are not text: yaks never treats markup as its text) and the original is kept; another text type (JSON, CSV, code) is kept, with a fenced copy as the body; a binary with no text is kept, and the body says to save it again with `--text`. What is kept goes in the directory beside the file, `sources/<id>-<slug>/`, the pattern a dok's and a yak's attachments follow; a directory source's tree goes there as it was, so its own relative links work, and its body links the tree (or is your `--text` summary of it). A link to a heading of the text is `/sources/<id>.md#heading`, and whoever follows it sees the provenance at the top of the same page.
 
@@ -395,13 +415,13 @@ A **source** is a snapshot of material from outside the farm, written once and c
 - **One file for text.** A markdown or plain-text original is the source's body, kept once. `--text-only` does the same for any text file (a JSON export, a code file) whose text is all you want: no copy of the original is kept beside it. It is refused for a directory, for a file that is not text or not UTF-8, and together with `--text`; it works with `--refresh`.
 - **Living sources.** A source is a snapshot, so by default a changed page is a second source. For material that changes under a stable URL (a shared document, a wiki page), `source add <file> --url <URL> --refresh` updates in place: the source whose resource is `<URL>` keeps its name and id (the slug is not changed when the title is: a rename would break every link), takes the new text, original, `sha256` and `size`, and records the hash it replaced as `previous_sha256`; its title and `part_of` are kept unless you give new ones; the file has the current title, which `source list` and `mark` show. Unchanged content reports `Already saved:` and writes nothing; a new URL is saved as a new source (so one command creates and refreshes), and `--refresh` without `--url`, or with a URL that more than one source names, is refused. Citations of the source stay valid, and the farm's git history keeps the earlier versions. The id's `-<sha8>` is the hash it was first saved with, so saving the same content again finds a source by the `sha256:` in its frontmatter, not by its id. yaks still fetches and converts nothing: a skill (or you) fetches the document and hands yaks the file, and nothing refreshes by itself.
 - `source list` prints the directory, media type, title and resource, oldest first. A part (saved with `--part-of`) is indented under its source with `└`, and a marker ends the row of a source `yaks check` would act on: `[uncited]` on the head of a family that no dok or yak cites (the parts have none: the family is one), `[kept uncited: <why>]` and `[superseded by <id>]` for the marks `source mark` sets. The citation rule is `check`'s own, so the two agree. `--json` is unchanged (`fields.part_of`, `fields.uncited`, `fields.superseded_by` carry the same facts).
-- `source set <id> [--title <title>] [--text <file>]` corrects a source in place, as one commit: its title, the one field a person would fix, and/or its text, the body (`--text -` reads stdin). New text is for a source that had none or had a poor one (a scan OCR'd later, a better conversion): it replaces the body and stamps `text_updated: {by, at}`; the provenance, `sha256` and any original kept beside the file stay as saved, so a save of the same bytes still finds the source. Give at least one of the two. `<id>` is as for `source mark`: the id with or without its slug, `sources/<id>`, or `sources/<id>.md`. The file keeps its name, slug and all, since a rename would break every link to it, so `source list` shows the new title and the tree still shows the old slug. An empty or multi-line title, empty text and a missing source are refused, with nothing written; the same title reports `No changes`. `source add` of the same bytes never retitles (see above).
+- `source set <id> [--title <title>] [--description-file <file> | --description <text>]` corrects a source in place, as one commit: its title, the one field a person would fix, and/or its text, the body (`--description-file -` reads stdin; `--text` is the old name). New text is for a source that had none or had a poor one (a scan OCR'd later, a better conversion): it replaces the body and stamps `text_updated: {by, at}`; the provenance, `sha256` and any original kept beside the file stay as saved, so a save of the same bytes still finds the source. Give at least one of the two. `<id>` is as for `source mark`: the id with or without its slug, `sources/<id>`, or `sources/<id>.md`. The file keeps its name, slug and all, since a rename would break every link to it, so `source list` shows the new title and the tree still shows the old slug. An empty or multi-line title, empty text and a missing source are refused, with nothing written; the same title reports `No changes`. `source add` of the same bytes never retitles (see above).
 - `source mark <id> (--uncited "<why>" | --superseded-by <id> | --clear)` keeps a source off `yaks check`'s list of uncited sources, by writing the field it honours in the source's file (`uncited: <why>` or `superseded_by: sources/<id>.md`) as one commit. `<id>` is the source's id (with or without its slug), `sources/<id>`, or `sources/<id>.md`; `--superseded-by` takes the same forms for the newer source. One mark at a time: setting one replaces the other, and `--clear` removes either. A missing source, a `--superseded-by` that does not exist or names the source itself, and an empty reason are refused, with nothing written. Marking one source of a `--part-of` family keeps the whole family off the list, as a citation would. It is only a mark: the source stays, and so does its history.
 - `attachment promote <owner> <file>` (old spelling `promote <id>/<file>`) turns an attachment of a yak, dok or session note into a source (resource `<owner>/<file>`); `--dok doks/<path>.md` turns a markdown attachment into a dok instead (given `type: note` and a title when it has no frontmatter). The attachment is removed and every link to it, in any yak, markdown attachment, dok, session note or source, now points at the new place (see [moving things](#moving-things-keeps-links-right)); a markdown attachment promoted to a dok has its bare sibling links (`shot.png`) rewritten to the farm-root path (`/<herd>/yaks/<id>/shot.png`) so they keep naming the yak's attachments.
 
 ### `session`
 
-`session note --title T (--body - | --body-file F) [--since WHEN] [--harness H]` · `session touched [--since WHEN] [--by ACTOR] [--json]` · `session list [--unreviewed] [--since DATE] [--where key=[op]value ...] [--json]` · `session promote <path>...`
+`session note --title T (--description - | --description-file F) [--since WHEN] [--harness H]` · `session touched [--since WHEN] [--by ACTOR] [--json]` · `session list [--unreviewed] [--since DATE] [--where key=[op]value ...] [--json]` · `session promote <path>...`
 
 A **session note** is a short account of one working session, kept so a later review can move what it learned into doks and a weekly reflection can learn from how sessions go. The `yaks-upkeep` skill says when to write one and what goes in it; this is the mechanics.
 
@@ -820,7 +840,7 @@ The index behind `search`, `find`, `list --search`, `refs --incoming` and `--sor
 
 A document's modified time is when git says it last changed *on purpose*: the time of the newest commit that touched its file, skipping any commit with a `Mechanical:` trailer. A file with uncommitted changes (or outside git) counts as of its own file time. It is what `--sort modified` orders by and what `modified` (RFC 3339, UTC) holds in the `--json` rows of `list` and `search`, for yaks and every other kind. A yak's `updated:` field is unchanged and still written.
 
-`Mechanical: <why>` is a git trailer yaks writes on the commits that change many files without changing what any of them says: `mv` (and `rename`), `rename-herd`, `attachment promote`, `attachment rename`, `bulk --commit` (yaks and doks), the id-clash repair `sync` makes, and `migrate`. It sits beside `Yaks-Actor:`. A file renamed by such a commit keeps its old file's time, so renaming a yak does not make it the newest. Stamp your own bulk rewrite the same way (`git commit -m '...' -m 'Mechanical: reformat'`); any value counts.
+`Mechanical: <why>` is a git trailer yaks writes on the commits that change many files without changing what any of them says: `mv` (and `rename`), `rename-herd`, `attachment promote`, `attachment rename`, `bulk --yes` (yaks and doks), the id-clash repair `sync` makes, and `migrate`. It sits beside `Yaks-Actor:`. A file renamed by such a commit keeps its old file's time, so renaming a yak does not make it the newest. Stamp your own bulk rewrite the same way (`git commit -m '...' -m 'Mechanical: reformat'`); any value counts.
 
 ### `migrate`
 

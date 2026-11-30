@@ -225,16 +225,18 @@ fn kind_flag_limits_what_is_searched() {
 }
 
 #[test]
-fn scope_keeps_a_directory_or_a_path_prefix() {
+fn path_keeps_whole_path_segments() {
     let (f, _) = stocked("scope");
     assert_eq!(
-        paths(&f.find_json(&["quokka", "--scope", "doks"])),
+        paths(&f.find_json(&["quokka", "--path", "doks"])),
         ["doks/topics/marsupials.md"]
     );
     assert_eq!(
-        paths(&f.find_json(&["quokka", "--scope", "doks/topics/marsu"])),
+        paths(&f.find_json(&["quokka", "--path", "doks/topics"])),
         ["doks/topics/marsupials.md"]
     );
+    // Whole segments, as `path:` in a query: a partial name is no match.
+    assert_eq!(f.find(&["quokka", "--path", "doks/topics/marsu"]).0, 1);
     assert_eq!(
         paths(&f.find_json(&["quokka", "--scope", "web"])),
         ["web/doks/field-notes.md"]

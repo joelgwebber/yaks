@@ -96,7 +96,7 @@ pub fn find(root: &Path, opts: &Options) -> Vec<Hit> {
     hits
 }
 
-/// The files to read, in output order, after the `--kind` and `--scope` filters.
+/// The files to read, in output order, after the `--kind` and `--path` filters.
 fn candidates(root: &Path, opts: &Options) -> Vec<(Kind, String, PathBuf)> {
     let wants = |k: Kind| opts.kinds.is_empty() || opts.kinds.contains(&k);
     let rel_of = |p: &Path| {
@@ -184,20 +184,11 @@ fn walk_text(dir: &Path, out: &mut Vec<PathBuf>) {
     }
 }
 
-/// Whether farm-relative `rel` is inside any of `scopes`. A scope is a path
-/// prefix (`doks/topics/vec` matches `doks/topics/vector-search.md`); one
-/// with no `/` names a directory (a herd, `doks`, `sources`), so `web` means
-/// `web/` and never matches `webby/`. No scopes matches everything.
+/// Whether farm-relative `rel` is under any of `scopes` (`--path`), by whole
+/// path segments: [`crate::query::under`], the rule every `--path` uses.
+/// No scopes matches everything.
 pub fn scope_matches(scopes: &[String], rel: &str) -> bool {
-    scopes.is_empty()
-        || scopes.iter().any(|s| {
-            let s = s.trim_start_matches('/');
-            if s.contains('/') {
-                rel.starts_with(s)
-            } else {
-                rel.starts_with(&format!("{s}/"))
-            }
-        })
+    crate::query::under_any(rel, scopes)
 }
 
 /// Scan one file; a file that is not UTF-8 text (or has a NUL byte) is skipped.
@@ -1021,12 +1012,14 @@ mod tests {
     }
 
     #[test]
-    fn scopes_are_directory_names_or_path_prefixes() {
+    fn scopes_are_whole_path_segments() {
         let s = |v: &[&str]| v.iter().map(|x| x.to_string()).collect::<Vec<_>>();
         assert!(scope_matches(&[], "anything"));
         assert!(scope_matches(&s(&["web"]), "web/yaks/web-1.md"));
         assert!(!scope_matches(&s(&["web"]), "webby/yaks/x.md"));
-        assert!(scope_matches(
+        assert!(scope_matches(&s(&["doks/topics"]), "doks/topics/vector.md"));
+        // A partial segment is not a match (as `path:` in a query).
+        assert!(!scope_matches(
             &s(&["doks/topics/vec"]),
             "doks/topics/vector.md"
         ));

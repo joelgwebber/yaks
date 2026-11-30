@@ -1,5 +1,5 @@
 //! Resolving the actor a note or block should be attributed to. Shared by the
-//! CLI (`update --as`, `ask`/`answer`) and the TUI (auto-attributed comments) so
+//! CLI (the global `--as`, [`set_explicit`]) and the TUI (auto-attributed comments) so
 //! both surfaces agree on one precedence: an explicit value wins, then
 //! `$YAKS_ACTOR` (a harness/coordinator can pin it once per worker), then the
 //! checkout's own `git config yaks.actor` (`yaks whoami --set`, yaks-5d1c: a
@@ -8,7 +8,23 @@
 //! then the git `user.name` (free attribution for interactive human use).
 //! `None` writes a bare, unattributed note. Attribution, never ownership.
 
+use std::sync::OnceLock;
 use std::sync::atomic::{AtomicBool, Ordering};
+
+/// The global `--as <actor>` (yaks-b2e9): set once by the CLI after parsing,
+/// so every resolution in the process, a handler's, a per-change commit's
+/// trailer, the TUI's, sees it as the explicit value.
+static EXPLICIT: OnceLock<String> = OnceLock::new();
+
+/// Record the global `--as` value. The first call wins; the CLI makes one.
+pub fn set_explicit(name: &str) {
+    let _ = EXPLICIT.set(name.to_string());
+}
+
+/// The global `--as` value, when one was given.
+pub fn explicit() -> Option<&'static str> {
+    EXPLICIT.get().map(String::as_str)
+}
 
 /// The git config key holding this checkout's actor name.
 pub const CONFIG_KEY: &str = "yaks.actor";
@@ -160,7 +176,7 @@ pub fn resolve(explicit: Option<&str>) -> Option<String> {
 /// [`resolve`] plus where the name came from (`yaks whoami`).
 pub fn resolve_detail(explicit: Option<&str>) -> Option<(String, Source)> {
     resolve_full(
-        explicit,
+        explicit.or(self::explicit()),
         std::env::var("YAKS_ACTOR").ok().as_deref(),
         || git_config(&["config", "--get", CONFIG_KEY]),
         |var| std::env::var(var).ok(),

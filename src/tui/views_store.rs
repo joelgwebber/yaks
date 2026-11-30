@@ -162,6 +162,7 @@ pub(crate) fn spec_from_json(d: Option<&Value>) -> FilterSpec {
         source: None,
         // CLI-only, like `source`.
         wheres: Vec::new(),
+        paths: Vec::new(),
         search: opt_str("search"),
         ready_only: d
             .get("ready_only")

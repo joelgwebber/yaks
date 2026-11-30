@@ -87,8 +87,12 @@ when all of them are shorn (or dead), and *tangled* otherwise.
 
 ## Commands
 
-`yaks -C <path> <command>` (global, like `git -C`) runs any command as if started
-in `<path>`.
+`yaks --help` lists the commands in five groups (Yaks, Find, Documents and
+links, Coordinate, Farm); `yaks <command> --help` lists every flag a command
+takes. Three flags are global, before or after the command:
+`-C <path>` (like `git -C`) runs it as if started in `<path>`; `--as <actor>`
+attributes its writes; `--json` asks for machine output (refused by a command
+with no JSON form).
 
 | Command | What it does |
 |---------|--------------|
@@ -118,7 +122,7 @@ in `<path>`.
 | `yaks show\|update\|mv\|refs <id-or-path>` | the verbs take a yak id or any document's farm path (`doks/x.md`, `sessions/…`, `sources/<id>`): `show <path>` prints the document and its hash, `update <dok>` edits its fields and body (`--set`, `--old/--new`, `--if-hash`; `dok set` is the old spelling), `mv <id> <new-id>` renames a yak (old: `rename`) and `mv <dok> <path>` moves a dok, links following |
 | `yaks attachment list\|rename\|promote <owner>` | the attachments of a yak, dok or session note: list them, rename one (links follow), make one a source (old: `rename-attachment`, `promote`) |
 | `yaks search <q>` | search yaks (or `--kind dok`) with a query: whole words, accents and case ignored, `"phrases"`, `-word`, `tag:`/`status:` scopes; best match first, dead yaks included |
-| `yaks find <pattern>` | full-text search over yak bodies and notes, doks, sources' text and sessions, with the same query as `search` (or `--regex`): `path:line: text` per match; `--scope`, `--kind`, `--regex`, `--json` (exit 1 when nothing matches) |
+| `yaks find <pattern>` | full-text search over yak bodies and notes, doks, sources' text and sessions, with the same query as `search` (or `--regex`): `path:line: text` per match; `--path`, `--kind`, `--regex`, `--json` (exit 1 when nothing matches) |
 | `yaks sheds [--all]` | who is working on what, read from the farm alone: one row per actor (the `[actor]` stamp on notes and moves), so a synced farm reads the same on every machine. Per actor: `shaving` the yaks it holds the claim on (the most recent writer since the yak moved into `shaving`, or the `for:` of that move), `asking` its yaks with `needs: human`, `recent` the others it wrote (newest first, status now), and `active` (wrote within 2 hours) / `stale` (holds a shaving yak, quiet longer) / `idle`. Each actor's latest checkpoint branch shows as `branch <b> @ <sha> (<ago>)`. A first line says how far the farm branch is ahead of or behind its upstream, when the upstream last changed and when this farm last fetched (never fetches). Idle actors with no claim and no ask are only counted unless `--all`. Read-only; `--json` (`farm`, `sheds[]` with `checkpoint`, `working`, `asking`, `touched`) |
 | `yaks log` | timestamped notes and status moves across a filtered set, oldest first (an activity log); `--since`/`--by` narrow it |
 | `yaks dep` / `reparent` | edit dependencies / move under a new parent |
@@ -147,8 +151,7 @@ in `<path>`.
 Add `--json` to any query command for machine-readable output. The
 state-transition verbs (`shave`, `shorn`, `regrow`, `slaughter`, `revive`) plus
 `update` and `reparent` accept **multiple ids** and apply the same change to
-each. Note-writing commands (`update`, `ask`, `answer`) and the state-transition
-verbs take `--as <actor>` to attribute the note or move (falling back to
+each. Every write takes `--as <actor>` to attribute the note, move or farm commit (falling back to
 `$YAKS_ACTOR`, then the checkout's `git config yaks.actor` from `yaks whoami
 --set`, then the harness identity, then the git user). Every move appends
 a `moved: <from> -> <to>` entry to the yak, stamped like a note.
@@ -159,12 +162,12 @@ a `moved: <from> -> <to>` entry to the yak, stamped like a note.
 (`--add-tag`, `--remove-tag`, `--set-priority`, `--set-type`, `--set`, `--unset`,
 `--reparent`, `--unparent`, `--request tidy|summarize`) *applies* the change to each;
 `--kind dok` edits doks the same way (tags, type, `--set`/`--unset`). It is
-**dry-run by default**: without `--commit` it just prints the matched set and
+**dry-run by default**: without `--yes` it just prints the matched set and
 the intended mutation, changing nothing. It refuses to run without at least one
 filter flag (so it never touches the whole farm) and without at least one
 mutation flag. It only edits fields, reparents and queues requests (skipping a
 yak awaiting a human) — no state transitions (use `shave`/`shorn`/etc. for
-those). Example: `yaks bulk --tag auth --set-priority 1 --commit`.
+those). Example: `yaks bulk --tag auth --set-priority 1 --yes`.
 
 ## Interactive TUI
 
