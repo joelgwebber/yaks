@@ -5,7 +5,7 @@ status: shaving
 type: feature
 priority: 2
 created: '2026-11-27T02:38:25Z'
-updated: '2026-11-30T05:40:24Z'
+updated: '2026-11-30T05:40:25Z'
 parent: yaks-7e32
 depends_on:
 - yaks-8fb0
@@ -179,3 +179,5 @@ Docs: `docs/tui.md` (views, the pane shell, the `F` cycle, the scrolled header, 
 landed: [d37633ca](https://github.com/joelgwebber/yaks/commit/d37633cab2fe0bcd1510567f37c9696866c8b0d7) yaks-fe9b: one row identity keyed by link destination, one pane shell and field renderer; All replaces Recent (yaks-7350); F cycles three scopes (yaks-59be)
 
 ![all](yaks-fe9b/all.png "Yakherd check: All (pinned, 4th tab) on a copy of the real farm")
+
+![yak](yaks-fe9b/yak.png "Yakherd check: a yak scrolled, with the one fixed header row")
