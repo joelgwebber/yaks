@@ -5,7 +5,7 @@ status: shaving
 type: task
 priority: 2
 created: '2026-11-27T02:38:26Z'
-updated: '2026-11-30T22:22:00Z'
+updated: '2026-11-30T22:46:27Z'
 parent: yaks-7e32
 depends_on:
 - yaks-3b08
@@ -103,3 +103,9 @@ Progress (21:50Z): builds.
 - `Task::updated` removed; writers stop stamping; `recur::plan` takes the modified time; TUI detail shows `Modified:` from the index; Shorn/flat sorts by modified time; drafts' staleness is the yak's content hash; JSON `updated` filled from the modified time (contract 3).
 
 Next: `sources:` links, TUI autolinks, `migrate11`.
+
+#### 2026-11-30T22:46:27Z
+
+*schema11-1*
+
+Progress (23:00Z): `src/migrate11.rs` in; `store::SCHEMA` = 11. First full rehearsal on a fresh clone (`/tmp/s11-ev/rehearse.sh`): 3 commits (move 1285 R100; links 958 + 3751 mentions; fields), doctor = the 3 baseline findings, `list --sort modified --all` byte-identical before/after, a second `migrate` is a no-op. Found and fixed one bug on the way (a relative `yaks/yaks/<id>/x` link from the farm root was not read as the yak's attachment, so the move broke it). Now: 53 unit tests that assume the unsharded path or `updated`.
