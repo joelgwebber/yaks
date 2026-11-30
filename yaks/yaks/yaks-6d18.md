@@ -5,7 +5,7 @@ status: shaving
 type: bug
 priority: 3
 created: '2026-11-30T20:38:49Z'
-updated: '2026-11-30T20:38:49Z'
+updated: '2026-11-30T20:38:50Z'
 parent: yaks-9bcd
 tags:
 - tests
@@ -20,3 +20,9 @@ Evidence: the full gate leaves no new directory in `~/Library/Caches/yaks/index/
 *herd-unify · kind: move · from: hairy · to: shaving · thread: ksQQvf9tyN_TT6-lYi87QcE1GpLOAHx7AZIBxBCA0aLJyrhJPreUvVwLftHG*
 
 moved: hairy -> shaving
+
+#### 2026-11-30T20:38:50Z
+
+*herd-unify*
+
+Claim (yakherd `herd-unify`). Owner: worker `leak-1` (claude-haiku-5-5: a mechanical test fix), base `b2b9c256`. Scope: `tests/*.rs` and `tests/common/` only. Judge: the yakherd.
