@@ -16,7 +16,7 @@ use anyhow::{Result, bail};
 use serde_json::{Value, json};
 use std::path::{Path, PathBuf};
 
-use crate::{doks, model::Status, sources, store};
+use crate::{doks, sources, store};
 
 /// Where a match was found; also the values of `--kind`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
@@ -211,7 +211,7 @@ fn scan(root: &Path, kind: Kind, rel: &str, abs: &Path, pat: &Pattern, hits: &mu
 /// a source (its file, or a file beside it) the title in its file.
 fn title_of(root: &Path, kind: Kind, rel: &str, text: &str) -> String {
     match kind {
-        Kind::Yaks => store::parse_task(text, Status::Hairy)
+        Kind::Yaks => crate::model::Task::parse(text)
             .map(|t| t.title)
             .unwrap_or_default(),
         Kind::Doks | Kind::Sessions => doks::Dok::parse(rel, text).title(),

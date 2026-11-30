@@ -128,8 +128,7 @@ mod tests {
             prs: vec![],
             needs: None,
             verify: None,
-            extra: Default::default(),
-            body,
+            doc: crate::document::Document::new("", Default::default(), body),
         }
     }
 

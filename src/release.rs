@@ -924,7 +924,7 @@ pub fn stale_blocks(
         let (Some((a, b)), now) = (block_span(&d.body), block(&report)) else {
             continue;
         };
-        if d.body[a..b] != now {
+        if d.body[a..b].trim_end_matches('\n') != now.trim_end_matches('\n') {
             let version = d.str_field("version").unwrap_or_else(|| {
                 let stem = d.path.rsplit('/').next().unwrap_or(&d.path);
                 stem.strip_suffix(".md").unwrap_or(stem).to_string()
@@ -966,8 +966,7 @@ mod tests {
             prs: vec![],
             needs: None,
             verify: None,
-            extra: Default::default(),
-            body,
+            doc: crate::document::Document::new("", Default::default(), body),
         }
     }
 
@@ -1144,7 +1143,7 @@ mod tests {
         let dok = Dok::parse("doks/releases/v1.md", &text);
         let out = dok_for(Path::new("/x"), Some(dok), &d, "NEW\n").unwrap();
         assert!(
-            out.body.starts_with("# T\n\nprose\n\nNEW\n\ntail\n"),
+            out.body.starts_with("# T\n\nprose\n\nNEW\n\ntail"),
             "{}",
             out.body
         );

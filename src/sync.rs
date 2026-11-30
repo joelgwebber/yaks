@@ -223,7 +223,7 @@ fn added_yaks(root: &Path, base: &str, tip: &str) -> Result<BTreeSet<String>> {
 /// The `created:` stamp of the yak at `path` in `rev`.
 fn created_at(root: &Path, rev: &str, path: &str) -> Result<Option<String>> {
     let text = ok(root, &["show", &format!("{rev}:./{path}")])?;
-    Ok(store::parse_task(&text, crate::model::Status::Hairy).and_then(|t| t.created))
+    Ok(crate::model::Task::parse(&text).and_then(|t| t.created))
 }
 
 /// Two machines can mint one random id between syncs (yaks-0b10): the same yak

@@ -199,13 +199,7 @@ pub fn plan(root: &Path) -> Result<Plan> {
             out.refs.entry(id).or_insert_with(|| r.clone());
         }
         out.refs.insert(name, r);
-        let text = crate::doks::Dok {
-            path: source_file(&s.dir),
-            fields,
-            body,
-            has_frontmatter: true,
-        }
-        .render();
+        let text = crate::doks::Dok::new(source_file(&s.dir), fields, body).render();
         out.converts.push(Convert {
             dir: s.dir.clone(),
             is_dir,

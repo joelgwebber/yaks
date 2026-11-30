@@ -1092,9 +1092,13 @@ impl Farm {
     /// Tasks matching `spec`, grouped by status then id (the `list`/`search` view).
     pub fn list(&self, spec: FilterSpec, include_dead: bool) -> Result<Vec<Task>> {
         let tasks = store::load(&self.root, &EVERY)?;
-        let mut rows: Vec<Task> = filter::apply(&tasks, &spec, include_dead)
+        // The matching rows are moved out of the load, not cloned: the TUI
+        // lists the whole farm at startup.
+        let keep = filter::mask(&tasks, &spec, include_dead);
+        let mut rows: Vec<Task> = tasks
             .into_iter()
-            .cloned()
+            .zip(keep)
+            .filter_map(|(t, k)| k.then_some(t))
             .collect();
         rows.sort_by(|a, b| {
             rank(a.status)
@@ -1529,7 +1533,7 @@ impl Farm {
                 .unwrap_or(&path)
                 .display()
                 .to_string();
-            if let Some(task) = store::parse_task(&text, Status::Hairy) {
+            if let Some(task) = crate::model::Task::parse(&text) {
                 // Not at its path, and no file there: misplaced. With a file
                 // at its path it is a second copy, reported as a duplicate.
                 let want = store::task_path(&self.root, &task.id);
@@ -1564,7 +1568,7 @@ impl Farm {
             let Ok(text) = std::fs::read_to_string(&path) else {
                 continue;
             };
-            if let Some(task) = store::parse_task(&text, Status::Hairy) {
+            if let Some(task) = crate::model::Task::parse(&text) {
                 let name = path
                     .file_name()
                     .and_then(|s| s.to_str())
@@ -1751,7 +1755,7 @@ impl Farm {
                     .chain(crate::recur::KEYS.iter())
                     .copied()
                     .collect();
-                for w in crate::schemas::check(&s, &t.extra, &known) {
+                for w in crate::schemas::check(&s, &t.extra(), &known) {
                     issues.push(Issue {
                         kind: IssueKind::SchemaMismatch,
                         message: format!("{}: {w}", t.id),
@@ -2149,16 +2153,19 @@ impl Farm {
             prs: dedup_prs(new.prs),
             needs: None,
             verify: new.verify,
-            extra: {
-                let mut extra = Fields::default();
-                for (k, v) in &new.fields {
-                    if *v != Value::Null {
-                        extra.set(k, v);
+            doc: crate::document::Document::new(
+                "",
+                {
+                    let mut extra = Fields::default();
+                    for (k, v) in &new.fields {
+                        if *v != Value::Null {
+                            extra.set(k, v);
+                        }
                     }
-                }
-                extra
-            },
-            body,
+                    extra
+                },
+                body,
+            ),
         };
         store::write::save(&self.root, &task)?;
         Ok(CreateOutcome::Created(Box::new(task)))
@@ -2229,13 +2236,13 @@ impl Farm {
             changed = true;
         }
         for (k, v) in &edit.fields {
-            let before = task.extra.raw(k).map(<[String]>::to_vec);
+            let before = task.fields.raw(k).map(String::from);
             if *v == Value::Null {
-                task.extra.remove(k);
+                task.fields.remove(k);
             } else {
-                task.extra.set(k, v);
+                task.fields.set(k, v);
             }
-            changed |= task.extra.raw(k).map(<[String]>::to_vec) != before;
+            changed |= task.fields.raw(k).map(String::from) != before;
         }
         if let Some(n) = edit.note {
             let ts = store::now_iso();
@@ -2276,7 +2283,7 @@ impl Farm {
             return Ok(SnoozeOutcome::Finished(task.status));
         }
         let was = crate::recur::due(&task).map(crate::recur::When::render);
-        task.extra
+        task.fields
             .set(crate::recur::DUE, &Value::Plain(due.to_string()));
         let text = match &was {
             Some(w) => format!("snoozed until {due} (was due {w})"),
@@ -2394,7 +2401,7 @@ impl Farm {
         let mut dok = dok;
         dok.body = self.stored(&dok.body, crate::links::From::Dok(&dok.path), None);
         crate::doks::save(&self.root, &dok)?;
-        Ok(dok.path)
+        Ok(dok.0.path)
     }
 
     /// Stamp `promoted: <day>` on each session note in `paths` (one commit
@@ -2650,7 +2657,7 @@ impl Farm {
                     crate::links::From::Dok(&dok),
                 );
                 let mut p = crate::doks::Dok::parse(&dok, &text);
-                if !p.has_frontmatter {
+                if !p.has_frontmatter() {
                     p = crate::doks::new_dok(&self.root, &dok, None, None, &[], &text)?;
                 }
                 p.path = dok.clone();
@@ -2988,7 +2995,7 @@ impl Farm {
         let zone = self.zone();
         let mut candidates: Vec<String> = store::load(&self.root, &[Status::Shorn])?
             .into_iter()
-            .filter(|t| t.extra.contains(recur::EVERY))
+            .filter(|t| t.fields.contains(recur::EVERY))
             .map(|t| t.id)
             .collect();
         candidates.sort();
@@ -3051,8 +3058,8 @@ impl Farm {
                     continue;
                 };
                 let stamp = now.format("%Y-%m-%dT%H:%M:%SZ").to_string();
-                t.extra.set(recur::DUE, &Value::Plain(plan.due.render()));
-                t.extra.set(recur::REGROWN, &Value::Plain(stamp.clone()));
+                t.fields.set(recur::DUE, &Value::Plain(plan.due.render()));
+                t.fields.set(recur::REGROWN, &Value::Plain(stamp.clone()));
                 // Stamped when written, so the note follows the move note.
                 let written = store::now_iso();
                 t.body = store::append_note_meta_in(
@@ -3735,7 +3742,7 @@ mod tests {
         std::fs::create_dir_all(root.join("hairy")).unwrap();
         std::fs::write(
             root.join("hairy/yak-0001.md"),
-            store::write::render(&task("yak-0001", Status::Hairy)),
+            task("yak-0001", Status::Hairy).render(),
         )
         .unwrap();
         match Farm::at(&parent.join(".yaks")) {
@@ -3783,8 +3790,7 @@ mod tests {
             prs: Vec::new(),
             needs: None,
             verify: None,
-            extra: Default::default(),
-            body: String::new(),
+            doc: Default::default(),
         }
     }
 
@@ -4967,6 +4973,7 @@ mod tests {
         let body = store::load_task_by_id(&root, "yak-0002")
             .unwrap()
             .unwrap()
+            .doc
             .body;
         assert!(body.contains("child: yak-0004"), "{body}");
         let notes = store::parse_notes(&body);
@@ -5159,7 +5166,8 @@ mod tests {
     fn doctor_flags_an_invalid_status() {
         let (root, farm) = temp_farm();
         store::write::save(&root, &task("yak-0001", Status::Shorn)).unwrap();
-        let bad = store::write::render(&task("yak-0003", Status::Hairy))
+        let bad = task("yak-0003", Status::Hairy)
+            .render()
             .replace("status: hairy", "status: \"finished\"");
         std::fs::write(store::task_path(&root, "yak-0003"), bad).unwrap();
 
@@ -5387,6 +5395,7 @@ mod tests {
             store::load_task_by_id(root, "yak-0001")
                 .unwrap()
                 .unwrap()
+                .doc
                 .body
         };
         assert!(
@@ -5432,6 +5441,7 @@ mod tests {
             store::load_task_by_id(root, "yak-0001")
                 .unwrap()
                 .unwrap()
+                .doc
                 .body
         };
         assert!(!body(&root).contains("a.png"), "no link added to the yak");
@@ -5483,6 +5493,7 @@ mod tests {
         let b = store::load_task_by_id(&root, "yak-0001")
             .unwrap()
             .unwrap()
+            .doc
             .body;
         assert!(
             b.ends_with("![a](yak-0001/a.png)\n\n[b](yak-0001/b.txt)"),
@@ -5503,6 +5514,7 @@ mod tests {
         let body = store::load_task_by_id(&root, "yak-0001")
             .unwrap()
             .unwrap()
+            .doc
             .body;
         for want in [
             "![shot](yak-0001/shot.png)",
@@ -5525,6 +5537,7 @@ mod tests {
         let body = store::load_task_by_id(&root, "yak-0001")
             .unwrap()
             .unwrap()
+            .doc
             .body;
         assert!(
             body.contains("[build-log](yak-0001/build-log.txt)"),
@@ -5537,6 +5550,7 @@ mod tests {
         let body = store::load_task_by_id(&root, "yak-0001")
             .unwrap()
             .unwrap()
+            .doc
             .body;
         assert!(body.contains("![login](yak-0001/login.png)"), "{body}");
         // ...and the form follows the extension when a rename crosses the line.
@@ -5545,6 +5559,7 @@ mod tests {
         let body = store::load_task_by_id(&root, "yak-0001")
             .unwrap()
             .unwrap()
+            .doc
             .body;
         assert!(body.contains("![notes](yak-0001/notes.png)"), "{body}");
         // A schema-4 `![txt](..)` link (not yet migrated) is rewritten too.
@@ -5556,6 +5571,7 @@ mod tests {
         let body = store::load_task_by_id(&root, "yak-0001")
             .unwrap()
             .unwrap()
+            .doc
             .body;
         assert_eq!(body, "[ci](yak-0001/ci.txt)");
     }
@@ -5642,6 +5658,7 @@ mod tests {
         let body = store::load_task_by_id(&root, "yak-0001")
             .unwrap()
             .unwrap()
+            .doc
             .body;
         assert_eq!(
             body,
@@ -5761,6 +5778,7 @@ mod tests {
         let base = store::load_task_by_id(&root, "yak-0001")
             .unwrap()
             .unwrap()
+            .doc
             .body;
         let note = TaskEdit {
             note: Some("a concurrent note".into()),
@@ -5782,6 +5800,7 @@ mod tests {
         let body = store::load_task_by_id(&root, "yak-0001")
             .unwrap()
             .unwrap()
+            .doc
             .body;
         assert!(body.starts_with("New description.\n\n#### "), "{body}");
         assert!(body.ends_with("\n\na concurrent note"), "{body}");
@@ -5799,6 +5818,7 @@ mod tests {
         let base = store::load_task_by_id(&root, "yak-0001")
             .unwrap()
             .unwrap()
+            .doc
             .body;
         let other = TaskEdit {
             description: Some("Their description.".into()),
@@ -5887,6 +5907,7 @@ mod tests {
         let body = store::load_task_by_id(&root, "yak-0001")
             .unwrap()
             .unwrap()
+            .doc
             .body;
         for w in 0..8 {
             for n in 0..25 {

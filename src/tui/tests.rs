@@ -2841,7 +2841,7 @@ mod live {
             .iter()
             .find(|t| t.title == "weekly sweep")
             .expect("created");
-        let field = |k: &str| t.extra.get(k).and_then(|v| v.as_str().map(String::from));
+        let field = |k: &str| t.fields.get(k).and_then(|v| v.as_str().map(String::from));
         assert_eq!(field("due").as_deref(), Some(day_in(2).as_str()));
         assert_eq!(field("every").as_deref(), Some("P1W"));
         assert_eq!(field("wake").as_deref(), Some("agent"));
@@ -2850,11 +2850,11 @@ mod live {
     #[test]
     fn the_edit_form_shows_changes_and_clears_the_schedule_fields() {
         let mut t = task("s0", "recurring", Status::Hairy, 3, None);
-        t.extra
+        t.fields
             .set("due", &crate::fields::Value::Plain("2026-12-01".into()));
-        t.extra
+        t.fields
             .set("every", &crate::fields::Value::Plain("P1M".into()));
-        t.extra
+        t.fields
             .set("wake", &crate::fields::Value::Plain("human".into()));
         let (_dir, farm) = temp_farm(&[t]);
         let mut app = App::with_farm(farm).unwrap();
@@ -2898,7 +2898,7 @@ mod live {
         arrow_left(&mut app); // agent -> none
         ctrl_s(&mut app);
         let t = app.task("s0").unwrap();
-        let field = |k: &str| t.extra.get(k).and_then(|v| v.as_str().map(String::from));
+        let field = |k: &str| t.fields.get(k).and_then(|v| v.as_str().map(String::from));
         assert_eq!(field("due").as_deref(), Some(day_in(7).as_str()));
         assert_eq!(field("every"), None, "a blank row clears the field");
         assert_eq!(field("wake"), None, "none clears wake");
@@ -2957,7 +2957,7 @@ mod live {
     #[test]
     fn z_snoozes_the_selected_yak_and_records_a_note() {
         let mut t = task("z0", "put me off", Status::Hairy, 3, None);
-        t.extra
+        t.fields
             .set("due", &crate::fields::Value::Plain("2026-01-01".into()));
         let (_dir, farm) = temp_farm(&[t]);
         let mut app = App::with_farm(farm).unwrap();
@@ -2969,7 +2969,7 @@ mod live {
         handle_key(&mut app, KeyEvent::new(KeyCode::Enter, KeyModifiers::NONE));
         let t = app.task("z0").unwrap();
         assert_eq!(
-            t.extra
+            t.fields
                 .get("due")
                 .and_then(|v| v.as_str().map(String::from)),
             Some(day_in(7))
@@ -2998,7 +2998,7 @@ mod live {
         );
         assert!(app.notification.clone().unwrap_or_default().contains("+2d"));
         assert!(
-            app.task("z1").unwrap().extra.get("due").is_none(),
+            app.task("z1").unwrap().fields.get("due").is_none(),
             "nothing written"
         );
 
@@ -3016,7 +3016,7 @@ mod live {
         assert_eq!(
             app.task("z1")
                 .unwrap()
-                .extra
+                .fields
                 .get("due")
                 .and_then(|v| v.as_str().map(String::from)),
             Some(day_in(1))
@@ -3043,7 +3043,7 @@ mod live {
             assert_eq!(
                 app.task(id)
                     .unwrap()
-                    .extra
+                    .fields
                     .get("due")
                     .and_then(|v| v.as_str().map(String::from)),
                 Some(day_in(3)),
@@ -7171,7 +7171,8 @@ mod memo {
 }
 
 fn with_due(mut t: Task, due: &str) -> Task {
-    t.extra.set("due", &crate::fields::Value::Plain(due.into()));
+    t.fields
+        .set("due", &crate::fields::Value::Plain(due.into()));
     t
 }
 
@@ -7342,17 +7343,17 @@ fn an_overdue_date_shows_red_on_the_list_row_and_in_the_detail() {
 fn the_tui_regrows_a_recurring_yak_on_load_and_on_the_tick() {
     let mut weekly = task("t0", "water the ferns", Status::Shorn, 3, None);
     weekly
-        .extra
+        .fields
         .set("every", &crate::fields::Value::Plain("P1W".into()));
     weekly
-        .extra
+        .fields
         .set("due", &crate::fields::Value::Plain("2020-01-01".into()));
     let (_proj, farm) = temp_farm(&[weekly]);
     // On load: it is hairy before the first frame, with a notice.
     let mut app = App::with_farm(farm).unwrap();
     let t = app.all.iter().find(|t| t.id == "t0").unwrap();
     assert_eq!(t.status, Status::Hairy);
-    assert!(t.extra.get("regrown").is_some());
+    assert!(t.fields.get("regrown").is_some());
     assert_eq!(
         app.notification.as_deref(),
         Some("regrew t0: water the ferns")

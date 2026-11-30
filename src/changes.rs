@@ -5,7 +5,6 @@
 //! lists it) use [`classify`], so the two cannot disagree about what happened
 //! to a yak.
 
-use crate::model::Status;
 use crate::preflight::yak_id_of;
 use crate::status::SyncState;
 use crate::store;
@@ -185,7 +184,7 @@ pub(crate) fn parse_branch_header(header: &str) -> Option<SyncState> {
 /// flat yak file is the only place a status change is visible to git).
 fn read_statuses(root: &Path, top: &Path, c: &mut Change) {
     let status_of =
-        |text: &str| store::parse_task(text, Status::Hairy).map(|t| t.status.as_str().to_string());
+        |text: &str| crate::model::Task::parse(text).map(|t| t.status.as_str().to_string());
     if matches!(c.state, 'M' | 'D') {
         c.status_before = head_text(root, &c.path).and_then(|t| status_of(&t));
     }

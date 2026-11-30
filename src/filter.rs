@@ -189,6 +189,16 @@ pub fn depends_on_transitively(tasks: &[Task], start: &str, target: &str) -> boo
 /// Apply `spec` over a fully-loaded task set. `include_dead` only affects the
 /// default scope when `spec.statuses` is empty.
 pub fn apply<'a>(tasks: &'a [Task], spec: &FilterSpec, include_dead: bool) -> Vec<&'a Task> {
+    tasks
+        .iter()
+        .zip(mask(tasks, spec, include_dead))
+        .filter_map(|(t, keep)| keep.then_some(t))
+        .collect()
+}
+
+/// [`apply`] as one flag per task, in order: what a caller that owns the
+/// tasks uses to keep the matching ones without cloning them.
+pub fn mask(tasks: &[Task], spec: &FilterSpec, include_dead: bool) -> Vec<bool> {
     let resolved = resolved_ids(tasks);
     let scope = spec.parent.as_ref().map(|p| {
         let dead_rows = if spec.statuses.is_empty() {
@@ -201,7 +211,7 @@ pub fn apply<'a>(tasks: &'a [Task], spec: &FilterSpec, include_dead: bool) -> Ve
 
     tasks
         .iter()
-        .filter(|t| {
+        .map(|t| {
             if !spec.statuses.is_empty() {
                 if !spec.statuses.contains(&t.status) {
                     return false;
@@ -239,8 +249,7 @@ mod tests {
             prs: Vec::new(),
             needs: None,
             verify: None,
-            extra: Default::default(),
-            body: String::new(),
+            doc: Default::default(),
         }
     }
 

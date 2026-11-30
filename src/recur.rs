@@ -145,7 +145,7 @@ impl When {
 
 /// A yak's `due:`, when it has one that reads.
 pub fn due(t: &Task) -> Option<When> {
-    When::parse(t.extra.get(DUE)?.as_str()?)
+    When::parse(t.fields.get(DUE)?.as_str()?)
 }
 
 /// Whether a hairy or shaving yak is past its `due:` at `now`. A shorn or dead
@@ -188,7 +188,7 @@ pub const DUE_INPUT_HELP: &str =
 
 /// The text of a yak's `wake:`, if it has one.
 fn wake_text(t: &Task) -> Option<String> {
-    t.extra.get(WAKE)?.as_str().map(String::from)
+    t.fields.get(WAKE)?.as_str().map(String::from)
 }
 
 /// Who `wake:` names, when it reads: the `needs:` value a regrow sets.
@@ -351,7 +351,7 @@ enum Date {
 }
 
 fn date_field(t: &Task, key: &str) -> Date {
-    match t.extra.get(key) {
+    match t.fields.get(key) {
         None | Some(Value::Null) => Date::Absent,
         Some(v) => v
             .as_str()
@@ -371,7 +371,7 @@ fn date_field(t: &Task, key: &str) -> Date {
 ///   k starting at 1: the due date is the deadline of the round just shorn.
 /// - `regrown:` with no `due:` (someone cleared it) is the anchor, k from 1.
 pub fn plan(t: &Task, now: DateTime<Utc>, zone: Zone) -> Verdict {
-    let Some(every) = t.extra.get(EVERY) else {
+    let Some(every) = t.fields.get(EVERY) else {
         return Verdict::NotRecurring;
     };
     if t.status != Status::Shorn {
@@ -485,11 +485,10 @@ mod tests {
             prs: vec![],
             needs: None,
             verify: None,
-            extra: Default::default(),
-            body: String::new(),
+            doc: Default::default(),
         };
         for (k, v) in extra {
-            t.extra.set(k, &Value::Plain((*v).into()));
+            t.fields.set(k, &Value::Plain((*v).into()));
         }
         t
     }
@@ -594,9 +593,8 @@ mod tests {
         assert!(is_overdue(&t, at(2026, 11, 16), utc()));
         // A datetime is late the moment it passes.
         let t = Task {
-            extra: shorn(&[("due", "2026-11-15T09:00:00Z")]).extra,
             status: Status::Shaving,
-            ..t
+            ..shorn(&[("due", "2026-11-15T09:00:00Z")])
         };
         assert!(!is_overdue(
             &t,
@@ -640,7 +638,7 @@ mod tests {
             let mut t = shorn(&[]);
             t.id = id.into();
             if let Some(d) = due {
-                t.extra.set("due", &Value::Plain(d.into()));
+                t.fields.set("due", &Value::Plain(d.into()));
             }
             t
         };

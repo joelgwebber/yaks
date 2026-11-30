@@ -13,12 +13,11 @@
 //! Schema 4 (flat, but the older comment-header and attachment-link shapes)
 //! is migrated by this yaks: `yaks migrate` (see `crate::migrate`).
 //!
-//! The frontmatter parser is a deliberately small hand-rolled fast path
-//! (scalars + simple lists) — the approach yak-3fd4.3 validated in Python. The
-//! serializer (see the `write` module) emits the same tiny YAML subset the
-//! Python `dump_yaml` produces, so the two tools round-trip each other.
+//! A yak file is a [`crate::document::Document`] read through the typed view
+//! [`Task`] (`Task::parse`, `Task::render`); the frontmatter is
+//! [`crate::fields::Fields`], the one parser and writer every farm file uses.
+//! This module finds the files and writes them atomically ([`write`]).
 
-use crate::fields::Fields;
 use crate::model::{Status, Task};
 use anyhow::{Context, Result};
 use chrono::{DateTime, Duration, NaiveDate, NaiveDateTime, TimeZone, Utc};
@@ -764,7 +763,7 @@ pub fn load(root: &Path, statuses: &[Status]) -> Result<Vec<Task>> {
     for path in yak_files(root) {
         let text =
             fs::read_to_string(&path).with_context(|| format!("reading {}", path.display()))?;
-        if let Some(task) = parse_task(&text, Status::Hairy) {
+        if let Some(task) = Task::parse(&text) {
             if statuses.contains(&task.status) {
                 tasks.push(task);
             }
@@ -774,186 +773,14 @@ pub fn load(root: &Path, statuses: &[Status]) -> Result<Vec<Task>> {
     Ok(tasks)
 }
 
-/// Parse one task file. Returns `None` if it has no usable frontmatter/id.
-/// `status` is the status when the frontmatter has no valid `status:` field
-/// (a hand-written file with none reads as hairy, as a missing `type:` reads
-/// as task).
-pub fn parse_task(text: &str, status: Status) -> Option<Task> {
-    let mut status = status;
-    let (front, body) = split_frontmatter(text)?;
+/// Split `---\n<frontmatter>\n---\n<body>` into `(frontmatter, body)`; see
+/// [`crate::document::split_frontmatter`], where it lives.
+pub(crate) use crate::document::split_frontmatter;
 
-    let mut id = String::new();
-    let mut title = String::new();
-    let mut kind = "task".to_string();
-    let mut priority: u8 = 3;
-    let mut created = None;
-    let mut updated = None;
-    let mut parent = None;
-    let mut source = None;
-    let mut needs = None;
-    let mut verify = None;
-    let mut tags: Vec<String> = Vec::new();
-    let mut depends_on: Vec<String> = Vec::new();
-    let mut prs: Vec<String> = Vec::new();
-    // Frontmatter keys this binary does not model, kept verbatim to re-emit.
-    let mut extra: Vec<String> = Vec::new();
-
-    // Which key (if any) the following continuation lines belong to: the
-    // `- item` lines of a block list, or every nested line of an unknown key.
-    let mut pending: Option<&str> = None;
-    for raw in front.lines() {
-        let raw = raw.strip_suffix('\r').unwrap_or(raw);
-        let trimmed = raw.trim_start();
-        // A line that is not a top-level `key:` continues the key before it.
-        // Only an unindented line can start a key, so a nested `title:` under
-        // an unknown key (a list of maps) never overwrites the yak's title.
-        let continuation = raw.starts_with([' ', '\t', '-']) && !trimmed.is_empty();
-        if continuation {
-            let item = trimmed.strip_prefix("- ").map(str::trim);
-            match (pending, item) {
-                (Some("tags"), Some(i)) => tags.push(unquote(i)),
-                (Some("depends_on"), Some(i)) => depends_on.push(unquote(i)),
-                (Some("prs"), Some(i)) => prs.push(unquote(i)),
-                (Some("extra"), _) => extra.push(raw.to_string()),
-                _ => {}
-            }
-            continue;
-        }
-        pending = None;
-
-        let Some((key, value)) = raw.split_once(':') else {
-            continue;
-        };
-        let key = key.trim();
-        let value = value.trim();
-        match key {
-            "id" => id = unquote(value),
-            "title" => title = unquote(value),
-            // An invalid value keeps the fallback; doctor reports it from the
-            // file's text.
-            "status" => {
-                if let Some(s) = Status::parse(&unquote(value)) {
-                    status = s;
-                }
-            }
-            "type" => kind = unquote(value),
-            "priority" => priority = value.parse().unwrap_or(3),
-            "created" => created = non_empty(unquote(value)),
-            "updated" => updated = non_empty(unquote(value)),
-            "parent" => parent = non_empty(unquote(value)),
-            "source" => source = non_empty(unquote(value)),
-            "needs" => needs = non_empty(unquote(value)),
-            "verify" => verify = non_empty(unquote(value)),
-            // `labels:` is the schema-6 name of `tags:`, read until migrated.
-            "tags" | "labels" => match parse_inline_list(value) {
-                Some(list) => tags = list,
-                None => pending = Some("tags"),
-            },
-            "depends_on" => match parse_inline_list(value) {
-                Some(list) => depends_on = list,
-                None => pending = Some("depends_on"),
-            },
-            "prs" => match parse_inline_list(value) {
-                Some(list) => prs = list,
-                None => pending = Some("prs"),
-            },
-            // Unknown key: preserve the raw line. If it's block-style (empty
-            // value), its following `- ` items belong to it too (pending=extra).
-            _ => {
-                extra.push(raw.to_string());
-                pending = Some("extra");
-            }
-        }
-    }
-
-    if id.is_empty() {
-        return None;
-    }
-    Some(Task {
-        id,
-        title,
-        kind,
-        priority,
-        status,
-        created,
-        updated,
-        parent,
-        tags,
-        depends_on,
-        source,
-        prs,
-        needs,
-        verify,
-        extra: Fields::from_lines(&extra),
-        body: body.trim().to_string(),
-    })
-}
-
-/// Split `---\n<frontmatter>\n---\n<body>` into `(frontmatter, body)`.
-pub(crate) fn split_frontmatter(text: &str) -> Option<(&str, &str)> {
-    let rest = text
-        .strip_prefix("---\n")
-        .or_else(|| text.strip_prefix("---\r\n"))?;
-    let end = rest.find("\n---")?;
-    let front = &rest[..end];
-    let after = &rest[end + 4..];
-    let body = after.trim_start_matches(['\r', '\n']);
-    Some((front, body))
-}
-
-/// `[a, b, c]` -> `Some(vec)`. Returns `None` for block-style (empty value).
-fn parse_inline_list(value: &str) -> Option<Vec<String>> {
-    let inner = value.strip_prefix('[')?.strip_suffix(']')?;
-    Some(
-        inner
-            .split(',')
-            .map(|s| unquote(s.trim()))
-            .filter(|s| !s.is_empty())
-            .collect(),
-    )
-}
-
-/// Strip a single pair of matching surrounding quotes, if present.
-fn unquote(s: &str) -> String {
-    let s = s.trim();
-    let b = s.as_bytes();
-    if b.len() >= 2
-        && ((b[0] == b'"' && b[b.len() - 1] == b'"') || (b[0] == b'\'' && b[b.len() - 1] == b'\''))
-    {
-        // YAML single-quote escaping: '' -> '
-        if b[0] == b'\'' {
-            return s[1..s.len() - 1].replace("''", "'");
-        }
-        return s[1..s.len() - 1].to_string();
-    }
-    s.to_string()
-}
-
-fn non_empty(s: String) -> Option<String> {
-    if s.is_empty() { None } else { Some(s) }
-}
-
-/// Serialization + atomic persistence: frontmatter + markdown body written to
-/// a temp file and renamed into place.
-///
-/// Marked `allow(dead_code)` for now: exercised by the round-trip tests and
-/// wired into the `create`/`update` commands next (yaksrs-a2a4).
+/// Persistence: a task's file written to a temp file and renamed into place.
+/// The text is [`Task::render`].
 pub mod write {
     use super::*;
-
-    /// Full file text for a task: frontmatter + body.
-    pub fn render(t: &Task) -> String {
-        let mut s = String::from("---\n");
-        s.push_str(&frontmatter(t));
-        s.push_str("---\n");
-        let body = t.body.trim();
-        if !body.is_empty() {
-            s.push('\n');
-            s.push_str(body);
-            s.push('\n');
-        }
-        s
-    }
 
     /// Write a task to its one path, `root/<herd>/yaks/<id>.md` ([`task_path`]),
     /// atomically (temp + rename).
@@ -961,142 +788,8 @@ pub mod write {
         let path = task_path(root, &t.id);
         let dir = path.parent().unwrap_or(root);
         fs::create_dir_all(dir).with_context(|| format!("creating {}", dir.display()))?;
-        atomic_write(&path, &render(t))?;
+        atomic_write(&path, &t.render())?;
         Ok(path)
-    }
-
-    fn frontmatter(t: &Task) -> String {
-        let mut out = String::new();
-        out.push_str(&format!("id: {}\n", scalar(&t.id)));
-        out.push_str(&format!("title: {}\n", scalar(&t.title)));
-        out.push_str(&format!("status: {}\n", t.status.as_str()));
-        out.push_str(&format!("type: {}\n", scalar(&t.kind)));
-        out.push_str(&format!("priority: {}\n", t.priority));
-        if let Some(c) = &t.created {
-            out.push_str(&format!("created: {}\n", scalar(c)));
-        }
-        if let Some(u) = &t.updated {
-            out.push_str(&format!("updated: {}\n", scalar(u)));
-        }
-        if let Some(p) = &t.parent {
-            out.push_str(&format!("parent: {}\n", scalar(p)));
-        }
-        if !t.depends_on.is_empty() {
-            out.push_str("depends_on:\n");
-            for d in &t.depends_on {
-                out.push_str(&format!("- {}\n", scalar(d)));
-            }
-        }
-        if !t.tags.is_empty() {
-            out.push_str("tags:\n");
-            for l in &t.tags {
-                out.push_str(&format!("- {}\n", scalar(l)));
-            }
-        }
-        if let Some(s) = &t.source {
-            out.push_str(&format!("source: {}\n", scalar(s)));
-        }
-        if !t.prs.is_empty() {
-            out.push_str("prs:\n");
-            for p in &t.prs {
-                out.push_str(&format!("- {}\n", scalar(p)));
-            }
-        }
-        if let Some(n) = &t.needs {
-            out.push_str(&format!("needs: {}\n", scalar(n)));
-        }
-        if let Some(v) = &t.verify {
-            out.push_str(&format!("verify: {}\n", scalar(v)));
-        }
-        // Re-emit unmodeled frontmatter verbatim, after the known fields.
-        out.push_str(&t.extra.render());
-        out
-    }
-
-    /// Emit a scalar plain, or single-quoted (with '' escaping) when a plain
-    /// token would be misread by YAML's implicit typing or its syntax.
-    pub(crate) fn scalar(s: &str) -> String {
-        if needs_quotes(s) {
-            format!("'{}'", s.replace('\'', "''"))
-        } else {
-            s.to_string()
-        }
-    }
-
-    fn needs_quotes(s: &str) -> bool {
-        if s.is_empty() || resolves_nonstring(s) {
-            return true;
-        }
-        let first = s.chars().next().unwrap();
-        let last = s.chars().last().unwrap();
-        if first.is_whitespace() || last.is_whitespace() {
-            return true;
-        }
-        if "!&*?|>%@`\"'#,[]{}:".contains(first) {
-            return true;
-        }
-        if s.starts_with("- ") || s == "-" {
-            return true;
-        }
-        s.contains(": ") || s.contains(" #") || s.contains('\n')
-    }
-
-    /// Would YAML 1.1 implicit resolution read this as a non-string?
-    fn resolves_nonstring(s: &str) -> bool {
-        matches!(s, "" | "~" | "null" | "Null" | "NULL")
-            || is_bool(s)
-            || is_int(s)
-            || is_float(s)
-            || is_timestamp(s)
-    }
-
-    fn is_bool(s: &str) -> bool {
-        matches!(
-            s,
-            "y" | "Y"
-                | "yes"
-                | "Yes"
-                | "YES"
-                | "n"
-                | "N"
-                | "no"
-                | "No"
-                | "NO"
-                | "true"
-                | "True"
-                | "TRUE"
-                | "false"
-                | "False"
-                | "FALSE"
-                | "on"
-                | "On"
-                | "ON"
-                | "off"
-                | "Off"
-                | "OFF"
-        )
-    }
-
-    fn is_int(s: &str) -> bool {
-        let body = s.strip_prefix(['+', '-']).unwrap_or(s);
-        !body.is_empty() && body.bytes().all(|b| b.is_ascii_digit())
-    }
-
-    fn is_float(s: &str) -> bool {
-        s.bytes().any(|b| b == b'.' || b == b'e' || b == b'E') && s.parse::<f64>().is_ok()
-    }
-
-    /// `YYYY-MM-DD` optionally followed by `T`/space and time — the common
-    /// YAML timestamp shapes (covers created/updated).
-    fn is_timestamp(s: &str) -> bool {
-        let b = s.as_bytes();
-        b.len() >= 10
-            && b[0..4].iter().all(u8::is_ascii_digit)
-            && b[4] == b'-'
-            && b[5..7].iter().all(u8::is_ascii_digit)
-            && b[7] == b'-'
-            && b[8..10].iter().all(u8::is_ascii_digit)
-            && (b.len() == 10 || matches!(b[10], b'T' | b't' | b' '))
     }
 
     pub fn atomic_write(path: &Path, text: &str) -> Result<()> {
@@ -1303,7 +996,7 @@ pub fn read_config(root: &Path) -> Config {
                 continue;
             };
             let key = k.trim().to_string();
-            let val = unquote(v.trim());
+            let val = crate::fields::scalar_text(v);
 
             if sec == Sec::GlobalVerify && indent > 0 {
                 if !val.is_empty() {
@@ -1729,7 +1422,7 @@ pub fn find_task_file(root: &Path, id: &str) -> Option<(Status, PathBuf)> {
     }
     let status = fs::read_to_string(&p)
         .ok()
-        .and_then(|text| parse_task(&text, Status::Hairy))
+        .and_then(|text| Task::parse(&text))
         .map_or(Status::Hairy, |t| t.status);
     Some((status, p))
 }
@@ -1763,8 +1456,8 @@ pub fn move_task_with(
         return Ok(MoveOutcome::AlreadyThere);
     }
     let text = fs::read_to_string(&path).with_context(|| format!("reading {}", path.display()))?;
-    let mut task = parse_task(&text, status)
-        .with_context(|| format!("parsing {} before move", path.display()))?;
+    let mut task =
+        Task::parse(&text).with_context(|| format!("parsing {} before move", path.display()))?;
     let now = now_iso();
     // The harness's thread id, when there is one, ties the move to the thread
     // that made it, whatever name it used (yaks-5d1c).
@@ -2011,11 +1704,11 @@ pub fn is_replied(task: &Task) -> bool {
 
 /// Load a single task by id (see [`find_task_file`]).
 pub fn load_task_by_id(root: &Path, id: &str) -> Result<Option<Task>> {
-    let Some((status, path)) = find_task_file(root, id) else {
+    let Some((_, path)) = find_task_file(root, id) else {
         return Ok(None);
     };
     let text = fs::read_to_string(&path).with_context(|| format!("reading {}", path.display()))?;
-    Ok(parse_task(&text, status))
+    Ok(Task::parse(&text))
 }
 
 /// The two on-disk shapes of a note.
@@ -2204,10 +1897,10 @@ fn italic_line(actor: Option<&str>, meta: &[(&str, &str)]) -> Option<String> {
 /// Separates the actor and the metadata items on the italic line.
 const ITEM_SEP: &str = " \u{b7} ";
 
-/// [`write::scalar`], and always quoted when the item holds the separator or
+/// [`crate::fields::quote_str`], and always quoted when the item holds the separator or
 /// touches a `·` at an end (`k: · x` would split after the colon).
 fn item_scalar(s: &str) -> String {
-    let q = write::scalar(s);
+    let q = crate::fields::quote_str(s);
     let edge = q.starts_with('\u{b7}') || q.ends_with('\u{b7}');
     if q.starts_with('\'') || !(edge || q.contains(ITEM_SEP)) {
         q
@@ -2240,7 +1933,7 @@ pub fn meta_block(meta: &[(&str, &str)]) -> String {
     let mut out = String::new();
     for (k, v) in meta {
         let v = v.replace(['\r', '\n'], " ");
-        out.push_str(&format!("{k}: {}\n", write::scalar(&v)));
+        out.push_str(&format!("{k}: {}\n", crate::fields::quote_str(&v)));
     }
     if !out.is_empty() {
         out.push_str("---\n");
@@ -2263,7 +1956,7 @@ fn meta_line(line: &str) -> Option<(String, String)> {
         Some((k, v)) => (k, v),
         None => (line.strip_suffix(':')?, ""),
     };
-    is_meta_key(k).then(|| (k.to_string(), unquote(v)))
+    is_meta_key(k).then(|| (k.to_string(), crate::fields::scalar_text(v)))
 }
 
 /// The metadata under a note's marker line, which is `lines[marker]`: a run of
@@ -2530,7 +2223,7 @@ pub(crate) fn parse_italic_line(line: &str) -> Option<(Option<String>, Vec<(Stri
         None
     } else {
         items.next();
-        Some(unquote(first))
+        Some(crate::fields::scalar_text(first))
     };
     let meta = items.map(meta_line).collect::<Option<Vec<_>>>()?;
     Some((actor, meta))
@@ -2703,7 +2396,7 @@ pub fn edited(old: &Task, new: &Task) -> bool {
         || old.source != new.source
         || old.prs != new.prs
         || old.verify != new.verify
-        || old.extra != new.extra
+        || old.extra() != new.extra()
         || description(&old.body) != description(&new.body)
 }
 
@@ -3339,16 +3032,19 @@ mod tests {
             prs: Vec::new(),
             needs: None,
             verify: None,
-            extra: Default::default(),
-            body: "First line.\n\n---\n\u{25b8} 2026-08-19T02:00:00Z\nA note with an apostrophe: don't panic.".into(),
+            doc: crate::document::Document::new(
+                "",
+                Default::default(),
+                "First line.\n\n---\n\u{25b8} 2026-08-19T02:00:00Z\nA note with an apostrophe: don't panic.",
+            ),
         }
     }
 
     #[test]
     fn round_trip_preserves_all_fields() {
         let t = sample();
-        let text = write::render(&t);
-        let parsed = parse_task(&text, Status::Shaving).expect("should parse");
+        let text = t.render();
+        let parsed = Task::parse(&text).expect("should parse");
         assert_eq!(parsed, t);
     }
 
@@ -3360,7 +3056,7 @@ mod tests {
             "https://github.com/o/r/pull/1".into(),
             "https://github.com/o/r/pull/2".into(),
         ];
-        let text = write::render(&t);
+        let text = t.render();
         assert!(
             text.contains(
                 "source: https://example.com/PROJ-1\nprs:\n- https://github.com/o/r/pull/1\n\
@@ -3368,22 +3064,33 @@ mod tests {
             ),
             "{text}"
         );
-        assert_eq!(parse_task(&text, Status::Shaving).unwrap(), t);
+        assert_eq!(Task::parse(&text).unwrap(), t);
 
         // Inline form parses to the same list; an empty list is omitted.
         let inline = text.replace(
             "prs:\n- https://github.com/o/r/pull/1\n- https://github.com/o/r/pull/2\n",
             "prs: [https://github.com/o/r/pull/1, 'https://github.com/o/r/pull/2']\n",
         );
-        assert_eq!(parse_task(&inline, Status::Shaving).unwrap().prs, t.prs);
+        assert_eq!(Task::parse(&inline).unwrap().prs, t.prs);
         t.prs.clear();
-        assert!(!write::render(&t).contains("prs:"));
+        assert!(!t.render().contains("prs:"));
     }
 
     /// Every yak file under `$YAKS_ROUNDTRIP_DIR` (a farm, or several) parses
-    /// and re-renders byte for byte when it is in canonical form, and always
-    /// re-parses to the same task with every unknown field's lines intact.
-    /// Ignored: run by hand against real farms (yaks-1f34 evidence).
+    /// and every other markdown file as a [`crate::document::Document`] (a
+    /// dok, session note, source, schema, attachment), and writes it back
+    /// **in place** through the same writers the commands use. Run it on a
+    /// copy of a farm that is a git checkout; `git diff --stat` there must
+    /// be empty (yaks-8fb0's zero-diff gate):
+    ///
+    /// ```sh
+    /// cp -R "$(yaks path)/." /tmp/rt && \
+    ///   YAKS_ROUNDTRIP_DIR=/tmp/rt cargo test real_farms_round_trip -- --ignored \
+    ///   && git -C /tmp/rt diff --stat
+    /// ```
+    ///
+    /// It also checks that each yak re-parses equal and that a one-field edit
+    /// changes only that key's lines. Ignored: run by hand.
     #[test]
     #[ignore]
     fn real_farms_round_trip() {
@@ -3391,72 +3098,100 @@ mod tests {
             return;
         };
         let mut stack = vec![PathBuf::from(dir)];
-        let (mut n, mut exact, mut bad) = (0, 0, Vec::new());
+        let (mut yaks, mut docs, mut bad) = (0, 0, Vec::new());
         while let Some(d) = stack.pop() {
             for e in fs::read_dir(&d).unwrap().flatten() {
                 let p = e.path();
+                if p.file_name().is_some_and(|n| n == ".git") {
+                    continue;
+                }
                 if p.is_dir() {
                     stack.push(p);
                     continue;
                 }
-                let in_yaks = p.parent().and_then(|x| x.file_name()) == Some("yaks".as_ref());
-                if !in_yaks || p.extension() != Some("md".as_ref()) {
+                if p.extension() != Some("md".as_ref()) {
                     continue;
                 }
-                let text = fs::read_to_string(&p).unwrap();
-                let Some(t) = parse_task(&text, Status::Hairy) else {
-                    bad.push(format!("{}: no parse", p.display()));
+                let Ok(text) = fs::read_to_string(&p) else {
                     continue;
                 };
-                n += 1;
-                let out = write::render(&t);
-                if out == text {
-                    exact += 1;
-                } else {
-                    eprintln!("not byte-identical: {}", p.display());
-                }
-                let again = parse_task(&out, Status::Hairy).unwrap();
-                if again != t {
-                    bad.push(format!("{}: re-parse differs", p.display()));
-                }
-                let (front, _) = split_frontmatter(&text).unwrap();
-                for (k, _) in Fields::parse(front).iter() {
-                    if t.extra.contains(k) && t.extra.raw(k) != Fields::parse(front).raw(k) {
-                        bad.push(format!("{}: {k} lines changed", p.display()));
+                let in_yaks = p.parent().and_then(|x| x.file_name()) == Some("yaks".as_ref());
+                if let Some(t) = Task::parse(&text).filter(|_| in_yaks) {
+                    yaks += 1;
+                    let again = Task::parse(&t.render()).unwrap();
+                    if again != t {
+                        bad.push(format!("{}: re-parse differs", p.display()));
                     }
+                    // An edit of one field changes only that key's lines.
+                    let mut edited = t.clone();
+                    edited.priority = if t.priority == 1 { 2 } else { 1 };
+                    let changed: Vec<String> = diff_lines(&text, &edited.render());
+                    if !(changed.len() == 2
+                        && changed.iter().all(|l| l[1..].starts_with("priority: "))
+                        || changed.len() == 1 && changed[0].starts_with("+priority: "))
+                    {
+                        bad.push(format!(
+                            "{}: a priority edit changed {changed:?}",
+                            p.display()
+                        ));
+                    }
+                    // Saved the way every command saves a yak, at its own path.
+                    write::atomic_write(&p, &t.render()).unwrap();
+                } else {
+                    docs += 1;
+                    let rel = p.to_string_lossy().to_string();
+                    let dok = crate::doks::Dok::parse(&rel, &text);
+                    write::atomic_write(&p, &dok.render()).unwrap();
                 }
             }
         }
-        eprintln!("{n} yaks, {exact} byte-identical after a round-trip");
+        eprintln!("{yaks} yaks and {docs} other documents loaded and saved in place");
         assert!(bad.is_empty(), "{}", bad.join("\n"));
+    }
+
+    /// The lines of `a` and `b` that differ, `-` and `+` prefixed (a
+    /// multiset difference: enough to say which lines an edit touched).
+    fn diff_lines(a: &str, b: &str) -> Vec<String> {
+        let mut left: Vec<&str> = a.lines().collect();
+        let mut out = Vec::new();
+        for l in b.lines() {
+            match left.iter().position(|x| *x == l) {
+                Some(i) => {
+                    left.remove(i);
+                }
+                None => out.push(format!("+{l}")),
+            }
+        }
+        out.extend(left.into_iter().map(|l| format!("-{l}")));
+        out
     }
 
     #[test]
     fn nested_keys_of_an_unknown_field_never_shadow_built_in_ones() {
         let text = "---\nid: t-1\ntitle: real\nstatus: hairy\ntype: task\npriority: 3\nsources:\n  - id: file\n    title: nested\n    status: shorn\n---\n";
-        let t = parse_task(text, Status::Hairy).unwrap();
+        let t = Task::parse(text).unwrap();
         assert_eq!(
             (t.id.as_str(), t.title.as_str(), t.status),
             ("t-1", "real", Status::Hairy)
         );
         assert_eq!(
-            t.extra.get("sources").unwrap().to_json(),
+            t.fields.get("sources").unwrap().to_json(),
             serde_json::json!([{"id": "file", "title": "nested", "status": "shorn"}])
         );
-        assert_eq!(write::render(&t), text);
+        assert_eq!(t.render(), text);
     }
 
     #[test]
     fn prs_do_not_disturb_unknown_frontmatter() {
         let text = "---\nid: t-1\ntitle: x\ntype: task\npriority: 3\nprs:\n- https://g/pull/1\n\
             assignee: alice\nreviewers:\n- bob\n---\n\nbody\n";
-        let t = parse_task(text, Status::Hairy).unwrap();
+        let t = Task::parse(text).unwrap();
         assert_eq!(t.prs, ["https://g/pull/1"]);
         assert_eq!(
-            t.extra.lines().collect::<Vec<_>>(),
+            t.extra().lines().collect::<Vec<_>>(),
             ["assignee: alice", "reviewers:", "- bob"]
         );
-        let again = parse_task(&write::render(&t), Status::Hairy).unwrap();
+        let again = Task::parse(&t.render()).unwrap();
         assert_eq!(again, t);
     }
 
@@ -3465,8 +3200,8 @@ mod tests {
         let mut t = sample();
         // A ': ' and apostrophes force YAML quoting; the round-trip must be exact.
         t.verify = Some("cargo test -- --ignored && echo 'ok: done'".into());
-        let text = write::render(&t);
-        let parsed = parse_task(&text, Status::Shaving).expect("should parse");
+        let text = t.render();
+        let parsed = Task::parse(&text).expect("should parse");
         assert_eq!(parsed.verify, t.verify);
         assert_eq!(parsed, t);
     }
@@ -3486,25 +3221,25 @@ mod tests {
             - carol\n\
             ---\n\
             Body.\n";
-        let parsed = parse_task(text, Status::Hairy).expect("should parse");
+        let parsed = Task::parse(text).expect("should parse");
         // Unknown keys are captured verbatim, not lost to the `_ =>` arm.
         assert_eq!(
-            parsed.extra.lines().collect::<Vec<_>>(),
+            parsed.extra().lines().collect::<Vec<_>>(),
             vec!["assignee: alice", "reviewers:", "- bob", "- carol"]
         );
         // ...and a re-render keeps them (after the known fields) and re-parses equal.
-        let rendered = write::render(&parsed);
+        let rendered = parsed.render();
         assert!(rendered.contains("assignee: alice"), "{rendered}");
         assert!(
             rendered.contains("reviewers:\n- bob\n- carol\n"),
             "{rendered}"
         );
-        assert_eq!(parse_task(&rendered, Status::Hairy).unwrap(), parsed);
+        assert_eq!(Task::parse(&rendered).unwrap(), parsed);
     }
 
     #[test]
     fn timestamps_quoted_priority_plain_id_plain() {
-        let text = write::render(&sample());
+        let text = sample().render();
         assert!(
             text.contains("\ncreated: '2026-08-19T00:00:00Z'\n"),
             "{text}"
@@ -3525,9 +3260,9 @@ mod tests {
         // ": " forces single-quoting; the inner apostrophe must be doubled ('').
         let mut t = sample();
         t.title = "it's: a tricky one".into();
-        let text = write::render(&t);
+        let text = t.render();
         assert!(text.contains("title: 'it''s: a tricky one'"), "{text}");
-        let parsed = parse_task(&text, Status::Shaving).unwrap();
+        let parsed = Task::parse(&text).unwrap();
         assert_eq!(parsed.title, "it's: a tricky one");
     }
 
@@ -3536,9 +3271,9 @@ mod tests {
         // Punctuation that does NOT require quoting stays plain and round-trips.
         let mut t = sample();
         t.title = "don't \"stop\" now".into();
-        let text = write::render(&t);
+        let text = t.render();
         assert!(text.contains("title: don't \"stop\" now\n"), "{text}");
-        let parsed = parse_task(&text, Status::Shaving).unwrap();
+        let parsed = Task::parse(&text).unwrap();
         assert_eq!(parsed.title, "don't \"stop\" now");
     }
 }
@@ -3575,8 +3310,7 @@ mod move_tests {
             prs: Vec::new(),
             needs: None,
             verify: None,
-            extra: Default::default(),
-            body: String::new(),
+            doc: Default::default(),
         }
     }
 
@@ -3669,8 +3403,7 @@ mod move_tests {
                 prs: Vec::new(),
                 needs: None,
                 verify: None,
-                extra: Default::default(),
-                body: String::new(),
+                doc: Default::default(),
             },
         )
         .unwrap();
@@ -3806,7 +3539,7 @@ mod move_tests {
         let text = fs::read_to_string(&path).unwrap();
         assert!(text.contains("\nstatus: shaving\n"), "{text}");
         // The parser takes the status from the file, not the fallback.
-        let moved = parse_task(&text, Status::Hairy).unwrap();
+        let moved = Task::parse(&text).unwrap();
         assert_eq!(moved.status, Status::Shaving);
         assert_ne!(moved.updated.as_deref(), Some("2026-01-01T00:00:00Z"));
 
@@ -3907,8 +3640,7 @@ mod graph_tests {
             prs: Vec::new(),
             needs: None,
             verify: None,
-            extra: Default::default(),
-            body: String::new(),
+            doc: Default::default(),
         };
         write::save(root, &t).unwrap();
     }
@@ -4884,8 +4616,7 @@ mod replied_tests {
             prs: Vec::new(),
             needs: needs.map(String::from),
             verify: None,
-            extra: Default::default(),
-            body,
+            doc: crate::document::Document::new("", Default::default(), body),
         }
     }
 
@@ -5068,8 +4799,11 @@ mod layout_tests {
             prs: Vec::new(),
             needs: None,
             verify: None,
-            extra: Default::default(),
-            body: "body\n\n---\n\u{25b8} 2026-01-01T00:00:00Z [a]\nnote".into(),
+            doc: crate::document::Document::new(
+                "",
+                Default::default(),
+                "body\n\n---\n\u{25b8} 2026-01-01T00:00:00Z [a]\nnote",
+            ),
         }
     }
 
@@ -5078,7 +4812,9 @@ mod layout_tests {
     fn old_layout_put(root: &Path, t: &Task) {
         let dir = root.join(t.status.as_str());
         fs::create_dir_all(&dir).unwrap();
-        let text = write::render(t).replace(&format!("status: {}\n", t.status.as_str()), "");
+        let text = t
+            .render()
+            .replace(&format!("status: {}\n", t.status.as_str()), "");
         fs::write(dir.join(format!("{}.md", t.id)), text).unwrap();
     }
 
@@ -5118,34 +4854,22 @@ mod layout_tests {
         // A status filter still filters, without status directories.
         let live = load(&root, &[Status::Shaving]).unwrap();
         assert_eq!(live.len(), 1);
-        assert_eq!(
-            all[0],
-            parse_task(&write::render(&all[0]), Status::Dead).unwrap()
-        );
+        assert_eq!(all[0], Task::parse(&all[0].render()).unwrap());
         assert!(!old_layout(&root), "no status directory is ever created");
     }
 
     #[test]
     fn a_missing_status_reads_as_hairy_and_an_invalid_one_keeps_the_fallback() {
         let none = "---\nid: y-0001\ntitle: hand-made\n---\n";
-        assert_eq!(
-            parse_task(none, Status::Hairy).unwrap().status,
-            Status::Hairy
-        );
+        assert_eq!(Task::parse(none).unwrap().status, Status::Hairy);
         let bad = "---\nid: y-0001\ntitle: x\nstatus: done\n---\n";
-        assert_eq!(
-            parse_task(bad, Status::Hairy).unwrap().status,
-            Status::Hairy
-        );
+        assert_eq!(Task::parse(bad).unwrap().status, Status::Hairy);
         let quoted = "---\nid: y-0001\ntitle: x\nstatus: 'shorn'\n---\n";
-        assert_eq!(
-            parse_task(quoted, Status::Hairy).unwrap().status,
-            Status::Shorn
-        );
+        assert_eq!(Task::parse(quoted).unwrap().status, Status::Shorn);
         // The parsed status is written back once, not duplicated as an extra.
-        let t = parse_task(quoted, Status::Hairy).unwrap();
-        assert!(t.extra.is_empty());
-        assert_eq!(write::render(&t).matches("status:").count(), 1);
+        let t = Task::parse(quoted).unwrap();
+        assert!(t.extra().is_empty());
+        assert_eq!(t.render().matches("status:").count(), 1);
     }
 
     #[test]
@@ -5565,14 +5289,13 @@ mod note_shape_tests {
                 prs: Vec::new(),
                 needs: None,
                 verify: None,
-                extra: Default::default(),
-                body: "Desc.".into(),
+                doc: crate::document::Document::new("", Default::default(), "Desc."),
             };
             write::save(&root, &t).unwrap();
             // `move_task` writes its entry through the farm's shape.
             move_task(&root, "h-0001", Status::Shaving, Some("w")).unwrap();
             let text = fs::read_to_string(task_path(&root, "h-0001")).unwrap();
-            let loaded = parse_task(&text, Status::Shaving).unwrap();
+            let loaded = Task::parse(&text).unwrap();
             assert_eq!(body_shape(&loaded.body), Some(shape), "{text}");
             let notes = parse_notes(&loaded.body);
             assert_eq!(notes.len(), 1);

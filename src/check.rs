@@ -629,7 +629,7 @@ fn similar_kinds(all_doks: &[doks::Dok], all_schemas: &[schemas::Schema]) -> Vec
 fn no_description(all_doks: &[doks::Dok]) -> Vec<Finding> {
     all_doks
         .iter()
-        .filter(|d| d.has_frontmatter && d.description().is_none())
+        .filter(|d| d.has_frontmatter() && d.description().is_none())
         .map(|d| Finding {
             kind: Kind::NoDescription,
             message: format!(

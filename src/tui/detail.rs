@@ -448,7 +448,7 @@ pub fn build_at(
     // Due date and recurrence (yaks-2fc5): the yak's own fields, so their own
     // rows; an overdue open yak carries the warning accent.
     let text = |key: &str| {
-        task.extra
+        task.fields
             .get(key)
             .and_then(|v| v.as_str().map(String::from))
     };
@@ -595,11 +595,11 @@ pub fn build_at(
         ));
     }
 
-    // Unmodeled frontmatter (`task.extra`) kept verbatim on parse. Surfaced
+    // Unmodeled frontmatter (`Task::extra`) kept verbatim on parse. Surfaced
     // read-only so hand-added/newer keys are visible instead of silently
     // invisible; the raw lines are echoed as-is (they are not label/value
     // pairs we own the formatting of).
-    let mut other = task.extra.clone();
+    let mut other = task.extra();
     for key in crate::recur::KEYS {
         if text(key).is_some() {
             other.remove(key);
@@ -1217,8 +1217,7 @@ mod detail_tests {
             prs: Vec::new(),
             needs: None,
             verify: None,
-            extra: Default::default(),
-            body: String::new(),
+            doc: Default::default(),
         }
     }
 
@@ -1343,7 +1342,11 @@ mod detail_tests {
             .collect();
         assert!(!plain.iter().any(|l| l == "Other fields:"));
         // Non-empty: verbatim raw frontmatter lines under a section header.
-        task.extra = crate::fields::Fields::parse("assignee: alice\nreviewers:\n- bob");
+        for (k, v) in
+            crate::fields::Fields::parse("assignee: alice\nreviewers:\n- bob").raw_entries()
+        {
+            task.fields.set_raw(k, v);
+        }
         let lines = build(&task, &[task.clone()]);
         let text: Vec<String> = lines.iter().map(|l| l.text.clone()).collect();
         let sec = text
@@ -1428,8 +1431,7 @@ mod tests {
             prs: Vec::new(),
             needs: None,
             verify: None,
-            extra: Default::default(),
-            body: body.into(),
+            doc: crate::document::Document::new("", Default::default(), body),
         }
     }
 

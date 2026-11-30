@@ -561,7 +561,7 @@ pub fn define(root: &Path, def: &Define) -> Result<Defined> {
     let mut page = match &existing {
         Some(t) => {
             let p = crate::doks::Dok::parse(&rel, t);
-            if !p.has_frontmatter {
+            if !p.has_frontmatter() {
                 bail!("{rel} has no frontmatter; fix it by hand first");
             }
             p
@@ -577,12 +577,7 @@ pub fn define(root: &Path, def: &Define) -> Result<Defined> {
                 t
             });
             f.set("title", &Value::Str(title));
-            crate::doks::Dok {
-                path: rel.clone(),
-                fields: f,
-                body: String::new(),
-                has_frontmatter: true,
-            }
+            crate::doks::Dok::new(rel.clone(), f, String::new())
         }
     };
     for (key, given) in [
@@ -671,7 +666,7 @@ pub fn define(root: &Path, def: &Define) -> Result<Defined> {
         let raw: Vec<String> = page
             .fields
             .raw("fields")
-            .map(<[_]>::to_vec)
+            .map(|t| t.split('\n').map(String::from).collect())
             .unwrap_or_default();
         let block = raw.first().is_some_and(|l| l.trim_end() == "fields:")
             && raw[1..]
@@ -684,7 +679,7 @@ pub fn define(root: &Path, def: &Define) -> Result<Defined> {
                 one.set(name, v);
                 lines.extend(one.lines().map(|l| format!("  {l}")));
             }
-            page.fields.set_raw("fields", lines);
+            page.fields.set_raw("fields", lines.join("\n"));
         } else {
             current.extend(fresh);
             page.fields.set("fields", &Value::Map(current));

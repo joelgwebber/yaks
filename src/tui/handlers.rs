@@ -615,7 +615,7 @@ fn frontmatter_rows(text: &str) -> Vec<detail::DLine> {
         match flat {
             Some(v) => out.push(plain_row(format!("{label:<13}{v}"), detail::Kind::Field)),
             None => {
-                for l in fields.raw(key).unwrap_or(&[]) {
+                for l in fields.raw(key).unwrap_or("").split('\n') {
                     out.push(plain_row(l.trim_end().to_string(), detail::Kind::Field));
                 }
             }

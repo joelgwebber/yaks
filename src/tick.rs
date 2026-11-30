@@ -329,11 +329,10 @@ mod tests {
             prs: vec![],
             needs: None,
             verify: None,
-            extra: Default::default(),
-            body: String::new(),
+            doc: Default::default(),
         };
         if let Some(d) = due {
-            t.extra.set(recur::DUE, &F::Plain(d.into()));
+            t.fields.set(recur::DUE, &F::Plain(d.into()));
         }
         t
     }

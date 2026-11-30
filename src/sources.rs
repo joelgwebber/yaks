@@ -978,12 +978,7 @@ fn add_report_on(root: &Path, req: &Request, today: &str) -> Result<(Saved, Repo
             k = kept_file.as_deref().unwrap_or_default()
         ),
     };
-    let page = crate::doks::Dok {
-        path: source_file(&rel),
-        fields: f,
-        body,
-        has_frontmatter: true,
-    };
+    let page = crate::doks::Dok::new(source_file(&rel), f, body);
     store::write::atomic_write(&root.join(source_file(&rel)), &page.render())?;
     let saved = if prior.is_some() {
         Saved::Refreshed(rel)
@@ -1053,7 +1048,7 @@ fn read_source(dir: String, path_for_parse: &str, text: &str) -> Source {
         title: p.title(),
         media_type: p.str_field("media_type").unwrap_or_default(),
         resource,
-        fields: p.fields,
+        fields: p.0.fields,
     }
 }
 

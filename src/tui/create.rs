@@ -339,7 +339,7 @@ fn seed_description(body: &str) -> String {
 
 /// A yak's extra field as text (`due`, `every`, `wake`); empty when absent.
 fn extra_text(t: &Task, key: &str) -> String {
-    t.extra
+    t.fields
         .get(key)
         .and_then(|v| v.as_str().map(String::from))
         .unwrap_or_default()

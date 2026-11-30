@@ -10,7 +10,7 @@
 
 use crate::changes::{self, Kind, YakChange, classify};
 use crate::commit::generate_message;
-use crate::model::{Status, Task};
+use crate::model::Task;
 use crate::store;
 use anyhow::Result;
 use serde_json::{Value, json};
@@ -239,7 +239,7 @@ fn describe_yak(root: &Path, top: &Path, change: &YakChange) -> Vec<String> {
 /// edited ([`store::edited`], the definition `yaks sheds` shares). A file that
 /// does not parse counts as edited.
 pub(crate) fn describe(old: &str, new: &str) -> (usize, bool) {
-    let parse = |text: &str| store::parse_task(text, Status::Hairy);
+    let parse = |text: &str| crate::model::Task::parse(text);
     let (Some(old), Some(new)) = (parse(old), parse(new)) else {
         return (0, true);
     };

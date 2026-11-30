@@ -15,6 +15,7 @@ mod check;
 mod clipboard;
 mod commit;
 mod conflicts;
+mod document;
 mod doks;
 mod entries;
 mod farm;
@@ -4467,7 +4468,7 @@ fn update_many(farm: &Farm, ids: &[String], edit: TaskEdit) -> Result<()> {
         if let (Some(text), None) = (&edit.description, &edit.base) {
             if let Some(task) = store::load_task_by_id(farm.root(), id)? {
                 edit.description = Some(store::with_description(&task.body, text));
-                edit.base = Some(task.body);
+                edit.base = Some(task.doc.body);
             }
         }
         if !update_one(farm, id, edit)? {
@@ -6146,7 +6147,7 @@ fn render_show(s: &Show, zone: zone::Zone) {
         println!("needs:    {n}");
     }
     for key in recur::KEYS {
-        if let Some(v) = t.extra.get(key).and_then(|v| v.as_str().map(String::from)) {
+        if let Some(v) = t.fields.get(key).and_then(|v| v.as_str().map(String::from)) {
             let late = if key == recur::DUE && recur::is_overdue(t, chrono::Utc::now(), zone) {
                 " (overdue)"
             } else {
@@ -6155,11 +6156,11 @@ fn render_show(s: &Show, zone: zone::Zone) {
             println!("{key:<9} {v}{late}");
         }
     }
-    // Preserved but unmodeled frontmatter (Task.extra), surfaced read-only so a
+    // Preserved but unmodeled frontmatter (`Task::extra`), surfaced read-only so a
     // hand-added/newer key is visible in `show` without this binary owning it.
-    let mut other = t.extra.clone();
+    let mut other = t.extra();
     for key in recur::KEYS {
-        if t.extra.get(key).is_some_and(|v| v.as_str().is_some()) {
+        if t.fields.get(key).is_some_and(|v| v.as_str().is_some()) {
             other.remove(key);
         }
     }
@@ -6444,8 +6445,7 @@ mod tests {
             prs: Vec::new(),
             needs: None,
             verify: None,
-            extra: Default::default(),
-            body: String::new(),
+            doc: Default::default(),
         }
     }
 

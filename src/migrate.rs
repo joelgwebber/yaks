@@ -432,7 +432,7 @@ pub fn plan_layout(root: &Path) -> Result<Vec<Move>> {
         };
         let text =
             std::fs::read_to_string(p).with_context(|| format!("reading {}", p.display()))?;
-        let Some(task) = store::parse_task(&text, crate::model::Status::Hairy) else {
+        let Some(task) = crate::model::Task::parse(&text) else {
             continue;
         };
         if task.id != stem {

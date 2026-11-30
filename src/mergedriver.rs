@@ -24,7 +24,7 @@
 //! `yaks merge-driver %O %A %B %P`, which is [`run`].
 
 use crate::fields::{Fields, Value};
-use crate::model::{Status, Task};
+use crate::model::Task;
 use crate::store::{self, NoteEntry};
 use anyhow::{Context, Result, bail};
 use std::path::Path;
@@ -78,24 +78,28 @@ fn merge_list<T: PartialEq + Clone>(base: &[T], ours: &[T], theirs: &[T]) -> Vec
     out
 }
 
-fn show_opt(v: &Option<String>) -> String {
-    v.clone().unwrap_or_else(|| "(none)".to_string())
-}
-
 /// One frontmatter key both sides changed differently: ours was kept.
 #[derive(Debug, Clone)]
 struct FieldClash {
     key: String,
-    /// Each side's raw lines for the key (`None`: that side removed it).
-    ours: Option<Vec<String>>,
-    theirs: Option<Vec<String>>,
+    /// Each side's raw text for the key (`None`: that side removed it).
+    ours: Option<String>,
+    theirs: Option<String>,
 }
 
-/// A key's raw lines shown as its value on one line, for a message.
-fn show_raw(v: &Option<Vec<String>>) -> String {
+/// A key's raw text shown as its value on one line, for a message: a
+/// scalar's text, else the lines after the colon joined.
+fn show_raw(v: &Option<String>) -> String {
+    if let Some(s) = v
+        .as_deref()
+        .and_then(crate::fields::parse_raw)
+        .and_then(|v| v.as_str().map(String::from))
+    {
+        return s;
+    }
     match v {
         Some(l) => l
-            .iter()
+            .lines()
             .map(|s| s.trim())
             .collect::<Vec<_>>()
             .join(" ")
@@ -108,15 +112,34 @@ fn show_raw(v: &Option<Vec<String>>) -> String {
     }
 }
 
-/// The list a key's raw lines hold, when they hold one.
-fn as_list(key: &str, raw: &Option<Vec<String>>) -> Option<Vec<Value>> {
-    match Fields::from_lines(raw.as_ref()?).get(key)? {
+/// The list a key's raw text holds, when it holds one.
+fn as_list(raw: &Option<String>) -> Option<Vec<Value>> {
+    match crate::fields::parse_raw(raw.as_ref()?)? {
         Value::List(items) => Some(items),
         _ => None,
     }
 }
 
-/// Merge frontmatter fields, the one rule for a yak's extra fields and a
+/// Two raw entries that hold the same value (or the same text). A scalar is
+/// its text, however it is quoted (`A yak` and `'A yak'` are the same).
+fn same_value(a: &Option<String>, b: &Option<String>) -> bool {
+    fn unquoted(v: Value) -> Value {
+        match v {
+            Value::Str(s) => Value::Plain(s),
+            Value::List(items) => Value::List(items.into_iter().map(unquoted).collect()),
+            Value::Map(e) => Value::Map(e.into_iter().map(|(k, v)| (k, unquoted(v))).collect()),
+            other => other,
+        }
+    }
+    let value = |s: &str| crate::fields::parse_raw(s).map(unquoted);
+    match (a, b) {
+        (Some(a), Some(b)) => a == b || value(a).is_some_and(|v| value(b) == Some(v)),
+        (None, None) => true,
+        _ => false,
+    }
+}
+
+/// Merge frontmatter fields, the one rule for a yak's fields and a
 /// dok's frontmatter. Starts from ours (so its comments and order stay) and,
 /// key by key: the side that changed a key wins (a removal included); a list
 /// both sides changed merges as a set (`base` plus each side's additions minus
@@ -124,7 +147,7 @@ fn as_list(key: &str, raw: &Option<Vec<String>>) -> Option<Vec<Value>> {
 /// ours and is returned as a clash. Keys only theirs added go at the end.
 /// `skip` keys are left as ours has them (the caller merges them).
 fn merge_fields(b: &Fields, o: &Fields, t: &Fields, skip: &[&str]) -> (Fields, Vec<FieldClash>) {
-    let raw = |f: &Fields, k: &str| f.raw(k).map(<[String]>::to_vec);
+    let raw = |f: &Fields, k: &str| f.raw(k).map(String::from);
     let mut keys: Vec<String> = o.keys().map(String::from).collect();
     for k in t.keys() {
         if !keys.iter().any(|x| x == k) {
@@ -136,20 +159,39 @@ fn merge_fields(b: &Fields, o: &Fields, t: &Fields, skip: &[&str]) -> (Fields, V
     let mut clashes = Vec::new();
     for k in keys.iter().filter(|k| !skip.contains(&k.as_str())) {
         let (bv, ov, tv) = (raw(b, k), raw(o, k), raw(t, k));
-        let (mut v, clash) = three(&bv, &ov, &tv);
+        // The three-way rule over values: a side that only rewrote a value's
+        // text (requoted it, a flow list as a block) did not change it. The
+        // side that changed it gives its text; otherwise ours' text stays.
+        let ours_changed = !same_value(&bv, &ov);
+        let theirs_changed = !same_value(&bv, &tv);
+        let clash = ours_changed && theirs_changed && !same_value(&ov, &tv);
+        let mut v = if theirs_changed && !ours_changed {
+            tv.clone()
+        } else {
+            ov.clone()
+        };
         if clash {
-            let (bl, ol, tl) = (as_list(k, &bv), as_list(k, &ov), as_list(k, &tv));
+            // A side without the key holds the empty list (a yak drops an
+            // emptied `tags:` or `prs:` key), when the others hold lists.
+            let list = |v: &Option<String>| match v {
+                None => Some(Vec::new()),
+                some => as_list(some),
+            };
+            let (bl, ol, tl) = (list(&bv), list(&ov), list(&tv));
+            let any_list = [&bv, &ov, &tv]
+                .iter()
+                .any(|v| v.is_some() && as_list(v).is_some());
             match (ol, tl) {
-                (Some(ol), Some(tl)) if bv.is_none() || bl.is_some() => {
+                (Some(ol), Some(tl)) if bl.is_some() && any_list => {
                     let merged = merge_list(&bl.unwrap_or_default(), &ol, &tl);
-                    let flow = ov.as_ref().is_some_and(|l| l.len() == 1);
+                    let flow = ov.as_ref().is_some_and(|l| !l.contains('\n'));
                     let mut f = Fields::default();
                     if flow {
                         f.set_flow(k, &Value::List(merged));
                     } else {
                         f.set(k, &Value::List(merged));
                     }
-                    v = f.raw(k).map(<[String]>::to_vec);
+                    v = f.raw(k).map(String::from);
                 }
                 _ => clashes.push(FieldClash {
                     key: k.clone(),
@@ -254,7 +296,7 @@ pub fn merge(base: &str, ours: &str, theirs: &str) -> Merged {
 }
 
 fn parse(text: &str) -> Option<Task> {
-    store::parse_task(text, Status::Hairy)
+    crate::model::Task::parse(text)
 }
 
 /// Whether both sides added this path (an empty base) as yaks with different
@@ -274,55 +316,19 @@ fn try_merge(base: &str, ours: &str, theirs: &str) -> Option<Merged> {
     let t = parse(theirs)?;
     // Both sides adding the file hands us an empty base: nothing in common.
     let b = if base.trim().is_empty() {
-        Task {
-            id: o.id.clone(),
-            title: String::new(),
-            kind: String::new(),
-            priority: 0,
-            status: Status::Hairy,
-            created: None,
-            updated: None,
-            parent: None,
-            tags: Vec::new(),
-            depends_on: Vec::new(),
-            source: None,
-            prs: Vec::new(),
-            needs: None,
-            verify: None,
-            extra: Default::default(),
-            body: String::new(),
-        }
+        crate::document::Document::default()
     } else {
-        parse(base)?
+        parse(base)?.doc
     };
 
-    // (field, ours, theirs) for every scalar both sides changed differently.
-    let mut clashes: Vec<(String, String, String)> = Vec::new();
-    macro_rules! scalar {
-        ($name:literal, $f:ident, $show:expr) => {{
-            let (v, c) = three(&b.$f, &o.$f, &t.$f);
-            if c {
-                clashes.push(($name.to_string(), $show(&o.$f), $show(&t.$f)));
-            }
-            v
-        }};
-    }
-    let id = scalar!("id", id, |v: &String| v.clone());
-    let title = scalar!("title", title, |v: &String| v.clone());
-    let kind = scalar!("type", kind, |v: &String| v.clone());
-    let priority = scalar!("priority", priority, |v: &u8| v.to_string());
-    let status = scalar!("status", status, |v: &Status| v.as_str().to_string());
-    let created = scalar!("created", created, show_opt);
-    let parent = scalar!("parent", parent, show_opt);
-    let source = scalar!("source", source, show_opt);
-    let needs = scalar!("needs", needs, show_opt);
-    let verify = scalar!("verify", verify, show_opt);
-
-    // The other frontmatter keys, by the shared field rule.
-    let (extra, extra_clashes) = merge_fields(&b.extra, &o.extra, &t.extra, &[]);
-    for c in &extra_clashes {
-        clashes.push((c.key.clone(), show_raw(&c.ours), show_raw(&c.theirs)));
-    }
+    // Every frontmatter key, built-in or not, by the one field rule;
+    // `updated` is the later of the two sides' (below).
+    let (fields, field_clashes) = merge_fields(&b.fields, &o.fields, &t.fields, &["updated"]);
+    // (field, ours, theirs) for every value both sides changed differently.
+    let mut clashes: Vec<(String, String, String)> = field_clashes
+        .iter()
+        .map(|c| (c.key.clone(), show_raw(&c.ours), show_raw(&c.theirs)))
+        .collect();
 
     let updated = std::cmp::max(o.updated.clone(), t.updated.clone());
 
@@ -407,26 +413,15 @@ fn try_merge(base: &str, ours: &str, theirs: &str) -> Option<Merged> {
     for n in &notes {
         body = store::append_entry_in(shape, &body, n);
     }
-    let merged = Task {
-        id,
-        title,
-        kind,
-        priority,
-        status,
-        created,
-        updated,
-        parent,
-        tags: merge_list(&b.tags, &o.tags, &t.tags),
-        depends_on: merge_list(&b.depends_on, &o.depends_on, &t.depends_on),
-        source,
-        prs: merge_list(&b.prs, &o.prs, &t.prs),
-        needs,
-        verify,
-        extra,
-        body,
-    };
+    // The merged file is ours' document with the merged fields and body; its
+    // typed view is re-read from them, and only `updated` is set from it.
+    let mut doc = o.doc.clone();
+    doc.fields = fields;
+    doc.body = body;
+    let mut merged = Task::from_document(doc)?;
+    merged.updated = updated;
     Some(Merged {
-        text: store::write::render(&merged),
+        text: merged.render(),
         conflicts,
     })
 }
@@ -448,7 +443,7 @@ pub const DOK_CONFLICTS_KEY: &str = "merge_conflicts";
 pub fn merge_document(base: &str, ours: &str, theirs: &str) -> Option<Merged> {
     use crate::doks::Dok;
     let (o, t) = (Dok::parse("", ours), Dok::parse("", theirs));
-    if !(o.has_frontmatter && t.has_frontmatter) {
+    if !(o.has_frontmatter() && t.has_frontmatter()) {
         let (text, markers) = merge_text(base, ours, theirs)?;
         let conflicts = if markers {
             vec!["body".to_string()]
@@ -477,9 +472,9 @@ pub fn merge_document(base: &str, ours: &str, theirs: &str) -> Option<Merged> {
     );
     for c in &clashes {
         let theirs = match &c.theirs {
-            Some(lines) => Fields::from_lines(lines)
-                .get(&c.key)
-                .unwrap_or_else(|| Value::Str(show_raw(&c.theirs))),
+            Some(text) => {
+                crate::fields::parse_raw(text).unwrap_or_else(|| Value::Str(show_raw(&c.theirs)))
+            }
             None => Value::Plain("(none)".to_string()),
         };
         let rec = Value::Map(vec![
@@ -496,7 +491,7 @@ pub fn merge_document(base: &str, ours: &str, theirs: &str) -> Option<Merged> {
     } else if same_as(&t.fields) && !list.is_empty() {
         fields.set_raw(
             DOK_CONFLICTS_KEY,
-            t.fields.raw(DOK_CONFLICTS_KEY).unwrap_or_default().to_vec(),
+            t.fields.raw(DOK_CONFLICTS_KEY).unwrap_or_default(),
         );
     } else if list.is_empty() {
         fields.remove(DOK_CONFLICTS_KEY);
@@ -504,13 +499,12 @@ pub fn merge_document(base: &str, ours: &str, theirs: &str) -> Option<Merged> {
         fields.set(DOK_CONFLICTS_KEY, &Value::List(list));
     }
 
-    let (body, markers) = merge_text(&b.body, &o.body, &t.body)?;
-    let dok = Dok {
-        path: String::new(),
-        fields,
-        body,
-        has_frontmatter: true,
-    };
+    // The body as text, each side as its content plus a final newline (so git
+    // sees whole lines); the merged document keeps ours' framing.
+    let (body, markers) = merge_description(&b.body, &o.body, &t.body)?;
+    let mut dok = o;
+    dok.fields = fields;
+    dok.body = body;
     let mut conflicts: Vec<String> = clashes.into_iter().map(|c| c.key).collect();
     if markers {
         conflicts.push("body".to_string());
@@ -697,6 +691,7 @@ fn on_path_as_yaks(exe: &Path) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::model::Status;
 
     fn yak(status: &str, extra_fm: &str, body: &str) -> String {
         format!(
@@ -989,7 +984,23 @@ mod tests {
         let m = merge(&base, &a, &b);
         assert!(m.conflicts.is_empty(), "{:?}", m.conflicts);
         let t = parsed(&m);
-        assert_eq!(t.extra.lines().collect::<Vec<_>>(), ["aliases: [b, c]"]);
+        assert_eq!(t.extra().lines().collect::<Vec<_>>(), ["aliases: [b, c]"]);
+    }
+
+    #[test]
+    fn a_side_that_only_requoted_a_value_did_not_change_it() {
+        let base = yak("hairy", "", "Desc");
+        // Ours writes the title quoted (same value); theirs changes it.
+        let a = base.replace("title: A yak", "title: 'A yak'");
+        let b = base.replace("title: A yak", "title: Renamed");
+        let m = merge(&base, &a, &b);
+        assert!(m.conflicts.is_empty(), "{:?}", m.conflicts);
+        assert_eq!(parsed(&m).title, "Renamed");
+        // Theirs only requoted it: ours' change and text stand, nothing else
+        // in the file moves.
+        let m = merge(&base, &b, &a);
+        assert!(m.conflicts.is_empty(), "{:?}", m.conflicts);
+        assert_eq!(m.text, b);
     }
 
     fn dok(front: &str, body: &str) -> String {
@@ -1039,7 +1050,7 @@ mod tests {
         assert_eq!(p.title(), "Dok");
         assert_eq!(
             p.body,
-            "<<<<<<< here\nmine\n=======\nyours\n>>>>>>> other side\n"
+            "<<<<<<< here\nmine\n=======\nyours\n>>>>>>> other side"
         );
     }
 
@@ -1076,7 +1087,7 @@ mod tests {
         assert!(m.conflicts.is_empty());
         let t = parsed(&m);
         assert_eq!(
-            t.extra.lines().collect::<Vec<_>>(),
+            t.extra().lines().collect::<Vec<_>>(),
             ["foo: 2", "bar: 5", "baz: 7"]
         );
     }

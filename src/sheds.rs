@@ -621,8 +621,7 @@ mod tests {
             prs: Vec::new(),
             needs: None,
             verify: None,
-            extra: Default::default(),
-            body: "A description.".into(),
+            doc: crate::document::Document::new("", Default::default(), "A description."),
         }
     }
 

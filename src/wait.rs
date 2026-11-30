@@ -141,8 +141,7 @@ mod tests {
             prs: Vec::new(),
             needs: needs.map(str::to_string),
             verify: None,
-            extra: Default::default(),
-            body: String::new(),
+            doc: Default::default(),
         }
     }
 

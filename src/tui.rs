@@ -520,7 +520,7 @@ impl App {
         let mut regrew = crate::recur::Report::default();
         if all
             .iter()
-            .any(|t| t.status == Status::Shorn && t.extra.contains(crate::recur::EVERY))
+            .any(|t| t.status == Status::Shorn && t.fields.contains(crate::recur::EVERY))
         {
             regrew = farm
                 .regrow_due(

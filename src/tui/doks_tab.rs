@@ -79,7 +79,7 @@ pub(crate) fn read_entries(root: &Path) -> Result<Vec<DoksEntry>> {
             kind: p.kind(),
             tags: p.tags(),
             text: p.render().to_lowercase(),
-            path: p.path,
+            path: p.0.path,
             group: DocGroup::Dok,
         })
         .collect();
@@ -101,7 +101,7 @@ pub(crate) fn read_entries(root: &Path) -> Result<Vec<DoksEntry>> {
         kind: "session".into(),
         tags: s.tags(),
         text: s.render().to_lowercase(),
-        path: s.path,
+        path: s.0.path,
         group: DocGroup::Session,
     }));
     Ok(out)

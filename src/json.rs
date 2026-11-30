@@ -56,8 +56,8 @@ pub fn task_value(t: &Task, zone: Zone) -> Value {
     }
     // Every other frontmatter field, parsed (`commit:`, `due:`, a hand-added
     // key). One the parser can't read is left out here; it still round-trips.
-    if !t.extra.is_empty() {
-        m.insert("extra".into(), t.extra.to_json());
+    if !t.extra().is_empty() {
+        m.insert("extra".into(), t.extra().to_json());
     }
     // Derived from `due` and the clock, so only present when true.
     if crate::recur::is_overdue(t, chrono::Utc::now(), zone) {
@@ -247,7 +247,7 @@ pub fn dok_value_hashed(p: &crate::doks::Dok, body: bool, hash: Option<&str>) ->
     m.insert("herd".into(), json!(p.herd()));
     m.insert("fields".into(), p.fields.to_json());
     if body {
-        m.insert("body".into(), json!(p.body));
+        m.insert("body".into(), json!(p.file_body()));
     }
     Value::Object(m)
 }
@@ -277,15 +277,14 @@ mod tests {
             prs: Vec::new(),
             needs: None,
             verify: None,
-            extra: Default::default(),
-            body: String::new(),
+            doc: Default::default(),
         }
     }
 
     #[test]
     fn task_value_surfaces_extra_when_present() {
         let mut t = task();
-        t.extra = crate::fields::Fields::parse("wat: foo\ncommit: [3f2a9c1]");
+        t.fields = crate::fields::Fields::parse("wat: foo\ncommit: [3f2a9c1]");
         let v = task_value(&t, Zone::Machine);
         assert_eq!(v["extra"], json!({"wat": "foo", "commit": ["3f2a9c1"]}));
     }

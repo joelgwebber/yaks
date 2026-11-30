@@ -40,8 +40,7 @@ fn t(id: &str, title: &str, kind: &str, pri: u8, status: Status, parent: Option<
         prs: Vec::new(),
         needs: None,
         verify: None,
-        extra: Default::default(),
-        body: String::new(),
+        doc: Default::default(),
     }
 }
 

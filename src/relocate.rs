@@ -431,12 +431,12 @@ impl Relocation {
             let Some(lines) = f.raw(key) else { continue };
             let mut k = 0;
             let new: Vec<String> = lines
-                .iter()
+                .split('\n')
                 .enumerate()
                 .map(|(i, l)| self.field_line(l, i == 0, &mut k))
                 .collect();
             if k > 0 {
-                f.set_raw(key, new);
+                f.set_raw(key, new.join("\n"));
                 changed.push(key.clone());
                 n += k;
             }
@@ -529,7 +529,7 @@ struct Doc {
 }
 
 fn render_doc(d: &Dok) -> String {
-    if d.has_frontmatter {
+    if d.has_frontmatter() {
         d.render()
     } else {
         d.body.clone()
@@ -581,7 +581,7 @@ pub fn run(root: &Path, moves: Vec<Move>, dry_run: bool) -> Result<Vec<Edit>> {
             e.fields.push("depends_on".into());
             e.refs += t.depends_on.iter().filter(|d| r.id(d).is_some()).count();
         }
-        let (keys, k) = r.fields(&mut next.extra, &yak_keys);
+        let (keys, k) = r.fields(&mut next.doc.fields, &yak_keys);
         e.fields.extend(keys);
         e.refs += k;
         if r.renames_yaks() {

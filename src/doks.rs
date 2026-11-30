@@ -13,6 +13,7 @@
 //! `summary`. Any other `type` is a typed kind, described by
 //! `schemas/<type>.md` (yaks-8e75).
 
+use crate::document::Document;
 use crate::fields::{Fields, Value};
 use crate::store;
 use anyhow::{Context, Result, bail};
@@ -28,53 +29,36 @@ pub const UNTYPED_KINDS: &[&str] = &["note", "topic", "howto", "summary"];
 /// The kind a dok has when its frontmatter names none.
 pub const DEFAULT_KIND: &str = "note";
 
-/// One dok: its farm-relative path, frontmatter and body.
+/// One dok: a [`Document`] (its farm-relative path, `/`-separated from the
+/// farm root as in `doks/topics/x.md`, its frontmatter and its body) with the
+/// readers OKF's fields have. Session notes and sources are read as doks too.
+/// Through `Deref`, `dok.path`, `dok.fields`, `dok.body`, `dok.render()` and
+/// `dok.has_frontmatter()` are the document's.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Dok {
-    /// From the farm root, `/`-separated: `doks/topics/x.md`.
-    pub path: String,
-    pub fields: Fields,
-    pub body: String,
-    /// False when the file has no `---` frontmatter block at all (doctor
-    /// reports it; the whole text is then the body).
-    pub has_frontmatter: bool,
+pub struct Dok(pub Document);
+
+impl std::ops::Deref for Dok {
+    type Target = Document;
+    fn deref(&self) -> &Document {
+        &self.0
+    }
+}
+
+impl std::ops::DerefMut for Dok {
+    fn deref_mut(&mut self) -> &mut Document {
+        &mut self.0
+    }
 }
 
 impl Dok {
-    /// Parse a dok file's text.
+    /// Parse a dok file's text (a file with no `---` block is all body).
     pub fn parse(path: &str, text: &str) -> Dok {
-        match store::split_frontmatter(text) {
-            Some((front, body)) => Dok {
-                path: path.to_string(),
-                fields: Fields::parse(front),
-                body: body.to_string(),
-                has_frontmatter: true,
-            },
-            None => Dok {
-                path: path.to_string(),
-                fields: Fields::default(),
-                body: text.to_string(),
-                has_frontmatter: false,
-            },
-        }
+        Dok(Document::parse(path, text))
     }
 
-    /// The file text: frontmatter (always written, even when empty) then the
-    /// body exactly as held.
-    pub fn render(&self) -> String {
-        let mut s = String::from("---\n");
-        s.push_str(&self.fields.render());
-        s.push_str("---\n");
-        if !self.body.is_empty() {
-            if !self.body.starts_with('\n') {
-                s.push('\n');
-            }
-            s.push_str(&self.body);
-            if !self.body.ends_with('\n') {
-                s.push('\n');
-            }
-        }
-        s
+    /// A dok built in memory.
+    pub fn new(path: impl Into<String>, fields: Fields, body: impl Into<String>) -> Dok {
+        Dok(Document::new(path, fields, body))
     }
 
     /// A scalar field as text (`None` when absent or not a scalar).
@@ -359,12 +343,7 @@ pub fn new_dok(
             f.set(k, v);
         }
     }
-    Ok(Dok {
-        path: rel,
-        fields: f,
-        body: body.to_string(),
-        has_frontmatter: true,
-    })
+    Ok(Dok::new(rel, f, body))
 }
 
 /// One problem `doctor` finds with a dok.
@@ -386,7 +365,7 @@ pub fn check(root: &Path) -> Result<Vec<DokIssue>> {
                 message: m,
             })
         };
-        if !p.has_frontmatter {
+        if !p.has_frontmatter() {
             push(
                 "no frontmatter (start the file with a --- block holding type: and title:)".into(),
             );

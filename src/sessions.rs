@@ -296,12 +296,7 @@ pub fn build(
             f.set(v, &Value::Plain(info.counts[i].to_string()));
         }
     }
-    Ok(Dok {
-        path: rel,
-        fields: f,
-        body: body.trim().to_string() + "\n",
-        has_frontmatter: true,
-    })
+    Ok(Dok::new(rel, f, body.trim().to_string() + "\n"))
 }
 
 /// Stamp `promoted: <day>` on the note at `rel`. `Ok(false)`: it already had
@@ -721,8 +716,8 @@ mod tests {
         // A note saved before the rename carries `reviewed:` only.
         let now = ts_of("2026-11-06T10:00:00Z").unwrap();
         let mut old = build(&root, "Old", BODY, &o, now).unwrap();
-        old.fields
-            .set(WRITTEN_LEGACY, &Value::Str(old.str_field(WRITTEN).unwrap()));
+        let w = old.str_field(WRITTEN).unwrap();
+        old.fields.set(WRITTEN_LEGACY, &Value::Str(w));
         old.fields.remove(WRITTEN);
         crate::doks::save(&root, &old).unwrap();
         assert_eq!(

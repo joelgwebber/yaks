@@ -451,8 +451,7 @@ mod tests {
             prs: Vec::new(),
             needs: None,
             verify: None,
-            extra: Default::default(),
-            body: String::new(),
+            doc: Default::default(),
         }
     }
 
@@ -693,7 +692,8 @@ mod tests {
     fn invalid_status_value_fails() {
         let (repo, farm) = farm_repo();
         let root = repo.join(".yaks");
-        let text = store::write::render(&task("yak-0001", Status::Hairy))
+        let text = task("yak-0001", Status::Hairy)
+            .render()
             .replace("status: hairy", "status: finished");
         std::fs::write(store::task_path(&root, "yak-0001"), text).unwrap();
         git(&repo, &["add", "."]);
