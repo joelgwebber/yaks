@@ -32,7 +32,11 @@ aliases. **Preview by default:** `bulk` and `undo` show what they would do and
 apply with `--yes` (`bulk --commit` is the old name; `update --commit` is a
 code sha).
 
-## Which farm a command uses
+## Common to many commands
+
+How commands find the farm, the flags many of them share, and how text, attribution and JSON work everywhere.
+
+### Which farm a command uses
 
 Every farm is a **farm branch**: an orphan branch (`yaks`, or `git config
 yaks.branch`) whose root is the farm (schema 9; before it, the tree was only `.yaks/`), checked out once per machine at
@@ -92,7 +96,118 @@ yaks -C <checkout> path   # prints "created the farm worktree ..."
 
 Restart a running `yaks tui` afterwards.
 
-## JSON contract
+### Filter flags (shared)
+
+`--status <s>` · `--type <t>` · `--priority <n>` · `--tag <l>` · `--herd <h>`
+(id prefix) · `--path <prefix>` (the document's farm path is `<prefix>` or under it, by whole segments: `doks/topics` keeps `doks/topics/a.md`, never `doks/topicsx/`; a herd name keeps its yaks and doks; repeatable, as `path:` in a query) · `--search <query>` · `--where <key=[op]value>` · `--source <url>` (the yak whose own `source:` is that URL) · `--parent-of <id>` (descendants at any depth) · `--ready` ·
+`--tangled` · `--needs` (any `needs` value, `human` or `agent`) · `--run-on` (the description or a note has
+run-on lines: adjacent lines that markdown joins into one paragraph, which a tidy splits into blocks; a hard
+break, a list or a code fence is not run-on). They compose (AND across flags, OR within a repeated
+flag), and back `list`, `search`, `next`, `tangled`, `path`, `log`, `inbox`, `rollup` and the
+`bulk` selector.
+
+They all build one [query](#queries): each flag is a field test or a relation. `--status`,
+`--type`, `--priority`, `--tag`, `--herd` and `--source` are equality tests that ignore case
+and accents (`--tag TUI` finds `tui`).
+
+#### Queries
+
+One query language and one matcher back `--search`, `yaks search`, `yaks find`, the TUI `/`
+and the pickers.
+
+- **Words** are ANDed and must appear as whole words: case and accents are ignored (`cafe`
+  finds `café`, `strasse` finds `Straße`), and a word never matches inside another (`earch`
+  does not find `search`). An identifier is found whole or by its parts: `issues/123`, `123`,
+  `yaks-ca59`, `ca59`. In the TUI and the pickers the last word is a prefix while you type.
+- **`"a phrase"`** is consecutive words, across line breaks and punctuation (not across two
+  fields).
+- **`-word`** (or `-"a phrase"`, `-tag:x`) excludes.
+- **`field:value`** looks in one field: `title:crash`, `source:123`, any frontmatter key.
+  `tag:` `type:` `status:` `kind:` `herd:` `priority:` are equality tests, as the flags are
+  (`tag:ui` does not find a `ui-design` tag).
+- What is searched: a yak's id, title, tags, every frontmatter field and body (notes
+  included); a document's path, title, kind, tags, frontmatter and body.
+
+`--where key=[op]value` tests one frontmatter field (repeatable, ANDed), on any kind:
+
+| Form | Matches |
+|---|---|
+| `key=x` | some value equals `x`, ignoring case and accents (a list matches when any item does) |
+| `key=~x` | some value contains `x`, ignoring case and accents |
+| `key=<x` `key=<=x` `key=>x` `key=>=x` | compares: numbers numerically, otherwise as text, so `YYYY-MM-DD` dates order right |
+| `key=!x` | no value equals `x` (a missing field matches) |
+| `key=` | the field is missing or empty |
+
+Keys: any frontmatter key, plus `kind` (`yak`, `dok`, `session`, `source`), `herd`, `path`;
+`tag`/`label` mean `tags`, `deps` means `depends_on`. A dotted key (`a.b=x`) is an error:
+fields are flat. A field holding a map has no value (`key=` matches it).
+
+### Multi-line text
+
+Shell quoting makes multi-line markdown awkward as an inline `--note "..."` /
+`--description "..."` argument (and the TUI renders a one-line blob as a single
+wrapped paragraph). `create`, `update`, `ask`, `answer` and `request` therefore take the
+text from stdin or a file instead:
+
+````sh
+yaks update <id> --note - <<'EOF'
+## Findings
+- `foo` is called from "bar" and costs $5
+
+```sh
+cargo test
+```
+EOF
+yaks create "Title" --description-file body.md
+yaks ask <id> --note-file question.md
+````
+
+| Flag | Source |
+|---|---|
+| `--note -`, `--description -` | stdin (`--note-file -` / `--description-file -` mean the same) |
+| `--note-file PATH`, `--description-file PATH` | the file at `PATH` |
+
+Rules, the same for all four commands:
+
+- The text is stored exactly as given — backticks, quotes, `$`, blank lines and
+  interior newlines survive — except that trailing newlines are trimmed (a
+  heredoc always adds one).
+- Empty (or whitespace-only) stdin or file is an error, never an empty note.
+  Inline `--description ""` on `update` clears the description (the notes stay).
+- Stdin can be read once: `--note -` together with `--description -` is an error.
+  A `-` note with a `--description-file` is fine.
+- A flag given both inline and as a file (`--note x --note-file f`) is an error.
+- A missing, unreadable or non-UTF-8 file is an error naming the flag and path.
+- `-` with stdin attached to a terminal is refused with a message rather than
+  waiting silently; pipe or redirect the text in.
+- `update` with several ids applies the same text to each.
+- Inline values are unchanged: the only inline value with a new meaning is the
+  literal `-`.
+
+### Attribution
+
+`--as <actor>` on note-writing commands stamps the note's actor (`*actor*` under its heading; `▸ <ts> [actor]` in a farm below schema 9), and on
+the state-transition verbs stamps the `moved: <from> -> <to>` entry the same
+way. The
+actor resolves `--as` → `$YAKS_ACTOR` → this checkout's `git config yaks.actor`
+(set by [`whoami --set`](#whoami)) → the harness identity → git `user.name`.
+Under Delta the harness identity is derived from its terminal environment: a
+thread title that starts with a worker name (`door-2: add doors`: one token of
+letters, digits, `.`, `_`, `-`, then `: `) gives `delta:door-2`; any other title
+gives `delta:<thread title>` (`$DELTA_THREAD_TITLE`, whitespace collapsed, cut
+to 40 characters); with no title, `delta:<thread id>` (`$DELTA_CURRENT_THREAD_ID`).
+The `delta:` prefix marks a derived, non-human actor, and the CLI says so on
+stderr, once per command, when a write's actor was derived. A chosen name is
+still preferred: it is stable, where a thread title can be renamed. In a
+harness where every terminal call is a fresh shell, `export YAKS_ACTOR` does not
+last; `yaks whoami --set <name>` does. Inside a harness thread, every state move
+also records `thread: <id>` metadata (the id is `$YAKS_THREAD`, which any harness
+can set, else Delta's `$DELTA_CURRENT_THREAD_ID`), so a name can be traced back
+to the thread that used it. (The git author, the human under Delta, is not what attributes
+a move: the entry in the yak file is.) Attribution, never
+ownership — a yak belongs to no one.
+
+### JSON contract
 
 A harness that reads `--json` needs to know which shapes it may build on. The
 **contract shapes** below only ever gain keys: a key is never renamed or
@@ -165,160 +280,25 @@ integration on them. One that a harness needs is promoted here, with a test.
 binary, so a removed key fails a test. Adding a key does not: add it to the
 tables above and bump `CONTRACT` in `src/json.rs`.
 
-## Filter flags (shared)
+## Yaks
 
-`--status <s>` · `--type <t>` · `--priority <n>` · `--tag <l>` · `--herd <h>`
-(id prefix) · `--path <prefix>` (the document's farm path is `<prefix>` or under it, by whole segments: `doks/topics` keeps `doks/topics/a.md`, never `doks/topicsx/`; a herd name keeps its yaks and doks; repeatable, as `path:` in a query) · `--search <query>` · `--where <key=[op]value>` · `--source <url>` (the yak whose own `source:` is that URL) · `--parent-of <id>` (descendants at any depth) · `--ready` ·
-`--tangled` · `--needs` (any `needs` value, `human` or `agent`) · `--run-on` (the description or a note has
-run-on lines: adjacent lines that markdown joins into one paragraph, which a tidy splits into blocks; a hard
-break, a list or a code fence is not run-on). They compose (AND across flags, OR within a repeated
-flag), and back `list`, `search`, `next`, `tangled`, `path`, `log`, `inbox`, `rollup` and the
-`bulk` selector.
-
-They all build one [query](#queries): each flag is a field test or a relation. `--status`,
-`--type`, `--priority`, `--tag`, `--herd` and `--source` are equality tests that ignore case
-and accents (`--tag TUI` finds `tui`).
-
-### Queries
-
-One query language and one matcher back `--search`, `yaks search`, `yaks find`, the TUI `/`
-and the pickers.
-
-- **Words** are ANDed and must appear as whole words: case and accents are ignored (`cafe`
-  finds `café`, `strasse` finds `Straße`), and a word never matches inside another (`earch`
-  does not find `search`). An identifier is found whole or by its parts: `issues/123`, `123`,
-  `yaks-ca59`, `ca59`. In the TUI and the pickers the last word is a prefix while you type.
-- **`"a phrase"`** is consecutive words, across line breaks and punctuation (not across two
-  fields).
-- **`-word`** (or `-"a phrase"`, `-tag:x`) excludes.
-- **`field:value`** looks in one field: `title:crash`, `source:123`, any frontmatter key.
-  `tag:` `type:` `status:` `kind:` `herd:` `priority:` are equality tests, as the flags are
-  (`tag:ui` does not find a `ui-design` tag).
-- What is searched: a yak's id, title, tags, every frontmatter field and body (notes
-  included); a document's path, title, kind, tags, frontmatter and body.
-
-`--where key=[op]value` tests one frontmatter field (repeatable, ANDed), on any kind:
-
-| Form | Matches |
-|---|---|
-| `key=x` | some value equals `x`, ignoring case and accents (a list matches when any item does) |
-| `key=~x` | some value contains `x`, ignoring case and accents |
-| `key=<x` `key=<=x` `key=>x` `key=>=x` | compares: numbers numerically, otherwise as text, so `YYYY-MM-DD` dates order right |
-| `key=!x` | no value equals `x` (a missing field matches) |
-| `key=` | the field is missing or empty |
-
-Keys: any frontmatter key, plus `kind` (`yak`, `dok`, `session`, `source`), `herd`, `path`;
-`tag`/`label` mean `tags`, `deps` means `depends_on`. A dotted key (`a.b=x`) is an error:
-fields are flat. A field holding a map has no value (`key=` matches it).
-
-## Read / query
-
-| Command | What it does |
-|---|---|
-| `list` | List tasks (non-dead by default; `--all` includes dead). `--sort modified` puts the most recently changed first, and `--json` rows carry a `modified` time ([modified time](#modified-time)). Status renders as `[H]`/`[S]`/`[N]`/`[X]` — hairy / shaving / shor**n** / dead. `--due [--before <date>]` keeps the yaks with a `due:`, soonest first; a hairy or shaving one past it reads `overdue`. `--kind dok\|session\|source` (repeatable, or `--kind yak,dok`) lists those documents through the same filter flags, one `path  kind  type  title` row each (`--json`: the yaks, then each document as `show <path> --json` gives it plus `kind`); the yak relations (`--ready`, `--tangled`, `--parent-of`) hold only for yaks. [Due dates](#due-dates-and-recurring-yaks) · [Queries](#queries) |
-| `show <id-or-path> [--json]` | Show one yak: fields, references, children, body + notes; or any farm document by its path (`doks/x.md`, a session note, `sources/<id>`): its file and its hash. [Details](#show) |
-| `path [<id-or-path>...]` / `path <filters>` | Print each yak's (or document's) current file path (absolute, one per line), by id or farm path, or by the shared filter flags (`--all` adds dead yaks). With neither, prints the farm root this command resolved. [Details](#path) |
-| `next` (alias `ready`) | Hairy yaks whose dependencies are all resolved — the work queue. Leaves out `needs: human`; includes answered yaks (`needs: agent`), marked `✓ answered, awaiting pickup`. [Details](#next) |
-| `tangled` (alias `blocked`) | Hairy yaks with at least one unresolved dependency. |
-| `search <query>` | Search with a [query](#queries), best match first: an id prefix, then title, tag and other hits. Dead yaks are included (narrow with `--status` or `-status:dead`); `--kind dok\|session\|source` searches documents too; `--sort modified` lists the matches newest first instead. |
-| `stats` | Counts by status, type, priority. |
-| `tags [--json]` | The farm's tag vocabulary, each tag with its description and how many yaks, doks, session notes and sources carry it. [Details](#tags) |
-| `sheds [--all]` | Who is working on what: one row per actor (the stamp on notes and moves), read from the farm alone: what it is `shaving`, `asking`, and wrote `recent`ly, `active`/`stale`/`idle`, and how fresh the farm is (`--json` for scripts). Read-only. [Details](#sheds) |
-| `log` | Timestamped notes and status moves (`moved: <from> -> <to>` entries) across a filtered set, oldest first (`--since <2h\|3d\|date>`, `--by <actor>`). |
-| `refs <id>` | The yaks a task points at (parent, deps, and in its title and body every link to a yak in any form, path links included, and every bare id mention), flagging danglers. |
-| `refs <id> --incoming [--json]` | The reverse: every yak that points AT this one, one line per reference (`child`, `depends` or `mention`), then the doks and session notes that link it. Reads only the files the [index](#index) says can refer to it (the whole farm without one: same answer). `--json`. The TUI's `B` key opens the same list. [Details](#refs) |
-| `commits <id> [--fetch] [--json]` | Git commits linked to a yak — shas recorded in its notes (`yaks land` writes them), the branches they record (`--fetch` fetches first), those naming its id in the code repository (all branches), then the yak file's own history on the farm. [Details](#commits) |
-| `release changes [<range>] [--json] [--check]` | What a release's commit range names: shorn yaks by change line and section, shorn yaks with none (gaps), open yaks the commits name, commits naming no yak. `--check` exits 1 on a gap. [Details](#release) |
-| `release changelog [-o <file>] [--release <version>]` | Print (or write) a Keep a Changelog file for the checked-out branch from the farm's release doks, farm links as web URLs; `--release` prints one release's section. [Details](#release) |
-| `release dok <version> [<range>] [--dry-run]` | Write the release dok `doks/releases/<version>.md` with a generated block of its changes (kind `release`); a rerun rewrites only the block. [Details](#release) |
-| `rollup` | Group yaks by the external issue they roll up to (`--keys` lists the external keys). |
-| `scan-ids [file]` | Scan text/stdin for real yak-ids; prints `line:col  id`, exits non-zero if any found — a leak check for a private farm's commits (pre-commit / PR hook). |
-
-### `show`
-
-`show <id-or-path> [--json]`
-
-Show one yak: fields, references, children, body + notes. An unknown id exits 1.
-
-**Any address.** `show`, `update`, `mv`, `refs`, `path`, `attach` and [`attachment`](#attachment) take a yak id or the farm path of a document: a dok (`doks/x.md`, `<herd>/doks/x.md`), a session note (`sessions/YYYY/MM/x.md`), a source (`sources/<id>`, with or without its slug or `.md`) or a release dok. A leading `/` (the link form) is accepted, a yak's own file (`/<herd>/yaks/<id>.md`) is the yak, and an absolute path inside the farm (what `path` prints) reads as its farm path. Anything else is refused, naming the forms. What each verb does with each kind:
-
-| | yak | dok, release dok | session note | source |
-|---|---|---|---|---|
-| `show`, `refs`, `path` | yes | yes | yes | yes |
-| `update` | yes | fields and body ([below](#update)) | refused | refused (`source set`) |
-| `mv` | renames the id | moves the file | refused | refused |
-| `attach`, `attachment` | yes | yes | yes | refused (no attachments) |
-
-Given a document, `show` prints its file text, with the file's **hash** (the first 12 hex digits of the sha256 of its bytes) on stderr as `hash: <h>`, so stdout stays the file; `--json` gives the document's [contract shape](#json-contract): `kind`, `path`, `hash`, `type`, `title`, `description` (null when none), `herd` (null outside a herd), `tags`, `fields` parsed, `modified`, and `body`. Pass the hash to `update <path> --if-hash`. `dok show <path>` is the old spelling (doks only).
-
-The text header lists `prs:` (comma-separated) after `source:`. `--json` is the task object (with `prs: [...]` when the yak has any, like `source`) plus, when the yak has notes, `notes: [{ts, actor, meta, text}]` in file order (`meta` is an object of the note's [metadata](#note-metadata), `{}` for a plain note; `actor` is null for a bare note). `description` still holds the whole body, notes included. `yaks log --json` entries carry the same `meta`.
-
-### `path`
-
-`path [<id>...]` / `path <filters>`
-
-Print each yak's current file path (absolute, one per line), by id or by the shared filter flags (`--all` adds dead yaks). Each yak's file is `<herd>/yaks/<id>.md`, the same path for its whole life (a status move edits it in place); its attachments are in `<herd>/yaks/<id>/`.
-
-A document's farm path (`doks/x.md`, `sources/<id>`) prints its file's absolute path; ids and paths mix. An unknown id or missing document goes to stderr with a non-zero exit (known ones still print). Ids or filters, not both; with neither, prints the farm root this command resolved (the farm branch's worktree, when the farm is a branch): which farm am I on?
-
-### `next`
-
-`next` (alias `ready`)
-
-Hairy yaks whose dependencies are all resolved — the work queue. A yak awaiting a human (`needs: human`) is left out; one that has been answered (`needs: agent`) is included, marked `✓ answered, awaiting pickup` (`yaks pickup <id>` when you take it on).
-
-### `sheds`
-
-`sheds [--json] [--all]`
-
-Who is working on what, read from the farm alone. A **shed** is a worker in the farm: one row per **actor**, the `[actor]` stamp on notes and moves (the actor on a note's italic line, or `▸ <ts> [actor]` in a farm below schema 9; set it with `YAKS_ACTOR` or `--as`). Nothing here looks at git checkouts, Delta or the machine, so a synced farm reads the same on every machine. Notes with no actor belong to no row.
-
-Per actor, a header `<actor>  <liveness> · <last write>`, then, when the actor has one, `branch <b> @ <short sha> (<ago>)` (yaks-4728): where its code is, from the actor's latest `checkpoint` note naming a branch, on ANY yak (so one worker branch spanning several yaks shows once). It is read from the note alone, never fetched; `yaks commits <id> --fetch` is how to look at the branch. Then its yaks:
-
-- `shaving  <id>  <title>`: **working on**. The yak is `shaving` now and this actor holds the claim: the claimant of the latest move into `shaving` is the actor named by that move's `for:` metadata when it has one, else the actor of the most recent note since that move (move included). So a coordinator that moves a yak into `shaving` for a worker, and the worker's notes after it, put the yak under the worker. A yak is under exactly one actor's `shaving`. `asking you` ends the line when it also waits on a human.
-- `asking   <id>  <status>  <title>  <ago>`: the actor's other yaks with `needs: human`.
-- `recent   <id>  <status>  <title>  <ago>`: every other yak it wrote, newest first, with its status now (five, then `(+N more; --json lists them all)`).
-- Liveness: `active` (last write within 2 hours), `stale` (it holds a `shaving` claim but has not written for longer), else `idle`.
-
-Order: an actor with an open ask first, then active, stale, idle, then the most recent writer. Idle actors with no claim and no ask are only counted (`(3 idle actors; --all lists them)`); `--all` lists them. A first line gives the farm's freshness, `farm: up to date with origin/yaks` or `farm: 2 ahead, 0 behind origin/yaks (as of the last fetch)`: the farm branch against its upstream from the refs as of the last fetch (never fetches; the same state `yaks status` reports), then `· origin/yaks changed 37m ago` (the upstream tip's commit time: the last time ANY machine published farm changes) and `· fetched just now` (this farm worktree's last fetch). Together they tell "nobody wrote" from "nobody synced": workers on a cloud runner that look quiet while `origin/yaks changed` is old may just be waiting for their coordinator's next `yaks sync`. JSON adds `upstream_changed` and `fetched` to `farm`. The line is left out for a farm with no upstream.
-
-`--json`: `{farm, sheds}`. `farm` is `{branch, upstream, ahead, behind}` or `null`. `sheds` lists EVERY actor in the same order, idle ones too: `{name, liveness, last_write, checkpoint: {branch, commit, at} or null, working: [ids], asking: [ids], touched: [{id, title, status, needs, last, working}]}` (`touched` is every yak it wrote, newest first). Read-only.
-
-### `refs`
-
-`refs <id> --incoming [--json]`
-
-Given a document's farm path instead (a dok, session note, source, release dok), `refs` lists the links the document holds (marking any that lead nowhere), and `--incoming` every yak and document that links to it, with the line; a source linked by its bare id (`/sources/<id>`) counts.
-
-The reverse: every yak that points AT this one, one line per reference saying how: `child` (its `parent:`), `depends` (its `depends_on:`), or `mention` with where (`title`, `body:L<n>` for a description line, `note:<ts> [actor]` for a note). Then the doks and session notes that link it, one line per link: `dok` or `session`, the path and `:L<line>`, and `<id>#<ts>` when the link names one of the yak's notes. Only markdown links count there (`[x](<id>)`, `[x](<id>#<ts>)`), not a bare id in a dok's prose.
-
-A mention in a yak's description or note is a markdown link that resolves to the subject in any form (`[x](yaks-1a2b)`, the stored `/yaks/yaks/yaks-1a2b.md`, a `#note` link, a link to one of its attachments), or a bare id in the prose around links (which the TUI still links); a title mention is a bare id. Ids are whole real ids, matched exactly as `refs` and the TUI do. Only the files the [derived index](#index) says can refer to the subject are read, and the whole farm when there is no index; the answer is the same either way.
-
-`--json` emits `{kind, path, id, title, incoming: [{kind, path, id, title, status, via, in?, line?, ts?, actor?}], docs: [{kind, path, line, note}]}` (`via` is `child`, `depends` or `mention`; `docs` are the doks and session notes, `kind` `dok` or `session`, `note` the linked note's timestamp or null). Before the [JSON contract](#json-contract) `via` was an `incoming` row's `kind`. The TUI's `B` key opens the same list as a picker.
-
-## Create / edit
+Making yaks and moving them through their states, families, schedules and evidence.
 
 | Command | What it does |
 |---|---|
 | `create '<title>'` | New hairy yak. Title is positional or `--title`; `--type`/`--priority`/`--parent`/`--herd`/`--tags`/`--depends-on`/`--source`/`--key`/`--pr`/`--description`/`--description-file`/`--verify`/`--due`/`--every`/`--wake`; `--set key=value` (repeatable) for any other frontmatter field; `--json` prints id + file path. `--description -` reads stdin (see [Multi-line text](#multi-line-text)). [Details](#create) |
 | `update <ids…>` / `update <dok path>` | On a dok, edit its fields and body as `dok set` did (`--set`/`--unset`, `--title`, `--type`, tags, `--description` for the body, `--old`/`--new`, `--if-hash`). On yaks: update fields/tags, replace the description, keeping the notes (`--description`/`--description-file`) or append a `--note`/`--note-file` (with `--meta key=value`, repeatable, for the note's [metadata](#note-metadata)); `--set key=value` / `--unset key` for any other frontmatter field; the same edit applies to every id. `--note -` reads stdin (see [Multi-line text](#multi-line-text)). [Details](#update) |
 | `dep add\|remove <id> <dep>` | Add / remove a dependency. |
-| `render <svg> [-o PNG] [--scale N]` | Rasterize an SVG (a file, farm path or attachment) to a PNG with the built-in fonts. [Details](#links) |
-| `peek <link>` | Print only what a link names: lines, a section, a dok's head. [Details](#links) |
-| `url <target> [--pin]` | Print the web URL (GitHub and GHES, GitLab, Gitea/Forgejo) of a link, yak, attachment or file. A farm file is on the farm branch's remote, a `code:` file on the code repository's. [Details](#links) |
-| `conflicts [--json]` | List farm documents holding a merge conflict to settle: conflict markers in prose, or a dok's `merge_conflicts:`. [Details](#merge-driver) |
-| `undo <commit>... \| --by <actor> [--since <when>]` | Revert farm commits as one new commit. [Details](#undo) |
-| `mv <from> <to>` | Move a dok, or rename a yak's id (`mv <id> <new-id>`; `rename` is the old spelling), and rewrite every link to it. [Details](#moving-things-keeps-links-right) |
-| `archive <path>... [--dry-run]` / `unarchive <path>...` | Take doks and sources out of the farm's knowledge into `.archive/`, keeping them by path; bring them back. [Details](#archive) |
-| `find <pattern> [--path P] [--kind K] [--regex] [--json]` | Full-text search over yaks, doks, sources' text and sessions. [Details](#find) |
-| `source add <path> \| list \| mark <id>` | Save outside material as a write-once source; list them; mark one kept on purpose. [Details](#source) |
-| `session note\|touched\|list\|promote` | Session notes: save one at the end of a working session, see what you wrote, list the unreviewed, mark them reviewed. [Details](#session) |
-| `dok list\|new\|query\|row\|types\|define` (and `show`/`set`, the old spellings of `show`/`update`) | The farm's doks: markdown documents under `doks/` or `<herd>/doks/` that are not yaks. [Details](#dok) |
 | `reparent <ids…> --parent <id>` | Move yaks under a new parent (or `--unparent` to top-level). |
-| `rename-herd <old> <new>` | Rename a whole herd: migrate every id from one prefix to another (e.g. `yaksrs` → `yaks`), with the herd's doks (`<old>/doks/` → `<new>/doks/`). (`rename-prefix` still works as an alias.) [Details](#moving-things-keeps-links-right) |
-| `merge <path> [--dry-run]` | Merge another farm's yaks (all statuses + attachments, byte for byte) into this one, preserving ids and status. Non-destructive; refuses on id collisions. [Details](#merge) |
-| `merge-driver <base> <ours> <theirs> <path>` | **Internal** (hidden from `--help`): git's merge driver for farm documents. Merges the three versions of a yak or dok into `<ours>` with fields merged by rule, never conflict markers in frontmatter. Needs no farm. [Details](#merge-driver) |
 | `bulk <filter> <mutation>` | Filter-driven field edit. **Dry-run by default**: changes nothing without `--yes` (`--commit` is the old name). Requires ≥1 filter flag and ≥1 mutation flag. Field edits, reparent, and `--request <kind>` only. [Details](#bulk) |
+| `verify <ids…>` | Run each yak's verification command with live output, and record `verify: <cmd> -> PASS/FAIL (exit N)` as an attributed note. Exits non-zero if any fails. Explicit only. [Details](#verify) |
+| `shave <ids…>` (alias `work`) | Start shaving: → shaving (it shaves hairy ancestors too). |
+| `shorn <ids…>` (alias `close`) | Done: → shorn; `--change "<line>"` / `--no-change` write the [change line](#the-change-line) |
+| `regrow <ids…>` (alias `reopen`) | Reopen: shorn → hairy. |
+| `slaughter <ids…>` | Abandon: → dead (`--family` takes open descendants). |
+| `revive <ids…>` | Bring back: dead → hairy. |
+| `snooze <ids…>` | Move an open yak's `due:` (`--to +2d`, `+1w`, a date; default `+1d`), with a note ([below](#due-dates-and-recurring-yaks)) |
+| `regrow-due` | Every shorn yak with `every:` whose next occurrence has arrived → hairy ([below](#due-dates-and-recurring-yaks)) |
 
 ### `create`
 
@@ -375,28 +355,6 @@ Every write (this, a status move, any command) rewrites only the frontmatter lin
 
 `--set key=value` (repeatable) sets any other frontmatter field: `--set due=2026-11-05`, `--set 'commit=[3f2a9c1, e99754d]'` (a list), `--set 'owner={team: web}'` (a map). `--unset key`, or an empty value, removes it. A field already in the file is rewritten in place; a new one goes after the built-in fields. Built-in fields (`title`, `tags`, `status`, ...) are refused: they have their own flags. Every other field round-trips exactly as written, hand edits and comments included, and `show --json` lists them parsed under `extra`.
 
-### `merge`
-
-`merge <path> [--dry-run]`
-
-Merge another farm's yaks (all statuses + attachments, copied byte for byte; a source on the old layout is refused, see `init`) into this one, preserving ids and status, and declaring any incoming herd in this farm's `herds:` config so it shows up in the pickers.
-
-Non-destructive (source left intact); refuses on id collisions — reconcile the source's herd with `rename-herd` first.
-
-### `merge-driver`
-
-`merge-driver <base> <ours> <theirs> <path>`
-
-**Internal** (hidden from `--help`): git's merge driver for farm documents, run as `yaks merge-driver %O %A %B %P` (registered by `.gitattributes` `**/*.md merge=yaks` + `git config merge.yaks.driver`). The rule: **fields merge by rule and never get conflict markers; prose may keep them** for a person or agent to resolve.
-
-- **A yak** (a file under `<herd>/yaks/`): note entries unioned (deduped, ordered by timestamp), `updated` the later, `tags`/`depends_on`/`prs` and any other list merged (base + additions − removals), every other field taken from the side that changed it (a side that only requoted a value, or rewrote a list in the other style, did not change it). A field both sides changed differently keeps `<ours>` and is recorded in one `merge-driver` note (`merge conflict: status was X here, Y on the other side; kept X`). Two files **added on both sides** (an empty base) with different `created:` stamps are two yaks that drew the same id on two machines, not one yak: the driver refuses (exit 1, `two different yaks were added under this id`), leaving a conflict for git to report instead of one merged file. `yaks sync` renames one of them first (see [`sync`](#sync)); this is the net under a plain `git pull`.
-- **A dok or any other markdown file:** frontmatter merged by the same field rule; a field both sides set differently keeps `<ours>` and adds `{field, theirs}` to a `merge_conflicts:` list in the frontmatter (a dok has no notes log). Remove the entry once settled.
-- **Prose** (a yak's description, a dok body, a file without frontmatter) merges line by line with `git merge-file`. Edits to different lines both land; where both sides changed the same lines, both versions stay in the text between `<<<<<<< here`, `=======` and `>>>>>>> other side`, and the merge still succeeds (a yak also gets a `merge-driver` note saying so). During `yaks sync`, which rebases, git's "ours" is the remote's version: `here` and a kept field are then what was already pushed, and `other side` is your own commit being replayed.
-
-`yaks conflicts` lists every farm markdown file holding conflict markers (outside code fences) or a `merge_conflicts:` list, with the marker lines, and exits 1 when there is any; `--json` gives `[{path, marker_lines, fields}]`. `doctor` reports the same as `merge-conflict`. Edit the file to settle it.
-
-Exits 0 on a merge (conflicts included), 1 and leaves `<ours>` untouched when it cannot merge (a file in a `yaks/` directory that is not a yak, binary content; git then reports a conflict for the path), 2 on an I/O error. Needs no farm.
-
 ### `bulk`
 
 `bulk <filter> <mutation>`
@@ -408,185 +366,6 @@ Requires ≥1 filter flag (never the whole farm) and ≥1 mutation flag (`--add-
 `--kind dok` edits doks instead: the filter flags select doks by their fields (`--type`, `--tag`, `--where`, `--search`), and the edits are `--add-tag`, `--remove-tag`, `--set-type`, `--set` and `--unset`, each written as `dok set` writes it. Session notes and sources are refused (yaks writes their frontmatter). Example: `yaks bulk --kind dok --type appliance --where 'renews=<2027-01-01' --add-tag renew-soon --yes`.
 
 `--request tidy|summarize [--note '<extra>']` queues that canned request on every matched yak, exactly as [`request --kind`](#request) does (one `request` per yak). It combines with the field edits or stands alone. A yak awaiting a human is skipped and listed as skipped (answer it instead); the dry run marks it `(awaiting a human: request skipped)`. Example: `yaks bulk --tag docs --request tidy --yes`.
-
-### `dok`
-
-`dok list [<prefix>]` · `dok new <path>` · `dok query` · `dok row set|delete` · `dok types` · `dok define <kind>` · (`dok show <path>` and `dok set <path>`, the old spellings of [`show <path>`](#show) and [`update <path>`](#update))
-
-Doks are the farm's other documents: research, decision records, design notes, anything that should outlive one yak and stay beside the work. A dok lives under `doks/` (farm-wide) or `<herd>/doks/` (one herd's), at any depth, and is named by its path from the farm root: `doks/topics/vector-search.md`. A leading `/` is accepted (`/doks/x.md`, the form links use). Product docs that ship with the code stay in the code repo's `docs/`.
-
-A dok is markdown with YAML frontmatter in OKF's shape: `type:` (`note`, the default; `topic`, a living dok about one subject; `howto`; `summary`, a digest of one source; or a typed kind), `title:`, and any other field (`description`, `tags`, `sources`, `status`, `stale_after`, ...). Every field round-trips exactly as written. Doks have no notes log and no `updated:` field: git says when one changed.
-
-- `dok list [<prefix>]` prints path, type and title, sorted by path, with the dok's `description:` (its index line: when to read it) on the line below when it has one; `<prefix>` narrows it (`doks/topics`, `yaks/doks`). `--json` adds a `description` (null when none) to each dok, as `show <path> --json` does. `yaks check` lists doks with none.
-- `show <path>` prints the dok (see [`show`](#show)); `dok show <path>` is the old spelling.
-- `dok new <path> [--type T] [--title T] [--set key=value ...] [--description TEXT | --description-file PATH]` creates a dok. The path must be `doks/<parts>.md` or `<herd>/doks/<parts>.md`, every part lowercase-kebab (`a-z`, `0-9`, `-`, and a `.` inside a name, for a version); an existing file is refused. The title defaults to the file name (`heat-pump.md` → `Heat pump`). It is stamped `created:` with the time it was made (UTC, as a yak's), unless `--set created=...` gives one; nothing stamps an `updated:`, which hand edits would leave stale.
-- `update <path>` edits a dok's fields and body (see [`update`](#update)); `dok set <path>` is the old spelling, with `--body`/`--body-file` as old names for `--description`/`--description-file`.
-- `dok query [--type T] [--where key=[op]value ...] [--path P]` lists doks whose fields match, all tests ANDed, with the shared [`--where` operators](#queries): `key=x` equals (ignoring case and accents; a list field such as `tags` matches when any item does), `key=~text` contains, `key=<x` `<=x` `>x` `>=x` compare (numbers numerically, otherwise as text, so `YYYY-MM-DD` dates order correctly: `--where "renews=<2026-12-01"`), `key=!x` is not equal (a missing field, or a list without `x`, matches), and `key=` is missing or empty. A dotted key (`engagement.pct=>90`) is an error: fields are flat. The same tests filter `--rows` on a column. `yaks list --kind dok --where ...` runs the same query.
-- `dok row set <dok>#<key> [--set column=value ...]` creates or updates the row of a **table dok** whose first column is `<key>`; `dok row delete <dok>#<key>` removes it. Only the table's lines change: the rest of the dok is kept byte for byte, untouched rows keep their text, a `|` in a value is written `\|` (and read back), and a column the table lacks is appended to the header, the separator and every row (empty cells). A new row goes at the end, or in place when the rows are already sorted by key (ignoring case). Refused, with what to do, when the dok has no table (the first line starting with `|`, followed by a `| --- |` line) or two rows share the key; `--set` cannot change the key column (delete the row and set a new one); a value is one line.
-
-`--set` values parse like `update --set`: `[a, b]` is a list, `{a: b}` a map. `--description -` reads stdin (`--body` is the old name). `dok query --path` keeps doks under a prefix by whole segments (`--prefix` is the old name). Editing a dok by hand is fine; `yaks doctor` checks doks (below). `list` and `query` take `--json`.
-
-**Typed doks.** A kind other than the untyped four can have a schema, `schemas/<type>.md`, saying which fields its doks have, in Hearth's format:
-
-```markdown
----
-type: Dok Type
-title: Appliance
-fields:
-  name: {type: text, required: true}
-  purchased: date
-  warranty: {type: text, default: none, description: Until when}
----
-```
-
-A field is `{type, required, default, description}` or the shorthand `name: <type>`; types are `text`, `number`, `bool`, `date`, `datetime`, `money` (`649.00 USD`), `link`, `list` (anything else reads as text, with a warning). Schemas only advise: `dok new` fills in defaults, `dok new`/`dok set` print warnings (a usually-set field missing, a value of the wrong type, a field the schema does not list), and `doctor` reports them as `schema-mismatch`. No write is ever refused. `dok types` lists the untyped kinds and every schema with its fields. A small list whose rows aren't doks of their own is a **table dok**: a dok of that type whose body holds a markdown table; `dok query --rows [--type T] [--where column=value]` lists its rows, and `dok row set|delete <dok>#<key>` writes one.
-
-`dok define <kind> --field name=type[!] ... [--title T] [--description D] [--stale-after P1Y] [--replace]` writes the schema, so you need not write it by hand:
-
-```sh
-yaks dok define appliance --field name=text! --field purchased=date --stale-after P1Y
-```
-
-- `--field name=type` is repeatable; a trailing `!` (`name=text!`) marks the field required. The types are those above; any other type, a field name that is not letters, digits, `_` and `-`, or a field given twice is refused. A new file gets `type: Dok Type`, a `title` (`--title`, else the kind's name capitalised), and the fields in the shape `dok types` reads (`name: date`, or `{type: text, required: true}`).
-- **It merges into an existing schema.** Fields the file has are kept as written, and so is every other key (`tags:`, comments) and its prose; new fields are appended. `--title`, `--description` and `--stale-after` (a duration such as `P6M`, or a date) are written only when given. A field that already exists with a different type or required flag is refused, with nothing written, unless you pass `--replace`; its `default` and `description` then stay. A field's `default` and `description` have no flag: edit the file for those.
-- The kind is lowercase letters, digits and `-`. The untyped kinds (`note`, `topic`, `howto`, `summary`) are refused. Saying nothing to define (no field, title, description or `--stale-after`) is refused. It prints `Created`, `Updated` (what was added, changed or set) or `No changes to` the file. One commit.
-
-`schemas/yak.md` extends yaks the same way: its `fields:` describe extra yak fields (`commit: text`) and may document a built-in one (`priority: {type: number, description: ...}`), checked by `doctor`. Session notes and sources are checked too: `schemas/session-review.md` (a session note's `type`) and `schemas/source.md` apply to their files like any other schema, with each kind's own fields (`actor`, `day`, `media_type`, `sha256`, ...) never reported as unlisted.
-
-**Kinds.** Every farm document is one of five kinds, registered in Rust (`src/kinds.rs`): yak, dok, session, source and release (a dok of `type: release`). A kind has a path rule, an identity and *capabilities*: a lifecycle, notes, dependencies (`parent`, `depends_on`), recurrence and `needs` (`due`, `every`, `wake`, `regrown`, `needs`), freshness (`stale_after`, `verified`), table rows and provenance. A schema adds fields; it cannot add a capability. A field that has behaviour only on kinds with a capability, sitting on a kind without it, is reported (`doctor` as `schema-mismatch`, and `dok new`/`dok set` on stderr): ``doks/a.md: `due:` has behaviour only on kinds with recurrence and needs (yak); a dok has none, so it does nothing here``. Plain data fields with common names (`status`, `priority`, `source`) are never reported.
-
-### `tags`
-
-`tags [--json]`
-
-The farm's one tag vocabulary: each known tag with its description, then the tags in use that the vocabulary does not list, with how many yaks, doks, session notes and sources carry each (`--json`: `[{tag, description, known, yaks, doks, sessions, sources}]`). The vocabulary is the `tags:` map of `schemas/tags.md` (`tag: what it means`), one file for every kind of document; a farm from before it keeps the map in `schemas/yak.md`, which is read too until schema 11, and a tag in both takes the first description. Tags are normalized the same way everywhere: split on commas and whitespace, duplicates dropped, so `dok set --set tags=a,b` writes two tags. Pick from the vocabulary before inventing a tag; the TUI shows tags as `#tag` on every surface.
-
-### `find`
-
-`find <pattern> [--regex] [--path <prefix>]... [--kind yaks|doks|sources|sessions]... [--case-sensitive] [--json]`
-
-One search over the farm's prose. It reads yak files (title, description and notes: the whole file), doks (frontmatter and body), each source's file (`sources/<id>.md`, its provenance and text) and the text files beside it (a directory source's tree, a JSON or code original), and `sessions/**.md`. Binary files and files that are not UTF-8 are skipped. It reads only the files the [derived index](#index) says can match (every file when there is no index, with the same result): on this farm's ~700 yaks (about 10 MB) a search takes well under 0.1 s either way, and on a synthetic 10,000-yak farm about 0.15 s with the index against 0.3 s scanning.
-
-- The pattern is a [query](#queries): whole words, case and accents ignored (`find cafe` finds `café`), `"a phrase"` (found across a line break, reported on the line it starts), `-word` (files without it) and `field:value` scopes on the file's document (`type:topic`, `tag:cli`, `status:shaving`). A file is reported when the whole query matches it, at each line where a word or phrase of it starts (line 1 when only field tests or negations matched). A pattern with no letters or digits is refused.
-- `--regex` searches line by line with a regular expression: `. [a-z] [^x] \d \w \s \b ^ $ ( ) (?: ) | * + ? {n,m}`, ignoring case. A pattern with a lookaround, backreference or inline flag is refused. Matching is linear in the line, so a pattern cannot hang. `--case-sensitive` searches line by line for the literal text, case exact (with `--regex`, the expression matches case exactly). `-i` is accepted and changes nothing.
-- `--path` keeps paths under a prefix of the farm, by whole segments, repeatable: `doks`, `sources`, a herd name (its yaks and its doks), or a longer one such as `doks/topics`. `web` does not match `webby/`, and `doks/topics/vec` does not match `doks/topics/vector.md`. `--scope` is the old name.
-- `--kind` keeps one kind of file, repeatable.
-- Output is a header per file, `path  title` (the yak's, dok's or source's title), then `path:line: text` per matching line (`line` counts the file's own lines, frontmatter included), text trimmed to about 160 characters around the match. Files come yaks, doks, sources, sessions, each sorted by path.
-- `--json` gives `[{kind, path, title, line, text, found_in}]` (a yak's hit also has `id`); `kind` is the kind of the document the line is in, `found_in` the old `kind`, a `--kind` value, kept for one release ([JSON contract](#json-contract)); `[]` when nothing matched.
-- Exit 1 when nothing matches, like `grep`; 1 with `error: invalid pattern: ...` when a regex does not parse.
-
-`yaks search` runs the same query over yaks (or `--kind` documents) with the shared filters and lists matching yaks, best first, rather than lines.
-
-### `source`
-
-`source add <path> [--title T] [--url URL] [--text FILE] [--part-of sources/<id>.md] [--refresh] [--text-only]` · `source list [--json]` · `source set <id> [--title T] [--description-file FILE]` · `source mark <id> (--uncited WHY | --superseded-by <id> | --clear)` · `promote <id>/<file> [--dok <path>]`
-
-A **source** is a snapshot of material from outside the farm, written once and cited from doks (`sources:`) and yaks (a link). It is one markdown file, `sources/<id>-<slug>.md`, the **id** being `<YYYY-MM-DD>-<first 8 hex of its sha256>` and the **slug** a readable suffix from its title (lowercase ASCII letters and digits joined by hyphens, at most 48 characters cut on a word, `untitled` when the title has none; `Hello, World!` gives `-hello-world`). The id is the source's identity; the slug only makes a tree listing readable. The file's frontmatter says what it is and where it came from: `type: source`, `title`, `description`, `file` (the original kept beside it, when there is one), `file_count` (a directory), `media_type`, `size`, `sha256`, `previous_sha256` (after a refresh), `part_of`, `skipped:` (what a directory's walk left out), a `sources:` entry (`resource`, `last_modified`, `retrieved`; a local file's `resource` is its file name, never an absolute path, and no `host` is recorded, since a shared farm's readers can use neither; `--url` or, for `promote`, the attachment's `<id>/<file>` is the resource when there is one) and `generated: {by, at}` (Hearth's fields). Its body is the text you read: a markdown or plain-text original is the body itself and is not kept twice; with `--text` the body is your conversion (HTML and PDF are not text: yaks never treats markup as its text) and the original is kept; another text type (JSON, CSV, code) is kept, with a fenced copy as the body; a binary with no text is kept, and the body says to save it again with `--text`. What is kept goes in the directory beside the file, `sources/<id>-<slug>/`, the pattern a dok's and a yak's attachments follow; a directory source's tree goes there as it was, so its own relative links work, and its body links the tree (or is your `--text` summary of it). A link to a heading of the text is `/sources/<id>.md#heading`, and whoever follows it sees the provenance at the top of the same page.
-
-- `source add <path>` saves a file (up to 20 MiB; larger is refused) or a small directory (up to 200 files and 5 MiB). A directory keeps its dot files and dot directories (`.github/`, `.agents/`, `.gitignore`) and leaves out only `.git`, `.DS_Store`, `node_modules`, `target`, `__pycache__`, `.venv`, `venv`, `dist` and `build`, wherever they occur, and never follows a symlink (a link to a file or a directory is not copied, whatever it points at, and is listed as skipped, without a trailing `/`); the command prints what it left out (`Saved sources/<id>.md (168 files; skipped 3: .git/, node_modules/, target/)`, at most five named) and the source's `skipped:` field lists every one, so a snapshot never looks more complete than it is. Saving the same content again, on any day and whatever `--title` says, reports `Already saved:` with the existing source and writes and renames nothing (when `--title` names a different title it says so: `Already saved: sources/<id>.md (kept the title "Old"; --title "New" ignored: `yaks source set <id> --title ...` changes it)`): it matches the `sha256:` in each source's frontmatter, never a name. Two different sources with the same title have different ids, so their names never clash. Bytes whose id (`<date>-<sha8>`) a different source already has (a 32-bit hash-prefix collision on one day) are refused rather than overwriting it; save them on another day. A path already inside the farm is refused: link it instead.
-- **Ids with or without the slug.** Everywhere a source is named (`source mark`, `--superseded-by`, `--part-of`, a `sources:` entry, a link such as `/sources/<id>`, `/sources/<id>.md` or `/sources/<id>/<file>`, `peek`, `doctor`), `<date>-<sha8>` finds the source whether it is named `<id>` or `<id>-<slug>`, and the full `<id>-<slug>` works too. A wrong slug on a real id does not resolve. `part_of` is stored as the path that exists.
-- yaks fetches nothing and converts nothing. To save a web page, download it (or have your agent do so), convert it to markdown, and save it **once**: `source add page.html --url <page> --title "<what it is>" --text page.md`. The URL becomes the resource, your conversion the body, and the original is kept beside the file. `--text` takes a file and is refused for one that is not UTF-8; on a directory it becomes the body in place of the link to the tree. `--part-of` records which source a part (a screenshot of that page) belongs to, never a conversion of the same thing.
-- The description is built from the URL or the file's name, never from a path on your machine. Neither is the path or the machine's host name recorded in the `sources:` entry (earlier versions recorded both for a file outside a temp directory; existing sources are not rewritten).
-- **One file for text.** A markdown or plain-text original is the source's body, kept once. `--text-only` does the same for any text file (a JSON export, a code file) whose text is all you want: no copy of the original is kept beside it. It is refused for a directory, for a file that is not text or not UTF-8, and together with `--text`; it works with `--refresh`.
-- **Living sources.** A source is a snapshot, so by default a changed page is a second source. For material that changes under a stable URL (a shared document, a wiki page), `source add <file> --url <URL> --refresh` updates in place: the source whose resource is `<URL>` keeps its name and id (the slug is not changed when the title is: a rename would break every link), takes the new text, original, `sha256` and `size`, and records the hash it replaced as `previous_sha256`; its title and `part_of` are kept unless you give new ones; the file has the current title, which `source list` and `mark` show. Unchanged content reports `Already saved:` and writes nothing; a new URL is saved as a new source (so one command creates and refreshes), and `--refresh` without `--url`, or with a URL that more than one source names, is refused. Citations of the source stay valid, and the farm's git history keeps the earlier versions. The id's `-<sha8>` is the hash it was first saved with, so saving the same content again finds a source by the `sha256:` in its frontmatter, not by its id. yaks still fetches and converts nothing: a skill (or you) fetches the document and hands yaks the file, and nothing refreshes by itself.
-- `source list` prints the directory, media type, title and resource, oldest first. A part (saved with `--part-of`) is indented under its source with `└`, and a marker ends the row of a source `yaks check` would act on: `[uncited]` on the head of a family that no dok or yak cites (the parts have none: the family is one), `[kept uncited: <why>]` and `[superseded by <id>]` for the marks `source mark` sets. The citation rule is `check`'s own, so the two agree. `--json` is the [contract shape](#json-contract) of a source (`kind: source`, `path`, `title`, `media_type`, `resource`, `fields`, `modified`; `dir` is the old key, kept for one release); `fields.part_of`, `fields.uncited`, `fields.superseded_by` carry the marks.
-- `source set <id> [--title <title>] [--description-file <file> | --description <text>]` corrects a source in place, as one commit: its title, the one field a person would fix, and/or its text, the body (`--description-file -` reads stdin; `--text` is the old name). New text is for a source that had none or had a poor one (a scan OCR'd later, a better conversion): it replaces the body and stamps `text_updated: {by, at}`; the provenance, `sha256` and any original kept beside the file stay as saved, so a save of the same bytes still finds the source. Give at least one of the two. `<id>` is as for `source mark`: the id with or without its slug, `sources/<id>`, or `sources/<id>.md`. The file keeps its name, slug and all, since a rename would break every link to it, so `source list` shows the new title and the tree still shows the old slug. An empty or multi-line title, empty text and a missing source are refused, with nothing written; the same title reports `No changes`. `source add` of the same bytes never retitles (see above).
-- `source mark <id> (--uncited "<why>" | --superseded-by <id> | --clear)` keeps a source off `yaks check`'s list of uncited sources, by writing the field it honours in the source's file (`uncited: <why>` or `superseded_by: sources/<id>.md`) as one commit. `<id>` is the source's id (with or without its slug), `sources/<id>`, or `sources/<id>.md`; `--superseded-by` takes the same forms for the newer source. One mark at a time: setting one replaces the other, and `--clear` removes either. A missing source, a `--superseded-by` that does not exist or names the source itself, and an empty reason are refused, with nothing written. Marking one source of a `--part-of` family keeps the whole family off the list, as a citation would. It is only a mark: the source stays, and so does its history.
-- `attachment promote <owner> <file>` (old spelling `promote <id>/<file>`) turns an attachment of a yak, dok or session note into a source (resource `<owner>/<file>`); `--dok doks/<path>.md` turns a markdown attachment into a dok instead (given `type: note` and a title when it has no frontmatter). The attachment is removed and every link to it, in any yak, markdown attachment, dok, session note or source, now points at the new place (see [moving things](#moving-things-keeps-links-right)); a markdown attachment promoted to a dok has its bare sibling links (`shot.png`) rewritten to the farm-root path (`/<herd>/yaks/<id>/shot.png`) so they keep naming the yak's attachments.
-
-### `archive`
-
-`archive <path>... [--dry-run]` takes doks and sources out of the farm's knowledge without deleting them. Each moves under one `.archive/` directory at the farm root, at the path it had (`doks/topics/x.md` to `.archive/doks/topics/x.md`; a source, named by its id with or without the slug or as `sources/<id>.md`, to `.archive/sources/<id>-<slug>.md` with the directory beside it). A dok's attachment directory goes along; `archive` refuses one that also holds doks, unless they are archived with it.
-
-`find`, `dok list`, `dok query`, `source list` and `check`'s citations skip `.archive/`, as they skip every dot path, so an archived item is out of search, listings and an agent's context. It is still a file of the farm: `peek /.archive/doks/topics/x.md` reads it, `doctor` checks its links, and git keeps it.
-
-The whole batch is one commit, so archive things that link to each other together:
-
-- links among the items archived together, and to items already archived, are rewritten to their `.archive/` paths and keep working;
-- links from live yaks, doks, sources, session notes and markdown attachments to an archived item are **removed**, keeping their text (`[the deed](/sources/<id>.md)` becomes `the deed`; a pinned `@rev` link too), and so are frontmatter entries naming it (`sources:`, `part_of:`, `superseded_by:`, a schema's link fields), so nothing live points into the archive;
-- a live document that still names an archived item in plain text is listed, not edited;
-- an archived dok's links to live documents stay as they are.
-
-`--dry-run` prints the same lists and writes nothing.
-
-`unarchive <path>... [--dry-run]` moves items back, given by their live path or their `.archive/` path. Links among archived items follow them back; a restored document's links to items still archived are removed. Links `archive` removed are not restored (it says so): add back the ones you want.
-
-`check` reports `archived-link` for a live document that links into `.archive/` (a hand edit, or a link written after the archive).
-
-### `session`
-
-`session note --title T (--description - | --description-file F) [--since WHEN] [--harness H]` · `session touched [--since WHEN] [--by ACTOR] [--json]` · `session list [--unreviewed] [--since DATE] [--where key=[op]value ...] [--json]` · `session promote <path>...`
-
-A **session note** is a short account of one working session, kept so a later review can move what it learned into doks and a weekly reflection can learn from how sessions go. The `yaks-upkeep` skill says when to write one and what goes in it; this is the mechanics.
-
-- `session note` saves `sessions/YYYY/MM/<actor>-<day>-<hhmm>-<slug>.md` (the date and time in UTC, the same instant as `day:` and `written:`) as one commit and prints its path. The body is markdown with `## Summary`, `## Turns` (one `- <verdict>: <reason>` per request; verdict `good`, `partial`, `failed` or `unclear`), `## Lessons` (`- none` when none), and optionally `## Discussion` and `## Saved`. A turn without a verdict, a missing section or a body over 12,000 characters is refused, and nothing is written.
-- yaks writes the frontmatter: `type: session-review`, `title`, `source: session-note`, `actor`, `person` (git `user.name`), `host`, `harness` (`--harness`, else `delta` or `claude-code` when the environment says so), `thread` (`$YAKS_THREAD`, else the Delta thread id: the way back to the transcript), `day` (the UTC date), `written` (when it was saved, UTC: `2026-11-06T23:30:56Z`) and a count of each verdict. Older notes call that field `reviewed`; yaks still reads it, and does not rewrite those notes. A review's stamp is `promoted`, not `written`.
-- Without a `## Saved` section, yaks writes one before `## Lessons` from `session touched`.
-- `session touched` lists what an actor (you, else `--by`) wrote in the farm since `--since` (`2h`, a date or an RFC 3339 time; default: its latest session note, at most 12 hours back): each yak it created, moved or noted, with a [link to each note](#links), then the doks, sources and schemas its commits created or changed. A hand edit committed with a plain `yaks commit` carries no actor, so it is not listed; `yaks commit --as <actor>` stamps it.
-- `session list` prints path, day, actor, verdict counts and title, oldest first; `--unreviewed` keeps the agents' own notes (`source: session-note`) without `promoted:`. `--since <date>` keeps the notes whose `day` is on or after it, reviewed or not (a duration such as `7d` counts back from today): a reflection round's notes. `--where` tests any frontmatter field, as the [shared `--where`](#queries) does (`--where actor=qtree-1`).
-- `session promote <path>...` stamps `promoted: <today>` on each, in one commit, once the review has kept what they learned; one already stamped is reported and left alone.
-- `doctor` checks the links in session notes, and `find --kind sessions` searches them.
-
-### Links
-
-Yaks and doks link with ordinary markdown links, in one grammar: `<target>[@<rev>][#<anchor>]`.
-
-| Target | Form | Example |
-|---|---|---|
-| a yak | its full id, bare in prose; or its file path from the farm root, which a markdown host follows | `yaks-1a2b`, `/yaks/yaks/yaks-1a2b.md` |
-| one note of a yak | the id, `#` and the note's timestamp; or the file path and the heading's slug | `[the answer](yaks-1a2b#2026-11-04T22:13:03Z)`, `/yaks/yaks/yaks-1a2b.md#2026-11-04t221303z` |
-| a farm document | path from the farm root, leading `/` | `/doks/topics/x.md`, `/sources/<id>.md` |
-| inside an archive | the path goes *through* an attached `.zip`, `.tar`, `.tar.gz` or `.tgz`, as through a directory: `<id>/<archive>/<path>` (a file, with `#L12`), `<id>/<archive>/<dir>/`, `<id>/<archive>/` (its top), or the same from the farm root | `yaks-1a2b/code.zip/src/main.rs#L12`, `/doks/x/b.tar.gz/dir/` |
-| a farm directory | a farm path ending in `/`, from the farm root or below the linking dok | `/doks/topics/x/`, `x/` (a dok's sibling directory, from `doks/topics/x.md`) |
-| below the linking dok | relative, downward only | `notes/detail.md` (from `doks/topics/x.md`) |
-| a yak's attachment | `<id>/<file>`, from anywhere (a file of an attached directory: `<id>/<dir>/<path>`; the directory itself: `<id>/<dir>/`; all of the yak's attachments: `<id>/`); inside an attachment, a bare sibling `<file>` | `yaks-1a2b/log.txt`, `yaks-1a2b/proj/src/main.rs`, `shot.png` |
-| the code repository | `code:` and a path from the repo root | `code:src/foo.rs#L12-L40` |
-| a code commit | `commit:` and 7 to 40 hex digits; or the host's commit URL | `commit:3f2a9c1`, `https://github.com/o/r/commit/3f2a9c1...` |
-| a URL | as is | `https://...` |
-
-- `@<rev>` (7 to 40 hex digits) pins a path to a commit: a farm path to a farm-branch commit, a `code:` path to a code commit (`code:src/foo.rs@3f2a9c1#L12`, `/doks/x.md@91be0d2#setup`). A file stored in Git LFS reads as its content at that commit (through `git lfs smudge`), not the pointer; with git-lfs missing or the object unfetchable the link says so.
-- `#L12` or `#L12-L40` names lines; any other `#anchor` a heading, by GitHub's slug rule (lowercase, spaces to `-`, punctuation dropped; a repeated heading gets `-1`, `-2`). The editor and compiler shorthand means the same lines on any path: `code:src/foo.rs:12`, `:12-40`, `:L12-L40`, after an `@<rev>` too (`code:src/foo.rs@3f2a9c1:12`); with a `#` fragment the fragment wins. yaks writes the `#L` form.
-- **A note** is named by its timestamp, which it keeps for life (removing another note never shifts it). Notes written in the same second (a shear note and its move) share one: the first is the plain timestamp, later ones take `-1`, `-2`. `yaks update --note` prints the new note's link (`Updated yaks-1a2b: note yaks-1a2b#2026-11-04T22:13:03Z`; on a farm at schema 9 the path form, `/yaks/yaks/yaks-1a2b.md#2026-11-04t221303z`, which GitHub follows), so copy it rather than building one; `peek` prints just that note and `doctor` reports a note link that leads nowhere. The TUI follows one to its yak, cursor on that note.
-- **In a file attached to a yak**, a bare file name is another attachment of the same yak (`![crop](shot.png)` in `yaks-1a2b/evidence.md` is `yaks-1a2b/shot.png`), because that is where any other markdown viewer looks for it too; only a bare name counts (a link down into an attached directory names it from the yak: `<id>/<dir>/<path>`), and `<id>/<file>`, `/farm/path`, `code:` and URLs mean what they do anywhere. `doctor` checks the links inside markdown attachments, and `rename-attachment` and `promote` keep them right.
-- A relative link never climbs with `../`: link from the farm root instead. In yaks the older code forms stay valid: `../src/foo.rs` and the pinned `../blob/<sha>/src/foo.rs`.
-- `code:` links resolve in the code checkout: the git top-level of the directory yaks runs in, else the repository's main checkout.
-- **Writers store links a host can follow** (yaks-ca59). `create` and `update` (description and notes, and `ask`/`answer`/`request`/`pickup`/`shorn --change` text), `dok new`, `update <dok>` and `dok row set`, and `session note`, the TUI's editors included, rewrite the links of the text they are given as they save it, code spans and fences untouched, never the rest of the farm. A bare yak id (`[x](yaks-1a2b)`, `[n](yaks-1a2b#2026-11-04T22:13:03Z)`) becomes `/<herd>/yaks/<id>.md[#2026-11-04t221303z]` and an `<id>/<file>` attachment link the form that works from where it sits (the schema-9 migration's rule, one function: `links::canonical_dest`). A link pinned with `@<sha>`, which GitHub reads as part of the file name and 404s, becomes the host URL at that commit: `.../raw/<sha>/<path>` for an image (what an `<img>` loads), `.../blob/<sha>/<path>[#anchor]` for anything else. A pinned `code:` link likewise, on the code repository's host. That needs a recognised host remote (GitHub, GitLab, Gitea/Forgejo) and, for a farm path, a farm that is not private; with no remote, a local-path remote, an unknown host, a private farm, or a commit the checkout does not have, the link stays as written. Both forms stay readable forever.
-- **Host URLs of the farm read back as pinned farm links**, the way the code repository's do: `.../blob/<sha>/<path>[#heading]` and `.../raw/<sha>/<path>` on the farm branch's remote read as `<path>@<sha>` (`peek`, `url`, the TUI, `doctor`). The farm and the code can share one repository (this one does): such a URL is the farm's when the commit is on the farm branch, the code's otherwise; a farm with a repository of its own needs no telling apart.
-- **Host URLs of the code repository read as what they name.** Its commit page (`https://github.com/o/r/commit/<sha>`, and the GitLab and Gitea/Forgejo forms) is a `commit:` link, and a file pinned to a commit (`.../blob/<sha>/src/foo.rs#L12-L20`) is a pinned `code:` link, so `peek`, `url` and `doctor`'s cited-code check treat both like the short forms. A file at a branch, and another repository's URLs, stay URLs. A commit link names a code commit only, never a farm commit; a bare hash in prose is not a link.
-
-`peek <link> [--context N]` prints only what a link names: the lines (numbered; `--context` widens them), the section under a heading (up to the next heading of the same or a higher level), or with no anchor a dok's frontmatter and first paragraph (the first 20 lines of anything else). A pinned link reads the file as it was at that commit; a `commit:` link prints the commit's hash, author, date, message and changed files (`+added -deleted`). A directory link (`<id>/<dir>/`, `/doks/x/`) prints the directory's top level, one entry a line (`name/` for a directory), leaving out `.git` and symlinks as the TUI's directory view does. **A link through an archive** (`<id>/code.zip/src/main.rs#L12`) prints the member's lines like any file, and `<id>/code.zip/` or `<id>/code.zip/src/` lists the archive's top level or that directory; `doctor` checks that the member exists (an archive is read-only and nothing is ever extracted or unpacked into the farm). Formats are `.zip`, `.tar`, `.tar.gz` and `.tgz`; `.7z`, `.bz2`, `.xz` and a bare `.gz` are plain files, as is an archive over 50 MiB or one that does not open. A member with an absolute or `..` path, a `.git` component or a symlink is skipped (never listed, never readable), an archive indexes its first 10 000 members, and a member read is capped. `url` refuses a member (a host shows the archive, not its files); link the archive file instead. Exits non-zero, saying why, for a missing file, directory, heading or line.
-
-`url <target> [--pin]` prints the web URL of what a link, a yak id, an attachment (`<id>/<file>`) or a file path names, on the host of the repository it lives in: a farm file on the farm branch's remote (`branch.<farm branch>.remote`, else `origin`), a `code:` file on the code repository's, which differ when `yaks.farm` shares another repo's farm. `<target>` is a link as written (`/doks/x.md#setup`, `code:src/foo.rs@3f2a9c1#L12-L20`) or a path to a file in the farm or the code checkout. Without `--pin` the URL names the branch, so it stays good; with `--pin` it names the commit (HEAD of the farm or the code checkout), a permalink. A `code:` link already pinned with `@<sha>` always names that commit, a `commit:<sha>` link the host's commit page, and `#L12-L20` becomes the host's line fragment (`?plain=1` first on a GitHub `.md` file). The URL is only worth giving once the remote has what it names: when the commit or the file is not on the remote as last fetched, `url` falls back to the branch where it can and says so on stderr. It refuses, saying why, with no remote, with a local-path remote, with a private farm (`yaks.private`) and with a host it does not know. GitHub, GitLab and Gitea/Forgejo are supported (Bitbucket and Azure DevOps are not); a custom domain declares its kind with `git config yaks.host github|gitlab|gitea|forgejo`. Read-only.
-
-`/sources/<id>` names a source and reads as its file, `sources/<id>.md`, everywhere (`peek`, `doctor`, the TUI viewer); `/sources/<id>/<file>` is a file beside it (its original, or a file of its tree).
-
-`render <svg> [-o <png>] [--scale N]` rasterizes an SVG to a PNG with the fonts built into yaks, the same rasterizer and fonts as the TUI's image viewer, so the PNG is what `yaks tui` shows on any machine (no browser, no system fonts). `<svg>` is a file path, else a farm path (`/doks/x.svg`) or an attachment (`yaks-1a2b/frame.svg`). The PNG goes to `<stem>.png` in the current directory unless `-o` names a file (`-o -`: stdout); the path is printed. `--scale` is pixels per SVG pixel (default 2). Characters the fonts lack draw as a visible box; the fonts cover Latin, box drawing, blocks, braille, arrows, common symbols and about 250 common emoji (not CJK, flags or Powerline glyphs).
-
-`refs <dok path> [--incoming] [--json]` lists the links a dok holds (marking any that lead nowhere), or with `--incoming` every yak and document that links to it, with the line ([`refs`](#refs)).
-
-`mv <from> <to> [--dry-run]` moves a dok (given a yak id, `mv <id> <new-id>` renames the yak, as `rename` did) and rewrites every link to it (see [moving things](#moving-things-keeps-links-right)), in the farm-root form, keeping each link's `#anchor`; a pinned link (`@<rev>`) keeps naming the path at that commit; the moved dok's own relative links are rewritten to keep their targets. The destination follows `dok new`'s naming rule. The dok's attachment directory (its sibling `doks/x/`, see [`attach`](#attach)) moves with it, and links into it follow (the dok's own `x/shot.png` becomes `<new-name>/shot.png`, a link from elsewhere `/doks/new/<new-name>/shot.png`); `mv` refuses when that directory also holds doks, which would move without their links fixed.
-
-### Moving things keeps links right
-
-`mv` (a dok, or a yak's id: `rename` is its old spelling), `rename-herd`, `attachment promote` and `attachment rename` share one rewrite engine (`src/relocate.rs`). Whatever moves (a yak's id, an attachment, a dok or a directory of the farm), every reference to it is rewritten in every yak (title, description, notes and frontmatter), every markdown attachment, every dok, session note and source:
-
-- **Body links in every form**: the short `[x](yaks-1a2b)`, the stored path `/yaks/yaks/yaks-1a2b.md`, a `#note` link, `<id>/<file>`, an attachment by its farm path, a bare sibling inside an attachment, `/farm/paths` and a dok's relative paths. Each keeps its `#anchor` and is written in the canonical form a markdown host follows (an attachment keeps the form it was written in, unless that would not resolve from where it sits). A pinned link (`@<rev>`) names the path as it was at that commit and is never changed. A link whose text is an attachment's file stem (what `attach` writes) follows a renamed file, gaining or losing the image `!`.
-- **Link-typed frontmatter**: a yak's `parent` and `depends_on`, and in any document `parent`, `depends_on`, `sources`, `part_of`, `superseded_by` and every field its schema types `link`.
-- **For a yak's id, bare mentions** of it in prose, outside link destinations. A bare path in prose (`see yaks-1a2b/shot.png`) is not a link and is left alone.
-
-`--dry-run` (`mv`, `rename-herd`) lists the documents that would change.
-
-`doctor` reports `broken-link`: a farm path or attachment that does not exist (a `/sources/<id>` or `/sessions/...` path without a file extension included, and the wrong `/doks/sources/<id>` spelling, which is not a path), or a `../` link outside the legacy code forms. Placeholder links in prose (`[x](path)`, `[x](<id>/<file>)`) are not checked.
-
-## Verification
-
-| Command | What it does |
-|---|---|
-| `verify <ids…>` | Run each yak's verification command with live output, and record `verify: <cmd> -> PASS/FAIL (exit N)` as an attributed note. Exits non-zero if any fails. Explicit only. [Details](#verify) |
-| `attach <id-or-doc-path> <path>...` | Copy local files (or a directory, with its layout) under `<herd>/yaks/<id>/` and link each in the yak's body — artifact evidence a human can view; given a dok or session note path, into its sibling directory (`doks/x/`). `--no-link` stores them without a body link (the parts of a document that links them itself); `--caption` captions the image it links; `--name` renames a single file; `--note`/`--as` record an attributed note. [Details](#attach) |
-| `attachment list <owner> [<file>]` | Print the absolute path of the attachments of a yak, dok, session note or release dok (all, or the one named). `--json`. Read-only. [Details](#attachment) |
-| `attachment rename <owner> <old> <new>` | Rename an attachment and rewrite every link to it across the farm. Refuses to overwrite an existing attachment. [Details](#attachment) |
-| `attachment promote <owner> <file> [--dok <path>]` | Move an attachment into a source (or, a yak's markdown attachment, a dok), rewriting links. [Details](#attachment) |
 
 ### `verify`
 
@@ -622,47 +401,6 @@ herds:
 ```
 
 A lever is the pass/fail **gate** for its tag — what `doctor --strict` enforces at shear. For UI yaks that's the tui snapshot tests (`cargo test -p yaks`); the SVG docshots are a separate *visual* channel, generated on demand (`cargo test -p yaks docshots -- --ignored`) and attached for human review, not a gate.
-
-### `attach`
-
-`attach <id-or-doc-path> <path>...`
-
-Copy local files (several attach in one write, one farm commit) under `<herd>/yaks/<id>/` (beside the yak's file) and link each in the yak's body as `![name](<id>/<file>)` for an image (png, jpg, jpeg, gif, webp, svg) or `[name](<id>/<file>)` for any other file (what GitHub and every CommonMark viewer expect; a space or parenthesis in the file name is percent-encoded, `my%20shot.png`) — artifact evidence (screenshots, TUI frames) a human or yakherd can view.
-
-`--caption <text>` writes the image's markdown title, `![name](<id>/<file> "text")`, which `yaks tui` shows as a caption under the picture (one file, with its link: not with `--no-link`).
-
-`--name <name>` stores a single file under a different filename (sanitized; the source's extension is kept if omitted). `--note`/`--as` record an attributed note.
-
-`--no-link` stores the files and leaves the yak's body alone. Use it for a **document and the images it embeds**: attach them all together with `--no-link`, then link only the document from the yak (`[evidence](<id>/evidence.md)`). Its `![crop](crop.png)` links resolve to the sibling attachments (see [Links](#links)), so the yak shows one link, not one per image. A file the yak itself shows (a screenshot, a log) is attached plainly.
-
-**A dok or a session note** takes attachments too: give its farm path instead of a yak id (`yaks attach doks/topics/x.md shot.png`, `yaks attach sessions/2026/11/me-1.md shot.png`). The files go in the sibling directory named like the document without `.md` (`doks/topics/x/`, as a yak's `<id>.md` has `<id>/`), and the link appended to the body goes down into it, `![shot](x/shot.png)`, so it resolves in any markdown viewer and survives `yaks mv`. `--caption`, `--no-link` and `--name` work as for a yak; `--note` does not (a dok has no notes log), and a `.md` file is refused (under `doks/` or `sessions/` it would read as another document: make it a dok and link it). `doctor` reports a dead link into the directory (`broken-link`), and `weight` and `lfs` count and route it with the rest of the farm. Attach the farm's own artifacts (a screenshot it made, a diagram) this way; outside material is a [source](#source).
-
-**A directory** attaches with its layout, under its own name: `yaks attach <id> proj/` stores `proj/src/main.rs` as `<herd>/yaks/<id>/proj/src/main.rs`, in one write and one commit, and appends one link naming the directory, `[proj/](<id>/proj/)` (`--no-link` leaves the body alone). Attach a directory rather than an archive (`.tgz`, `.zip`): the files stay readable, greppable and diffable in the farm (an archive is browsable and linkable read-only, see [Links](#links), but its files are not searchable). It is walked as a directory [source](#source) is, with the same skip list (`.git`, `.DS_Store`, `node_modules`, `target`, `__pycache__`, `.venv`, `venv`, `dist`, `build`; other dot files are kept; a symlink, to a file or a directory, is never followed or copied) and limits (200 files, 5 MiB); over a limit, or with nothing left after the skips, it refuses and writes nothing. After the `attached ...` line it prints what the walk left out, as `source add` does (`skipped 3: proj/.git/, proj/link, proj/target/`, at most five named). `--name` stores it under another directory name; `--caption` is refused with a directory. On a dok or session note the same holds, and a `.md` file anywhere in the directory is refused (it would read as another document).
-
-The non-scriptable, look-at-it form of evidence: an **external file** (committed with the farm by `yaks commit`), never inlined.
-
-### `attachment`
-
-`attachment list <owner> [<file>] [--json]` · `attachment rename <owner> <old> <new>` · `attachment promote <owner> <file> [--dok <path>] [--as A]`
-
-One group for every kind with attachments. The owner is a yak id or the farm path of a dok, session note or release dok ([any address](#show)); its attachments are in `<herd>/yaks/<id>/`, or the document's sibling directory (`doks/x/` beside `doks/x.md`). A source has none (its sibling directory holds its original): refused. The old spellings still work: `attachment <owner> [<file>]` (list), `rename-attachment <id> <old> <new>` and `promote <id>/<file>` (unrelated to `session promote`).
-
-- `list`: with no `<file>`, the absolute path of each attachment (the files directly in the directory: an attached directory is reached through its link; beside a document, a `.md` file is a document, never listed); with `<file>`, that one's path. Exit 1 when there are none, or no such one. `--json` gives `[{kind: "attachment", path, name, owner, file}]` (`path` from the farm root, `file` the absolute one; before the [JSON contract](#json-contract) `path` was the absolute one). Read-only.
-- `rename`: rename `<old>` (e.g. an ugly `paste-….png`) and rewrite every link to it across the farm (the `![name]` / `[name]` text follows the new stem, and the link form follows the new extension). `<new>` is sanitized and keeps `<old>`'s extension if it omits one; refuses to overwrite an existing attachment, and a `.md` name beside a document (it would read as another document). Every link to it is rewritten, in yaks, markdown attachments, doks, session notes and sources (see [moving things](#moving-things-keeps-links-right)), each keeping the form it used: a bare sibling stays bare, `<id>/<file>` stays qualified, a farm path stays a farm path. Prints where the file is now, from the farm root, and how many documents changed.
-- `promote`: turn the attachment into a source (resource `<owner>/<file>`, described as promoted from it); `--dok doks/<path>.md` turns a yak's markdown attachment into a dok instead (refused for a document's attachment, which is never markdown). The attachment is removed and every link to it now points at the new place ([`source`](#source) has the details).
-
-## State transitions (all accept multiple ids)
-
-| Command | Move |
-|---|---|
-| `shave` (alias `work`) | → shaving (start) |
-| `shorn` (alias `close`) | → shorn (done); `--change "<line>"` / `--no-change` write the [change line](#the-change-line) |
-| `regrow` (alias `reopen`) | shorn → hairy |
-| `slaughter` | → dead (abandon) |
-| `revive` | dead → hairy |
-| `snooze` | move an open yak's `due:` (`--to +2d`, `+1w`, a date; default `+1d`), with a note ([below](#due-dates-and-recurring-yaks)) |
-| `tick` | the scheduling round you kick off by hand: `regrow-due`, then one report of what needs you ([below](#due-dates-and-recurring-yaks)) |
-| `regrow-due` | every shorn yak with `every:` whose next occurrence has arrived → hairy ([below](#due-dates-and-recurring-yaks)) |
 
 ### Due dates and recurring yaks
 
@@ -780,16 +518,331 @@ A note without them is still valid, and unknown keys are kept. The commands that
 
 Add your own with `update --meta` (`kind=checkpoint`, `branch=…`), and `update --commit` for a pushed `commit` (see [`update`](#update)). The TUI shows a comment's metadata after `actor · when` in its header, `kind` first (`checkpoint · commit 47076b0`), and editing the comment keeps it. `doctor` checks the notes against `needs:` (see [`doctor`](#doctor)).
 
-## Human-in-the-loop
+## Find
+
+Reading the farm: lists, queries, text search, references and the inbox.
 
 | Command | What it does |
 |---|---|
+| `list` | List tasks (non-dead by default; `--all` includes dead). `--sort modified` puts the most recently changed first, and `--json` rows carry a `modified` time ([modified time](#modified-time)). Status renders as `[H]`/`[S]`/`[N]`/`[X]` — hairy / shaving / shor**n** / dead. `--due [--before <date>]` keeps the yaks with a `due:`, soonest first; a hairy or shaving one past it reads `overdue`. `--kind dok\|session\|source` (repeatable, or `--kind yak,dok`) lists those documents through the same filter flags, one `path  kind  type  title` row each (`--json`: the yaks, then each document as `show <path> --json` gives it plus `kind`); the yak relations (`--ready`, `--tangled`, `--parent-of`) hold only for yaks. [Due dates](#due-dates-and-recurring-yaks) · [Queries](#queries) |
+| `show <id-or-path> [--json]` | Show one yak: fields, references, children, body + notes; or any farm document by its path (`doks/x.md`, a session note, `sources/<id>`): its file and its hash. [Details](#show) |
+| `next` (alias `ready`) | Hairy yaks whose dependencies are all resolved — the work queue. Leaves out `needs: human`; includes answered yaks (`needs: agent`), marked `✓ answered, awaiting pickup`. [Details](#next) |
+| `tangled` (alias `blocked`) | Hairy yaks with at least one unresolved dependency. |
+| `search <query>` | Search with a [query](#queries), best match first: an id prefix, then title, tag and other hits. Dead yaks are included (narrow with `--status` or `-status:dead`); `--kind dok\|session\|source` searches documents too; `--sort modified` lists the matches newest first instead. |
+| `tags [--json]` | The farm's tag vocabulary, each tag with its description and how many yaks, doks, session notes and sources carry it. [Details](#tags) |
+| `log` | Timestamped notes and status moves (`moved: <from> -> <to>` entries) across a filtered set, oldest first (`--since <2h\|3d\|date>`, `--by <actor>`). |
+| `refs <id>` | The yaks a task points at (parent, deps, and in its title and body every link to a yak in any form, path links included, and every bare id mention), flagging danglers. |
+| `refs <id> --incoming [--json]` | The reverse: every yak that points AT this one, one line per reference (`child`, `depends` or `mention`), then the doks and session notes that link it. Reads only the files the [index](#index) says can refer to it (the whole farm without one: same answer). `--json`. The TUI's `B` key opens the same list. [Details](#refs) |
+| `find <pattern> [--path P] [--kind K] [--regex] [--json]` | Full-text search over yaks, doks, sources' text and sessions. [Details](#find) |
+| `inbox [--for human\|agent] [--json]` | Every yak with a `needs` value, across all statuses: **Awaiting a human** and **Awaiting an agent** (each marked `answered` or `requested`). `--for` shows one section; `--json`. [Details](#inbox) |
+
+### `show`
+
+`show <id-or-path> [--json]`
+
+Show one yak: fields, references, children, body + notes. An unknown id exits 1.
+
+**Any address.** `show`, `update`, `mv`, `refs`, `path`, `attach` and [`attachment`](#attachment) take a yak id or the farm path of a document: a dok (`doks/x.md`, `<herd>/doks/x.md`), a session note (`sessions/YYYY/MM/x.md`), a source (`sources/<id>`, with or without its slug or `.md`) or a release dok. A leading `/` (the link form) is accepted, a yak's own file (`/<herd>/yaks/<id>.md`) is the yak, and an absolute path inside the farm (what `path` prints) reads as its farm path. Anything else is refused, naming the forms. What each verb does with each kind:
+
+| | yak | dok, release dok | session note | source |
+|---|---|---|---|---|
+| `show`, `refs`, `path` | yes | yes | yes | yes |
+| `update` | yes | fields and body ([below](#update)) | refused | refused (`source set`) |
+| `mv` | renames the id | moves the file | refused | refused |
+| `attach`, `attachment` | yes | yes | yes | refused (no attachments) |
+
+Given a document, `show` prints its file text, with the file's **hash** (the first 12 hex digits of the sha256 of its bytes) on stderr as `hash: <h>`, so stdout stays the file; `--json` gives the document's [contract shape](#json-contract): `kind`, `path`, `hash`, `type`, `title`, `description` (null when none), `herd` (null outside a herd), `tags`, `fields` parsed, `modified`, and `body`. Pass the hash to `update <path> --if-hash`. `dok show <path>` is the old spelling (doks only).
+
+The text header lists `prs:` (comma-separated) after `source:`. `--json` is the task object (with `prs: [...]` when the yak has any, like `source`) plus, when the yak has notes, `notes: [{ts, actor, meta, text}]` in file order (`meta` is an object of the note's [metadata](#note-metadata), `{}` for a plain note; `actor` is null for a bare note). `description` still holds the whole body, notes included. `yaks log --json` entries carry the same `meta`.
+
+### `next`
+
+`next` (alias `ready`)
+
+Hairy yaks whose dependencies are all resolved — the work queue. A yak awaiting a human (`needs: human`) is left out; one that has been answered (`needs: agent`) is included, marked `✓ answered, awaiting pickup` (`yaks pickup <id>` when you take it on).
+
+### `refs`
+
+`refs <id> --incoming [--json]`
+
+Given a document's farm path instead (a dok, session note, source, release dok), `refs` lists the links the document holds (marking any that lead nowhere), and `--incoming` every yak and document that links to it, with the line; a source linked by its bare id (`/sources/<id>`) counts.
+
+The reverse: every yak that points AT this one, one line per reference saying how: `child` (its `parent:`), `depends` (its `depends_on:`), or `mention` with where (`title`, `body:L<n>` for a description line, `note:<ts> [actor]` for a note). Then the doks and session notes that link it, one line per link: `dok` or `session`, the path and `:L<line>`, and `<id>#<ts>` when the link names one of the yak's notes. Only markdown links count there (`[x](<id>)`, `[x](<id>#<ts>)`), not a bare id in a dok's prose.
+
+A mention in a yak's description or note is a markdown link that resolves to the subject in any form (`[x](yaks-1a2b)`, the stored `/yaks/yaks/yaks-1a2b.md`, a `#note` link, a link to one of its attachments), or a bare id in the prose around links (which the TUI still links); a title mention is a bare id. Ids are whole real ids, matched exactly as `refs` and the TUI do. Only the files the [derived index](#index) says can refer to the subject are read, and the whole farm when there is no index; the answer is the same either way.
+
+`--json` emits `{kind, path, id, title, incoming: [{kind, path, id, title, status, via, in?, line?, ts?, actor?}], docs: [{kind, path, line, note}]}` (`via` is `child`, `depends` or `mention`; `docs` are the doks and session notes, `kind` `dok` or `session`, `note` the linked note's timestamp or null). Before the [JSON contract](#json-contract) `via` was an `incoming` row's `kind`. The TUI's `B` key opens the same list as a picker.
+
+### `tags`
+
+`tags [--json]`
+
+The farm's one tag vocabulary: each known tag with its description, then the tags in use that the vocabulary does not list, with how many yaks, doks, session notes and sources carry each (`--json`: `[{tag, description, known, yaks, doks, sessions, sources}]`). The vocabulary is the `tags:` map of `schemas/tags.md` (`tag: what it means`), one file for every kind of document; a farm from before it keeps the map in `schemas/yak.md`, which is read too until schema 11, and a tag in both takes the first description. Tags are normalized the same way everywhere: split on commas and whitespace, duplicates dropped, so `dok set --set tags=a,b` writes two tags. Pick from the vocabulary before inventing a tag; the TUI shows tags as `#tag` on every surface.
+
+### `find`
+
+`find <pattern> [--regex] [--path <prefix>]... [--kind yaks|doks|sources|sessions]... [--case-sensitive] [--json]`
+
+One search over the farm's prose. It reads yak files (title, description and notes: the whole file), doks (frontmatter and body), each source's file (`sources/<id>.md`, its provenance and text) and the text files beside it (a directory source's tree, a JSON or code original), and `sessions/**.md`. Binary files and files that are not UTF-8 are skipped. It reads only the files the [derived index](#index) says can match (every file when there is no index, with the same result): on this farm's ~700 yaks (about 10 MB) a search takes well under 0.1 s either way, and on a synthetic 10,000-yak farm about 0.15 s with the index against 0.3 s scanning.
+
+- The pattern is a [query](#queries): whole words, case and accents ignored (`find cafe` finds `café`), `"a phrase"` (found across a line break, reported on the line it starts), `-word` (files without it) and `field:value` scopes on the file's document (`type:topic`, `tag:cli`, `status:shaving`). A file is reported when the whole query matches it, at each line where a word or phrase of it starts (line 1 when only field tests or negations matched). A pattern with no letters or digits is refused.
+- `--regex` searches line by line with a regular expression: `. [a-z] [^x] \d \w \s \b ^ $ ( ) (?: ) | * + ? {n,m}`, ignoring case. A pattern with a lookaround, backreference or inline flag is refused. Matching is linear in the line, so a pattern cannot hang. `--case-sensitive` searches line by line for the literal text, case exact (with `--regex`, the expression matches case exactly). `-i` is accepted and changes nothing.
+- `--path` keeps paths under a prefix of the farm, by whole segments, repeatable: `doks`, `sources`, a herd name (its yaks and its doks), or a longer one such as `doks/topics`. `web` does not match `webby/`, and `doks/topics/vec` does not match `doks/topics/vector.md`. `--scope` is the old name.
+- `--kind` keeps one kind of file, repeatable.
+- Output is a header per file, `path  title` (the yak's, dok's or source's title), then `path:line: text` per matching line (`line` counts the file's own lines, frontmatter included), text trimmed to about 160 characters around the match. Files come yaks, doks, sources, sessions, each sorted by path.
+- `--json` gives `[{kind, path, title, line, text, found_in}]` (a yak's hit also has `id`); `kind` is the kind of the document the line is in, `found_in` the old `kind`, a `--kind` value, kept for one release ([JSON contract](#json-contract)); `[]` when nothing matched.
+- Exit 1 when nothing matches, like `grep`; 1 with `error: invalid pattern: ...` when a regex does not parse.
+
+`yaks search` runs the same query over yaks (or `--kind` documents) with the shared filters and lists matching yaks, best first, rather than lines.
+
+### `inbox`
+
+`inbox [--for human|agent] [--json]`
+
+Every yak with a `needs` value, across all statuses, in two sections: **Awaiting a human** (`needs: human`; marked `↩ replied` when its latest note after the ask is from someone other than the asker, i.e. a plain-note reply that did not use `answer`) and **Awaiting an agent** (`needs: agent`), each row marked `answered` or `requested`: whichever of an `ask` or a `request` note came last (a hand-set `needs: agent` with neither counts as `answered`).
+
+`--for` shows one section.
+
+`--json` is one array of [yaks](#json-contract), each with `needs`, a derived `replied` boolean, and a derived `why`: `"answered"` or `"requested"` for a yak awaiting an agent, else `null`.
+
+`ask` records an `asked: needs <who>` first line in its note: that is what `replied` is measured from, so a yak whose `needs:` was set by hand has no known asker and is never `replied`.
+
+## Documents and links
+
+Doks, sources, session notes and attachments, and the links between everything.
+
+| Command | What it does |
+|---|---|
+| `path [<id-or-path>...]` / `path <filters>` | Print each yak's (or document's) current file path (absolute, one per line), by id or farm path, or by the shared filter flags (`--all` adds dead yaks). With neither, prints the farm root this command resolved. [Details](#path) |
+| `render <svg> [-o PNG] [--scale N]` | Rasterize an SVG (a file, farm path or attachment) to a PNG with the built-in fonts. [Details](#links) |
+| `peek <link>` | Print only what a link names: lines, a section, a dok's head. [Details](#links) |
+| `url <target> [--pin]` | Print the web URL (GitHub and GHES, GitLab, Gitea/Forgejo) of a link, yak, attachment or file. A farm file is on the farm branch's remote, a `code:` file on the code repository's. [Details](#links) |
+| `mv <from> <to>` | Move a dok, or rename a yak's id (`mv <id> <new-id>`; `rename` is the old spelling), and rewrite every link to it. [Details](#moving-things-keeps-links-right) |
+| `archive <path>... [--dry-run]` / `unarchive <path>...` | Take doks and sources out of the farm's knowledge into `.archive/`, keeping them by path; bring them back. [Details](#archive) |
+| `source add <path> \| list \| mark <id>` | Save outside material as a write-once source; list them; mark one kept on purpose. [Details](#source) |
+| `session note\|touched\|list\|promote` | Session notes: save one at the end of a working session, see what you wrote, list the unreviewed, mark them reviewed. [Details](#session) |
+| `dok list\|new\|query\|row\|types\|define` (and `show`/`set`, the old spellings of `show`/`update`) | The farm's doks: markdown documents under `doks/` or `<herd>/doks/` that are not yaks. [Details](#dok) |
+| `attach <id-or-doc-path> <path>...` | Copy local files (or a directory, with its layout) under `<herd>/yaks/<id>/` and link each in the yak's body — artifact evidence a human can view; given a dok or session note path, into its sibling directory (`doks/x/`). `--no-link` stores them without a body link (the parts of a document that links them itself); `--caption` captions the image it links; `--name` renames a single file; `--note`/`--as` record an attributed note. [Details](#attach) |
+| `attachment list <owner> [<file>]` | Print the absolute path of the attachments of a yak, dok, session note or release dok (all, or the one named). `--json`. Read-only. [Details](#attachment) |
+| `attachment rename <owner> <old> <new>` | Rename an attachment and rewrite every link to it across the farm. Refuses to overwrite an existing attachment. [Details](#attachment) |
+| `attachment promote <owner> <file> [--dok <path>]` | Move an attachment into a source (or, a yak's markdown attachment, a dok), rewriting links. [Details](#attachment) |
+
+### `path`
+
+`path [<id>...]` / `path <filters>`
+
+Print each yak's current file path (absolute, one per line), by id or by the shared filter flags (`--all` adds dead yaks). Each yak's file is `<herd>/yaks/<id>.md`, the same path for its whole life (a status move edits it in place); its attachments are in `<herd>/yaks/<id>/`.
+
+A document's farm path (`doks/x.md`, `sources/<id>`) prints its file's absolute path; ids and paths mix. An unknown id or missing document goes to stderr with a non-zero exit (known ones still print). Ids or filters, not both; with neither, prints the farm root this command resolved (the farm branch's worktree, when the farm is a branch): which farm am I on?
+
+### `dok`
+
+`dok list [<prefix>]` · `dok new <path>` · `dok query` · `dok row set|delete` · `dok types` · `dok define <kind>` · (`dok show <path>` and `dok set <path>`, the old spellings of [`show <path>`](#show) and [`update <path>`](#update))
+
+Doks are the farm's other documents: research, decision records, design notes, anything that should outlive one yak and stay beside the work. A dok lives under `doks/` (farm-wide) or `<herd>/doks/` (one herd's), at any depth, and is named by its path from the farm root: `doks/topics/vector-search.md`. A leading `/` is accepted (`/doks/x.md`, the form links use). Product docs that ship with the code stay in the code repo's `docs/`.
+
+A dok is markdown with YAML frontmatter in OKF's shape: `type:` (`note`, the default; `topic`, a living dok about one subject; `howto`; `summary`, a digest of one source; or a typed kind), `title:`, and any other field (`description`, `tags`, `sources`, `status`, `stale_after`, ...). Every field round-trips exactly as written. Doks have no notes log and no `updated:` field: git says when one changed.
+
+- `dok list [<prefix>]` prints path, type and title, sorted by path, with the dok's `description:` (its index line: when to read it) on the line below when it has one; `<prefix>` narrows it (`doks/topics`, `yaks/doks`). `--json` adds a `description` (null when none) to each dok, as `show <path> --json` does. `yaks check` lists doks with none.
+- `show <path>` prints the dok (see [`show`](#show)); `dok show <path>` is the old spelling.
+- `dok new <path> [--type T] [--title T] [--set key=value ...] [--description TEXT | --description-file PATH]` creates a dok. The path must be `doks/<parts>.md` or `<herd>/doks/<parts>.md`, every part lowercase-kebab (`a-z`, `0-9`, `-`, and a `.` inside a name, for a version); an existing file is refused. The title defaults to the file name (`heat-pump.md` → `Heat pump`). It is stamped `created:` with the time it was made (UTC, as a yak's), unless `--set created=...` gives one; nothing stamps an `updated:`, which hand edits would leave stale.
+- `update <path>` edits a dok's fields and body (see [`update`](#update)); `dok set <path>` is the old spelling, with `--body`/`--body-file` as old names for `--description`/`--description-file`.
+- `dok query [--type T] [--where key=[op]value ...] [--path P]` lists doks whose fields match, all tests ANDed, with the shared [`--where` operators](#queries): `key=x` equals (ignoring case and accents; a list field such as `tags` matches when any item does), `key=~text` contains, `key=<x` `<=x` `>x` `>=x` compare (numbers numerically, otherwise as text, so `YYYY-MM-DD` dates order correctly: `--where "renews=<2026-12-01"`), `key=!x` is not equal (a missing field, or a list without `x`, matches), and `key=` is missing or empty. A dotted key (`engagement.pct=>90`) is an error: fields are flat. The same tests filter `--rows` on a column. `yaks list --kind dok --where ...` runs the same query.
+- `dok row set <dok>#<key> [--set column=value ...]` creates or updates the row of a **table dok** whose first column is `<key>`; `dok row delete <dok>#<key>` removes it. Only the table's lines change: the rest of the dok is kept byte for byte, untouched rows keep their text, a `|` in a value is written `\|` (and read back), and a column the table lacks is appended to the header, the separator and every row (empty cells). A new row goes at the end, or in place when the rows are already sorted by key (ignoring case). Refused, with what to do, when the dok has no table (the first line starting with `|`, followed by a `| --- |` line) or two rows share the key; `--set` cannot change the key column (delete the row and set a new one); a value is one line.
+
+`--set` values parse like `update --set`: `[a, b]` is a list, `{a: b}` a map. `--description -` reads stdin (`--body` is the old name). `dok query --path` keeps doks under a prefix by whole segments (`--prefix` is the old name). Editing a dok by hand is fine; `yaks doctor` checks doks (below). `list` and `query` take `--json`.
+
+**Typed doks.** A kind other than the untyped four can have a schema, `schemas/<type>.md`, saying which fields its doks have, in Hearth's format:
+
+```markdown
+---
+type: Dok Type
+title: Appliance
+fields:
+  name: {type: text, required: true}
+  purchased: date
+  warranty: {type: text, default: none, description: Until when}
+---
+```
+
+A field is `{type, required, default, description}` or the shorthand `name: <type>`; types are `text`, `number`, `bool`, `date`, `datetime`, `money` (`649.00 USD`), `link`, `list` (anything else reads as text, with a warning). Schemas only advise: `dok new` fills in defaults, `dok new`/`dok set` print warnings (a usually-set field missing, a value of the wrong type, a field the schema does not list), and `doctor` reports them as `schema-mismatch`. No write is ever refused. `dok types` lists the untyped kinds and every schema with its fields. A small list whose rows aren't doks of their own is a **table dok**: a dok of that type whose body holds a markdown table; `dok query --rows [--type T] [--where column=value]` lists its rows, and `dok row set|delete <dok>#<key>` writes one.
+
+`dok define <kind> --field name=type[!] ... [--title T] [--description D] [--stale-after P1Y] [--replace]` writes the schema, so you need not write it by hand:
+
+```sh
+yaks dok define appliance --field name=text! --field purchased=date --stale-after P1Y
+```
+
+- `--field name=type` is repeatable; a trailing `!` (`name=text!`) marks the field required. The types are those above; any other type, a field name that is not letters, digits, `_` and `-`, or a field given twice is refused. A new file gets `type: Dok Type`, a `title` (`--title`, else the kind's name capitalised), and the fields in the shape `dok types` reads (`name: date`, or `{type: text, required: true}`).
+- **It merges into an existing schema.** Fields the file has are kept as written, and so is every other key (`tags:`, comments) and its prose; new fields are appended. `--title`, `--description` and `--stale-after` (a duration such as `P6M`, or a date) are written only when given. A field that already exists with a different type or required flag is refused, with nothing written, unless you pass `--replace`; its `default` and `description` then stay. A field's `default` and `description` have no flag: edit the file for those.
+- The kind is lowercase letters, digits and `-`. The untyped kinds (`note`, `topic`, `howto`, `summary`) are refused. Saying nothing to define (no field, title, description or `--stale-after`) is refused. It prints `Created`, `Updated` (what was added, changed or set) or `No changes to` the file. One commit.
+
+`schemas/yak.md` extends yaks the same way: its `fields:` describe extra yak fields (`commit: text`) and may document a built-in one (`priority: {type: number, description: ...}`), checked by `doctor`. Session notes and sources are checked too: `schemas/session-review.md` (a session note's `type`) and `schemas/source.md` apply to their files like any other schema, with each kind's own fields (`actor`, `day`, `media_type`, `sha256`, ...) never reported as unlisted.
+
+**Kinds.** Every farm document is one of five kinds, registered in Rust (`src/kinds.rs`): yak, dok, session, source and release (a dok of `type: release`). A kind has a path rule, an identity and *capabilities*: a lifecycle, notes, dependencies (`parent`, `depends_on`), recurrence and `needs` (`due`, `every`, `wake`, `regrown`, `needs`), freshness (`stale_after`, `verified`), table rows and provenance. A schema adds fields; it cannot add a capability. A field that has behaviour only on kinds with a capability, sitting on a kind without it, is reported (`doctor` as `schema-mismatch`, and `dok new`/`dok set` on stderr): ``doks/a.md: `due:` has behaviour only on kinds with recurrence and needs (yak); a dok has none, so it does nothing here``. Plain data fields with common names (`status`, `priority`, `source`) are never reported.
+
+### `source`
+
+`source add <path> [--title T] [--url URL] [--text FILE] [--part-of sources/<id>.md] [--refresh] [--text-only]` · `source list [--json]` · `source set <id> [--title T] [--description-file FILE]` · `source mark <id> (--uncited WHY | --superseded-by <id> | --clear)` · `promote <id>/<file> [--dok <path>]`
+
+A **source** is a snapshot of material from outside the farm, written once and cited from doks (`sources:`) and yaks (a link). It is one markdown file, `sources/<id>-<slug>.md`, the **id** being `<YYYY-MM-DD>-<first 8 hex of its sha256>` and the **slug** a readable suffix from its title (lowercase ASCII letters and digits joined by hyphens, at most 48 characters cut on a word, `untitled` when the title has none; `Hello, World!` gives `-hello-world`). The id is the source's identity; the slug only makes a tree listing readable. The file's frontmatter says what it is and where it came from: `type: source`, `title`, `description`, `file` (the original kept beside it, when there is one), `file_count` (a directory), `media_type`, `size`, `sha256`, `previous_sha256` (after a refresh), `part_of`, `skipped:` (what a directory's walk left out), a `sources:` entry (`resource`, `last_modified`, `retrieved`; a local file's `resource` is its file name, never an absolute path, and no `host` is recorded, since a shared farm's readers can use neither; `--url` or, for `promote`, the attachment's `<id>/<file>` is the resource when there is one) and `generated: {by, at}` (Hearth's fields). Its body is the text you read: a markdown or plain-text original is the body itself and is not kept twice; with `--text` the body is your conversion (HTML and PDF are not text: yaks never treats markup as its text) and the original is kept; another text type (JSON, CSV, code) is kept, with a fenced copy as the body; a binary with no text is kept, and the body says to save it again with `--text`. What is kept goes in the directory beside the file, `sources/<id>-<slug>/`, the pattern a dok's and a yak's attachments follow; a directory source's tree goes there as it was, so its own relative links work, and its body links the tree (or is your `--text` summary of it). A link to a heading of the text is `/sources/<id>.md#heading`, and whoever follows it sees the provenance at the top of the same page.
+
+- `source add <path>` saves a file (up to 20 MiB; larger is refused) or a small directory (up to 200 files and 5 MiB). A directory keeps its dot files and dot directories (`.github/`, `.agents/`, `.gitignore`) and leaves out only `.git`, `.DS_Store`, `node_modules`, `target`, `__pycache__`, `.venv`, `venv`, `dist` and `build`, wherever they occur, and never follows a symlink (a link to a file or a directory is not copied, whatever it points at, and is listed as skipped, without a trailing `/`); the command prints what it left out (`Saved sources/<id>.md (168 files; skipped 3: .git/, node_modules/, target/)`, at most five named) and the source's `skipped:` field lists every one, so a snapshot never looks more complete than it is. Saving the same content again, on any day and whatever `--title` says, reports `Already saved:` with the existing source and writes and renames nothing (when `--title` names a different title it says so: `Already saved: sources/<id>.md (kept the title "Old"; --title "New" ignored: `yaks source set <id> --title ...` changes it)`): it matches the `sha256:` in each source's frontmatter, never a name. Two different sources with the same title have different ids, so their names never clash. Bytes whose id (`<date>-<sha8>`) a different source already has (a 32-bit hash-prefix collision on one day) are refused rather than overwriting it; save them on another day. A path already inside the farm is refused: link it instead.
+- **Ids with or without the slug.** Everywhere a source is named (`source mark`, `--superseded-by`, `--part-of`, a `sources:` entry, a link such as `/sources/<id>`, `/sources/<id>.md` or `/sources/<id>/<file>`, `peek`, `doctor`), `<date>-<sha8>` finds the source whether it is named `<id>` or `<id>-<slug>`, and the full `<id>-<slug>` works too. A wrong slug on a real id does not resolve. `part_of` is stored as the path that exists.
+- yaks fetches nothing and converts nothing. To save a web page, download it (or have your agent do so), convert it to markdown, and save it **once**: `source add page.html --url <page> --title "<what it is>" --text page.md`. The URL becomes the resource, your conversion the body, and the original is kept beside the file. `--text` takes a file and is refused for one that is not UTF-8; on a directory it becomes the body in place of the link to the tree. `--part-of` records which source a part (a screenshot of that page) belongs to, never a conversion of the same thing.
+- The description is built from the URL or the file's name, never from a path on your machine. Neither is the path or the machine's host name recorded in the `sources:` entry (earlier versions recorded both for a file outside a temp directory; existing sources are not rewritten).
+- **One file for text.** A markdown or plain-text original is the source's body, kept once. `--text-only` does the same for any text file (a JSON export, a code file) whose text is all you want: no copy of the original is kept beside it. It is refused for a directory, for a file that is not text or not UTF-8, and together with `--text`; it works with `--refresh`.
+- **Living sources.** A source is a snapshot, so by default a changed page is a second source. For material that changes under a stable URL (a shared document, a wiki page), `source add <file> --url <URL> --refresh` updates in place: the source whose resource is `<URL>` keeps its name and id (the slug is not changed when the title is: a rename would break every link), takes the new text, original, `sha256` and `size`, and records the hash it replaced as `previous_sha256`; its title and `part_of` are kept unless you give new ones; the file has the current title, which `source list` and `mark` show. Unchanged content reports `Already saved:` and writes nothing; a new URL is saved as a new source (so one command creates and refreshes), and `--refresh` without `--url`, or with a URL that more than one source names, is refused. Citations of the source stay valid, and the farm's git history keeps the earlier versions. The id's `-<sha8>` is the hash it was first saved with, so saving the same content again finds a source by the `sha256:` in its frontmatter, not by its id. yaks still fetches and converts nothing: a skill (or you) fetches the document and hands yaks the file, and nothing refreshes by itself.
+- `source list` prints the directory, media type, title and resource, oldest first. A part (saved with `--part-of`) is indented under its source with `└`, and a marker ends the row of a source `yaks check` would act on: `[uncited]` on the head of a family that no dok or yak cites (the parts have none: the family is one), `[kept uncited: <why>]` and `[superseded by <id>]` for the marks `source mark` sets. The citation rule is `check`'s own, so the two agree. `--json` is the [contract shape](#json-contract) of a source (`kind: source`, `path`, `title`, `media_type`, `resource`, `fields`, `modified`; `dir` is the old key, kept for one release); `fields.part_of`, `fields.uncited`, `fields.superseded_by` carry the marks.
+- `source set <id> [--title <title>] [--description-file <file> | --description <text>]` corrects a source in place, as one commit: its title, the one field a person would fix, and/or its text, the body (`--description-file -` reads stdin; `--text` is the old name). New text is for a source that had none or had a poor one (a scan OCR'd later, a better conversion): it replaces the body and stamps `text_updated: {by, at}`; the provenance, `sha256` and any original kept beside the file stay as saved, so a save of the same bytes still finds the source. Give at least one of the two. `<id>` is as for `source mark`: the id with or without its slug, `sources/<id>`, or `sources/<id>.md`. The file keeps its name, slug and all, since a rename would break every link to it, so `source list` shows the new title and the tree still shows the old slug. An empty or multi-line title, empty text and a missing source are refused, with nothing written; the same title reports `No changes`. `source add` of the same bytes never retitles (see above).
+- `source mark <id> (--uncited "<why>" | --superseded-by <id> | --clear)` keeps a source off `yaks check`'s list of uncited sources, by writing the field it honours in the source's file (`uncited: <why>` or `superseded_by: sources/<id>.md`) as one commit. `<id>` is the source's id (with or without its slug), `sources/<id>`, or `sources/<id>.md`; `--superseded-by` takes the same forms for the newer source. One mark at a time: setting one replaces the other, and `--clear` removes either. A missing source, a `--superseded-by` that does not exist or names the source itself, and an empty reason are refused, with nothing written. Marking one source of a `--part-of` family keeps the whole family off the list, as a citation would. It is only a mark: the source stays, and so does its history.
+- `attachment promote <owner> <file>` (old spelling `promote <id>/<file>`) turns an attachment of a yak, dok or session note into a source (resource `<owner>/<file>`); `--dok doks/<path>.md` turns a markdown attachment into a dok instead (given `type: note` and a title when it has no frontmatter). The attachment is removed and every link to it, in any yak, markdown attachment, dok, session note or source, now points at the new place (see [moving things](#moving-things-keeps-links-right)); a markdown attachment promoted to a dok has its bare sibling links (`shot.png`) rewritten to the farm-root path (`/<herd>/yaks/<id>/shot.png`) so they keep naming the yak's attachments.
+
+### `archive`
+
+`archive <path>... [--dry-run]` takes doks and sources out of the farm's knowledge without deleting them. Each moves under one `.archive/` directory at the farm root, at the path it had (`doks/topics/x.md` to `.archive/doks/topics/x.md`; a source, named by its id with or without the slug or as `sources/<id>.md`, to `.archive/sources/<id>-<slug>.md` with the directory beside it). A dok's attachment directory goes along; `archive` refuses one that also holds doks, unless they are archived with it.
+
+`find`, `dok list`, `dok query`, `source list` and `check`'s citations skip `.archive/`, as they skip every dot path, so an archived item is out of search, listings and an agent's context. It is still a file of the farm: `peek /.archive/doks/topics/x.md` reads it, `doctor` checks its links, and git keeps it.
+
+The whole batch is one commit, so archive things that link to each other together:
+
+- links among the items archived together, and to items already archived, are rewritten to their `.archive/` paths and keep working;
+- links from live yaks, doks, sources, session notes and markdown attachments to an archived item are **removed**, keeping their text (`[the deed](/sources/<id>.md)` becomes `the deed`; a pinned `@rev` link too), and so are frontmatter entries naming it (`sources:`, `part_of:`, `superseded_by:`, a schema's link fields), so nothing live points into the archive;
+- a live document that still names an archived item in plain text is listed, not edited;
+- an archived dok's links to live documents stay as they are.
+
+`--dry-run` prints the same lists and writes nothing.
+
+`unarchive <path>... [--dry-run]` moves items back, given by their live path or their `.archive/` path. Links among archived items follow them back; a restored document's links to items still archived are removed. Links `archive` removed are not restored (it says so): add back the ones you want.
+
+`check` reports `archived-link` for a live document that links into `.archive/` (a hand edit, or a link written after the archive).
+
+### `session`
+
+`session note --title T (--description - | --description-file F) [--since WHEN] [--harness H]` · `session touched [--since WHEN] [--by ACTOR] [--json]` · `session list [--unreviewed] [--since DATE] [--where key=[op]value ...] [--json]` · `session promote <path>...`
+
+A **session note** is a short account of one working session, kept so a later review can move what it learned into doks and a weekly reflection can learn from how sessions go. The `yaks-upkeep` skill says when to write one and what goes in it; this is the mechanics.
+
+- `session note` saves `sessions/YYYY/MM/<actor>-<day>-<hhmm>-<slug>.md` (the date and time in UTC, the same instant as `day:` and `written:`) as one commit and prints its path. The body is markdown with `## Summary`, `## Turns` (one `- <verdict>: <reason>` per request; verdict `good`, `partial`, `failed` or `unclear`), `## Lessons` (`- none` when none), and optionally `## Discussion` and `## Saved`. A turn without a verdict, a missing section or a body over 12,000 characters is refused, and nothing is written.
+- yaks writes the frontmatter: `type: session-review`, `title`, `source: session-note`, `actor`, `person` (git `user.name`), `host`, `harness` (`--harness`, else `delta` or `claude-code` when the environment says so), `thread` (`$YAKS_THREAD`, else the Delta thread id: the way back to the transcript), `day` (the UTC date), `written` (when it was saved, UTC: `2026-11-06T23:30:56Z`) and a count of each verdict. Older notes call that field `reviewed`; yaks still reads it, and does not rewrite those notes. A review's stamp is `promoted`, not `written`.
+- Without a `## Saved` section, yaks writes one before `## Lessons` from `session touched`.
+- `session touched` lists what an actor (you, else `--by`) wrote in the farm since `--since` (`2h`, a date or an RFC 3339 time; default: its latest session note, at most 12 hours back): each yak it created, moved or noted, with a [link to each note](#links), then the doks, sources and schemas its commits created or changed. A hand edit committed with a plain `yaks commit` carries no actor, so it is not listed; `yaks commit --as <actor>` stamps it.
+- `session list` prints path, day, actor, verdict counts and title, oldest first; `--unreviewed` keeps the agents' own notes (`source: session-note`) without `promoted:`. `--since <date>` keeps the notes whose `day` is on or after it, reviewed or not (a duration such as `7d` counts back from today): a reflection round's notes. `--where` tests any frontmatter field, as the [shared `--where`](#queries) does (`--where actor=qtree-1`).
+- `session promote <path>...` stamps `promoted: <today>` on each, in one commit, once the review has kept what they learned; one already stamped is reported and left alone.
+- `doctor` checks the links in session notes, and `find --kind sessions` searches them.
+
+### Links
+
+Yaks and doks link with ordinary markdown links, in one grammar: `<target>[@<rev>][#<anchor>]`.
+
+| Target | Form | Example |
+|---|---|---|
+| a yak | its full id, bare in prose; or its file path from the farm root, which a markdown host follows | `yaks-1a2b`, `/yaks/yaks/yaks-1a2b.md` |
+| one note of a yak | the id, `#` and the note's timestamp; or the file path and the heading's slug | `[the answer](yaks-1a2b#2026-11-04T22:13:03Z)`, `/yaks/yaks/yaks-1a2b.md#2026-11-04t221303z` |
+| a farm document | path from the farm root, leading `/` | `/doks/topics/x.md`, `/sources/<id>.md` |
+| inside an archive | the path goes *through* an attached `.zip`, `.tar`, `.tar.gz` or `.tgz`, as through a directory: `<id>/<archive>/<path>` (a file, with `#L12`), `<id>/<archive>/<dir>/`, `<id>/<archive>/` (its top), or the same from the farm root | `yaks-1a2b/code.zip/src/main.rs#L12`, `/doks/x/b.tar.gz/dir/` |
+| a farm directory | a farm path ending in `/`, from the farm root or below the linking dok | `/doks/topics/x/`, `x/` (a dok's sibling directory, from `doks/topics/x.md`) |
+| below the linking dok | relative, downward only | `notes/detail.md` (from `doks/topics/x.md`) |
+| a yak's attachment | `<id>/<file>`, from anywhere (a file of an attached directory: `<id>/<dir>/<path>`; the directory itself: `<id>/<dir>/`; all of the yak's attachments: `<id>/`); inside an attachment, a bare sibling `<file>` | `yaks-1a2b/log.txt`, `yaks-1a2b/proj/src/main.rs`, `shot.png` |
+| the code repository | `code:` and a path from the repo root | `code:src/foo.rs#L12-L40` |
+| a code commit | `commit:` and 7 to 40 hex digits; or the host's commit URL | `commit:3f2a9c1`, `https://github.com/o/r/commit/3f2a9c1...` |
+| a URL | as is | `https://...` |
+
+- `@<rev>` (7 to 40 hex digits) pins a path to a commit: a farm path to a farm-branch commit, a `code:` path to a code commit (`code:src/foo.rs@3f2a9c1#L12`, `/doks/x.md@91be0d2#setup`). A file stored in Git LFS reads as its content at that commit (through `git lfs smudge`), not the pointer; with git-lfs missing or the object unfetchable the link says so.
+- `#L12` or `#L12-L40` names lines; any other `#anchor` a heading, by GitHub's slug rule (lowercase, spaces to `-`, punctuation dropped; a repeated heading gets `-1`, `-2`). The editor and compiler shorthand means the same lines on any path: `code:src/foo.rs:12`, `:12-40`, `:L12-L40`, after an `@<rev>` too (`code:src/foo.rs@3f2a9c1:12`); with a `#` fragment the fragment wins. yaks writes the `#L` form.
+- **A note** is named by its timestamp, which it keeps for life (removing another note never shifts it). Notes written in the same second (a shear note and its move) share one: the first is the plain timestamp, later ones take `-1`, `-2`. `yaks update --note` prints the new note's link (`Updated yaks-1a2b: note yaks-1a2b#2026-11-04T22:13:03Z`; on a farm at schema 9 the path form, `/yaks/yaks/yaks-1a2b.md#2026-11-04t221303z`, which GitHub follows), so copy it rather than building one; `peek` prints just that note and `doctor` reports a note link that leads nowhere. The TUI follows one to its yak, cursor on that note.
+- **In a file attached to a yak**, a bare file name is another attachment of the same yak (`![crop](shot.png)` in `yaks-1a2b/evidence.md` is `yaks-1a2b/shot.png`), because that is where any other markdown viewer looks for it too; only a bare name counts (a link down into an attached directory names it from the yak: `<id>/<dir>/<path>`), and `<id>/<file>`, `/farm/path`, `code:` and URLs mean what they do anywhere. `doctor` checks the links inside markdown attachments, and `rename-attachment` and `promote` keep them right.
+- A relative link never climbs with `../`: link from the farm root instead. In yaks the older code forms stay valid: `../src/foo.rs` and the pinned `../blob/<sha>/src/foo.rs`.
+- `code:` links resolve in the code checkout: the git top-level of the directory yaks runs in, else the repository's main checkout.
+- **Writers store links a host can follow** (yaks-ca59). `create` and `update` (description and notes, and `ask`/`answer`/`request`/`pickup`/`shorn --change` text), `dok new`, `update <dok>` and `dok row set`, and `session note`, the TUI's editors included, rewrite the links of the text they are given as they save it, code spans and fences untouched, never the rest of the farm. A bare yak id (`[x](yaks-1a2b)`, `[n](yaks-1a2b#2026-11-04T22:13:03Z)`) becomes `/<herd>/yaks/<id>.md[#2026-11-04t221303z]` and an `<id>/<file>` attachment link the form that works from where it sits (the schema-9 migration's rule, one function: `links::canonical_dest`). A link pinned with `@<sha>`, which GitHub reads as part of the file name and 404s, becomes the host URL at that commit: `.../raw/<sha>/<path>` for an image (what an `<img>` loads), `.../blob/<sha>/<path>[#anchor]` for anything else. A pinned `code:` link likewise, on the code repository's host. That needs a recognised host remote (GitHub, GitLab, Gitea/Forgejo) and, for a farm path, a farm that is not private; with no remote, a local-path remote, an unknown host, a private farm, or a commit the checkout does not have, the link stays as written. Both forms stay readable forever.
+- **Host URLs of the farm read back as pinned farm links**, the way the code repository's do: `.../blob/<sha>/<path>[#heading]` and `.../raw/<sha>/<path>` on the farm branch's remote read as `<path>@<sha>` (`peek`, `url`, the TUI, `doctor`). The farm and the code can share one repository (this one does): such a URL is the farm's when the commit is on the farm branch, the code's otherwise; a farm with a repository of its own needs no telling apart.
+- **Host URLs of the code repository read as what they name.** Its commit page (`https://github.com/o/r/commit/<sha>`, and the GitLab and Gitea/Forgejo forms) is a `commit:` link, and a file pinned to a commit (`.../blob/<sha>/src/foo.rs#L12-L20`) is a pinned `code:` link, so `peek`, `url` and `doctor`'s cited-code check treat both like the short forms. A file at a branch, and another repository's URLs, stay URLs. A commit link names a code commit only, never a farm commit; a bare hash in prose is not a link.
+
+`peek <link> [--context N]` prints only what a link names: the lines (numbered; `--context` widens them), the section under a heading (up to the next heading of the same or a higher level), or with no anchor a dok's frontmatter and first paragraph (the first 20 lines of anything else). A pinned link reads the file as it was at that commit; a `commit:` link prints the commit's hash, author, date, message and changed files (`+added -deleted`). A directory link (`<id>/<dir>/`, `/doks/x/`) prints the directory's top level, one entry a line (`name/` for a directory), leaving out `.git` and symlinks as the TUI's directory view does. **A link through an archive** (`<id>/code.zip/src/main.rs#L12`) prints the member's lines like any file, and `<id>/code.zip/` or `<id>/code.zip/src/` lists the archive's top level or that directory; `doctor` checks that the member exists (an archive is read-only and nothing is ever extracted or unpacked into the farm). Formats are `.zip`, `.tar`, `.tar.gz` and `.tgz`; `.7z`, `.bz2`, `.xz` and a bare `.gz` are plain files, as is an archive over 50 MiB or one that does not open. A member with an absolute or `..` path, a `.git` component or a symlink is skipped (never listed, never readable), an archive indexes its first 10 000 members, and a member read is capped. `url` refuses a member (a host shows the archive, not its files); link the archive file instead. Exits non-zero, saying why, for a missing file, directory, heading or line.
+
+`url <target> [--pin]` prints the web URL of what a link, a yak id, an attachment (`<id>/<file>`) or a file path names, on the host of the repository it lives in: a farm file on the farm branch's remote (`branch.<farm branch>.remote`, else `origin`), a `code:` file on the code repository's, which differ when `yaks.farm` shares another repo's farm. `<target>` is a link as written (`/doks/x.md#setup`, `code:src/foo.rs@3f2a9c1#L12-L20`) or a path to a file in the farm or the code checkout. Without `--pin` the URL names the branch, so it stays good; with `--pin` it names the commit (HEAD of the farm or the code checkout), a permalink. A `code:` link already pinned with `@<sha>` always names that commit, a `commit:<sha>` link the host's commit page, and `#L12-L20` becomes the host's line fragment (`?plain=1` first on a GitHub `.md` file). The URL is only worth giving once the remote has what it names: when the commit or the file is not on the remote as last fetched, `url` falls back to the branch where it can and says so on stderr. It refuses, saying why, with no remote, with a local-path remote, with a private farm (`yaks.private`) and with a host it does not know. GitHub, GitLab and Gitea/Forgejo are supported (Bitbucket and Azure DevOps are not); a custom domain declares its kind with `git config yaks.host github|gitlab|gitea|forgejo`. Read-only.
+
+`/sources/<id>` names a source and reads as its file, `sources/<id>.md`, everywhere (`peek`, `doctor`, the TUI viewer); `/sources/<id>/<file>` is a file beside it (its original, or a file of its tree).
+
+`render <svg> [-o <png>] [--scale N]` rasterizes an SVG to a PNG with the fonts built into yaks, the same rasterizer and fonts as the TUI's image viewer, so the PNG is what `yaks tui` shows on any machine (no browser, no system fonts). `<svg>` is a file path, else a farm path (`/doks/x.svg`) or an attachment (`yaks-1a2b/frame.svg`). The PNG goes to `<stem>.png` in the current directory unless `-o` names a file (`-o -`: stdout); the path is printed. `--scale` is pixels per SVG pixel (default 2). Characters the fonts lack draw as a visible box; the fonts cover Latin, box drawing, blocks, braille, arrows, common symbols and about 250 common emoji (not CJK, flags or Powerline glyphs).
+
+`refs <dok path> [--incoming] [--json]` lists the links a dok holds (marking any that lead nowhere), or with `--incoming` every yak and document that links to it, with the line ([`refs`](#refs)).
+
+`mv <from> <to> [--dry-run]` moves a dok (given a yak id, `mv <id> <new-id>` renames the yak, as `rename` did) and rewrites every link to it (see [moving things](#moving-things-keeps-links-right)), in the farm-root form, keeping each link's `#anchor`; a pinned link (`@<rev>`) keeps naming the path at that commit; the moved dok's own relative links are rewritten to keep their targets. The destination follows `dok new`'s naming rule. The dok's attachment directory (its sibling `doks/x/`, see [`attach`](#attach)) moves with it, and links into it follow (the dok's own `x/shot.png` becomes `<new-name>/shot.png`, a link from elsewhere `/doks/new/<new-name>/shot.png`); `mv` refuses when that directory also holds doks, which would move without their links fixed.
+
+### Moving things keeps links right
+
+`mv` (a dok, or a yak's id: `rename` is its old spelling), `rename-herd`, `attachment promote` and `attachment rename` share one rewrite engine (`src/relocate.rs`). Whatever moves (a yak's id, an attachment, a dok or a directory of the farm), every reference to it is rewritten in every yak (title, description, notes and frontmatter), every markdown attachment, every dok, session note and source:
+
+- **Body links in every form**: the short `[x](yaks-1a2b)`, the stored path `/yaks/yaks/yaks-1a2b.md`, a `#note` link, `<id>/<file>`, an attachment by its farm path, a bare sibling inside an attachment, `/farm/paths` and a dok's relative paths. Each keeps its `#anchor` and is written in the canonical form a markdown host follows (an attachment keeps the form it was written in, unless that would not resolve from where it sits). A pinned link (`@<rev>`) names the path as it was at that commit and is never changed. A link whose text is an attachment's file stem (what `attach` writes) follows a renamed file, gaining or losing the image `!`.
+- **Link-typed frontmatter**: a yak's `parent` and `depends_on`, and in any document `parent`, `depends_on`, `sources`, `part_of`, `superseded_by` and every field its schema types `link`.
+- **For a yak's id, bare mentions** of it in prose, outside link destinations. A bare path in prose (`see yaks-1a2b/shot.png`) is not a link and is left alone.
+
+`--dry-run` (`mv`, `rename-herd`) lists the documents that would change.
+
+`doctor` reports `broken-link`: a farm path or attachment that does not exist (a `/sources/<id>` or `/sessions/...` path without a file extension included, and the wrong `/doks/sources/<id>` spelling, which is not a path), or a `../` link outside the legacy code forms. Placeholder links in prose (`[x](path)`, `[x](<id>/<file>)`) are not checked.
+
+### `attach`
+
+`attach <id-or-doc-path> <path>...`
+
+Copy local files (several attach in one write, one farm commit) under `<herd>/yaks/<id>/` (beside the yak's file) and link each in the yak's body as `![name](<id>/<file>)` for an image (png, jpg, jpeg, gif, webp, svg) or `[name](<id>/<file>)` for any other file (what GitHub and every CommonMark viewer expect; a space or parenthesis in the file name is percent-encoded, `my%20shot.png`) — artifact evidence (screenshots, TUI frames) a human or yakherd can view.
+
+`--caption <text>` writes the image's markdown title, `![name](<id>/<file> "text")`, which `yaks tui` shows as a caption under the picture (one file, with its link: not with `--no-link`).
+
+`--name <name>` stores a single file under a different filename (sanitized; the source's extension is kept if omitted). `--note`/`--as` record an attributed note.
+
+`--no-link` stores the files and leaves the yak's body alone. Use it for a **document and the images it embeds**: attach them all together with `--no-link`, then link only the document from the yak (`[evidence](<id>/evidence.md)`). Its `![crop](crop.png)` links resolve to the sibling attachments (see [Links](#links)), so the yak shows one link, not one per image. A file the yak itself shows (a screenshot, a log) is attached plainly.
+
+**A dok or a session note** takes attachments too: give its farm path instead of a yak id (`yaks attach doks/topics/x.md shot.png`, `yaks attach sessions/2026/11/me-1.md shot.png`). The files go in the sibling directory named like the document without `.md` (`doks/topics/x/`, as a yak's `<id>.md` has `<id>/`), and the link appended to the body goes down into it, `![shot](x/shot.png)`, so it resolves in any markdown viewer and survives `yaks mv`. `--caption`, `--no-link` and `--name` work as for a yak; `--note` does not (a dok has no notes log), and a `.md` file is refused (under `doks/` or `sessions/` it would read as another document: make it a dok and link it). `doctor` reports a dead link into the directory (`broken-link`), and `weight` and `lfs` count and route it with the rest of the farm. Attach the farm's own artifacts (a screenshot it made, a diagram) this way; outside material is a [source](#source).
+
+**A directory** attaches with its layout, under its own name: `yaks attach <id> proj/` stores `proj/src/main.rs` as `<herd>/yaks/<id>/proj/src/main.rs`, in one write and one commit, and appends one link naming the directory, `[proj/](<id>/proj/)` (`--no-link` leaves the body alone). Attach a directory rather than an archive (`.tgz`, `.zip`): the files stay readable, greppable and diffable in the farm (an archive is browsable and linkable read-only, see [Links](#links), but its files are not searchable). It is walked as a directory [source](#source) is, with the same skip list (`.git`, `.DS_Store`, `node_modules`, `target`, `__pycache__`, `.venv`, `venv`, `dist`, `build`; other dot files are kept; a symlink, to a file or a directory, is never followed or copied) and limits (200 files, 5 MiB); over a limit, or with nothing left after the skips, it refuses and writes nothing. After the `attached ...` line it prints what the walk left out, as `source add` does (`skipped 3: proj/.git/, proj/link, proj/target/`, at most five named). `--name` stores it under another directory name; `--caption` is refused with a directory. On a dok or session note the same holds, and a `.md` file anywhere in the directory is refused (it would read as another document).
+
+The non-scriptable, look-at-it form of evidence: an **external file** (committed with the farm by `yaks commit`), never inlined.
+
+### `attachment`
+
+`attachment list <owner> [<file>] [--json]` · `attachment rename <owner> <old> <new>` · `attachment promote <owner> <file> [--dok <path>] [--as A]`
+
+One group for every kind with attachments. The owner is a yak id or the farm path of a dok, session note or release dok ([any address](#show)); its attachments are in `<herd>/yaks/<id>/`, or the document's sibling directory (`doks/x/` beside `doks/x.md`). A source has none (its sibling directory holds its original): refused. The old spellings still work: `attachment <owner> [<file>]` (list), `rename-attachment <id> <old> <new>` and `promote <id>/<file>` (unrelated to `session promote`).
+
+- `list`: with no `<file>`, the absolute path of each attachment (the files directly in the directory: an attached directory is reached through its link; beside a document, a `.md` file is a document, never listed); with `<file>`, that one's path. Exit 1 when there are none, or no such one. `--json` gives `[{kind: "attachment", path, name, owner, file}]` (`path` from the farm root, `file` the absolute one; before the [JSON contract](#json-contract) `path` was the absolute one). Read-only.
+- `rename`: rename `<old>` (e.g. an ugly `paste-….png`) and rewrite every link to it across the farm (the `![name]` / `[name]` text follows the new stem, and the link form follows the new extension). `<new>` is sanitized and keeps `<old>`'s extension if it omits one; refuses to overwrite an existing attachment, and a `.md` name beside a document (it would read as another document). Every link to it is rewritten, in yaks, markdown attachments, doks, session notes and sources (see [moving things](#moving-things-keeps-links-right)), each keeping the form it used: a bare sibling stays bare, `<id>/<file>` stays qualified, a farm path stays a farm path. Prints where the file is now, from the farm root, and how many documents changed.
+- `promote`: turn the attachment into a source (resource `<owner>/<file>`, described as promoted from it); `--dok doks/<path>.md` turns a yak's markdown attachment into a dok instead (refused for a document's attachment, which is never markdown). The attachment is removed and every link to it now points at the new place ([`source`](#source) has the details).
+
+## Coordinate
+
+Asking and answering, handing work to agents, briefing and landing their work.
+
+| Command | What it does |
+|---|---|
+| `sheds [--all]` | Who is working on what: one row per actor (the stamp on notes and moves), read from the farm alone: what it is `shaving`, `asking`, and wrote `recent`ly, `active`/`stale`/`idle`, and how fresh the farm is (`--json` for scripts). Read-only. [Details](#sheds) |
+| `tick` | The scheduling round you kick off by hand: `regrow-due`, then one report of what needs you ([below](#due-dates-and-recurring-yaks)) |
 | `ask <id> --note '<question>'` | Block a yak on a human: sets the `needs` field, dropping it out of `next`. Also `--note -` (stdin) / `--note-file PATH`. [Details](#ask) |
 | `answer <id> --note '<reply>'` | Answer a question (human-reserved): records the reply and sets `needs: agent`; `--done` clears `needs` instead. [Details](#answer) |
 | `request <id> [--kind tidy\|summarize] [--note '<what to do>']` | Hand a yak to an agent with no prior question: sets `needs: agent` and records a `requested: needs agent` note (a `--kind` writes its canned instruction). Refuses a yak awaiting a human (answer it instead). [Details](#request) |
 | `pickup <id> [--note '<text>' \| --drop-request]` | An agent takes on a yak awaiting it (answered or requested): clears `needs: agent` and records a `picked up` note (`--as`); `--drop-request` removes a done request's note instead. Fails on a yak that is not `needs: agent`. [Details](#pickup) |
-| `inbox [--for human\|agent] [--json]` | Every yak with a `needs` value, across all statuses: **Awaiting a human** and **Awaiting an agent** (each marked `answered` or `requested`). `--for` shows one section; `--json`. [Details](#inbox) |
 | `wait [--for human\|agent] [--timeout DUR] [--new] [--json]` | Block until the inbox has something for that audience, then print it as `inbox` does (exit 0); a timeout exits 2 with nothing on stdout. [Details](#wait) |
+| `whoami [--set <name>]` | Show the actor this checkout's writes are stamped with, and why; `--set` stores one for this checkout (`git config yaks.actor`), which outlasts fresh shells. Warns on a name another thread uses. [Details](#whoami) |
+| `brief <id> --as <name> [--yaks-dir <path>]` | Print the worker brief for one yak, read-only: the part a worker needs that the yak, the config and the farm determine. `--yaks-dir` names the farm. [Details](#brief) |
+| `land <sha> [--dry-run] [--force-discard] [--yak <id>]...` / `land --continue` / `land --abort` | Land a Delta worker's commit by SHA on the current branch of the code checkout (squash, else cherry-pick), and note the landed sha on the yaks it names. Needs no farm; never pushes. `--dry-run` changes nothing; `--force-discard` drops unexplained working-tree changes; `--yak` names a yak explicitly. A cherry-pick that stops on conflicts is finished with `--continue` (which records the landing) or given up with `--abort`. [Details](#land) |
+
+### `sheds`
+
+`sheds [--json] [--all]`
+
+Who is working on what, read from the farm alone. A **shed** is a worker in the farm: one row per **actor**, the `[actor]` stamp on notes and moves (the actor on a note's italic line, or `▸ <ts> [actor]` in a farm below schema 9; set it with `YAKS_ACTOR` or `--as`). Nothing here looks at git checkouts, Delta or the machine, so a synced farm reads the same on every machine. Notes with no actor belong to no row.
+
+Per actor, a header `<actor>  <liveness> · <last write>`, then, when the actor has one, `branch <b> @ <short sha> (<ago>)` (yaks-4728): where its code is, from the actor's latest `checkpoint` note naming a branch, on ANY yak (so one worker branch spanning several yaks shows once). It is read from the note alone, never fetched; `yaks commits <id> --fetch` is how to look at the branch. Then its yaks:
+
+- `shaving  <id>  <title>`: **working on**. The yak is `shaving` now and this actor holds the claim: the claimant of the latest move into `shaving` is the actor named by that move's `for:` metadata when it has one, else the actor of the most recent note since that move (move included). So a coordinator that moves a yak into `shaving` for a worker, and the worker's notes after it, put the yak under the worker. A yak is under exactly one actor's `shaving`. `asking you` ends the line when it also waits on a human.
+- `asking   <id>  <status>  <title>  <ago>`: the actor's other yaks with `needs: human`.
+- `recent   <id>  <status>  <title>  <ago>`: every other yak it wrote, newest first, with its status now (five, then `(+N more; --json lists them all)`).
+- Liveness: `active` (last write within 2 hours), `stale` (it holds a `shaving` claim but has not written for longer), else `idle`.
+
+Order: an actor with an open ask first, then active, stale, idle, then the most recent writer. Idle actors with no claim and no ask are only counted (`(3 idle actors; --all lists them)`); `--all` lists them. A first line gives the farm's freshness, `farm: up to date with origin/yaks` or `farm: 2 ahead, 0 behind origin/yaks (as of the last fetch)`: the farm branch against its upstream from the refs as of the last fetch (never fetches; the same state `yaks status` reports), then `· origin/yaks changed 37m ago` (the upstream tip's commit time: the last time ANY machine published farm changes) and `· fetched just now` (this farm worktree's last fetch). Together they tell "nobody wrote" from "nobody synced": workers on a cloud runner that look quiet while `origin/yaks changed` is old may just be waiting for their coordinator's next `yaks sync`. JSON adds `upstream_changed` and `fetched` to `farm`. The line is left out for a farm with no upstream.
+
+`--json`: `{farm, sheds}`. `farm` is `{branch, upstream, ahead, behind}` or `null`. `sheds` lists EVERY actor in the same order, idle ones too: `{name, liveness, last_write, checkpoint: {branch, commit, at} or null, working: [ids], asking: [ids], touched: [{id, title, status, needs, last, working}]}` (`touched` is every yak it wrote, newest first). Read-only.
 
 ### `ask`
 
@@ -830,18 +883,6 @@ An agent takes on a yak awaiting it, answered or requested: clears `needs: agent
 
 The only command that clears `needs: agent`; on a yak that is not `needs: agent` it fails, naming the state. A `needs` change is not a status move (no `moved:` entry).
 
-### `inbox`
-
-`inbox [--for human|agent] [--json]`
-
-Every yak with a `needs` value, across all statuses, in two sections: **Awaiting a human** (`needs: human`; marked `↩ replied` when its latest note after the ask is from someone other than the asker, i.e. a plain-note reply that did not use `answer`) and **Awaiting an agent** (`needs: agent`), each row marked `answered` or `requested`: whichever of an `ask` or a `request` note came last (a hand-set `needs: agent` with neither counts as `answered`).
-
-`--for` shows one section.
-
-`--json` is one array of [yaks](#json-contract), each with `needs`, a derived `replied` boolean, and a derived `why`: `"answered"` or `"requested"` for a yak awaiting an agent, else `null`.
-
-`ask` records an `asked: needs <who>` first line in its note: that is what `replied` is measured from, so a yak whose `needs:` was set by hand has no known asker and is never `replied`.
-
 ### `wait`
 
 `wait [--for human|agent] [filters] [--timeout DUR] [--new] [--json] [--interval DUR]`
@@ -853,52 +894,86 @@ Block until the inbox for that audience (both sections when `--for` is omitted),
 - `--json` prints the hit as `inbox --json` does.
 - `--interval DUR` (default `2s`) is how often it re-reads the farm. It polls the files and takes no lock; there is no daemon or watcher.
 
-## Multi-line text
+### `whoami`
 
-Shell quoting makes multi-line markdown awkward as an inline `--note "..."` /
-`--description "..."` argument (and the TUI renders a one-line blob as a single
-wrapped paragraph). `create`, `update`, `ask`, `answer` and `request` therefore take the
-text from stdin or a file instead:
+`whoami [--set <name>]`
 
-````sh
-yaks update <id> --note - <<'EOF'
-## Findings
-- `foo` is called from "bar" and costs $5
+Prints the actor this checkout's writes are stamped with and where it came from
+(`--as`, `$YAKS_ACTOR`, `git config yaks.actor`, the harness environment or git
+`user.name`; see [Attribution](#attribution)), plus `thread: <id>` inside a
+harness thread (`$YAKS_THREAD`, else Delta's `$DELTA_CURRENT_THREAD_ID`). Needs
+no farm.
 
-```sh
-cargo test
-```
-EOF
-yaks create "Title" --description-file body.md
-yaks ask <id> --note-file question.md
-````
+`--set <name>` stores the name as this checkout's `git config yaks.actor`: the
+repository's own config for a primary checkout or a Delta clone, the worktree's
+config (enabling `extensions.worktreeConfig`) for a linked `git worktree`, so it
+never leaks into the other checkouts. Every later command, in any shell, then
+uses it. It notes when `$YAKS_ACTOR` still overrides it.
 
-| Flag | Source |
-|---|---|
-| `--note -`, `--description -` | stdin (`--note-file -` / `--description-file -` mean the same) |
-| `--note-file PATH`, `--description-file PATH` | the file at `PATH` |
+Names must not overlap: pick one nobody else in the farm uses (`door-2`,
+`herd-interact`, not `herd`). When a farm is found, `whoami` warns if another
+thread's moves are recorded under the same name (`thread:` metadata). `brief
+--as <name>` warns whenever the farm already has notes under that name.
 
-Rules, the same for all four commands:
+### `brief`
 
-- The text is stored exactly as given — backticks, quotes, `$`, blank lines and
-  interior newlines survive — except that trailing newlines are trimmed (a
-  heredoc always adds one).
-- Empty (or whitespace-only) stdin or file is an error, never an empty note.
-  Inline `--description ""` on `update` clears the description (the notes stay).
-- Stdin can be read once: `--note -` together with `--description -` is an error.
-  A `-` note with a `--description-file` is fine.
-- A flag given both inline and as a file (`--note x --note-file f`) is an error.
-- A missing, unreadable or non-UTF-8 file is an error naming the flag and path.
-- `-` with stdin attached to a terminal is refused with a message rather than
-  waiting silently; pipe or redirect the text in.
-- `update` with several ids applies the same text to each.
-- Inline values are unchanged: the only inline value with a new meaning is the
-  literal `-`.
+`brief <id> --as <name> [--yaks-dir <path>]`
 
-## Farm admin & integrity
+Print the worker brief for one yak, read-only: the part a worker needs that the yak, the config and the farm determine.
+
+It names the yak and that it is already `shaving`; a first step that has the worker confirm its own checkout (`git rev-parse --show-toplevel`) and name itself with `yaks whoami --set <name>`; the `YAKS_ACTOR=<name>` prefix for every command (plus `YAKS_DIR` from `--yaks-dir`, or for a farm that is not a farm branch); this binary's absolute path; the evidence (the yak's own `verify:`, else the config default for its tags and herd); the forbidden moves; how to finish (`yaks shorn`, ONE commit of the worker's own files, never `.yaks/`; message `<id>: ...`, or, after `yaks private`, no yak id or the word yaks); how to ask and what to do once the ask is answered (`inbox --for agent`, then `pickup`); the `Decision:` note rule; multi-line notes on stdin; and the final-message format.
+
+An unclaimed yak still prints, with a warning on stderr, as does a name the farm already has notes under (brief a fresh one); an unknown id fails with nothing on stdout; `--as` must be a shell-safe name.
+
+What a yak cannot know (spawn title, how work lands, the model, scope by symbol) stays with the coordinator, who adds it around this text.
+
+### `land`
+
+`land <sha> [--dry-run] [--force-discard] [--yak <id>]...`, `land --continue [--yak <id>]...`, `land --abort`
+
+Land a Delta worker's commit by SHA on the current branch of the code checkout you are in (needs no farm; never pushes; git 2.38+, 2.40+ for the already-landed check).
+
+Delta's applied state (a pending `MERGE_HEAD`, the worker's files in the working tree) is not trusted: it is reported (`worker commit:`, `pending state:`, a shallow-repository note when ancestry answers are lower bounds), then cleared.
+
+When the worker's base is an ancestor of HEAD it computes the merged tree with `git merge-tree --write-tree` and lands it as ONE single-parent squash commit (the worker's message and author date + a `Squashed-from: <full sha>` trailer), then checks HEAD's tree equals the computed one; when the base was rewritten or the merge would conflict it says so (naming the `CONFLICT`s) and `git cherry-pick`s instead.
+
+**A cherry-pick that stops on conflicts** (exit 5) leaves the files conflicted for you and saves what it needs (the worker's full sha, the `--yak` ids and the HEAD it started from) in `yaks-land.json` in the checkout's git dir, never the farm. Resolve the files and `git add` them, then `yaks land --continue`: it runs `git cherry-pick --continue` without an editor (still conflicted: it says so, changes nothing and can be re-run), then ends like a clean landing, recording the `kind: landed` note on the yaks the commit message names plus the first run's `--yak`s (and any `--yak` given to `--continue`). A pick you already finished with `git cherry-pick --continue` is recognised (HEAD moved on) and only recorded. `yaks land --abort` runs `git cherry-pick --abort` and forgets the saved state; a cherry-pick `yaks land` did not start is left alone. While a stopped landing waits, `yaks land <sha>` refuses (exit 8) instead of clearing your resolution as it would Delta's applied state. `--continue` and `--abort` take no sha and exclude `--dry-run` and `--force-discard`.
+
+Refuses, changing nothing: working-tree changes the commit does not explain (exit 3; `--force-discard` drops them; an untracked file that differs from the worker's is always exit 4); a SHA that is already an ancestor of HEAD but whose change is missing or unconfirmable in HEAD's tree (exit 6, the evil merge: it names the first commit that lacks the change); a commit that touches yak files (`<herd>/yaks/<id>.md`, under `.yaks/` or at the top) when HEAD tracks no farm (a worker staged yak files; exit 7).
+
+A SHA already in HEAD with its change present, or a worker landed before (the merged tree equals HEAD's), says `landed:` and adds no commit.
+
+**Records the landing on the yak.** After a landing that made a commit, `land` opens the farm of the checkout (if one resolves) and appends a note to every yak id the landed commit's message names (the same scanner as `yaks scan-ids`, against the farm's real ids) and to each `--yak <id>` (repeatable; a private farm keeps ids out of messages, so name the yak explicitly). The note carries metadata `kind: landed`, `commit: <full landed sha>`, `source: <full worker sha>` and `branch: <branch HEAD is on>`, with the body `landed: [<short sha>](<link>) <subject>`, where the link is the code repo's host commit URL (`https://github.com/o/r/commit/<full sha>`, so it is a link on GitHub too, and yaks reads it back as the commit) when the repo has a recognised host, else `commit:<full sha>`; stamped with the usual actor, under the farm lock. Only the landed sha is durable (a worker's sha dies on squash or rebase), which is why both are kept. An id the farm does not have is warned about and skipped; landing is never undone by a recording problem. A SHA that was already in HEAD records itself (`commit` is that sha, no `source`); landing the same commit twice records once, and a run that adds no commit records nothing. `yaks commits <id>` reads these notes back first.
+
+`--dry-run` reports every step and changes nothing; it says which yaks it would record on.
+
+After recording on a yak that is shorn and has no `kind: change` note at all,
+`land` warns (the landing stands and the exit status is unchanged): `warning:
+<id> is shorn with no change line; add one: yaks update <id> --note "<line>"
+--meta kind=change (or --no-change on shear)`. The worker's context is still
+around at this point, so it is the cheap time to ask for the line;
+[`release changes --check`](#release) is the backstop. The dry run warns too.
+
+Ends with `landed: <oneline>` and `doctor: <last line of yaks doctor>` when a farm resolves.
+
+## Farm
+
+The farm itself: setup, sync and commits, integrity checks, the index, releases and migrations.
 
 | Command | What it does |
 |---|---|
+| `stats` | Counts by status, type, priority. |
+| `commits <id> [--fetch] [--json]` | Git commits linked to a yak — shas recorded in its notes (`yaks land` writes them), the branches they record (`--fetch` fetches first), those naming its id in the code repository (all branches), then the yak file's own history on the farm. [Details](#commits) |
+| `release changes [<range>] [--json] [--check]` | What a release's commit range names: shorn yaks by change line and section, shorn yaks with none (gaps), open yaks the commits name, commits naming no yak. `--check` exits 1 on a gap. [Details](#release) |
+| `release changelog [-o <file>] [--release <version>]` | Print (or write) a Keep a Changelog file for the checked-out branch from the farm's release doks, farm links as web URLs; `--release` prints one release's section. [Details](#release) |
+| `release dok <version> [<range>] [--dry-run]` | Write the release dok `doks/releases/<version>.md` with a generated block of its changes (kind `release`); a rerun rewrites only the block. [Details](#release) |
+| `rollup` | Group yaks by the external issue they roll up to (`--keys` lists the external keys). |
+| `scan-ids [file]` | Scan text/stdin for real yak-ids; prints `line:col  id`, exits non-zero if any found — a leak check for a private farm's commits (pre-commit / PR hook). |
+| `conflicts [--json]` | List farm documents holding a merge conflict to settle: conflict markers in prose, or a dok's `merge_conflicts:`. [Details](#merge-driver) |
+| `undo <commit>... \| --by <actor> [--since <when>]` | Revert farm commits as one new commit. [Details](#undo) |
+| `rename-herd <old> <new>` | Rename a whole herd: migrate every id from one prefix to another (e.g. `yaksrs` → `yaks`), with the herd's doks (`<old>/doks/` → `<new>/doks/`). (`rename-prefix` still works as an alias.) [Details](#moving-things-keeps-links-right) |
+| `merge <path> [--dry-run]` | Merge another farm's yaks (all statuses + attachments, byte for byte) into this one, preserving ids and status. Non-destructive; refuses on id collisions. [Details](#merge) |
+| `merge-driver <base> <ours> <theirs> <path>` | **Internal** (hidden from `--help`): git's merge driver for farm documents. Merges the three versions of a yak or dok into `<ours>` with fields merged by rule, never conflict markers in frontmatter. Needs no farm. [Details](#merge-driver) |
 | `migrate [--dry-run]` | Bring a farm on an older schema up to this yaks' (schema 4 to 7 → 8), under the farm lock. `--dry-run` writes nothing. Idempotent; never commits. [Details](#migrate) |
 | `index status\|rebuild\|clear` | The derived search index, a per-user cache outside the farm: where it is and what it holds, delete and rebuild it, or delete it. Nothing needs it. [Details](#index) |
 | `weight [--json]` | What the farm costs a clone of this repository: commits, farm-only bytes, the tree by kind, the largest blobs. [Details](#weight) |
@@ -911,13 +986,32 @@ Rules, the same for all four commands:
 | `check [--json]` | Read-only upkeep check on doks and sources: doks past their `stale_after`, sources no dok or yak cites, dok kinds that differ only by plural or hyphens, doks citing `code:` paths that have moved on, plus `doctor`'s broken links, schema mismatches, merge conflicts and dok problems. Exits 1 on any finding. [Details](#check) |
 | `preflight [<id>...] [--all] [--push-main]` | Read-only landing check: shorn yaks' `verify:` last PASSed, farm integrity, no merge conflict in the farm. `--push-main` checks the `local` remote. [Details](#preflight) |
 | `api [--json]` | Print the yaks version and the [JSON contract](#json-contract) number a harness checks at start (`--json`: `{version, contract}`). Needs no farm. |
-| `whoami [--set <name>]` | Show the actor this checkout's writes are stamped with, and why; `--set` stores one for this checkout (`git config yaks.actor`), which outlasts fresh shells. Warns on a name another thread uses. [Details](#whoami) |
-| `brief <id> --as <name> [--yaks-dir <path>]` | Print the worker brief for one yak, read-only: the part a worker needs that the yak, the config and the farm determine. `--yaks-dir` names the farm. [Details](#brief) |
 | `status [--check] [--json]` | What the farm has changed that git does not have yet, one line per yak, in yak terms. Read-only. `--check` exits 1 when the farm is dirty; `--json`. [Details](#status) |
 | `sync [--no-commit] [--no-pull] [--no-push] [-m <msg>]` | Commit, pull (rebasing with the yak merge driver; after an id-clash rename, merging) and push the farm branch. A private farm is never pushed. [Details](#sync) |
 | `commit [-m <msg>] [--dry-run]` | Commit the farm on its branch, from any checkout. `-m` overrides the generated message. Never pushes. [Details](#commit) |
-| `land <sha> [--dry-run] [--force-discard] [--yak <id>]...` / `land --continue` / `land --abort` | Land a Delta worker's commit by SHA on the current branch of the code checkout (squash, else cherry-pick), and note the landed sha on the yaks it names. Needs no farm; never pushes. `--dry-run` changes nothing; `--force-discard` drops unexplained working-tree changes; `--yak` names a yak explicitly. A cherry-pick that stops on conflicts is finished with `--continue` (which records the landing) or given up with `--abort`. [Details](#land) |
 | `tui` | Open the interactive terminal UI (see [tui.md](tui.md)). |
+
+### `merge`
+
+`merge <path> [--dry-run]`
+
+Merge another farm's yaks (all statuses + attachments, copied byte for byte; a source on the old layout is refused, see `init`) into this one, preserving ids and status, and declaring any incoming herd in this farm's `herds:` config so it shows up in the pickers.
+
+Non-destructive (source left intact); refuses on id collisions — reconcile the source's herd with `rename-herd` first.
+
+### `merge-driver`
+
+`merge-driver <base> <ours> <theirs> <path>`
+
+**Internal** (hidden from `--help`): git's merge driver for farm documents, run as `yaks merge-driver %O %A %B %P` (registered by `.gitattributes` `**/*.md merge=yaks` + `git config merge.yaks.driver`). The rule: **fields merge by rule and never get conflict markers; prose may keep them** for a person or agent to resolve.
+
+- **A yak** (a file under `<herd>/yaks/`): note entries unioned (deduped, ordered by timestamp), `updated` the later, `tags`/`depends_on`/`prs` and any other list merged (base + additions − removals), every other field taken from the side that changed it (a side that only requoted a value, or rewrote a list in the other style, did not change it). A field both sides changed differently keeps `<ours>` and is recorded in one `merge-driver` note (`merge conflict: status was X here, Y on the other side; kept X`). Two files **added on both sides** (an empty base) with different `created:` stamps are two yaks that drew the same id on two machines, not one yak: the driver refuses (exit 1, `two different yaks were added under this id`), leaving a conflict for git to report instead of one merged file. `yaks sync` renames one of them first (see [`sync`](#sync)); this is the net under a plain `git pull`.
+- **A dok or any other markdown file:** frontmatter merged by the same field rule; a field both sides set differently keeps `<ours>` and adds `{field, theirs}` to a `merge_conflicts:` list in the frontmatter (a dok has no notes log). Remove the entry once settled.
+- **Prose** (a yak's description, a dok body, a file without frontmatter) merges line by line with `git merge-file`. Edits to different lines both land; where both sides changed the same lines, both versions stay in the text between `<<<<<<< here`, `=======` and `>>>>>>> other side`, and the merge still succeeds (a yak also gets a `merge-driver` note saying so). During `yaks sync`, which rebases, git's "ours" is the remote's version: `here` and a kept field are then what was already pushed, and `other side` is your own commit being replayed.
+
+`yaks conflicts` lists every farm markdown file holding conflict markers (outside code fences) or a `merge_conflicts:` list, with the marker lines, and exits 1 when there is any; `--json` gives `[{path, marker_lines, fields}]`. `doctor` reports the same as `merge-conflict`. Edit the file to settle it.
+
+Exits 0 on a merge (conflicts included), 1 and leaves `<ours>` untouched when it cannot merge (a file in a `yaks/` directory that is not a yak, binary content; git then reports a conflict for the path), 2 on an I/O error. Needs no farm.
 
 ### `index`
 
@@ -1095,39 +1189,6 @@ check 1 and checks every shorn yak.
 Read-only (`remote get-url`, `ls-remote`, `rev-parse`, `status`); never pushes.
 
 `--json` emits `{ok, failures[{check, message, subjects}], skipped, warnings}`.
-
-### `whoami`
-
-`whoami [--set <name>]`
-
-Prints the actor this checkout's writes are stamped with and where it came from
-(`--as`, `$YAKS_ACTOR`, `git config yaks.actor`, the harness environment or git
-`user.name`; see [Attribution](#attribution)), plus `thread: <id>` inside a
-harness thread (`$YAKS_THREAD`, else Delta's `$DELTA_CURRENT_THREAD_ID`). Needs
-no farm.
-
-`--set <name>` stores the name as this checkout's `git config yaks.actor`: the
-repository's own config for a primary checkout or a Delta clone, the worktree's
-config (enabling `extensions.worktreeConfig`) for a linked `git worktree`, so it
-never leaks into the other checkouts. Every later command, in any shell, then
-uses it. It notes when `$YAKS_ACTOR` still overrides it.
-
-Names must not overlap: pick one nobody else in the farm uses (`door-2`,
-`herd-interact`, not `herd`). When a farm is found, `whoami` warns if another
-thread's moves are recorded under the same name (`thread:` metadata). `brief
---as <name>` warns whenever the farm already has notes under that name.
-
-### `brief`
-
-`brief <id> --as <name> [--yaks-dir <path>]`
-
-Print the worker brief for one yak, read-only: the part a worker needs that the yak, the config and the farm determine.
-
-It names the yak and that it is already `shaving`; a first step that has the worker confirm its own checkout (`git rev-parse --show-toplevel`) and name itself with `yaks whoami --set <name>`; the `YAKS_ACTOR=<name>` prefix for every command (plus `YAKS_DIR` from `--yaks-dir`, or for a farm that is not a farm branch); this binary's absolute path; the evidence (the yak's own `verify:`, else the config default for its tags and herd); the forbidden moves; how to finish (`yaks shorn`, ONE commit of the worker's own files, never `.yaks/`; message `<id>: ...`, or, after `yaks private`, no yak id or the word yaks); how to ask and what to do once the ask is answered (`inbox --for agent`, then `pickup`); the `Decision:` note rule; multi-line notes on stdin; and the final-message format.
-
-An unclaimed yak still prints, with a warning on stderr, as does a name the farm already has notes under (brief a fresh one); an unknown id fails with nothing on stdout; `--as` must be a shell-safe name.
-
-What a yak cannot know (spawn title, how work lands, the model, scope by symbol) stays with the coordinator, who adds it around this text.
 
 ### `status`
 
@@ -1343,55 +1404,3 @@ the leading unreleased version.
 A tag with no release dok is generated from its commit range, about a second
 and a half each, so a first run over a long history with few doks takes a
 while.
-
-### `land`
-
-`land <sha> [--dry-run] [--force-discard] [--yak <id>]...`, `land --continue [--yak <id>]...`, `land --abort`
-
-Land a Delta worker's commit by SHA on the current branch of the code checkout you are in (needs no farm; never pushes; git 2.38+, 2.40+ for the already-landed check).
-
-Delta's applied state (a pending `MERGE_HEAD`, the worker's files in the working tree) is not trusted: it is reported (`worker commit:`, `pending state:`, a shallow-repository note when ancestry answers are lower bounds), then cleared.
-
-When the worker's base is an ancestor of HEAD it computes the merged tree with `git merge-tree --write-tree` and lands it as ONE single-parent squash commit (the worker's message and author date + a `Squashed-from: <full sha>` trailer), then checks HEAD's tree equals the computed one; when the base was rewritten or the merge would conflict it says so (naming the `CONFLICT`s) and `git cherry-pick`s instead.
-
-**A cherry-pick that stops on conflicts** (exit 5) leaves the files conflicted for you and saves what it needs (the worker's full sha, the `--yak` ids and the HEAD it started from) in `yaks-land.json` in the checkout's git dir, never the farm. Resolve the files and `git add` them, then `yaks land --continue`: it runs `git cherry-pick --continue` without an editor (still conflicted: it says so, changes nothing and can be re-run), then ends like a clean landing, recording the `kind: landed` note on the yaks the commit message names plus the first run's `--yak`s (and any `--yak` given to `--continue`). A pick you already finished with `git cherry-pick --continue` is recognised (HEAD moved on) and only recorded. `yaks land --abort` runs `git cherry-pick --abort` and forgets the saved state; a cherry-pick `yaks land` did not start is left alone. While a stopped landing waits, `yaks land <sha>` refuses (exit 8) instead of clearing your resolution as it would Delta's applied state. `--continue` and `--abort` take no sha and exclude `--dry-run` and `--force-discard`.
-
-Refuses, changing nothing: working-tree changes the commit does not explain (exit 3; `--force-discard` drops them; an untracked file that differs from the worker's is always exit 4); a SHA that is already an ancestor of HEAD but whose change is missing or unconfirmable in HEAD's tree (exit 6, the evil merge: it names the first commit that lacks the change); a commit that touches yak files (`<herd>/yaks/<id>.md`, under `.yaks/` or at the top) when HEAD tracks no farm (a worker staged yak files; exit 7).
-
-A SHA already in HEAD with its change present, or a worker landed before (the merged tree equals HEAD's), says `landed:` and adds no commit.
-
-**Records the landing on the yak.** After a landing that made a commit, `land` opens the farm of the checkout (if one resolves) and appends a note to every yak id the landed commit's message names (the same scanner as `yaks scan-ids`, against the farm's real ids) and to each `--yak <id>` (repeatable; a private farm keeps ids out of messages, so name the yak explicitly). The note carries metadata `kind: landed`, `commit: <full landed sha>`, `source: <full worker sha>` and `branch: <branch HEAD is on>`, with the body `landed: [<short sha>](<link>) <subject>`, where the link is the code repo's host commit URL (`https://github.com/o/r/commit/<full sha>`, so it is a link on GitHub too, and yaks reads it back as the commit) when the repo has a recognised host, else `commit:<full sha>`; stamped with the usual actor, under the farm lock. Only the landed sha is durable (a worker's sha dies on squash or rebase), which is why both are kept. An id the farm does not have is warned about and skipped; landing is never undone by a recording problem. A SHA that was already in HEAD records itself (`commit` is that sha, no `source`); landing the same commit twice records once, and a run that adds no commit records nothing. `yaks commits <id>` reads these notes back first.
-
-`--dry-run` reports every step and changes nothing; it says which yaks it would record on.
-
-After recording on a yak that is shorn and has no `kind: change` note at all,
-`land` warns (the landing stands and the exit status is unchanged): `warning:
-<id> is shorn with no change line; add one: yaks update <id> --note "<line>"
---meta kind=change (or --no-change on shear)`. The worker's context is still
-around at this point, so it is the cheap time to ask for the line;
-[`release changes --check`](#release) is the backstop. The dry run warns too.
-
-Ends with `landed: <oneline>` and `doctor: <last line of yaks doctor>` when a farm resolves.
-
-## Attribution
-
-`--as <actor>` on note-writing commands stamps the note's actor (`*actor*` under its heading; `▸ <ts> [actor]` in a farm below schema 9), and on
-the state-transition verbs stamps the `moved: <from> -> <to>` entry the same
-way. The
-actor resolves `--as` → `$YAKS_ACTOR` → this checkout's `git config yaks.actor`
-(set by [`whoami --set`](#whoami)) → the harness identity → git `user.name`.
-Under Delta the harness identity is derived from its terminal environment: a
-thread title that starts with a worker name (`door-2: add doors`: one token of
-letters, digits, `.`, `_`, `-`, then `: `) gives `delta:door-2`; any other title
-gives `delta:<thread title>` (`$DELTA_THREAD_TITLE`, whitespace collapsed, cut
-to 40 characters); with no title, `delta:<thread id>` (`$DELTA_CURRENT_THREAD_ID`).
-The `delta:` prefix marks a derived, non-human actor, and the CLI says so on
-stderr, once per command, when a write's actor was derived. A chosen name is
-still preferred: it is stable, where a thread title can be renamed. In a
-harness where every terminal call is a fresh shell, `export YAKS_ACTOR` does not
-last; `yaks whoami --set <name>` does. Inside a harness thread, every state move
-also records `thread: <id>` metadata (the id is `$YAKS_THREAD`, which any harness
-can set, else Delta's `$DELTA_CURRENT_THREAD_ID`), so a name can be traced back
-to the thread that used it. (The git author, the human under Delta, is not what attributes
-a move: the entry in the yak file is.) Attribution, never
-ownership — a yak belongs to no one.

@@ -182,31 +182,53 @@ A farm also holds **doks**: markdown documents that are not yaks, under `doks/` 
 
 Every command has `--help`, which lists all its flags; `yaks --help` groups the commands (Yaks, Find, Documents and links, Coordinate, Farm); this is the map. Global flags, accepted by every command before or after it: `-C <path>` (run as if in `<path>`, like `git -C`), `--as <actor>` (attributes every write the command makes; else `$YAKS_ACTOR`, else the checkout's `yaks whoami --set` name, else a Delta thread name, else the git user), `--json` (machine output; a command with no JSON form refuses it; every document prints as one shape per kind, `kind` `path` `title` `tags` `fields` first, and `yaks api --json` gives the contract number to check). A body is always `--description` / `--description-file` (`-` reads stdin; `--body` is the old name); a writer that previews by default (`bulk`, `undo`) applies with `--yes`.
 
+**Yaks**
+
 | Command | What it does |
 |---|---|
 | `create "title"` | New hairy yak: `--type --priority --parent --herd --tags --depends-on --source --key <url> --pr --verify --due --every --wake --description`, `--set key=value` (any other field, written with the create); `--key` returns the yak that already has that `source:` (any state) instead of creating a second |
-| `list` / `next` / `tangled` / `search` | Query (shared filters, below); `next` = hairy with deps met, `tangled` = blocked on deps; `list`/`search` take `--sort modified` (newest change first) and their `--json` rows a `modified` time |
-| `find <pattern>` | Full-text search over yak bodies and notes, doks, sources' text and sessions (`--path <prefix>`, `--kind yaks\|doks\|sources\|sessions`, `--regex`, `-i`, `--json`); `path:line: text` per match, exit 1 when none. `search` is the yak-only id/title/description lookup |
-| `show <id-or-path>` | A yak's full details, parent and children; given a farm path (`doks/x.md`, `sessions/...`, `sources/<id>`), the document and its `hash:` |
-| `path [<id-or-path>...]` | Absolute file path of yaks or documents (by id, farm path or filters); no arguments: the farm in use |
 | `update <id>...` | Fields, `--description`/`--description-file` (replaces the description only; the notes stay), `--add-tag`/`--remove-tag`, `--note` (with `--meta key=value`), `--verify`, `--source`, `--pr`/`--remove-pr`, `--set key=value`/`--unset key` (any other field). On a dok's path: `--set`/`--unset`, `--title`, `--type`, tags, `--description` (the body), `--old`/`--new`, `--if-hash` |
 | `shave` / `shorn` / `regrow` / `slaughter` / `revive` | State moves; several ids at once; each appends an attributed `moved:` entry. `slaughter --family` takes open descendants too |
 | `tick` | Kick off a scheduling round by hand: `regrow-due`, then one report of what is overdue, due soon, awaiting a human or an agent, stale, plus a `check` count (`--dry-run`, `--within 3d`, `--json`). Never syncs or notifies |
-| `ask` / `answer` / `request` / `pickup` / `inbox` / `wait` | The inbox (above); `inbox --for human\|agent`, `wait --timeout 10m` |
 | `verify <id>` | Run the yak's `verify:` (else the config default) and record PASS/FAIL |
-| `attach <id> <file-or-dir>...` | Store and link evidence; a directory keeps its layout, prefer it to an archive (`--caption`: the image's caption; `--no-link`: store only, for the parts of a document that links them itself); a dok's or session note's path works too |
-| `attachment list` / `rename` / `promote` | A yak's, dok's or session note's attachments: list their paths, rename one (links follow), make one a source (`--dok <path>`: a yak's markdown attachment becomes a dok) |
-| `api [--json]` | The yaks version and the `--json` contract number: a harness checks it once at start (shapes: `docs/cli.md`, "JSON contract") |
-| `whoami [--set <name>]` | The name your writes are stamped with, and why; `--set` names this checkout once |
+| `dep` / `reparent` | Add/remove a dependency; move under `--parent <id>` or `--unparent` |
+| `bulk` | One field edit or reparent over a filtered set; dry-run unless `--yes`; refuses without a filter |
+
+**Find**
+
+| Command | What it does |
+|---|---|
+| `list` / `next` / `tangled` / `search` | Query (shared filters, below); `next` = hairy with deps met, `tangled` = blocked on deps; `list`/`search` take `--sort modified` (newest change first) and their `--json` rows a `modified` time |
+| `find <pattern>` | Full-text search over yak bodies and notes, doks, sources' text and sessions (`--path <prefix>`, `--kind yaks\|doks\|sources\|sessions`, `--regex`, `-i`, `--json`); `path:line: text` per match, exit 1 when none. `search` takes the same query and lists matching documents, best first, rather than lines |
+| `show <id-or-path>` | A yak's full details, parent and children; given a farm path (`doks/x.md`, `sessions/...`, `sources/<id>`), the document and its `hash:` |
 | `log` | Notes and moves over a filtered set, oldest first; `--since 2h`, `--by <actor>` |
 | `refs <id-or-path>` | What it points at; `--incoming` for the yaks, doks and session notes that point at it |
-| `commits <id>` | Commits recorded on the yak (`yaks land` writes them) and the branches its checkpoints name (`--fetch` fetches them), then those naming it in the code repo you run it from, then the yak file's farm history |
+
+**Documents and links**
+
+| Command | What it does |
+|---|---|
+| `path [<id-or-path>...]` | Absolute file path of yaks or documents (by id, farm path or filters); no arguments: the farm in use |
+| `attach <id> <file-or-dir>...` | Store and link evidence; a directory keeps its layout, prefer it to an archive (`--caption`: the image's caption; `--no-link`: store only, for the parts of a document that links them itself); a dok's or session note's path works too |
+| `attachment list` / `rename` / `promote` | A yak's, dok's or session note's attachments: list their paths, rename one (links follow), make one a source (`--dok <path>`: a yak's markdown attachment becomes a dok) |
 | `session note` / `touched` / `list` / `promote` | Session notes: one at the end of a working session (`--title`, `--description -`; `## Saved` is written from what you wrote), what you wrote since (`touched`), unreviewed ones (`list --unreviewed`), mark reviewed (`promote`): the **yaks-upkeep** skill |
 | `dok list` / `new` / `query` / `types` / `define` | The farm's doks (`doks/**.md`, `<herd>/doks/**.md`): see "Doks" below; `define <kind> --field name=type[!]` writes or extends `schemas/<kind>.md` |
 | `source add` / `list` / `mark` | Outside material as write-once sources; `mark <id> --uncited "<why>"` or `--superseded-by <id>` keeps one off `yaks check`'s uncited list (`--clear` undoes it) |
-| `dep` / `reparent` | Add/remove a dependency; move under `--parent <id>` or `--unparent` |
-| `bulk` | One field edit or reparent over a filtered set; dry-run unless `--yes`; refuses without a filter |
 | `mv` / `rename-herd` | `mv <id> <new-id>` renames a yak (`rename` is the old spelling), `mv <dok> <new-path>` moves a dok; `rename-herd` a whole herd. Every reference is rewritten; `--dry-run` first |
+
+**Coordinate**
+
+| Command | What it does |
+|---|---|
+| `ask` / `answer` / `request` / `pickup` / `inbox` / `wait` | The inbox (above); `inbox --for human\|agent`, `wait --timeout 10m` |
+| `whoami [--set <name>]` | The name your writes are stamped with, and why; `--set` names this checkout once |
+
+**Farm**
+
+| Command | What it does |
+|---|---|
+| `api [--json]` | The yaks version and the `--json` contract number: a harness checks it once at start (shapes: `docs/cli.md`, "JSON contract") |
+| `commits <id>` | Commits recorded on the yak (`yaks land` writes them) and the branches its checkpoints name (`--fetch` fetches them), then those naming it in the code repo you run it from, then the yak file's farm history |
 | `undo` | Revert farm commits: named, or `--by <actor> [--since 2h]` (lists; `--yes` reverts) |
 | `status` / `commit` / `sync` | The farm's uncommitted changes; commit them; commit, pull and push it |
 | `conflicts` | Files a merge left to settle: prose holding `<<<<<<< here` … `>>>>>>> other side` markers, or a dok's `merge_conflicts:` list. Fields always merge on their own; edit the text to one version (and drop the settled `merge_conflicts:` entry) |

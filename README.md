@@ -94,22 +94,12 @@ takes. Three flags are global, before or after the command:
 attributes its writes; `--json` asks for machine output (refused by a command
 with no JSON form).
 
+**Yaks**
+
 | Command | What it does |
 |---------|--------------|
 | `yaks create` | Create a task; the title is positional (`yaks create "Fix login"`). Flags: `--type`, `--priority`, `--parent`, `--tags` (comma- or space-separated), `--depends-on`, `--source`, `--key <url>` (find-or-create by `source:`: an existing yak in any state is returned, nothing is made), `--pr` (repeatable), `--description` (`-` reads stdin; `--description-file PATH`), `--json` (emit the new id + file path) |
-| `yaks list` | List tasks; filter by `--status/--type/--priority/--tag/--search`, `--where key=[op]value`, `--ready`, `--tangled`, `--parent-of`, `--all`; `--kind dok\|session\|source` lists those documents through the same filters |
-| `yaks show <id>` | Full detail for one task, with parent + children |
-| `yaks refs <id>` | List what a task points at (parent, deps, and in its text every link to a yak, short or path form, and bare id mention), flagging any that dangle; `--incoming` lists what points AT it instead (children, dependents, mentions in titles/descriptions/notes, each saying how; then the doks and session notes that link it; `--json`) |
-| `yaks commits <id>` | Show the git commits linked to a yak — shas recorded in its notes (`yaks land` writes them), those naming its id in the code repository you run it from (all branches), then the yak file's own history on the farm. A branch the notes record (`--meta branch=<b>`) is listed with its commits since the base and the recorded checkpoint marked, from the remote-tracking ref as of the last fetch; `--fetch` fetches it first; `--json` |
-| `yaks release changes [<range>]` | What a release's commits name: shorn yaks with a change line by section, shorn yaks with none (gaps), open yaks the commits name, commits naming no yak. The range is `A..B`, a tag `T` (previous release tag..`T`), or the latest tag..`HEAD`; release tags are `v*` unless `git config yaks.releaseTags`. `--check` exits 1 on a gap; `--json` |
-| `yaks release changelog [-o <file>] [--release <version>]` | A Keep a Changelog file for the checked-out branch, projected from the farm's release doks: the release tags `HEAD` reaches (newest first) plus `Unreleased`, headings demoted, farm links as web URLs (plain text when the farm is not pushed), pinned images as the host's raw URL. `-o CHANGELOG.md` writes it (commit it with the version bump); `--release vX.Y.Z` prints one section, the GitHub Release body |
-| `yaks release dok <version> [<range>] [--dry-run]` | Write the release's dok, `doks/releases/<version>.md`: kind `release`, a placeholder for the headlines, and a generated block of its change lines by section (families nested, each entry linking its yak; shorn yaks with no line under `Not described`). A rerun rewrites only the block; `yaks check` flags a stale one. The range is the version's tag range, else the latest tag..`HEAD`, else `<range>` |
 | `yaks update <id>` | Change fields/tags, add/remove pull requests (`--pr URL`, `--remove-pr URL`), set `--description` (replaces the description, keeps the notes), or append a `--note` (`-` reads stdin; `--note-file PATH`: multi-line markdown without shell quoting; `--commit [REV]` records a pushed code commit on it) |
-| `yaks ask <id>` / `answer <id>` | Block a yak on a human (sets `needs: human`, drops it from `next`) / answer it (sets `needs: agent`, so the answer cannot get lost; `--done` clears instead), each recording a `--note` |
-| `yaks request <id>` | Hand a yak to an agent with no prior question (sets `needs: agent`, recording the `--note`, or a canned `--kind tidy\|summarize` instruction); refuses a yak awaiting a human |
-| `yaks pickup <id>` | An agent takes on a yak awaiting it (answered or requested): clears `needs: agent` with an attributed note (`--drop-request`: removes a done request's note instead). The only thing that clears it |
-| `yaks inbox` | The `needs` queue, two sections: awaiting a human (`replied` marks a plain-note reply that skipped `answer`) and awaiting an agent (marked `answered` or `requested`); `--for human\|agent`, `--json` |
-| `yaks wait` | Block until the inbox has something (`--for human\|agent`, filters), then print it like `inbox`; `--timeout 10m` exits 2 when nothing came, `--new` ignores what was already there |
 | `yaks shave <id>` | hairy → shaving (alias: `work`) |
 | `yaks shorn <id> [--change "<line>"\|--no-change]` | shaving → shorn (alias: `close`); the change line is a `kind: change` note |
 | `yaks regrow <id>` | shorn → hairy (alias: `reopen`) |
@@ -117,29 +107,61 @@ with no JSON form).
 | `yaks tick [--dry-run] [--within 3d] [--json]` | the scheduling round you kick off by hand: `regrow-due`, then one report: what regrew or was held, overdue and due-soon yaks, the inbox (human and agent), stale claims, a `check` count. Never syncs, runs commands or notifies |
 | `yaks regrow-due` | reopen every shorn yak with `every:` (an ISO 8601 duration, e.g. `P1W`) whose next occurrence has arrived; sets the next `due:`; idempotent (`--dry-run`, `--json`). With `create`/`update --due DATE --every DURATION` and `list --due [--before DATE]`; an open yak past its `due:` is `overdue` |
 | `yaks slaughter <id>` / `revive <id>` | set the status to / from the hidden `dead` (`slaughter --family` also takes hairy and shaving descendants; shorn ones stay shorn) |
+| `yaks dep` / `reparent` | edit dependencies / move under a new parent |
+| `yaks bulk` | Apply one field edit (and/or reparent, and/or `--request <kind>`) to every yak matching a filter. **Dry-run by default** — pass `--yes` to apply (`--commit` is the old name). Requires a filter *and* a mutation flag |
+
+**Find**
+
+| Command | What it does |
+|---------|--------------|
+| `yaks list` | List tasks; filter by `--status/--type/--priority/--tag/--search`, `--where key=[op]value`, `--ready`, `--tangled`, `--parent-of`, `--all`; `--kind dok\|session\|source` lists those documents through the same filters |
+| `yaks show <id>` | Full detail for one task, with parent + children |
+| `yaks refs <id>` | List what a task points at (parent, deps, and in its text every link to a yak, short or path form, and bare id mention), flagging any that dangle; `--incoming` lists what points AT it instead (children, dependents, mentions in titles/descriptions/notes, each saying how; then the doks and session notes that link it; `--json`) |
+| `yaks inbox` | The `needs` queue, two sections: awaiting a human (`replied` marks a plain-note reply that skipped `answer`) and awaiting an agent (marked `answered` or `requested`); `--for human\|agent`, `--json` |
 | `yaks next` / `tangled` | ready tasks / dependency-blocked tasks |
+| `yaks search <q>` | search yaks (or `--kind dok`) with a query: whole words, accents and case ignored, `"phrases"`, `-word`, `tag:`/`status:` scopes; best match first, dead yaks included |
+| `yaks find <pattern>` | full-text search over yak bodies and notes, doks, sources' text and sessions, with the same query as `search` (or `--regex`): `path:line: text` per match; `--path`, `--kind`, `--regex`, `--json` (exit 1 when nothing matches) |
+| `yaks log` | timestamped notes and status moves across a filtered set, oldest first (an activity log); `--since`/`--by` narrow it |
+| `yaks stats` | task statistics |
+
+**Documents and links**
+
+| Command | What it does |
+|---------|--------------|
 | `yaks path [<id>…]` / `path <filters>` | each yak's (or document's, by farm path) current absolute file path (for a precise `git add`); no arguments: the farm root in use |
 | `yaks show\|update\|mv\|refs <id-or-path>` | the verbs take a yak id or any document's farm path (`doks/x.md`, `sessions/…`, `sources/<id>`): `show <path>` prints the document and its hash, `update <dok>` edits its fields and body (`--set`, `--old/--new`, `--if-hash`; `dok set` is the old spelling), `mv <id> <new-id>` renames a yak (old: `rename`) and `mv <dok> <path>` moves a dok, links following |
 | `yaks attachment list\|rename\|promote <owner>` | the attachments of a yak, dok or session note: list them, rename one (links follow), make one a source (old: `rename-attachment`, `promote`) |
-| `yaks search <q>` | search yaks (or `--kind dok`) with a query: whole words, accents and case ignored, `"phrases"`, `-word`, `tag:`/`status:` scopes; best match first, dead yaks included |
-| `yaks find <pattern>` | full-text search over yak bodies and notes, doks, sources' text and sessions, with the same query as `search` (or `--regex`): `path:line: text` per match; `--path`, `--kind`, `--regex`, `--json` (exit 1 when nothing matches) |
-| `yaks sheds [--all]` | who is working on what, read from the farm alone: one row per actor (the `[actor]` stamp on notes and moves), so a synced farm reads the same on every machine. Per actor: `shaving` the yaks it holds the claim on (the most recent writer since the yak moved into `shaving`, or the `for:` of that move), `asking` its yaks with `needs: human`, `recent` the others it wrote (newest first, status now), and `active` (wrote within 2 hours) / `stale` (holds a shaving yak, quiet longer) / `idle`. Each actor's latest checkpoint branch shows as `branch <b> @ <sha> (<ago>)`. A first line says how far the farm branch is ahead of or behind its upstream, when the upstream last changed and when this farm last fetched (never fetches). Idle actors with no claim and no ask are only counted unless `--all`. Read-only; `--json` (`farm`, `sheds[]` with `checkpoint`, `working`, `asking`, `touched`) |
-| `yaks log` | timestamped notes and status moves across a filtered set, oldest first (an activity log); `--since`/`--by` narrow it |
-| `yaks dep` / `reparent` | edit dependencies / move under a new parent |
-| `yaks bulk` | Apply one field edit (and/or reparent, and/or `--request <kind>`) to every yak matching a filter. **Dry-run by default** — pass `--commit` to apply. Requires a filter *and* a mutation flag |
-| `yaks rollup` | group yaks by the external issue they roll up to (`--keys` for a PR body) |
-| `yaks stats` | task statistics |
-| `yaks doctor` | read-only farm-integrity check (an invalid `status:` value, one id in two yak files, dangling parent/dep refs, `needs:` out of step with the latest ask/answer/request/pickup note); exits non-zero on problems, so it's CI-usable. `--json` for machine output |
-| `yaks doctor --strict` | also flags shorn yaks with no recorded note — a shear without evidence (the evidence-before-shear rule) |
-| `yaks check` | read-only upkeep check on doks and sources: doks past `stale_after`, sources no dok or yak cites, dok kinds that differ only by plural or hyphens, doks citing `code:` paths with commits since their pin or `verified:` date, plus doctor's broken links, schema mismatches and merge conflicts; exits 1 on a finding. `--json` for machine output |
 | `yaks source set <id> [--title <title>] [--text <file>]` | correct a source in place: its title (the file keeps its name; `source add` of the same bytes keeps the old title and says so) and/or its text, the body (a scan OCR'd later) |
 | `yaks source mark <id> (--uncited <why>\|--superseded-by <id>\|--clear)` | keep a source on purpose: sets the `uncited:` / `superseded_by:` mark in its file that `yaks check` honours |
 | `yaks dok define <kind> --field name=type[!]...` | write or extend a typed kind's `schemas/<kind>.md` (`!` = required; `--title`, `--description`, `--stale-after`; `--replace` to change an existing field's type) |
 | `yaks session note\|touched\|list\|promote` | session notes: a short account of a working session under `sessions/`, its `## Saved` written from the yak notes and doks you wrote; list the unreviewed and mark them reviewed (the `yaks-upkeep` skill) |
-| `yaks preflight [<id>...]` | read-only landing check: each shorn yak's `verify:` last PASSed, no invalid `status:` or duplicate id, no merge conflict in the farm; `--push-main` also checks `local` is the human's checkout |
-| `yaks api [--json]` | the yaks version and the `--json` contract number a harness checks at start (the shapes are in [`docs/cli.md`](docs/cli.md#json-contract)) |
+
+**Coordinate**
+
+| Command | What it does |
+|---------|--------------|
+| `yaks ask <id>` / `answer <id>` | Block a yak on a human (sets `needs: human`, drops it from `next`) / answer it (sets `needs: agent`, so the answer cannot get lost; `--done` clears instead), each recording a `--note` |
+| `yaks request <id>` | Hand a yak to an agent with no prior question (sets `needs: agent`, recording the `--note`, or a canned `--kind tidy\|summarize` instruction); refuses a yak awaiting a human |
+| `yaks pickup <id>` | An agent takes on a yak awaiting it (answered or requested): clears `needs: agent` with an attributed note (`--drop-request`: removes a done request's note instead). The only thing that clears it |
+| `yaks wait` | Block until the inbox has something (`--for human\|agent`, filters), then print it like `inbox`; `--timeout 10m` exits 2 when nothing came, `--new` ignores what was already there |
+| `yaks sheds [--all]` | who is working on what, read from the farm alone: one row per actor (the `[actor]` stamp on notes and moves), so a synced farm reads the same on every machine. Per actor: `shaving` the yaks it holds the claim on (the most recent writer since the yak moved into `shaving`, or the `for:` of that move), `asking` its yaks with `needs: human`, `recent` the others it wrote (newest first, status now), and `active` (wrote within 2 hours) / `stale` (holds a shaving yak, quiet longer) / `idle`. Each actor's latest checkpoint branch shows as `branch <b> @ <sha> (<ago>)`. A first line says how far the farm branch is ahead of or behind its upstream, when the upstream last changed and when this farm last fetched (never fetches). Idle actors with no claim and no ask are only counted unless `--all`. Read-only; `--json` (`farm`, `sheds[]` with `checkpoint`, `working`, `asking`, `touched`) |
 | `yaks whoami [--set <name>]` | the actor this checkout's notes are stamped with, and why; `--set` stores one per checkout, so fresh shells keep it |
 | `yaks brief <id> --as <name>` | print the worker brief for a yak: the actor prefix, the gate (`verify:`), how to finish, how to ask |
+
+**Farm**
+
+| Command | What it does |
+|---------|--------------|
+| `yaks commits <id>` | Show the git commits linked to a yak — shas recorded in its notes (`yaks land` writes them), those naming its id in the code repository you run it from (all branches), then the yak file's own history on the farm. A branch the notes record (`--meta branch=<b>`) is listed with its commits since the base and the recorded checkpoint marked, from the remote-tracking ref as of the last fetch; `--fetch` fetches it first; `--json` |
+| `yaks release changes [<range>]` | What a release's commits name: shorn yaks with a change line by section, shorn yaks with none (gaps), open yaks the commits name, commits naming no yak. The range is `A..B`, a tag `T` (previous release tag..`T`), or the latest tag..`HEAD`; release tags are `v*` unless `git config yaks.releaseTags`. `--check` exits 1 on a gap; `--json` |
+| `yaks release changelog [-o <file>] [--release <version>]` | A Keep a Changelog file for the checked-out branch, projected from the farm's release doks: the release tags `HEAD` reaches (newest first) plus `Unreleased`, headings demoted, farm links as web URLs (plain text when the farm is not pushed), pinned images as the host's raw URL. `-o CHANGELOG.md` writes it (commit it with the version bump); `--release vX.Y.Z` prints one section, the GitHub Release body |
+| `yaks release dok <version> [<range>] [--dry-run]` | Write the release's dok, `doks/releases/<version>.md`: kind `release`, a placeholder for the headlines, and a generated block of its change lines by section (families nested, each entry linking its yak; shorn yaks with no line under `Not described`). A rerun rewrites only the block; `yaks check` flags a stale one. The range is the version's tag range, else the latest tag..`HEAD`, else `<range>` |
+| `yaks rollup` | group yaks by the external issue they roll up to (`--keys` for a PR body) |
+| `yaks doctor` | read-only farm-integrity check (an invalid `status:` value, one id in two yak files, dangling parent/dep refs, `needs:` out of step with the latest ask/answer/request/pickup note); exits non-zero on problems, so it's CI-usable. `--json` for machine output |
+| `yaks doctor --strict` | also flags shorn yaks with no recorded note — a shear without evidence (the evidence-before-shear rule) |
+| `yaks check` | read-only upkeep check on doks and sources: doks past `stale_after`, sources no dok or yak cites, dok kinds that differ only by plural or hyphens, doks citing `code:` paths with commits since their pin or `verified:` date, plus doctor's broken links, schema mismatches and merge conflicts; exits 1 on a finding. `--json` for machine output |
+| `yaks preflight [<id>...]` | read-only landing check: each shorn yak's `verify:` last PASSed, no invalid `status:` or duplicate id, no merge conflict in the farm; `--push-main` also checks `local` is the human's checkout |
+| `yaks api [--json]` | the yaks version and the `--json` contract number a harness checks at start (the shapes are in [`docs/cli.md`](docs/cli.md#json-contract)) |
 | `yaks status [--check] [--json]` | the farm's uncommitted changes, one line per yak, and whether its branch is published / ahead / behind |
 | `yaks sync` | commit, pull (a merge driver merges two machines' edits to one yak or dok field by field; prose both changed keeps conflict markers, listed by `yaks conflicts`; two machines that minted one id for different yaks get the local one renamed) and push the farm branch; never pushes a private farm |
 | `yaks weight` / `yaks lfs` | what the farm costs each clone of the repository; store its images, PDFs and archives in Git LFS |
