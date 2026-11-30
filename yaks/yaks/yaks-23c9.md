@@ -5,7 +5,7 @@ status: shaving
 type: feature
 priority: 2
 created: '2026-11-27T02:38:23Z'
-updated: '2026-11-30T03:05:47Z'
+updated: '2026-11-30T03:05:48Z'
 parent: yaks-7e32
 depends_on:
 - yaks-8fb0
@@ -86,3 +86,11 @@ Rejected: all scopes as word matches (then `tag:ui` would match `ui-design` but 
 Decision: `--where key=x` equality and `!x` fold case and accents (NFC, case and accent folding, the matcher's normalize); before, `dok query --where` was byte-exact while `~` ignored case. `--tag TUI` now finds `tui` through the same rule; tag normalization on write stays kindreg-1's (yaks-362d). Comparisons (`<` `<=` `>` `>=`) are unchanged: numeric when both sides parse, else plain text order.
 
 Rejected: keep equality exact (then `--tag TUI` finds nothing, the bug in the design pass); fold comparisons too (dates and numbers do not need it, and folding would change ordering of mixed-case text in surprising ways).
+
+#### 2026-11-30T03:05:48Z
+
+*qtree-1*
+
+Decision: `--where` keys are canonical: lowercased, and aliases folded (`tag`/`label`/`labels` are `tags`, `depends`/`deps` are `depends_on`, `pr` is `prs`), and `kind`, `type`, `herd`, `path` resolve per kind (a yak's `type` is its type; a dok's `type` defaults to `note`; `kind` is yak/dok/session/source, singular or plural). A dotted key (`a.b=x`) is an error ("fields are flat"), as is a key that is not a field name; a map-valued field has no values (`key=` matches it, `key=~x` does not).
+
+Rejected: silently matching nothing for a dotted key (yaks-dca5's complaint).
