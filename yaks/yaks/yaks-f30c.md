@@ -5,7 +5,7 @@ status: shaving
 type: feature
 priority: 2
 created: '2026-11-30T14:37:13Z'
-updated: '2026-11-30T14:37:16Z'
+updated: '2026-11-30T14:37:44Z'
 parent: yaks-da00
 tags:
 - cli
@@ -31,3 +31,13 @@ moved: hairy -> shaving
 *herd-unify*
 
 Claim (yakherd `herd-unify`). Owner: worker `addr-1` (claude-opus-5-5), base `ee96dfa0`. Scope: the description. Judge: the yakherd.
+
+#### 2026-11-30T14:37:44Z
+
+*addr-1*
+
+Start (worker `addr-1`).
+
+- `date -u`: Mon Nov 30 14:37:37 UTC 2026
+- `yaks path yaks-f30c`: `/Users/joel/.local/share/yaks/farms/yaks-539d3edb/yaks/yaks/yaks-f30c.md`
+- checkout: `/Users/joel/src/yaks/.delta/worktrees/hpxsga3mpg6n/yaks`, base `ee96dfa0`
