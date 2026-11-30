@@ -5,7 +5,7 @@ status: shaving
 type: feature
 priority: 2
 created: '2026-11-27T02:38:25Z'
-updated: '2026-11-30T05:17:33Z'
+updated: '2026-11-30T05:21:06Z'
 parent: yaks-7e32
 depends_on:
 - yaks-8fb0
@@ -135,3 +135,9 @@ Rejected: keeping Recent as an alias view, which would be two views with one lis
 Decision (yaks-59be): `F` cycles lone → remaining → all from the scope in effect. Landing on the default clears the override (shown `~remaining`), so there is no separate `auto` state beside `remaining`.
 
 Rejected: storing an explicit `remaining`, which would bring back two indistinguishable states.
+
+#### 2026-11-30T05:21:06Z
+
+*onerow-1 · kind: verify · result: pass*
+
+verify: `cargo test --workspace` -> PASS (exit 0)
