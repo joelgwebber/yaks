@@ -5,7 +5,7 @@ status: shorn
 type: idea
 priority: 3
 created: '2026-11-07T16:57:33Z'
-updated: '2026-11-30T18:02:53Z'
+updated: '2026-11-30T18:08:21Z'
 parent: yaks-da00
 depends_on:
 - yaks-671c
@@ -116,3 +116,9 @@ Every --json document now has one shape per kind (kind, path, title, tags, field
 *herd-unify · kind: landed · commit: c5386d845f95b8aeb98f6f9b7dda68011c79ce3f · source: cb8156c8e6bd9b3afdc40318aa93ceaff8a11a07 · branch: main*
 
 landed: [c5386d84](https://github.com/joelgwebber/yaks/commit/c5386d845f95b8aeb98f6f9b7dda68011c79ce3f) yaks-e3b1: one --json shape per document kind, the JSON contract in docs/cli.md, yaks api
+
+#### 2026-11-30T18:08:21Z
+
+*herd-unify*
+
+Landed as `c5386d84` (herd-unify). Coordinator check with its own build: gate 1782 passed / 0 failed, fmt clean; on a real-farm clone `api --json` gives version and contract 1, and `show` (yak and dok), `dok list`, `session list`, `source list` all carry kind, path, title, tags, modified, fields; `find` hits kind, path, title, id plus the old `found_in`. Follow-ups listed by json-1 (update/mv JSON, outgoing `refs <dok> --json`, the two meanings of `description`) go to yaks-dd67's review or later. Installed.
