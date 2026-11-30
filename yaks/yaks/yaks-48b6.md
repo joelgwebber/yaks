@@ -151,3 +151,9 @@ Decision: `updated` retirement. `Task::updated` is gone; an `updated:` line left
 *schema11-1*
 
 Decision: the converged writer is `Fields::normalized`: every entry re-rendered from its parsed value by the one quoting rule, a one-line list kept flow when it fits, a yak's built-ins in `model::CANONICAL` order; an entry is kept as written when it does not parse, carries a `#` comment, or would not read back as the same text; order is kept when the block has a comment or blank line between entries. Doks get the quoting but keep their key order; session notes and sources are not reformatted (sources are snapshots; session notes are generated and already canonical). On this farm the pass changed nothing beyond the field edits (rehearsal: the fields commit is 868 `updated:` deletions, 5 `part_of:` lines, the marker). Rejected: re-rendering every value unconditionally (would drop comments and reformat values the parser cannot read).
+
+#### 2026-11-30T23:44:47Z
+
+*schema11-1*
+
+Decision: TUI autolinking of bare ids is removed outright, not gated on the farm's schema: this binary opens only schema-11 farms, where the migration has made every mention a link, so the gate would never be off. `mdrender::autolinks` keeps bare URLs. `refs::resolve` (used only there) went with it. Rejected: a schema check in the renderer (dead branch).
