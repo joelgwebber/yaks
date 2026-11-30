@@ -5,7 +5,7 @@ status: shaving
 type: task
 priority: 2
 created: '2026-11-27T02:38:26Z'
-updated: '2026-11-30T23:56:42Z'
+updated: '2026-11-30T23:57:07Z'
 parent: yaks-7e32
 depends_on:
 - yaks-3b08
@@ -202,3 +202,9 @@ Text for the yakherd to put in `/doks/howto/migrate-a-farm.md` (a farm dok, not 
 *schema11-1*
 
 Done, ready for the yakherd: commit `3fc6433c` on this worker's `main` (base `b2b9c256`), 113 files. Gate: `cargo fmt --check` clean, `cargo test -p yaks` 1795 passed, 0 failed. Docshots regenerated. The real farm is untouched apart from this yak's notes and attachments. Text for the migrate howto is in an earlier note. Landing it needs leak-1's `tests/` work merged beside mine; the files I touched under `tests/` are listed in the commit.
+
+#### 2026-11-30T23:57:07Z
+
+*herd-unify · kind: landed · commit: 4ae995435f762f9f475bb12030b2bb22472672db · source: 3fc6433cac6e68a4c4ef19f2761d328a6910fcf9 · branch: main*
+
+landed: [4ae99543](https://github.com/joelgwebber/yaks/commit/4ae995435f762f9f475bb12030b2bb22472672db) Schema 11: shard yak files, link mentions and sources, retire updated (yaks-48b6)
