@@ -1,11 +1,11 @@
 ---
 id: yaks-362d
 title: Kind registry, schemas for every kind, one farm-wide tag vocabulary
-status: shaving
+status: shorn
 type: feature
 priority: 2
 created: '2026-11-27T02:38:24Z'
-updated: '2026-11-30T03:15:32Z'
+updated: '2026-11-30T03:15:40Z'
 parent: yaks-7e32
 depends_on:
 - yaks-8fb0
@@ -136,3 +136,15 @@ Yakherd: shearing yaks-bd59 with it (this yak did that work).
 picked up
 
 Yakherd shears it with yaks-bd59.
+
+#### 2026-11-30T03:15:40Z
+
+*herd-unify · kind: move · from: shaving · to: shorn · thread: ksQQvf9tyN_TT6-lYi87QcE1GpLOAHx7AZIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: shaving -> shorn
+
+#### 2026-11-30T03:15:40Z
+
+*herd-unify · kind: change*
+
+Tags work the same on every kind: one farm-wide vocabulary with descriptions (`schemas/tags.md`, `yaks tags`), split and checked on doks too, and shown as `#tag` everywhere in the TUI; doctor warns when a dok carries a field only a yak acts on, and checks sessions and sources against their schemas.
