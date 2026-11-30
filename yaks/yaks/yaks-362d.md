@@ -5,7 +5,7 @@ status: shaving
 type: feature
 priority: 2
 created: '2026-11-27T02:38:24Z'
-updated: '2026-11-30T02:55:04Z'
+updated: '2026-11-30T02:55:31Z'
 parent: yaks-7e32
 depends_on:
 - yaks-8fb0
@@ -60,3 +60,9 @@ Started 2026-11-30T01:31:35Z. Farm file: /Users/joel/.local/share/yaks/farms/yak
 *kindreg-1 · kind: verify · result: pass*
 
 verify: `cargo test --workspace` -> PASS (exit 0)
+
+#### 2026-11-30T02:55:31Z
+
+*kindreg-1*
+
+Decision: the vocabulary file is `schemas/tags.md` (`type: Dok Type`, a `tags:` map), read before `schemas/yak.md`'s old map; a tag in both takes the first description. Rejected: `schemas/tag-vocabulary.md` (longer, no gain) and migrating the real farm's map (the brief says the yakherd hand-edits it). `check`'s `similar-kinds` skips `tags` so the vocabulary is not a dok kind.
