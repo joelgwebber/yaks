@@ -5,7 +5,7 @@ status: shaving
 type: task
 priority: 2
 created: '2026-11-27T02:38:24Z'
-updated: '2026-11-30T03:04:40Z'
+updated: '2026-11-30T03:05:09Z'
 parent: yaks-7e32
 depends_on:
 - yaks-8fb0
@@ -96,3 +96,25 @@ Checkpoint (index-1): `src/index/` is written and its 19 tests pass (`cargo test
 *index-1 · kind: verify · result: pass*
 
 verify: `cargo test --workspace` -> PASS (exit 0)
+
+#### 2026-11-30T03:05:09Z
+
+*index-1*
+
+Decision: cache location is a small function in `src/index/cache.rs` (`$XDG_CACHE_HOME`, else `~/Library/Caches` on macOS, `~/.cache` elsewhere, else `%LOCALAPPDATA%`, else the temp dir; `yaks/index/<dirname>-<8 hex of the canonical farm path>/`). Rejected: waiting for yaks-0ef9's state home (it is hairy and has no cache helper) and reusing `farm_home`'s data dir (a cache is not data, and macOS has a Caches dir). Moving to a shared helper later is a one-function change.
+
+Decision: the matcher's `Query` is the search input, since `matcher::{Query, parse}` had already landed. A scope `title`, `tags`/`tag`, `body`, `path` maps to its text field, `kind` and any other key to a raw `key:value` term (value folded; `status:Hairy` finds `hairy`). Rejected: waiting for qtree-1's richer tree; `Index::search` is the one place that translates, so new clauses are added there.
+
+Decision: frontmatter values are indexed twice, as raw `key:value` terms (scoped queries, prefix by regex) and as positional text in `meta` (unscoped search sees them). Rejected: a JSON field (a second representation of the same data, dotted-key pitfalls).
+
+Decision: modified time: last non-mechanical commit touching the file; else the last mechanical one (a file only a migration ever touched); else the file's own mtime (dirty or untracked, or no git). Rejected: fs mtime alone (clones reset it).
+
+Decision: freshness is stat per file (size and mtime ns) from a plain directory walk, and git is only asked about files whose stat moved: `diff-index` + `ls-files` by name (~30 ms), not `git status` (~200 ms on this farm); above 100 files, one `git status`. Files dirty at the last refresh are re-checked after a HEAD change. A commit that changes no bytes but moves a time is picked up by the `<last>..HEAD` log pass. Rejected: `git status` every refresh.
+
+Decision: the last indexed commit and the schema version are tantivy's commit payload, so they commit atomically with the documents. An index of another version, a different schema or an unreadable meta is deleted and rebuilt on open. A last commit that is no longer an ancestor of HEAD (rewritten history) falls back to a full log.
+
+Decision: when a yak file appears or disappears, documents that mention its bare id are reindexed, because a bare id is an edge only for a real yak (`links::yak_mentions`'s `is_yak`).
+
+Decision: writes use one writer thread (prototype: faster than the default pool on a farm-sized corpus), one commit per refresh, then `garbage_collect_files` and merge wait. A concurrent refresh waits up to 5 s for the writer lock, then errors.
+
+Decision: tantivy features `mmap` and `lz4-compression`, `default-features = false` (the prototype's pure-Rust set).
