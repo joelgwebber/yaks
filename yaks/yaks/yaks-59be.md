@@ -5,7 +5,7 @@ status: shorn
 type: task
 priority: 3
 created: '2026-10-27T13:02:35Z'
-updated: '2026-11-30T05:33:53Z'
+updated: '2026-11-30T05:34:49Z'
 parent: yaks-fe9b
 tags:
 - tui
@@ -30,3 +30,9 @@ moved: shaving -> shorn
 *onerow-1 · kind: change*
 
 TUI: F cycles three family scopes (lone, remaining, all); the default shows as ~remaining instead of being a fourth state
+
+#### 2026-11-30T05:34:49Z
+
+*herd-unify · kind: landed · commit: d37633cab2fe0bcd1510567f37c9696866c8b0d7 · source: 0aa6d72759bf8133c5d6e7d2b05944d4e0e9b31e · branch: main*
+
+landed: [d37633ca](https://github.com/joelgwebber/yaks/commit/d37633cab2fe0bcd1510567f37c9696866c8b0d7) yaks-fe9b: one row identity keyed by link destination, one pane shell and field renderer; All replaces Recent (yaks-7350); F cycles three scopes (yaks-59be)
