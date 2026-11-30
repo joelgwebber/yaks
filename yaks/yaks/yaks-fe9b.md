@@ -5,7 +5,7 @@ status: shaving
 type: feature
 priority: 2
 created: '2026-11-27T02:38:25Z'
-updated: '2026-11-30T07:57:32Z'
+updated: '2026-11-30T08:06:02Z'
 parent: yaks-7e32
 depends_on:
 - yaks-8fb0
@@ -267,3 +267,11 @@ Where the time went: the index alone saved about 50 ms of ~230; the rest was the
 *herd-unify · kind: landed · commit: ee96dfa006d3e75b200b252cb1cfd4411ecbd846 · source: f6510a28c66ebf2d20f8cd9c1064dd7de4d96123 · branch: main*
 
 landed: [ee96dfa0](https://github.com/joelgwebber/yaks/commit/ee96dfa006d3e75b200b252cb1cfd4411ecbd846) yaks-fe9b: All mixes every kind newest first by the index's modified time; / narrows through the index; the index is built off the UI thread (yaks-7183)
+
+#### 2026-11-30T08:06:02Z
+
+*herd-unify*
+
+Slice 2 landed as `ee96dfa0` (herd-unify), with yaks-7183. Coordinator check with its own build: full gate 1754 passed / 0 failed, fmt clean, no cache dirs written. On a fresh clone of the real farm with an index, All (988 rows) puts the first dok ("One document model") at row 24 between yaks, then "Farm layout and links" at 43; with `YAKS_NO_INDEX=1` the old order (doks from row 866) as designed. Installed. (yaks-7183's change line was mangled by shell backticks; re-recorded.)
+
+Left on this yak: nothing from the design's section 10 except what waits on Joel (yaks-6905 view rules, yaks-abdc tab switching in detail mode). It stays open for those.
