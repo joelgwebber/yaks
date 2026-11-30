@@ -1151,6 +1151,7 @@ the web as they do in the terminal.
 | `sessions/` | session notes: how a working session went |
 | `sources/` | outside material, saved once and cited |
 | `schemas/` | the shape of typed doks, and the known tags |
+| `.archive/` | doks and sources taken out of the farm's knowledge (`yaks archive`), kept at their old paths |
 | `config.yaml`, `schema` | the farm's settings and schema version |
 
 Links between these files are paths from the root of this branch

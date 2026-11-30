@@ -6,6 +6,7 @@
 
 mod actor;
 mod address;
+mod archive;
 mod autocommit;
 mod branchfarm;
 mod branchlog;
@@ -1348,6 +1349,42 @@ enum Command {
         /// The yak's new id, or the dok's new farm path.
         to: String,
         /// List what would change; write nothing.
+        #[arg(long)]
+        dry_run: bool,
+    },
+    /// Take doks and sources out of the farm's knowledge, keeping them by path.
+    ///
+    /// Each moves under `.archive/` at the farm root, at the same path
+    /// (`.archive/doks/x.md`, `.archive/sources/<id>.md` with the directory
+    /// beside it); a dok's attachment directory goes along. `find`, `dok
+    /// list`, `source list` and `check` leave `.archive/` out; `peek` and
+    /// `doctor` still read it, and it is committed like the rest.
+    ///
+    /// The batch is one commit. Links among the items archived together (or
+    /// to items already archived) follow them; links from live yaks, doks,
+    /// sources and session notes to an archived item are removed, keeping
+    /// the link text, and so are frontmatter entries naming it (`sources:`,
+    /// `part_of:`). A path still written in plain text is listed, not
+    /// edited.
+    Archive {
+        /// Doks by path; sources by id (slug or not) or `sources/<id>.md`.
+        #[arg(required = true)]
+        paths: Vec<String>,
+        /// List what would move and which links would change; write nothing.
+        #[arg(long)]
+        dry_run: bool,
+    },
+    /// Move archived doks and sources back where they were.
+    ///
+    /// Give the live path (`doks/x.md`, a source id) or the `.archive/` path.
+    /// Links among archived items follow; a restored document's links to
+    /// items still archived are removed; links that `archive` removed are
+    /// not restored.
+    Unarchive {
+        /// Live paths or `.archive/` paths of the items to restore.
+        #[arg(required = true)]
+        paths: Vec<String>,
+        /// List what would move and which links would change; write nothing.
         #[arg(long)]
         dry_run: bool,
     },
@@ -3005,6 +3042,19 @@ fn main() -> Result<()> {
             let _lock = store::lock_uncommitted(farm.root())?;
             let new = autocommit::revert(farm.root(), &shas)?;
             println!("Undid {} commit(s) as {new}", shas.len());
+        }
+        Command::Archive { paths, dry_run } => {
+            let r = farm.archive(&paths, dry_run)?;
+            let verb = if dry_run { "Would archive" } else { "Archived" };
+            print!("{}", archive::summary(&r, verb));
+        }
+        Command::Unarchive { paths, dry_run } => {
+            let r = farm.unarchive(&paths, dry_run)?;
+            let verb = if dry_run { "Would restore" } else { "Restored" };
+            print!("{}", archive::summary(&r, verb));
+            if !dry_run {
+                println!("Links that `yaks archive` removed are not restored.");
+            }
         }
         Command::Mv { from, to, dry_run } => match address::parse(farm.root(), &from)? {
             Address::Yak(id) => report_rename(farm.rename(&id, &to, dry_run)?),

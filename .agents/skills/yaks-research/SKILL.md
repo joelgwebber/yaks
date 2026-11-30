@@ -114,4 +114,4 @@ When you'd list, filter or sort the subjects by their facts, give each dok a `ty
 - Link each dok you wrote from the yak, and say in the shear note what the research found and where it lives: "Findings in /doks/topics/x.md, three sources saved."
 - New work it uncovered becomes yaks. Questions for the human go to `yaks ask` with your lean.
 - Before shearing, run `yaks check` and `yaks doctor`. Fix the broken links and missing citations you introduced, and list the rest on the yak rather than fixing other people's doks unasked. A housekeeping pass someone asked for is the exception, with its own rules: the `yaks-upkeep` skill.
-- Moving a dok is `yaks mv <from> <to>`, which rewrites every link to it (and its attachments: `yaks attachment rename doks/x.md <old> <new>`).
+- Moving a dok is `yaks mv <from> <to>`, which rewrites every link to it (and its attachments: `yaks attachment rename doks/x.md <old> <new>`). Retiring doks or sources that should no longer inform answers, but must stay reachable by path, is `yaks archive <path>...` (they move under `.archive/`; see the `yaks` skill).

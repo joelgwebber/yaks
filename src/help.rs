@@ -46,6 +46,8 @@ pub const GROUPS: &[(&str, &[&str])] = &[
             "attach",
             "attachment",
             "mv",
+            "archive",
+            "unarchive",
             "peek",
             "url",
             "path",
