@@ -5,7 +5,7 @@ status: shaving
 type: feature
 priority: 2
 created: '2026-11-27T02:38:24Z'
-updated: '2026-11-30T02:47:28Z'
+updated: '2026-11-30T02:55:04Z'
 parent: yaks-7e32
 depends_on:
 - yaks-8fb0
@@ -54,3 +54,9 @@ Started 2026-11-30T01:31:35Z. Farm file: /Users/joel/.local/share/yaks/farms/yak
 [frames](yaks-362d/frames.txt)
 
 [doctor-and-tags](yaks-362d/doctor-and-tags.txt "doctor on a scratch farm with a misplaced due: on a dok, and yaks tags")
+
+#### 2026-11-30T02:55:04Z
+
+*kindreg-1 · kind: verify · result: pass*
+
+verify: `cargo test --workspace` -> PASS (exit 0)
