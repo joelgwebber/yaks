@@ -1,11 +1,11 @@
 ---
 id: yaks-f30c
 title: 'CLI slice B: verbs take any address; attachment list/rename/promote for every kind'
-status: shaving
+status: shorn
 type: feature
 priority: 2
 created: '2026-11-30T14:37:13Z'
-updated: '2026-11-30T16:11:46Z'
+updated: '2026-11-30T16:11:47Z'
 parent: yaks-da00
 tags:
 - cli
@@ -117,3 +117,15 @@ Evidence:
 - `tests/addresses.rs` (5 integration tests, every verb × kind, refusals, aliases), unit tests in `src/address.rs`.
 - [scratch-farm transcript](yaks-f30c/scratch-farm-transcript.md): show/update/attach/attachment list/rename/promote/mv/refs/path on a dok, from my own build.
 - `yaks verify yaks-f30c`: PASS (`cargo test -p yaks`, 1761 passed); `cargo fmt --check` clean.
+
+#### 2026-11-30T16:11:47Z
+
+*addr-1 · kind: move · from: shaving · to: shorn · thread: ksQQvf9tyN_TT6-lYi87QcE1GpLOAIg9gJIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: shaving -> shorn
+
+#### 2026-11-30T16:11:47Z
+
+*addr-1 · kind: change*
+
+show, update, mv, refs, path and attach take any farm document's path as well as a yak id (update <dok> replaces dok set, mv <id> replaces rename), and yaks attachment list|rename|promote works on yaks, doks and session notes
