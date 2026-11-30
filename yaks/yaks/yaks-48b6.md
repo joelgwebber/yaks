@@ -139,3 +139,9 @@ Decision: which bare mentions become links. A whole-token real id in markdown te
 *schema11-1*
 
 Correction to the mentions Decision: an old-shape metadata block (`kind: move` ... `---`) is skipped because markdown reads its lines plus the closing `---` as a setext heading, which the heading rule already skips; there is no separate rule for it.
+
+#### 2026-11-30T23:44:46Z
+
+*schema11-1*
+
+Decision: `updated` retirement. `Task::updated` is gone; an `updated:` line left in a file is an ordinary key (the migration removes them all). Readers: `recur::plan` takes the yak file's modified time (only when there is no `due:`, `regrown:` or move note); the TUI detail row is `Modified:` from the index (`-` until it answers); the Shorn tree and flat views sort by the modified time (saved views naming `updated` read as `modified`); the merge driver still takes the later of two pre-schema-11 `updated:` lines, never a clash; `store::edited` ignores a moved `updated:`; a TUI edit draft's staleness is the yak's content hash (`doks::text_hash`) instead of its stamp. JSON keeps `updated` one release, filled with the `modified` time and only where `modified` is stamped (so `create --json`, before the commit, has neither); `json::CONTRACT` 2 -> 3. Rejected: keeping `Task::updated` read-only (a second time that goes stale).
