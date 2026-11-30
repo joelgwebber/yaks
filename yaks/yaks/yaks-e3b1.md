@@ -5,7 +5,7 @@ status: shaving
 type: idea
 priority: 3
 created: '2026-11-07T16:57:33Z'
-updated: '2026-11-30T18:02:04Z'
+updated: '2026-11-30T18:02:19Z'
 parent: yaks-da00
 depends_on:
 - yaks-671c
@@ -84,3 +84,17 @@ Decision: yak `extra` stays one release beside the new `fields` (the whole front
 *json-1 · kind: verify · result: pass*
 
 verify: `cargo test -p yaks` -> PASS (exit 0)
+
+#### 2026-11-30T18:02:19Z
+
+*json-1*
+
+Summary: every command that prints a document as JSON now prints one shape per kind, built in `src/json.rs` (`task_value`, `dok_value_hashed`, `source_value`), and `yaks api [--json]` reports `{version, contract}`.
+
+- Common keys on every document: `kind` (singular, from `kinds.rs`), farm-relative `path`, `title`, `tags`, `fields` (parsed), plus `modified` wherever the command reads the farm's times (now also `show`, `next`, `tangled`, `inbox`, `tick`, `dok list`, `session list`, `source list`).
+- Old keys kept one release: yak `extra`, source `dir`, `find`'s `found_in` (the old plural `kind`).
+- Changed without a copy (documented in `docs/cli.md`, "JSON contract"): `refs --incoming` yak rows `kind` is now `yak` and the relation is `via`; `create` and `attachment list` put the absolute path in `file`, `path` is farm-relative.
+- Not done, follow-ups: `update`/`mv` printing the changed documents; `refs <dok>` (outgoing) has no JSON form; `description` still means a yak's body and a dok's index line; `session touched`, `tags`, `log` rows are diagnostic, not yet on the shape.
+- Tests: `tests/json_contract.rs` (10, one per shape: yak, inbox/tick, dok, release, session, source, find hit, refs incoming, attachment, api). Mutation check: dropping `tags` from the dok shape fails 4 of them. Existing goldens (`cli__{list,next,tangled,show,refs_incoming}_json`) and `tests/find.rs` updated to the new keys.
+- Docs/help parity: `docs/cli.md` (new "JSON contract" section, the show/refs/find/source/attachment/inbox text, an `api` row), `README.md`, `.agents/skills/yaks/SKILL.md`, clap help for `--json`, `show`, `find`, `api`; `api` is in the `Farm` help group.
+- Evidence: before/after of `show --json` (yak, dok), `source list --json`, `find --json` attached (`before-after.md`); `yaks verify` PASS; `cargo fmt --check` clean.
