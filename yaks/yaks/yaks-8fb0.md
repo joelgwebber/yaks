@@ -5,7 +5,7 @@ status: shaving
 type: task
 priority: 2
 created: '2026-11-27T02:38:22Z'
-updated: '2026-11-30T01:15:51Z'
+updated: '2026-11-30T01:15:52Z'
 parent: yaks-7e32
 depends_on:
 - yaks-3b08
@@ -238,3 +238,16 @@ Commit as you planned (one commit, your files only) and shear. Don't rebase: `ma
 picked up
 
 Answer: option A (accept the startup gap; yaks-e61e removes the duplicate loads). Committing my files as one commit and shearing; no rebase.
+
+#### 2026-11-30T01:15:52Z
+
+*subst-1*
+
+Summary (subst-1). `Task` is now a typed view over a `Document`. Every frontmatter key lives in `fields` (`Fields`, the one parser and writer), the typed built-ins are a parsed cache, and rendering writes back only the keys whose value changed, in canonical order when new. `Dok` wraps the same `Document`, which keeps each file's body framing. There is one quoting rule (`fields::quote_str`), and the merge driver merges whole `fields` with `merge_fields`. `store::parse_task`, `unquote`, `parse_inline_list` and `write::{render, frontmatter, scalar, needs_quotes}` are gone.
+
+Evidence, in the attached `subst-1-evidence.md`:
+
+- zero byte diff on all 1146 `.md` files of a farm copy (base writers change 820)
+- a one-field edit changes only that key's lines, checked on all 862 yaks
+- `cargo test -p yaks` green, snapshots and docshots unchanged, `cargo fmt --check` clean, `yaks verify` PASS
+- startup about 2-5% slower in wall time at 10k, accepted by the yakherd (option A)
