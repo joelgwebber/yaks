@@ -134,6 +134,8 @@ impl App {
             Ok(e) => self.set_doks_entries(e),
             Err(e) => self.doks.error = Some(format!("{e:#}")),
         }
+        // Every reload of the farm is a change to the index too.
+        self.request_index_refresh();
     }
 
     /// Swap in a new list of entries, keeping the cursor on the same path.
@@ -165,7 +167,7 @@ impl App {
 
     /// Whether `item` (a document or a shed) matches every active search.
     pub(crate) fn search_keeps(&self, item: tree::Item<'_>) -> bool {
-        self.searches().all(|q| tree::query_matches(item, q))
+        self.searches().all(|q| self.matches_query(item, q))
     }
 
     /// The entries the live searches keep, in display order: the Doks view's
@@ -187,7 +189,7 @@ impl App {
             .entries
             .iter()
             .flatten()
-            .filter(move |e| q.is_none_or(|q| tree::query_matches(tree::Item::Doc(e), q)))
+            .filter(move |e| q.is_none_or(|q| self.matches_query(tree::Item::Doc(e), q)))
     }
 
     /// The tab's count: the doks (not sources or session notes) the query

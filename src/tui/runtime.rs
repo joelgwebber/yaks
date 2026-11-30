@@ -55,6 +55,8 @@ fn event_loop(
         // The Sheds tab's background scan: pick up a finished one, start a
         // due one. Never blocks (yaks-98f1).
         app.settle_sheds(false);
+        // The index's background refresh likewise (yaks-7183).
+        app.settle_index(false);
         term.draw(|f| render(app, f))?;
         // A `W`/`U` commit or sync queued by the last key: its `committing…` /
         // `syncing…` frame is now on screen, so run it (blocking) and redraw.

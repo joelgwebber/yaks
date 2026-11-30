@@ -29,7 +29,7 @@
 //! the shared query tree (yaks-23c9) grows other clauses,
 //! [`Index::translate`] is the one place that translates them.
 
-// Some of the library's queries are for the TUI, which does not use them yet.
+// Some of the library's queries are not used by a command yet (`search`, `outgoing`).
 #![allow(dead_code)]
 
 mod build;

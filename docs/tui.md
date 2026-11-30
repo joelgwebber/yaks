@@ -8,8 +8,8 @@ interchangeable.
 
 - **List pane** — the yaks in the active *view*, as a tree or flat list.
   Views are tabs across the top (`Tab`/`[`/`]` to switch). Built-in views
-  include the default tree, **All** (every yak, dead ones too, newest change
-  first, then every dok, source and session note; no row cap; it replaced
+  include the default tree, **All** (every yak, dead ones too, every dok,
+  source and session note, newest change first; no row cap; it replaced
   Recent, and a saved view list that named Recent keeps its place as All),
   **Inbox** (yaks with a `needs` value: awaiting a human, or answered or requested and
   awaiting an agent), **Due** (every open yak with a `due:`, soonest first, so
@@ -639,10 +639,23 @@ the full source lines.
 ![yaks TUI inbox view](assets/tui-inbox.svg)
 
 **All** — a flat list of everything the farm holds: every yak (dead ones
-included), newest change first, then every dok, source and session note in the Doks tab's
-order. It is unpinned too (reach it from `` ` ``), and its count is the number in
-the query chip. Narrowing a yak facet in the drawer (a type, priority, status or
-readiness) drops the documents, which have none.
+included) and every dok, source and session note, mixed, newest change first. The
+time is the one `yaks list --sort modified` orders by (the last commit that changed
+the file on purpose, from the derived [index](cli.md#index)), so a dok edited
+yesterday sits between the yaks changed that day. It is built or refreshed on a
+background thread, so a cold build never holds the first frame; until it
+arrives, and for good when the index cannot be used (an unwritable cache,
+`YAKS_NO_INDEX=1`), All lists the yaks by `updated:`, then the documents, with
+no message. A file the index has not seen yet sorts first. It is unpinned too
+(reach it from `` ` ``), and its count is the number in the query chip.
+Narrowing a yak facet in the drawer (a type, priority, status or readiness)
+drops the documents, which have none.
+
+**`/` and the index.** As you type, the query asks the same index which files
+can match its text, and only those are read and tested, as `yaks search` does:
+the index narrows, the evaluator decides, so the rows are what a scan would
+show. While a refresh runs (after every reload of the farm) nothing is
+narrowed, so an edit made since the last refresh is never hidden.
 
 **Filter drawer** (`f`) — status / type / priority chips plus tag, search,
 parent, and `ready`/`tangled`/`inbox` predicates, and — on a multi-herd farm —

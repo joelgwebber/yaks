@@ -47,6 +47,7 @@ impl HeadlessApp for App {
     fn settle(&mut self) {
         self.run_pending_farm_op();
         self.settle_sheds(true);
+        self.settle_index(true);
     }
 }
 

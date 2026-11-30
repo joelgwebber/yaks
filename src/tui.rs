@@ -28,6 +28,7 @@ mod headless;
 mod history;
 mod imagesize;
 mod imageview;
+mod indexed;
 mod keymap;
 mod linenav;
 mod markdown;
@@ -98,6 +99,7 @@ use fuzzy::*;
 #[cfg(test)]
 use handlers::{handle_event, handle_paste};
 use handlers::{handle_key, pump_events};
+use indexed::IndexTab;
 use keymap::{Cmd, Family, Keymap, PopupSubject, help_content};
 use render::*;
 pub use runtime::run;
@@ -418,6 +420,9 @@ pub struct App {
     sheds: ShedsTab,
     /// The Doks tab's doks and sources and its cursor (yaks-ebb2).
     doks: DoksTab,
+    /// The derived index: modified times and narrowing, built off the UI
+    /// thread (yaks-7183).
+    index: IndexTab,
     /// Peeks read for the preview pane, by link (see [`follow::PeekCache`]).
     peeks: RefCell<follow::PeekCache>,
     /// Whether the viewer shows its peek pane (`p` toggles).
@@ -492,6 +497,7 @@ impl App {
             hits: RefCell::default(),
             sheds: ShedsTab::default(),
             doks: DoksTab::default(),
+            index: IndexTab::default(),
             peeks: RefCell::default(),
             peek_shown: true,
             farm_sync: None,
@@ -549,6 +555,8 @@ impl App {
         app.views = views;
         app.set_working_set(working_set);
         app.farm = Some(farm);
+        // A test must not write the user's cache: it opts in.
+        app.index.scan = !cfg!(test);
         if !regrew.regrew.is_empty() {
             app.notification = Some(farmsync::regrew_notice(&regrew));
         }

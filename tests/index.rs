@@ -373,3 +373,137 @@ fn bulk_commits_are_stamped_mechanical() {
     let msg = f.git(&["log", "-1", "--format=%B"]);
     assert!(!msg.contains("Mechanical"), "{msg}");
 }
+
+/// Put the farm's newest change at `when` (the index dates a file by its
+/// last commit's committer date): commit what is not committed yet (a command
+/// already commits its own change), then redate that commit.
+fn commit_at(f: &Farm, when: &str) {
+    f.git(&["add", "-A"]);
+    let dirty = !f.git(&["status", "--porcelain"]).is_empty();
+    let mut args = vec!["commit", "-q", "--date", when];
+    args.extend(if dirty {
+        ["-m", "edit"]
+    } else {
+        ["--amend", "--no-edit"]
+    });
+    let out = std::process::Command::new("git")
+        .args(["-c", "user.name=t", "-c", "user.email=t@t"])
+        .args(["-c", "commit.gpgsign=false"])
+        .arg("-C")
+        .arg(f.root())
+        .args(&args)
+        .env("GIT_COMMITTER_DATE", when)
+        .env_remove("GIT_DIR")
+        .env_remove("GIT_WORK_TREE")
+        .output()
+        .unwrap();
+    assert!(out.status.success(), "{out:?}");
+}
+
+/// yaks-7183: the TUI's All list is every kind in the order of `list --sort
+/// modified` (yaks and doks interleaved, newest first), and `/` there keeps
+/// what `search` keeps.
+#[test]
+fn the_tuis_all_list_is_in_the_order_of_list_sort_modified() {
+    let f = Farm::new("tui-all");
+    f.create("Alpha yak");
+    commit_at(&f, "2026-01-01T00:00:00+0000");
+    f.put(
+        "doks/one.md",
+        "---\ntype: note\ntitle: Bravo dok\n---\n\nfox.\n",
+    );
+    commit_at(&f, "2026-02-01T00:00:00+0000");
+    f.create("Charlie yak");
+    commit_at(&f, "2026-03-01T00:00:00+0000");
+    f.put(
+        "doks/two.md",
+        "---\ntype: note\ntitle: Delta dok\n---\n\nfox.\n",
+    );
+    commit_at(&f, "2026-04-01T00:00:00+0000");
+    f.put(
+        "sources/2026-05-01-x.md",
+        "---\ntype: source\ntitle: Echo source\n---\n\nfox.\n",
+    );
+    commit_at(&f, "2026-05-01T00:00:00+0000");
+
+    // The CLI's order: every row of every kind by `modified`, newest first.
+    let v: Value = serde_json::from_str(&f.run(&[
+        "list", "--kind", "yak", "--kind", "dok", "--kind", "source", "--json", "--sort",
+        "modified",
+    ]))
+    .unwrap();
+    let mut rows: Vec<(String, String)> = v
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|r| {
+            (
+                r["modified"].as_str().unwrap().to_string(),
+                r["title"].as_str().unwrap().to_string(),
+            )
+        })
+        .collect();
+    rows.sort_by(|a, b| b.0.cmp(&a.0));
+    let want: Vec<&str> = rows.iter().map(|r| r.1.as_str()).collect();
+    assert_eq!(
+        want,
+        [
+            "Echo source",
+            "Delta dok",
+            "Charlie yak",
+            "Bravo dok",
+            "Alpha yak"
+        ]
+    );
+
+    // The TUI: Tab to All, and the frame's rows in order (the headless
+    // driver waits for the background index before each frame).
+    let tui = |script: &str| -> String {
+        let out = Command::cargo_bin("yaks")
+            .unwrap()
+            .current_dir(&f.dir)
+            .env("XDG_DATA_HOME", common::data_home(&f.dir))
+            .env("XDG_CACHE_HOME", &f.cache)
+            .env("XDG_CONFIG_HOME", &f.cache)
+            .env("YAKS_SKILLS_AUTOSYNC", "0")
+            .env("YAKS_ACTOR", "tester")
+            .args(["tui", "--headless", "--size", "100x16"])
+            .write_stdin(script)
+            .output()
+            .unwrap();
+        assert!(out.status.success(), "{out:?}");
+        let text = String::from_utf8(out.stdout).unwrap();
+        text.rsplit("=== frame").next().unwrap().to_string()
+    };
+    let order = |frame: &str| -> Vec<String> {
+        let mut seen: Vec<(usize, String)> = rows
+            .iter()
+            .filter_map(|(_, t)| frame.find(t.as_str()).map(|i| (i, t.clone())))
+            .collect();
+        seen.sort();
+        seen.into_iter().map(|s| s.1).collect()
+    };
+    let frame = tui("key Tab\nkey Tab\nkey Tab\nquit\n");
+    assert!(frame.contains("view=\u{1f9fa} All"), "{frame}");
+    assert_eq!(order(&frame), want, "{frame}");
+
+    // `/fox` keeps the documents that say it, in the same order; `search`
+    // keeps the same set.
+    let frame = tui("key Tab\nkey Tab\nkey Tab\ntype /fox\nkey Enter\nquit\n");
+    let found: Vec<String> = serde_json::from_str::<Value>(&f.run(&[
+        "search", "fox", "--kind", "dok", "--kind", "source", "--json",
+    ]))
+    .unwrap()
+    .as_array()
+    .unwrap()
+    .iter()
+    .map(|r| r["title"].as_str().unwrap().to_string())
+    .collect();
+    let want_found: Vec<&str> = want
+        .iter()
+        .copied()
+        .filter(|t| found.iter().any(|f| f == t))
+        .collect();
+    assert_eq!(want_found, ["Echo source", "Delta dok", "Bravo dok"]);
+    assert_eq!(order(&frame), want_found, "{frame}");
+}

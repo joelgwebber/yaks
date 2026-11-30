@@ -793,6 +793,7 @@ The index behind `search`, `find`, `list --search`, `refs --incoming` and `--sor
 
 - **It only narrows.** A command asks the index which files *can* match, reads those and evaluates its own query on them, so what it prints is what a scan prints. A file the index does not hold is never skipped. A test runs each command both ways and compares the output.
 - **Nothing to set up.** The first command that uses it builds it (about a second for 10,000 yaks) and every later one brings it up to date by checking each file's size and mtime. A cache directory that cannot be created or written, a locked or damaged index, or `YAKS_NO_INDEX=1` (for one command) makes the command scan the farm as before.
+- **The TUI uses it too.** Its All list is ordered by the same modified time (every kind mixed, newest first) and its `/` narrows through the index as you type. It builds and refreshes it on a background thread, so the first frame never waits for it; until it answers, or when it cannot be used, the TUI lists as it did before ([TUI: All](tui.md)).
 - `index status` shows the path, `documents`, `size`, the schema `version` and the farm `commit` the modified times are read up to (`--json`: `{path, exists, enabled, documents, bytes, version, commit}`). It reads what is on disk and updates nothing.
 - `index rebuild` deletes the index and builds it again now; `index clear` only deletes it (the next command builds it again). Both are safe at any time.
 

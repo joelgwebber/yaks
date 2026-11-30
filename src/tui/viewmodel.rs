@@ -127,7 +127,7 @@ impl App {
     pub(crate) fn query_keeps(&self, t: &Task) -> bool {
         self.query
             .as_deref()
-            .is_none_or(|q| tree::query_matches(tree::Item::Yak(t), q))
+            .is_none_or(|q| self.matches_query(tree::Item::Yak(t), q))
     }
 
     /// Count for a view: non-ghost tree rows of its own spec, or working-set
@@ -169,11 +169,12 @@ impl App {
                 n
             };
         }
-        tree::build(
+        tree::build_with(
             &self.all,
             &v.spec,
             self.query.as_deref(),
             self.resolved_family_scope(v),
+            &|t, q| self.matches_query(tree::Item::Yak(t), q),
         )
         .iter()
         .filter(|r| !r.ghost)
@@ -224,7 +225,7 @@ impl App {
             .working_set
             .iter()
             .filter_map(|s| self.resolve_star(s))
-            .filter(|&item| q.is_none_or(|q| tree::query_matches(item, q)))
+            .filter(|&item| q.is_none_or(|q| self.matches_query(item, q)))
             .collect();
         // Yaks, then documents, then other places; star order within each.
         items.sort_by_key(|item| match item.kind() {
@@ -261,10 +262,17 @@ impl App {
             matched.truncate(lim);
         }
         let mut rows: Vec<tree::Row<'_>> = matched.into_iter().map(tree::Row::leaf).collect();
-        // The All view lists the documents after the yaks, unless a facet was
-        // narrowed: a document has none of a yak's, so it would not match.
+        // The All view lists the documents too, unless a facet was narrowed:
+        // a document has none of a yak's, so it would not match.
         if v.key == view::ALL_KEY && self.facets_are_the_views() {
             rows.extend(self.doks_rows().into_iter().map(tree::Row::doc));
+            // Every kind, newest first by the index's modified time (the
+            // `list --sort modified` order). Without an index the yaks (by
+            // `updated:`) then the documents stay as they are: the sort is
+            // stable and there is no time to sort by.
+            if self.index.has_times() {
+                rows.sort_by_key(|r| std::cmp::Reverse(self.modified_at(r.item)));
+            }
         }
         rows
     }
@@ -324,7 +332,13 @@ impl App {
             return self.flat_rows();
         }
         let scope = self.resolved_family_scope(v);
-        let flat = tree::build(&self.all, &self.filter, self.query.as_deref(), scope);
+        let flat = tree::build_with(
+            &self.all,
+            &self.filter,
+            self.query.as_deref(),
+            scope,
+            &|t, q| self.matches_query(tree::Item::Yak(t), q),
+        );
         tree::apply_collapse(flat, &self.collapsed)
     }
 

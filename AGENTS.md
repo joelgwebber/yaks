@@ -60,6 +60,10 @@ table only to exclude the local `.edtui` clone.
   evaluator, so the answer is the scan's, and any failure or `YAKS_NO_INDEX=1` is a scan
   (`store::load_skipping`, `query::load_docs`, `links::edges_among`). `tests/index.rs`
   runs each command both ways. `yaks index status|rebuild|clear` is `run_index` in `main.rs`.
+  The TUI (`src/tui/indexed.rs`) uses it twice: All is ordered by `Index::times` and `/`
+  narrows through `Index::candidates` (`App::matches_query`, the one entry every view's
+  query goes through); it is built on a thread (`lookup::refreshed`,
+  `App::settle_index`), never on the UI thread.
   **`Mechanical:` trailer:** `autocommit::MECHANICAL_TRAILER` is the one definition; a
   command that rewrites many files without changing meaning takes
   `let _m = autocommit::mechanical("why")` before its farm lock, and the commit it makes

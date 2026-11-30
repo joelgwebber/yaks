@@ -260,7 +260,8 @@ pub fn doks_view() -> View {
 }
 
 /// The key of the All view (phase 6a of /doks/design/tui-model.md): every
-/// yak (dead included), then every dok and source, so a query's count and
+/// yak (dead included), dok and source, newest first by the index's modified
+/// time (yaks-7183), so a query's count and
 /// the list behind it say what the farm holds. Rows are not only yaks, so the
 /// flat row/count paths branch on it.
 pub const ALL_KEY: &str = "all";
@@ -269,8 +270,9 @@ pub const ALL_KEY: &str = "all";
 /// saved views file that names it keeps its place and pin as All's.
 pub const RECENT_KEY: &str = "recent";
 
-/// The All view: everything, flat, newest change first (yaks), then the
-/// documents in the Doks's order, with no row cap. Pinned, beside the status
+/// The All view: everything, flat, newest change first, with no row cap (the
+/// yaks by `updated:` then the documents in the Doks's order until the index
+/// has given the times). Pinned, beside the status
 /// views: Recent merged into it (yaks-7350, Joel 2026-11-27, overriding
 /// decisions 3 and 7 of the tui-model design). Its spec lists every status,
 /// so a flat list keeps dead yaks.

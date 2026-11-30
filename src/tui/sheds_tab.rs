@@ -303,14 +303,19 @@ impl App {
         let Some(q) = self.query.as_deref() else {
             return snap.busy();
         };
+        // By id once: a per-yak `task(id)` is a scan of the whole farm, and
+        // this runs for the tab count on every frame while a query is typed.
+        let by_id: std::collections::HashMap<&str, &Task> =
+            self.all.iter().map(|t| (t.id.as_str(), t)).collect();
         snap.sheds()
             .iter()
             .filter(|s| !s.quiet())
             .filter(|s| {
-                tree::query_matches(tree::Item::Shed(s), q)
+                self.matches_query(tree::Item::Shed(s), q)
                     || s.rows().into_iter().any(|(_, y)| {
-                        self.task(&y.id)
-                            .is_some_and(|t| tree::query_matches(tree::Item::Yak(t), q))
+                        by_id
+                            .get(y.id.as_str())
+                            .is_some_and(|t| self.matches_query(tree::Item::Yak(t), q))
                     })
             })
             .count()

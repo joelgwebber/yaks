@@ -77,6 +77,30 @@ pub fn links_to(farm: &Path, path: &str) -> Option<Narrow> {
     })
 }
 
+/// The index of `farm`, brought up to date, with the modified time of every
+/// file it holds: what the TUI keeps between keystrokes (it narrows its `/`
+/// with [`Index::candidates`] and orders All by the times). `idle` is an
+/// index the caller already holds, else it is opened (in `dir`, a test's
+/// scratch directory, else the cache). It may take seconds on a first build,
+/// so the TUI runs it off its UI thread. `None` is the usual "no index".
+pub fn refreshed(
+    farm: &Path,
+    dir: Option<&Path>,
+    idle: Option<Index>,
+) -> Option<(Index, HashMap<String, i64>)> {
+    if !enabled() {
+        return None;
+    }
+    let mut i = match (idle, dir) {
+        (Some(i), _) => i,
+        (None, Some(dir)) => Index::open_in(farm, dir).ok()?,
+        (None, None) => Index::open(farm).ok()?,
+    };
+    i.refresh().ok()?;
+    let times = i.times().ok()?;
+    Some((i, times))
+}
+
 /// The modified time of every markdown file of the farm, by farm-relative
 /// path: from the index, else by scanning with the same rule.
 pub fn times(farm: &Path) -> HashMap<String, i64> {

@@ -322,11 +322,26 @@ fn cmp_child(a: &Task, b: &Task) -> Ordering {
 /// them; everything else is pruned. Mirrors Python `tree.build_tree`.
 /// The global `query`, when set, is one more content filter: a yak must match
 /// it as well as the spec.
+#[cfg(test)]
 pub fn build<'a>(
     all: &'a [Task],
     spec: &FilterSpec,
     query: Option<&str>,
     farm: FamilyScope,
+) -> Vec<Row<'a>> {
+    build_with(all, spec, query, farm, &|t, q| {
+        query_matches(Item::Yak(t), q)
+    })
+}
+
+/// [`build`] with the rule that keeps a yak for the query chosen: the TUI's
+/// puts the index's narrowing in front of [`query_matches`].
+pub fn build_with<'a>(
+    all: &'a [Task],
+    spec: &FilterSpec,
+    query: Option<&str>,
+    farm: FamilyScope,
+    matches: &dyn Fn(&Task, &str) -> bool,
 ) -> Vec<Row<'a>> {
     let by_id: HashMap<&str, &Task> = all.iter().map(|t| (t.id.as_str(), t)).collect();
 
@@ -382,8 +397,7 @@ pub fn build<'a>(
             .iter()
             .copied()
             .filter(|&tid| {
-                spec.matches(by_id[tid], &resolved)
-                    && query.is_none_or(|q| query_matches(Item::Yak(by_id[tid]), q))
+                spec.matches(by_id[tid], &resolved) && query.is_none_or(|q| matches(by_id[tid], q))
             })
             .collect()
     } else {
