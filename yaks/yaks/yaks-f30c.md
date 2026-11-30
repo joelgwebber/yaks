@@ -5,7 +5,7 @@ status: shaving
 type: feature
 priority: 2
 created: '2026-11-30T14:37:13Z'
-updated: '2026-11-30T15:17:53Z'
+updated: '2026-11-30T15:24:15Z'
 parent: yaks-da00
 tags:
 - cli
@@ -66,3 +66,9 @@ Decision: which kinds each verb writes. `show`, `refs`, `path` read every kind (
 *addr-1*
 
 Decision: on a document, `update` takes `--set`/`--unset`, `--description`/`--description-file` (the body, as `dok set --body`), `--old`/`--new` (and `-file`), `--if-hash`, and also `--title`, `--type`, `--add-tag`, `--remove-tag` as sugar for those fields (as `bulk --kind dok` already does). It refuses the yak-only flags (`--priority`, `--source`, `--pr`, `--remove-pr`, `--verify`, `--due`, `--every`, `--wake`, `--note`, `--note-file`, `--meta`, `--commit`) naming them; on a yak it refuses `--old`/`--new`/`--if-hash`. Rejected: refusing title/type/tags on a document too (they are a dok's own fields, and refusing them would make agents fall back to `--set title=`).
+
+#### 2026-11-30T15:24:15Z
+
+*addr-1*
+
+Checkpoint: the resolver (`src/address.rs`), `Cap::Attachments`, `relocate::Move::DocAttachment`, `Farm::{rename_attachment_of, promote_of, document_hashed, attachments_of}` and the dispatch for show/update/mv/refs/path/attach/attachment are in and build. In a scratch farm I ran show/update/attach/attachment list/rename/promote/mv/refs/path on a dok, and the refusals on a source and with cross-kind flags; output was as designed. Next: integration tests, the existing test suite, then docs and skills.
