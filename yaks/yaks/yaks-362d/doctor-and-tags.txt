@@ -1,0 +1,13 @@
+$ yaks dok new doks/due.md --set due=2026-12-01 --set tags=wobble
+Found 1 farm-integrity issue:
+
+Schema mismatch (fields that do not fit schemas/<type>.md, or have behaviour their kind lacks):
+  doks/due.md: `due:` has behaviour only on kinds with recurrence and needs (yak); a dok has none, so it does nothing here (drop it, or rename it if it is plain data)
+
+$ yaks tags
+cli     Commands and flags  (1 yak)
+tui     The interactive TUI  (2 yaks, 1 dok)
+design  A design pass  (1 dok)
+
+In use, not in the vocabulary:
+wobble  1 dok
