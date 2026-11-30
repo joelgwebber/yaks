@@ -39,6 +39,7 @@ mod migrate10;
 mod model;
 mod preflight;
 mod privatefarm;
+mod query;
 mod recur;
 mod refs;
 mod release;
@@ -101,7 +102,7 @@ struct FilterFlags {
     #[arg(long)]
     status: Vec<String>,
     #[arg(long = "type")]
-    kind: Vec<String>,
+    types: Vec<String>,
     #[arg(long)]
     priority: Vec<u8>,
     /// Keep only yaks with any of these tags. Repeatable; ORs. Comma- or
@@ -112,8 +113,22 @@ struct FilterFlags {
     /// Keep only yaks in these herds (id prefixes). Repeatable; ORs.
     #[arg(long)]
     herd: Vec<String>,
+    /// A text query: words (all must appear, whole words), `"a phrase"`
+    /// (consecutive, across line breaks), `-word` (must not appear) and
+    /// `field:value` scopes. Case and accents are ignored; frontmatter is
+    /// searched too. `tag:` `type:` `status:` `kind:` `herd:` `priority:`
+    /// test the field for equality, as `--where` does.
     #[arg(long)]
     search: Option<String>,
+    /// A field predicate, `KEY=[OP]VALUE`, on any frontmatter key
+    /// (repeatable, ANDed): `key=x` equals (ignoring case and accents; a list
+    /// matches when any item does), `key=~x` contains, `key=<x` `<=` `>`
+    /// `>=` compare (numbers numerically, otherwise as text, so YYYY-MM-DD
+    /// dates order right), `key=!x` does not equal (a missing field
+    /// matches), `key=` is missing or empty. A dotted key is an error:
+    /// fields are flat.
+    #[arg(long = "where", value_name = "KEY=[OP]VALUE")]
+    where_: Vec<String>,
     /// Keep only yaks whose `source:` is exactly this URL (dead ones too with
     /// `--all`): find the yak for an external issue or pull request.
     #[arg(long, value_name = "URL")]
@@ -141,11 +156,12 @@ impl FilterFlags {
     /// implicit target.
     fn any_set(&self) -> bool {
         !self.status.is_empty()
-            || !self.kind.is_empty()
+            || !self.types.is_empty()
             || !self.priority.is_empty()
             || !self.tag.is_empty()
             || !self.herd.is_empty()
             || self.search.is_some()
+            || !self.where_.is_empty()
             || self.source.is_some()
             || self.ready
             || self.tangled
@@ -169,9 +185,19 @@ struct RollupArgs {
 #[derive(Subcommand)]
 enum Command {
     /// List tasks (non-dead by default; --all also includes dead).
+    ///
+    /// `--kind dok|session|source` (repeatable; `yak` is the default) lists
+    /// documents of those kinds instead or as well, narrowed by the same
+    /// flags: `--where`, `--search`, `--tag`, `--type` and `--status` read
+    /// any document's fields; the yak relations (`--ready`, `--tangled`,
+    /// `--parent-of`) hold only for yaks.
     List {
         #[command(flatten)]
         filter: FilterFlags,
+        /// The kinds to list: yak (the default), dok, session, source.
+        /// Repeatable.
+        #[arg(long, value_name = "KIND")]
+        kind: Vec<String>,
         #[arg(long)]
         all: bool,
         /// Only yaks with a `due:`, sorted by it (soonest first).
@@ -412,11 +438,26 @@ enum Command {
         #[arg(long)]
         json: bool,
     },
-    /// Substring search over id/title/description.
+    /// Search yaks (or other kinds) with a text query, best match first.
+    ///
+    /// The query is words (all must appear, as whole words; case and accents
+    /// ignored), `"a phrase"` (consecutive words, across line breaks),
+    /// `-word` (must not appear) and `field:value` scopes (`title:crash`,
+    /// `source:123`, any frontmatter key; `tag:` `type:` `status:` `kind:`
+    /// `herd:` `priority:` test the field for equality). The id, title,
+    /// tags, every frontmatter field and the body (notes included) are
+    /// searched. Dead yaks are included: a search is a lookup; narrow with
+    /// `--status` or `-status:dead`. Ranked: an id prefix first, then
+    /// matches in the title, tags, then elsewhere. `--kind` searches doks,
+    /// session notes or sources too (`yaks find` reports matching lines).
     Search {
         query: String,
         #[command(flatten)]
         filter: FilterFlags,
+        /// The kinds to search: yak (the default), dok, session, source.
+        /// Repeatable.
+        #[arg(long, value_name = "KIND")]
+        kind: Vec<String>,
         #[arg(long)]
         json: bool,
     },
@@ -424,8 +465,14 @@ enum Command {
     /// text and sessions.
     ///
     /// Reads the files directly (no index) and prints one line per match,
-    /// `path:line: text`, grouped by file under its title. The match ignores
-    /// case and is a literal substring unless `--regex`. Searches yak files
+    /// `path:line: text`, grouped by file under its title. The pattern is a
+    /// text query, as `yaks search` takes: whole words, case and accents
+    /// ignored (`cafe` finds `café`), `"a phrase"` (found across a line
+    /// break, reported on the line it starts), `-word` (files without it)
+    /// and `field:value` scopes on the file's frontmatter (`type:topic`,
+    /// `tag:cli`). `--regex` and `--case-sensitive` search line by line
+    /// instead (a regular expression; a literal substring, case exact).
+    /// Searches yak files
     /// (title, description, notes), doks (frontmatter and body), a source's
     /// file (`sources/<id>.md`) and the text files beside it, and
     /// `sessions/**.md`. `--scope` keeps paths under a prefix (`doks/topics/`,
@@ -435,7 +482,7 @@ enum Command {
     /// `grep`. `yaks search` is the quick yak-only lookup with the shared
     /// filters.
     Find {
-        /// The text to find (a regular expression with `--regex`).
+        /// The text query (a regular expression with `--regex`).
         pattern: String,
         /// Treat the pattern as a regular expression: `. [a-z] \d \w \s \b ^ $
         /// ( ) | * + ? {n,m}`.
@@ -448,7 +495,8 @@ enum Command {
         /// Only this kind of file (repeatable).
         #[arg(long, value_parser = ["yaks", "doks", "sources", "sessions"])]
         kind: Vec<String>,
-        /// Match case exactly (the default ignores case).
+        /// Match case exactly: a literal, line-based substring (the default
+        /// is a text query that ignores case and accents).
         #[arg(long)]
         case_sensitive: bool,
         /// Ignore case. This is already the default; accepted like grep's `-i`.
@@ -1306,6 +1354,20 @@ enum Command {
         /// `--request`). `-` reads it from stdin.
         #[arg(long, requires = "request")]
         note: Option<String>,
+        /// Set a frontmatter field on every match (`key=value`, repeatable;
+        /// on a yak not a built-in key, as `update --set`).
+        #[arg(long, value_name = "KEY=VALUE")]
+        set: Vec<String>,
+        /// Remove a frontmatter field from every match (repeatable).
+        #[arg(long, value_name = "KEY")]
+        unset: Vec<String>,
+        /// Which kind to edit: `yak` (the default) or `dok`. On doks the
+        /// filter flags read the dok's fields (`--where`, `--type`, `--tag`,
+        /// `--search`) and the edits are `--add-tag`, `--remove-tag`,
+        /// `--set-type`, `--set` and `--unset`. Session notes and sources are
+        /// refused: yaks writes their frontmatter.
+        #[arg(long, value_name = "KIND", default_value = "yak")]
+        kind: String,
         /// Actually apply the mutation. Without it, this is a dry run.
         #[arg(long)]
         commit: bool,
@@ -1864,10 +1926,22 @@ enum SessionAction {
         json: bool,
     },
     /// List session notes, oldest first: path, day, actor, verdicts, title.
+    ///
+    /// `--since` and `--where` narrow it through the shared query
+    /// (`--since 2026-11-01` is `--where day=>=2026-11-01`), reviewed or not
+    /// unless `--unreviewed`.
     List {
         /// Only agents' own notes nobody has reviewed yet (no `promoted:`).
         #[arg(long)]
         unreviewed: bool,
+        /// Only notes whose `day` is on or after this date (YYYY-MM-DD, or a
+        /// duration back from today: 7d, 2w).
+        #[arg(long, value_name = "DATE")]
+        since: Option<String>,
+        /// A field predicate on the note's frontmatter, as the shared
+        /// `--where` (repeatable, ANDed): `actor=qtree-1`, `failed=>0`.
+        #[arg(long = "where", value_name = "KEY=[OP]VALUE")]
+        where_: Vec<String>,
         #[arg(long)]
         json: bool,
     },
@@ -2105,12 +2179,14 @@ enum DokAction {
     /// List doks whose fields match: `--type T`, `--where key=value`
     /// (repeatable, ANDed).
     ///
-    /// A plain value matches exactly; a list field matches when any item
-    /// does. Operators in front of the value: `key=~text` contains (ignoring
-    /// case), `key=<x` `key=<=x` `key=>x` `key=>=x` compare (numbers
-    /// numerically, otherwise as text, so YYYY-MM-DD dates order right),
-    /// `key=!x` does not equal x (a missing field matches), `key=` is
-    /// missing or empty.
+    /// A plain value matches equal text, ignoring case and accents; a list
+    /// field matches when any item does. Operators in front of the value:
+    /// `key=~text` contains (ignoring case and accents), `key=<x` `key=<=x`
+    /// `key=>x` `key=>=x` compare (numbers numerically, otherwise as text, so
+    /// YYYY-MM-DD dates order right), `key=!x` does not equal x (a missing
+    /// field matches), `key=` is missing or empty. Fields are flat: a dotted
+    /// key (`a.b=x`) is an error. The same tests as the shared `--where`
+    /// (`yaks list --kind dok --where ...`).
     ///
     /// `--rows` lists the rows of matching table doks instead (the first
     /// markdown table in each, one row per line), filtered by the same
@@ -2362,12 +2438,27 @@ fn main() -> Result<()> {
     match cli.command {
         Command::List {
             filter,
+            kind,
             all,
             due,
             before,
             json,
         } => {
-            let mut rows = farm.list(build_spec(filter), all)?;
+            let kinds = parse_kinds(&kind)?;
+            let spec = build_spec(filter)?;
+            if kinds != [query::Kind::Yak] {
+                if due {
+                    anyhow::bail!("--due lists yaks; drop --kind");
+                }
+                let rows = if kinds.contains(&query::Kind::Yak) {
+                    farm.list(spec.clone(), all)?
+                } else {
+                    Vec::new()
+                };
+                let docs = query_docs(&farm, &spec, &kinds, all)?;
+                return render_mixed(&rows, &docs, json, zone);
+            }
+            let mut rows = farm.list(spec, all)?;
             if due {
                 let before = before
                     .as_deref()
@@ -2384,14 +2475,29 @@ fn main() -> Result<()> {
             render_rows(&rows, json, "No tasks found.", zone)?;
         }
         Command::Search {
-            query,
+            query: q,
             filter,
+            kind,
             json,
         } => {
-            let mut spec = build_spec(filter);
-            spec.search = Some(query);
-            let rows = farm.list(spec, false)?;
-            render_rows(&rows, json, "No tasks found.", zone)?;
+            let kinds = parse_kinds(&kind)?;
+            let mut spec = build_spec(filter)?;
+            spec.search = Some(q.clone());
+            let text = query::text(&q, false);
+            let mut rows = if kinds.contains(&query::Kind::Yak) {
+                farm.list(spec.clone(), true)?
+            } else {
+                Vec::new()
+            };
+            // Best first; `list` order (status, then id) breaks ties.
+            rows.sort_by_cached_key(|t| std::cmp::Reverse(query::rank(&text, t)));
+            if kinds == [query::Kind::Yak] {
+                render_rows(&rows, json, "No tasks found.", zone)?;
+            } else {
+                let mut docs = query_docs(&farm, &spec, &kinds, true)?;
+                docs.sort_by_cached_key(|d| std::cmp::Reverse(query::rank(&text, d)));
+                render_mixed(&rows, &docs, json, zone)?;
+            }
         }
         Command::Find {
             pattern,
@@ -2403,12 +2509,25 @@ fn main() -> Result<()> {
             json,
         } => {
             let fold = !case_sensitive;
-            let pattern = if regex {
-                find::Pattern::regex(&pattern, fold)
+            let search = if regex {
+                find::Search::Lines(
+                    find::Pattern::regex(&pattern, fold)
+                        .map_err(|e| anyhow::anyhow!("invalid pattern: {e}"))?,
+                )
+            } else if case_sensitive {
+                find::Search::Lines(
+                    find::Pattern::literal(&pattern, false)
+                        .map_err(|e| anyhow::anyhow!("invalid pattern: {e}"))?,
+                )
             } else {
-                find::Pattern::literal(&pattern, fold)
-            }
-            .map_err(|e| anyhow::anyhow!("invalid pattern: {e}"))?;
+                let node = query::text(&pattern, false);
+                if node.is_all() {
+                    anyhow::bail!(
+                        "the pattern has no words to search for (use --regex for punctuation)"
+                    );
+                }
+                find::Search::Query(node)
+            };
             let kinds = kind
                 .iter()
                 .map(|k| match k.as_str() {
@@ -2421,7 +2540,7 @@ fn main() -> Result<()> {
             let hits = find::find(
                 farm.root(),
                 &find::Options {
-                    pattern,
+                    search,
                     scopes,
                     kinds,
                 },
@@ -2441,7 +2560,7 @@ fn main() -> Result<()> {
             by,
             json,
         } => {
-            let entries = farm.log(build_spec(filter), since.as_deref(), by.as_deref())?;
+            let entries = farm.log(build_spec(filter)?, since.as_deref(), by.as_deref())?;
             render_log(&entries, json)?;
         }
         Command::Show { id, json } => {
@@ -2997,7 +3116,7 @@ fn main() -> Result<()> {
             }
         }
         Command::Next { filter, json } => {
-            let rows = farm.next(build_spec(filter))?;
+            let rows = farm.next(build_spec(filter)?)?;
             if json {
                 json::print(&json::tasks_array(&rows, zone))?;
             } else if rows.is_empty() {
@@ -3010,7 +3129,7 @@ fn main() -> Result<()> {
             }
         }
         Command::Tangled { filter, json } => {
-            let rows = farm.tangled(build_spec(filter))?;
+            let rows = farm.tangled(build_spec(filter)?)?;
             if json {
                 json::print(&json::tangled_array(&rows, zone))?;
             } else if rows.is_empty() {
@@ -3336,7 +3455,7 @@ fn main() -> Result<()> {
             audience,
             json,
         } => {
-            let rows = farm.inbox(build_spec(filter))?;
+            let rows = farm.inbox(build_spec(filter)?)?;
             render_inbox(&rows, audience, json, zone)?;
         }
         Command::Wait {
@@ -3358,7 +3477,7 @@ fn main() -> Result<()> {
             if opts.interval.is_zero() {
                 anyhow::bail!("--interval must be at least 1s");
             }
-            let spec = build_spec(filter);
+            let spec = build_spec(filter)?;
             let keep = |t: &Task| match audience {
                 Some(Audience::Human) => t.awaiting_human(),
                 Some(Audience::Agent) => t.awaiting_agent(),
@@ -3714,8 +3833,13 @@ fn main() -> Result<()> {
             unparent,
             request,
             note,
+            set,
+            unset,
+            kind,
             commit,
         } => {
+            let kind = query::Kind::parse(&kind)
+                .ok_or_else(|| anyhow::anyhow!("--kind {kind:?}: expected yak or dok"))?;
             // Safety rule 1: never operate on the whole farm implicitly.
             if !filter.any_set() {
                 eprintln!(
@@ -3733,27 +3857,45 @@ fn main() -> Result<()> {
             let add_tag = normalize_tags(&add_tag);
             let remove_tag = normalize_tags(&remove_tag);
             warn_unknown_tags(farm.root(), &add_tag);
+            if kind != query::Kind::Yak {
+                return bulk_docs(
+                    &farm,
+                    kind,
+                    filter,
+                    BulkDocEdit {
+                        add_tag,
+                        remove_tag,
+                        set_type,
+                        set,
+                        unset,
+                    },
+                    set_priority.is_some() || reparent.is_some() || unparent || request.is_some(),
+                    commit,
+                );
+            }
+            let fields = parse_field_args(&set, &unset)?;
             let does_field_edit = !add_tag.is_empty()
                 || !remove_tag.is_empty()
                 || set_priority.is_some()
-                || set_type.is_some();
+                || set_type.is_some()
+                || !fields.is_empty();
             let does_reparent = unparent || reparent.is_some();
             // Safety rule 2: require at least one mutation flag.
             if !does_field_edit && !does_reparent && request.is_none() {
                 eprintln!(
-                    "error: bulk requires at least one mutation flag (--add-tag/--remove-tag/--set-priority/--set-type/--reparent/--unparent/--request)"
+                    "error: bulk requires at least one mutation flag (--add-tag/--remove-tag/--set-priority/--set-type/--set/--unset/--reparent/--unparent/--request)"
                 );
                 std::process::exit(1);
             }
             let note = resolve_text("--note", note, None, &mut StdinText::real())?;
 
-            let rows = farm.list(build_spec(filter), false)?;
+            let rows = farm.list(build_spec(filter)?, false)?;
             if rows.is_empty() {
                 println!("No yaks matched the filter; nothing to do.");
                 return Ok(());
             }
             let ids: Vec<String> = rows.iter().map(|t| t.id.clone()).collect();
-            let mutation = describe_bulk_mutation(
+            let mut mutation = describe_bulk_mutation(
                 &add_tag,
                 &remove_tag,
                 set_priority,
@@ -3763,6 +3905,14 @@ fn main() -> Result<()> {
                 request,
                 note.as_deref(),
             );
+            if !fields.is_empty() {
+                let f = describe_field_edits(&fields);
+                mutation = if mutation.is_empty() {
+                    f
+                } else {
+                    format!("{mutation}; {f}")
+                };
+            }
 
             // Safety rule 3: dry-run is the default — print and change nothing.
             if !commit {
@@ -3797,7 +3947,7 @@ fn main() -> Result<()> {
                     add_prs: Vec::new(),
                     remove_prs: Vec::new(),
                     verify: None,
-                    fields: Vec::new(),
+                    fields,
                     note: None,
                     meta: Vec::new(),
                     actor: None,
@@ -3813,7 +3963,7 @@ fn main() -> Result<()> {
             }
         }
         Command::Rollup(args) => {
-            let (groups, unsourced) = farm.rollup(&build_spec(args.filter))?;
+            let (groups, unsourced) = farm.rollup(&build_spec(args.filter)?)?;
             if args.keys {
                 let mut seen = std::collections::HashSet::new();
                 let keys: Vec<String> = groups
@@ -4073,7 +4223,7 @@ fn run_path(
         return Ok(1);
     }
     if ids.is_empty() {
-        for p in farm.paths(build_spec(filter), all)? {
+        for p in farm.paths(build_spec(filter)?, all)? {
             writeln!(out, "{}", p.display())?;
         }
         return Ok(0);
@@ -4101,10 +4251,18 @@ fn parse_wait_duration(flag: &str, s: &str) -> Result<std::time::Duration> {
         })
 }
 
-fn build_spec(f: FilterFlags) -> FilterSpec {
-    FilterSpec {
+/// The shared filter flags as a [`FilterSpec`] (the query tree's builder).
+/// Fails on a malformed `--where`.
+fn build_spec(f: FilterFlags) -> Result<FilterSpec> {
+    let wheres = f
+        .where_
+        .iter()
+        .map(|w| query::Where::parse(w).map_err(anyhow::Error::msg))
+        .collect::<Result<Vec<_>>>()?;
+    Ok(FilterSpec {
+        wheres,
         statuses: f.status.iter().filter_map(|s| parse_status(s)).collect(),
-        types: f.kind,
+        types: f.types,
         priorities: f.priority,
         tags: normalize_tags(&f.tag),
         herds: f.herd,
@@ -4116,7 +4274,7 @@ fn build_spec(f: FilterFlags) -> FilterSpec {
         needs_only: f.needs,
         run_on: f.run_on,
         parent: f.parent_of,
-    }
+    })
 }
 
 fn parse_status(s: &str) -> Option<Status> {
@@ -4729,6 +4887,111 @@ fn describe_bulk_mutation(
     parts.join("; ")
 }
 
+/// `set k=v; unset k` for a dry run's mutation line.
+fn describe_field_edits(fields: &[(String, fields::Value)]) -> String {
+    fields
+        .iter()
+        .map(|(k, v)| match v {
+            fields::Value::Null => format!("unset {k}"),
+            v => format!("set {k}={}", v.to_json()),
+        })
+        .collect::<Vec<_>>()
+        .join("; ")
+}
+
+/// The field edits `bulk --kind dok` makes.
+struct BulkDocEdit {
+    add_tag: Vec<String>,
+    remove_tag: Vec<String>,
+    set_type: Option<String>,
+    set: Vec<String>,
+    unset: Vec<String>,
+}
+
+/// `bulk` on documents: the filter flags as the one query over the doks,
+/// then each match's fields edited through `dok set`'s path (dry run unless
+/// `commit`).
+fn bulk_docs(
+    farm: &Farm,
+    kind: query::Kind,
+    filter: FilterFlags,
+    edit: BulkDocEdit,
+    yak_only_flags: bool,
+    commit: bool,
+) -> Result<()> {
+    if kind != query::Kind::Dok {
+        anyhow::bail!(
+            "bulk edits yaks and doks; {}s' frontmatter is yaks' to write",
+            kind.name()
+        );
+    }
+    if yak_only_flags {
+        anyhow::bail!(
+            "--set-priority, --reparent, --unparent and --request are yak edits; drop them or --kind"
+        );
+    }
+    let mut fields = parse_dok_fields(&edit.set, &edit.unset)?;
+    if let Some(t) = &edit.set_type {
+        fields.push(("type".into(), fields::Value::Plain(t.clone())));
+    }
+    if fields.is_empty() && edit.add_tag.is_empty() && edit.remove_tag.is_empty() {
+        anyhow::bail!(
+            "bulk requires at least one mutation flag (--add-tag/--remove-tag/--set-type/--set/--unset)"
+        );
+    }
+    let spec = build_spec(filter)?;
+    let docs = query_docs(farm, &spec, &[kind], true)?;
+    if docs.is_empty() {
+        println!("No doks matched the filter; nothing to do.");
+        return Ok(());
+    }
+    let mut parts = Vec::new();
+    if !edit.add_tag.is_empty() {
+        parts.push(format!("add tags [{}]", edit.add_tag.join(", ")));
+    }
+    if !edit.remove_tag.is_empty() {
+        parts.push(format!("remove tags [{}]", edit.remove_tag.join(", ")));
+    }
+    if !fields.is_empty() {
+        parts.push(describe_field_edits(&fields));
+    }
+    let mutation = parts.join("; ");
+    if !commit {
+        println!("would update {} doks:", docs.len());
+        for d in &docs {
+            println!("  {}  {}", d.dok.path, d.dok.title());
+        }
+        println!("mutation: {mutation}");
+        println!("(dry run — pass --commit to apply)");
+        return Ok(());
+    }
+    println!("updating {} doks: {mutation}", docs.len());
+    for d in &docs {
+        let mut mine = fields.clone();
+        if !edit.add_tag.is_empty() || !edit.remove_tag.is_empty() {
+            let mut tags = d.dok.tags();
+            for t in &edit.add_tag {
+                if !tags.contains(t) {
+                    tags.push(t.clone());
+                }
+            }
+            tags.retain(|t| !edit.remove_tag.contains(t));
+            let v = if tags.is_empty() {
+                fields::Value::Null
+            } else {
+                fields::Value::List(tags.into_iter().map(fields::Value::Plain).collect())
+            };
+            mine.push(("tags".into(), v));
+        }
+        match farm.dok_set(&d.dok.path, &mine, None, None, None)? {
+            Some(done) if done.changed => println!("Updated {}", d.dok.path),
+            Some(_) => println!("No changes to {}", d.dok.path),
+            None => println!("error: no dok {}", d.dok.path),
+        }
+    }
+    Ok(())
+}
+
 /// Which side of the `needs` hand-off `inbox --for` keeps.
 #[derive(Clone, Copy, clap::ValueEnum)]
 enum Audience {
@@ -4787,6 +5050,76 @@ fn render_inbox(
             };
             println!("{}{replied}", fmt_row(t, zone));
         }
+    }
+    Ok(())
+}
+
+/// `--kind` values as kinds; none given is yaks alone.
+fn parse_kinds(names: &[String]) -> Result<Vec<query::Kind>> {
+    if names.is_empty() {
+        return Ok(vec![query::Kind::Yak]);
+    }
+    let mut out = Vec::new();
+    for n in names.iter().flat_map(|n| n.split(',')) {
+        let k = query::Kind::parse(n)
+            .ok_or_else(|| anyhow::anyhow!("--kind {n:?}: expected yak, dok, session or source"))?;
+        if !out.contains(&k) {
+            out.push(k);
+        }
+    }
+    out.sort();
+    Ok(out)
+}
+
+/// The documents of `kinds` (yaks excepted) that `spec` keeps, in kind
+/// then path order.
+fn query_docs(
+    farm: &Farm,
+    spec: &FilterSpec,
+    kinds: &[query::Kind],
+    include_dead: bool,
+) -> Result<Vec<query::Doc>> {
+    let node = spec.node(include_dead);
+    let cx = query::Ctx::empty();
+    Ok(query::load_docs(farm.root(), kinds)?
+        .into_iter()
+        .filter(|d| node.eval(d, &cx))
+        .collect())
+}
+
+/// Yak rows, then document rows (`path  kind  type  title`). JSON: one
+/// array, the yaks as `list --json` has them, then each document as `dok
+/// show --json` has it plus its `kind`.
+fn render_mixed(rows: &[Task], docs: &[query::Doc], json: bool, zone: zone::Zone) -> Result<()> {
+    if json {
+        let mut out: Vec<serde_json::Value> =
+            rows.iter().map(|t| json::task_value(t, zone)).collect();
+        for d in docs {
+            let mut v = json::dok_value(&d.dok, false);
+            if let serde_json::Value::Object(m) = &mut v {
+                m.insert("kind".into(), d.kind.name().into());
+            }
+            out.push(v);
+        }
+        return json::print(&serde_json::Value::Array(out));
+    }
+    if rows.is_empty() && docs.is_empty() {
+        println!("Nothing found.");
+        return Ok(());
+    }
+    for t in rows {
+        println!("{}", fmt_row(t, zone));
+    }
+    let w = docs.iter().map(|d| d.dok.path.len()).max().unwrap_or(0);
+    let tw = docs.iter().map(|d| d.dok.kind().len()).max().unwrap_or(0);
+    for d in docs {
+        println!(
+            "  {:w$}  {:7}  {:tw$}  {}",
+            d.dok.path,
+            d.kind.name(),
+            d.dok.kind(),
+            d.dok.title()
+        );
     }
     Ok(())
 }
@@ -5173,10 +5506,48 @@ fn run_session(farm: &Farm, action: SessionAction) -> Result<()> {
                 print!("{}", sessions::render_saved(&t));
             }
         }
-        SessionAction::List { unreviewed, json } => {
-            let all = sessions::load_all(farm.root())?;
+        SessionAction::List {
+            unreviewed,
+            since,
+            where_,
+            json,
+        } => {
+            let mut parts = Vec::new();
+            if let Some(s) = since {
+                let day = match chrono::NaiveDate::parse_from_str(s.trim(), "%Y-%m-%d") {
+                    Ok(d) => d,
+                    Err(_) => store::parse_since(&s, chrono::Utc::now())
+                        .with_context(|| {
+                            format!(
+                                "--since {s:?}: expected a date (YYYY-MM-DD) or a duration (7d)"
+                            )
+                        })?
+                        .date_naive(),
+                };
+                parts.push(query::Node::Where(query::Where::new(
+                    "day",
+                    query::Op::Ge,
+                    day.format("%Y-%m-%d").to_string(),
+                )));
+            }
+            for w in &where_ {
+                parts.push(query::Node::Where(
+                    query::Where::parse(w).map_err(anyhow::Error::msg)?,
+                ));
+            }
+            let node = query::Node::and(parts);
+            let cx = query::Ctx::empty();
+            let all: Vec<query::Doc> = sessions::load_all(farm.root())?
+                .into_iter()
+                .map(|dok| query::Doc {
+                    kind: query::Kind::Session,
+                    dok,
+                })
+                .collect();
             let rows: Vec<&doks::Dok> = all
                 .iter()
+                .filter(|d| node.eval(*d, &cx))
+                .map(|d| &d.dok)
                 .filter(|d| !unreviewed || sessions::is_unreviewed(d))
                 .collect();
             let verdicts = |d: &doks::Dok| {
@@ -5438,13 +5809,10 @@ fn run_dok(farm: &Farm, action: DokAction) -> Result<()> {
             prefix,
             json,
         } => {
-            let mut tests: Vec<(String, String)> = Vec::new();
-            for w in &where_ {
-                let Some((k, v)) = w.split_once('=') else {
-                    anyhow::bail!("--where {w:?}: expected key=value");
-                };
-                tests.push((k.to_string(), v.to_string()));
-            }
+            let tests = where_
+                .iter()
+                .map(|w| query::Where::parse(w).map_err(anyhow::Error::msg))
+                .collect::<Result<Vec<_>>>()?;
             let all = farm.doks()?;
             let mut out: Vec<serde_json::Value> = Vec::new();
             for p in all
@@ -5452,13 +5820,13 @@ fn run_dok(farm: &Farm, action: DokAction) -> Result<()> {
                 .filter(|p| under(p, &prefix) && kind.as_ref().is_none_or(|k| &p.kind() == k))
             {
                 for row in schemas::table_rows(&p.body) {
-                    if tests.iter().all(|(k, v)| {
+                    if tests.iter().all(|w| {
                         let cells: Vec<String> = row
                             .iter()
-                            .filter(|(c, _)| c == k)
+                            .filter(|(c, _)| query::canonical_key(c) == w.key)
                             .map(|(_, x)| x.clone())
                             .collect();
-                        doks::value_matches(&cells, v)
+                        w.test(&cells)
                     }) {
                         let mut m = serde_json::Map::new();
                         m.insert("dok".into(), p.path.clone().into());
@@ -5496,20 +5864,35 @@ fn run_dok(farm: &Farm, action: DokAction) -> Result<()> {
             prefix,
             json,
         } => {
-            let mut tests: Vec<(String, String)> = Vec::new();
+            // The one query tree: `--type` is `type=<T>`, each `--where` a
+            // field predicate, as `list --kind dok --where` runs it.
+            let mut parts = Vec::new();
             if let Some(k) = kind {
-                tests.push(("type".into(), k));
+                parts.push(query::Node::Where(query::Where::new(
+                    "type",
+                    query::Op::Eq,
+                    k,
+                )));
             }
             for w in &where_ {
-                let Some((k, v)) = w.split_once('=') else {
-                    anyhow::bail!("--where {w:?}: expected key=value");
-                };
-                tests.push((k.to_string(), v.to_string()));
+                parts.push(query::Node::Where(
+                    query::Where::parse(w).map_err(anyhow::Error::msg)?,
+                ));
             }
-            let all = farm.doks()?;
+            let node = query::Node::and(parts);
+            let all: Vec<query::Doc> = farm
+                .doks()?
+                .into_iter()
+                .map(|dok| query::Doc {
+                    kind: query::Kind::Dok,
+                    dok,
+                })
+                .collect();
+            let cx = query::Ctx::empty();
             let rows: Vec<&doks::Dok> = all
                 .iter()
-                .filter(|p| under(p, &prefix) && tests.iter().all(|(k, v)| doks::matches(p, k, v)))
+                .filter(|d| under(&d.dok, &prefix) && node.eval(*d, &cx))
+                .map(|d| &d.dok)
                 .collect();
             if json {
                 json::print(&serde_json::Value::Array(

@@ -160,6 +160,8 @@ pub(crate) fn spec_from_json(d: Option<&Value>) -> FilterSpec {
         herds: str_vec(d.get("herds")),
         // CLI-only (yaks-bdae): saved views never carry it.
         source: None,
+        // CLI-only, like `source`.
+        wheres: Vec::new(),
         search: opt_str("search"),
         ready_only: d
             .get("ready_only")

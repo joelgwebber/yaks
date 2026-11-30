@@ -75,7 +75,7 @@ Never edit a session note's body: it is the record of what happened.
 
 Review reads one note at a time. Reflection reads the run of notes since the last round, reviewed or not, for what only shows across several: a lesson learned twice, turns going worse, friction that keeps coming back. When a person asks, or a recurring yak wakes you for it:
 
-1. Find the round's notes: `yaks session list --json`, keeping those whose `day` is after the last round's (the recurring yak's previous shear note says when; the first round takes the last month).
+1. Find the round's notes: `yaks session list --since <date>`, the day after the last round's (the recurring yak's previous shear note says when; the first round takes `--since 30d`). It lists them reviewed or not.
 2. Read their `## Turns` and `## Lessons`, and compare the verdict counts with the last round's.
 3. **Check last round's fixes.** For each lesson the last round absorbed or escalated (its account lists them), look for that friction in this round's notes and record `recurred` or `gone`. A handful of notes is anecdote, not a score; it is still how you know a fix worked.
 4. **Keep the lessons dok**, `/doks/lessons.md` (below). A lesson goes in when two or more sessions taught it, or when a `failed` or `partial` turn did; a one-off stays in its note. Facts about the project's subject are review's, in subject doks; this dok is how to work. Extend and merge rather than repeat, and bump the `seen:` of a lesson this round saw again.

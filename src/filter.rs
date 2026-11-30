@@ -1,6 +1,11 @@
 //! Shared task filtering + dependency resolution. Semantics: AND across
-//! fields; OR within a
-//! multi-value field; an empty field is unconstrained.
+//! fields; OR within a multi-value field; an empty field is unconstrained.
+//!
+//! A [`FilterSpec`] is the shared filter flags and the TUI drawer's state; it
+//! is a builder of the one query tree ([`crate::query::Node`]): every flag
+//! compiles to a field predicate or a relation there ([`FilterSpec::content`],
+//! [`FilterSpec::scope`]), and one evaluator answers it, for a yak or any
+//! other kind of document.
 //!
 //! A dependency counts as "resolved" when its task is shorn OR dead, so
 //! slaughtering a blocker unblocks its dependents.
@@ -8,6 +13,7 @@
 use std::collections::{HashMap, HashSet};
 
 use crate::model::{Status, Task};
+use crate::query::{self, Ctx, Node, Rel, Where};
 
 const NON_DEAD: [Status; 3] = [Status::Hairy, Status::Shaving, Status::Shorn];
 
@@ -18,6 +24,8 @@ pub struct FilterSpec {
     pub types: Vec<String>,
     pub priorities: Vec<u8>,
     pub tags: Vec<String>,
+    /// A text query ([`crate::query::text`]): words, phrases, `-word`,
+    /// `field:value` scopes, through the shared matcher.
     pub search: Option<String>,
     pub ready_only: bool,
     pub tangled_only: bool,
@@ -32,12 +40,14 @@ pub struct FilterSpec {
     /// Herd scope: keep only yaks whose id prefix is in this set. Empty =
     /// unconstrained; OR within, like the other multi-value fields.
     pub herds: Vec<String>,
-    /// Keep only yaks whose own `source:` is exactly this URL (a yak does not
+    /// Keep only yaks whose own `source:` is this URL (a yak does not
     /// inherit it for this filter, unlike `rollup`).
     pub source: Option<String>,
     /// Keep only open (hairy or shaving) yaks that have a readable `due:`:
     /// the Due view's predicate (yaks-f561). A finished yak is never due.
     pub due_only: bool,
+    /// `--where key=[op]value` field predicates, ANDed (CLI-only).
+    pub wheres: Vec<Where>,
 }
 
 impl FilterSpec {
@@ -54,6 +64,7 @@ impl FilterSpec {
             || self.run_on
             || !self.herds.is_empty()
             || self.source.is_some()
+            || !self.wheres.is_empty()
     }
 
     /// Whether `status` is inside the status scope: the listed statuses, or
@@ -68,56 +79,80 @@ impl FilterSpec {
         }
     }
 
+    /// The content predicates as one query (status and parent scope
+    /// excluded): what [`FilterSpec::matches`] evaluates. Cheap predicates
+    /// come first; the text query and the run-on check, which read the
+    /// whole document, last.
+    pub fn content(&self) -> Node {
+        let mut parts = vec![
+            Node::any_of("type", &self.types),
+            Node::any_of(
+                "priority",
+                &self
+                    .priorities
+                    .iter()
+                    .map(u8::to_string)
+                    .collect::<Vec<_>>(),
+            ),
+            Node::any_of("tags", &self.tags),
+            Node::any_of("herd", &self.herds),
+            Node::any_of("source", &self.source.iter().collect::<Vec<_>>()),
+        ];
+        parts.extend(self.wheres.iter().cloned().map(Node::Where));
+        for (on, r) in [
+            (self.ready_only, Rel::Ready),
+            (self.due_only, Rel::Due),
+            (self.needs_only, Rel::Needs),
+            (self.tangled_only, Rel::Tangled),
+        ] {
+            if on {
+                parts.push(Node::Rel(r));
+            }
+        }
+        if let Some(q) = self.search.as_deref() {
+            parts.push(query::text(q, false));
+        }
+        if self.run_on {
+            parts.push(Node::Rel(Rel::RunOn));
+        }
+        Node::and(parts)
+    }
+
+    /// The status and parent scope: the listed statuses, else every document
+    /// but a dead yak unless `include_dead`; and inside the `--parent-of`
+    /// descendant set when one is given.
+    pub fn scope(&self, include_dead: bool) -> Node {
+        let status = if !self.statuses.is_empty() {
+            let names: Vec<&str> = self.statuses.iter().map(|s| s.as_str()).collect();
+            Node::any_of("status", &names)
+        } else if include_dead {
+            Node::All
+        } else {
+            Node::Rel(Rel::Live)
+        };
+        let parent = if self.parent.is_some() {
+            Node::Rel(Rel::InScope)
+        } else {
+            Node::All
+        };
+        Node::and(vec![status, parent])
+    }
+
+    /// Scope and content together: the whole query a list runs.
+    pub fn node(&self, include_dead: bool) -> Node {
+        Node::and(vec![self.scope(include_dead), self.content()])
+    }
+
     /// Per-task content predicate (ignores status + parent scope), shared by
-    /// `apply` and the tree's focus computation. Mirrors Python
-    /// `FilterSpec.matches`.
+    /// `apply` and the tree's focus computation.
     pub fn matches(&self, t: &Task, resolved: &HashSet<&str>) -> bool {
-        if !self.types.is_empty() && !self.types.iter().any(|k| k == &t.kind) {
-            return false;
-        }
-        if !self.priorities.is_empty() && !self.priorities.contains(&t.priority) {
-            return false;
-        }
-        if !self.tags.is_empty() && !t.tags.iter().any(|l| self.tags.contains(l)) {
-            return false;
-        }
-        if !self.herds.is_empty() {
-            let h = t.id.split('-').next().unwrap_or("");
-            if !self.herds.iter().any(|x| x == h) {
-                return false;
-            }
-        }
-        if self.source.is_some() && t.source != self.source {
-            return false;
-        }
-        if let Some(q) = &self.search {
-            let q = q.to_lowercase();
-            let blob = format!("{} {} {}", t.title, t.body, t.id).to_lowercase();
-            if !blob.contains(&q) {
-                return false;
-            }
-        }
-        let has_unresolved = t.depends_on.iter().any(|d| !resolved.contains(d.as_str()));
-        // An open question (`needs` other than `agent`) is a soft, external
-        // dependency: it keeps a hairy yak out of `next` without being a status
-        // of its own. `needs: agent` (answered) does not block.
-        if self.ready_only && (has_unresolved || t.awaiting_human()) {
-            return false;
-        }
-        if self.due_only && !(t.status.is_open() && crate::recur::due(t).is_some()) {
-            return false;
-        }
-        if self.needs_only && t.needs.is_none() {
-            return false;
-        }
-        if self.tangled_only && !has_unresolved {
-            return false;
-        }
-        // Last: it parses markdown, the most expensive predicate.
-        if self.run_on && !crate::markdown_lint::has_run_on(&t.body) {
-            return false;
-        }
-        true
+        self.content().eval(
+            t,
+            &Ctx {
+                resolved,
+                scope: None,
+            },
+        )
     }
 }
 
@@ -208,25 +243,12 @@ pub fn mask(tasks: &[Task], spec: &FilterSpec, include_dead: bool) -> Vec<bool> 
         };
         descendant_ids(tasks, p, dead_rows)
     });
-
-    tasks
-        .iter()
-        .map(|t| {
-            if !spec.statuses.is_empty() {
-                if !spec.statuses.contains(&t.status) {
-                    return false;
-                }
-            } else if !include_dead && !NON_DEAD.contains(&t.status) {
-                return false;
-            }
-            if let Some(scope) = &scope {
-                if !scope.contains(&t.id) {
-                    return false;
-                }
-            }
-            spec.matches(t, &resolved)
-        })
-        .collect()
+    let node = spec.node(include_dead);
+    let cx = Ctx {
+        resolved: &resolved,
+        scope: scope.as_ref(),
+    };
+    tasks.iter().map(|t| node.eval(t, &cx)).collect()
 }
 
 #[cfg(test)]

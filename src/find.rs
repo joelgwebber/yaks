@@ -7,10 +7,17 @@
 //! line, reported as the farm-relative path, its line number in the file
 //! (frontmatter included, so `path:line` opens at the line) and the line's text.
 //!
-//! Matching is case-insensitive unless asked otherwise. The pattern is a
-//! literal substring, or with `regex` a small regular-expression dialect
-//! (see [`Pattern::regex`]) run by a linear-time matcher: the `regex` crate is
-//! only a transitive dependency, so it is not used here.
+//! A plain pattern is a text query through the shared matcher
+//! ([`crate::query::text`]): whole words, case and accents ignored
+//! (`cafe` finds `café`), `"a phrase"` across line breaks, `-word` keeping
+//! files that lack it, and `field:value` scopes tested on the file's
+//! document (`type:topic`, `tag:cli`, `status:shaving`). A file matches when
+//! the query does; its reported lines are the lines each positive word or
+//! phrase starts on. With `regex` (or `case_sensitive`) the search is
+//! line-based instead: a small regular-expression dialect (see
+//! [`Pattern::regex`]) run by a linear-time matcher, or a literal substring
+//! that matches case exactly; the `regex` crate is only a transitive
+//! dependency, so it is not used here.
 
 use anyhow::{Result, bail};
 use serde_json::{Value, json};
@@ -58,8 +65,16 @@ pub struct Hit {
     pub text: String,
 }
 
+/// What a file is searched with.
+pub enum Search {
+    /// A text query through the shared matcher, over the whole file.
+    Query(crate::query::Node),
+    /// A line-based pattern (`--regex`, `--case-sensitive`).
+    Lines(Pattern),
+}
+
 pub struct Options {
-    pub pattern: Pattern,
+    pub search: Search,
     /// Farm-relative path prefixes (see [`scope_matches`]); empty means everything.
     pub scopes: Vec<String>,
     /// Empty means every kind.
@@ -71,7 +86,7 @@ pub struct Options {
 pub fn find(root: &Path, opts: &Options) -> Vec<Hit> {
     let mut hits = Vec::new();
     for (kind, rel, abs) in candidates(root, opts) {
-        scan(root, kind, &rel, &abs, &opts.pattern, &mut hits);
+        scan(root, kind, &rel, &abs, &opts.search, &mut hits);
     }
     hits
 }
@@ -179,7 +194,7 @@ pub fn scope_matches(scopes: &[String], rel: &str) -> bool {
 }
 
 /// Scan one file; a file that is not UTF-8 text (or has a NUL byte) is skipped.
-fn scan(root: &Path, kind: Kind, rel: &str, abs: &Path, pat: &Pattern, hits: &mut Vec<Hit>) {
+fn scan(root: &Path, kind: Kind, rel: &str, abs: &Path, search: &Search, hits: &mut Vec<Hit>) {
     let Ok(bytes) = std::fs::read(abs) else {
         return;
     };
@@ -188,6 +203,27 @@ fn scan(root: &Path, kind: Kind, rel: &str, abs: &Path, pat: &Pattern, hits: &mu
     }
     let Ok(text) = String::from_utf8(bytes) else {
         return;
+    };
+    let pat = match search {
+        Search::Lines(p) => p,
+        Search::Query(node) => {
+            let lines = query_lines(kind, rel, &text, node);
+            let title = if lines.is_empty() {
+                String::new()
+            } else {
+                title_of(root, kind, rel, &text)
+            };
+            for (line, at, l) in lines {
+                hits.push(Hit {
+                    path: rel.to_string(),
+                    kind,
+                    title: title.clone(),
+                    line,
+                    text: snippet(l, at),
+                });
+            }
+            return;
+        }
     };
     let mut title: Option<String> = None;
     for (i, line) in text.lines().enumerate() {
@@ -205,6 +241,77 @@ fn scan(root: &Path, kind: Kind, rel: &str, abs: &Path, pat: &Pattern, hits: &mu
             text: snippet(line, at),
         });
     }
+}
+
+/// The lines of `text` a query hits, as `(1-based line, char offset of the
+/// hit in the line, the line)`, or none when the file does not match.
+///
+/// The whole query is tested on the file's document (a yak, or the file read
+/// as a dok), so field scopes and shorthands work; the lines come from the
+/// positive words and phrases (scoped or not) found in the file's text,
+/// read as one field, so a phrase is found across a line break and
+/// reported on the line it starts.
+fn query_lines<'t>(
+    kind: Kind,
+    rel: &str,
+    text: &'t str,
+    node: &crate::query::Node,
+) -> Vec<(usize, usize, &'t str)> {
+    use crate::matcher::{Field, Query};
+    use crate::query::{Ctx, Doc, Kind as QKind, Subject};
+    let doc: Box<dyn Subject> = match kind {
+        Kind::Yaks => match crate::model::Task::parse(text) {
+            Some(t) => Box::new(t),
+            None => return Vec::new(),
+        },
+        Kind::Doks | Kind::Sessions | Kind::Sources => Box::new(Doc {
+            kind: match kind {
+                Kind::Doks => QKind::Dok,
+                Kind::Sessions => QKind::Session,
+                _ => QKind::Source,
+            },
+            dok: doks::Dok::parse(rel, text),
+        }),
+    };
+    if !node.eval(doc.as_ref(), &Ctx::empty()) {
+        return Vec::new();
+    }
+    // Positive words and phrases, scope dropped: where in the file they are.
+    fn words(q: &Query, out: &mut Vec<Query>) {
+        match q {
+            Query::Text(s) | Query::Field { value: s, .. } => out.push(Query::Text(s.clone())),
+            Query::And(v) => v.iter().for_each(|p| words(p, out)),
+            Query::Not(_) | Query::All => {}
+        }
+    }
+    let mut clauses = Vec::new();
+    if let Some(q) = node.text() {
+        words(q, &mut clauses);
+    }
+    let file = [Field::new("text", text)];
+    let mut starts: Vec<usize> = clauses
+        .iter()
+        .filter_map(|q| q.matches(&file))
+        .flat_map(|m| m.hits.into_iter().map(|h| h.range.start))
+        .collect();
+    if clauses.is_empty() {
+        // Only field tests and negations: the file matched; report its top.
+        starts.push(0);
+    }
+    starts.sort_unstable();
+    let mut out: Vec<(usize, usize, &str)> = Vec::new();
+    for at in starts {
+        let line_start = text[..at].rfind('\n').map_or(0, |i| i + 1);
+        let line_no = text[..at].matches('\n').count() + 1;
+        if out.last().is_some_and(|(n, _, _)| *n == line_no) {
+            continue;
+        }
+        let line_end = text[at..].find('\n').map_or(text.len(), |i| at + i);
+        let line = text[line_start..line_end].trim_end_matches('\r');
+        let col = text[line_start..at].chars().count();
+        out.push((line_no, col, line));
+    }
+    out
 }
 
 /// The title shown on a file's group: a yak's, a dok's or session's, and for

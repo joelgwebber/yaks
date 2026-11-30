@@ -50,29 +50,75 @@ impl Item<'_> {
     }
 }
 
-/// Whether `item` matches the query `q` (case-insensitive substring), the one
-/// rule every view applies (design decision 6: what `yaks find` searches):
+/// Whether `item` matches the query `q`, the one rule every view applies:
+/// the shared query ([`crate::query::text`], as-you-type, so the last word is
+/// a prefix), what `yaks search` and `yaks find` run. Words are whole words
+/// (case and accents ignored), `"a phrase"` crosses line breaks, `-word`
+/// excludes, `tag:` `status:` `type:` `kind:` `herd:` test a field and any
+/// other `field:` scope searches inside that field.
 ///
-/// - a yak: its id, title and body (the notes are in the body);
-/// - a document: its title, path, kind and tags, and its text (a dok's file,
-///   a source's file: [`DoksEntry::text`]);
+/// - a yak: its id, title, tags, every frontmatter field and its body (the
+///   notes are in the body);
+/// - a document: its path, title, kind and tags, its frontmatter fields and
+///   body ([`DoksEntry::text`], the file as `yaks find` reads it);
 /// - a shed: its name. A shed also stays when a yak of it matches; that is the
 ///   tree rule, applied where the shed's rows are built;
 /// - a place: its link destination (which holds the file's name).
 pub fn query_matches(item: Item<'_>, q: &str) -> bool {
-    let q = q.to_lowercase();
-    let has = |s: &str| s.to_lowercase().contains(&q);
+    use crate::matcher::Field;
+    use crate::query::{self, Ctx, Doc, Kind, Loose};
+    let node = query::text(q, true);
+    if node.is_all() {
+        return true;
+    }
+    let cx = Ctx::empty();
     match item {
-        Item::Yak(t) => has(&t.id) || has(&t.title) || has(&t.body),
+        Item::Yak(t) => node.eval(t, &cx),
         Item::Doc(e) => {
-            has(&e.title)
-                || has(&e.path)
-                || has(&e.kind)
-                || e.tags.iter().any(|t| has(t))
-                || e.text.contains(&q)
+            // Reject on the entry's own text before parsing it.
+            let mut raw = vec![e.path.as_str(), e.title.as_str(), e.kind.as_str(), &e.text];
+            raw.extend(e.tags.iter().map(String::as_str));
+            raw.extend(["dok", "session", "source"]);
+            if node.text().is_some_and(|q| !query::may_match(q, &raw)) {
+                return false;
+            }
+            let kind = match e.group {
+                crate::tui::doks_tab::DocGroup::Dok => Kind::Dok,
+                crate::tui::doks_tab::DocGroup::Source => Kind::Source,
+                crate::tui::doks_tab::DocGroup::Session => Kind::Session,
+            };
+            // `text` is the file, lowercased (the matcher folds case
+            // anyway); the entry's own title and tags win, as read.
+            let mut dok = crate::doks::Dok::parse(&e.path, &e.text);
+            dok.path = e.path.clone();
+            dok.fields
+                .set("title", &crate::fields::Value::Str(e.title.clone()));
+            if !e.tags.is_empty() {
+                let tags = e.tags.iter().cloned().map(crate::fields::Value::Str);
+                dok.fields
+                    .set("tags", &crate::fields::Value::List(tags.collect()));
+            }
+            node.eval(&Doc { kind, dok }, &cx)
         }
-        Item::Shed(s) => has(&s.name),
-        Item::Place(dest) => has(&crate::links::percent_decode(dest)),
+        Item::Shed(s) => node.eval(
+            &Loose {
+                kind: Kind::Yak,
+                values: vec![("name", vec![s.name.clone()])],
+                fields: vec![Field::id("name", s.name.clone())],
+            },
+            &cx,
+        ),
+        Item::Place(dest) => {
+            let path = crate::links::percent_decode(dest).to_string();
+            node.eval(
+                &Loose {
+                    kind: Kind::Dok,
+                    values: vec![("path", vec![path.clone()])],
+                    fields: vec![Field::id("path", path)],
+                },
+                &cx,
+            )
+        }
     }
 }
 
@@ -612,5 +658,41 @@ mod tests {
         };
         assert!(!ghost("a"), "the match is bright");
         assert!(ghost("a1"), "its descendant is dim context");
+    }
+
+    /// The `/` rule is the shared query: whole words with the last a prefix,
+    /// accents and case folded, phrases across a line break, frontmatter
+    /// searched, shorthand scopes as field tests (yaks-23c9).
+    #[test]
+    fn query_matches_is_the_shared_query_as_you_type() {
+        let mut y = t("yak-1a2b", Status::Hairy, None);
+        y.title = "Menu for the café".into();
+        y.tags = vec!["TUI".into()];
+        y.source = Some("https://github.com/o/r/issues/123".into());
+        y.doc.body = "The renderer panics when the\nnew row wraps.".into();
+        let m = |q: &str| query_matches(Item::Yak(&y), q);
+        assert!(m("cafe") && m("CAFÉ"));
+        assert!(m("rend"), "the last word is a prefix while typing");
+        assert!(!m("enderer"), "no match inside a word");
+        assert!(m("\"when the new row\""), "a phrase across a line break");
+        assert!(m("123") && m("source:123"), "frontmatter is searched");
+        assert!(m("tag:tui") && !m("tag:tu ") && m("tag:tu"));
+        assert!(m("status:hairy -status:dead") && !m("status:shorn"));
+        assert!(m("yak-1a"), "an id prefix");
+        assert!(m("") && m("   "));
+        let e = DoksEntry {
+            path: "doks/topics/heat.md".into(),
+            title: "Heat pump".into(),
+            kind: "topic".into(),
+            tags: vec!["hvac".into()],
+            group: crate::tui::doks_tab::DocGroup::Dok,
+            text: "---\ntype: topic\ntitle: heat pump\nvendor: mitsubishi\n---\n\ncafé notes.\n"
+                .into(),
+        };
+        let d = |q: &str| query_matches(Item::Doc(&e), q);
+        assert!(d("cafe") && d("mitsubishi") && d("vendor:mitsu"));
+        assert!(d("kind:dok type:topic tag:hvac") && !d("kind:yak"));
+        assert!(d("path:doks/topics") && d("heat"));
+        assert!(query_matches(Item::Place("doks/a%20b.md"), "b.md"));
     }
 }

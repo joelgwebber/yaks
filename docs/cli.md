@@ -74,22 +74,59 @@ Restart a running `yaks tui` afterwards.
 ## Filter flags (shared)
 
 `--status <s>` · `--type <t>` · `--priority <n>` · `--tag <l>` · `--herd <h>`
-(id prefix) · `--search <text>` · `--source <url>` (the yak whose own `source:` is exactly that URL) · `--parent-of <id>` (descendants at any depth) · `--ready` ·
+(id prefix) · `--search <query>` · `--where <key=[op]value>` · `--source <url>` (the yak whose own `source:` is that URL) · `--parent-of <id>` (descendants at any depth) · `--ready` ·
 `--tangled` · `--needs` (any `needs` value, `human` or `agent`) · `--run-on` (the description or a note has
 run-on lines: adjacent lines that markdown joins into one paragraph, which a tidy splits into blocks; a hard
-break, a list or a code fence is not run-on). They compose, and back `list`, `search`, `log`, and the
+break, a list or a code fence is not run-on). They compose (AND across flags, OR within a repeated
+flag), and back `list`, `search`, `next`, `tangled`, `path`, `log`, `inbox`, `rollup` and the
 `bulk` selector.
+
+They all build one [query](#queries): each flag is a field test or a relation. `--status`,
+`--type`, `--priority`, `--tag`, `--herd` and `--source` are equality tests that ignore case
+and accents (`--tag TUI` finds `tui`).
+
+### Queries
+
+One query language and one matcher back `--search`, `yaks search`, `yaks find`, the TUI `/`
+and the pickers.
+
+- **Words** are ANDed and must appear as whole words: case and accents are ignored (`cafe`
+  finds `café`, `strasse` finds `Straße`), and a word never matches inside another (`earch`
+  does not find `search`). An identifier is found whole or by its parts: `issues/123`, `123`,
+  `yaks-ca59`, `ca59`. In the TUI and the pickers the last word is a prefix while you type.
+- **`"a phrase"`** is consecutive words, across line breaks and punctuation (not across two
+  fields).
+- **`-word`** (or `-"a phrase"`, `-tag:x`) excludes.
+- **`field:value`** looks in one field: `title:crash`, `source:123`, any frontmatter key.
+  `tag:` `type:` `status:` `kind:` `herd:` `priority:` are equality tests, as the flags are
+  (`tag:ui` does not find a `ui-design` tag).
+- What is searched: a yak's id, title, tags, every frontmatter field and body (notes
+  included); a document's path, title, kind, tags, frontmatter and body.
+
+`--where key=[op]value` tests one frontmatter field (repeatable, ANDed), on any kind:
+
+| Form | Matches |
+|---|---|
+| `key=x` | some value equals `x`, ignoring case and accents (a list matches when any item does) |
+| `key=~x` | some value contains `x`, ignoring case and accents |
+| `key=<x` `key=<=x` `key=>x` `key=>=x` | compares: numbers numerically, otherwise as text, so `YYYY-MM-DD` dates order right |
+| `key=!x` | no value equals `x` (a missing field matches) |
+| `key=` | the field is missing or empty |
+
+Keys: any frontmatter key, plus `kind` (`yak`, `dok`, `session`, `source`), `herd`, `path`;
+`tag`/`label` mean `tags`, `deps` means `depends_on`. A dotted key (`a.b=x`) is an error:
+fields are flat. A field holding a map has no value (`key=` matches it).
 
 ## Read / query
 
 | Command | What it does |
 |---|---|
-| `list` | List tasks (non-dead by default; `--all` includes dead). Status renders as `[H]`/`[S]`/`[N]`/`[X]` — hairy / shaving / shor**n** / dead. `--due [--before <date>]` keeps the yaks with a `due:`, soonest first; a hairy or shaving one past it reads `overdue`. [Due dates](#due-dates-and-recurring-yaks) |
+| `list` | List tasks (non-dead by default; `--all` includes dead). Status renders as `[H]`/`[S]`/`[N]`/`[X]` — hairy / shaving / shor**n** / dead. `--due [--before <date>]` keeps the yaks with a `due:`, soonest first; a hairy or shaving one past it reads `overdue`. `--kind dok\|session\|source` (repeatable, or `--kind yak,dok`) lists those documents through the same filter flags, one `path  kind  type  title` row each (`--json`: the yaks, then each document as `dok show --json` gives it plus `kind`); the yak relations (`--ready`, `--tangled`, `--parent-of`) hold only for yaks. [Due dates](#due-dates-and-recurring-yaks) · [Queries](#queries) |
 | `show <id> [--json]` | Show one yak: fields, references, children, body + notes. [Details](#show) |
 | `path [<id>...]` / `path <filters>` | Print each yak's current file path (absolute, one per line), by id or by the shared filter flags (`--all` adds dead yaks). With neither, prints the farm root this command resolved. [Details](#path) |
 | `next` (alias `ready`) | Hairy yaks whose dependencies are all resolved — the work queue. Leaves out `needs: human`; includes answered yaks (`needs: agent`), marked `✓ answered, awaiting pickup`. [Details](#next) |
 | `tangled` (alias `blocked`) | Hairy yaks with at least one unresolved dependency. |
-| `search <text>` | Substring search over id / title / description. |
+| `search <query>` | Search with a [query](#queries), best match first: an id prefix, then title, tag and other hits. Dead yaks are included (narrow with `--status` or `-status:dead`); `--kind dok\|session\|source` searches documents too. |
 | `stats` | Counts by status, type, priority. |
 | `tags [--json]` | The farm's tag vocabulary, each tag with its description and how many yaks, doks, session notes and sources carry it. [Details](#tags) |
 | `sheds [--all]` | Who is working on what: one row per actor (the stamp on notes and moves), read from the farm alone: what it is `shaving`, `asking`, and wrote `recent`ly, `active`/`stale`/`idle`, and how fresh the farm is (`--json` for scripts). Read-only. [Details](#sheds) |
@@ -249,7 +286,9 @@ Exits 0 on a merge (conflicts included), 1 and leaves `<ours>` untouched when it
 
 Filter-driven field edit. **Dry-run by default** — prints the matched set + the mutation and changes nothing without `--commit`.
 
-Requires ≥1 filter flag (never the whole farm) and ≥1 mutation flag (`--add-tag`/`--remove-tag`/`--set-priority`/`--set-type`/`--reparent`/`--unparent`/`--request`). Field edits, reparent, and requests only — no state transitions.
+Requires ≥1 filter flag (never the whole farm) and ≥1 mutation flag (`--add-tag`/`--remove-tag`/`--set-priority`/`--set-type`/`--set key=value`/`--unset key`/`--reparent`/`--unparent`/`--request`). Field edits, reparent, and requests only — no state transitions. `--set`/`--unset` on a yak take any key but a built-in one, as `update --set` does.
+
+`--kind dok` edits doks instead: the filter flags select doks by their fields (`--type`, `--tag`, `--where`, `--search`), and the edits are `--add-tag`, `--remove-tag`, `--set-type`, `--set` and `--unset`, each written as `dok set` writes it. Session notes and sources are refused (yaks writes their frontmatter). Example: `yaks bulk --kind dok --type appliance --where 'renews=<2027-01-01' --add-tag renew-soon --commit`.
 
 `--request tidy|summarize [--note '<extra>']` queues that canned request on every matched yak, exactly as [`request --kind`](#request) does (one `request` per yak). It combines with the field edits or stands alone. A yak awaiting a human is skipped and listed as skipped (answer it instead); the dry run marks it `(awaiting a human: request skipped)`. Example: `yaks bulk --tag docs --request tidy --commit`.
 
@@ -267,7 +306,7 @@ A dok is markdown with YAML frontmatter in OKF's shape: `type:` (`note`, the def
 - `dok set <path> [--set key=value ...] [--unset key ...] [--body ... | --body-file ... | --old TEXT --new TEXT] [--if-hash H]` edits fields (rewriting only those keys), replaces the body, or replaces one exact piece of it. An empty value removes a field. It prints `Updated <path>` (or `No changes to <path>`) and `hash: <h>`, the file's new hash.
   - `--old`/`--new` (or `--old-file`/`--new-file`; `-` reads stdin for one of them, trailing newlines are dropped, `--new ''` deletes) replace `--old` in the body, which must match exactly once: no match, or several, is refused saying how many, and nothing is written. An agent edits one passage without rewriting the body.
   - `--if-hash H` refuses (exit 1, nothing written) unless the file's hash is still `H`, naming the current hash: an edit built from a stale `dok show` never overwrites a newer body. Chain edits by the hash `dok set` prints. It combines with any other flag.
-- `dok query [--type T] [--where key=value ...] [--prefix P]` lists doks whose fields match, all tests ANDed; a list field (`tags`) matches when any item does. A plain value matches exactly; an operator in front of it changes the test: `key=~text` contains (ignoring case), `key=<x` `<=x` `>x` `>=x` compare (numbers numerically, otherwise as text, so `YYYY-MM-DD` dates order correctly: `--where "renews=<2026-12-01"`), `key=!x` is not equal (a missing field, or a list without `x`, matches), and `key=` is missing or empty. The same tests filter `--rows` on a column.
+- `dok query [--type T] [--where key=[op]value ...] [--prefix P]` lists doks whose fields match, all tests ANDed, with the shared [`--where` operators](#queries): `key=x` equals (ignoring case and accents; a list field such as `tags` matches when any item does), `key=~text` contains, `key=<x` `<=x` `>x` `>=x` compare (numbers numerically, otherwise as text, so `YYYY-MM-DD` dates order correctly: `--where "renews=<2026-12-01"`), `key=!x` is not equal (a missing field, or a list without `x`, matches), and `key=` is missing or empty. A dotted key (`engagement.pct=>90`) is an error: fields are flat. The same tests filter `--rows` on a column. `yaks list --kind dok --where ...` runs the same query.
 - `dok row set <dok>#<key> [--set column=value ...]` creates or updates the row of a **table dok** whose first column is `<key>`; `dok row delete <dok>#<key>` removes it. Only the table's lines change: the rest of the dok is kept byte for byte, untouched rows keep their text, a `|` in a value is written `\|` (and read back), and a column the table lacks is appended to the header, the separator and every row (empty cells). A new row goes at the end, or in place when the rows are already sorted by key (ignoring case). Refused, with what to do, when the dok has no table (the first line starting with `|`, followed by a `| --- |` line) or two rows share the key; `--set` cannot change the key column (delete the row and set a new one); a value is one line.
 
 `--set` values parse like `update --set`: `[a, b]` is a list, `{a: b}` a map. `--body -` reads stdin. Editing a dok by hand is fine; `yaks doctor` checks doks (below). `list` and `query` take `--json`.
@@ -313,14 +352,15 @@ The farm's one tag vocabulary: each known tag with its description, then the tag
 
 One search over the farm's prose. It reads yak files (title, description and notes: the whole file), doks (frontmatter and body), each source's file (`sources/<id>.md`, its provenance and text) and the text files beside it (a directory source's tree, a JSON or code original), and `sessions/**.md`. Binary files and files that are not UTF-8 are skipped. It scans the files each time, with no index: on this farm's ~700 yaks (about 10 MB) a search takes about 0.2 s, and on a 160-file Hearth import (1.5 MB of sources) about the same.
 
-- The match ignores case (`--case-sensitive` turns that off; `-i` is accepted and changes nothing). The pattern is a literal substring; `--regex` makes it a regular expression: `. [a-z] [^x] \d \w \s \b ^ $ ( ) (?: ) | * + ? {n,m}`. A pattern with a lookaround, backreference or inline flag is refused. Matching is linear in the line, so a pattern cannot hang.
+- The pattern is a [query](#queries): whole words, case and accents ignored (`find cafe` finds `café`), `"a phrase"` (found across a line break, reported on the line it starts), `-word` (files without it) and `field:value` scopes on the file's document (`type:topic`, `tag:cli`, `status:shaving`). A file is reported when the whole query matches it, at each line where a word or phrase of it starts (line 1 when only field tests or negations matched). A pattern with no letters or digits is refused.
+- `--regex` searches line by line with a regular expression: `. [a-z] [^x] \d \w \s \b ^ $ ( ) (?: ) | * + ? {n,m}`, ignoring case. A pattern with a lookaround, backreference or inline flag is refused. Matching is linear in the line, so a pattern cannot hang. `--case-sensitive` searches line by line for the literal text, case exact (with `--regex`, the expression matches case exactly). `-i` is accepted and changes nothing.
 - `--scope` keeps paths under a prefix of the farm, repeatable: `doks`, `sources`, a herd name (its yaks and its doks), or a longer prefix such as `doks/topics/vec`. A name without a `/` means that directory (`web` does not match `webby/`).
 - `--kind` keeps one kind of file, repeatable.
 - Output is a header per file, `path  title` (the yak's, dok's or source's title), then `path:line: text` per matching line (`line` counts the file's own lines, frontmatter included), text trimmed to about 160 characters around the match. Files come yaks, doks, sources, sessions, each sorted by path.
 - `--json` gives `[{path, kind, title, line, text}]`, `kind` being a `--kind` value; `[]` when nothing matched.
 - Exit 1 when nothing matches, like `grep`; 1 with `error: invalid pattern: ...` when a regex does not parse.
 
-`yaks search` is unchanged: the yak-only lookup over id, title and description, with the shared filters.
+`yaks search` runs the same query over yaks (or `--kind` documents) with the shared filters and lists matching yaks, best first, rather than lines.
 
 ### `source`
 
@@ -341,7 +381,7 @@ A **source** is a snapshot of material from outside the farm, written once and c
 
 ### `session`
 
-`session note --title T (--body - | --body-file F) [--since WHEN] [--harness H]` · `session touched [--since WHEN] [--by ACTOR] [--json]` · `session list [--unreviewed] [--json]` · `session promote <path>...`
+`session note --title T (--body - | --body-file F) [--since WHEN] [--harness H]` · `session touched [--since WHEN] [--by ACTOR] [--json]` · `session list [--unreviewed] [--since DATE] [--where key=[op]value ...] [--json]` · `session promote <path>...`
 
 A **session note** is a short account of one working session, kept so a later review can move what it learned into doks and a weekly reflection can learn from how sessions go. The `yaks-upkeep` skill says when to write one and what goes in it; this is the mechanics.
 
@@ -349,7 +389,7 @@ A **session note** is a short account of one working session, kept so a later re
 - yaks writes the frontmatter: `type: session-review`, `title`, `source: session-note`, `actor`, `person` (git `user.name`), `host`, `harness` (`--harness`, else `delta` or `claude-code` when the environment says so), `thread` (`$YAKS_THREAD`, else the Delta thread id: the way back to the transcript), `day` (the UTC date), `written` (when it was saved, UTC: `2026-11-06T23:30:56Z`) and a count of each verdict. Older notes call that field `reviewed`; yaks still reads it, and does not rewrite those notes. A review's stamp is `promoted`, not `written`.
 - Without a `## Saved` section, yaks writes one before `## Lessons` from `session touched`.
 - `session touched` lists what an actor (you, else `--by`) wrote in the farm since `--since` (`2h`, a date or an RFC 3339 time; default: its latest session note, at most 12 hours back): each yak it created, moved or noted, with a [link to each note](#links), then the doks, sources and schemas its commits created or changed. A hand edit committed with a plain `yaks commit` carries no actor, so it is not listed; `yaks commit --as <actor>` stamps it.
-- `session list` prints path, day, actor, verdict counts and title, oldest first; `--unreviewed` keeps the agents' own notes (`source: session-note`) without `promoted:`.
+- `session list` prints path, day, actor, verdict counts and title, oldest first; `--unreviewed` keeps the agents' own notes (`source: session-note`) without `promoted:`. `--since <date>` keeps the notes whose `day` is on or after it, reviewed or not (a duration such as `7d` counts back from today): a reflection round's notes. `--where` tests any frontmatter field, as the [shared `--where`](#queries) does (`--where actor=qtree-1`).
 - `session promote <path>...` stamps `promoted: <today>` on each, in one commit, once the review has kept what they learned; one already stamped is reported and left alone.
 - `doctor` checks the links in session notes, and `find --kind sessions` searches them.
 

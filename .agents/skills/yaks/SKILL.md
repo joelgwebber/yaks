@@ -221,12 +221,18 @@ Coordinating several agents (`brief`, `land`, `sheds`) is the **yaks-coordinatin
 
 ## Filtering
 
-`list`, `next`, `tangled`, `search`, `path`, `log` and `bulk` share filters: `--status`, `--type`, `--priority`, `--tag`, `--herd` (each repeatable, OR within a flag), `--search Q`, `--source <url>` (the yak for that external issue or PR), `--ready`, `--tangled`, `--needs`, `--run-on` (a body whose lines join into one paragraph), `--parent-of <id>` (its descendants); AND across flags. `--all` includes dead yaks.
+`list`, `next`, `tangled`, `search`, `path`, `log` and `bulk` share filters: `--status`, `--type`, `--priority`, `--tag`, `--herd` (each repeatable, OR within a flag; equality ignoring case and accents), `--search Q`, `--where key=[op]value`, `--source <url>` (the yak for that external issue or PR), `--ready`, `--tangled`, `--needs`, `--run-on` (a body whose lines join into one paragraph), `--parent-of <id>` (its descendants); AND across flags. `--all` includes dead yaks.
+
+- **A query** (`--search`, `yaks search`, `yaks find`, the TUI `/`): words ANDed, whole words (`earch` does not find `search`), case and accents ignored, `"a phrase"` (across line breaks), `-word`, `field:value` (`title:crash`, `source:123`, any frontmatter key; `tag:` `status:` `type:` `kind:` `herd:` test equality). Frontmatter is searched too. `yaks search` includes dead yaks and ranks an id prefix first.
+- **`--where key=[op]value`** tests any frontmatter key: `=x` equals, `=~x` contains, `=<x` `=>=x` compare (dates as `YYYY-MM-DD`), `=!x` not equal (missing matches), `=` missing or empty. Fields are flat: a dotted key is an error.
+- **Any kind:** `list --kind dok|session|source` and `search --kind ...` take the same filters; `bulk --kind dok` edits doks; `session list --since <date>` is a reflection round's notes.
 
 ```sh
 yaks list --type bug --priority 1
 yaks next --tag auth
 yaks bulk --parent-of yak-c3d4 --add-tag spike --commit
+yaks list --where 'due=<2026-12-01' --where tags=!wip
+yaks list --kind dok --type topic --search 'vector -draft'
 ```
 
 **Large farms.** Don't summarize yak files through `ls <farm>/... | xargs`: past a few thousand paths `xargs` splits the list and a total like `xargs wc -l | tail -1` is silently wrong, and an absolute glob fails with "argument list too long". List with `yaks list --json` or `yaks path <filters>` (one path per line); to total, feed one stream to one counter (`yaks path --status shorn | xargs cat | wc -l`, never `xargs wc` or `find -exec wc {} +`, which print a total per batch).

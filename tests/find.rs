@@ -154,13 +154,13 @@ fn finds_each_kind_with_path_line_and_title() {
         out.contains("web/doks/field-notes.md:4: Nothing here but the QUOKKA."),
         "{out}"
     );
+    // Whole words: `quokka` is not `Quokkas` (`find quokkas` finds it).
+    assert!(!out.contains("Quokkas live on Rottnest."), "{out}");
+    let (_, plural) = f.find(&["quokkas"]);
     assert!(
-        out.contains("sources/2026-01-01-aaaaaaaa.md  Animal almanac\n"),
-        "{out}"
-    );
-    assert!(
-        out.contains("sources/2026-01-01-aaaaaaaa.md:6: Quokkas live on Rottnest."),
-        "{out}"
+        plural.contains("sources/2026-01-01-aaaaaaaa.md  Animal almanac\n")
+            && plural.contains("sources/2026-01-01-aaaaaaaa.md:6: Quokkas live on Rottnest."),
+        "{plural}"
     );
     assert!(out.contains("sessions/2026/chat.md  Zoo chat\n"), "{out}");
     assert!(
@@ -184,7 +184,7 @@ fn json_has_path_kind_title_line_text() {
     assert_eq!(h["line"], 4);
     assert_eq!(h["text"], "we talked about a quokka");
     let kinds: Vec<&str> = hits.iter().map(|h| h["kind"].as_str().unwrap()).collect();
-    for k in ["yaks", "doks", "sources", "sessions"] {
+    for k in ["yaks", "doks", "sessions"] {
         assert!(kinds.contains(&k), "{k} missing: {kinds:?}");
     }
     let y = hits.iter().find(|h| h["kind"] == "yaks").unwrap();
@@ -201,7 +201,12 @@ fn kind_flag_limits_what_is_searched() {
         ("sessions", "sessions"),
         ("yaks", "yaks"),
     ] {
-        let hits = f.find_json(&["quokka", "--kind", kind]);
+        let hits = f
+            .find_json(&["quokka quokkas", "--kind", kind])
+            .into_iter()
+            .chain(f.find_json(&["quokka", "--kind", kind]))
+            .chain(f.find_json(&["quokkas", "--kind", kind]))
+            .collect::<Vec<_>>();
         assert!(!hits.is_empty(), "{kind}");
         assert!(hits.iter().all(|h| h["kind"] == only), "{kind}: {hits:?}");
     }
@@ -253,8 +258,13 @@ fn case_is_ignored_unless_asked() {
 #[test]
 fn regex_is_opt_in() {
     let (f, _) = stocked("regex");
-    // Without --regex the pattern is literal text.
-    assert_eq!(f.find(&["quokka.*smiles"]).0, 1);
+    // Without --regex the pattern is a text query: `quokka.*smiles` is the
+    // phrase "quokka smiles", and `quokka.*rottnest` is not one.
+    assert_eq!(
+        paths(&f.find_json(&["quokka.*smiles"])),
+        ["doks/topics/marsupials.md"]
+    );
+    assert_eq!(f.find(&["quokkas.*rottnest"]).0, 1);
     let hits = f.find_json(&["quokka.*smiles", "--regex"]);
     assert_eq!(paths(&hits), ["doks/topics/marsupials.md"]);
     let hits = f.find_json(&["^quokkas?\\b", "--regex", "--kind", "sources"]);

@@ -93,7 +93,7 @@ in `<path>`.
 | Command | What it does |
 |---------|--------------|
 | `yaks create` | Create a task; the title is positional (`yaks create "Fix login"`). Flags: `--type`, `--priority`, `--parent`, `--tags` (comma- or space-separated), `--depends-on`, `--source`, `--key <url>` (find-or-create by `source:`: an existing yak in any state is returned, nothing is made), `--pr` (repeatable), `--description` (`-` reads stdin; `--description-file PATH`), `--json` (emit the new id + file path) |
-| `yaks list` | List tasks; filter by `--status/--type/--priority/--tag/--search`, `--ready`, `--tangled`, `--parent-of`, `--all` |
+| `yaks list` | List tasks; filter by `--status/--type/--priority/--tag/--search`, `--where key=[op]value`, `--ready`, `--tangled`, `--parent-of`, `--all`; `--kind dok\|session\|source` lists those documents through the same filters |
 | `yaks show <id>` | Full detail for one task, with parent + children |
 | `yaks refs <id>` | List what a task points at (parent, deps, and in its text every link to a yak, short or path form, and bare id mention), flagging any that dangle; `--incoming` lists what points AT it instead (children, dependents, mentions in titles/descriptions/notes, each saying how; then the doks and session notes that link it; `--json`) |
 | `yaks commits <id>` | Show the git commits linked to a yak — shas recorded in its notes (`yaks land` writes them), those naming its id in the code repository you run it from (all branches), then the yak file's own history on the farm. A branch the notes record (`--meta branch=<b>`) is listed with its commits since the base and the recorded checkpoint marked, from the remote-tracking ref as of the last fetch; `--fetch` fetches it first; `--json` |
@@ -115,8 +115,8 @@ in `<path>`.
 | `yaks slaughter <id>` / `revive <id>` | set the status to / from the hidden `dead` (`slaughter --family` also takes hairy and shaving descendants; shorn ones stay shorn) |
 | `yaks next` / `tangled` | ready tasks / dependency-blocked tasks |
 | `yaks path [<id>…]` / `path <filters>` | each yak's current absolute file path (for a precise `git add`); no arguments: the farm root in use |
-| `yaks search <q>` | substring search over id/title/description |
-| `yaks find <pattern>` | full-text search over yak bodies and notes, doks, sources' text and sessions: `path:line: text` per match; `--scope`, `--kind`, `--regex`, `--json` (exit 1 when nothing matches) |
+| `yaks search <q>` | search yaks (or `--kind dok`) with a query: whole words, accents and case ignored, `"phrases"`, `-word`, `tag:`/`status:` scopes; best match first, dead yaks included |
+| `yaks find <pattern>` | full-text search over yak bodies and notes, doks, sources' text and sessions, with the same query as `search` (or `--regex`): `path:line: text` per match; `--scope`, `--kind`, `--regex`, `--json` (exit 1 when nothing matches) |
 | `yaks sheds [--all]` | who is working on what, read from the farm alone: one row per actor (the `[actor]` stamp on notes and moves), so a synced farm reads the same on every machine. Per actor: `shaving` the yaks it holds the claim on (the most recent writer since the yak moved into `shaving`, or the `for:` of that move), `asking` its yaks with `needs: human`, `recent` the others it wrote (newest first, status now), and `active` (wrote within 2 hours) / `stale` (holds a shaving yak, quiet longer) / `idle`. Each actor's latest checkpoint branch shows as `branch <b> @ <sha> (<ago>)`. A first line says how far the farm branch is ahead of or behind its upstream, when the upstream last changed and when this farm last fetched (never fetches). Idle actors with no claim and no ask are only counted unless `--all`. Read-only; `--json` (`farm`, `sheds[]` with `checkpoint`, `working`, `asking`, `touched`) |
 | `yaks log` | timestamped notes and status moves across a filtered set, oldest first (an activity log); `--since`/`--by` narrow it |
 | `yaks dep` / `reparent` | edit dependencies / move under a new parent |
@@ -152,10 +152,11 @@ verbs take `--as <actor>` to attribute the note or move (falling back to
 a `moved: <from> -> <to>` entry to the yak, stamped like a note.
 
 `yaks bulk` is a filter-driven mass edit: the standard query filters
-(`--status`, `--type`, `--priority`, `--tag`, `--search`, `--ready`,
+(`--status`, `--type`, `--priority`, `--tag`, `--search`, `--where`, `--ready`,
 `--tangled`, `--needs`, `--run-on`, `--parent-of`) *select* the set, and a mutation flag
-(`--add-tag`, `--remove-tag`, `--set-priority`, `--set-type`, `--reparent`,
-`--unparent`, `--request tidy|summarize`) *applies* the change to each. It is
+(`--add-tag`, `--remove-tag`, `--set-priority`, `--set-type`, `--set`, `--unset`,
+`--reparent`, `--unparent`, `--request tidy|summarize`) *applies* the change to each;
+`--kind dok` edits doks the same way (tags, type, `--set`/`--unset`). It is
 **dry-run by default**: without `--commit` it just prints the matched set and
 the intended mutation, changing nothing. It refuses to run without at least one
 filter flag (so it never touches the whole farm) and without at least one

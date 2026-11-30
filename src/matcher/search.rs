@@ -57,6 +57,11 @@ impl Field {
             ..Field::new(name, text)
         }
     }
+
+    /// Whether this is an identifier field ([`Field::id`]).
+    pub fn is_identifier(&self) -> bool {
+        self.identifier
+    }
 }
 
 /// One place a query matched.
@@ -112,6 +117,134 @@ impl Query {
             id_prefix: id_prefix(self, &indexed),
         })
     }
+}
+
+impl Query {
+    /// Whether the document made of `fields` matches: [`Query::matches`]
+    /// without the hits, and lazily. A field is normalized and tokenized only
+    /// when a clause gets to it, and a clause stops at its first occurrence,
+    /// so a broad query (one letter, as-you-type) is usually decided by the
+    /// id or title without reading the body.
+    pub fn is_match(&self, fields: &[Field]) -> bool {
+        let mut lazy: Vec<Option<Indexed>> = (0..fields.len()).map(|_| None).collect();
+        holds(self, fields, &mut lazy)
+    }
+}
+
+fn index(f: &Field) -> Indexed {
+    let n = normalize(&f.text);
+    Indexed {
+        name: normalize(&f.name).text().to_string(),
+        tokens: super::tokens::tokenize_normalized(&n)
+            .into_iter()
+            .filter(Token::is_word)
+            .collect(),
+        folded: n.text().to_string(),
+        identifier: f.identifier,
+    }
+}
+
+fn holds(q: &Query, fields: &[Field], lazy: &mut [Option<Indexed>]) -> bool {
+    let mut found = |seq: &Seq, name: Option<&str>| {
+        for (i, f) in fields.iter().enumerate() {
+            // Field names are compared folded, as `eval` does; the common
+            // ASCII name needs no normalization.
+            if let Some(n) = name {
+                let same = if f.name.is_ascii() {
+                    f.name.eq_ignore_ascii_case(n)
+                } else {
+                    normalize(&f.name).text() == n
+                };
+                if !same {
+                    continue;
+                }
+            }
+            let hit = match lazy[i].as_ref() {
+                Some(ix) => !seq_hits(seq, std::slice::from_ref(ix), |_| true).is_empty(),
+                None if seq.words.len() == 1 && seq.words[0].is_ascii() => {
+                    one_word_in_lines(seq, f)
+                }
+                None => {
+                    let ix = lazy[i].insert(index(f));
+                    !seq_hits(seq, std::slice::from_ref(ix), |_| true).is_empty()
+                }
+            };
+            if hit {
+                return true;
+            }
+        }
+        false
+    };
+    match q {
+        Query::All => true,
+        Query::Text(seq) => found(seq, None),
+        Query::Field { name, value } => found(value, Some(name)),
+        Query::Not(inner) => !holds(inner, fields, lazy),
+        Query::And(parts) => parts.iter().all(|p| holds(p, fields, lazy)),
+    }
+}
+
+/// A one-word clause (ASCII) against one field without tokenizing all of
+/// it. A token never spans whitespace (a word has none, an identifier chain
+/// is joined only by punctuation), so a matching token lies inside one line;
+/// a line where the word does not start a word of the line's [`rough_fold`]
+/// holds no such token. Only the remaining lines are normalized and
+/// tokenized, which keeps a broad as-you-type prefix (`m`, `ma`) cheap on
+/// long bodies.
+fn one_word_in_lines(seq: &Seq, f: &Field) -> bool {
+    let w = seq.words[0].as_str();
+    f.text.split('\n').any(|line| {
+        starts_a_word(&rough_fold(line), w)
+            && !seq_hits(seq, &[index(&Field::new(f.name.clone(), line))], |_| true).is_empty()
+    })
+}
+
+/// A per-character approximation of the matcher's fold
+/// ([`super::normalize`]), for cheap rejection before the real one: ASCII
+/// lowercased; any other character canonically decomposed and case folded,
+/// its ASCII results kept, its combining marks dropped and anything else
+/// written as a NUL (which no word contains). Every ASCII run the real fold
+/// produces is in it, so an ASCII word that does not start a word here
+/// ([`starts_a_word`]) is in no token there; the reverse may not hold, which
+/// only costs a full match.
+pub fn rough_fold(text: &str) -> String {
+    use unicode_normalization::char::{decompose_canonical, is_combining_mark};
+    if text.is_ascii() {
+        return text.to_ascii_lowercase();
+    }
+    let mut out = String::with_capacity(text.len());
+    for c in text.chars() {
+        if c.is_ascii() {
+            out.push(c.to_ascii_lowercase());
+            continue;
+        }
+        decompose_canonical(c, |d| {
+            for f in d
+                .to_lowercase()
+                .flat_map(char::to_uppercase)
+                .flat_map(char::to_lowercase)
+            {
+                decompose_canonical(f, |g| {
+                    if g.is_ascii() {
+                        out.push(g);
+                    } else if !is_combining_mark(g) {
+                        out.push('\0');
+                    }
+                });
+            }
+        });
+    }
+    out
+}
+
+/// Whether `w` occurs in `f` where a token could start: at the start, or
+/// after a character that is not an ASCII letter or digit (two adjacent
+/// ASCII letters or digits are always in one token, so a token never starts
+/// between them).
+pub fn starts_a_word(f: &str, w: &str) -> bool {
+    let b = f.as_bytes();
+    f.match_indices(w)
+        .any(|(i, _)| i == 0 || !b[i - 1].is_ascii_alphanumeric())
 }
 
 fn eval(q: &Query, fields: &[Indexed]) -> Option<Vec<Hit>> {
@@ -407,6 +540,75 @@ mod tests {
         // A prose field is never an identifier, even with the same text.
         let d = [Field::new("title", "yaks-ca59")];
         assert!(!parse("yaks-ca", true).matches(&d).unwrap().id_prefix);
+    }
+
+    /// `is_match` is `matches(..).is_some()`, for every query the other tests
+    /// use.
+    #[test]
+    fn is_match_agrees_with_matches() {
+        for q in [
+            "",
+            "crash renderer",
+            "crash zebra",
+            "CAFE",
+            "strasse",
+            "rash",
+            "\"the crash on\"",
+            "\"crash on the\"",
+            "\"when the new row\"",
+            "\"startup tui\"",
+            "crash -wip",
+            "crash -renderer",
+            "-crash",
+            "tags:tui",
+            "TAGS:TUI",
+            "status:crash",
+            "title:crash",
+            "path:src/tui",
+            "herd:main",
+            "-kind:bug",
+            "issues/123",
+            "issues/124",
+            "yaks-ca59",
+            "id:ca59",
+            "tags:\"tui cli\"",
+            "?!",
+        ] {
+            for prefix in [false, true] {
+                let p = parse(q, prefix);
+                assert_eq!(
+                    p.is_match(&doc()),
+                    p.matches(&doc()).is_some(),
+                    "{q} {prefix}"
+                );
+            }
+        }
+    }
+
+    /// The cheap paths never reject what the matcher would find: the rough
+    /// fold keeps every ASCII run of the real fold, and the per-line path
+    /// agrees with a whole-field match on wrapped, accented and identifier
+    /// text.
+    #[test]
+    fn rough_fold_and_the_line_path_are_sound() {
+        for (text, word) in [
+            ("Café au lait", "cafe"),
+            ("STRAßE", "strasse"),
+            ("İstanbul", "istanbul"),
+            ("see issues/123\nnext", "123"),
+            ("re\u{301}sume\u{301}", "resume"),
+            ("ﬁne", "fine"),
+        ] {
+            assert!(starts_a_word(&rough_fold(text), word), "{text} {word}");
+            let q = parse(word, false);
+            assert!(q.is_match(&[Field::new("t", text)]), "{text} {word}");
+        }
+        assert!(!starts_a_word(&rough_fold("research"), "search"));
+        assert!(starts_a_word(&rough_fold("re-search"), "search"));
+        let body = [Field::new("body", "one line\ntwo searching\nthree")];
+        assert!(parse("sear", true).is_match(&body));
+        assert!(!parse("sear", false).is_match(&body));
+        assert!(!parse("earch", true).is_match(&body));
     }
 
     #[test]

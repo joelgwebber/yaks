@@ -410,18 +410,24 @@ single-line fields. A paste with no text field focused is ignored.
 **Search & filter** — `/` searches every view: the **query** is global, not
 part of a view's filter. It stays when you switch tabs (it never puts the `*`
 on one), every tab's count and list apply it, and it is what a saved view's own
-search (the drawer's search row) must also match. It matches the way `yaks find`
-searches: a yak's id, title and description and notes; a dok's file
-(frontmatter and body) and a source's file (its provenance and its text), on top of
-its title, path, kind and tags; a shed's name, or one of its yaks (a tree keeps
-the ancestors of a match). In a list, `n`/`N` with no query set make the last
+search (the drawer's search row) must also match. It is the
+[query](cli.md#queries) `yaks search` and `yaks find` run, as you type: whole
+words, case and accents ignored (`cafe` finds `café`), the last word a prefix
+(`rend` finds `renderer`, `ender` does not), `"a phrase"` across line breaks,
+`-word` to exclude, and `field:` scopes (`tag:tui`, `status:shaving`,
+`kind:dok`, `title:crash`, any frontmatter key). It looks at a yak's id, title,
+tags, frontmatter and body (notes included); a document's path, title, kind,
+tags, frontmatter and body (a source's file holds its provenance and its text);
+a shed's name, or one of its yaks (a tree keeps the ancestors of a match). In a list, `n`/`N` with no query set make the last
 in-pane search the query (with one set they do nothing; `N` is the previous
 match on every row). `Esc` on a list clears the query first; the next `Esc`
 reverts the facets to the view. `V` saves the facets (the drawer's search row),
 not the query. `#` go to anything (list or detail pane, the viewers and the
 directory and commit views: one picker over every yak, dok, source and session
-note, each row showing its kind — type an id fragment like `a1b2`, a path like
-`doks/design/`, or title words, then `Enter` opens the pick like following a
+note, each row showing its kind — type an id like `yaks-a1`, a path like
+`doks/design/`, or title words (whole words, the last a prefix; `tag:` and
+`status:` scopes work; an id or path prefix ranks first, then title matches),
+then `Enter` opens the pick like following a
 link to it: a yak's detail, a document in the viewer, the list staying where it
 is, and records the jump so `o` comes back); `f` filter drawer; `Esc` clear the query, then
 revert the filter to the active view.
