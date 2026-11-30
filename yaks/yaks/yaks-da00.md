@@ -5,7 +5,7 @@ status: hairy
 type: feature
 priority: 2
 created: '2026-11-27T02:38:26Z'
-updated: '2026-11-30T14:33:29Z'
+updated: '2026-11-30T14:35:23Z'
 parent: yaks-7e32
 depends_on:
 - yaks-23c9
@@ -51,4 +51,5 @@ Then the skills and docs rewrite against the new help, in the same change.
 3. Agreed.
 4. Yeah, `--yes` is better than having a conflict with `--commit`.
 5. I dig it. Consistency is preferable, as long as it's not actively confusing.
-6. Agreed -- as long as
+6. Agreed -- we can put them in their own place; as long as individual command help at least gives a brief overview; we want humans/agents reading the individual commands to still be able to see all the available flags and their short-descriptions.
+7. Definitely. This also dovetails nicely with the idea of harmonizing general features like attachments across all object types.
