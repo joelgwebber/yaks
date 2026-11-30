@@ -5,7 +5,7 @@ status: shorn
 type: feature
 priority: 2
 created: '2026-11-27T02:38:23Z'
-updated: '2026-11-30T04:11:25Z'
+updated: '2026-11-30T04:19:59Z'
 parent: yaks-7e32
 depends_on:
 - yaks-8fb0
@@ -171,3 +171,13 @@ One query language everywhere: --search, yaks search, yaks find, the TUI / and p
 *herd-unify · kind: landed · commit: 6f71fda4f49b06892b8c0f3bdc7a12847e225b06 · source: 449983efdb071162cf60eb1e9950161f149edf98 · branch: main*
 
 landed: [6f71fda4](https://github.com/joelgwebber/yaks/commit/6f71fda4f49b06892b8c0f3bdc7a12847e225b06) yaks-23c9: one query tree and one matcher behind --search, --where, search, find, dok query, list/search --kind, bulk --kind dok, session list --since, the TUI / and the pickers
+
+#### 2026-11-30T04:19:59Z
+
+*herd-unify*
+
+Landed as `6f71fda4` (herd-unify), merged cleanly with yaks-362d and the index slice. The one-line additions to `tui/drawer.rs` and `tui/views_store.rs` (the new `wheres` field) are accepted.
+
+Coordinator check with its own build: full gate 1737 passed / 0 failed, fmt clean. On a copy of the real farm: `find cafe` finds `café`; a quoted phrase matches across a line break; `search edtui/pull/71` finds yaks-37be through `source:`; `--tag TUI` finds 191; `list --kind dok --where tags=design` lists the design doks; a dotted `--where` errors with a clear message; `bulk --kind dok` dry-runs over 13 doks. `search` x3 in 0.2 s, TUI `/` typing within normal startup time. Installed.
+
+Behaviour changes to call out in the release: `find`/`search` match whole words (and identifier parts), not substrings; `--where` equality ignores case and accents.
