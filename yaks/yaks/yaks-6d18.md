@@ -1,7 +1,7 @@
 ---
 id: yaks-6d18
 title: Tests write index caches into the real ~/Library/Caches/yaks/index
-status: shaving
+status: shorn
 type: bug
 priority: 3
 created: '2026-11-30T20:38:49Z'
@@ -56,3 +56,15 @@ verify: `cargo test --workspace` -> PASS (exit 0)
 Summary: every test that runs the yaks binary now sets `XDG_CACHE_HOME` in its spawn, through `common::cache_home` (per repo) or `common::shared_cache_home` (per test binary). Nine files changed, all under `tests/`: `archive`, `cli`, `common/mod`, `dash_c`, `merge_driver`, `sheds`, `skills_install`, `skills_notice`, `sync`. Each spawn site was found by scanning `tests/` for binary runs and checking the env for `XDG_CACHE_HOME`.
 
 Evidence: `cargo test --workspace` exit 0, 1789 passed, 0 failed. `cargo fmt --check` clean. `~/Library/Caches/yaks/index` held 23 entries before the run and 23 after, with an empty diff of the name list.
+
+#### 2026-11-30T20:52:43Z
+
+*leak-1 · kind: move · from: shaving · to: shorn · thread: ksQQvf9tyN_TT6-lYi87QcE1GpLOAImjJpIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: shaving -> shorn
+
+#### 2026-11-30T20:52:43Z
+
+*leak-1 · kind: change · section: none*
+
+No user-facing change.
