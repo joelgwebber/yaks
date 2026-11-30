@@ -5,7 +5,7 @@ status: shaving
 type: feature
 priority: 2
 created: '2026-11-27T02:38:25Z'
-updated: '2026-11-30T05:17:08Z'
+updated: '2026-11-30T05:17:09Z'
 parent: yaks-7e32
 depends_on:
 - yaks-8fb0
@@ -78,3 +78,5 @@ Snapshots updated, all intended (each diff read):
 ![dok-pane](yaks-fe9b/dok-pane.png "A dok in the pane: the same header row and field rows as the yak")
 
 ![history-back](yaks-fe9b/history-back.png "o from the dok, then o again: back on the yak's row in All (notifications: ← All · doks/design/one-row.md, ← All · yak-c9c4)")
+
+[session](yaks-fe9b/session.txt "headless session text: All, yak pane, dok pane, o o, i i across them")

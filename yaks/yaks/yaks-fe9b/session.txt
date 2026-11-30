@@ -1,0 +1,369 @@
+=== frame 0 · 120x24 · focus=list · view=🦬 Hairy · cursor=0 · rows=3 · sel=yak-9b30 · blocked=- · collapsed=0 · filter=(all) · overlay=none ===
+ 🦬 Hairy (3)   🪒 Shaving (0)   🐑 Shorn (0)   🧺 All (5)   ⭐ Starred (0)   📖 Doks (2)   🛖 Sheds (0)   not published
+
+ yak-9b30 p2 feature  🦬 Mix every kind into All                                                                    #tui
+ yak-af81 p2 task     🦬 Write the release notes
+ yak-c9c4 p3 task     🦬 Drop the fourth family state                                                               #tui
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Tab:view  j/k:move  Enter:detail  F:family  `:views  c/C:new  E:edit  X:del  S:state  D:dep  f:filter  /:search  ?:help
+=== end ===
+=== frame 1 · 120x24 · focus=list · view=🪒 Shaving · cursor=0 · rows=0 · sel=- · blocked=- · collapsed=0 · filter=(all) · overlay=none ===
+ 🦬 Hairy (3)   🪒 Shaving (0)   🐑 Shorn (0)   🧺 All (5)   ⭐ Starred (0)   📖 Doks (2)   🛖 Sheds (0)   not published
+
+No tasks.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Tab:view  j/k:move  Enter:detail  F:family  `:views  c/C:new  E:edit  X:del  S:state  D:dep  f:filter  /:search  ?:help
+=== end ===
+=== frame 2 · 120x24 · focus=list · view=🐑 Shorn · cursor=0 · rows=0 · sel=- · blocked=- · collapsed=0 · filter=(all) · overlay=none ===
+ 🦬 Hairy (3)   🪒 Shaving (0)   🐑 Shorn (0)   🧺 All (5)   ⭐ Starred (0)   📖 Doks (2)   🛖 Sheds (0)   not published
+
+No tasks.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Tab:view  j/k:move  Enter:detail  F:family  `:views  c/C:new  E:edit  X:del  S:state  D:dep  f:filter  /:search  ?:help
+=== end ===
+=== frame 3 · 120x24 · focus=list · view=🧺 All · cursor=0 · rows=5 · sel=yak-c9c4 · blocked=- · collapsed=0 · filter=(all) · overlay=none ===
+ 🦬 Hairy (3)   🪒 Shaving (0)   🐑 Shorn (0)   🧺 All (5)   ⭐ Starred (0)   📖 Doks (2)   🛖 Sheds (0)   not published
+
+ yak-c9c4 p3 task     🦬 Drop the fourth family state                                                               #tui
+ yak-af81 p2 task     🦬 Write the release notes
+ yak-9b30 p2 feature  🦬 Mix every kind into All                                                                    #tui
+ One row type  topic  #tui #design  doks/design/one-row.md
+ Pane headers  note                 doks/notes/headers.md
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Tab:view  j/k:move  Enter:detail  F:family  `:views  c/C:new  E:edit  X:del  S:state  D:dep  f:filter  /:search  ?:help
+=== end ===
+=== wrote /Users/joel/src/yaks/.delta/worktrees/3xy77adz1dwf/yaks/target/onerow/all.svg ===
+=== frame 4 · 120x24 · focus=detail · view=🧺 All · cursor=0 · rows=5 · sel=yak-c9c4 · blocked=- · collapsed=0 · filter=(all) · overlay=none · detail_scroll=0 · pinned=no ===
+ 🦬 Hairy (3)   🪒 Shaving (0)   🐑 Shorn (0)   🧺 All (5)   ⭐ Starred (0)   📖 Doks (2)   🛖 Sheds (0)   not published
+
+◂  🦬 yak-c9c4  task     p3  Drop the fourth family state
+│ Title:       Drop the fourth family state
+│ Status:      🦬 hairy
+│ Type:        task
+│ Priority:    p3
+│ Created:     just now
+│ Updated:     just now
+│ Tags:        #tui
+│
+│ Other fields:
+│ assignee:    joel
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+Esc:list  j/k:move  Tab:link  Enter:follow  p:peek  O:take out  i/o:fwd/back  E:edit  M:comment  D:dep  S:state  f:filte
+=== end ===
+=== wrote /Users/joel/src/yaks/.delta/worktrees/3xy77adz1dwf/yaks/target/onerow/yak-pane.svg ===
+=== frame 5 · 120x24 · focus=list · view=🧺 All · cursor=0 · rows=5 · sel=yak-c9c4 · blocked=- · collapsed=0 · filter=(all) · overlay=none ===
+ 🦬 Hairy (3)   🪒 Shaving (0)   🐑 Shorn (0)   🧺 All (5)   ⭐ Starred (0)   📖 Doks (2)   🛖 Sheds (0)   not published
+
+ yak-c9c4 p3 task     🦬 Drop the fourth family state                                                               #tui
+ yak-af81 p2 task     🦬 Write the release notes
+ yak-9b30 p2 feature  🦬 Mix every kind into All                                                                    #tui
+ One row type  topic  #tui #design  doks/design/one-row.md
+ Pane headers  note                 doks/notes/headers.md
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Tab:view  j/k:move  Enter:detail  F:family  `:views  c/C:new  E:edit  X:del  S:state  D:dep  f:filter  /:search  ?:help
+=== end ===
+=== frame 6 · 120x24 · focus=list · view=🧺 All · cursor=1 · rows=5 · sel=yak-af81 · blocked=- · collapsed=0 · filter=(all) · overlay=none ===
+ 🦬 Hairy (3)   🪒 Shaving (0)   🐑 Shorn (0)   🧺 All (5)   ⭐ Starred (0)   📖 Doks (2)   🛖 Sheds (0)   not published
+
+ yak-c9c4 p3 task     🦬 Drop the fourth family state                                                               #tui
+ yak-af81 p2 task     🦬 Write the release notes
+ yak-9b30 p2 feature  🦬 Mix every kind into All                                                                    #tui
+ One row type  topic  #tui #design  doks/design/one-row.md
+ Pane headers  note                 doks/notes/headers.md
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Tab:view  j/k:move  Enter:detail  F:family  `:views  c/C:new  E:edit  X:del  S:state  D:dep  f:filter  /:search  ?:help
+=== end ===
+=== frame 7 · 120x24 · focus=list · view=🧺 All · cursor=2 · rows=5 · sel=yak-9b30 · blocked=- · collapsed=0 · filter=(all) · overlay=none ===
+ 🦬 Hairy (3)   🪒 Shaving (0)   🐑 Shorn (0)   🧺 All (5)   ⭐ Starred (0)   📖 Doks (2)   🛖 Sheds (0)   not published
+
+ yak-c9c4 p3 task     🦬 Drop the fourth family state                                                               #tui
+ yak-af81 p2 task     🦬 Write the release notes
+ yak-9b30 p2 feature  🦬 Mix every kind into All                                                                    #tui
+ One row type  topic  #tui #design  doks/design/one-row.md
+ Pane headers  note                 doks/notes/headers.md
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Tab:view  j/k:move  Enter:detail  F:family  `:views  c/C:new  E:edit  X:del  S:state  D:dep  f:filter  /:search  ?:help
+=== end ===
+=== frame 8 · 120x24 · focus=list · view=🧺 All · cursor=3 · rows=5 · sel=- · blocked=- · collapsed=0 · filter=(all) · overlay=none ===
+ 🦬 Hairy (3)   🪒 Shaving (0)   🐑 Shorn (0)   🧺 All (5)   ⭐ Starred (0)   📖 Doks (2)   🛖 Sheds (0)   not published
+
+ yak-c9c4 p3 task     🦬 Drop the fourth family state                                                               #tui
+ yak-af81 p2 task     🦬 Write the release notes
+ yak-9b30 p2 feature  🦬 Mix every kind into All                                                                    #tui
+ One row type  topic  #tui #design  doks/design/one-row.md
+ Pane headers  note                 doks/notes/headers.md
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Tab:view  j/k:move  Enter:open  E:edit  c:new dok  /:search  y:copy path  O:take out  ?:help  q:quit
+=== end ===
+=== frame 9 · 120x24 · focus=detail · view=🧺 All · cursor=3 · rows=5 · sel=- · blocked=- · collapsed=0 · filter=(all) · overlay=none · doc=text · detail_scroll=0 · pinned=no ===
+ 🦬 Hairy (3)   🪒 Shaving (0)   🐑 Shorn (0)   🧺 All (5)   ⭐ Starred (0)   📖 Doks (2)   🛖 Sheds (0)   not published
+
+◂  📖 doks/design/one-row.md  topic
+│ type:        topic
+│ title:       One row type
+│ created:     2026-11-30T05:16:15Z
+│ tags:        #tui #design
+│
+│ One row
+│
+│ Every row is keyed by its link destination.
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+j/k · Tab:link Enter:follow · o/i back/fwd · p:peek · / find · v sel · E edit · O take out · Esc close · q quit
+=== end ===
+=== wrote /Users/joel/src/yaks/.delta/worktrees/3xy77adz1dwf/yaks/target/onerow/dok-pane.svg ===
+=== frame 10 · 120x24 · focus=list · view=🧺 All · cursor=3 · rows=5 · sel=- · blocked=- · collapsed=0 · filter=(all) · overlay=none ===
+ 🦬 Hairy (3)   🪒 Shaving (0)   🐑 Shorn (0)   🧺 All (5)   ⭐ Starred (0)   📖 Doks (2)   🛖 Sheds (0)   not published
+← All · doks/design/one-row.md
+ yak-c9c4 p3 task     🦬 Drop the fourth family state                                                               #tui
+ yak-af81 p2 task     🦬 Write the release notes
+ yak-9b30 p2 feature  🦬 Mix every kind into All                                                                    #tui
+ One row type  topic  #tui #design  doks/design/one-row.md
+ Pane headers  note                 doks/notes/headers.md
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Tab:view  j/k:move  Enter:open  E:edit  c:new dok  /:search  y:copy path  O:take out  ?:help  q:quit
+=== end ===
+=== frame 11 · 120x24 · focus=list · view=🧺 All · cursor=0 · rows=5 · sel=yak-c9c4 · blocked=- · collapsed=0 · filter=(all) · overlay=none ===
+ 🦬 Hairy (3)   🪒 Shaving (0)   🐑 Shorn (0)   🧺 All (5)   ⭐ Starred (0)   📖 Doks (2)   🛖 Sheds (0)   not published
+← All · yak-c9c4
+ yak-c9c4 p3 task     🦬 Drop the fourth family state                                                               #tui
+ yak-af81 p2 task     🦬 Write the release notes
+ yak-9b30 p2 feature  🦬 Mix every kind into All                                                                    #tui
+ One row type  topic  #tui #design  doks/design/one-row.md
+ Pane headers  note                 doks/notes/headers.md
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Tab:view  j/k:move  Enter:detail  F:family  `:views  c/C:new  E:edit  X:del  S:state  D:dep  f:filter  /:search  ?:help
+=== end ===
+=== wrote /Users/joel/src/yaks/.delta/worktrees/3xy77adz1dwf/yaks/target/onerow/history-back.svg ===
+=== frame 12 · 120x24 · focus=list · view=🧺 All · cursor=3 · rows=5 · sel=- · blocked=- · collapsed=0 · filter=(all) · overlay=none ===
+ 🦬 Hairy (3)   🪒 Shaving (0)   🐑 Shorn (0)   🧺 All (5)   ⭐ Starred (0)   📖 Doks (2)   🛖 Sheds (0)   not published
+→ All · doks/design/one-row.md
+ yak-c9c4 p3 task     🦬 Drop the fourth family state                                                               #tui
+ yak-af81 p2 task     🦬 Write the release notes
+ yak-9b30 p2 feature  🦬 Mix every kind into All                                                                    #tui
+ One row type  topic  #tui #design  doks/design/one-row.md
+ Pane headers  note                 doks/notes/headers.md
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Tab:view  j/k:move  Enter:open  E:edit  c:new dok  /:search  y:copy path  O:take out  ?:help  q:quit
+=== end ===
+=== frame 13 · 120x24 · focus=detail · view=🧺 All · cursor=3 · rows=5 · sel=- · blocked=- · collapsed=0 · filter=(all) · overlay=none · doc=text · detail_scroll=0 · pinned=no ===
+ 🦬 Hairy (3)   🪒 Shaving (0)   🐑 Shorn (0)   🧺 All (5)   ⭐ Starred (0)   📖 Doks (2)   🛖 Sheds (0)   not published
+→ All · doks/design/one-row.md
+◂  📖 doks/design/one-row.md  topic
+│ type:        topic
+│ title:       One row type
+│ created:     2026-11-30T05:16:15Z
+│ tags:        #tui #design
+│
+│ One row
+│
+│ Every row is keyed by its link destination.
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+j/k · Tab:link Enter:follow · o/i back/fwd · p:peek · / find · v sel · E edit · O take out · Esc close · q quit
+=== end ===
+=== wrote /Users/joel/src/yaks/.delta/worktrees/3xy77adz1dwf/yaks/target/onerow/history-fwd.svg ===
