@@ -1,0 +1,21 @@
+---
+id: yaks-f30c
+title: 'CLI slice B: verbs take any address; attachment list/rename/promote for every kind'
+status: hairy
+type: feature
+priority: 2
+created: '2026-11-30T14:37:13Z'
+updated: '2026-11-30T14:37:13Z'
+parent: yaks-da00
+tags:
+- cli
+---
+
+Slice B of yaks-da00: answers 2 and 7 on yaks-da00 (read the ask and the answer there).
+
+- **Verbs take any address:** `show`, `update`, `mv`, `refs`, `path`, `attach` accept a yak id or a farm path (`doks/x.md`, `/doks/x.md`, `sessions/…`, `sources/<id>`); one resolver for the argument (reuse `locate`/`links`). `update <path>` does what `dok set` does (`--set`/`--unset`, body replace, `--old`/`--new`, `--if-hash`) and refuses yak-only flags on a document with a clear message (and the reverse). `show <path>` prints what `dok show` prints (with `--json`). `mv <yak-id> <new-id>` does what `rename` does; `rename` stays as an alias. `dok show` / `dok set` stay as aliases for a release. `create`, `dok new`, `source add`, `session note` unchanged.
+- **Attachments as one group:** `yaks attachment list|rename|promote <owner> ...` for any owner kind (yak, dok, session, source where the kind allows: use `src/kinds.rs` capabilities), sharing the existing `store_attachments`/`relocate` code. `rename-attachment` and `promote` stay as aliases; `session promote` is unaffected (now unambiguous). `attachment list` on a dok lists `doks/x/` (today it says "no attachments").
+
+You own: command dispatch and handlers in `src/main.rs` for `Show`, `Update`, `Mv`, `Rename`, `Refs`, `Path`, `Attach`, `Attachment`, `RenameAttachment`, `Promote`, the `dok show`/`dok set` routing, the new `Attachment` subcommand enum, and the farm methods they call. Not yours: flag names, help groups, global flags (worker `flags-1`, slice A). Where you both touch one variant, you change the handler and what it accepts; they change attributes.
+
+Evidence: integration tests per verb × kind (yak id and each document kind), the refusals, aliases still working; a scratch-farm transcript of `show`/`update`/`mv`/`attachment list` on a dok. Docs and help in the same change (`docs/cli.md`, `README.md`, the `yaks` and `yaks-research` skills where they say `dok set`/`dok show`/`rename-attachment`/`promote`; prefer the new forms in skills). Gate, fmt.
