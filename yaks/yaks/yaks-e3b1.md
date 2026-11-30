@@ -5,10 +5,11 @@ status: hairy
 type: idea
 priority: 3
 created: '2026-11-07T16:57:33Z'
-updated: '2026-11-30T14:37:13Z'
+updated: '2026-11-30T14:37:14Z'
 parent: yaks-da00
 depends_on:
 - yaks-671c
+- yaks-f30c
 tags:
 - cli
 ---
