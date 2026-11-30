@@ -1,11 +1,11 @@
 ---
 id: yaks-d0e8
 title: 'yaks archive / unarchive: move doks and sources into .archive/, unlinking them from live documents'
-status: hairy
+status: shaving
 type: feature
 priority: 2
 created: '2026-11-30T00:04:42Z'
-updated: '2026-11-30T00:04:42Z'
+updated: '2026-11-30T00:10:10Z'
 tags:
 - doks
 - links
@@ -27,3 +27,9 @@ Behaviour:
 - Docs: the farm README and the yaks skill say `.archive/` is deliberate: outside the knowledge base, reachable by path.
 
 Notes: overlaps the document-substrate work (yaks-8fb0) and schema 11's sources-as-links (yaks-48b6); keep it in its own module on top of `links::rewrite`, `doks::load/save` and `Farm::dok_move`'s pattern, touching `main.rs` only for the commands. Hearth then raises its yaks pin and lets the agent run `archive` only when a person asks.
+
+#### 2026-11-30T00:10:10Z
+
+*delta:Design archive approach for unindexed so · kind: move · from: hairy · to: shaving · thread: ksQQPxsvPiQYTLWoKRpVF-RxYpLOAIVBI5IBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: hairy -> shaving
