@@ -5,7 +5,7 @@ status: shaving
 type: feature
 priority: 2
 created: '2026-11-30T14:37:13Z'
-updated: '2026-11-30T14:37:44Z'
+updated: '2026-11-30T15:07:11Z'
 parent: yaks-da00
 tags:
 - cli
@@ -41,3 +41,16 @@ Start (worker `addr-1`).
 - `date -u`: Mon Nov 30 14:37:37 UTC 2026
 - `yaks path yaks-f30c`: `/Users/joel/.local/share/yaks/farms/yaks-539d3edb/yaks/yaks/yaks-f30c.md`
 - checkout: `/Users/joel/src/yaks/.delta/worktrees/hpxsga3mpg6n/yaks`, base `ee96dfa0`
+
+#### 2026-11-30T15:07:11Z
+
+*addr-1*
+
+Plan (after reading `main.rs` dispatch, `farm.rs` attach/rename/promote, `relocate.rs`, `kinds.rs`):
+
+- One resolver, new `src/address.rs`: `Address::{Yak(id), Doc{rel, kind}}` from an argument. A slash-free argument is a yak id; a farm path goes through `locate::farm_file_in` (so `sources/<id>` without slug/`.md` works) and `kinds::of_path`; `<herd>/yaks/<id>.md` is the yak; an absolute filesystem path inside the farm is made farm-relative. Anything else is refused with the forms it takes.
+- `show`/`update`/`mv`/`refs`/`path`/`attach` dispatch on it. `dok show`/`dok set` keep their clap structs (so `--body` keeps working) and call the same handlers.
+- `rename` becomes a clap alias of `mv`; `rename-attachment` and `promote` stay as hidden top-level commands calling the `attachment` handlers.
+- `attachment list|rename|promote <owner>`; the old `attachment <id> [<file>]` keeps working (`args_conflicts_with_subcommands`).
+- New `Cap::Attachments` in `src/kinds.rs` (yak, dok, session, release); a source's sibling directory is its original/tree, so it is listable but not attach/rename/promote.
+- Doc attachment rename: a new `relocate::Move::DocAttachment` (path move + the link-text-follows-stem rule, which becomes one rule keyed on farm paths for both yak and doc attachments).
