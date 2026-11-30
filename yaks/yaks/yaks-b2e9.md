@@ -1,11 +1,11 @@
 ---
 id: yaks-b2e9
 title: Accept --as on every write (dok new, source add, ...) or narrow the skill's 'global flag' claim
-status: hairy
+status: shorn
 type: bug
 priority: 2
 created: '2026-11-25T04:22:33Z'
-updated: '2026-11-30T14:37:14Z'
+updated: '2026-11-30T16:37:27Z'
 parent: yaks-671c
 tags:
 - cli
@@ -21,3 +21,15 @@ Reproduced on 0.0.41: `yaks --as bob dok new`, `yaks dok new ... --as bob` and `
 ## Lean
 
 Make `--as` a global flag like `-C` (one resolution through `actor::resolve`), and drop the per-command copies: every write then takes it, which is what the skill already promises and what yaks-5250's agents need when `whoami --set` hasn't reached their checkout. Otherwise, narrow the skill text to the commands that take it.
+
+#### 2026-11-30T16:37:27Z
+
+*flags-1 · kind: move · from: hairy · to: shorn · thread: ksQQvf9tyN_TT6-lYi87QcE1GpLOAIg805IBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: hairy -> shorn
+
+#### 2026-11-30T16:37:27Z
+
+*flags-1 · kind: change · section: none*
+
+No user-facing change.
