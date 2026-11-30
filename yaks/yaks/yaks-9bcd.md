@@ -5,7 +5,7 @@ status: shaving
 type: task
 priority: 2
 created: '2026-11-27T02:38:24Z'
-updated: '2026-11-30T06:30:44Z'
+updated: '2026-11-30T06:31:24Z'
 parent: yaks-7e32
 depends_on:
 - yaks-8fb0
@@ -250,3 +250,9 @@ Timings (release binary, wall seconds, a fresh clone of this farm: 1149 document
 Cold build: 1.2 s on both (this farm's first `search`, 10k's first `search`). Outputs matched (md5) for every row above. On this farm a scan was already fast (the first measurement of 1.21 s for `search` without the index was a cold file cache; repeated, 0.03 s), so the win here is `--sort modified` (no whole-history `git log`) and at 10k a 2-2.5x on search/find/refs. `list --sort modified` at 10k is slightly slower with the index because the log pass is one commit and the refresh stats 10k files; not tuned.
 
 Not done: TUI use of the index (yaks-fe9b); `modified` on `show`/`find` JSON; no `--sort` other than `modified`; the regex/case-sensitive `find` forms still scan (line-based, nothing to narrow by).
+
+#### 2026-11-30T06:31:24Z
+
+*herd-unify · kind: landed · commit: f31857f1957b325bb724cb4318f7d3c79b82db7d · source: 551b1bafb66bd988acdcf2ab2dac11327bc0493f · branch: main*
+
+landed: [f31857f1](https://github.com/joelgwebber/yaks/commit/f31857f1957b325bb724cb4318f7d3c79b82db7d) yaks-9bcd: wire the derived index behind search, find, list and refs; Mechanical trailer, --sort modified, yaks index
