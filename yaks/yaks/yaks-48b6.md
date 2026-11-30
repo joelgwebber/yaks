@@ -5,7 +5,7 @@ status: shaving
 type: task
 priority: 2
 created: '2026-11-27T02:38:26Z'
-updated: '2026-11-30T20:38:48Z'
+updated: '2026-11-30T20:39:13Z'
 parent: yaks-7e32
 depends_on:
 - yaks-3b08
@@ -68,3 +68,12 @@ Attach the rehearsal as one markdown report with the outputs. **Do not migrate t
 `docs/cli.md` (`migrate`, the layout in "Which farm a command uses", link forms, modified time, `updated`), the `yaks` skill (task format example, links section, the stored link form), `/doks/howto/migrate-a-farm.md` is a farm dok: put the text you'd want there in your report instead (the yakherd edits the farm), AGENTS.md's invariants paragraph (paths), README.
 
 Gate: `cargo test -p yaks`, `cargo fmt --check`. Judge: the yakherd, re-running the rehearsal on its own clone.
+
+#### 2026-11-30T20:39:13Z
+
+*schema11-1*
+
+Started (schema11-1): `Mon Nov 30 20:39:08 UTC 2026`.
+
+- `yaks path yaks-48b6`: `/Users/joel/.local/share/yaks/farms/yaks-539d3edb/yaks/yaks/yaks-48b6.md`
+- checkout: `/Users/joel/src/yaks/.delta/worktrees/w862zyhvzvf3/yaks`, base `b2b9c256`
