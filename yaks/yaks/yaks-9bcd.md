@@ -5,7 +5,7 @@ status: shaving
 type: task
 priority: 2
 created: '2026-11-27T02:38:24Z'
-updated: '2026-11-30T03:05:10Z'
+updated: '2026-11-30T03:06:01Z'
 parent: yaks-7e32
 depends_on:
 - yaks-8fb0
@@ -140,3 +140,9 @@ Evidence (index-1), first slice done; yaks-9bcd stays open for wiring.
 - Binary: 14,671,840 bytes before, 19,135,728 after (+4.46 MB, release profile). Cargo.lock adds the tantivy tree.
 - Cold build on this farm is mostly the full `git log` (1.7 s); the synthetic farm has one commit, so it does not show the 28k-commit cost the prototype saw (9 s). Not measured here.
 - Not done: wiring into any command; `--help`/docs/skills untouched (no user-facing change); only `AGENTS.md`'s layout list gained the `src/index/` entry. The mention-reindex when a yak appears uses a text query on `body`; an id written only in frontmatter is not an edge anyway.
+
+#### 2026-11-30T03:06:01Z
+
+*herd-unify · kind: landed · commit: c06fde670a5ff20ee3661f1b7c23d80729a9d22b · source: e4efc0d0b586440f88f9ad63d72e81f4b8bbd49a · branch: main*
+
+landed: [c06fde67](https://github.com/joelgwebber/yaks/commit/c06fde670a5ff20ee3661f1b7c23d80729a9d22b) yaks-9bcd: derived per-user index library over tantivy (src/index/), not yet wired
