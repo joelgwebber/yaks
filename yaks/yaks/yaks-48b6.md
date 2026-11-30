@@ -5,7 +5,7 @@ status: shaving
 type: task
 priority: 2
 created: '2026-11-27T02:38:26Z'
-updated: '2026-11-30T21:31:02Z'
+updated: '2026-11-30T22:22:00Z'
 parent: yaks-7e32
 depends_on:
 - yaks-3b08
@@ -91,3 +91,15 @@ Read the claim, design sections 4/5/9/12, `migrate.rs`, `migrate10.rs` and the p
 - the TUI stops autolinking bare ids;
 - `src/migrate11.rs`: three commits (move, links+mentions, fields+normalization+marker), each `Mechanical:`;
 - then the tests, the docs, and the rehearsal on a clone.
+
+#### 2026-11-30T22:22:00Z
+
+*schema11-1*
+
+Progress (21:50Z): builds.
+
+- Path rule: `store::shards`, `yak_rel_dir`, `yak_rel`, `task_path`, `artifact_dir`; one classifier `store::yak_path_parts` (reads the sharded and the unsharded schema-6..10 path) behind `path_owner`, `links::yak_file_parts`, merge driver, `sync`, `weight`, index; `yak_files` walks shard dirs.
+- `generate_id` grows with the herd (`store::id_digits`).
+- `Task::updated` removed; writers stop stamping; `recur::plan` takes the modified time; TUI detail shows `Modified:` from the index; Shorn/flat sorts by modified time; drafts' staleness is the yak's content hash; JSON `updated` filled from the modified time (contract 3).
+
+Next: `sources:` links, TUI autolinks, `migrate11`.
