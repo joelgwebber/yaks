@@ -5,7 +5,7 @@ status: shaving
 type: feature
 priority: 2
 created: '2026-11-27T02:38:23Z'
-updated: '2026-11-30T02:07:03Z'
+updated: '2026-11-30T02:41:59Z'
 parent: yaks-7e32
 depends_on:
 - yaks-8fb0
@@ -56,3 +56,9 @@ Plan (qtree-1):
 - New `src/query.rs`: the query tree (`Node`: text through the matcher, `Where` field predicates with the `--where` operators, relations, `Not`/`And`/`Or`) over a `Subject` trait (yaks, doks, sessions, sources, TUI rows), one key resolver (aliases `tag`→`tags`, `kind`, `herd`, `path`, typed yak built-ins), `--where` parsing (dotted key is an error).
 - `FilterSpec` compiles to it (`content()`, `query()`), gains `wheres`; `mask`/`matches` evaluate the tree.
 - Wire: `--where` in the shared filter flags, `list --kind`, `search` (matcher, any kind), `find` (matcher, `--regex` line-based), `dok query`, `bulk --kind`, `session list --since/--where`, TUI `/` (`tree::query_matches`), picker ranking.
+
+#### 2026-11-30T02:41:59Z
+
+*qtree-1*
+
+Checkpoint: `src/query.rs` (tree, operators, relations, subjects for yak/dok/session/source, text compile, rank) + `FilterSpec` now compiles to it (`content()`/`scope()`/`node()`, new `wheres`), `--where` on the shared filter flags. Full `cargo test -p yaks` green at this point. Next: list/search --kind, find, dok query, bulk, session list, TUI.
