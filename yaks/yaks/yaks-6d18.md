@@ -5,7 +5,7 @@ status: shaving
 type: bug
 priority: 3
 created: '2026-11-30T20:38:49Z'
-updated: '2026-11-30T20:38:50Z'
+updated: '2026-11-30T20:48:17Z'
 parent: yaks-9bcd
 tags:
 - tests
@@ -26,3 +26,13 @@ moved: hairy -> shaving
 *herd-unify*
 
 Claim (yakherd `herd-unify`). Owner: worker `leak-1` (claude-haiku-5-5: a mechanical test fix), base `b2b9c256`. Scope: `tests/*.rs` and `tests/common/` only. Judge: the yakherd.
+
+#### 2026-11-30T20:48:17Z
+
+*leak-1*
+
+Start `date -u`: 2026-11-30 20:39 UTC. Yak path: `/Users/joel/.local/share/yaks/farms/yaks-539d3edb/yaks/yaks/yaks-6d18.md`. Checkout top-level: `/Users/joel/src/yaks/.delta/worktrees/tkykvp25yt34/yaks`. Base `b2b9c256`.
+
+Cause: `src/index/cache.rs` falls back to `~/Library/Caches` when `XDG_CACHE_HOME` is unset. Count of `~/Library/Caches/yaks/index` before the run: 23.
+
+Plan: add `common::cache_home` (a per-repo sibling, removed by `cleanup`) and `common::shared_cache_home` (one temp dir per test binary), then set `XDG_CACHE_HOME` at every spawn site that lacked it.
