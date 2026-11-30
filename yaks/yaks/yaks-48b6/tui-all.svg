@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1112" height="560" viewBox="0 0 1112 560" font-family="ui-monospace,'SF Mono','DejaVu Sans Mono',Menlo,Consolas,monospace" font-size="14">
+<style>
+text{white-space:pre}
+.b0{fill:#c5c8c6}
+.b1{fill:#3a3a3a}
+.s0{fill-opacity:.6}
+.s1{fill:#1d1f21;font-weight:bold}
+.s2{fill:#cc6666}
+.s3{fill:#969896}
+.s4{fill:#81a2be}
+.s5{fill:#f0c674}
+.s6{fill:#8abeb7}
+.s7{fill:#b294bb;fill-opacity:.6}
+.s8{font-weight:bold}
+.s9{fill:#f0c674;font-weight:bold}
+.s10{fill:#b294bb}
+.s11{fill:#b5bd68}
+</style>
+<rect x="0" y="0" width="1112" height="560" rx="8" fill="#1d1f21"/>
+<rect class="b0" x="430.0" y="10.0" width="17.3" height="18.0"/>
+<rect class="b0" x="455.2" y="10.0" width="92.9" height="18.0"/>
+<rect class="b1" x="10.0" y="46.0" width="202.1" height="18.0"/>
+<rect class="b1" x="220.0" y="46.0" width="882.5" height="18.0"/>
+<g fill="#c5c8c6">
+<text xml:space="preserve" y="23.5"><tspan x="10.0" class="s0"> 🦬</tspan><tspan x="35.2" class="s0"> Hairy (86)</tspan><tspan x="144.4" class="s0"> 🪒</tspan><tspan x="169.6" class="s0"> Shaving (8)</tspan><tspan x="287.2" class="s0"> 🐑</tspan><tspan x="312.4" class="s0"> Shorn (721)</tspan><tspan x="430.0" class="s1"> 🧺</tspan><tspan x="455.2" class="s1"> All (995)</tspan><tspan x="556.0" class="s0"> ⭐</tspan><tspan x="581.2" class="s0"> Starred (0)</tspan><tspan x="698.8" class="s0"> 📖</tspan><tspan x="724.0" class="s0"> Doks (66)</tspan><tspan x="824.8" class="s0"> 🛖</tspan><tspan x="850.0" class="s0"> Sheds (7)</tspan><tspan x="1026.4" class="s2">⏰</tspan><tspan x="1043.2" class="s2">3</tspan><tspan x="1060.0" class="s3">unpub</tspan></text>
+<text xml:space="preserve" y="59.5"><tspan x="18.4">yaks-48b6 p2 task     🪒</tspan><tspan x="228.4">Schema 11: sharding, growing ids, sources as links, prose mentions to links, updated retired</tspan><tspan x="1068.4" class="s0">#git</tspan></text>
+<text xml:space="preserve" y="77.5"><tspan x="18.4" class="s4">yaks-8a9d</tspan><tspan x="102.4" class="s5">p3</tspan><tspan x="127.6" class="s6">feature</tspan><tspan x="203.2">🦬</tspan><tspan x="228.4">Scroll minimum amount necessary to keep [n]ext search result in-view</tspan><tspan x="1068.4" class="s7">#tui</tspan></text>
+<text xml:space="preserve" y="95.5"><tspan x="18.4" class="s4">yaks-6d18</tspan><tspan x="102.4" class="s5">p3</tspan><tspan x="127.6" class="s6">bug</tspan><tspan x="203.2">🐑</tspan><tspan x="228.4">Tests write index caches into the real ~/Library/Caches/yaks/index</tspan><tspan x="1051.6" class="s7">#tests</tspan></text>
+<text xml:space="preserve" y="113.5"><tspan x="18.4" class="s8">One document model: yaks, doks, sessions and sources</tspan><tspan x="472.0" class="s6">topic</tspan><tspan x="547.6" class="s7">#design #doks #links</tspan><tspan x="833.2" class="s0">doks/design/one-document-model.m</tspan></text>
+<text xml:space="preserve" y="131.5"><tspan x="18.4" class="s4">yaks-6905</tspan><tspan x="102.4" class="s5">p3</tspan><tspan x="127.6" class="s6">task</tspan><tspan x="203.2">🦬</tspan><tspan x="228.4">Yak order, filter, and family consistency across sheds, inbox, starred, all</tspan><tspan x="1043.2" class="s7">#tui</tspan><tspan x="1085.2" class="s9">⏳</tspan></text>
+<text xml:space="preserve" y="149.5"><tspan x="18.4" class="s4">yaks-abdc</tspan><tspan x="102.4" class="s5">p3</tspan><tspan x="127.6" class="s6">idea</tspan><tspan x="203.2">🦬</tspan><tspan x="228.4">Reconsider design for moving among tabs while in detail mode</tspan><tspan x="1043.2" class="s7">#tui</tspan><tspan x="1085.2" class="s9">⏳</tspan></text>
+<text xml:space="preserve" y="167.5"><tspan x="18.4" class="s4">yaks-7e32</tspan><tspan x="102.4" class="s10">p2</tspan><tspan x="127.6" class="s6">design</tspan><tspan x="203.2">🪒</tspan><tspan x="228.4">One document model: yaks, doks, sessions and sources on one set of constructs</tspan><tspan x="992.8" class="s7">#design #doks</tspan></text>
+<text xml:space="preserve" y="185.5"><tspan x="18.4" class="s4">yaks-e052</tspan><tspan x="102.4" class="s5">p3</tspan><tspan x="127.6" class="s6">feature</tspan><tspan x="203.2">🐑</tspan><tspan x="228.4">Notes on doks: the note log as a capability any kind can switch on</tspan><tspan x="1060.0" class="s7">#doks</tspan></text>
+<text xml:space="preserve" y="203.5"><tspan x="18.4" class="s4">yaks-4a0d</tspan><tspan x="102.4" class="s11">p4</tspan><tspan x="127.6" class="s6">idea</tspan><tspan x="203.2">🦬</tspan><tspan x="228.4">Validated note kinds: schemas for --meta per note kind, advisory</tspan><tspan x="1001.2" class="s7">#doks #agent</tspan></text>
+<text xml:space="preserve" y="221.5"><tspan x="18.4" class="s4">yaks-da00</tspan><tspan x="102.4" class="s10">p2</tspan><tspan x="127.6" class="s6">feature</tspan><tspan x="203.2">🐑</tspan><tspan x="228.4">CLI restructure: verbs on any document, grouped help, shared flag sets, one JSON contract</tspan><tspan x="1068.4" class="s7">#cli</tspan></text>
+<text xml:space="preserve" y="239.5"><tspan x="18.4" class="s4">yaks-8d53</tspan><tspan x="102.4" class="s5">p3</tspan><tspan x="127.6" class="s6">task</tspan><tspan x="203.2">🐑</tspan><tspan x="228.4">CLI ergonomics for agent-driven bulk &amp; refactor operations</tspan><tspan x="1009.6" class="s7">#cli #agent</tspan></text>
+<text xml:space="preserve" y="257.5"><tspan x="18.4" class="s4">yaks-54e9</tspan><tspan x="102.4" class="s10">p2</tspan><tspan x="127.6" class="s6">feature</tspan><tspan x="203.2">🦬</tspan><tspan x="228.4">Cross-herd move: yaks export / import (JSON)</tspan><tspan x="1068.4" class="s7">#cli</tspan></text>
+<text xml:space="preserve" y="275.5"><tspan x="18.4" class="s4">yaks-dd67</tspan><tspan x="102.4" class="s5">p3</tspan><tspan x="127.6" class="s6">task</tspan><tspan x="203.2">🐑</tspan><tspan x="228.4">Organize the docs around the CLI's functional groups</tspan><tspan x="1060.0" class="s7">#docs</tspan></text>
+<text xml:space="preserve" y="293.5"><tspan x="18.4" class="s4">yaks-e3b1</tspan><tspan x="102.4" class="s5">p3</tspan><tspan x="127.6" class="s6">idea</tspan><tspan x="203.2">🐑</tspan><tspan x="228.4">The --json shapes as a stated contract for harnesses</tspan><tspan x="1068.4" class="s7">#cli</tspan></text>
+<text xml:space="preserve" y="311.5"><tspan x="18.4" class="s4">yaks-671c</tspan><tspan x="102.4" class="s10">p2</tspan><tspan x="127.6" class="s6">feature</tspan><tspan x="203.2">🐑</tspan><tspan x="228.4">CLI slice A: grouped help, global flags, shared flag sets, one body flag, --yes, --path</tspan><tspan x="1068.4" class="s7">#cli</tspan></text>
+<text xml:space="preserve" y="329.5"><tspan x="18.4" class="s4">yaks-f30c</tspan><tspan x="102.4" class="s10">p2</tspan><tspan x="127.6" class="s6">feature</tspan><tspan x="203.2">🐑</tspan><tspan x="228.4">CLI slice B: verbs take any address; attachment list/rename/promote for every kind</tspan><tspan x="1068.4" class="s7">#cli</tspan></text>
+<text xml:space="preserve" y="347.5"><tspan x="18.4" class="s4">yaks-b2e9</tspan><tspan x="102.4" class="s10">p2</tspan><tspan x="127.6" class="s6">bug</tspan><tspan x="203.2">🐑</tspan><tspan x="228.4">Accept --as on every write (dok new, source add, ...) or narrow the skill's 'global</tspan><tspan x="942.4" class="s7">#cli #skills #agent</tspan></text>
+<text xml:space="preserve" y="365.5"><tspan x="18.4" class="s4">yaks-d0e8</tspan><tspan x="102.4" class="s10">p2</tspan><tspan x="127.6" class="s6">feature</tspan><tspan x="203.2">🐑</tspan><tspan x="228.4">yaks archive / unarchive: move doks and sources into .archive/, unlinking them from li</tspan><tspan x="959.2" class="s7">#doks #links #cli</tspan></text>
+<text xml:space="preserve" y="383.5"><tspan x="18.4" class="s4">yaks-efd2</tspan><tspan x="102.4" class="s5">p3</tspan><tspan x="127.6" class="s6">bug</tspan><tspan x="203.2">🦬</tspan><tspan x="228.4">release changelog: a rerun shifts old release dates by a day and repins old images</tspan><tspan x="1068.4" class="s7">#cli</tspan></text>
+<text xml:space="preserve" y="401.5"><tspan x="18.4" class="s8">yaks v0.0.42</tspan><tspan x="472.0" class="s6">release</tspan><tspan x="833.2" class="s0">doks/releases/v0.0.42.md</tspan></text>
+<text xml:space="preserve" y="419.5"><tspan x="18.4" class="s4">yaks-fe9b</tspan><tspan x="102.4" class="s10">p2</tspan><tspan x="127.6" class="s6">feature</tspan><tspan x="203.2">🪒</tspan><tspan x="228.4">TUI: one row type, one pane shell, one field renderer and tag style; mixed All list</tspan><tspan x="1068.4" class="s7">#tui</tspan></text>
+<text xml:space="preserve" y="437.5"><tspan x="18.4" class="s4">yaks-7183</tspan><tspan x="102.4" class="s5">p3</tspan><tspan x="127.6" class="s6">feature</tspan><tspan x="203.2">🐑</tspan><tspan x="228.4">Mix all file types into &quot;All&quot; list</tspan><tspan x="1068.4" class="s7">#tui</tspan></text>
+<text xml:space="preserve" y="455.5"><tspan x="18.4" class="s4">yaks-9bcd</tspan><tspan x="102.4" class="s10">p2</tspan><tspan x="127.6" class="s6">task</tspan><tspan x="203.2">🪒</tspan><tspan x="228.4">Derived per-user index: postings, link edges, fields, modified times (prototype storage first)</tspan><tspan x="1060.0" class="s7">#perf</tspan></text>
+<text xml:space="preserve" y="473.5"><tspan x="18.4" class="s4">yaks-755a</tspan><tspan x="102.4" class="s5">p3</tspan><tspan x="127.6" class="s6">bug</tspan><tspan x="203.2">🦬</tspan><tspan x="228.4">Rendered frames show boxes for the All tab icon and the dead-yak glyph (embedded font lacks</tspan><tspan x="1009.6" class="s7">#tui #toque</tspan></text>
+<text xml:space="preserve" y="491.5"><tspan x="18.4" class="s4">yaks-59be</tspan><tspan x="102.4" class="s5">p3</tspan><tspan x="127.6" class="s6">task</tspan><tspan x="203.2">🐑</tspan><tspan x="228.4">Drop fourth state from &quot;remaining/lone/all&quot; cycle</tspan><tspan x="1068.4" class="s7">#tui</tspan></text>
+<text xml:space="preserve" y="509.5"><tspan x="18.4" class="s4">yaks-7350</tspan><tspan x="102.4" class="s5">p3</tspan><tspan x="127.6" class="s6">task</tspan><tspan x="203.2">🐑</tspan><tspan x="228.4">Merge recent + all tabs</tspan><tspan x="1068.4" class="s7">#tui</tspan></text>
+<text xml:space="preserve" y="527.5"><tspan x="18.4" class="s4">yaks-8f50</tspan><tspan x="102.4" class="s5">p3</tspan><tspan x="127.6" class="s6">task</tspan><tspan x="203.2">💀</tspan><tspan x="228.4">Derived index (rkyv, stat-validated, atomic, lazy)</tspan><tspan x="1060.0" class="s7">#rust</tspan></text>
+<text xml:space="preserve" y="545.5"><tspan x="10.0" class="s3">Tab:view  j/k:move  Enter:detail  F:family  `:views  c/C:new  E:edit  X:del  S:state  D:dep  f:filter  /:search  ?:help</tspan></text>
+</g>
+</svg>

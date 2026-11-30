@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1112" height="740" viewBox="0 0 1112 740" font-family="ui-monospace,'SF Mono','DejaVu Sans Mono',Menlo,Consolas,monospace" font-size="14">
+<style>
+text{white-space:pre}
+.b0{fill:#c5c8c6}
+.b1{fill:#303030}
+.b2{fill:#3a3a3a}
+.s0{fill:#1d1f21;font-weight:bold}
+.s1{fill-opacity:.6}
+.s2{fill:#cc6666}
+.s3{fill:#969896}
+.s4{fill:#8abeb7}
+.s5{fill:#8abeb7;font-weight:bold}
+.s6{fill:#b294bb;fill-opacity:.6}
+.s7{fill:#b294bb;font-weight:bold;text-decoration:underline}
+.s8{font-weight:bold}
+.s9{fill:#81a2be;font-weight:bold;text-decoration:underline}
+.s10{fill:#81a2be;font-weight:bold}
+.s11{font-style:italic}
+.s12{fill:#b5bd68}
+</style>
+<rect x="0" y="0" width="1112" height="740" rx="8" fill="#1d1f21"/>
+<rect class="b0" x="10.0" y="10.0" width="17.3" height="18.0"/>
+<rect class="b0" x="35.2" y="10.0" width="101.3" height="18.0"/>
+<rect class="b1" x="26.8" y="46.0" width="17.3" height="18.0"/>
+<rect class="b1" x="52.0" y="46.0" width="1042.1" height="18.0"/>
+<rect class="b2" x="26.8" y="244.0" width="1067.3" height="18.0"/>
+<g fill="#c5c8c6">
+<text xml:space="preserve" y="23.5"><tspan x="10.0" class="s0"> 🦬</tspan><tspan x="35.2" class="s0"> Hairy (86)</tspan><tspan x="144.4" class="s1"> 🪒</tspan><tspan x="169.6" class="s1"> Shaving (8)</tspan><tspan x="287.2" class="s1"> 🐑</tspan><tspan x="312.4" class="s1"> Shorn (721)</tspan><tspan x="430.0" class="s1"> 🧺</tspan><tspan x="455.2" class="s1"> All (995)</tspan><tspan x="556.0" class="s1"> ⭐</tspan><tspan x="581.2" class="s1"> Starred (0)</tspan><tspan x="698.8" class="s1"> 📖</tspan><tspan x="724.0" class="s1"> Doks (66)</tspan><tspan x="824.8" class="s1"> 🛖</tspan><tspan x="850.0" class="s1"> Sheds (7)</tspan><tspan x="1026.4" class="s2">⏰</tspan><tspan x="1043.2" class="s2">3</tspan><tspan x="1060.0" class="s3">unpub</tspan></text>
+<text xml:space="preserve" y="59.5"><tspan x="10.0" class="s4">◂</tspan><tspan x="35.2">📖</tspan><tspan x="60.4" class="s5">doks/design/one-document-model.md</tspan><tspan x="354.4" class="s3">topic</tspan></text>
+<text xml:space="preserve" y="77.5"><tspan x="10.0" class="s4">│</tspan><tspan x="26.8" class="s3">type:</tspan><tspan x="136.0">topic</tspan></text>
+<text xml:space="preserve" y="95.5"><tspan x="10.0" class="s4">│</tspan><tspan x="26.8" class="s3">title:</tspan><tspan x="136.0">One document model: yaks, doks, sessions and sources on one set of constructs</tspan></text>
+<text xml:space="preserve" y="113.5"><tspan x="10.0" class="s4">│</tspan><tspan x="26.8" class="s3">created:</tspan><tspan x="136.0">2026-11-27T02:09:22Z</tspan></text>
+<text xml:space="preserve" y="131.5"><tspan x="10.0" class="s4">│</tspan><tspan x="26.8" class="s3">description:</tspan><tspan x="136.0">Design for building every farm document (yak, dok, session, source, release) from one set of constructs: fields,</tspan></text>
+<text xml:space="preserve" y="149.5"><tspan x="10.0" class="s4">│</tspan><tspan x="26.8">schemas, links, notes, attachments, queries and an index; read before changing how any of them is parsed, linked, queried,</tspan></text>
+<text xml:space="preserve" y="167.5"><tspan x="10.0" class="s4">│</tspan><tspan x="26.8">searched, shown or laid out</tspan></text>
+<text xml:space="preserve" y="185.5"><tspan x="10.0" class="s4">│</tspan><tspan x="26.8" class="s3">tags:</tspan><tspan x="136.0" class="s6">#design #doks #links</tspan></text>
+<text xml:space="preserve" y="203.5"><tspan x="10.0" class="s4">│</tspan></text>
+<text xml:space="preserve" y="221.5"><tspan x="10.0" class="s4">│</tspan><tspan x="26.8" class="s7">One document model: yaks, doks, sessions and sources on one set of constructs</tspan></text>
+<text xml:space="preserve" y="239.5"><tspan x="10.0" class="s4">│</tspan></text>
+<text xml:space="preserve" y="257.5"><tspan x="10.0" class="s4">│</tspan><tspan x="26.8">Status:</tspan><tspan x="94.0" class="s8">agreed</tspan><tspan x="152.8">with Joel, 2026-11-27 (started 2026-11-26). Tracked by</tspan><tspan x="614.8" class="s9">yaks-7e32</tspan><tspan x="690.4">. This dok records the decisions as they settle;</tspan></text>
+<text xml:space="preserve" y="275.5"><tspan x="10.0" class="s4">│</tspan><tspan x="26.8">the open ones are at the end and asked on the umbrella yak.</tspan></text>
+<text xml:space="preserve" y="293.5"><tspan x="10.0" class="s4">│</tspan></text>
+<text xml:space="preserve" y="311.5"><tspan x="10.0" class="s4">│</tspan><tspan x="26.8">Read this before changing how any farm document is parsed, written, linked, queried, searched, shown or laid out on disk.</tspan></text>
+<text xml:space="preserve" y="329.5"><tspan x="10.0" class="s4">│</tspan></text>
+<text xml:space="preserve" y="347.5"><tspan x="10.0" class="s4">│</tspan><tspan x="26.8" class="s10">The finding in one paragraph</tspan></text>
+<text xml:space="preserve" y="365.5"><tspan x="10.0" class="s4">│</tspan></text>
+<text xml:space="preserve" y="383.5"><tspan x="10.0" class="s4">│</tspan><tspan x="26.8">Yaks, doks, sessions, sources and release doks have converged: each is markdown with frontmatter, with attachments in a sibling</tspan></text>
+<text xml:space="preserve" y="401.5"><tspan x="10.0" class="s4">│</tspan><tspan x="26.8">directory, linked by one grammar. But the code still builds them from two sets of parts, and every construct that exists twice</tspan></text>
+<text xml:space="preserve" y="419.5"><tspan x="10.0" class="s4">│</tspan><tspan x="26.8">behaves differently for each kind and has its own bugs. The fix is</tspan><tspan x="589.6" class="s8">one set of constructs</tspan><tspan x="774.4">(fields and schemas, fields with</tspan></text>
+<text xml:space="preserve" y="437.5"><tspan x="10.0" class="s4">│</tspan><tspan x="26.8">behaviour, links, notes, attachments, queries and an index) that every kind is built from, with kinds registered in Rust and</tspan></text>
+<text xml:space="preserve" y="455.5"><tspan x="10.0" class="s4">│</tspan><tspan x="26.8">differing only in which capabilities they switch on. It is</tspan><tspan x="522.4" class="s11">not</tspan><tspan x="556.0">one generic database: the opinionated views and commands stay,</tspan></text>
+<text xml:space="preserve" y="473.5"><tspan x="10.0" class="s4">│</tspan><tspan x="26.8">built on shared parts.</tspan></text>
+<text xml:space="preserve" y="491.5"><tspan x="10.0" class="s4">│</tspan></text>
+<text xml:space="preserve" y="509.5"><tspan x="10.0" class="s4">│</tspan><tspan x="26.8" class="s10">1. Why: what exists twice today</tspan></text>
+<text xml:space="preserve" y="527.5"><tspan x="10.0" class="s4">│</tspan></text>
+<text xml:space="preserve" y="545.5"><tspan x="10.0" class="s4">│</tspan><tspan x="26.8">Code inventory (a read-only scout, 2026-11-26) and a construct × kind audit run in scratch farms. Line numbers are at</tspan></text>
+<text xml:space="preserve" y="563.5"><tspan x="10.0" class="s4">│</tspan><tspan x="26.8" class="s12">origin/main</tspan><tspan x="127.6" class="s12">7c1452bd</tspan><tspan x="194.8">.</tspan></text>
+<text xml:space="preserve" y="581.5"><tspan x="10.0" class="s4">│</tspan></text>
+<text xml:space="preserve" y="599.5"><tspan x="10.0" class="s4">│</tspan><tspan x="26.8" class="s3">── peek ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────</tspan></text>
+<text xml:space="preserve" y="617.5"><tspan x="10.0" class="s4">│</tspan></text>
+<text xml:space="preserve" y="635.5"><tspan x="10.0" class="s4">│</tspan></text>
+<text xml:space="preserve" y="653.5"><tspan x="10.0" class="s4">│</tspan></text>
+<text xml:space="preserve" y="671.5"><tspan x="10.0" class="s4">│</tspan></text>
+<text xml:space="preserve" y="689.5"><tspan x="10.0" class="s4">│</tspan></text>
+<text xml:space="preserve" y="707.5"><tspan x="10.0" class="s4">│</tspan></text>
+<text xml:space="preserve" y="725.5"><tspan x="10.0" class="s3">j/k · Tab:link Enter:follow · o/i back/fwd · p:peek · / find · v sel · E edit · O take out · Esc close · q quit</tspan></text>
+</g>
+</svg>

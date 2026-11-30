@@ -1,0 +1,6 @@
+would migrate (schema 10 -> schema 11):
+  shards: 869 yak file(s) and 190 attachment dir(s) to move into <herd>/yaks/<s1>/ (git renames, no content change)
+  yak links: 958 link(s) in 85 file(s) to move to their sharded path; 3751 bare mention(s) in 681 file(s) to make links
+  sources as links: 50 `sources:`/`part_of:`/`superseded_by:` entr(ies) in 14 file(s) to write as /sources/<id>.md
+  updated: retired: 869 yak(s) to lose their `updated:` line (the modified time comes from git)
+0 yak file(s) to rewrite (dry run: nothing written; re-run without --dry-run)
