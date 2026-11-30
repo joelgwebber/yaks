@@ -5,7 +5,7 @@ status: shaving
 type: idea
 priority: 3
 created: '2026-11-07T16:57:33Z'
-updated: '2026-11-30T17:09:05Z'
+updated: '2026-11-30T17:09:25Z'
 parent: yaks-da00
 depends_on:
 - yaks-671c
@@ -45,3 +45,13 @@ Scope: answer 6 on yaks-da00 (one JSON shape per document kind, written down as 
 - Writers that gained global `--json` acceptance but have no JSON form keep refusing; don't add JSON to every writer here, only where a document shape is the natural output (`update`, `mv` printing the changed documents is welcome if small, otherwise list it as a follow-up).
 
 Out of scope: the TUI, the docs reorganization (yaks-dd67). Evidence: the contract tests; a before/after of `show --json` on a yak and a dok and `source list --json` on a scratch farm (attach). Docs, skills (`--json` mentions), clap help. Gate, fmt. Judge: the yakherd.
+
+#### 2026-11-30T17:09:25Z
+
+*json-1*
+
+Start: 2026-11-30T17:09:21Z (`date -u`).
+
+- `yaks path yaks-e3b1`: /Users/joel/.local/share/yaks/farms/yaks-539d3edb/yaks/yaks/yaks-e3b1.md
+- checkout: /Users/joel/src/yaks/.delta/worktrees/vcw2q40rwhdy/yaks
+- base: d64fb598
