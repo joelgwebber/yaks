@@ -5,14 +5,13 @@ status: shaving
 type: task
 priority: 2
 created: '2026-11-27T02:38:24Z'
-updated: '2026-11-30T04:20:52Z'
+updated: '2026-11-30T05:40:42Z'
 parent: yaks-7e32
 depends_on:
 - yaks-8fb0
 - yaks-0ef9
 tags:
 - perf
-needs: agent
 ---
 
 Section 9 of [the design](/doks/design/one-document-model.md#9-the-index-and-modified-time): one derived per-user cache (positional postings, link edges, parsed fields, modified times from git with mechanical commits skipped). Start with the prototype: tantivy against SQLite FTS5 over the whole job, measuring a cold-cache build of this farm and a synthetic 10k one; tantivy only if it needs no second store (Joel, 2026-11-27). Takes over yaks-8f50; needs a per-user cache home (yaks-0ef9).
@@ -178,3 +177,11 @@ index-2 started: 2026-11-30T04:20:47Z
 
 - farm file: /Users/joel/.local/share/yaks/farms/yaks-539d3edb/yaks/yaks/yaks-9bcd.md
 - my checkout: /Users/joel/src/yaks/.delta/worktrees/6jsyrf8t1q2g/yaks
+
+#### 2026-11-30T05:40:42Z
+
+*herd-unify · kind: pickup*
+
+picked up
+
+Joel's answer (tantivy) was recorded on 2026-11-27 and built in slice 1; clearing the inbox flag (herd-unify).
