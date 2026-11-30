@@ -5,7 +5,7 @@ status: shaving
 type: feature
 priority: 2
 created: '2026-11-27T02:38:25Z'
-updated: '2026-11-30T05:21:06Z'
+updated: '2026-11-30T05:33:50Z'
 parent: yaks-7e32
 depends_on:
 - yaks-8fb0
@@ -137,6 +137,12 @@ Decision (yaks-59be): `F` cycles lone → remaining → all from the scope in ef
 Rejected: storing an explicit `remaining`, which would bring back two indistinguishable states.
 
 #### 2026-11-30T05:21:06Z
+
+*onerow-1 · kind: verify · result: pass*
+
+verify: `cargo test --workspace` -> PASS (exit 0)
+
+#### 2026-11-30T05:33:50Z
 
 *onerow-1 · kind: verify · result: pass*
 
