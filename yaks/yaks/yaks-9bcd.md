@@ -5,7 +5,7 @@ status: shaving
 type: task
 priority: 2
 created: '2026-11-27T02:38:24Z'
-updated: '2026-11-30T01:31:01Z'
+updated: '2026-11-30T01:35:52Z'
 parent: yaks-7e32
 depends_on:
 - yaks-8fb0
@@ -74,3 +74,13 @@ Scope: the index as a library, not yet wired into commands. A new `src/index/` m
 Out of scope: wiring into `find`, `refs`, the TUI; changing any existing command.
 
 Evidence: tests on a scratch farm (build, incremental refresh after an edit, a commit, a dirty file, a deleted file; backlinks; modified time skips a mechanical commit); a bench on this farm and on `scripts/gen-farm.py` 10k: cold build, warm open, refresh of one file; binary size before/after. Gate, fmt. Judge: the yakherd.
+
+#### 2026-11-30T01:35:52Z
+
+*index-1*
+
+index-1 started: 2026-11-30T01:35:51Z
+
+- farm file: /Users/joel/.local/share/yaks/farms/yaks-539d3edb/yaks/yaks/yaks-9bcd.md
+- my checkout: /Users/joel/src/yaks/.delta/worktrees/m24ztqkk68xk/yaks
+- base: 1a1bed82
