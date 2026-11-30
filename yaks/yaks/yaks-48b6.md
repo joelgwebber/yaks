@@ -127,3 +127,9 @@ Decision: an id's tail for sharding is its alphanumeric run (a legacy dotted id 
 *schema11-1*
 
 Decision: migration commits. The schema-11 stage makes up to three commits (move, links, fields+marker), each skipped when it has nothing; every one carries `Mechanical: migrate` via the existing `migrate::commit_all`. A farm migrated from 8 gets the schema-9 move, one commit for everything 9 and 10 wrote, then the schema-11 move and fields commits; it has no links commit because the schema-9 rewrite already writes links through the writers' rule, which is the schema-11 path now. Rejected: a fixed three-commit sequence with empty commits (noise in history).
+
+#### 2026-11-30T23:44:20Z
+
+*schema11-1*
+
+Decision: which bare mentions become links. A whole-token real id in markdown text: paragraphs, lists, tables, quotes, and `[[id]]` wiki aliases (the brackets go). Not: code spans/fences, headings (their slug is an anchor), link and image text, HTML, a new-shape note's italic metadata line, an old-shape note's `key: value` metadata block (`child: yaks-x`; it is text in the parser's eyes but metadata to `parse_meta`), a token beside `/ # @ \` (paths), a word holding `://` or starting `www.`, frontmatter (titles stay plain text), and sources. Rejected: converting titles (frontmatter is plain text, and `title:` is shown in lists, where a link would show as markdown).
