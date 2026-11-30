@@ -107,4 +107,4 @@ Batch 2 landed (herd-unify): yaks-e61e `780792b9`, yaks-0b10 `86b25e6d` (+`cb457
 
 *herd-unify*
 
-Batch 3 landed (herd-unify): yaks-362d `3aa6bed5` (with yaks-bd59), yaks-9bcd slice 1 `c06fde67`, yaks-23c9 `6f71fda4` (with yaks-71c2, yaks-323b); installed. Batch 4: `index-2` yaks-9bcd slice 2 (claude-sonnet-5-5), `rows-1` yaks-fe9b slice 1 (claude-opus-5-5). CLI design pass is an ask on yaks-da00.
+Batch 3 landed (herd-unify): yaks-362d `3aa6bed5` (with yaks-bd59), yaks-9bcd slice 1 `c06fde67`, yaks-23c9 `6f71fda4` (with yaks-71c2, yaks-323b); installed. Batch 4: `index-2` yaks-9bcd slice 2 (claude-sonnet-5-5), `onerow-1` yaks-fe9b slice 1 (claude-opus-5-5). CLI design pass is an ask on yaks-da00.

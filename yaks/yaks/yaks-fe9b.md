@@ -26,7 +26,7 @@ moved: hairy -> shaving
 
 *herd-unify*
 
-Claim, first slice (yakherd `herd-unify`). Owner: worker `rows-1` (claude-opus-5-5: a cross-cutting TUI refactor), base `6f71fda4`.
+Claim, first slice (yakherd `herd-unify`). Owner: worker `onerow-1` (claude-opus-5-5: a cross-cutting TUI refactor), base `6f71fda4`.
 
 Scope ([design section 10](/doks/design/one-document-model.md#10-tui), [tui-model](/doks/design/tui-model.md), [files-directories-archives](/doks/design/files-directories-archives.md)):
 
