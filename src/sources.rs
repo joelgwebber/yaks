@@ -1255,7 +1255,7 @@ pub enum Mark {
 /// The farm-relative stem (`sources/<name>`) that `given` names: an id, with
 /// or without its slug, `sources/<id>` or `sources/<id>.md`, with or without
 /// a leading `/`. Refuses one that is not a saved source.
-fn resolve_dir(root: &Path, given: &str) -> Result<String> {
+pub(crate) fn resolve_dir(root: &Path, given: &str) -> Result<String> {
     let rel = crate::doks::normalize(given);
     let id = rel.strip_prefix("sources/").unwrap_or(&rel);
     let id = id.trim_end_matches('/');

@@ -2,9 +2,9 @@
 //! It reads the farm and reports what a person or an agent should look at,
 //! and never edits.
 //!
-//! Twelve kinds of finding. Four are `doctor`'s own issues, reused as they are
+//! Thirteen kinds of finding. Four are `doctor`'s own issues, reused as they are
 //! (`dok-problem`, `broken-link`, `schema-mismatch`, `merge-conflict`); three
-//! are ported from Hearth's `internal/check/scan.go`, and five are yaks's own:
+//! are ported from Hearth's `internal/check/scan.go`, and six are yaks's own:
 //!
 //! - `stale`: a dok past its `stale_after` (its own, else its schema's);
 //! - `uncited`: a source nothing in the farm cites;
@@ -22,6 +22,8 @@
 //! - `stale-release` (yaks-c708): a release dok whose generated block differs
 //!   from what `yaks release dok` would write now, over the `range:` it records.
 //!   Needs the code checkout too; without one, a note.
+//! - `archived-link` (yaks-d0e8): a live document links to something under
+//!   `.archive/`, which `yaks archive` keeps out of the farm's knowledge.
 
 use crate::farm::{Farm, IssueKind};
 use crate::links::{self, Link};
@@ -48,6 +50,7 @@ pub enum Kind {
     CodeMoved,
     CodeGone,
     StaleRelease,
+    ArchivedLink,
 }
 
 impl Kind {
@@ -66,6 +69,7 @@ impl Kind {
             Kind::CodeMoved => "code-moved",
             Kind::CodeGone => "code-gone",
             Kind::StaleRelease => "stale-release",
+            Kind::ArchivedLink => "archived-link",
         }
     }
 
@@ -102,6 +106,10 @@ shows: one sentence on when to read it)"
             }
             Kind::StaleRelease => {
                 "Release dok out of date (its generated block no longer matches its yaks: rerun `yaks release dok <version>`)"
+            }
+            Kind::ArchivedLink => {
+                "Link into the archive (a live document links to something under `.archive/`: \
+remove the link, or `yaks unarchive` the target)"
             }
         }
     }
@@ -170,6 +178,15 @@ pub fn run_at(farm: &Farm, now: DateTime<Utc>, code: Option<PathBuf>) -> Result<
     out.extend(similar_kinds(&all_doks, &all_schemas));
     out.extend(no_description(&all_doks));
     out.extend(stray_layout(root));
+    out.extend(
+        crate::archive::live_links_into(root)?
+            .into_iter()
+            .map(|(from, line, dest)| Finding {
+                kind: Kind::ArchivedLink,
+                message: format!("{from}:L{line}: ({dest}) is archived"),
+                ids: vec![from],
+            }),
+    );
     let (stale_releases, release_note) =
         crate::release::stale_blocks(root, code.as_deref(), &all_doks);
     out.extend(stale_releases.into_iter().map(|(path, version)| Finding {

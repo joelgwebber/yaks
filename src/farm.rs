@@ -2864,6 +2864,19 @@ impl Farm {
             .collect())
     }
 
+    /// Archive doks and sources (see [`crate::archive`]) as one operation
+    /// under the farm lock; `dry_run` writes nothing.
+    pub fn archive(&self, paths: &[String], dry_run: bool) -> Result<crate::archive::Report> {
+        let _lock = (!dry_run).then(|| store::lock(&self.root)).transpose()?;
+        crate::archive::archive(&self.root, paths, dry_run)
+    }
+
+    /// Move archived doks and sources back (see [`crate::archive`]).
+    pub fn unarchive(&self, paths: &[String], dry_run: bool) -> Result<crate::archive::Report> {
+        let _lock = (!dry_run).then(|| store::lock(&self.root)).transpose()?;
+        crate::archive::unarchive(&self.root, paths, dry_run)
+    }
+
     /// Move the dok at `from` to `to` and rewrite every link to it, in yaks
     /// and doks, under the farm lock. A link keeps its rev and anchor and is
     /// written in the farm-root form (`/doks/...`). `dry_run` writes nothing.
