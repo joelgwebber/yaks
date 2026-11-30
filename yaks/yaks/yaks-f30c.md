@@ -1,11 +1,11 @@
 ---
 id: yaks-f30c
 title: 'CLI slice B: verbs take any address; attachment list/rename/promote for every kind'
-status: hairy
+status: shaving
 type: feature
 priority: 2
 created: '2026-11-30T14:37:13Z'
-updated: '2026-11-30T14:37:13Z'
+updated: '2026-11-30T14:37:16Z'
 parent: yaks-da00
 tags:
 - cli
@@ -19,3 +19,9 @@ Slice B of yaks-da00: answers 2 and 7 on yaks-da00 (read the ask and the answer 
 You own: command dispatch and handlers in `src/main.rs` for `Show`, `Update`, `Mv`, `Rename`, `Refs`, `Path`, `Attach`, `Attachment`, `RenameAttachment`, `Promote`, the `dok show`/`dok set` routing, the new `Attachment` subcommand enum, and the farm methods they call. Not yours: flag names, help groups, global flags (worker `flags-1`, slice A). Where you both touch one variant, you change the handler and what it accepts; they change attributes.
 
 Evidence: integration tests per verb × kind (yak id and each document kind), the refusals, aliases still working; a scratch-farm transcript of `show`/`update`/`mv`/`attachment list` on a dok. Docs and help in the same change (`docs/cli.md`, `README.md`, the `yaks` and `yaks-research` skills where they say `dok set`/`dok show`/`rename-attachment`/`promote`; prefer the new forms in skills). Gate, fmt.
+
+#### 2026-11-30T14:37:16Z
+
+*herd-unify · kind: move · from: hairy · to: shaving · thread: ksQQvf9tyN_TT6-lYi87QcE1GpLOAHx7AZIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: hairy -> shaving
