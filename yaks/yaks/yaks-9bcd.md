@@ -5,7 +5,7 @@ status: shaving
 type: task
 priority: 2
 created: '2026-11-27T02:38:24Z'
-updated: '2026-11-30T06:31:24Z'
+updated: '2026-11-30T06:37:31Z'
 parent: yaks-7e32
 depends_on:
 - yaks-8fb0
@@ -256,3 +256,11 @@ Not done: TUI use of the index (yaks-fe9b); `modified` on `show`/`find` JSON; no
 *herd-unify · kind: landed · commit: f31857f1957b325bb724cb4318f7d3c79b82db7d · source: 551b1bafb66bd988acdcf2ab2dac11327bc0493f · branch: main*
 
 landed: [f31857f1](https://github.com/joelgwebber/yaks/commit/f31857f1957b325bb724cb4318f7d3c79b82db7d) yaks-9bcd: wire the derived index behind search, find, list and refs; Mechanical trailer, --sort modified, yaks index
+
+#### 2026-11-30T06:37:31Z
+
+*herd-unify*
+
+Slice 2 landed as `f31857f1` (herd-unify). Coordinator check with its own build: full gate 1749 passed / 0 failed, fmt clean, and the gate wrote no new cache dirs (the 25 left by index-2's first run, all from deleted test farms, are removed). On a fresh clone of the real farm, `search tags`, `find relocate`, `refs yaks-7e32 --incoming` and `list --sort modified --kind dok` print the same with the index and with `YAKS_NO_INDEX=1`; `yaks index status` shows 1149 documents, 3.4 MB. Installed.
+
+Accepted: `bulk` commits are mechanical (a bulk retag doesn't make 40 yaks "newest"). Remaining for this yak: the TUI side (All sorted by modified time across kinds, `/` through the index), which is yaks-fe9b's next slice.
