@@ -5,7 +5,7 @@ status: shaving
 type: feature
 priority: 2
 created: '2026-11-27T02:38:25Z'
-updated: '2026-11-30T05:17:30Z'
+updated: '2026-11-30T05:17:31Z'
 parent: yaks-7e32
 depends_on:
 - yaks-8fb0
@@ -99,3 +99,13 @@ Rejected:
 Decision: `history::PaneAt` is one struct keyed by `tree::Key` (line, scroll, from, under, folds), restored through `place_of_dest` for every non-yak destination. `history::RowKey` and `actions::Star` are gone: a star resolves to the row `Item` itself, and `App::key_exists` is the one "still there" test (moved vs gone).
 
 Rejected: keeping `PaneAt::Yak/Doc/Shed` with a shared key field, because then the three restore arms stay three.
+
+#### 2026-11-30T05:17:31Z
+
+*onerow-1*
+
+Decision: one pane shell is `render::pane_shell` + `PaneHeader`: a fixed header row the kind supplies, at every scroll, for a yak, text file, image, directory, commit and shed. It replaces the yak's `Task: <id>` row and the pinned-only-when-scrolled header plus rule (yaks-66a3), so the yak viewport rule is the viewer's (page less one header row) and `Viewport::pinned` is gone.
+
+Rejected: keeping the pin-when-scrolled header. It is a second header that exists only for yaks, with its own scroll arithmetic.
+
+This changes what yaks-66a3 settled; the judge may disagree.
