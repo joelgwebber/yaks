@@ -1,11 +1,11 @@
 ---
 id: yaks-da00
 title: 'CLI restructure: verbs on any document, grouped help, shared flag sets, one JSON contract'
-status: shaving
+status: shorn
 type: feature
 priority: 2
 created: '2026-11-27T02:38:26Z'
-updated: '2026-11-30T18:22:13Z'
+updated: '2026-11-30T18:22:14Z'
 parent: yaks-7e32
 depends_on:
 - yaks-23c9
@@ -78,3 +78,15 @@ moved: hairy -> shaving
 *herd-unify*
 
 Done (herd-unify). Landed: slice B yaks-f30c `12917ed7` (verbs on any address, `attachment list|rename|promote`), slice A yaks-671c `68e5b3fd` (grouped help, global `-C`/`--as`/`--json`, shared flag sets, `--description`, `--yes`, `--path`; closes yaks-b2e9), the JSON contract yaks-e3b1 `c5386d84` (`yaks api`), and the docs taxonomy yaks-dd67 (`f3e4635b`, `55e98010`). v0.0.42 merged in between (`d64fb598`). Installed. yaks-54e9 graduated to the top level; yaks-8d53 shorn.
+
+#### 2026-11-30T18:22:14Z
+
+*herd-unify · kind: move · from: shaving · to: shorn · thread: ksQQvf9tyN_TT6-lYi87QcE1GpLOAHx7AZIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: shaving -> shorn
+
+#### 2026-11-30T18:22:14Z
+
+*herd-unify · kind: change*
+
+The CLI reads as one tool: `yaks --help` groups commands into Yaks, Find, Documents and links, Coordinate and Farm; `show`, `update`, `mv`, `refs`, `path` and `attach` take a yak id or any document's path; `-C`, `--as` and `--json` work on every command; one `--description`, `--yes` and `--path` everywhere; one JSON shape per document kind (`yaks api`); the docs follow the same groups.
