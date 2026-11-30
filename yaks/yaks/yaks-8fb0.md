@@ -5,7 +5,7 @@ status: shaving
 type: task
 priority: 2
 created: '2026-11-27T02:38:22Z'
-updated: '2026-11-30T01:08:10Z'
+updated: '2026-11-30T01:13:27Z'
 parent: yaks-7e32
 depends_on:
 - yaks-3b08
@@ -194,3 +194,9 @@ Not met to the letter: the branch is about 2-5% slower in wall time and 11-12% i
 What I did to close it: `Fields` keeps the text once with entries as spans, fast paths for the shapes yaks write (all checked against the full parser in a test), a byte-scan `key_span`, `Farm::list` moves rows out instead of cloning them, and borrowed scalar reads in `Task::from_document`.
 
 What would close the rest is outside this yak's scope: startup-1's yaks-e61e removes the duplicate loads (its decision note: load once, feed the sheds scan from it), which saves far more than the gap. A narrower fast path that skips `Fields` for listing would bring back the second parser this yak removes. `yaks ask` follows: whether this residual is acceptable once yaks-e61e lands.
+
+#### 2026-11-30T01:13:27Z
+
+*subst-1 · kind: verify · result: pass*
+
+verify: `cargo test --workspace` -> PASS (exit 0)
