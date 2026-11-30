@@ -5,13 +5,39 @@ status: hairy
 type: feature
 priority: 2
 created: '2026-11-27T02:38:26Z'
-updated: '2026-11-27T02:38:52Z'
+updated: '2026-11-30T04:23:53Z'
 parent: yaks-7e32
 depends_on:
 - yaks-23c9
 - yaks-362d
 tags:
 - cli
+needs: human
 ---
 
 Section 11 of [the design](/doks/design/one-document-model.md#11-cli): verbs take any document address; `dok` keeps `types`, `define`, `row`. `yaks --help` grouped by function (a help template), with flag sections: global, shared sets (filter, output, write) declared once with `#[command(flatten)]`, then the command's own. Collapse the synonyms (`--description`/`--body`/`--text`, the three `--commit`s, `--herd`/`--scope`/`--prefix`), old names as aliases for a release. One `--json` contract per document (yaks-e3b1). Then the skills and docs rewrite.
+
+#### 2026-11-30T04:23:53Z
+
+*herd-unify · kind: ask · needs: human*
+
+asked: needs human
+
+CLI design pass (yakherd `herd-unify`), before delegating. Today `yaks --help` is 66 flat commands. Proposals, each with a lean; answer by number (a bare "leans" is fine).
+
+1. **Grouped help.** clap 4.5 can't group subcommands itself, so a help template prints groups by hand, with a test that every command appears in exactly one group. Groups:
+   - *Yaks:* create, update, shave, shorn, regrow, slaughter, revive, reparent, dep, snooze, verify, bulk
+   - *Find:* list, next, tangled, search, find, show, refs, log, inbox, tags
+   - *Documents and links:* dok, source, session, attach, attachment, mv, peek, url, path
+   - *Coordinate:* ask, answer, request, pickup, wait, sheds, brief, land, whoami, tick
+   - *Farm:* init, sync, commit, status, undo, conflicts, doctor, check, preflight, weight, lfs, private, rename-herd, migrate, merge, skills, index, release, stats, rollup, commits, tui
+   - *Hidden:* merge-driver, render, scan-ids, regrow-due (a subset of `tick`)
+   Lean: yes, as listed.
+2. **Verbs take any address.** `show`, `update`, `mv`, `refs`, `path`, `attach` accept a yak id or a farm path (`doks/x.md`, `sessions/…`, `sources/…`). `update` on a document does what `dok set` does (`--set/--unset`, body, `--old/--new`, `--if-hash`); `dok show`/`dok set` stay as aliases for a release. `rename <id> <new>` becomes an alias of `mv`. `create` stays yak-only; `dok new`, `source add`, `session note` stay (making a document needs kind-specific input). Lean: yes.
+3. **One body flag.** `--description` / `--description-file` everywhere means "the text before the notes" (for a dok today that's the whole body); `--body` and `--body-file` stay as aliases. Lean: yes.
+4. **One "really do it" flag.** `bulk --commit` (apply) clashes with `update --commit` (a code sha). Writers that preview by default (`bulk`, `undo`) take `--yes`; `bulk --commit` stays as an alias for a release. Lean: yes.
+5. **One path filter.** `find --scope` and `dok query --prefix` become a shared `--path <prefix>` filter (whole segments, matching `path:` in queries). Lean: yes.
+6. **Global flags** in their own help section: `-C`, `--as` (every write, closes yaks-b2e9), `--json` (every command, closes the gaps on writers), with one JSON shape per document kind written down as a contract (yaks-e3b1). Lean: yes; the shapes go in `docs/cli.md`.
+7. **Attachments as one group:** `attachment list|rename|promote` (`rename-attachment`, `promote` stay as aliases), which also ends the clash between `promote` and `session promote`. Lean: yes.
+
+Then the skills and docs rewrite against the new help, in the same change.
