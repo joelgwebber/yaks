@@ -5,7 +5,7 @@ status: shaving
 type: task
 priority: 2
 created: '2026-11-27T02:38:26Z'
-updated: '2026-11-30T23:51:15Z'
+updated: '2026-11-30T23:51:29Z'
 parent: yaks-7e32
 depends_on:
 - yaks-3b08
@@ -188,3 +188,11 @@ Rehearsal (final binary, fresh clone of the farm): [the report](yaks-48b6/schema
 - `updated:` lines 869 -> 0; 3751 bare mentions made links in 681 files.
 - `list --sort modified --all` byte-identical before and after; `refs --incoming` for yaks-7e32 and yaks-3b08 lose nothing and gain the doks whose mention became a link.
 - A second `migrate`: "nothing to migrate", no commit.
+
+#### 2026-11-30T23:51:29Z
+
+*schema11-1*
+
+Text for the yakherd to put in `/doks/howto/migrate-a-farm.md` (a farm dok, not mine to edit), after the schema-9 paragraph:
+
+> **Schema 11** ([yaks-48b6](/yaks/yaks/yaks-48b6.md)) shards the yak files and converts every mention to a link. Like schema 9 it refuses with uncommitted changes, a merge in progress or a branch behind its upstream, and makes its own commits: up to three, the move (every yak file and attachment directory to `<herd>/yaks/<s1>/`, all 100% renames), the links (yak links at their new paths, bare `yaks-1a2b` in prose made `[yaks-1a2b](/yaks/yaks/1a/yaks-1a2b.md)`), then the fields (`sources:`/`part_of:`/`superseded_by:` as `/sources/<id>.md`, every `updated:` removed, frontmatter through the one writer) with the marker. Each carries `Mechanical: migrate`, so `--sort modified` and the TUI's All keep their order. Rehearse it on a clone (the report on yaks-48b6 lists the checks: `list --sort modified --all` identical before and after, doctor's findings unchanged, a second run a no-op), then the same order as schema 9: everyone syncs and has the new binary, `yaks migrate --dry-run` against the rehearsal's numbers, `yaks migrate`, `yaks doctor`, `yaks sync`, every machine fast-forwards and restarts `yaks tui`. A schema-10 yaks refuses the farm afterwards with "newer schema, upgrade". For this farm the rehearsal numbers were 869 files and 190 attachment dirs moved, 958 links moved and 3751 mentions linked in 681 files, 50 source entries, 869 `updated:` lines.
