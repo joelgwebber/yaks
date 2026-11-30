@@ -5,7 +5,7 @@ status: shaving
 type: feature
 priority: 2
 created: '2026-11-30T14:37:13Z'
-updated: '2026-11-30T16:33:11Z'
+updated: '2026-11-30T16:33:12Z'
 parent: yaks-da00
 tags:
 - cli
@@ -77,3 +77,9 @@ Decision: `--path` matches whole path segments everywhere, so `find --scope doks
 *flags-1*
 
 Decision: global `--as` works through a process-wide `actor::set_explicit` that `resolve_detail` consults, not by threading a value into each handler. That reaches every write (per-change commit trailers, `land`, `undo`, the TUI), including ones that never had a per-command field. `yaks commit` still stamps a trailer only on an explicit `--as` (`actor::explicit()`). `brief --as NAME` keeps its own required arg under the same clap id; for `brief`, main skips `set_explicit`. Rejected: an `--as` field on every variant (that is the per-command copy yaks-b2e9 asked to remove).
+
+#### 2026-11-30T16:33:12Z
+
+*flags-1*
+
+Decision: `--json` is global. A command with a JSON form keeps its own `json` arg (same clap id, so the value flows both ways and its own help line describes the shape). `parse_cli` walks to the leaf subcommand and refuses `--json` with exit 2 (clap ArgumentConflict) when the leaf has no own `json` arg, before any farm is opened. Rejected: silently ignoring it (the brief asks for a clear error), and per-command refusals in handlers (they would miss new commands).
