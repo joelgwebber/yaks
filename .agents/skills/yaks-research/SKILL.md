@@ -84,6 +84,7 @@ Binary originals make every clone of the repository heavier. `yaks weight` shows
 When you'd list, filter or sort the subjects by their facts, give each dok a `type:` and put the facts in fields:
 
 - `yaks dok types` shows the existing kinds. Reuse one before inventing a near-duplicate (`project` beside `projects`).
+- Tags come from the farm's one vocabulary (`yaks tags`), the same for doks as for yaks; `--set tags=a,b` writes two tags, and a tag it does not list warns. `due:`, `needs:`, `parent:` and the like are yak fields and do nothing on a dok (`doctor` says so); `stale_after:` and `verified:` are the dok's.
 - A new kind gets a schema, written with `yaks dok define <kind> --field name=type ...` (`name=type!` marks a field required; types `text`, `number`, `bool`, `date`, `datetime`, `money`, `link`, `list`; `--title`, `--description` and `--stale-after P1Y` are optional). It writes `schemas/<kind>.md`:
 
   ```sh

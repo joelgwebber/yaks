@@ -26,6 +26,7 @@ mod gitrepo;
 mod hosting;
 mod init;
 mod json;
+mod kinds;
 mod land;
 mod links;
 mod locate;
@@ -528,6 +529,20 @@ enum Command {
         /// The path being merged in the repository (`%P`), for messages.
         path: String,
     },
+    /// The farm's tag vocabulary: each known tag, what it means and how many
+    /// documents carry it.
+    ///
+    /// One vocabulary for the whole farm (`schemas/tags.md`, or the `tags:`
+    /// map of `schemas/yak.md` in a farm from before it), applied to every
+    /// kind of document: yaks, doks, session notes and sources. Tags in use
+    /// that the vocabulary does not list follow, marked as such. Pick from
+    /// these before inventing one; `create`, `update` and `dok set` warn about
+    /// a tag that is not here (the write still goes ahead).
+    Tags {
+        /// Emit `[{tag, description, yaks, doks, sessions, sources, known}]`.
+        #[arg(long)]
+        json: bool,
+    },
     /// Show task statistics.
     Stats {
         #[arg(long)]
@@ -565,7 +580,7 @@ enum Command {
         /// Tags for the new yak. Commas and spaces separate tags (a tag may
         /// contain neither): `--tags ui,docs`, `--tags 'ui docs'`, and
         /// `--tags ui docs` are equivalent. Duplicates are dropped. A tag the
-        /// farm does not list under `tags:` in `schemas/yak.md` still works but
+        /// farm does not list in `schemas/tags.md` still works but
         /// prints a warning naming the nearest known tags. `--labels` is the
         /// old spelling.
         #[arg(long, alias = "labels", num_args = 1..)]
@@ -642,7 +657,7 @@ enum Command {
         #[arg(long = "description-file", value_name = "PATH")]
         description_file: Option<String>,
         /// Tags to add. Commas and spaces separate tags (`ui,docs`). A tag the
-        /// farm does not list under `tags:` in `schemas/yak.md` still works but
+        /// farm does not list in `schemas/tags.md` still works but
         /// prints a warning. `--add-label` is the old spelling.
         #[arg(long = "add-tag", alias = "add-label", num_args = 1..)]
         add_tag: Vec<String>,
@@ -1262,7 +1277,7 @@ enum Command {
         #[command(flatten)]
         filter: FilterFlags,
         /// Tags to add to every matched yak. Commas and spaces separate tags.
-        /// A tag the farm does not list under `tags:` in `schemas/yak.md`
+        /// A tag the farm does not list in `schemas/tags.md`
         /// still works but prints a warning. `--add-label` is the old spelling.
         #[arg(long = "add-tag", alias = "add-label", num_args = 1..)]
         add_tag: Vec<String>,
@@ -3019,6 +3034,26 @@ fn main() -> Result<()> {
                 print!("{}", sheds::render(&report, all));
             }
         }
+        Command::Tags { json } => {
+            let usage = tag_usage(&farm)?;
+            if json {
+                json::print(&serde_json::Value::Array(
+                    usage
+                        .iter()
+                        .map(|u| {
+                            serde_json::json!({
+                                "tag": u.tag, "description": u.description,
+                                "known": u.known, "yaks": u.counts[0],
+                                "doks": u.counts[1], "sessions": u.counts[2],
+                                "sources": u.counts[3],
+                            })
+                        })
+                        .collect(),
+                ))?;
+            } else {
+                print!("{}", render_tags(&usage));
+            }
+        }
         Command::Stats { json } => {
             let s = farm.stats()?;
             if json {
@@ -4448,8 +4483,102 @@ fn render_regrow_due(r: &recur::Report, dry_run: bool) -> String {
     out
 }
 
+/// One tag of `yaks tags`: in the vocabulary or only in use, and how many
+/// yaks, doks, session notes and sources carry it.
+struct TagUse {
+    tag: String,
+    description: String,
+    known: bool,
+    counts: [usize; 4],
+}
+
+/// The vocabulary in its order, then the tags in use that it lacks, most used
+/// first. A farm with no vocabulary lists every tag in use as unlisted.
+fn tag_usage(farm: &Farm) -> Result<Vec<TagUse>> {
+    let mut rows: Vec<TagUse> = schemas::vocabulary(farm.root())
+        .into_iter()
+        .map(|(tag, description)| TagUse {
+            tag,
+            description,
+            known: true,
+            counts: [0; 4],
+        })
+        .collect();
+    let mut bump = |tag: &str, col: usize| match rows.iter_mut().find(|r| r.tag == tag) {
+        Some(r) => r.counts[col] += 1,
+        None => {
+            let mut counts = [0; 4];
+            counts[col] = 1;
+            rows.push(TagUse {
+                tag: tag.to_string(),
+                description: String::new(),
+                known: false,
+                counts,
+            });
+        }
+    };
+    for t in store::load(farm.root(), &farm::EVERY)? {
+        for tag in normalize_tags(&t.tags) {
+            bump(&tag, 0);
+        }
+    }
+    for (kind, d) in kinds::documents(farm.root())? {
+        let col = match kind.name {
+            "session" => 2,
+            "source" => 3,
+            _ => 1,
+        };
+        for tag in normalize_tags(d.tags()) {
+            bump(&tag, col);
+        }
+    }
+    let known = rows.iter().filter(|r| r.known).count();
+    rows[known..].sort_by(|a, b| {
+        let n = |r: &TagUse| r.counts.iter().sum::<usize>();
+        n(b).cmp(&n(a)).then_with(|| a.tag.cmp(&b.tag))
+    });
+    Ok(rows)
+}
+
+fn render_tags(rows: &[TagUse]) -> String {
+    if rows.is_empty() {
+        return "No tags yet: add schemas/tags.md (a `tags:` map of tag to description).\n".into();
+    }
+    let w = rows
+        .iter()
+        .map(|r| r.tag.chars().count())
+        .max()
+        .unwrap_or(0);
+    let mut out = String::new();
+    let mut shown_unlisted = false;
+    for r in rows {
+        if !r.known && !shown_unlisted {
+            shown_unlisted = true;
+            out.push_str("\nIn use, not in the vocabulary:\n");
+        }
+        let parts: Vec<String> = ["yak", "dok", "session", "source"]
+            .iter()
+            .zip(r.counts)
+            .filter(|(_, n)| *n > 0)
+            .map(|(k, n)| format!("{n} {k}{}", if n == 1 { "" } else { "s" }))
+            .collect();
+        let uses = if parts.is_empty() {
+            "unused".to_string()
+        } else {
+            parts.join(", ")
+        };
+        let what = if r.description.is_empty() {
+            uses
+        } else {
+            format!("{}  ({uses})", r.description)
+        };
+        out.push_str(&format!("{:w$}  {what}\n", r.tag));
+    }
+    out
+}
+
 /// Warn on stderr for each of `tags` (raw flag values) that the farm's known
-/// tags (`schemas/yak.md`) do not list. Advice only: the write goes ahead, and
+/// tags (`schemas/tags.md`) do not list. Advice only: the write goes ahead, and
 /// a farm with no known tags says nothing (yaks-bcd7).
 fn warn_unknown_tags(root: &Path, tags: &[String]) {
     for w in schemas::unknown_tag_warnings(root, &normalize_tags(tags)) {
@@ -4904,12 +5033,23 @@ fn parse_dok_fields(set: &[String], unset: &[String]) -> Result<Vec<(String, fie
     Ok(out)
 }
 
-/// Schema warnings for the dok at `path` after a write (advice; the write
-/// stands).
-fn print_schema_warnings(farm: &Farm, path: &str) -> Result<()> {
+/// Warnings for the dok at `path` after a write (advice; the write stands):
+/// its schema, the fields its kind gives no behaviour, and, when the write set
+/// `tags`, the tags the farm's vocabulary does not list.
+fn print_schema_warnings(
+    farm: &Farm,
+    path: &str,
+    written: &[(String, fields::Value)],
+) -> Result<()> {
     if let Some(p) = farm.dok(path)? {
         for w in schemas::check_dok(farm.root(), &p) {
             eprintln!("warning: {w}");
+        }
+        if written
+            .iter()
+            .any(|(k, v)| k == "tags" && *v != fields::Value::Null)
+        {
+            warn_unknown_tags(farm.root(), &p.tags());
         }
     }
     Ok(())
@@ -5144,7 +5284,7 @@ fn run_dok(farm: &Farm, action: DokAction) -> Result<()> {
             let file = farm.dok_new(&path, kind.as_deref(), title.as_deref(), &fields, &body)?;
             println!("Created {}", doks::normalize(&path));
             println!("{}", file.display());
-            print_schema_warnings(&farm, &path)?;
+            print_schema_warnings(&farm, &path, &fields)?;
         }
         DokAction::Set {
             path,
@@ -5194,7 +5334,7 @@ fn run_dok(farm: &Farm, action: DokAction) -> Result<()> {
                     println!("hash: {}", done.hash);
                 }
             }
-            print_schema_warnings(&farm, &path)?;
+            print_schema_warnings(&farm, &path, &fields)?;
         }
         DokAction::Define {
             kind,

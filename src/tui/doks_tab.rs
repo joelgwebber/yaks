@@ -92,7 +92,7 @@ pub(crate) fn read_entries(root: &Path) -> Result<Vec<DoksEntry>> {
             path,
             title: s.title,
             kind: "source".into(),
-            tags: Vec::new(),
+            tags: doks::Dok::new("", s.fields, "").tags(),
             group: DocGroup::Source,
         }
     }));
@@ -319,12 +319,7 @@ fn entry_row(
         DocGroup::Source => Style::new().fg(Color::Magenta),
         DocGroup::Session => Style::new().fg(Color::Green),
     };
-    let tags = e
-        .tags
-        .iter()
-        .map(|t| format!("#{t}"))
-        .collect::<Vec<_>>()
-        .join(" ");
+    let tags = crate::model::tags_display(&e.tags);
     let mut spans = vec![
         Span::raw(" "),
         Span::styled(
@@ -336,10 +331,7 @@ fn entry_row(
         Span::raw("  "),
     ];
     if tags_w > 0 {
-        spans.push(Span::styled(
-            pad(&tags, tags_w),
-            Style::new().fg(Color::Yellow),
-        ));
+        spans.push(Span::styled(pad(&tags, tags_w), super::palette::tag()));
         spans.push(Span::raw("  "));
     }
     let used: usize = spans.iter().map(|sp| disp_width(&sp.content)).sum();
@@ -425,7 +417,7 @@ impl DocCols {
                 .clamp(4, 12),
             tags: docs
                 .iter()
-                .map(|e| e.tags.iter().map(|t| disp_width(t) + 2).sum::<usize>())
+                .map(|e| disp_width(&crate::model::tags_display(&e.tags)))
                 .max()
                 .unwrap_or(0)
                 .min(w / 4),
@@ -654,7 +646,7 @@ mod tests {
             frame.contains("doks/topics/vector-search.md  topic"),
             "{frame}"
         );
-        assert!(frame.contains("tags:        databases, search"), "{frame}");
+        assert!(frame.contains("tags:        #databases #search"), "{frame}");
         assert!(
             frame.contains("sources:     sources/2026-10-22-1a2b3c4d.md"),
             "{frame}"

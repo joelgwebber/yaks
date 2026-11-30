@@ -204,7 +204,7 @@ fn rename_rewrites_every_form_in_every_file_kind() {
     let y = f.create("qq", &["--parent", &t, "--depends-on", &t]);
     f.run(&["update", &y, "--note", &forms]);
     f.attach_doc(&y, "evidence.md", &format!("{forms}\n"));
-    f.dok("doks/a.md", &format!("depends_on:\n- {t}\n"), &forms);
+    f.dok("doks/a.md", &format!("superseded_by:\n- {t}\n"), &forms);
     let session = f.session(&forms);
     let source = f.source("", &forms);
     f.doctor();

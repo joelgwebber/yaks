@@ -17,9 +17,16 @@
 //! `name: text`. Kinds: text, number, bool, date, datetime, money, link,
 //! list; anything else reads as text, with a warning.
 //!
-//! `schemas/yak.md` extends the yak: its fields are extra yak fields (`due`,
-//! `commit`), never the built-in ones, and its `tags:` map lists the farm's
-//! known tags with descriptions (yaks-640a, yaks-f04d).
+//! `schemas/yak.md` extends the yak: its fields are extra yak fields (`commit`),
+//! and may also document a built-in one (`priority: number`), which is then
+//! checked like any other; Rust ([`crate::kinds`]) stays the source of truth
+//! for which fields have behaviour. `schemas/session-review.md` and
+//! `schemas/source.md` are applied to session notes and sources the same way.
+//!
+//! The farm's tag vocabulary (yaks-362d) is one file for every kind of
+//! document, `schemas/tags.md`: a `tags:` map of tag to description. Farms from
+//! before it keep the map in `schemas/yak.md`, which is read too ([`vocabulary`])
+//! until schema 11.
 
 use crate::fields::{Fields, Value};
 use anyhow::{Context, Result, bail};
@@ -31,27 +38,12 @@ pub const SCHEMAS_DIR: &str = "schemas";
 /// The type name of the schema that extends yaks.
 pub const YAK_TYPE: &str = "yak";
 
+/// The type name of the farm-wide tag vocabulary (`schemas/tags.md`). Not a
+/// kind of document: no dok has this type.
+pub const TAGS_TYPE: &str = "tags";
+
 const KINDS: &[&str] = &[
     "text", "number", "bool", "date", "datetime", "money", "link", "list",
-];
-
-/// Keys any dok may carry without its schema listing them (OKF's and
-/// Hearth's bookkeeping, and the `created:` stamp of `yaks dok new`).
-const META: &[&str] = &[
-    "type",
-    "title",
-    "created",
-    "description",
-    "tags",
-    "status",
-    "stale_after",
-    "sources",
-    "generated",
-    "verified",
-    "history",
-    "provenance",
-    "superseded_by",
-    "id",
 ];
 
 /// One field a schema declares.
@@ -71,7 +63,8 @@ pub struct Schema {
     pub title: Option<String>,
     pub description: Option<String>,
     pub fields: Vec<Field>,
-    /// `schemas/yak.md` only: known tag -> description.
+    /// `schemas/tags.md` (and, before schema 11, `schemas/yak.md`): known tag ->
+    /// description.
     pub tags: Vec<(String, String)>,
     /// How long a dok of this type stays current (`P6M`, `P1Y`, `P2W`, or a
     /// date); a dok's own `stale_after` wins. `yaks check` reports doks past it.
@@ -174,15 +167,31 @@ pub fn load(root: &Path, type_name: &str) -> Option<Schema> {
     Some(parse(type_name, &text))
 }
 
-/// A warning for each of `tags` (already normalized) that the farm's known
-/// tags (`schemas/yak.md` `tags:`) do not list, each naming the five nearest
-/// known tags by edit distance (ties in the schema's order). Advice, never a
-/// refusal; empty when the farm lists no known tags (yaks-bcd7).
+/// The farm's tag vocabulary: each known tag with its description, in file
+/// order. `schemas/tags.md` first; then any tag only the old home of the map,
+/// `schemas/yak.md`, lists (read until schema 11). Names are normalized like
+/// every tag.
+pub fn vocabulary(root: &Path) -> Vec<(String, String)> {
+    let mut out: Vec<(String, String)> = Vec::new();
+    for ty in [TAGS_TYPE, YAK_TYPE] {
+        for (tag, why) in load(root, ty).map(|s| s.tags).unwrap_or_default() {
+            for t in crate::model::normalize_tags([&tag]) {
+                if !out.iter().any(|(k, _)| *k == t) {
+                    out.push((t, why.clone()));
+                }
+            }
+        }
+    }
+    out
+}
+
+/// A warning for each of `tags` (already normalized) that the farm's
+/// [`vocabulary`] does not list, each naming the five nearest known tags by
+/// edit distance (ties in the vocabulary's order). Advice, never a refusal;
+/// empty when the farm lists no known tags (yaks-bcd7). The same for every
+/// kind of document.
 pub fn unknown_tag_warnings(root: &Path, tags: &[String]) -> Vec<String> {
-    let known: Vec<String> = match load(root, YAK_TYPE) {
-        Some(s) => crate::model::normalize_tags(s.tags.iter().map(|(t, _)| t)),
-        None => return Vec::new(),
-    };
+    let known: Vec<String> = vocabulary(root).into_iter().map(|(t, _)| t).collect();
     if known.is_empty() {
         return Vec::new();
     }
@@ -194,7 +203,8 @@ pub fn unknown_tag_warnings(root: &Path, tags: &[String]) -> Vec<String> {
             near.truncate(5);
             let near: Vec<&str> = near.into_iter().map(String::as_str).collect();
             format!(
-                "tag {t:?} is not among this farm's known tags (schemas/yak.md); known: {}",
+                "tag {t:?} is not among this farm's known tags (`yaks tags` lists them, \
+                 schemas/tags.md defines them); known: {}",
                 near.join(", ")
             )
         })
@@ -305,14 +315,36 @@ pub fn check(schema: &Schema, fields: &Fields, extra_ok: &[&str]) -> Vec<String>
     out
 }
 
-/// Warnings for a dok against its type's schema (none for an untyped kind
-/// or a type without a schema).
-pub fn check_dok(root: &Path, dok: &crate::doks::Dok) -> Vec<String> {
-    let kind = dok.kind();
-    match load(root, &kind) {
-        Some(s) => check(&s, &dok.fields, META),
-        None => Vec::new(),
+/// The schema type a document of `kind` is checked against: a session
+/// note's and a source's are fixed by the kind, a dok's is its own `type:`.
+fn schema_type(kind: &crate::kinds::Kind, dok: &crate::doks::Dok) -> String {
+    match kind.name {
+        "session" => crate::sessions::KIND.to_string(),
+        "source" => "source".to_string(),
+        _ => dok.kind(),
     }
+}
+
+/// Warnings for a dok, session note or source of `kind`: its fields against
+/// the schema of its type (none when the type has no schema), then the fields
+/// that have behaviour its kind lacks ([`crate::kinds::Kind::inert_fields`]).
+pub fn check_document(
+    root: &Path,
+    kind: &crate::kinds::Kind,
+    dok: &crate::doks::Dok,
+) -> Vec<String> {
+    let mut out = match load(root, &schema_type(kind, dok)) {
+        Some(s) => check(&s, &dok.fields, kind.own_fields),
+        None => Vec::new(),
+    };
+    out.extend(kind.inert_fields(&dok.fields));
+    out
+}
+
+/// [`check_document`] for the dok at its own path's kind.
+pub fn check_dok(root: &Path, dok: &crate::doks::Dok) -> Vec<String> {
+    let kind = crate::kinds::of_path(&dok.path, Some(dok)).unwrap_or(&crate::kinds::DOK);
+    check_document(root, kind, dok)
 }
 
 /// The defaults a new dok of `type_name` gets for fields not given.
@@ -730,7 +762,7 @@ mod tests {
             "type: appliance\ntitle: Dishwasher\npurchased: last spring\nprice: 649.00 USD\ncolor: white\n",
         );
         assert_eq!(
-            check(&s, &f, META),
+            check(&s, &f, crate::kinds::DOK.own_fields),
             [
                 "name is usually set for type appliance and is missing",
                 "purchased: expected a date, YYYY-MM-DD",
@@ -753,6 +785,34 @@ mod tests {
             ]
         );
         assert_eq!(s.fields[0].kind, "date");
+    }
+
+    #[test]
+    fn the_vocabulary_reads_tags_md_then_the_old_yak_md_map() {
+        let root = std::env::temp_dir().join(format!("yaks-vocab-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        std::fs::create_dir_all(root.join(SCHEMAS_DIR)).unwrap();
+        let w = |n: &str, t: &str| std::fs::write(root.join(SCHEMAS_DIR).join(n), t).unwrap();
+        w(
+            "yak.md",
+            "---\ntype: Dok Type\ntags:\n  ui: Old UI\n  cli: Old CLI\n---\n",
+        );
+        assert_eq!(vocabulary(&root).len(), 2, "old location alone");
+        w(
+            "tags.md",
+            "---\ntype: Dok Type\ntags:\n  cli: New CLI\n  docs: Docs\n---\n",
+        );
+        assert_eq!(
+            vocabulary(&root),
+            [
+                ("cli".to_string(), "New CLI".to_string()),
+                ("docs".into(), "Docs".into()),
+                ("ui".into(), "Old UI".into())
+            ]
+        );
+        assert!(unknown_tag_warnings(&root, &["ui".into(), "docs".into()]).is_empty());
+        assert_eq!(unknown_tag_warnings(&root, &["wibble".into()]).len(), 1);
+        let _ = std::fs::remove_dir_all(&root);
     }
 
     #[test]

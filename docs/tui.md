@@ -644,6 +644,13 @@ tag filter) take tags separated by commas and/or spaces — `ui, docs`,
 `Tab` on a partial tag completes it from the farm's tags (see
 "Completing a tag" under Following links and peek).
 
+**One tag style.** A tag is shown as `#tag`, tags joined by a space
+(`#cli #tui`), in the same dim magenta (`palette::tag`) on every surface: the
+right edge of a yak's list row, the detail pane's `Tags:` row, the Doks tab's
+tags column and the `tags:` field row of an open dok, session note or source.
+(Before yaks-362d the yak surfaces read `[a, b]` and `Tags: a, b` while the
+Doks tab read `#a #b`: yaks-bd59.) The typed form stays `a, b` or `a b`.
+
 **Edit form** (`E`) — the shared create/edit form: the header fields, then a
 `description` editor, the same shape as creating. The header fields are `title`, `type`, `priority`, `tags`, `source` (the external-issue
 URL; empty = none, so clearing it removes `source:`), and the schedule:
@@ -1012,7 +1019,7 @@ row also close it (the click selects the row). `q` quits, as everywhere, and
   `T` editor, and the filter drawer's tags row), `Tab` on a partial tag (the
   text since the last comma or space) opens the same picker, seeded with it,
   and the hint line says `Tab → complete tag`. Rows are the farm's known tags
-  first (`tags:` in `schemas/yak.md`, each with its description), then every
+  first (`schemas/tags.md`, each with its description), then every
   other tag in use, most used first (with its yak count). `Enter` replaces just
   the partial tag and leaves the cursor after a `, `, so the next `Tab` moves
   to the next field (in the drawer, to the next row) instead of reopening the
@@ -1031,7 +1038,7 @@ dok list`, `yaks source list` and `yaks session list` read).
 - **One row per dok**, sorted by path, then the sources, then the session
   notes (oldest first): the title, the kind (`note`, `topic`, `howto`,
   `summary` or a typed kind; `source` for a source, `session` for a session
-  note), the tags, then the path dimmed. The list is flat; the path shows the
+  note), the tags (`#tag`, a source's too), then the path dimmed. The list is flat; the path shows the
   folder.
 - **The tab count** is the number of doks (sources and session notes are not
   counted) the query keeps.

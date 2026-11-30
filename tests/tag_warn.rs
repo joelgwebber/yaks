@@ -76,7 +76,7 @@ fn create_warns_on_an_unknown_tag_and_still_creates() {
     assert!(out.starts_with("Created "), "{out}");
     assert_eq!(
         err.trim(),
-        "warning: tag \"dox\" is not among this farm's known tags (schemas/yak.md); known: docs, ui, cli",
+        "warning: tag \"dox\" is not among this farm's known tags (`yaks tags` lists them, schemas/tags.md defines them); known: docs, ui, cli",
         "nearest first"
     );
 }

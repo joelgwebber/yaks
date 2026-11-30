@@ -604,6 +604,12 @@ fn frontmatter_rows(text: &str) -> Vec<detail::DLine> {
         let label = format!("{key}:");
         let flat = value.as_ref().and_then(|v| match v {
             crate::fields::Value::Null => Some(String::new()),
+            // Tags read the same here as in the list and the detail pane.
+            crate::fields::Value::List(items) if key == "tags" => items
+                .iter()
+                .map(|i| i.as_str().map(String::from))
+                .collect::<Option<Vec<_>>>()
+                .map(|v| crate::model::tags_display(&v)),
             crate::fields::Value::List(items) => items
                 .iter()
                 .map(|i| i.as_str().map(String::from))
@@ -613,6 +619,7 @@ fn frontmatter_rows(text: &str) -> Vec<detail::DLine> {
             other => other.as_str().map(String::from),
         });
         match flat {
+            Some(v) if key == "tags" => out.push(detail::tags_row(&label, &v)),
             Some(v) => out.push(plain_row(format!("{label:<13}{v}"), detail::Kind::Field)),
             None => {
                 for l in fields.raw(key).unwrap_or("").split('\n') {
@@ -1230,7 +1237,7 @@ impl App {
     }
 
     /// The rows of the tag picker, best first: the farm's known tags
-    /// (`schemas/yak.md` `tags:`, row text their description), then every other
+    /// (`schemas/tags.md`, row text their description), then every other
     /// tag in use, most used first (row text the yak count).
     fn tag_choices(&self) -> Vec<(String, String)> {
         let mut counts: std::collections::BTreeMap<&str, usize> = Default::default();
@@ -1242,8 +1249,7 @@ impl App {
         let known = self
             .farm
             .as_ref()
-            .and_then(|f| crate::schemas::load(f.root(), crate::schemas::YAK_TYPE))
-            .map(|s| s.tags)
+            .map(|f| crate::schemas::vocabulary(f.root()))
             .unwrap_or_default();
         let mut out: Vec<(String, String)> = known.clone();
         let mut used: Vec<(&str, usize)> = counts

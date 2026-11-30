@@ -229,6 +229,22 @@ fn is_url(s: &str) -> bool {
     s.starts_with("http://") || s.starts_with("https://")
 }
 
+/// A field row whose value is a tag list (`#a #b`), in the tag style: the
+/// one every surface shows tags in ([`crate::tui::palette::tag`]).
+pub(crate) fn tags_row(label: &str, value: &str) -> DLine {
+    let mut row = field(label, value);
+    let start = label.chars().count().max(13);
+    let len = value.chars().count();
+    if value.starts_with('#') && len > 0 {
+        row.md.push(MdSpan {
+            start,
+            len,
+            style: crate::tui::palette::tag(),
+        });
+    }
+    row
+}
+
 fn field(label: &str, value: &str) -> DLine {
     DLine {
         text: format!("{label:<13}{value}"),
@@ -395,7 +411,7 @@ pub fn build_at(
     let labels = if task.tags.is_empty() {
         "-".to_string()
     } else {
-        task.tags.join(", ")
+        crate::model::tags_display(&task.tags)
     };
     // Whether the farm spans more than one herd (id prefix). Mirrors the
     // App-level `is_multi_herd` present-prefix rule (a herd is a dashed id
@@ -444,7 +460,7 @@ pub fn build_at(
     out.push(field("Priority:", &format!("p{}", task.priority)));
     out.push(field("Created:", &opt_date(&task.created, clock)));
     out.push(field("Updated:", &opt_date(&task.updated, clock)));
-    out.push(field("Tags:", &labels));
+    out.push(tags_row("Tags:", &labels));
     // Due date and recurrence (yaks-2fc5): the yak's own fields, so their own
     // rows; an overdue open yak carries the warning accent.
     let text = |key: &str| {

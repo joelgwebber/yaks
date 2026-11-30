@@ -48,6 +48,13 @@ pub fn marker() -> Style {
     Style::new().fg(Color::DarkGray)
 }
 
+/// A tag, `#cli`: the one style every surface shows tags in (list rows, the
+/// detail pane, the dok viewer's field rows, the Doks tab; yaks-bd59,
+/// yaks-362d). Magenta, dimmed so a row's own text leads.
+pub fn tag() -> Style {
+    Style::new().fg(Color::Magenta).add_modifier(Modifier::DIM)
+}
+
 // -- headings -------------------------------------------------------------
 
 /// ATX/setext heading text for `level` 1..=6 (clamped).

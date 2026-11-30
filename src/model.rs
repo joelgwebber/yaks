@@ -468,6 +468,17 @@ where
     out
 }
 
+/// How a tag list is shown anywhere in the TUI (yaks-bd59, yaks-362d): each
+/// tag as `#tag`, joined by a space (`#cli #tui`). One style for list rows, the
+/// detail pane, the dok viewer's field rows and the Doks tab, and what a person
+/// types into a tag filter. Empty for no tags.
+pub fn tags_display<S: AsRef<str>>(tags: &[S]) -> String {
+    tags.iter()
+        .map(|t| format!("#{}", t.as_ref()))
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
 /// Whether `label` is already canonical: non-empty, no comma, no whitespace.
 /// Legacy on-disk labels that fail this (e.g. `ui,docs`) are flagged by
 /// `doctor` and re-split the next time the yak's labels are edited.
@@ -623,6 +634,12 @@ mod label_tests {
         assert!(!is_canonical_tag("ui,docs"));
         assert!(!is_canonical_tag("bug ui"));
         assert!(!is_canonical_tag(""));
+    }
+
+    #[test]
+    fn tags_display_is_one_style() {
+        assert_eq!(tags_display(&["cli", "tui"]), "#cli #tui");
+        assert_eq!(tags_display::<&str>(&[]), "");
     }
 
     #[test]

@@ -1014,28 +1014,25 @@ pub(crate) fn list_item<'a>(
     let pri_s = format!("p{} ", task.priority);
     let type_s = format!("{:8} ", task.kind);
 
-    // Right side: right-aligned labels, a star, and a collapse badge.
+    // Right side: right-aligned tags, a star, and a collapse badge.
     let max_lw = (width / 4).clamp(8, 30);
     let label_str = if task.tags.is_empty() {
         String::new()
     } else {
-        truncate_disp(&format!("[{}]", task.tags.join(", ")), max_lw)
+        truncate_disp(&crate::model::tags_display(&task.tags), max_lw)
     };
     let badge = if r.collapsed && r.hidden > 0 {
         format!(" \u{25b6} {} ", r.hidden)
     } else {
         String::new()
     };
-    // Right side, as separately-styled spans (labels magenta-dim like Python's
-    // C_LABEL, star its own glyph, collapse badge dim).
+    // Right side, as separately-styled spans (tags in the palette's tag style,
+    // star its own glyph, collapse badge dim).
     let mut right_spans: Vec<Span> = Vec::new();
     let mut right_plain = String::new();
     if !label_str.is_empty() {
         right_plain.push_str(&label_str);
-        right_spans.push(Span::styled(
-            label_str.clone(),
-            dim(Style::new().fg(Color::Magenta).add_modifier(Modifier::DIM)),
-        ));
+        right_spans.push(Span::styled(label_str.clone(), dim(palette::tag())));
     }
     // Due date of an open yak (yaks-2fc5): dim, and red once it is overdue.
     if let Some((day, overdue)) = &due {

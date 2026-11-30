@@ -165,6 +165,26 @@ pub struct Farm {
     repo_herd: Option<String>,
 }
 
+/// A `tags` value written to a document of any kind goes through the one tag
+/// normalizer (yaks-362d): `tags=a,b` and `tags=[a, "b c"]` both split into
+/// canonical tags. An empty result clears the field. Other keys are left alone.
+pub(crate) fn normalize_tags_field(key: &str, value: &mut Value) {
+    if key != "tags" || *value == Value::Null {
+        return;
+    }
+    let raw: Vec<String> = value
+        .as_list()
+        .into_iter()
+        .filter_map(|v| v.as_str().map(String::from))
+        .collect();
+    let tags = normalize_tags(&raw);
+    *value = if tags.is_empty() {
+        Value::Null
+    } else {
+        Value::List(tags.into_iter().map(Value::Str).collect())
+    };
+}
+
 /// Pull-request URLs as given: trimmed, empties dropped, duplicates removed
 /// (first occurrence wins). The one normalizer for `create --pr` and
 /// `update --pr` / `--remove-pr`.
@@ -857,9 +877,11 @@ pub enum IssueKind {
     /// path or attachment that does not exist, or a `../` link that climbs out
     /// of its directory (link from the farm root instead) (yaks-101d).
     BrokenLink,
-    /// A dok or yak whose fields do not match its schema (`schemas/<type>.md`,
-    /// `schemas/yak.md`): a usually-set field missing, a value of the wrong
-    /// kind, a field the schema does not list (yaks-8e75). Advice only.
+    /// A dok, session note, source or yak whose fields do not match its schema
+    /// (`schemas/<type>.md`, `schemas/yak.md`): a usually-set field missing, a
+    /// value of the wrong kind, a field the schema does not list (yaks-8e75);
+    /// or a field with behaviour its kind lacks, `due:` on a dok (yaks-362d).
+    /// Advice only.
     SchemaMismatch,
     /// A farm document holding a merge conflict to settle: conflict markers
     /// the merge driver left in its prose, or a `merge_conflicts:` list
@@ -984,7 +1006,7 @@ impl IssueKind {
                 "Broken link (a farm path or attachment that does not exist, or a ../ link)"
             }
             IssueKind::SchemaMismatch => {
-                "Schema mismatch (fields that do not fit schemas/<type>.md)"
+                "Schema mismatch (fields that do not fit schemas/<type>.md, or have behaviour their kind lacks)"
             }
             IssueKind::MergeConflict => {
                 "Merge conflict (conflict markers or merge_conflicts: to settle)"
@@ -1735,8 +1757,24 @@ impl Farm {
                 ids: vec![p.path],
             });
         }
-        for p in crate::doks::load_all(&self.root)? {
-            for w in crate::schemas::check_dok(&self.root, &p) {
+        // Every dok, session note and source against its type's schema and
+        // its kind's capabilities (yaks-362d).
+        for (kind, p) in crate::kinds::documents(&self.root)? {
+            for l in p.tags().iter().filter(|l| !is_canonical_tag(l)) {
+                issues.push(Issue {
+                    kind: IssueKind::MalformedTag,
+                    message: format!(
+                        "{} has tag {:?}; tags may not contain commas or spaces (would be [{}] \
+                         — `yaks dok set {} --set tags=...` to fix)",
+                        p.path,
+                        l,
+                        normalize_tags([l]).join(", "),
+                        p.path
+                    ),
+                    ids: vec![p.path.clone()],
+                });
+            }
+            for w in crate::schemas::check_document(&self.root, kind, &p) {
                 issues.push(Issue {
                     kind: IssueKind::SchemaMismatch,
                     message: format!("{}: {w}", p.path),
@@ -1744,24 +1782,21 @@ impl Farm {
                 });
             }
         }
-        // `schemas/yak.md` describes the yak's extra fields; its built-in
-        // fields are the yak's own and never reported.
-        if let Some(s) = crate::schemas::load(&self.root, crate::schemas::YAK_TYPE) {
-            for t in &tasks {
-                // `due`, `every` and `regrown` are yaks' own (yaks-2fc5): a
-                // schema need not list them.
-                let known: Vec<&str> = crate::model::BUILT_IN_KEYS
-                    .iter()
-                    .chain(crate::recur::KEYS.iter())
-                    .copied()
-                    .collect();
-                for w in crate::schemas::check(&s, &t.extra(), &known) {
-                    issues.push(Issue {
-                        kind: IssueKind::SchemaMismatch,
-                        message: format!("{}: {w}", t.id),
-                        ids: vec![t.id.clone()],
-                    });
-                }
+        // A yak against `schemas/yak.md`, which describes its extra fields and
+        // may document a built-in one; and against what a yak can do.
+        let yak_schema = crate::schemas::load(&self.root, crate::schemas::YAK_TYPE);
+        for t in &tasks {
+            let mut warnings = match &yak_schema {
+                Some(s) => crate::schemas::check(s, &t.fields, crate::kinds::YAK.own_fields),
+                None => Vec::new(),
+            };
+            warnings.extend(crate::kinds::YAK.inert_fields(&t.fields));
+            for w in warnings {
+                issues.push(Issue {
+                    kind: IssueKind::SchemaMismatch,
+                    message: format!("{}: {w}", t.id),
+                    ids: vec![t.id.clone()],
+                });
             }
         }
         for e in crate::links::edges(&self.root)? {
@@ -2338,6 +2373,9 @@ impl Farm {
                 .filter(|(k, _)| !fields.iter().any(|(f, _)| f == k))
                 .collect();
         all.extend(fields.iter().cloned());
+        for (k, v) in &mut all {
+            normalize_tags_field(k, v);
+        }
         if !all.iter().any(|(k, _)| k == "created") {
             let now = chrono::Utc::now().format("%Y-%m-%dT%H:%M:%SZ").to_string();
             all.insert(0, ("created".into(), Value::Str(now)));
@@ -2455,10 +2493,12 @@ impl Farm {
         }
         let before = dok.render();
         for (k, v) in fields {
-            if *v == Value::Null {
+            let mut v = v.clone();
+            normalize_tags_field(k, &mut v);
+            if v == Value::Null {
                 dok.fields.remove(k);
             } else {
-                dok.fields.set(k, v);
+                dok.fields.set(k, &v);
             }
         }
         if let Some(b) = body {

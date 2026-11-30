@@ -91,6 +91,7 @@ break, a list or a code fence is not run-on). They compose, and back `list`, `se
 | `tangled` (alias `blocked`) | Hairy yaks with at least one unresolved dependency. |
 | `search <text>` | Substring search over id / title / description. |
 | `stats` | Counts by status, type, priority. |
+| `tags [--json]` | The farm's tag vocabulary, each tag with its description and how many yaks, doks, session notes and sources carry it. [Details](#tags) |
 | `sheds [--all]` | Who is working on what: one row per actor (the stamp on notes and moves), read from the farm alone: what it is `shaving`, `asking`, and wrote `recent`ly, `active`/`stale`/`idle`, and how fresh the farm is (`--json` for scripts). Read-only. [Details](#sheds) |
 | `log` | Timestamped notes and status moves (`moved: <from> -> <to>` entries) across a filtered set, oldest first (`--since <2h\|3d\|date>`, `--by <actor>`). |
 | `refs <id>` | The yaks a task points at (parent, deps, and in its title and body every link to a yak in any form, path links included, and every bare id mention), flagging danglers. |
@@ -186,7 +187,7 @@ New hairy yak. Title is positional or `--title`; `--type`/`--priority`/`--parent
 
 `--tags` (like `--add-tag`/`--remove-tag`/`--tag` everywhere) splits on commas and whitespace — a tag may contain neither, so `--tags ui,docs`, `--tags 'ui, docs'`, and `--tags ui docs` all give `[ui, docs]` (duplicates dropped).
 
-A tag the farm does not list under `tags:` in `schemas/yak.md` (the known tags, shown by `yaks dok types`) is still written, but `create --tags`, `update --add-tag` and `bulk --add-tag` print `warning: tag "foo" is not among this farm's known tags (schemas/yak.md); known: a, b, c` on stderr, naming the five nearest known tags by edit distance. It is advice, never a refusal, and a farm with no known tags says nothing.
+A tag the farm's vocabulary does not list (`schemas/tags.md`; see [`tags`](#tags)) is still written, but `create --tags`, `update --add-tag`, `bulk --add-tag` and `dok new`/`dok set` with `--set tags=...` print `warning: tag "foo" is not among this farm's known tags (`yaks tags` lists them, schemas/tags.md defines them); known: a, b, c` on stderr, naming the five nearest known tags by edit distance. It is advice, never a refusal, and a farm with no known tags says nothing. The warning is the same for every kind of document.
 
 `--pr <url>` (repeatable) lists a pull request in the yak's `prs:` (see [`update`](#update)).
 
@@ -296,7 +297,15 @@ yaks dok define appliance --field name=text! --field purchased=date --stale-afte
 - **It merges into an existing schema.** Fields the file has are kept as written, and so is every other key (`tags:`, comments) and its prose; new fields are appended. `--title`, `--description` and `--stale-after` (a duration such as `P6M`, or a date) are written only when given. A field that already exists with a different type or required flag is refused, with nothing written, unless you pass `--replace`; its `default` and `description` then stay. A field's `default` and `description` have no flag: edit the file for those.
 - The kind is lowercase letters, digits and `-`. The untyped kinds (`note`, `topic`, `howto`, `summary`) are refused. Saying nothing to define (no field, title, description or `--stale-after`) is refused. It prints `Created`, `Updated` (what was added, changed or set) or `No changes to` the file. One commit.
 
-`schemas/yak.md` extends yaks the same way: its `fields:` describe extra yak fields (`due: date`), checked by `doctor` (the built-in fields are never reported), and its `tags:` map lists the farm's known tags with a description each (`ui: The TUI`), shown by `dok types`.
+`schemas/yak.md` extends yaks the same way: its `fields:` describe extra yak fields (`commit: text`) and may document a built-in one (`priority: {type: number, description: ...}`), checked by `doctor`. Session notes and sources are checked too: `schemas/session-review.md` (a session note's `type`) and `schemas/source.md` apply to their files like any other schema, with each kind's own fields (`actor`, `day`, `media_type`, `sha256`, ...) never reported as unlisted.
+
+**Kinds.** Every farm document is one of five kinds, registered in Rust (`src/kinds.rs`): yak, dok, session, source and release (a dok of `type: release`). A kind has a path rule, an identity and *capabilities*: a lifecycle, notes, dependencies (`parent`, `depends_on`), recurrence and `needs` (`due`, `every`, `wake`, `regrown`, `needs`), freshness (`stale_after`, `verified`), table rows and provenance. A schema adds fields; it cannot add a capability. A field that has behaviour only on kinds with a capability, sitting on a kind without it, is reported (`doctor` as `schema-mismatch`, and `dok new`/`dok set` on stderr): ``doks/a.md: `due:` has behaviour only on kinds with recurrence and needs (yak); a dok has none, so it does nothing here``. Plain data fields with common names (`status`, `priority`, `source`) are never reported.
+
+### `tags`
+
+`tags [--json]`
+
+The farm's one tag vocabulary: each known tag with its description, then the tags in use that the vocabulary does not list, with how many yaks, doks, session notes and sources carry each (`--json`: `[{tag, description, known, yaks, doks, sessions, sources}]`). The vocabulary is the `tags:` map of `schemas/tags.md` (`tag: what it means`), one file for every kind of document; a farm from before it keeps the map in `schemas/yak.md`, which is read too until schema 11, and a tag in both takes the first description. Tags are normalized the same way everywhere: split on commas and whitespace, duplicates dropped, so `dok set --set tags=a,b` writes two tags. Pick from the vocabulary before inventing a tag; the TUI shows tags as `#tag` on every surface.
 
 ### `find`
 
@@ -509,7 +518,7 @@ A recurring yak under a shorn parent reopens the parent first (the move note car
 
 The notes keep every round, so a recurring chore accumulates one shear note per occurrence, with its links.
 
-`yaks doctor` never reports `due`, `every`, `wake` or `regrown` as missing from `schemas/yak.md`.
+`yaks doctor` never reports `due`, `every`, `wake` or `regrown` on a yak as missing from `schemas/yak.md`; on a dok, session note or source they are reported as having no behaviour there.
 
 ### The change line
 
@@ -846,7 +855,7 @@ An ordinary command prints that advice itself as one stderr `note:` line, once p
 
 `doctor`
 
-Read-only integrity check: a `timezone:` in `config.yaml` that is not an IANA zone name (`bad-timezone`; the machine's zone is used meanwhile), a `status:` value that is not hairy/shaving/shorn/dead (`invalid-status`), one `id:` in the frontmatter of two yak files (`duplicate-id`), a yak file away from its `<herd>/yaks/<id>.md` (in another herd's directory, under another name, or loose at the farm root; not loaded from there: `misplaced-file`), dangling parent/deps, malformed tags (a legacy tag containing a comma or space, e.g. `ui,docs` — any tag edit on that yak re-splits it), and `needs-drift`: the latest `ask`, `answer`, `request` or `pickup` note *with* `kind` [metadata](#note-metadata) leaves a state that `needs:` disagrees with (`ask` leaves its `needs` key, default `human`; `answer`, its `needs` key, default `agent`; `request`, `agent`; `pickup`, none). A yak with no such note is never flagged. Two commands change `needs:` without writing a note, so the check allows what they leave: after an `ask` note, `agent` or no `needs` (an `answer` with no `--note`); after an `answer` note, no `needs` (`answer --done` with no note, or `pickup --drop-request`, which removes the request note). And `unfinished-children`: a shorn or dead yak with hairy or shaving children, which the moves refuse ([Families stay consistent](#families-stay-consistent)) but an older farm or a hand edit can still hold; finish the children, regrow (or revive) the parent, or graduate them. And `dok-problem`: a dok with no frontmatter, no `type:` or `title:`, a name that is not lowercase-kebab, or a field value in YAML yaks does not read; the issue's `ids` holds the dok's path. And `broken-link` ([Links](#links)), `schema-mismatch` ([typed doks](#dok)), and `merge-conflict` ([merge driver](#merge-driver)).
+Read-only integrity check: a `timezone:` in `config.yaml` that is not an IANA zone name (`bad-timezone`; the machine's zone is used meanwhile), a `status:` value that is not hairy/shaving/shorn/dead (`invalid-status`), one `id:` in the frontmatter of two yak files (`duplicate-id`), a yak file away from its `<herd>/yaks/<id>.md` (in another herd's directory, under another name, or loose at the farm root; not loaded from there: `misplaced-file`), dangling parent/deps, malformed tags (a legacy tag containing a comma or space, e.g. `ui,docs`, on a yak, dok, session note or source — any tag edit on that yak re-splits it), and `needs-drift`: the latest `ask`, `answer`, `request` or `pickup` note *with* `kind` [metadata](#note-metadata) leaves a state that `needs:` disagrees with (`ask` leaves its `needs` key, default `human`; `answer`, its `needs` key, default `agent`; `request`, `agent`; `pickup`, none). A yak with no such note is never flagged. Two commands change `needs:` without writing a note, so the check allows what they leave: after an `ask` note, `agent` or no `needs` (an `answer` with no `--note`); after an `answer` note, no `needs` (`answer --done` with no note, or `pickup --drop-request`, which removes the request note). And `unfinished-children`: a shorn or dead yak with hairy or shaving children, which the moves refuse ([Families stay consistent](#families-stay-consistent)) but an older farm or a hand edit can still hold; finish the children, regrow (or revive) the parent, or graduate them. And `dok-problem`: a dok with no frontmatter, no `type:` or `title:`, a name that is not lowercase-kebab, or a field value in YAML yaks does not read; the issue's `ids` holds the dok's path. And `broken-link` ([Links](#links)), `schema-mismatch` ([typed doks](#dok): a dok, session note, source or yak against its schema, or a field with behaviour its kind lacks), and `merge-conflict` ([merge driver](#merge-driver)).
 
 Exits non-zero on any issue (CI-usable).
 

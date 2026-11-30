@@ -575,7 +575,7 @@ fn normalize_kind(t: &str) -> String {
 }
 
 /// Kinds in use (and kinds with a schema) that look like one kind written
-/// two ways. The yak schema is not a dok kind.
+/// two ways. The yak schema and the tag vocabulary are not dok kinds.
 fn similar_kinds(all_doks: &[doks::Dok], all_schemas: &[schemas::Schema]) -> Vec<Finding> {
     let mut count: BTreeMap<String, usize> = BTreeMap::new();
     for p in all_doks {
@@ -584,7 +584,7 @@ fn similar_kinds(all_doks: &[doks::Dok], all_schemas: &[schemas::Schema]) -> Vec
     let with_schema: BTreeSet<&str> = all_schemas
         .iter()
         .map(|s| s.type_name.as_str())
-        .filter(|n| *n != schemas::YAK_TYPE)
+        .filter(|n| *n != schemas::YAK_TYPE && *n != schemas::TAGS_TYPE)
         .collect();
     for n in &with_schema {
         count.entry(n.to_string()).or_default();
