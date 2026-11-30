@@ -5,7 +5,7 @@ status: shaving
 type: feature
 priority: 2
 created: '2026-11-27T02:38:25Z'
-updated: '2026-11-30T05:17:09Z'
+updated: '2026-11-30T05:17:30Z'
 parent: yaks-7e32
 depends_on:
 - yaks-8fb0
@@ -80,3 +80,14 @@ Snapshots updated, all intended (each diff read):
 ![history-back](yaks-fe9b/history-back.png "o from the dok, then o again: back on the yak's row in All (notifications: ← All · doks/design/one-row.md, ← All · yak-c9c4)")
 
 [session](yaks-fe9b/session.txt "headless session text: All, yak pane, dok pane, o o, i i across them")
+
+#### 2026-11-30T05:17:30Z
+
+*onerow-1*
+
+Decision: one row identity is `tree::Key { Dest(links::dest) | Shed(name) }`, carried by the existing `tree::Item` (`Item::key()`, `Item::doc_kind()` from `kinds.rs`). `RowKind` stays, because keys bind by it, but it is now derived from the registry kind (lifecycle means yak keys), not from the variant.
+
+Rejected:
+
+- collapsing `Item` into one struct: its variants hold borrowed data the list renders per kind (yak columns, doc columns, shed tree), and that is the next slice with the mixed All;
+- keying a shed by a fake destination (`shed:<name>`): a shed is no farm document, and a fake destination would leak into stars and links.
