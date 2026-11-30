@@ -5,7 +5,7 @@ status: shaving
 type: task
 priority: 2
 created: '2026-11-27T02:38:22Z'
-updated: '2026-11-30T00:37:58Z'
+updated: '2026-11-30T00:57:46Z'
 parent: yaks-7e32
 depends_on:
 - yaks-3b08
@@ -157,3 +157,11 @@ Done so far:
 Parse microbench: 6.6 ms (base) -> 9.7 ms per 10k.
 
 Remaining gap: about 4 ms of parse per load, two loads at startup, around 1-2% of wall time. That is inside the run-to-run noise on this machine (load 15-17), but measurable in user time. Continuing.
+
+#### 2026-11-30T00:57:46Z
+
+*subst-1*
+
+Decision: the merge driver merges a yak's whole `fields` with `merge_fields` (built-ins included) and re-reads the typed view from the result (`Task::from_document`). Only `updated` is set afterwards, as the later of the two sides. The per-field `scalar!` macro and the three typed `merge_list` calls are gone. To keep the old behaviour, `merge_fields` compares values instead of raw text: a side that only requoted a value (`A yak` vs `'A yak'`), or rewrote a flow list as a block, did not change it. A key missing on one side counts as the empty list when the other sides hold lists (a yak drops an emptied `tags:` or `prs:`). The side that changed a key gives its text; otherwise ours' text stays. A new test covers the requote case. Rejected: keeping the typed per-field merge next to `merge_fields`, which would mean two rules for one file.
+
+Decision: `merge_document` (doks, sources) keeps ours' framing and merges the body as content plus a newline (`merge_description`), so a merged file ends the way ours did. collide-1's yaks-0b10 adds its check at the top of `try_merge`, which still starts with `let o = parse(ours)?; let t = parse(theirs)?;` and the empty-base branch, so their small function slots in unchanged.
