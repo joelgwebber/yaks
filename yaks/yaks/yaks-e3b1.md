@@ -1,11 +1,11 @@
 ---
 id: yaks-e3b1
 title: The --json shapes as a stated contract for harnesses
-status: hairy
+status: shaving
 type: idea
 priority: 3
 created: '2026-11-07T16:57:33Z'
-updated: '2026-11-30T14:37:14Z'
+updated: '2026-11-30T17:09:05Z'
 parent: yaks-da00
 depends_on:
 - yaks-671c
@@ -23,3 +23,9 @@ Proposal:
 - A test per contract shape that fails when a field disappears.
 
 Open question carried from the Haks dok: is this worth doing before a second outside consumer exists? Hearth makes two.
+
+#### 2026-11-30T17:09:05Z
+
+*herd-unify · kind: move · from: hairy · to: shaving · thread: ksQQvf9tyN_TT6-lYi87QcE1GpLOAHx7AZIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: hairy -> shaving
