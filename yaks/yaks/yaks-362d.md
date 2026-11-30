@@ -5,7 +5,7 @@ status: shaving
 type: feature
 priority: 2
 created: '2026-11-27T02:38:24Z'
-updated: '2026-11-30T02:55:31Z'
+updated: '2026-11-30T02:55:32Z'
 parent: yaks-7e32
 depends_on:
 - yaks-8fb0
@@ -66,3 +66,9 @@ verify: `cargo test --workspace` -> PASS (exit 0)
 *kindreg-1*
 
 Decision: the vocabulary file is `schemas/tags.md` (`type: Dok Type`, a `tags:` map), read before `schemas/yak.md`'s old map; a tag in both takes the first description. Rejected: `schemas/tag-vocabulary.md` (longer, no gain) and migrating the real farm's map (the brief says the yakherd hand-edits it). `check`'s `similar-kinds` skips `tags` so the vocabulary is not a dok kind.
+
+#### 2026-11-30T02:55:32Z
+
+*kindreg-1*
+
+Decision: one tag display style is `#tag` joined by a space (`model::tags_display`), one style in `palette::tag()` (dim magenta), on yak list rows, the detail `Tags:` row, the dok viewer's `tags:` row and the Doks tab column. Rejected: `[a, b]` (what yak rows had; looks like a YAML list) and plain `a, b`. `#` matches what the Doks tab already did, and the typed form in editors stays `a, b`. Closes the intent of yaks-bd59 (the yakherd shears it).
