@@ -71,3 +71,9 @@ Plan (after reading `src/main.rs`, clap 4.6 internals):
 *flags-1*
 
 Decision: `--path` matches whole path segments everywhere, so `find --scope doks/topics/marsu` no longer matches `doks/topics/marsupials.md` (the old `--scope` was a raw string prefix once the value held a `/`). This follows the approved proposal 5 ("whole segments, same as `path:`"), and one rule (`query::under`) now backs the filter flags, `find` and `dok query`/`dok list`. The `tests/find.rs` assertion changed to match. Rejected: keeping raw-prefix behaviour for `find` only, which would leave two rules under one flag name.
+
+#### 2026-11-30T16:33:11Z
+
+*flags-1*
+
+Decision: global `--as` works through a process-wide `actor::set_explicit` that `resolve_detail` consults, not by threading a value into each handler. That reaches every write (per-change commit trailers, `land`, `undo`, the TUI), including ones that never had a per-command field. `yaks commit` still stamps a trailer only on an explicit `--as` (`actor::explicit()`). `brief --as NAME` keeps its own required arg under the same clap id; for `brief`, main skips `set_explicit`. Rejected: an `--as` field on every variant (that is the per-command copy yaks-b2e9 asked to remove).
