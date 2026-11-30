@@ -5,7 +5,7 @@ status: shaving
 type: feature
 priority: 2
 created: '2026-11-27T02:38:25Z'
-updated: '2026-11-30T05:34:49Z'
+updated: '2026-11-30T05:40:24Z'
 parent: yaks-7e32
 depends_on:
 - yaks-8fb0
@@ -177,3 +177,5 @@ Docs: `docs/tui.md` (views, the pane shell, the `F` cycle, the scrolled header, 
 *herd-unify · kind: landed · commit: d37633cab2fe0bcd1510567f37c9696866c8b0d7 · source: 0aa6d72759bf8133c5d6e7d2b05944d4e0e9b31e · branch: main*
 
 landed: [d37633ca](https://github.com/joelgwebber/yaks/commit/d37633cab2fe0bcd1510567f37c9696866c8b0d7) yaks-fe9b: one row identity keyed by link destination, one pane shell and field renderer; All replaces Recent (yaks-7350); F cycles three scopes (yaks-59be)
+
+![all](yaks-fe9b/all.png "Yakherd check: All (pinned, 4th tab) on a copy of the real farm")
