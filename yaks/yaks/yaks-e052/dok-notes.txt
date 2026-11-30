@@ -1,0 +1,209 @@
+=== frame 0 · 100x24 · focus=list · view=🦬 Hairy · cursor=0 · rows=0 · sel=- · blocked=- · collapsed=0 · filter=(all) · overlay=none ===
+ 🦬 Hairy (0)   🪒 Shaving (0)   🐑 Shorn (0)   🧺 All (3)   ⭐ Starred (0)   📖 Doks (3)   🛖 Sheds
+
+No tasks.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Tab:view  j/k:move  Enter:detail  F:family  `:views  c/C:new  E:edit  X:del  S:state  D:dep  f:filte
+=== end ===
+=== frame 1 · 100x24 · focus=list · view=🪒 Shaving · cursor=0 · rows=0 · sel=- · blocked=- · collapsed=0 · filter=(all) · overlay=none ===
+ 🦬 Hairy (0)   🪒 Shaving (0)   🐑 Shorn (0)   🧺 All (3)   ⭐ Starred (0)   📖 Doks (3)   🛖 Sheds
+
+No tasks.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Tab:view  j/k:move  Enter:detail  F:family  `:views  c/C:new  E:edit  X:del  S:state  D:dep  f:filte
+=== end ===
+=== frame 2 · 100x24 · focus=list · view=🐑 Shorn · cursor=0 · rows=0 · sel=- · blocked=- · collapsed=0 · filter=(all) · overlay=none ===
+ 🦬 Hairy (0)   🪒 Shaving (0)   🐑 Shorn (0)   🧺 All (3)   ⭐ Starred (0)   📖 Doks (3)   🛖 Sheds
+
+No tasks.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Tab:view  j/k:move  Enter:detail  F:family  `:views  c/C:new  E:edit  X:del  S:state  D:dep  f:filte
+=== end ===
+=== frame 3 · 100x24 · focus=list · view=🧺 All · cursor=0 · rows=3 · sel=- · blocked=- · collapsed=0 · filter=(all) · overlay=none ===
+ 🦬 Hairy (0)   🪒 Shaving (0)   🐑 Shorn (0)   🧺 All (3)   ⭐ Starred (0)   📖 Doks (3)   🛖 Sheds
+
+ Capability table  topic  doks/design/review.md
+ X                 note   doks/z.md
+ Y                 note   doks/y.md
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Tab:view  j/k:move  Enter:open  E:edit  c:new dok  /:search  y:copy path  O:take out  ?:help  q:quit
+=== end ===
+=== frame 4 · 100x24 · focus=list · view=⭐ Starred · cursor=0 · rows=0 · sel=- · blocked=- · collapsed=0 · filter=(all) · overlay=none ===
+ 🦬 Hairy (0)   🪒 Shaving (0)   🐑 Shorn (0)   🧺 All (3)   ⭐ Starred (0)   📖 Doks (3)   🛖 Sheds
+
+No tasks.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Tab:view  j/k:move  Enter:detail  F:family  `:views  c/C:new  E:edit  X:del  S:state  D:dep  f:filte
+=== end ===
+=== frame 5 · 100x24 · focus=list · view=📖 Doks · cursor=0 · rows=3 · sel=- · blocked=- · collapsed=0 · filter=(all) · overlay=none · doks=3 · entry=doks/design/review.md ===
+ 🦬 Hairy (0)   🪒 Shaving (0)   🐑 Shorn (0)   🧺 All (3)   ⭐ Starred (0)   📖 Doks (3)   🛖 Sheds
+
+ Capability table  topic  doks/design/review.md
+ Y                 note   doks/y.md
+ X                 note   doks/z.md
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Tab:view  j/k:move  Enter:open  E:edit  c:new dok  /:search  y:copy path  O:take out  ?:help  q:quit
+=== end ===
+=== frame 6 · 100x24 · focus=detail · view=📖 Doks · cursor=0 · rows=3 · sel=- · blocked=- · collapsed=0 · filter=(all) · overlay=none · doc=text · doks=3 · entry=doks/design/review.md ===
+ 🦬 Hairy (0)   🪒 Shaving (0)   🐑 Shorn (0)   🧺 All (3)   ⭐ Starred (0)   📖 Doks (3)   🛖 Sheds
+
+◂  📖 doks/design/review.md  topic
+│ type:        topic
+│ title:       Capability table
+│ created:     2026-11-30T18:51:42Z
+│
+│ Design for the capability table: which kinds keep a note log. Review thread below.
+│
+│ ▸ alice · just now · review ─────────────────────────────────────────────────────────────────────
+│ Reviewed the layout: the capability table reads well.
+│
+│ ▸ bob · just now ────────────────────────────────────────────────────────────────────────────────
+│ Agreed. Links to this dok keep working after mv.
+│
+│
+│ ── peek ─────────────────────────────────────────────────────────────────────────────────────────
+│
+│
+│
+│
+│
+│
+j/k · Tab:link Enter:follow · o/i back/fwd · p:peek · / find · v sel · E edit · O take out · Esc clo
+=== end ===
+=== frame 7 · 100x24 · focus=detail · view=📖 Doks · cursor=0 · rows=3 · sel=- · blocked=- · collapsed=0 · filter=(all) · overlay=none · doc=text · doks=3 · entry=doks/design/review.md ===
+ 🦬 Hairy (0)   🪒 Shaving (0)   🐑 Shorn (0)   🧺 All (3)   ⭐ Starred (0)   📖 Doks (3)   🛖 Sheds
+
+◂  📖 doks/design/review.md  topic
+│ type:        topic
+│ title:       Capability table
+│ created:     2026-11-30T18:51:42Z
+│
+│ Design for the capability table: which kinds keep a note log. Review thread below.
+│
+│ ▸ alice · just now · review ─────────────────────────────────────────────────────────────────────
+│ Reviewed the layout: the capability table reads well.
+│
+│ ▸ bob · just now ────────────────────────────────────────────────────────────────────────────────
+│ Agreed. Links to this dok keep working after mv.
+│
+│
+│ ── peek ─────────────────────────────────────────────────────────────────────────────────────────
+│
+│
+│
+│
+│
+│
+j/k · Tab:link Enter:follow · o/i back/fwd · p:peek · / find · v sel · E edit · O take out · Esc clo
+=== end ===
+=== wrote /tmp/doknotes-s/dok.svg ===
