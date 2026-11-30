@@ -5,7 +5,7 @@ status: shaving
 type: idea
 priority: 3
 created: '2026-11-07T16:57:33Z'
-updated: '2026-11-30T17:57:38Z'
+updated: '2026-11-30T18:02:04Z'
 parent: yaks-da00
 depends_on:
 - yaks-671c
@@ -78,3 +78,9 @@ Decision: attachments are files, not documents: rows are `{kind: "attachment", n
 Decision: yak `extra` stays one release beside the new `fields` (the whole frontmatter parsed, as for every other kind). `description` keeps two meanings (a yak's body, a dok's description line): documented, listed as a follow-up.
 
 [before-after](yaks-e3b1/before-after.md "show --json (yak, dok), source list --json, find --json: before (base d64fb598) and after, on a scratch farm")
+
+#### 2026-11-30T18:02:04Z
+
+*json-1 · kind: verify · result: pass*
+
+verify: `cargo test -p yaks` -> PASS (exit 0)
