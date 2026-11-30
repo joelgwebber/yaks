@@ -1,11 +1,11 @@
 ---
 id: yaks-da00
 title: 'CLI restructure: verbs on any document, grouped help, shared flag sets, one JSON contract'
-status: hairy
+status: shaving
 type: feature
 priority: 2
 created: '2026-11-27T02:38:26Z'
-updated: '2026-11-30T14:37:11Z'
+updated: '2026-11-30T14:37:15Z'
 parent: yaks-7e32
 depends_on:
 - yaks-23c9
@@ -66,3 +66,9 @@ All seven approved (Joel). Splitting into two parallel slices (flags and help; a
 *herd-unify*
 
 Decision (Joel, 2026-11-30, answering the ask): all seven proposals as written. Additions: individual command help must still list every flag it takes with its short description, including the global ones (a brief line each); consider organizing the docs around the same taxonomy (follow-up).
+
+#### 2026-11-30T14:37:15Z
+
+*herd-unify · kind: move · from: hairy · to: shaving · child: yaks-671c · thread: ksQQvf9tyN_TT6-lYi87QcE1GpLOAHx7AZIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: hairy -> shaving

@@ -1,11 +1,11 @@
 ---
 id: yaks-671c
 title: 'CLI slice A: grouped help, global flags, shared flag sets, one body flag, --yes, --path'
-status: hairy
+status: shaving
 type: feature
 priority: 2
 created: '2026-11-30T14:37:13Z'
-updated: '2026-11-30T14:37:13Z'
+updated: '2026-11-30T14:37:15Z'
 parent: yaks-da00
 tags:
 - cli
@@ -23,3 +23,9 @@ Slice A of yaks-da00: answers 1, 3, 4, 5, 6 on yaks-da00 (read the ask and the a
 You own: the `Cli` struct, flag definitions (`#[arg]`/`#[command]` attributes and doc comments) across `src/main.rs`'s `Command` enum and arg structs, `FilterFlags`, a new help module if you want one, `--yes`/`--path` plumbing. Not yours: command dispatch for addresses and the attachment group (worker `addr-1`, slice B). Where you both touch one variant (e.g. `Update`), you change attributes and flags; they change what the handler accepts.
 
 Evidence: `yaks --help` output before and after (attach); `yaks <cmd> --help` for a writer showing the global section and its own flags; tests for the group coverage, `--as` on a write that lacked it, `--json` refusal, aliases still working (`bulk --commit`, `--body`, `--scope`, `--prefix`). Docs and help in the same change: `docs/cli.md`, `README.md`, the `yaks` skill's command table and flags, other skills that use a renamed flag. Gate, fmt.
+
+#### 2026-11-30T14:37:15Z
+
+*herd-unify · kind: move · from: hairy · to: shaving · thread: ksQQvf9tyN_TT6-lYi87QcE1GpLOAHx7AZIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: hairy -> shaving
