@@ -5,7 +5,7 @@ status: shaving
 type: feature
 priority: 2
 created: '2026-11-27T02:38:25Z'
-updated: '2026-11-30T05:17:04Z'
+updated: '2026-11-30T05:17:05Z'
 parent: yaks-7e32
 depends_on:
 - yaks-8fb0
@@ -72,3 +72,5 @@ Snapshots updated, all intended (each diff read):
 - `source:` lines in 4 picker snapshots now say `src/tui/tests.rs` (insta rewrote stale metadata, no content change).
 
 ![all](yaks-fe9b/all.png "All (pinned, where Recent was): yaks newest-updated first, then doks; no cap")
+
+![yak-pane](yaks-fe9b/yak-pane.png "A yak in the pane: the shell's header row, then field rows (unmodeled fields through the shared field renderer)")
