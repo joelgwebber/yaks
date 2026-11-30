@@ -115,3 +115,9 @@ Progress (23:00Z): `src/migrate11.rs` in; `store::SCHEMA` = 11. First full rehea
 *schema11-1*
 
 Decision: one path rule and one classifier. `store::yak_rel_dir` writes a yak's place (`<herd>/yaks/<s1>[/<s2>]/<id>`) and `store::yak_path_parts` reads it back, accepting the schema-6..10 unsharded path too; `path_owner`, `links::yak_file_parts`, the merge driver, `sync`, `weight`, `sessions::touched`, `preflight`/`land` and the index all go through it. A shard must be the id's own (`y/yaks/11/y-0001.md` is not a yak). Rejected: a separate "legacy" classifier for old paths (two rules to drift apart).
+
+#### 2026-11-30T23:44:19Z
+
+*schema11-1*
+
+Decision: an id's tail for sharding is its alphanumeric run (a legacy dotted id `yaks-1a2b.1` shards as `1a`), and an id with a tail under 4 characters (test fixtures `t0`, `odd`) has no shard. A segment shaped like a shard is tried as a shard first, then as an id's own directory, so `t0/yaks/t0/proj/` still reads as `t0`'s attachment. Rejected: refusing short ids (they exist in tests and in `rename` targets).
