@@ -5,7 +5,7 @@ status: shorn
 type: feature
 priority: 2
 created: '2026-11-30T14:37:13Z'
-updated: '2026-11-30T16:54:27Z'
+updated: '2026-11-30T16:55:32Z'
 parent: yaks-da00
 tags:
 - cli
@@ -135,3 +135,5 @@ No user-facing change.
 *herd-unify · kind: landed · commit: 68e5b3fd1c5bf8abaa16c4d541067edeb85df05e · source: 4b758c5bc6832f9711ca59974e4c65cf0487b1f3 · branch: main*
 
 landed: [68e5b3fd](https://github.com/joelgwebber/yaks/commit/68e5b3fd1c5bf8abaa16c4d541067edeb85df05e) yaks-671c: grouped yaks --help; global --as/--json; shared flag sets with headings; --description everywhere; bulk --yes; one --path filter (closes yaks-b2e9)
+
+[help](yaks-671c/help.txt "Yakherd check: yaks --help after both slices landed")
