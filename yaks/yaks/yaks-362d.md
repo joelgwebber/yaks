@@ -5,7 +5,7 @@ status: shaving
 type: feature
 priority: 2
 created: '2026-11-27T02:38:24Z'
-updated: '2026-11-30T01:30:59Z'
+updated: '2026-11-30T01:31:39Z'
 parent: yaks-7e32
 depends_on:
 - yaks-8fb0
@@ -36,3 +36,9 @@ Scope: [design sections 2 and 6](/doks/design/one-document-model.md#2-principles
 You own: `src/kinds.rs`, `src/schemas.rs`, tag functions in `src/model.rs`, `warn_unknown_tags` and the new `tags` command in `src/main.rs`, doctor/check's schema and capability checks in `src/farm.rs`/`src/check.rs`, tag rendering in `src/tui/render.rs`, `detail.rs`, `doks_tab.rs`, `handlers.rs::frontmatter_rows`. Not: the query engine (`qtree-1` owns `filter.rs`, `find.rs`, `doks.rs`'s `--where` matcher), the index. Migrating this farm's tag map is a hand edit of the farm by the yakherd after landing: don't edit the real farm; ship reading both locations.
 
 Evidence: tests; a TUI frame of a yak row, a yak detail and a dok in the viewer showing the one tag style (attach); doctor output on a scratch farm with misplaced fields; docs (`docs/cli.md`, `docs/tui.md`, the `yaks`, `yaks-research` and `yaks-upkeep` skills where they describe tags or schemas, clap help). Gate, fmt. Judge: the yakherd, by the frame.
+
+#### 2026-11-30T01:31:39Z
+
+*kindreg-1*
+
+Started 2026-11-30T01:31:35Z. Farm file: /Users/joel/.local/share/yaks/farms/yaks-539d3edb/yaks/yaks/yaks-362d.md. Checkout: /Users/joel/src/yaks/.delta/worktrees/b3kt6kgkttzm/yaks.
