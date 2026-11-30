@@ -5,7 +5,7 @@ status: shaving
 type: feature
 priority: 2
 created: '2026-11-27T02:38:25Z'
-updated: '2026-11-30T04:47:08Z'
+updated: '2026-11-30T05:09:43Z'
 parent: yaks-7e32
 depends_on:
 - yaks-8fb0
@@ -55,3 +55,18 @@ Plan for the slice (onerow-1):
 - **One row identity:** `tree::Key` (a farm document's `links::dest`, a yak being its id; a shed its name) replaces `history::RowKey`; `PaneAt` becomes one struct keyed by it; `actions::Star` goes (`resolve_star` returns the row `Item`); `Item::doc_kind()` gives the `kinds.rs` kind; `DocKind`'s Dok/Source/File become one farm-file case carrying `kinds::of_path`.
 - **One field renderer:** `handlers::frontmatter_rows` moves to `detail` and also draws a yak's unmodeled fields.
 - **One pane shell:** a fixed header row the kind supplies, for a yak and a document alike, replacing the yak's `Task:` row and its scrolled-only pinned header.
+
+#### 2026-11-30T05:09:43Z
+
+*onerow-1*
+
+Checkpoint: code done, `cargo test --workspace` green (1449 unit tests pass). Still to do: new tests for the family cycle and the row key, the docs and help pass, frames, docshots.
+
+Snapshots updated, all intended (each diff read):
+
+- tab strip: `🕒 Recent (n)` becomes `🧺 All (n)`, its count now including dead yaks and doks (most frames, `cli__headless_session` too);
+- yak pane: the `Task: <id>` row and the blank under it become the shell's header row (`🦬 t0  task  p3  <title>`), one row shorter;
+- every viewer header (dok, attachment, commit, image, shed): drawn by the same `pane_header` on the band (a column of padding moves);
+- `detail_find_overlay`: the pinned header's `───` rule is gone;
+- `view_picker_overlay`: no Recent row; All pinned in its place;
+- `source:` lines in 4 picker snapshots now say `src/tui/tests.rs` (insta rewrote stale metadata, no content change).
