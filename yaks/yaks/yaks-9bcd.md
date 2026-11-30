@@ -5,7 +5,7 @@ status: shaving
 type: task
 priority: 2
 created: '2026-11-27T02:38:24Z'
-updated: '2026-11-30T06:30:20Z'
+updated: '2026-11-30T06:30:44Z'
 parent: yaks-7e32
 depends_on:
 - yaks-8fb0
@@ -217,3 +217,36 @@ Decision: integration tests set `XDG_CACHE_HOME` to a temp dir (55 call sites in
 *index-2 · kind: verify · result: pass*
 
 verify: `cargo test --workspace` -> PASS (exit 0)
+
+#### 2026-11-30T06:30:44Z
+
+*index-2*
+
+Evidence (index-2), second slice: CLI wiring done. yaks-9bcd stays open for the TUI (yaks-fe9b).
+
+What changed:
+
+- `Mechanical:` trailer: one definition (`autocommit::MECHANICAL_TRAILER`, the index reads it from there), `autocommit::mechanical("why")` guard, stamped on rename, rename-herd, mv, promote, rename-attachment, bulk, the sync id-clash repair and migrate; a mechanical rename carries the old file's time.
+- `search`, `find` (non-regex), `list --search`/`--kind`, `refs --incoming` (yak and dok forms) narrow through `index::lookup`; identical output, scan fallback on any failure or `YAKS_NO_INDEX=1`.
+- `list`/`search --sort modified`; `modified` in `--json` rows of every kind.
+- `yaks index status|rebuild|clear`.
+- Docs: `docs/cli.md` (index, modified time, the `Mechanical:` trailer, refs, find, list, search), `AGENTS.md` layout, the `yaks` skill table, clap help on every touched command.
+
+Tests (`tests/index.rs`, 7): 31 command lines run with the index and with `YAKS_NO_INDEX=1`, stdout and exit code equal; edits and new files are seen with no manual refresh; an unwritable cache home (a file) gives the scan's output; a mechanical rename keeps a 2020 commit's time and sorts below a newer yak, its commit carries `Mechanical: rename` and `Yaks-Actor`; `--sort modified` is newest first for yaks, doks and `search`; bulk is stamped and a plain `update` is not; `index status|rebuild|clear`. Unit: rename parsing and inheritance chains in `index/git.rs`. `cargo test --workspace` PASS (1449 unit + every integration binary), `cargo fmt --check` clean, `yaks verify` PASS.
+
+Timings (release binary, wall seconds, a fresh clone of this farm: 1149 documents, 3396 commits; and `scripts/gen-farm.py` 10k):
+
+| | no index | warm index |
+|---|---|---|
+| this farm: `search tantivy` | 0.03-0.04 | 0.03-0.04 |
+| this farm: `find tantivy` | 0.05-0.06 | 0.04-0.07 |
+| this farm: `refs yaks-9bcd --incoming` | 0.07-0.09 | 0.04-0.06 |
+| this farm: `list --sort modified` | 0.44-0.59 (full `git log`) | 0.05-0.06 |
+| 10k: `search parser` | 0.26 | 0.15 |
+| 10k: `find parser` | 0.28-0.33 | 0.15 |
+| 10k: `refs <id> --incoming` | 0.62 | 0.24-0.28 |
+| 10k: `list --sort modified` | 0.31 | 0.36 |
+
+Cold build: 1.2 s on both (this farm's first `search`, 10k's first `search`). Outputs matched (md5) for every row above. On this farm a scan was already fast (the first measurement of 1.21 s for `search` without the index was a cold file cache; repeated, 0.03 s), so the win here is `--sort modified` (no whole-history `git log`) and at 10k a 2-2.5x on search/find/refs. `list --sort modified` at 10k is slightly slower with the index because the log pass is one commit and the refresh stats 10k files; not tuned.
+
+Not done: TUI use of the index (yaks-fe9b); `modified` on `show`/`find` JSON; no `--sort` other than `modified`; the regex/case-sensitive `find` forms still scan (line-based, nothing to narrow by).
