@@ -1,7 +1,7 @@
 ---
 id: yaks-dd67
 title: Organize the docs around the CLI's functional groups
-status: shaving
+status: shorn
 type: task
 priority: 3
 created: '2026-11-30T14:37:12Z'
@@ -36,3 +36,15 @@ Done by the yakherd (`herd-unify`), commits `f3e4635b` and the follow-up after a
 - The `yaks` skill's command map is grouped the same way; its filter list matches the docs.
 
 Cold read by a Haiku scout reading only those three files: all 10 scenario questions answered (move a dok, search dead yaks, newest doks by tag, rename a dok attachment, attribute with `--as`, bulk preview and apply, the dok JSON keys and `api`, where shared flags live, archive, regrow/slaughter --family); one needed combining flags. Its findings (sections misplaced, commands missing from the skill and README) are fixed in the follow-up. Left as is: `inbox` stays under Find (as `yaks --help` has it) though its detail is coordination; `update`'s dok half is described where `update` is, with Documents linking it.
+
+#### 2026-11-30T18:21:51Z
+
+*herd-unify · kind: move · from: shaving · to: shorn · thread: ksQQvf9tyN_TT6-lYi87QcE1GpLOAHx7AZIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: shaving -> shorn
+
+#### 2026-11-30T18:21:51Z
+
+*herd-unify · kind: change · section: none*
+
+No user-facing change.
