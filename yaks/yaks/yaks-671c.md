@@ -1,0 +1,25 @@
+---
+id: yaks-671c
+title: 'CLI slice A: grouped help, global flags, shared flag sets, one body flag, --yes, --path'
+status: hairy
+type: feature
+priority: 2
+created: '2026-11-30T14:37:13Z'
+updated: '2026-11-30T14:37:13Z'
+parent: yaks-da00
+tags:
+- cli
+---
+
+Slice A of yaks-da00: answers 1, 3, 4, 5, 6 on yaks-da00 (read the ask and the answer there).
+
+- **Grouped help:** a help template prints `yaks --help` in the five groups listed in the ask (Yaks, Find, Documents and links, Coordinate, Farm), hidden ones hidden (`merge-driver`, `render`, `scan-ids`, `regrow-due`); a test that every visible command appears in exactly one group, so a new command must pick one. Include the commands slice B adds (`attachment`) and `index`, `tags`.
+- **Global flags in their own section:** `-C`, `--as` (accepted by every write, closes yaks-b2e9; remove the per-command `as_actor` fields in favour of the global one), `--json` (accepted everywhere; a command with no JSON form yet errors clearly rather than ignoring it). Each command's own `--help` still lists every flag it takes, globals included, with a one-line description (Joel's condition).
+- **Shared flag sets with headings:** filter flags (`FilterFlags`), output flags, write flags each declared once with `#[command(flatten)]` and a `help_heading`, so they read as one section on every command that takes them.
+- **One body flag:** `--description` / `--description-file` everywhere a body is set; `--body` / `--body-file` (`dok new`, `dok set`, `session note`) and `--text` on `source set` stay as aliases. Mind `source add --text <file>` (it means "my conversion of the original"; leave its meaning, alias only where it is a body).
+- **`--yes`:** writers that preview by default (`bulk`, `undo`) apply with `--yes`; `bulk --commit` stays a hidden alias for a release. `update --commit` keeps meaning a code sha.
+- **`--path <prefix>`:** one shared filter (whole path segments, same as `path:` in queries) replacing `find --scope` and `dok query --prefix` (both stay as aliases).
+
+You own: the `Cli` struct, flag definitions (`#[arg]`/`#[command]` attributes and doc comments) across `src/main.rs`'s `Command` enum and arg structs, `FilterFlags`, a new help module if you want one, `--yes`/`--path` plumbing. Not yours: command dispatch for addresses and the attachment group (worker `addr-1`, slice B). Where you both touch one variant (e.g. `Update`), you change attributes and flags; they change what the handler accepts.
+
+Evidence: `yaks --help` output before and after (attach); `yaks <cmd> --help` for a writer showing the global section and its own flags; tests for the group coverage, `--as` on a write that lacked it, `--json` refusal, aliases still working (`bulk --commit`, `--body`, `--scope`, `--prefix`). Docs and help in the same change: `docs/cli.md`, `README.md`, the `yaks` skill's command table and flags, other skills that use a renamed flag. Gate, fmt.
