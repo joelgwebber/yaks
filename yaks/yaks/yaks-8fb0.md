@@ -1,11 +1,11 @@
 ---
 id: yaks-8fb0
 title: 'Document substrate: Task as a typed view over Fields; one parser and writer'
-status: shaving
+status: shorn
 type: task
 priority: 2
 created: '2026-11-27T02:38:22Z'
-updated: '2026-11-30T01:30:09Z'
+updated: '2026-11-30T01:30:10Z'
 parent: yaks-7e32
 depends_on:
 - yaks-3b08
@@ -265,3 +265,15 @@ landed: [1a1bed82](https://github.com/joelgwebber/yaks/commit/1a1bed821d313410d4
 Landed as `1a1bed82` (herd-unify), by cherry-pick. Resolved on landing: a `docs/cli.md` conflict with yaks-0b10's merge-driver paragraph (both sentences kept), and two semantic breaks from changes landed meanwhile: `sync::created_at` now calls `Task::parse` (yaks-0b10), and the TUI's regrow check reads `t.fields` instead of the removed `extra` field (yaks-e61e).
 
 Coordinator check with its own build: full gate 1683 passed / 0 failed, fmt clean; zero byte diff re-run on a fresh copy of the farm (`real_farms_round_trip`: 862 yaks and 285 other documents loaded and saved, `git status` empty). Startup gap accepted (answer above). Installed to ~/.cargo/bin.
+
+#### 2026-11-30T01:30:10Z
+
+*herd-unify · kind: move · from: shaving · to: shorn · thread: ksQQvf9tyN_TT6-lYi87QcE1GpLOAHx7AZIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: shaving -> shorn
+
+#### 2026-11-30T01:30:10Z
+
+*herd-unify · kind: change*
+
+A yak, dok or source file saved by any command now changes only the frontmatter lines of the keys it edited; every other key, its quoting, comments and the file's blank lines and final newline stay byte for byte.
