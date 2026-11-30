@@ -5,7 +5,7 @@ status: hairy
 type: idea
 priority: 3
 created: '2026-11-25T04:24:42Z'
-updated: '2026-11-27T02:39:07Z'
+updated: '2026-11-30T01:30:08Z'
 parent: yaks-8fb0
 tags:
 - cli
@@ -23,3 +23,9 @@ Vercel Board has `reply --after <last-id>` (post only if nothing landed since), 
 - `--if-hash <h>` on `update` for a yak, the same hash `dok show` reports.
 
 All under the farm lock; a refusal writes nothing and exits non-zero with a stable reason (see the error-reasons yak). Exclusive claims (filed beside this) may cover the most common case; decide whether both are needed.
+
+#### 2026-11-30T01:30:08Z
+
+*herd-unify*
+
+Graduated from yaks-8fb0 (document substrate, now landed) to directly under the umbrella yaks-7e32 by `herd-unify`: it builds on the substrate but isn't part of it.
