@@ -5,12 +5,13 @@ status: shaving
 type: feature
 priority: 2
 created: '2026-11-27T02:38:24Z'
-updated: '2026-11-30T02:55:36Z'
+updated: '2026-11-30T02:55:45Z'
 parent: yaks-7e32
 depends_on:
 - yaks-8fb0
 tags:
 - doks
+needs: human
 ---
 
 Sections 2 and 6 of [the design](/doks/design/one-document-model.md#2-principles): kinds registered in Rust (yak, dok, session, source, release) with path rule, identity, capabilities and default views; a field with behaviour on a kind without the capability warns, never silently inert. Schemas for every kind (built-in yak fields documented; session and source schemas applied to their files). One farm-wide tag vocabulary (its own schema file, descriptions for agents), normalized and warned for every kind, one display style (closes yaks-bd59), `yaks tags` to print it.
@@ -98,3 +99,11 @@ Decision: sessions and sources are checked by `kinds::documents` + `schemas::che
 Done. Shape: `src/kinds.rs` (registry, capabilities, `inert_fields`, `documents`); `schemas::vocabulary`/`check_document`; `Farm::doctor` checks every kind and malformed tags on every kind; `normalize_tags_field` on dok writes; `yaks tags [--json]`; `model::tags_display` + `palette::tag` on every TUI surface. Docs: `docs/cli.md` (tags, kinds, doctor, tag warning, schemas), `docs/tui.md` (one tag style, Doks tab, tag picker), skills `yaks` and `yaks-research`, clap help for `tags` and the tag flags.
 
 Evidence attached to this yak: four rendered frames (yak list row, yak detail, Doks tab, dok viewer; `.png` plus `frames.txt`) and `doctor-and-tags.txt` (doctor on a scratch farm with `due:` on a dok and an unknown tag; `yaks tags`). Tests: `tests/kinds.rs` (6 integration tests), unit tests in `kinds.rs`, `schemas.rs`, `model.rs`; three TUI snapshots and `tests/snapshots/cli__headless_session.snap` updated for `#tag`; `tests/relocate.rs` used `depends_on` on a dok, now `superseded_by`; `tests/tag_warn.rs` wording. `cargo test --workspace` and `cargo fmt --check` clean; `yaks verify` PASS. Not done: `yaks-bd59` is not shorn (not mine); the real farm's tag map is untouched (still read from `schemas/yak.md`).
+
+#### 2026-11-30T02:55:45Z
+
+*kindreg-1 · kind: ask · needs: human*
+
+asked: needs human
+
+Work is committed and verified (PASS). yaks-362d cannot be shorn while its child yaks-bd59 (tag display consistency, which this change delivers: #tag everywhere) is hairy, and the brief forbids me to shear another yak. Please shear yaks-bd59 (or tell me to), then yaks shorn yaks-362d --change '...' (my suggested line is in my last-but-one note).
