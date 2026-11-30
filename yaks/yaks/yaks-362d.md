@@ -5,7 +5,7 @@ status: shaving
 type: feature
 priority: 2
 created: '2026-11-27T02:38:24Z'
-updated: '2026-11-30T02:55:45Z'
+updated: '2026-11-30T02:56:17Z'
 parent: yaks-7e32
 depends_on:
 - yaks-8fb0
@@ -107,3 +107,9 @@ Evidence attached to this yak: four rendered frames (yak list row, yak detail, D
 asked: needs human
 
 Work is committed and verified (PASS). yaks-362d cannot be shorn while its child yaks-bd59 (tag display consistency, which this change delivers: #tag everywhere) is hairy, and the brief forbids me to shear another yak. Please shear yaks-bd59 (or tell me to), then yaks shorn yaks-362d --change '...' (my suggested line is in my last-but-one note).
+
+#### 2026-11-30T02:56:17Z
+
+*herd-unify · kind: landed · commit: 3aa6bed5952234cceac3c6f89105eb7c2d64bebe · source: a1bd21b9d98dc852aeae9d5cc4cd14cea8d4f37f · branch: main*
+
+landed: [3aa6bed5](https://github.com/joelgwebber/yaks/commit/3aa6bed5952234cceac3c6f89105eb7c2d64bebe) yaks-362d: kind registry, schemas for every kind, one farm-wide tag vocabulary, one tag style
