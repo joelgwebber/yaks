@@ -5,7 +5,7 @@ status: shaving
 type: feature
 priority: 2
 created: '2026-11-27T02:38:25Z'
-updated: '2026-11-30T04:23:54Z'
+updated: '2026-11-30T04:23:57Z'
 parent: yaks-7e32
 depends_on:
 - yaks-8fb0
@@ -21,3 +21,20 @@ Section 10 of [the design](/doks/design/one-document-model.md#10-tui): one row t
 *herd-unify · kind: move · from: hairy · to: shaving · thread: ksQQvf9tyN_TT6-lYi87QcE1GpLOAHx7AZIBxBCA0aLJyrhJPreUvVwLftHG*
 
 moved: hairy -> shaving
+
+#### 2026-11-30T04:23:57Z
+
+*herd-unify*
+
+Claim, first slice (yakherd `herd-unify`). Owner: worker `rows-1` (claude-opus-5-5: a cross-cutting TUI refactor), base `6f71fda4`.
+
+Scope ([design section 10](/doks/design/one-document-model.md#10-tui), [tui-model](/doks/design/tui-model.md), [files-directories-archives](/doks/design/files-directories-archives.md)):
+
+- **One row identity.** Replace the Yak/Doc splits in `tree::Item`, `RowKind`, `history::RowKey`, `actions::Star`, `PaneAt` and `handlers::DocKind` with one subject keyed by its link destination (`links::dest`), plus the kind from `src/kinds.rs` (yaks-362d). Keys that belong to one kind stay bound to that kind (`keymap` `Binding::kind`), but the row and history machinery is one path.
+- **One pane shell and one field renderer.** A header the kind supplies, the body, then notes when the kind has them; `detail::build_at`'s field rows and `handlers::frontmatter_rows` become one renderer (tags already share `model::tags_display`).
+- **Recent merges into All** (yaks-7350, decided by Joel 2026-11-27, overriding tui-model decisions 3 and 7): one All view, no 50-row cap, newest first. Sort it by yak `updated:` for now and doks after yaks as today; mixing every kind by modified time (yaks-7183) is the next slice, after the index is wired (worker `index-2`).
+- **yaks-59be:** drop the fourth state of the remaining/lone/all cycle.
+
+Out of scope: yaks-6905 and yaks-abdc (open design questions for Joel), the index, CLI. Note the design rule in AGENTS.md: keys live in `keymap.rs` `BINDINGS`; docs and in-app help change in the same commit.
+
+Evidence: insta snapshots (update only where the change is intended, and say which), a headless frame of All with yaks and doks, a dok open in the pane and a yak open in the pane (attach PNGs); `o`/`i` history across a yak and a dok; the docshots (`cargo test -p yaks docshots -- --ignored`) still render. Gate, fmt. Judge: the yakherd, by the frames.
