@@ -5,7 +5,7 @@ status: shaving
 type: feature
 priority: 2
 created: '2026-11-27T02:38:24Z'
-updated: '2026-11-30T02:47:16Z'
+updated: '2026-11-30T02:47:18Z'
 parent: yaks-7e32
 depends_on:
 - yaks-8fb0
@@ -46,3 +46,5 @@ Started 2026-11-30T01:31:35Z. Farm file: /Users/joel/.local/share/yaks/farms/yak
 ![1-yak-list](yaks-362d/1-yak-list.png "Yak list rows: tags as #tag at the right edge")
 
 ![2-yak-detail](yaks-362d/2-yak-detail.png "Yak detail pane: Tags row as #cli #tui")
+
+![3-doks-tab](yaks-362d/3-doks-tab.png "Doks tab: tags column as #tag")
