@@ -5,7 +5,7 @@ status: shaving
 type: feature
 priority: 2
 created: '2026-11-30T14:37:13Z'
-updated: '2026-11-30T14:37:15Z'
+updated: '2026-11-30T14:37:16Z'
 parent: yaks-da00
 tags:
 - cli
@@ -29,3 +29,9 @@ Evidence: `yaks --help` output before and after (attach); `yaks <cmd> --help` fo
 *herd-unify · kind: move · from: hairy · to: shaving · thread: ksQQvf9tyN_TT6-lYi87QcE1GpLOAHx7AZIBxBCA0aLJyrhJPreUvVwLftHG*
 
 moved: hairy -> shaving
+
+#### 2026-11-30T14:37:16Z
+
+*herd-unify*
+
+Claim (yakherd `herd-unify`). Owner: worker `flags-1` (claude-opus-5-5), base `ee96dfa0`. Scope: the description. Absorbs yaks-b2e9 (`--as` on every write): shear it with yours. Judge: the yakherd.
