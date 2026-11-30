@@ -60,3 +60,9 @@ Plan (after reading `main.rs` dispatch, `farm.rs` attach/rename/promote, `reloca
 *addr-1*
 
 Decision: which kinds each verb writes. `show`, `refs`, `path` read every kind (yak, dok, session, source, release). `update <path>` and `mv <path>` write doks and release doks only, as `dok set` and `mv` did; a session note or source is refused with the command that does write it (`source set`, `session promote`, or a hand edit), since yaks writes their frontmatter (the rule `bulk --kind` already states). Rejected: letting `update` write a session or source's frontmatter (it would let a hand-off stamp like `promoted:` or a source's `sha256:` be edited through a generic verb).
+
+#### 2026-11-30T15:17:53Z
+
+*addr-1*
+
+Decision: on a document, `update` takes `--set`/`--unset`, `--description`/`--description-file` (the body, as `dok set --body`), `--old`/`--new` (and `-file`), `--if-hash`, and also `--title`, `--type`, `--add-tag`, `--remove-tag` as sugar for those fields (as `bulk --kind dok` already does). It refuses the yak-only flags (`--priority`, `--source`, `--pr`, `--remove-pr`, `--verify`, `--due`, `--every`, `--wake`, `--note`, `--note-file`, `--meta`, `--commit`) naming them; on a yak it refuses `--old`/`--new`/`--if-hash`. Rejected: refusing title/type/tags on a document too (they are a dok's own fields, and refusing them would make agents fall back to `--set title=`).
