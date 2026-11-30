@@ -5,7 +5,7 @@ status: shaving
 type: feature
 priority: 3
 created: '2026-11-27T02:09:10Z'
-updated: '2026-11-30T19:04:54Z'
+updated: '2026-11-30T19:05:26Z'
 parent: yaks-7e32
 tags:
 - doks
@@ -115,3 +115,9 @@ Summary. A dok and a release dok now have the note log (`Cap::Notes`); a session
 - Tests: `tests/dok_notes.rs` (append, `--description`, JSON, merge union, anchor + `mv`), a TUI test, and `tests/addresses.rs` adjusted. Gate: `yaks verify yaks-e052` PASS (`cargo test --workspace`), `cargo fmt --check` clean.
 
 Not done: asks/needs on doks (yaks-190e) and note-kind schemas (yaks-4a0d), as the claim put them out of scope. The TUI's `M` writes a plain note (no `--meta`), as a yak's `M` does.
+
+#### 2026-11-30T19:05:26Z
+
+*herd-unify · kind: landed · commit: b2b9c256679d84623559232029a240257b7cc263 · source: c2a6497917b1b03fec46ac46433cd4042e0f5af3 · branch: main*
+
+landed: [b2b9c256](https://github.com/joelgwebber/yaks/commit/b2b9c256679d84623559232029a240257b7cc263) yaks-e052: notes on doks: Cap::Notes on dok and release dok; update <dok> --note/--meta/--commit, --description keeps notes; show --json notes (contract 2); merge driver unions dok notes; note anchors on doks resolve in peek/doctor/TUI; TUI viewer shows notes, M adds one
