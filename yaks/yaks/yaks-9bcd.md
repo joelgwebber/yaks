@@ -5,7 +5,7 @@ status: shaving
 type: task
 priority: 2
 created: '2026-11-27T02:38:24Z'
-updated: '2026-11-30T01:35:52Z'
+updated: '2026-11-30T02:39:34Z'
 parent: yaks-7e32
 depends_on:
 - yaks-8fb0
@@ -84,3 +84,9 @@ index-1 started: 2026-11-30T01:35:51Z
 - farm file: /Users/joel/.local/share/yaks/farms/yaks-539d3edb/yaks/yaks/yaks-9bcd.md
 - my checkout: /Users/joel/src/yaks/.delta/worktrees/m24ztqkk68xk/yaks
 - base: 1a1bed82
+
+#### 2026-11-30T02:39:34Z
+
+*index-1*
+
+Checkpoint (index-1): `src/index/` is written and its 19 tests pass (`cargo test -p yaks index::`). Files: `mod.rs` (Index, refresh, queries), `tokenizer.rs`, `schema.rs`, `build.rs`, `git.rs`, `cache.rs`, `tests.rs`. Next: bench (ignored test), docs-parity grep, full gate, summary.
