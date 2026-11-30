@@ -5,7 +5,7 @@ status: shaving
 type: idea
 priority: 3
 created: '2026-11-07T16:57:33Z'
-updated: '2026-11-30T17:09:25Z'
+updated: '2026-11-30T17:34:24Z'
 parent: yaks-da00
 depends_on:
 - yaks-671c
@@ -55,3 +55,24 @@ Start: 2026-11-30T17:09:21Z (`date -u`).
 - `yaks path yaks-e3b1`: /Users/joel/.local/share/yaks/farms/yaks-539d3edb/yaks/yaks/yaks-e3b1.md
 - checkout: /Users/joel/src/yaks/.delta/worktrees/vcw2q40rwhdy/yaks
 - base: d64fb598
+
+#### 2026-11-30T17:34:24Z
+
+*json-1*
+
+Decision: the version-and-contract output is a command, `yaks api [--json]` (`{"version", "contract"}`), not `yaks --version --json`.
+
+- Rejected `--version --json`: clap's `--version` exits inside the parser, so it would need a custom flag and a special case before parsing; a command gets `--help`, the grouped help, docs parity and the no-farm path for free, and can grow.
+- `contract` is one integer, bumped whenever a contract shape changes (an added key too), so a harness checks `contract >= N` at start; a removal or rename also needs a release note.
+
+Decision: `kind` always means the document's kind (`yak`, `dok`, `session`, `source`, `release`), so two existing `kind` keys change value (release-noted, old value kept under a new key where the command can):
+
+- `find` hits: `kind` was the plural `--kind` value; now singular, old value in `found_in` for one release.
+- `refs --incoming` yak entries: `kind` was the relation (`child`/`depends`/`mention`); now `yak`, the relation is `via` (no old copy: the key cannot hold both).
+- A dok row of `list --kind dok` that is a release dok now says `release` (was `dok`).
+
+Decision: `path` is always farm-relative; where a command knew an absolute file, it moves to `file` (`create`, `attachment list`). Rejected keeping the absolute path in `path` for `create`: one meaning per key is the point.
+
+Decision: attachments are files, not documents: rows are `{kind: "attachment", name, path, file, owner}`. Hit rows (`find`) and link rows carry only the identity keys `kind`, `path`, `title` (a yak hit also `id`), not `tags`/`fields`: a hit is a line, not the document.
+
+Decision: yak `extra` stays one release beside the new `fields` (the whole frontmatter parsed, as for every other kind). `description` keeps two meanings (a yak's body, a dok's description line): documented, listed as a follow-up.
