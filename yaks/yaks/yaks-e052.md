@@ -5,7 +5,7 @@ status: shaving
 type: feature
 priority: 3
 created: '2026-11-27T02:09:10Z'
-updated: '2026-11-30T18:51:53Z'
+updated: '2026-11-30T19:03:47Z'
 parent: yaks-7e32
 tags:
 - doks
@@ -58,3 +58,9 @@ Progress (read-through done, nothing edited yet). Plan, in order: `Cap::Notes` o
 Progress: core done and tested. `Cap::Notes` on dok and release; `Farm::dok_set` takes a `DokNote` and `--description` keeps notes; `show <dok> --json` lists `notes` (JSON `CONTRACT` 1 -> 2); merge driver unions dok notes (`merge_document(.., notes)`); `links::exists`/`peek` and the viewer resolve note anchors on doks (both slug and timestamp forms); `mv` already kept `#frag` (test pins it); viewer shows notes under header rows and `M` adds a note. New `tests/dok_notes.rs` (6 pass), `tests/addresses.rs` adjusted. Remaining: TUI tests + frame, docs/skills/help, gate.
 
 ![dok-notes](yaks-e052/dok-notes.png "yaks tui: a dok (doks/design/review.md) in the viewer, its description then two notes under header rows (alice, kind review; bob)")
+
+#### 2026-11-30T19:03:47Z
+
+*doknotes-1 · kind: verify · result: pass*
+
+verify: `cargo test --workspace` -> PASS (exit 0)
