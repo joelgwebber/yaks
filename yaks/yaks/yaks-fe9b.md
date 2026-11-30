@@ -5,7 +5,7 @@ status: shaving
 type: feature
 priority: 2
 created: '2026-11-27T02:38:25Z'
-updated: '2026-11-30T07:56:34Z'
+updated: '2026-11-30T07:56:46Z'
 parent: yaks-7e32
 depends_on:
 - yaks-8fb0
@@ -243,3 +243,21 @@ Found while measuring: `busy_sheds_count` bypassed the shared rule and called `s
 *mixall-1 · kind: verify · result: pass*
 
 verify: `cargo test --workspace` -> PASS (exit 0)
+
+#### 2026-11-30T07:56:46Z
+
+*mixall-1*
+
+Timings, slice 2 (release build, `scripts/gen-farm.py` 10k yaks plus 300 doks, All view, 200x60 frame, keystroke = `handle_key` + full draw; a throwaway bench, removed):
+
+| typing `/parser` | before (base `f31857f1`) | after (index on) |
+|---|---|---|
+| each keystroke after `/` | 190-280 ms | 75-90 ms for the first letters, 19 ms once the index has narrowed to nothing |
+| `/zzzq` (no candidates) | 230-250 ms | 16 ms |
+| `/parser filter` (second word) | 270-300 ms | 15-17 ms |
+| first frame of All | 37 ms | 45 ms |
+| index refresh on the thread | n/a | cold 0.22-0.87 s, warm 0.12 s |
+
+Where the time went: the index alone saved about 50 ms of ~230; the rest was the tab counts re-asking the query of every yak for every tab, per frame (48k `query_matches` calls per keystroke), and the Sheds count's per-yak linear `task(id)`. `matches_query` now keeps the latest query's answers per path and the sheds count uses an id map; with both off `YAKS_NO_INDEX`-style (no index) the cost is 28-75 ms, so the cache is most of the win and the index the rest on selective queries.
+
+`first_frame_of_a_big_farm_is_prompt` (ignored bench, 10k): 344 ms, within its bound.
