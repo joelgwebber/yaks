@@ -5,7 +5,7 @@ status: shaving
 type: feature
 priority: 2
 created: '2026-11-27T02:38:26Z'
-updated: '2026-11-30T14:37:15Z'
+updated: '2026-11-30T18:22:13Z'
 parent: yaks-7e32
 depends_on:
 - yaks-23c9
@@ -72,3 +72,9 @@ Decision (Joel, 2026-11-30, answering the ask): all seven proposals as written. 
 *herd-unify · kind: move · from: hairy · to: shaving · child: yaks-671c · thread: ksQQvf9tyN_TT6-lYi87QcE1GpLOAHx7AZIBxBCA0aLJyrhJPreUvVwLftHG*
 
 moved: hairy -> shaving
+
+#### 2026-11-30T18:22:13Z
+
+*herd-unify*
+
+Done (herd-unify). Landed: slice B yaks-f30c `12917ed7` (verbs on any address, `attachment list|rename|promote`), slice A yaks-671c `68e5b3fd` (grouped help, global `-C`/`--as`/`--json`, shared flag sets, `--description`, `--yes`, `--path`; closes yaks-b2e9), the JSON contract yaks-e3b1 `c5386d84` (`yaks api`), and the docs taxonomy yaks-dd67 (`f3e4635b`, `55e98010`). v0.0.42 merged in between (`d64fb598`). Installed. yaks-54e9 graduated to the top level; yaks-8d53 shorn.
