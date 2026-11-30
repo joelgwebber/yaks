@@ -5,7 +5,7 @@ status: shaving
 type: task
 priority: 2
 created: '2026-11-27T02:38:24Z'
-updated: '2026-11-29T20:41:17Z'
+updated: '2026-11-30T01:31:01Z'
 parent: yaks-7e32
 depends_on:
 - yaks-8fb0
@@ -56,3 +56,21 @@ SGTM. I'm glad that appears to work as well as it does!
 *herd-unify*
 
 Decision (Joel, 2026-11-27, answering the ask): **tantivy**, `default-features = false` (pure Rust). The modified-time `git log` pass must be incremental. Single-file updates batch (100 ms commit).
+
+#### 2026-11-30T01:31:00Z
+
+*herd-unify*
+
+Claim, first slice (yakherd `herd-unify`). Owner: worker `index-1` (claude-sonnet-5-5), base `1a1bed82`.
+
+Scope: the index as a library, not yet wired into commands. A new `src/index/` module over **tantivy** (`default-features = false`; allowed: add `tantivy` to `Cargo.toml` with its `Cargo.lock` change, nothing else there), following the prototype in [yaks-2704's report](/yaks/yaks/yaks-2704/index-storage-report.md) and its source (`yaks-2704/idxproto-src/`, read it):
+
+- Per-user cache location (`$XDG_CACHE_HOME/yaks/index/<farm-key>/`, macOS `~/Library/Caches/yaks/...`; settle it with yaks-0ef9's per-user state home if that has a helper, else a small function and a `Decision:` note). Never in the farm, rebuildable, safe to delete.
+- Schema: path, kind, title, tags, body (positions on, the matcher's identifier-aware tokens via a custom tantivy tokenizer that calls `src/matcher/tokens.rs`), every frontmatter field's value as raw terms (`field:value`), outgoing link targets (from `links::extract`/`yak_mentions`), modified time (fast field).
+- Modified time from git, **incremental**: remember the last indexed farm commit, read only `git log --name-only <last>..HEAD` (skip commits with a `Mechanical:` trailer), dirty files from `git status` fall back to fs mtime.
+- Freshness: stat-validate on open (path, size, mtime per file) and reindex only what changed; batch writes in one commit.
+- API: `Index::open(farm)`, `refresh()`, `search(query)` taking the query tree from yaks-23c9 if it has landed by then, else a plain term/phrase/field query you define (worker `query-1` is building the tree in parallel: coordinate through the yakherd with `yaks ask`, not by editing their files), `backlinks(target)`, `modified(path)`.
+
+Out of scope: wiring into `find`, `refs`, the TUI; changing any existing command.
+
+Evidence: tests on a scratch farm (build, incremental refresh after an edit, a commit, a dirty file, a deleted file; backlinks; modified time skips a mechanical commit); a bench on this farm and on `scripts/gen-farm.py` 10k: cold build, warm open, refresh of one file; binary size before/after. Gate, fmt. Judge: the yakherd.
