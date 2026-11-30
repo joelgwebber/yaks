@@ -24,6 +24,7 @@ mod filter;
 mod find;
 mod gitrepo;
 mod hosting;
+mod index;
 mod init;
 mod json;
 mod kinds;

@@ -48,6 +48,13 @@ A single Cargo package (the `yaks` binary). The root keeps a `[workspace]`
 table only to exclude the local `.edtui` clone.
 
 - `src/model.rs` — `Status`, `Task`.
+- `src/index/` — the derived per-user index over tantivy (yaks-9bcd), a library nothing
+  calls yet: `Index::{open, refresh, search, backlinks, outgoing, modified}`. It lives in
+  the per-user cache dir (`cache.rs`), never in the farm; `refresh` stat-validates each
+  markdown file and writes the changed ones in one commit, and takes modified times from
+  an incremental `git log <last>..HEAD` (`git.rs`, `Mechanical:` commits skipped). Text is
+  tokenized by `matcher::tokenize` (`tokenizer.rs`); `schema::VERSION` is bumped when what
+  a document holds changes.
 - `src/store.rs` — farm discovery + frontmatter parsing (hand-rolled fast path).
 - `src/main.rs` — clap CLI + command dispatch.
 - `src/farm.rs` — the core facade the CLI and TUI both call.

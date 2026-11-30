@@ -49,6 +49,9 @@ chrono-tz = { version = "0.10", default-features = false }
 zip = { version = "2", default-features = false, features = ["deflate-flate2", "flate2"] }
 tar = { version = "0.4", default-features = false }
 flate2 = "1"
+# The derived per-user index (yaks-9bcd; storage chosen in yaks-2704). Pure Rust:
+# no zstd-sys, no stemmer.
+tantivy = { version = "0.27", default-features = false, features = ["mmap", "lz4-compression"] }
 
 [profile.release]
 opt-level = 3
