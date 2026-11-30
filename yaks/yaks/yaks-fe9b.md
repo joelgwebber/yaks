@@ -5,7 +5,7 @@ status: shaving
 type: feature
 priority: 2
 created: '2026-11-27T02:38:25Z'
-updated: '2026-11-30T04:24:35Z'
+updated: '2026-11-30T04:47:08Z'
 parent: yaks-7e32
 depends_on:
 - yaks-8fb0
@@ -44,3 +44,14 @@ Evidence: insta snapshots (update only where the change is intended, and say whi
 *onerow-1*
 
 Started Mon Nov 30 04:24:35 UTC 2026. Farm file: /Users/joel/.local/share/yaks/farms/yaks-539d3edb/yaks/yaks/yaks-fe9b.md. Checkout: /Users/joel/src/yaks/.delta/worktrees/3xy77adz1dwf/yaks, base 6f71fda4.
+
+#### 2026-11-30T04:47:08Z
+
+*onerow-1*
+
+Plan for the slice (onerow-1):
+
+- **Views:** Recent merges into All (pinned, in Recent's place, no cap, yaks by `updated:` then doks); a saved `recent` entry reconciles to All. `F` cycles lone → remaining → all, the default kept as no override (`~remaining`), no fourth state.
+- **One row identity:** `tree::Key` (a farm document's `links::dest`, a yak being its id; a shed its name) replaces `history::RowKey`; `PaneAt` becomes one struct keyed by it; `actions::Star` goes (`resolve_star` returns the row `Item`); `Item::doc_kind()` gives the `kinds.rs` kind; `DocKind`'s Dok/Source/File become one farm-file case carrying `kinds::of_path`.
+- **One field renderer:** `handlers::frontmatter_rows` moves to `detail` and also draws a yak's unmodeled fields.
+- **One pane shell:** a fixed header row the kind supplies, for a yak and a document alike, replacing the yak's `Task:` row and its scrolled-only pinned header.
