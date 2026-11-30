@@ -5,7 +5,7 @@ status: shaving
 type: task
 priority: 2
 created: '2026-11-27T02:38:26Z'
-updated: '2026-11-30T23:44:46Z'
+updated: '2026-11-30T23:44:47Z'
 parent: yaks-7e32
 depends_on:
 - yaks-3b08
@@ -145,3 +145,9 @@ Correction to the mentions Decision: an old-shape metadata block (`kind: move` .
 *schema11-1*
 
 Decision: `updated` retirement. `Task::updated` is gone; an `updated:` line left in a file is an ordinary key (the migration removes them all). Readers: `recur::plan` takes the yak file's modified time (only when there is no `due:`, `regrown:` or move note); the TUI detail row is `Modified:` from the index (`-` until it answers); the Shorn tree and flat views sort by the modified time (saved views naming `updated` read as `modified`); the merge driver still takes the later of two pre-schema-11 `updated:` lines, never a clash; `store::edited` ignores a moved `updated:`; a TUI edit draft's staleness is the yak's content hash (`doks::text_hash`) instead of its stamp. JSON keeps `updated` one release, filled with the `modified` time and only where `modified` is stamped (so `create --json`, before the commit, has neither); `json::CONTRACT` 2 -> 3. Rejected: keeping `Task::updated` read-only (a second time that goes stale).
+
+#### 2026-11-30T23:44:47Z
+
+*schema11-1*
+
+Decision: the converged writer is `Fields::normalized`: every entry re-rendered from its parsed value by the one quoting rule, a one-line list kept flow when it fits, a yak's built-ins in `model::CANONICAL` order; an entry is kept as written when it does not parse, carries a `#` comment, or would not read back as the same text; order is kept when the block has a comment or blank line between entries. Doks get the quoting but keep their key order; session notes and sources are not reformatted (sources are snapshots; session notes are generated and already canonical). On this farm the pass changed nothing beyond the field edits (rehearsal: the fields commit is 868 `updated:` deletions, 5 `part_of:` lines, the marker). Rejected: re-rendering every value unconditionally (would drop comments and reformat values the parser cannot read).
