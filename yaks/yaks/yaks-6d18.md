@@ -5,7 +5,7 @@ status: shorn
 type: bug
 priority: 3
 created: '2026-11-30T20:38:49Z'
-updated: '2026-11-30T20:52:43Z'
+updated: '2026-11-30T20:53:02Z'
 parent: yaks-9bcd
 tags:
 - tests
@@ -68,3 +68,9 @@ moved: shaving -> shorn
 *leak-1 · kind: change · section: none*
 
 No user-facing change.
+
+#### 2026-11-30T20:53:02Z
+
+*herd-unify · kind: landed · commit: ac9523cc6d0248fe173f24f11ba708d4663d8013 · source: 109dc9aa8b6e72de67c817cc450db1161b268142 · branch: main*
+
+landed: [ac9523cc](https://github.com/joelgwebber/yaks/commit/ac9523cc6d0248fe173f24f11ba708d4663d8013) yaks-6d18: tests set XDG_CACHE_HOME on every yaks run so the index cache stays out of the real cache dir
