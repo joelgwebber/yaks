@@ -1,0 +1,184 @@
+=== frame 0 · 80x24 · focus=list · view=🦬 Hairy · cursor=0 · rows=2 · sel=yak-30c5 · blocked=- · collapsed=0 · filter=(all) · overlay=none ===
+ 🦬 Hairy (2)   🪒 Shaving (0)   🐑 Shorn (0)   🕒 Recent (2)   ⭐ Starred (0)
+
+ yak-30c5 p2 task     🦬 Kind registry                                 #cli #tui
+ yak-4d59 p3 task     🦬 Tag display                                        #tui
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Tab:view  j/k:move  Enter:detail  F:family  `:views  c/C:new  E:edit  X:del  S:s
+=== end ===
+=== frame 1 · 100x12 · focus=list · view=🦬 Hairy · cursor=0 · rows=2 · sel=yak-30c5 · blocked=- · collapsed=0 · filter=(all) · overlay=none ===
+ 🦬 Hairy (2)   🪒 Shaving (0)   🐑 Shorn (0)   🕒 Recent (2)   ⭐ Starred (0)   📖 Doks (2)   🛖 Sh
+
+ yak-30c5 p2 task     🦬 Kind registry                                                     #cli #tui
+ yak-4d59 p3 task     🦬 Tag display                                                            #tui
+
+
+
+
+
+
+
+Tab:view  j/k:move  Enter:detail  F:family  `:views  c/C:new  E:edit  X:del  S:state  D:dep  f:filte
+=== end ===
+=== frame 2 · 100x12 · focus=list · view=🦬 Hairy · cursor=0 · rows=2 · sel=yak-30c5 · blocked=- · collapsed=0 · filter=(all) · overlay=none ===
+ 🦬 Hairy (2)   🪒 Shaving (0)   🐑 Shorn (0)   🕒 Recent (2)   ⭐ Starred (0)   📖 Doks (2)   🛖 Sh
+
+ yak-30c5 p2 task     🦬 Kind registry                                                     #cli #tui
+ yak-4d59 p3 task     🦬 Tag display                                                            #tui
+
+
+
+
+
+
+
+Tab:view  j/k:move  Enter:detail  F:family  `:views  c/C:new  E:edit  X:del  S:state  D:dep  f:filte
+=== end ===
+=== wrote out/1-yak-list.svg ===
+=== frame 3 · 100x12 · focus=detail · view=🦬 Hairy · cursor=0 · rows=2 · sel=yak-30c5 · blocked=- · collapsed=0 · filter=(all) · overlay=none · detail_scroll=0 · pinned=no ===
+ 🦬 Hairy (2)   🪒 Shaving (0)   🐑 Shorn (0)   🕒 Recent (2)   ⭐ Starred (0)   📖 Doks (2)   🛖 Sh
+
+◂ Task: yak-30c5
+│
+│ Title:       Kind registry
+│ Status:      🦬 hairy
+│ Type:        task
+│ Priority:    p2
+│ Created:     10m ago
+│ Updated:     10m ago
+│ Tags:        #cli #tui
+Esc:list  j/k:move  Tab:link  Enter:follow  p:peek  O:take out  i/o:fwd/back  E:edit  M:comment  D:d
+=== end ===
+=== wrote out/2-yak-detail.svg ===
+=== frame 4 · 100x12 · focus=list · view=🦬 Hairy · cursor=0 · rows=2 · sel=yak-30c5 · blocked=- · collapsed=0 · filter=(all) · overlay=none ===
+ 🦬 Hairy (2)   🪒 Shaving (0)   🐑 Shorn (0)   🕒 Recent (2)   ⭐ Starred (0)   📖 Doks (2)   🛖 Sh
+
+ yak-30c5 p2 task     🦬 Kind registry                                                     #cli #tui
+ yak-4d59 p3 task     🦬 Tag display                                                            #tui
+
+
+
+
+
+
+
+Tab:view  j/k:move  Enter:detail  F:family  `:views  c/C:new  E:edit  X:del  S:state  D:dep  f:filte
+=== end ===
+=== frame 5 · 100x12 · focus=list · view=🪒 Shaving · cursor=0 · rows=0 · sel=- · blocked=- · collapsed=0 · filter=(all) · overlay=none ===
+ 🦬 Hairy (2)   🪒 Shaving (0)   🐑 Shorn (0)   🕒 Recent (2)   ⭐ Starred (0)   📖 Doks (2)   🛖 Sh
+
+No tasks.
+
+
+
+
+
+
+
+
+Tab:view  j/k:move  Enter:detail  F:family  `:views  c/C:new  E:edit  X:del  S:state  D:dep  f:filte
+=== end ===
+=== frame 6 · 100x12 · focus=list · view=🐑 Shorn · cursor=0 · rows=0 · sel=- · blocked=- · collapsed=0 · filter=(all) · overlay=none ===
+ 🦬 Hairy (2)   🪒 Shaving (0)   🐑 Shorn (0)   🕒 Recent (2)   ⭐ Starred (0)   📖 Doks (2)   🛖 Sh
+
+No tasks.
+
+
+
+
+
+
+
+
+Tab:view  j/k:move  Enter:detail  F:family  `:views  c/C:new  E:edit  X:del  S:state  D:dep  f:filte
+=== end ===
+=== frame 7 · 100x12 · focus=list · view=🕒 Recent · cursor=0 · rows=2 · sel=yak-30c5 · blocked=- · collapsed=0 · filter=(all) · overlay=none ===
+ 🦬 Hairy (2)   🪒 Shaving (0)   🐑 Shorn (0)   🕒 Recent (2)   ⭐ Starred (0)   📖 Doks (2)   🛖 Sh
+
+ yak-30c5 p2 task     🦬 Kind registry                                                     #cli #tui
+ yak-4d59 p3 task     🦬 Tag display                                                            #tui
+
+
+
+
+
+
+
+Tab:view  j/k:move  Enter:detail  F:family  `:views  c/C:new  E:edit  X:del  S:state  D:dep  f:filte
+=== end ===
+=== frame 8 · 100x12 · focus=list · view=⭐ Starred · cursor=0 · rows=0 · sel=- · blocked=- · collapsed=0 · filter=(all) · overlay=none ===
+ 🦬 Hairy (2)   🪒 Shaving (0)   🐑 Shorn (0)   🕒 Recent (2)   ⭐ Starred (0)   📖 Doks (2)   🛖 Sh
+
+No tasks.
+
+
+
+
+
+
+
+
+Tab:view  j/k:move  Enter:detail  F:family  `:views  c/C:new  E:edit  X:del  S:state  D:dep  f:filte
+=== end ===
+=== frame 9 · 100x12 · focus=list · view=📖 Doks · cursor=0 · rows=2 · sel=- · blocked=- · collapsed=0 · filter=(all) · overlay=none · doks=2 · entry=doks/design/model.md ===
+ 🦬 Hairy (2)   🪒 Shaving (0)   🐑 Shorn (0)   🕒 Recent (2)   ⭐ Starred (0)   📖 Doks (2)   🛖 Sh
+
+ One model  note  #design #tui  doks/design/model.md
+ Misplaced  note  #wobble       doks/due.md
+
+
+
+
+
+
+
+Tab:view  j/k:move  Enter:open  E:edit  c:new dok  /:search  y:copy path  O:take out  ?:help  q:quit
+=== end ===
+=== wrote out/3-doks-tab.svg ===
+=== frame 10 · 100x12 · focus=detail · view=📖 Doks · cursor=0 · rows=2 · sel=- · blocked=- · collapsed=0 · filter=(all) · overlay=none · doc=text · doks=2 · entry=doks/design/model.md ===
+ 🦬 Hairy (2)   🪒 Shaving (0)   🐑 Shorn (0)   🕒 Recent (2)   ⭐ Starred (0)   📖 Doks (2)   🛖 Sh
+
+◂ 📖 doks/design/model.md  note
+│ type:        note
+│ title:       One model
+│ created:     2026-11-30T02:36:48Z
+│ tags:        #design #tui
+│
+│ Body text.
+│
+│
+j/k · Tab:link Enter:follow · o/i back/fwd · p:peek · / find · v sel · E edit · O take out · Esc clo
+=== end ===
+=== frame 11 · 100x12 · focus=detail · view=📖 Doks · cursor=0 · rows=2 · sel=- · blocked=- · collapsed=0 · filter=(all) · overlay=none · doc=text · doks=2 · entry=doks/design/model.md ===
+ 🦬 Hairy (2)   🪒 Shaving (0)   🐑 Shorn (0)   🕒 Recent (2)   ⭐ Starred (0)   📖 Doks (2)   🛖 Sh
+
+◂ 📖 doks/design/model.md  note
+│ type:        note
+│ title:       One model
+│ created:     2026-11-30T02:36:48Z
+│ tags:        #design #tui
+│
+│ Body text.
+│
+│
+j/k · Tab:link Enter:follow · o/i back/fwd · p:peek · / find · v sel · E edit · O take out · Esc clo
+=== end ===
+=== wrote out/4-dok-viewer.svg ===

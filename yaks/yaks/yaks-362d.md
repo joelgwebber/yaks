@@ -5,7 +5,7 @@ status: shaving
 type: feature
 priority: 2
 created: '2026-11-27T02:38:24Z'
-updated: '2026-11-30T02:47:19Z'
+updated: '2026-11-30T02:47:21Z'
 parent: yaks-7e32
 depends_on:
 - yaks-8fb0
@@ -50,3 +50,5 @@ Started 2026-11-30T01:31:35Z. Farm file: /Users/joel/.local/share/yaks/farms/yak
 ![3-doks-tab](yaks-362d/3-doks-tab.png "Doks tab: tags column as #tag")
 
 ![4-dok-viewer](yaks-362d/4-dok-viewer.png "Dok viewer: tags: field row as #design #tui")
+
+[frames](yaks-362d/frames.txt)
