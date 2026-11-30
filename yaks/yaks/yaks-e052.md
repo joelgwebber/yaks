@@ -1,11 +1,11 @@
 ---
 id: yaks-e052
 title: 'Notes on doks: the note log as a capability any kind can switch on'
-status: shaving
+status: shorn
 type: feature
 priority: 3
 created: '2026-11-27T02:09:10Z'
-updated: '2026-11-30T19:16:24Z'
+updated: '2026-11-30T19:16:25Z'
 parent: yaks-7e32
 tags:
 - doks
@@ -129,3 +129,15 @@ landed: [b2b9c256](https://github.com/joelgwebber/yaks/commit/b2b9c256679d846235
 *herd-unify*
 
 Landed as `b2b9c256` (herd-unify). Coordinator check with its own build: gate 1789 passed / 0 failed, fmt clean. On a clone of the real farm: `update doks/design/tui-keys.md --note` twice (one with `--meta kind=review`), `--description` kept both notes, `show --json` lists them with their meta, `mv` left doctor at its 3 pre-existing issues, and the TUI shows them under the body (frame attached). JSON contract is now 2. Installed. yaks-4a0d graduated to the umbrella.
+
+#### 2026-11-30T19:16:25Z
+
+*herd-unify · kind: move · from: shaving · to: shorn · thread: ksQQvf9tyN_TT6-lYi87QcE1GpLOAHx7AZIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: shaving -> shorn
+
+#### 2026-11-30T19:16:25Z
+
+*herd-unify · kind: change*
+
+Doks and release doks have a note log like yaks: `yaks update <dok> --note` appends one (with `--meta`), `--description` keeps the notes, `show --json` lists them, notes from two machines merge without conflict, note links resolve and survive `mv`, and the TUI shows them, with `M` to add one.
