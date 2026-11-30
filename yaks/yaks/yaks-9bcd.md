@@ -5,7 +5,7 @@ status: shaving
 type: task
 priority: 2
 created: '2026-11-27T02:38:24Z'
-updated: '2026-11-30T05:40:42Z'
+updated: '2026-11-30T06:26:08Z'
 parent: yaks-7e32
 depends_on:
 - yaks-8fb0
@@ -185,3 +185,29 @@ index-2 started: 2026-11-30T04:20:47Z
 picked up
 
 Joel's answer (tantivy) was recorded on 2026-11-27 and built in slice 1; clearing the inbox flag (herd-unify).
+
+#### 2026-11-30T06:26:08Z
+
+*index-2*
+
+Decision: the index only narrows; it never answers. `index::lookup` returns the files that *can* match (a superset), and each command reads those and runs its own evaluator, so output is the scan's by construction. Rejected: returning index hits directly (BM25 order and the matcher's rules would differ from the scan, so "identical results" would be a claim to test forever, not a property).
+
+Decision: the superset comes from the same fields the scan evaluates: `build::meta_of` takes the `Subject::text_fields` of a yak (or of a dok, session note or source, by path), so the id, the path, the kind, defaults like `hairy`/`note` and every frontmatter value are indexed. Every `field:` scope is looked up in every text field (a yak's `title:` is its frontmatter, a dok's may be its heading). Cost: a few extra files read. `schema::VERSION` 1 -> 2.
+
+Decision: a negation or a pure field query narrows nothing (`None`), and the shorthand scopes (`status:`, `tag:`) are evaluator work: only `Node::text()` goes to the index. `ready`, `tangled`, `--parent-of` read the whole farm, since a relation looks at yaks the text does not match.
+
+Decision: a file the index does not hold is never skipped (`Narrow::skips` needs "indexed and not a candidate"), so a stale or partial index cannot hide a file. `refresh` runs before every use.
+
+Decision: any failure (cache dir unwritable, lock timeout, git failing) or `YAKS_NO_INDEX=1` is `None` and the command scans; there is no error path to the user. `modified` has the same fallback (`Index::scan_times`: one full `git log`, the same rule).
+
+Decision: `Mechanical:` is `autocommit::MECHANICAL_TRAILER`, and `autocommit::mechanical("why")` is a scope guard (a process-wide slot) taken before the farm lock; `autocommit::trailers`/`with_trailers` build the one trailer paragraph with `Yaks-Actor`. Stamped: `rename`, `rename-herd`, `mv`, `promote`, `rename-attachment`, `bulk --commit` (yaks and doks), the `sync` id-clash repair, `migrate`'s commits. Rejected: a parameter on every commit function (the commit is made on lock drop, far from the command), and stamping `update`/`dep`/`reparent` (they change a yak on purpose).
+
+Decision: `bulk` is stamped as the brief says, though `--add-tag` is a deliberate edit of each yak; the effect is that a bulk retag does not make 40 yaks "newest". Say so if this is wrong; it is one line in `main.rs`.
+
+Decision: a mechanical rename carries the old path's time over (`git log -M30%` with `--name-status`; `Times::renamed` / `inherited`, chains followed). Without it a renamed yak has no non-mechanical commit and would fall back to the mechanical time, which defeats "a mechanical rename doesn't bump the time". The index and `scan_times` use one rule. Rejected: `--follow` per file (one git process per file).
+
+Decision: `--sort modified` is a `ValueEnum` (`SortBy::Modified`), the only value, on `list` (conflicts with `--due`) and `search`; it sorts each kind's group separately (yaks, then documents), as the output is grouped, with a stable sort. `modified` in JSON is RFC 3339 UTC, present only when `--json` or `--sort` asked for times, and for every kind (including `list --json` with no `--sort`, so the golden `cli__list_json` redacts the value). Not added to `show`, `find` (out of the brief). `updated:` is untouched.
+
+Decision: `yaks index` is a visible top-level command with `status [--json]`, `rebuild`, `clear`, next to `weight` and `lfs` (admin), not hidden: a person debugging "why is search stale" needs to find it. `status` reads what is on disk without refreshing. `clear` deletes the directory only when it holds a `meta.json`.
+
+Decision: integration tests set `XDG_CACHE_HOME` to a temp dir (55 call sites in `tests/` plus `tests/common`), because commands now write the per-user cache and `cargo test` had put 25 index directories in the developer's `~/Library/Caches/yaks/index/` (the 25 already there are from this run's first, unisolated pass; safe to delete).
