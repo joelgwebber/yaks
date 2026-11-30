@@ -5,7 +5,7 @@ status: shaving
 type: task
 priority: 2
 created: '2026-11-27T02:38:26Z'
-updated: '2026-11-30T23:44:48Z'
+updated: '2026-11-30T23:44:49Z'
 parent: yaks-7e32
 depends_on:
 - yaks-3b08
@@ -169,3 +169,9 @@ Decision: `sources:` as links. Writers (`source add --part-of`, `source mark --s
 *schema11-1*
 
 Decision: `generate_id` counts the yaks of the herd it mints for (not the whole farm) and picks `store::id_digits(count)`: the smallest L >= 4 with count < 16^(L-1). Rejected: counting the farm (a small herd beside a big one would get long ids for nothing).
+
+#### 2026-11-30T23:44:49Z
+
+*schema11-1*
+
+Decision: older binaries. The farm's `schema` marker says 11, so a schema-10 yaks refuses with "newer schema, upgrade" (`newer_schema_refusal`). A farm that still carries the schema-9 stub `.yaks/schema` gets it bumped to 11 too. Per-machine TUI state needs no migration: stars and saved views key a yak by its bare id and an attachment by `<id>/<name>`, neither of which carries a path; a saved view's `sort_by: updated` reads as `modified`. Rejected: a stub file per shard or herd (nothing reads one).
