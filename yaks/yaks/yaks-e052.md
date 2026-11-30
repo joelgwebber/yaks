@@ -5,7 +5,7 @@ status: shaving
 type: feature
 priority: 3
 created: '2026-11-27T02:09:10Z'
-updated: '2026-11-30T18:22:50Z'
+updated: '2026-11-30T18:22:51Z'
 parent: yaks-7e32
 tags:
 - doks
@@ -20,3 +20,21 @@ Joel, 2026-11-26: clearly useful, not necessarily day one, unless it falls out o
 *herd-unify · kind: move · from: hairy · to: shaving · thread: ksQQvf9tyN_TT6-lYi87QcE1GpLOAHx7AZIBxBCA0aLJyrhJPreUvVwLftHG*
 
 moved: hairy -> shaving
+
+#### 2026-11-30T18:22:51Z
+
+*herd-unify*
+
+Claim (yakherd `herd-unify`). Owner: worker `doknotes-1` (claude-sonnet-5-5), base `55e98010`.
+
+Scope ([design section 7](/doks/design/one-document-model.md#7-notes)):
+
+- **Capability:** add `Cap::Notes` in `src/kinds.rs`, on for yak (as today), dok and release dok; off for session notes and sources (written by yaks). One note parser and writer for every kind (`store`'s `parse_notes`, `append_note_meta`, `#### <ts>` heading plus italic metadata line, [note-format](/doks/design/note-format.md)); a dok's "description" is the text before its first note, as a yak's is.
+- **CLI:** `yaks update <dok-path> --note ... [--meta k=v]` appends a note (today refused); `update <dok> --description` replaces only the text before the notes (as for yaks, yaks-2c10); `show <dok> --json` lists `notes` like a yak's. `kinds`'s doctor capability warning stops flagging notes on a dok.
+- **Merge driver:** notes on a dok are unioned by timestamp as on a yak (today a dok body merges as text, so two appended notes conflict); keep `merge_conflicts:` for the dok's fields.
+- **Links:** a note anchor on a dok (`/doks/x.md#2026-…t…z`) resolves in `peek`, `doctor` and the TUI, and `relocate` keeps it when the dok moves.
+- **TUI:** a dok in the pane shows its notes as a yak's are shown (the pane shell from yaks-fe9b: header, body, then notes), and adding a note from the pane uses the same key as on a yak if the binding is kind-generic; if it needs a new binding, follow the key rules in AGENTS.md and `docs/tui.md`.
+
+Out of scope: asks/needs on doks (yaks-190e), note-kind schemas (yaks-4a0d).
+
+Evidence: tests (append, `--description` keeping notes, merge union on a dok, anchor resolution, `mv` keeping anchors); a TUI frame of a dok with two notes (attach); docs (`docs/cli.md` update and show, `docs/tui.md`, the `yaks` and `yaks-research` skills: a design dok can hold its review thread). Gate, fmt. Judge: the yakherd.
