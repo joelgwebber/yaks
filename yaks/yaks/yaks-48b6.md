@@ -163,3 +163,9 @@ Decision: TUI autolinking of bare ids is removed outright, not gated on the farm
 *schema11-1*
 
 Decision: `sources:` as links. Writers (`source add --part-of`, `source mark --superseded-by`) store `/sources/<id>.md`; readers accept both forms (`sources::ref_path`; `check`'s citation scan already matched either). The migration rewrites only scalar `sources/...` entries of `sources:`, `part_of:` and `superseded_by:` (a source's provenance map in `sources:` is not a reference). Schema `link` fields are now validated (`schemas::check_links`, advisory, from `doctor`/`check` and dok writes): a yak id, a farm path that exists, an attachment, a URL, or a `code:`/`commit:` link. Rejected: validating every `sources:` entry as a link (OKF doks also hold provenance maps there).
+
+#### 2026-11-30T23:44:48Z
+
+*schema11-1*
+
+Decision: `generate_id` counts the yaks of the herd it mints for (not the whole farm) and picks `store::id_digits(count)`: the smallest L >= 4 with count < 16^(L-1). Rejected: counting the farm (a small herd beside a big one would get long ids for nothing).
