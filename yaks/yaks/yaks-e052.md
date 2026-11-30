@@ -5,7 +5,7 @@ status: shaving
 type: feature
 priority: 3
 created: '2026-11-27T02:09:10Z'
-updated: '2026-11-30T18:22:51Z'
+updated: '2026-11-30T18:23:12Z'
 parent: yaks-7e32
 tags:
 - doks
@@ -38,3 +38,9 @@ Scope ([design section 7](/doks/design/one-document-model.md#7-notes)):
 Out of scope: asks/needs on doks (yaks-190e), note-kind schemas (yaks-4a0d).
 
 Evidence: tests (append, `--description` keeping notes, merge union on a dok, anchor resolution, `mv` keeping anchors); a TUI frame of a dok with two notes (attach); docs (`docs/cli.md` update and show, `docs/tui.md`, the `yaks` and `yaks-research` skills: a design dok can hold its review thread). Gate, fmt. Judge: the yakherd.
+
+#### 2026-11-30T18:23:12Z
+
+*doknotes-1*
+
+Start: Mon Nov 30 18:23:12 UTC 2026. Farm path: /Users/joel/.local/share/yaks/farms/yaks-539d3edb/yaks/yaks/yaks-e052.md. Checkout: /Users/joel/src/yaks/.delta/worktrees/gv06nrfq3v7v/yaks.
