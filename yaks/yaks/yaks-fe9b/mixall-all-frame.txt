@@ -1,0 +1,32 @@
+=== frame 3 · 110x30 · focus=list · view=🧺 All · cursor=0 · rows=988 · sel=yaks-fe9b · blocked=[yaks-190e,yaks-48b6,yaks-64c4,yaks-d262] · collapsed=0 · filter=(all) · overlay=none ===
+ 🦬 Hairy (90)   🪒 Shaving (9)   🐑 Shorn (710)   🧺 All (988)   ⭐ Starred (0)   📖 Doks (65)   🛖 Sheds (7)
+
+ yaks-fe9b p2 feature  🪒 TUI: one row type, one pane shell, one field renderer and tag style; mixed All  #tui
+ yaks-7183 p3 feature  🪒 Mix all file types into "All" list                                              #tui
+ yaks-9bcd p2 task     🪒 Derived per-user index: postings, link edges, fields, modified times (prototyp #perf
+ yaks-755a p3 bug      🦬 Rendered frames show boxes for the All tab icon and the dead-yak glyph ( #tui #toque
+ yaks-7350 p3 task     🐑 Merge recent + all tabs                                                         #tui
+ yaks-59be p3 task     🐑 Drop fourth state from "remaining/lone/all" cycle                               #tui
+ yaks-7e32 p2 design   🪒 One document model: yaks, doks, sessions and sources on one set of con #design #doks
+ yaks-da00 p2 feature  🦬 CLI restructure: verbs on any document, grouped help, shared flag sets, one  #cli ⏳
+ yaks-8f50 p3 task     💀 Derived index (rkyv, stat-validated, atomic, lazy)                             #rust
+ yaks-23c9 p2 feature  🐑 One query tree and one matcher for search, filters, find, bulk and the  #cli #search
+ yaks-71c2 p3 feature  🐑 Search tokenization improvements                                             #search
+ yaks-323b p3 feature  🐑 session list --since <date>: a reflection round's notes, reviewed or not        #cli
+ yaks-362d p2 feature  🐑 Kind registry, schemas for every kind, one farm-wide tag vocabulary            #doks
+ yaks-bd59 p3 task     🐑 Make tags consistent across docs & yaks                                         #tui
+ yaks-8fb0 p2 task     🐑 Document substrate: Task as a typed view over Fields; one parser and writer    #doks
+ yaks-5bc9 p3 idea     🦬 Conditional writes on yaks: --if status=, --if-latest note, --if-hash    #cli #agent
+ yaks-0fa7 p2 feature  🦬 Backdate session notes and promotions for imported history                #cli #doks
+ yaks-d0e8 p2 feature  🪒 yaks archive / unarchive: move doks and sources into .archive/, un #doks #links #cli
+ yaks-e2b6 p2 bug      🦬 migrate 10: links to a source's removed original file are left broken   #links #doks
+ yaks-0b10 p2 bug      🐑 Two machines can mint the same yak id; the merge driver then merges two yaks in #git
+ yaks-e61e p1 bug      🐑 TUI startup is quadratic in farm size (10k yaks: seconds; 50k: up to a mi #tui #perf
+ One document model: yaks, doks, sessions and  topic    #design #doks #links         doks/design/one-document-
+ yaks-3b08 p1 bug      🐑 Path-form yak links are invisible to refs, backrefs and rename; rewriter #links #cli
+ yaks-2704 p2 task     🐑 Prototype index storage: SQLite FTS5 vs tantivy, cold build time, query latenc #perf
+ yaks-7d41 p2 feature  🐑 Matcher core: normalization, identifier-aware tokens, query parser (pure, teste #cli
+ yaks-2c10 p1 bug      🐑 update --description deletes the yak's notes                                    #cli
+ yaks-958d p2 feature  🐑 One picker to open or link any document: # and completion over yaks, doks, sour #tui
+Tab:view  j/k:move  Enter:detail  F:family  `:views  c/C:new  E:edit  X:del  S:state  D:dep  f:filter  /:searc
+=== end ===
