@@ -94,3 +94,11 @@ Rejected: keep equality exact (then `--tag TUI` finds nothing, the bug in the de
 Decision: `--where` keys are canonical: lowercased, and aliases folded (`tag`/`label`/`labels` are `tags`, `depends`/`deps` are `depends_on`, `pr` is `prs`), and `kind`, `type`, `herd`, `path` resolve per kind (a yak's `type` is its type; a dok's `type` defaults to `note`; `kind` is yak/dok/session/source, singular or plural). A dotted key (`a.b=x`) is an error ("fields are flat"), as is a key that is not a field name; a map-valued field has no values (`key=` matches it, `key=~x` does not).
 
 Rejected: silently matching nothing for a dotted key (yaks-dca5's complaint).
+
+#### 2026-11-30T03:05:48Z
+
+*qtree-1*
+
+Decision: `yaks find` without `--regex`/`--case-sensitive` runs the text query through the matcher over the whole file: whole words (so `quokka` no longer finds `Quokkas`, and `earch` no longer finds `search`), `cafe` finds `café`, a phrase across a line break (reported on the line it starts), `-word` drops files that have it, field scopes test the file's document. A file matches when the whole query does; the lines reported are the lines each positive word or phrase starts on (a file matched only by field tests or negations reports line 1). `--regex` stays line-based; `--case-sensitive` becomes the line-based exact-case literal (there is no case-sensitive word query). A pattern with no words (punctuation only) is refused with a pointer to `--regex`.
+
+Rejected: keep `find` substring-based (the design says one matcher); report every line that has any word (noise for common words in an AND query).
