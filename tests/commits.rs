@@ -26,6 +26,7 @@ fn yaks(cwd: &Path, args: &[&str]) -> Output {
         .current_dir(cwd)
         .env("HOME", home())
         .env("XDG_DATA_HOME", home().join("xdg"))
+        .env("XDG_CACHE_HOME", home().join("xdg"))
         .env("YAKS_SKILLS_AUTOSYNC", "0")
         .env("YAKS_ACTOR", "tester")
         // CI runners have no global git identity (yaks-1af5): `yaks commit`

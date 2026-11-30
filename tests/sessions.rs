@@ -35,6 +35,7 @@ impl Farm {
         let mut c = Command::cargo_bin("yaks").unwrap();
         c.current_dir(&self.dir)
             .env("XDG_DATA_HOME", common::data_home(&self.dir))
+            .env("XDG_CACHE_HOME", common::data_home(&self.dir))
             .env("YAKS_SKILLS_AUTOSYNC", "0")
             .env("YAKS_ACTOR", "tester")
             .env_remove("DELTA_CURRENT_THREAD_ID")

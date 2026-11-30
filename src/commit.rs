@@ -143,10 +143,12 @@ pub fn run_as(
             .unwrap_or_default()
     });
     let ident = crate::autocommit::identity_env(root, &actor);
-    let trailer = format!("{}: {actor}", crate::autocommit::ACTOR_TRAILER);
+    // The trailers (the actor with `--as`, and `Mechanical:` inside a
+    // `autocommit::mechanical` scope) are a paragraph of their own at the
+    // end: git reads them as trailers.
+    let trailer = crate::autocommit::trailers(if stamp.is_some() { &actor } else { "" }).join("\n");
     let mut args = vec!["commit", "--only", "-m", plan.message.as_str()];
-    if stamp.is_some() {
-        // A paragraph of its own at the end: git reads it as a trailer.
+    if !trailer.is_empty() {
         args.extend(["-m", trailer.as_str()]);
     }
     let committed = Command::new("git")

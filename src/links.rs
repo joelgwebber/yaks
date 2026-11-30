@@ -995,7 +995,17 @@ pub fn is_markdown_name(name: &str) -> bool {
 /// in document order. Yak ids are links too (mentions), but those are
 /// `refs`' business; this is the markdown-link half.
 pub fn edges(root: &Path) -> Result<Vec<Edge>> {
-    let tasks = crate::store::load(
+    edges_among(root, &|_| false)
+}
+
+/// [`edges`] without reading the files `skip` names (farm-relative path: a
+/// yak's file, an attachment, a dok, a session note), for a caller that knows
+/// from the index ([`crate::index::lookup`]) that they hold no edge it wants.
+/// Which targets are yaks is the farm's yak files, whatever is skipped; an
+/// attachment is skipped on its own path (`<herd>/yaks/<id>/<file>`), not
+/// with its yak's file.
+pub fn edges_among(root: &Path, skip: &dyn Fn(&str) -> bool) -> Result<Vec<Edge>> {
+    let tasks = crate::store::load_skipping(
         root,
         &[
             crate::model::Status::Hairy,
@@ -1003,8 +1013,9 @@ pub fn edges(root: &Path) -> Result<Vec<Edge>> {
             crate::model::Status::Shorn,
             crate::model::Status::Dead,
         ],
+        skip,
     )?;
-    let ids: std::collections::HashSet<String> = tasks.iter().map(|t| t.id.clone()).collect();
+    let ids = crate::store::all_ids(root);
     let is_yak = |s: &str| ids.contains(s);
     let mut out = Vec::new();
     for t in &tasks {
@@ -1017,9 +1028,14 @@ pub fn edges(root: &Path) -> Result<Vec<Edge>> {
             });
         }
     }
-    for t in &tasks {
-        for a in crate::farm::list_attachments(root, &t.id) {
+    let mut owners: Vec<&String> = ids.iter().collect();
+    owners.sort();
+    for id in owners {
+        for a in crate::farm::list_attachments(root, id) {
             if !is_markdown_name(&a.name) {
+                continue;
+            }
+            if skip(&format!("{}/{}", crate::query::yak_dir(id), a.name)) {
                 continue;
             }
             let Ok(text) = std::fs::read_to_string(&a.path) else {
@@ -1027,19 +1043,25 @@ pub fn edges(root: &Path) -> Result<Vec<Edge>> {
             };
             for f in extract(&text) {
                 out.push(Edge {
-                    from: format!("{}/{}", t.id, a.name),
+                    from: format!("{id}/{}", a.name),
                     line: f.line,
-                    link: parse(&f.dest, From::Attachment(&t.id), is_yak),
+                    link: parse(&f.dest, From::Attachment(id), is_yak),
                     dest: f.dest,
                 });
             }
         }
     }
-    // Session notes cite yak notes and doks (yaks-17f5): their links count too.
-    for p in crate::doks::load_all(root)?
+    // Session notes cite yak notes and doks (yaks-17f5): their links count
+    // too.
+    let docs = crate::doks::dok_paths(root)
         .into_iter()
-        .chain(crate::sessions::load_all(root)?)
-    {
+        .chain(crate::sessions::paths(root))
+        .filter(|rel| !skip(rel));
+    for rel in docs {
+        let path = root.join(&rel);
+        let text = std::fs::read_to_string(&path)
+            .with_context(|| format!("reading {}", path.display()))?;
+        let p = crate::doks::Dok::parse(&rel, &text);
         for f in extract(&p.body) {
             out.push(Edge {
                 from: p.path.clone(),

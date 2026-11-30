@@ -270,6 +270,8 @@ fn repair_id_clashes(root: &Path, upstream: &str) -> Result<Vec<(String, String)
             new: new.clone(),
         })
         .collect();
+    // The rename and its commit change no yak's meaning.
+    let _mechanical = crate::autocommit::mechanical("sync id clash");
     relocate::run(root, moves, false)?;
     let list = renames
         .iter()

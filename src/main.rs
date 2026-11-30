@@ -186,6 +186,13 @@ struct RollupArgs {
 enum Command {
     /// List tasks (non-dead by default; --all also includes dead).
     ///
+    /// `--sort modified` puts the most recently changed first. A document's
+    /// modified time is the time of the last git commit that changed it on
+    /// purpose: a commit stamped `Mechanical:` (a rename's rewritten
+    /// references, a migration) does not count, and a file with uncommitted
+    /// changes counts as of its own file time. `--json` rows carry it as
+    /// `modified`. It comes from the derived index (see `yaks index`).
+    ///
     /// `--kind dok|session|source` (repeatable; `yak` is the default) lists
     /// documents of those kinds instead or as well, narrowed by the same
     /// flags: `--where`, `--search`, `--tag`, `--type` and `--status` read
@@ -206,6 +213,11 @@ enum Command {
         /// With `--due`: only yaks due before this date or datetime.
         #[arg(long, value_name = "DATE", requires = "due")]
         before: Option<String>,
+        /// Order the rows (each kind's group) newest first by when the
+        /// document was last changed, instead of by status and id.
+        #[arg(long, value_enum, conflicts_with = "due")]
+        sort: Option<SortBy>,
+        /// Machine output: each row has a `modified` time (UTC, RFC 3339).
         #[arg(long)]
         json: bool,
     },
@@ -249,7 +261,9 @@ enum Command {
         /// Incoming references: every yak whose `parent:` or `depends_on:` names
         /// this one, or whose title, description or a note mentions its id (whole
         /// real ids only), each labelled with how it refers, then the doks and
-        /// session notes that link it. Computed by scanning the farm; no index.
+        /// session notes that link it. Reads only the files the derived
+        /// index (`yaks index`) says can refer to it, else scans the farm;
+        /// the answer is the same.
         #[arg(long)]
         incoming: bool,
         /// Machine output (with --incoming).
@@ -450,6 +464,9 @@ enum Command {
     /// `--status` or `-status:dead`. Ranked: an id prefix first, then
     /// matches in the title, tags, then elsewhere. `--kind` searches doks,
     /// session notes or sources too (`yaks find` reports matching lines).
+    /// `--sort modified` lists the matches newest first instead. Which
+    /// files are read comes from the derived index when there is one
+    /// (`yaks index`); the answer is the same without it.
     Search {
         query: String,
         #[command(flatten)]
@@ -458,14 +475,20 @@ enum Command {
         /// Repeatable.
         #[arg(long, value_name = "KIND")]
         kind: Vec<String>,
+        /// Order newest first by last modification (as `list --sort
+        /// modified`) instead of best match first.
+        #[arg(long, value_enum)]
+        sort: Option<SortBy>,
+        /// Machine output: each row has a `modified` time (UTC, RFC 3339).
         #[arg(long)]
         json: bool,
     },
     /// Full-text search over the farm: yaks (notes included), doks, sources'
     /// text and sessions.
     ///
-    /// Reads the files directly (no index) and prints one line per match,
-    /// `path:line: text`, grouped by file under its title. The pattern is a
+    /// Reads the files (only those the derived index says can match, when it
+    /// has one: `yaks index`; the lines are the same without it) and prints
+    /// one line per match, `path:line: text`, grouped by file under its title. The pattern is a
     /// text query, as `yaks search` takes: whole words, case and accents
     /// ignored (`cafe` finds `café`), `"a phrase"` (found across a line
     /// break, reported on the line it starts), `-word` (files without it)
@@ -1181,6 +1204,20 @@ enum Command {
         #[arg(long)]
         json: bool,
     },
+    /// The derived search index: where it is, what it holds, rebuild or drop it.
+    ///
+    /// A per-user cache outside the farm (`$XDG_CACHE_HOME/yaks/index/`,
+    /// `~/Library/Caches` on macOS) that makes `search`, `find`, `list
+    /// --search`, `refs --incoming` and `--sort modified` fast. Never part of
+    /// the farm, never needed: every command gives the same answer without
+    /// it, and a farm it cannot be written for (a read-only home) or
+    /// `YAKS_NO_INDEX=1` is simply scanned. It is created and kept fresh by
+    /// the commands that use it, so there is nothing to set up; these are for
+    /// looking at it and for starting it over.
+    Index {
+        #[command(subcommand)]
+        action: IndexAction,
+    },
     /// Store the farm's binary originals (images, PDFs, office files, audio,
     /// video, archives in the farm) in Git LFS from now on.
     ///
@@ -1873,6 +1910,25 @@ enum ReleaseCmd {
 }
 
 #[derive(Subcommand)]
+enum IndexAction {
+    /// Show where this farm's index is, how big it is, and how much it holds.
+    ///
+    /// Reads what is on disk and does not update it: `documents` is what the
+    /// last command that used the index left (0 for no index yet), `commit`
+    /// the farm commit its modified times are read up to.
+    Status {
+        /// Machine output: `{path, exists, enabled, documents, bytes,
+        /// version, commit}`.
+        #[arg(long)]
+        json: bool,
+    },
+    /// Delete the index and build it again now.
+    Rebuild,
+    /// Delete the index; the next command that uses one builds it again.
+    Clear,
+}
+
+#[derive(Subcommand)]
 enum DepAction {
     /// Add DEP_ID as a dependency of ID.
     Add { id: String, dep_id: String },
@@ -2442,23 +2498,33 @@ fn main() -> Result<()> {
             all,
             due,
             before,
+            sort,
             json,
         } => {
             let kinds = parse_kinds(&kind)?;
             let spec = build_spec(filter)?;
+            let narrow = narrow_for(&farm, spec.search.as_deref());
             if kinds != [query::Kind::Yak] {
                 if due {
                     anyhow::bail!("--due lists yaks; drop --kind");
                 }
-                let rows = if kinds.contains(&query::Kind::Yak) {
-                    farm.list(spec.clone(), all)?
+                let mut rows = if kinds.contains(&query::Kind::Yak) {
+                    farm.list_narrowed(spec.clone(), all, narrow.as_ref())?
                 } else {
                     Vec::new()
                 };
-                let docs = query_docs(&farm, &spec, &kinds, all)?;
-                return render_mixed(&rows, &docs, json, zone);
+                let mut docs = query_docs(&farm, &spec, &kinds, all, narrow.as_ref())?;
+                let times = (json || sort.is_some()).then(|| index::lookup::times(farm.root()));
+                if sort.is_some() {
+                    sort_newest(&mut rows, &mut docs, times.as_ref());
+                }
+                return render_mixed(&rows, &docs, json, zone, times.as_ref());
             }
-            let mut rows = farm.list(spec, all)?;
+            let mut rows = farm.list_narrowed(spec, all, narrow.as_ref())?;
+            let times = (json || sort.is_some()).then(|| index::lookup::times(farm.root()));
+            if sort.is_some() {
+                sort_newest(&mut rows, &mut Vec::new(), times.as_ref());
+            }
             if due {
                 let before = before
                     .as_deref()
@@ -2472,31 +2538,42 @@ fn main() -> Result<()> {
                     .transpose()?;
                 rows = recur::due_rows(rows, before, zone);
             }
-            render_rows(&rows, json, "No tasks found.", zone)?;
+            render_rows(&rows, json, "No tasks found.", zone, times.as_ref())?;
         }
         Command::Search {
             query: q,
             filter,
             kind,
+            sort,
             json,
         } => {
             let kinds = parse_kinds(&kind)?;
             let mut spec = build_spec(filter)?;
             spec.search = Some(q.clone());
             let text = query::text(&q, false);
+            let narrow = narrow_for(&farm, Some(&q));
             let mut rows = if kinds.contains(&query::Kind::Yak) {
-                farm.list(spec.clone(), true)?
+                farm.list_narrowed(spec.clone(), true, narrow.as_ref())?
             } else {
                 Vec::new()
             };
             // Best first; `list` order (status, then id) breaks ties.
             rows.sort_by_cached_key(|t| std::cmp::Reverse(query::rank(&text, t)));
-            if kinds == [query::Kind::Yak] {
-                render_rows(&rows, json, "No tasks found.", zone)?;
+            let mut docs = if kinds == [query::Kind::Yak] {
+                Vec::new()
             } else {
-                let mut docs = query_docs(&farm, &spec, &kinds, true)?;
+                let mut docs = query_docs(&farm, &spec, &kinds, true, narrow.as_ref())?;
                 docs.sort_by_cached_key(|d| std::cmp::Reverse(query::rank(&text, d)));
-                render_mixed(&rows, &docs, json, zone)?;
+                docs
+            };
+            let times = (json || sort.is_some()).then(|| index::lookup::times(farm.root()));
+            if sort.is_some() {
+                sort_newest(&mut rows, &mut docs, times.as_ref());
+            }
+            if kinds == [query::Kind::Yak] {
+                render_rows(&rows, json, "No tasks found.", zone, times.as_ref())?;
+            } else {
+                render_mixed(&rows, &docs, json, zone, times.as_ref())?;
             }
         }
         Command::Find {
@@ -2537,12 +2614,19 @@ fn main() -> Result<()> {
                     _ => find::Kind::Sessions,
                 })
                 .collect();
+            let narrow = match &search {
+                find::Search::Query(node) => node
+                    .text()
+                    .and_then(|q| index::lookup::text(farm.root(), q)),
+                find::Search::Lines(_) => None,
+            };
             let hits = find::find(
                 farm.root(),
                 &find::Options {
                     search,
                     scopes,
                     kinds,
+                    narrow,
                 },
             );
             if json {
@@ -2701,6 +2785,7 @@ fn main() -> Result<()> {
                 print!("{}", r.render());
             }
         }
+        Command::Index { action } => run_index(farm.root(), action)?,
         Command::Lfs => match weight::enable_lfs(farm.root())? {
             weight::LfsOutcome::Enabled { commit, converted } => println!(
                 "lfs: binary originals under .yaks/ now go to Git LFS (commit {commit}: \
@@ -2792,7 +2877,7 @@ fn main() -> Result<()> {
             id,
             incoming: true,
             json,
-        } => match farm.backrefs(&id)? {
+        } => match farm.backrefs(&id, index::lookup::mentions(farm.root(), &id).as_ref())? {
             None => {
                 eprintln!("no such task: {id}");
                 std::process::exit(1);
@@ -3934,6 +4019,9 @@ fn main() -> Result<()> {
             // per-id update/reparent path as the id-list commands. update_many /
             // reparent_many exit non-zero if any id failed.
             println!("updating {} yaks: {mutation}", rows.len());
+            // One edit over many yaks is not a change to each one's content
+            // in the sense `--sort modified` means: stamp its commits.
+            let _mechanical = autocommit::mechanical("bulk");
             if does_field_edit {
                 let edit = TaskEdit {
                     title: None,
@@ -4940,7 +5028,7 @@ fn bulk_docs(
         );
     }
     let spec = build_spec(filter)?;
-    let docs = query_docs(farm, &spec, &[kind], true)?;
+    let docs = query_docs(farm, &spec, &[kind], true, None)?;
     if docs.is_empty() {
         println!("No doks matched the filter; nothing to do.");
         return Ok(());
@@ -4966,6 +5054,7 @@ fn bulk_docs(
         return Ok(());
     }
     println!("updating {} doks: {mutation}", docs.len());
+    let _mechanical = autocommit::mechanical("bulk");
     for d in &docs {
         let mut mine = fields.clone();
         if !edit.add_tag.is_empty() || !edit.remove_tag.is_empty() {
@@ -5054,6 +5143,115 @@ fn render_inbox(
     Ok(())
 }
 
+/// `yaks index status|rebuild|clear`.
+fn run_index(farm: &Path, action: IndexAction) -> Result<()> {
+    let dir = index::dir_of(farm);
+    let clear = || -> Result<()> {
+        // Only a directory that is an index is deleted.
+        if dir.join("meta.json").is_file() {
+            std::fs::remove_dir_all(&dir).with_context(|| format!("removing {}", dir.display()))?;
+        }
+        Ok(())
+    };
+    match action {
+        IndexAction::Status { json } => {
+            let exists = index::exists(farm);
+            let status = if exists {
+                index::Index::open(farm).and_then(|i| i.status()).ok()
+            } else {
+                None
+            };
+            let enabled = index::lookup::enabled();
+            if json {
+                json::print(&serde_json::json!({
+                    "path": dir.display().to_string(),
+                    "exists": exists,
+                    "enabled": enabled,
+                    "documents": status.as_ref().map_or(0, |s| s.documents),
+                    "bytes": status.as_ref().map_or(0, |s| s.bytes),
+                    "version": status.as_ref().map(|s| s.version),
+                    "commit": status.as_ref().and_then(|s| s.last_commit.clone()),
+                }))?;
+                return Ok(());
+            }
+            println!("path:       {}", dir.display());
+            match &status {
+                Some(s) => {
+                    println!("documents:  {}", s.documents);
+                    println!("size:       {} bytes", s.bytes);
+                    println!("version:    {}", s.version);
+                    println!("commit:     {}", s.last_commit.as_deref().unwrap_or("-"));
+                }
+                None if exists => println!("state:      unreadable (`yaks index rebuild`)"),
+                None => println!("state:      not built yet (the first search builds it)"),
+            }
+            if !enabled {
+                println!("disabled:   YAKS_NO_INDEX is set; commands scan the farm");
+            }
+        }
+        IndexAction::Clear => {
+            clear()?;
+            println!("cleared {}", dir.display());
+        }
+        IndexAction::Rebuild => {
+            clear()?;
+            let mut i = index::Index::open(farm)?;
+            let r = i.refresh()?;
+            let s = i.status()?;
+            println!(
+                "rebuilt {}: {} documents ({} bytes)",
+                dir.display(),
+                r.indexed,
+                s.bytes
+            );
+        }
+    }
+    Ok(())
+}
+
+/// What `--sort` orders by.
+#[derive(Clone, Copy, clap::ValueEnum)]
+enum SortBy {
+    /// Newest first by the time of the last commit that changed the document
+    /// on purpose (a `Mechanical:` commit does not count).
+    Modified,
+}
+
+/// The modified time of every markdown file of the farm, seconds, by
+/// farm-relative path ([`index::lookup::times`]).
+type Times = std::collections::HashMap<String, i64>;
+
+/// The files `text` (a `--search` or `find` query) can match, from the
+/// index; `None` (read every file) when there is no text, no usable index or
+/// `YAKS_NO_INDEX=1`. Only the compiled query's text clause is used
+/// ([`query::Node::text`]): the shorthand scopes (`status:`, `tag:`) are
+/// field tests, which the evaluator decides on the files it reads.
+fn narrow_for(farm: &Farm, text: Option<&str>) -> Option<index::lookup::Narrow> {
+    let node = query::text(text?, false);
+    index::lookup::text(farm.root(), node.text()?)
+}
+
+/// `v` with `modified` (RFC 3339, UTC) set from the file at `path`; without
+/// times, or for a file with none, unchanged.
+fn with_modified(mut v: serde_json::Value, times: Option<&Times>, path: &str) -> serde_json::Value {
+    let at = times.and_then(|t| t.get(path)).and_then(|s| {
+        chrono::DateTime::from_timestamp(*s, 0).map(|d| d.format("%Y-%m-%dT%H:%M:%SZ").to_string())
+    });
+    if let (serde_json::Value::Object(m), Some(at)) = (&mut v, at) {
+        m.insert("modified".into(), at.into());
+    }
+    v
+}
+
+/// Order the yaks and (separately) the documents newest first by modified
+/// time; equal times and unknown ones keep their order.
+fn sort_newest(rows: &mut [Task], docs: &mut [query::Doc], times: Option<&Times>) {
+    let Some(times) = times else { return };
+    let at = |p: &str| times.get(p).copied().unwrap_or(0);
+    rows.sort_by_key(|t| std::cmp::Reverse(at(&query::yak_path(&t.id))));
+    docs.sort_by_key(|d| std::cmp::Reverse(at(&d.dok.path)));
+}
+
 /// `--kind` values as kinds; none given is yaks alone.
 fn parse_kinds(names: &[String]) -> Result<Vec<query::Kind>> {
     if names.is_empty() {
@@ -5078,10 +5276,12 @@ fn query_docs(
     spec: &FilterSpec,
     kinds: &[query::Kind],
     include_dead: bool,
+    narrow: Option<&index::lookup::Narrow>,
 ) -> Result<Vec<query::Doc>> {
     let node = spec.node(include_dead);
     let cx = query::Ctx::empty();
-    Ok(query::load_docs(farm.root(), kinds)?
+    let skip = |p: &str| narrow.is_some_and(|n| n.skips(p));
+    Ok(query::load_docs(farm.root(), kinds, &skip)?
         .into_iter()
         .filter(|d| node.eval(d, &cx))
         .collect())
@@ -5090,16 +5290,24 @@ fn query_docs(
 /// Yak rows, then document rows (`path  kind  type  title`). JSON: one
 /// array, the yaks as `list --json` has them, then each document as `dok
 /// show --json` has it plus its `kind`.
-fn render_mixed(rows: &[Task], docs: &[query::Doc], json: bool, zone: zone::Zone) -> Result<()> {
+fn render_mixed(
+    rows: &[Task],
+    docs: &[query::Doc],
+    json: bool,
+    zone: zone::Zone,
+    times: Option<&Times>,
+) -> Result<()> {
     if json {
-        let mut out: Vec<serde_json::Value> =
-            rows.iter().map(|t| json::task_value(t, zone)).collect();
+        let mut out: Vec<serde_json::Value> = rows
+            .iter()
+            .map(|t| with_modified(json::task_value(t, zone), times, &query::yak_path(&t.id)))
+            .collect();
         for d in docs {
             let mut v = json::dok_value(&d.dok, false);
             if let serde_json::Value::Object(m) = &mut v {
                 m.insert("kind".into(), d.kind.name().into());
             }
-            out.push(v);
+            out.push(with_modified(v, times, &d.dok.path));
         }
         return json::print(&serde_json::Value::Array(out));
     }
@@ -5124,9 +5332,19 @@ fn render_mixed(rows: &[Task], docs: &[query::Doc], json: bool, zone: zone::Zone
     Ok(())
 }
 
-fn render_rows(rows: &[Task], json: bool, empty_msg: &str, zone: zone::Zone) -> Result<()> {
+fn render_rows(
+    rows: &[Task],
+    json: bool,
+    empty_msg: &str,
+    zone: zone::Zone,
+    times: Option<&Times>,
+) -> Result<()> {
     if json {
-        json::print(&json::tasks_array(rows, zone))?;
+        let out = rows
+            .iter()
+            .map(|t| with_modified(json::task_value(t, zone), times, &query::yak_path(&t.id)))
+            .collect();
+        json::print(&serde_json::Value::Array(out))?;
     } else if rows.is_empty() {
         println!("{empty_msg}");
     } else {
@@ -6207,7 +6425,7 @@ fn run_dok_refs(farm: &Farm, path: &str, incoming: bool, json: bool) -> Result<(
         std::process::exit(1);
     };
     let edges: Vec<links::Edge> = if incoming {
-        farm.links_to(&path)?
+        farm.links_to(&path, index::lookup::links_to(farm.root(), &path).as_ref())?
     } else {
         let ids = store::all_ids(farm.root());
         links::extract(&dok.body)

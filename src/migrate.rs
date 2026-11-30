@@ -1307,7 +1307,9 @@ fn commit_all(top: &Path, message: &str) -> Result<String> {
         .map(|(n, _)| n)
         .unwrap_or_default();
     let ident = crate::autocommit::identity_env(top, &actor);
-    let trailer = format!("{}: {actor}", crate::autocommit::ACTOR_TRAILER);
+    // A migration changes no file's meaning: the commit is mechanical.
+    let _mechanical = crate::autocommit::mechanical("migrate");
+    let trailer = crate::autocommit::trailers(&actor).join("\n");
     // `--only` with the whole farm worktree: anything staged elsewhere in the
     // repository stays staged and out of this commit. (The refusal for a dirty
     // farm already makes the tree clean; this is the belt to that brace.)

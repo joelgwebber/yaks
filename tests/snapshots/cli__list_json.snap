@@ -1,6 +1,6 @@
 ---
 source: tests/cli.rs
-expression: "run(&[\"list\", \"--json\"])"
+expression: "out.trim_end_matches('\\n')"
 ---
 [
   {
@@ -13,7 +13,8 @@ expression: "run(&[\"list\", \"--json\"])"
     "updated": "2026-01-01T00:00:00Z",
     "tags": [
       "core"
-    ]
+    ],
+    "modified": "[time]"
   },
   {
     "status": "hairy",
@@ -26,7 +27,8 @@ expression: "run(&[\"list\", \"--json\"])"
     "parent": "fix-0003",
     "depends_on": [
       "fix-0002"
-    ]
+    ],
+    "modified": "[time]"
   },
   {
     "status": "hairy",
@@ -38,7 +40,8 @@ expression: "run(&[\"list\", \"--json\"])"
     "updated": "2026-01-05T00:00:00Z",
     "depends_on": [
       "fix-0003"
-    ]
+    ],
+    "modified": "[time]"
   },
   {
     "status": "shaving",
@@ -54,7 +57,8 @@ expression: "run(&[\"list\", \"--json\"])"
     "tags": [
       "core",
       "ui"
-    ]
+    ],
+    "modified": "[time]"
   },
   {
     "status": "shorn",
@@ -65,6 +69,7 @@ expression: "run(&[\"list\", \"--json\"])"
     "created": "2026-01-03T00:00:00Z",
     "updated": "2026-01-03T00:00:00Z",
     "source": "https://github.com/acme/widgets/issues/9",
-    "description": "Wrapped up the gamma work.\n\n---\n▸ 2026-01-03T12:00:00Z\n\nVerified in staging."
+    "description": "Wrapped up the gamma work.\n\n---\n▸ 2026-01-03T12:00:00Z\n\nVerified in staging.",
+    "modified": "[time]"
   }
 ]

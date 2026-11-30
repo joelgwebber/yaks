@@ -29,6 +29,7 @@ fn yaks(cwd: &Path, data: &Path, args: &[&str]) -> Output {
     Command::new(env!("CARGO_BIN_EXE_yaks"))
         .current_dir(cwd)
         .env("XDG_DATA_HOME", data)
+        .env("XDG_CACHE_HOME", data)
         .env("YAKS_SKILLS_AUTOSYNC", "0")
         .env("YAKS_ACTOR", "tester")
         .env("GIT_AUTHOR_NAME", "t")

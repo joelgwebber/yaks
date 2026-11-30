@@ -26,6 +26,7 @@ impl Farm {
             .unwrap()
             .current_dir(&self.dir)
             .env("XDG_DATA_HOME", common::data_home(&self.dir))
+            .env("XDG_CACHE_HOME", common::data_home(&self.dir))
             .env("YAKS_SKILLS_AUTOSYNC", "0")
             .env("YAKS_ACTOR", actor)
             .args(args)
@@ -107,6 +108,7 @@ fn a_background_answer_wakes_the_waiter() {
     let waiter = std::process::Command::new(bin)
         .current_dir(&f.dir)
         .env("XDG_DATA_HOME", common::data_home(&f.dir))
+        .env("XDG_CACHE_HOME", common::data_home(&f.dir))
         .env("YAKS_SKILLS_AUTOSYNC", "0")
         .env("YAKS_ACTOR", "agt")
         .args([

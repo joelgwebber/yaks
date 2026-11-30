@@ -2,8 +2,10 @@
 //! (yak files, doks, sources' `source.md` and `extracted.md`, and
 //! `sessions/**.md`), yaks-bdcb.
 //!
-//! It reads the files directly each time; there is no index (a farm is small,
-//! see `yaks weight`, and the scan is timed in the yak's notes). A match is a
+//! It reads the files each time, only those the derived index
+//! ([`crate::index::lookup`]) says can match when it has one, and every file
+//! when it has not: the answer is the same (a farm is small, see `yaks
+//! weight`, so the index is a speed-up, not a dependency). A match is a
 //! line, reported as the farm-relative path, its line number in the file
 //! (frontmatter included, so `path:line` opens at the line) and the line's text.
 //!
@@ -79,6 +81,9 @@ pub struct Options {
     pub scopes: Vec<String>,
     /// Empty means every kind.
     pub kinds: Vec<Kind>,
+    /// The files a text query can match, from the index; a file it rules out
+    /// is not read. `None` reads everything.
+    pub narrow: Option<crate::index::lookup::Narrow>,
 }
 
 /// Every matching line of the farm at `root`, in kind order (yaks, doks,
@@ -135,7 +140,9 @@ fn candidates(root: &Path, opts: &Options) -> Vec<(Kind, String, PathBuf)> {
             out.push((Kind::Sessions, rel_of(&p), p));
         }
     }
-    out.retain(|(_, rel, _)| scope_matches(&opts.scopes, rel));
+    out.retain(|(_, rel, _)| {
+        scope_matches(&opts.scopes, rel) && !opts.narrow.as_ref().is_some_and(|n| n.skips(rel))
+    });
     out
 }
 

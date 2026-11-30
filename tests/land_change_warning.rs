@@ -28,6 +28,7 @@ fn yaks(cwd: &Path, args: &[&str]) -> Output {
         .current_dir(cwd)
         .env("HOME", home(cwd))
         .env("XDG_DATA_HOME", home(cwd).join("xdg"))
+        .env("XDG_CACHE_HOME", home(cwd).join("xdg"))
         .env("YAKS_SKILLS_AUTOSYNC", "0")
         .env("YAKS_ACTOR", "tester")
         // `yaks land` commits with git's own identity; a CI runner has none

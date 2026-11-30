@@ -297,6 +297,7 @@ fn it_needs_a_code_checkout() {
         .unwrap()
         .current_dir(&farm)
         .env("XDG_DATA_HOME", common::data_home(&s.r.dir))
+        .env("XDG_CACHE_HOME", common::data_home(&s.r.dir))
         .env("YAKS_ACTOR", "tester")
         .env("YAKS_SKILLS_AUTOSYNC", "0")
         .args(["release", "changes"])

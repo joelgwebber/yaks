@@ -327,6 +327,7 @@ fn many_links_cost_about_one_git_call_each() {
         .unwrap()
         .current_dir(&r.dir)
         .env("XDG_DATA_HOME", common::data_home(&r.dir))
+        .env("XDG_CACHE_HOME", common::data_home(&r.dir))
         .env("YAKS_SKILLS_AUTOSYNC", "0")
         .env("GIT_TRACE", &trace)
         .args(["release", "changelog", "--release", "v0.2.0"])

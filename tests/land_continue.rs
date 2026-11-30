@@ -39,6 +39,7 @@ fn yaks(cwd: &Path, args: &[&str]) -> Output {
         .current_dir(cwd)
         .env("HOME", home())
         .env("XDG_DATA_HOME", home().join("xdg"))
+        .env("XDG_CACHE_HOME", home().join("xdg"))
         .env("YAKS_SKILLS_AUTOSYNC", "0")
         .env("YAKS_ACTOR", "tester")
         .env("GIT_AUTHOR_NAME", "t")

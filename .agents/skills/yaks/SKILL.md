@@ -185,7 +185,7 @@ Every command has `--help`; this is the map. Global flags: `-C <path>` (run as i
 | Command | What it does |
 |---|---|
 | `create "title"` | New hairy yak: `--type --priority --parent --herd --tags --depends-on --source --key <url> --pr --verify --due --every --wake --description`, `--set key=value` (any other field, written with the create); `--key` returns the yak that already has that `source:` (any state) instead of creating a second |
-| `list` / `next` / `tangled` / `search` | Query (shared filters, below); `next` = hairy with deps met, `tangled` = blocked on deps |
+| `list` / `next` / `tangled` / `search` | Query (shared filters, below); `next` = hairy with deps met, `tangled` = blocked on deps; `list`/`search` take `--sort modified` (newest change first) and their `--json` rows a `modified` time |
 | `find <pattern>` | Full-text search over yak bodies and notes, doks, sources' text and sessions (`--scope <prefix>`, `--kind yaks\|doks\|sources\|sessions`, `--regex`, `-i`, `--json`); `path:line: text` per match, exit 1 when none. `search` is the yak-only id/title/description lookup |
 | `show <id>` | Full details, parent and children |
 | `path [<id>...]` | Absolute file path of yaks (by id or filters); no arguments: the farm in use |
@@ -209,6 +209,7 @@ Every command has `--help`; this is the map. Global flags: `-C <path>` (run as i
 | `status` / `commit` / `sync` | The farm's uncommitted changes; commit them; commit, pull and push it |
 | `conflicts` | Files a merge left to settle: prose holding `<<<<<<< here` … `>>>>>>> other side` markers, or a dok's `merge_conflicts:` list. Fields always merge on their own; edit the text to one version (and drop the settled `merge_conflicts:` entry) |
 | `weight` / `lfs` | What the farm costs a code clone; store binary originals in Git LFS |
+| `index status` / `rebuild` / `clear` | The per-user search cache behind `search`, `find` and `refs --incoming`: never needed (a command scans without it, `YAKS_NO_INDEX=1`), safe to delete |
 | `private [--off]` | Keep the farm on this machine |
 | `init` / `migrate` / `merge` | Start a farm (or `--farm` to share one); upgrade an old schema (a human's call, never an agent's); consolidate another farm |
 | `doctor [--strict]` / `preflight` | Farm integrity; pre-landing check |

@@ -55,6 +55,7 @@ fn run(dir: &Path, args: &[&str]) -> std::process::Output {
         .unwrap()
         .current_dir(dir)
         .env("XDG_DATA_HOME", common::data_home(dir))
+        .env("XDG_CACHE_HOME", common::data_home(dir))
         .env_remove("YAKS_DIR")
         .env("YAKS_SKILLS_AUTOSYNC", "0")
         .env("YAKS_ACTOR", "tester")

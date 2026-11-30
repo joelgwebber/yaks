@@ -15,6 +15,12 @@ fn run(args: &[&str]) -> String {
         .unwrap()
         .current_dir(&farm)
         .env("YAKS_DIR", farm.join(".yaks"))
+        // The derived index is a per-user cache: a test run never writes the
+        // developer's.
+        .env(
+            "XDG_CACHE_HOME",
+            std::env::temp_dir().join("yaksrs-cli-cache"),
+        )
         // Ordinary commands top up the user's skills on startup. A test run
         // must never touch the developer's real ~/.agents/skills (it did:
         // `cargo test` was silently re-stamping them, and through a symlink,
@@ -134,7 +140,22 @@ fn refs_incoming_none() {
 }
 #[test]
 fn list_json() {
-    snap!("list_json", &["list", "--json"]);
+    // `modified` is a commit time of the checkout this runs in: its presence
+    // is pinned, its value is not.
+    let out: String = run(&["list", "--json"])
+        .lines()
+        .map(|l| match l.trim_start().strip_prefix("\"modified\": ") {
+            Some(rest) => {
+                let comma = if rest.ends_with(',') { "," } else { "" };
+                format!(
+                    "{}\"modified\": \"[time]\"{comma}\n",
+                    &l[..l.len() - l.trim_start().len()]
+                )
+            }
+            None => format!("{l}\n"),
+        })
+        .collect();
+    insta::assert_snapshot!("list_json", out.trim_end_matches('\n'));
 }
 #[test]
 fn list_filtered() {

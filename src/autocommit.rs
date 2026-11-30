@@ -32,6 +32,63 @@ use std::sync::atomic::{AtomicBool, Ordering};
 /// The trailer naming who made a change.
 pub const ACTOR_TRAILER: &str = "Yaks-Actor";
 
+/// The trailer that marks a commit as mechanical: it touches many files
+/// without changing what any of them says (a rename's rewritten references,
+/// a migration, a bulk edit). The derived index skips such a commit when it
+/// dates a file ([`crate::index`]: "modified" is the last commit that
+/// changed the file on purpose). The value says what it was
+/// (`Mechanical: rename`); any value counts.
+pub const MECHANICAL_TRAILER: &str = "Mechanical";
+
+/// What the commits written now are, when they are mechanical: set by
+/// [`mechanical`], read where a farm commit is made.
+static MECHANICAL: Mutex<Option<String>> = Mutex::new(None);
+
+/// Holds the farm commits this process writes mechanical until dropped
+/// ([`mechanical`]).
+#[must_use = "the commits are stamped only while the guard is alive"]
+pub struct MechanicalScope(Option<String>);
+
+impl Drop for MechanicalScope {
+    fn drop(&mut self) {
+        if let Ok(mut m) = MECHANICAL.lock() {
+            *m = self.0.take();
+        }
+    }
+}
+
+/// Stamp every farm commit written until the guard drops with
+/// `Mechanical: <why>`. Take it *before* the farm lock, so the commit the
+/// lock makes as it is released is still stamped.
+pub fn mechanical(why: &str) -> MechanicalScope {
+    let mut m = MECHANICAL.lock().unwrap_or_else(|e| e.into_inner());
+    MechanicalScope(m.replace(why.to_string()))
+}
+
+/// The trailer lines a farm commit made now carries, in order: the actor (when
+/// there is one) and, inside a [`mechanical`] scope, `Mechanical: <why>`.
+/// Empty when neither applies. They form one trailer paragraph, so git reads
+/// them both.
+pub(crate) fn trailers(actor: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    if !actor.is_empty() {
+        out.push(format!("{ACTOR_TRAILER}: {actor}"));
+    }
+    if let Some(why) = MECHANICAL.lock().ok().and_then(|m| m.clone()) {
+        out.push(format!("{MECHANICAL_TRAILER}: {why}"));
+    }
+    out
+}
+
+/// `message` with `trailers` as its last paragraph.
+pub(crate) fn with_trailers(mut message: String, trailers: &[String]) -> String {
+    if !trailers.is_empty() {
+        message.push_str("\n\n");
+        message.push_str(&trailers.join("\n"));
+    }
+    message
+}
+
 /// How close together (seconds) two writes to the same files by the same
 /// actor must be to share one commit, when coalescing is on (the TUI).
 const COALESCE_SECS: i64 = 5;
@@ -510,9 +567,7 @@ fn commit_changes(snap: &Snapshot) -> Result<()> {
             paths.iter().cloned().collect::<Vec<_>>().join(", ")
         );
     }
-    if !actor.is_empty() {
-        message.push_str(&format!("\n\n{ACTOR_TRAILER}: {actor}"));
-    }
+    let message = with_trailers(message, &trailers(&actor));
     let mut stage_args = vec![
         "update-index".to_string(),
         "--add".into(),

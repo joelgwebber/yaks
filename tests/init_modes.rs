@@ -70,6 +70,7 @@ fn yaks_x(cwd: &Path, args: &[&str]) -> Output {
         .current_dir(cwd)
         .env("HOME", cwd.join("__home"))
         .env("XDG_DATA_HOME", data(cwd))
+        .env("XDG_CACHE_HOME", data(cwd))
         .env("YAKS_SKILLS_AUTOSYNC", "0")
         .env_remove("YAKS_DIR")
         .env_remove("YAKS_NO_BOOTSTRAP")

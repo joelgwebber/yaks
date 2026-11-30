@@ -1113,7 +1113,25 @@ impl Farm {
 
     /// Tasks matching `spec`, grouped by status then id (the `list`/`search` view).
     pub fn list(&self, spec: FilterSpec, include_dead: bool) -> Result<Vec<Task>> {
-        let tasks = store::load(&self.root, &EVERY)?;
+        self.list_narrowed(spec, include_dead, None)
+    }
+
+    /// [`Farm::list`] that does not read the yak files `narrow` rules out (the
+    /// index says their text cannot match, [`crate::index::lookup::text`]).
+    /// The rows are the same: a relation (`ready`, `tangled`, `--parent-of`)
+    /// looks at yaks the query itself does not match, so with one the whole
+    /// farm is read.
+    pub fn list_narrowed(
+        &self,
+        spec: FilterSpec,
+        include_dead: bool,
+        narrow: Option<&crate::index::lookup::Narrow>,
+    ) -> Result<Vec<Task>> {
+        let relational = spec.ready_only || spec.tangled_only || spec.parent.is_some();
+        let tasks = match narrow {
+            Some(n) if !relational => store::load_skipping(&self.root, &EVERY, &|p| n.skips(p))?,
+            _ => store::load(&self.root, &EVERY)?,
+        };
         // The matching rows are moved out of the load, not cloned: the TUI
         // lists the whole farm at startup.
         let keep = filter::mask(&tasks, &spec, include_dead);
@@ -1490,15 +1508,29 @@ impl Farm {
     /// [`backrefs_in`] — and every dok and session note that links it (or one
     /// of its notes). Computed on demand by scanning the farm; `None` when
     /// no such task exists.
-    pub fn backrefs(&self, id: &str) -> Result<Option<TaskBackRefs>> {
-        let all = self.list(FilterSpec::default(), true)?;
-        let Some(task) = all.iter().find(|t| t.id == id) else {
+    ///
+    /// With `narrow` ([`crate::index::lookup::mentions`]) only the files the
+    /// index says can refer to `id` are read; the answer is the same.
+    pub fn backrefs(
+        &self,
+        id: &str,
+        narrow: Option<&crate::index::lookup::Narrow>,
+    ) -> Result<Option<TaskBackRefs>> {
+        let Some(task) = store::load_task_by_id(&self.root, id)? else {
             return Ok(None);
         };
+        let skip = |p: &str| narrow.is_some_and(|n| n.skips(p));
+        let mut all = store::load_skipping(&self.root, &EVERY, &skip)?;
+        // The order `list` gives, which the entries follow.
+        all.sort_by(|a, b| {
+            rank(a.status)
+                .cmp(&rank(b.status))
+                .then_with(|| a.id.cmp(&b.id))
+        });
         // Doks and session notes: the links `links::edges` already reads from
         // them (a yak's own links are `entries`' business, and an attachment's
         // `from` is `<id>/<file>`, which is neither).
-        let docs = crate::links::edges(&self.root)?
+        let docs = crate::links::edges_among(&self.root, &skip)?
             .into_iter()
             .filter(|e| {
                 crate::doks::is_dok_path(&e.from)
@@ -2005,6 +2037,7 @@ impl Farm {
     /// The `{old}-` boundary means `rename_prefix("yaks", ..)` never touches a
     /// `yaksrs-` id.
     pub fn rename_prefix(&self, old: &str, new: &str, dry_run: bool) -> Result<RenameOutcome> {
+        let _mechanical = crate::autocommit::mechanical("rename-herd");
         let _lock = (!dry_run).then(|| store::lock(&self.root)).transpose()?;
         let all = store::load(&self.root, &EVERY)?;
         let marker = format!("{old}-");
@@ -2048,6 +2081,7 @@ impl Farm {
     /// change. This is the shared engine behind `yaks rename` (one pair) and the
     /// bulk prefix migration (many pairs).
     pub fn rename_many(&self, pairs: &[(String, String)], dry_run: bool) -> Result<RenameOutcome> {
+        let _mechanical = crate::autocommit::mechanical("rename");
         let _lock = (!dry_run).then(|| store::lock(&self.root)).transpose()?;
         self.rename_many_locked(pairs, Vec::new(), dry_run)
     }
@@ -2635,6 +2669,7 @@ impl Farm {
         to_dok: Option<&str>,
         actor: &str,
     ) -> Result<String> {
+        let _mechanical = crate::autocommit::mechanical("promote");
         let _lock = store::lock(&self.root)?;
         let Some(found) = locate_attachment(&self.root, id, name) else {
             anyhow::bail!("{id}/{name}: no such attachment (`yaks attachment {id}` lists them)");
@@ -2725,9 +2760,16 @@ impl Farm {
 
     /// Every markdown link in the farm that names the dok or file at
     /// farm-relative `path` (any rev or anchor), with where it sits.
-    pub fn links_to(&self, path: &str) -> Result<Vec<crate::links::Edge>> {
+    /// With `narrow` ([`crate::index::lookup::links_to`]) only the files the
+    /// index says link to it are read; the answer is the same.
+    pub fn links_to(
+        &self,
+        path: &str,
+        narrow: Option<&crate::index::lookup::Narrow>,
+    ) -> Result<Vec<crate::links::Edge>> {
         let path = crate::doks::normalize(path);
-        Ok(crate::links::edges(&self.root)?
+        let skip = |p: &str| narrow.is_some_and(|n| n.skips(p));
+        Ok(crate::links::edges_among(&self.root, &skip)?
             .into_iter()
             .filter(|e| crate::links::farm_path(&e.link).as_deref() == Some(path.as_str()))
             .collect())
@@ -2738,6 +2780,7 @@ impl Farm {
     /// written in the farm-root form (`/doks/...`). `dry_run` writes nothing.
     /// Returns the documents changed (`(yak id or dok path, links)`).
     pub fn dok_move(&self, from: &str, to: &str, dry_run: bool) -> Result<Vec<(String, usize)>> {
+        let _mechanical = crate::autocommit::mechanical("mv");
         let _lock = (!dry_run).then(|| store::lock(&self.root)).transpose()?;
         let from = crate::doks::normalize(from);
         let to = crate::doks::normalize(to);
@@ -2906,6 +2949,7 @@ impl Farm {
         new: &str,
     ) -> Result<RenameAttachmentOutcome> {
         use RenameAttachmentOutcome as R;
+        let _mechanical = crate::autocommit::mechanical("rename-attachment");
         let _lock = store::lock(&self.root)?;
         if store::load_task_by_id(&self.root, id)?.is_none() {
             return Ok(R::TaskNotFound);
@@ -4435,7 +4479,10 @@ mod tests {
         unrelated.body = "yak-0001x and yak-0001-2 are not it".into();
         store::write::save(&root, &unrelated).unwrap();
 
-        let r = farm.backrefs("yak-0001").unwrap().expect("subject exists");
+        let r = farm
+            .backrefs("yak-0001", None)
+            .unwrap()
+            .expect("subject exists");
         let got: Vec<(&str, String, String)> = r
             .entries
             .iter()
@@ -4459,7 +4506,7 @@ mod tests {
             ],
             "lookalikes (yak-00011, xyak-0001, 0001, yak-0001x) and the self-mention must not count"
         );
-        assert!(farm.backrefs("yak-dead").unwrap().is_none());
+        assert!(farm.backrefs("yak-dead", None).unwrap().is_none());
     }
 
     fn new_task(title: &str, prefix: Option<&str>) -> NewTask {

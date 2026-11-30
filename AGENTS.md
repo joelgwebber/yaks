@@ -48,13 +48,24 @@ A single Cargo package (the `yaks` binary). The root keeps a `[workspace]`
 table only to exclude the local `.edtui` clone.
 
 - `src/model.rs` — `Status`, `Task`.
-- `src/index/` — the derived per-user index over tantivy (yaks-9bcd), a library nothing
-  calls yet: `Index::{open, refresh, search, backlinks, outgoing, modified}`. It lives in
-  the per-user cache dir (`cache.rs`), never in the farm; `refresh` stat-validates each
-  markdown file and writes the changed ones in one commit, and takes modified times from
-  an incremental `git log <last>..HEAD` (`git.rs`, `Mechanical:` commits skipped). Text is
-  tokenized by `matcher::tokenize` (`tokenizer.rs`); `schema::VERSION` is bumped when what
-  a document holds changes.
+- `src/index/` — the derived per-user index over tantivy (yaks-9bcd):
+  `Index::{open, refresh, search, candidates, mentions_of, backlinks, outgoing, modified,
+  times, scan_times, status}`. It lives in the per-user cache dir (`cache.rs`), never in the
+  farm; `refresh` stat-validates each markdown file and writes the changed ones in one
+  commit, and takes modified times from an incremental `git log <last>..HEAD` (`git.rs`).
+  Text is tokenized by `matcher::tokenize` (`tokenizer.rs`); `schema::VERSION` is bumped
+  when what a document holds changes. Commands reach it only through `lookup.rs`, which
+  *narrows*: the index names the files that can match (a superset, built from the same
+  `Subject::text_fields` a scan evaluates), the command reads those and runs its own
+  evaluator, so the answer is the scan's, and any failure or `YAKS_NO_INDEX=1` is a scan
+  (`store::load_skipping`, `query::load_docs`, `links::edges_among`). `tests/index.rs`
+  runs each command both ways. `yaks index status|rebuild|clear` is `run_index` in `main.rs`.
+  **`Mechanical:` trailer:** `autocommit::MECHANICAL_TRAILER` is the one definition; a
+  command that rewrites many files without changing meaning takes
+  `let _m = autocommit::mechanical("why")` before its farm lock, and the commit it makes
+  (per-change, `commit::run_as`, `migrate`) carries `Mechanical: why` beside `Yaks-Actor`.
+  The index skips those commits when it dates a file (a rename carries the old time over).
+  A new bulk rewrite stamps itself.
 - `src/store.rs` — farm discovery + frontmatter parsing (hand-rolled fast path).
 - `src/main.rs` — clap CLI + command dispatch.
 - `src/farm.rs` — the core facade the CLI and TUI both call.

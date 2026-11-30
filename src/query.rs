@@ -526,6 +526,11 @@ fn opt(v: &Option<String>) -> Vec<String> {
     v.iter().cloned().collect()
 }
 
+/// The farm-relative directory of a yak's attachments.
+pub fn yak_dir(id: &str) -> String {
+    format!("{}/yaks/{id}", crate::store::herd_of(id))
+}
+
 /// The farm-relative path of a yak's file.
 pub fn yak_path(id: &str) -> String {
     format!("{}/yaks/{id}.md", crate::store::herd_of(id))
@@ -672,23 +677,43 @@ impl Subject for Doc {
 
 /// Every document of the given kinds but yaks, in kind order then path order:
 /// doks, session notes, sources' files.
-pub fn load_docs(root: &std::path::Path, kinds: &[Kind]) -> anyhow::Result<Vec<Doc>> {
+/// Files `skip` names (farm-relative path) are not read: a caller that knows
+/// from the index ([`crate::index::lookup`]) that they cannot match.
+pub fn load_docs(
+    root: &std::path::Path,
+    kinds: &[Kind],
+    skip: &dyn Fn(&str) -> bool,
+) -> anyhow::Result<Vec<Doc>> {
+    use anyhow::Context;
+    let read = |rel: &str| -> anyhow::Result<Dok> {
+        let path = root.join(rel);
+        let text = std::fs::read_to_string(&path)
+            .with_context(|| format!("reading {}", path.display()))?;
+        Ok(Dok::parse(rel, &text))
+    };
     let mut out = Vec::new();
     if kinds.contains(&Kind::Dok) {
-        out.extend(crate::doks::load_all(root)?.into_iter().map(|dok| Doc {
-            kind: Kind::Dok,
-            dok,
-        }));
+        for rel in crate::doks::dok_paths(root).iter().filter(|p| !skip(p)) {
+            out.push(Doc {
+                kind: Kind::Dok,
+                dok: read(rel)?,
+            });
+        }
     }
     if kinds.contains(&Kind::Session) {
-        out.extend(crate::sessions::load_all(root)?.into_iter().map(|dok| Doc {
-            kind: Kind::Session,
-            dok,
-        }));
+        for rel in crate::sessions::paths(root).iter().filter(|p| !skip(p)) {
+            out.push(Doc {
+                kind: Kind::Session,
+                dok: read(rel)?,
+            });
+        }
     }
     if kinds.contains(&Kind::Source) {
         for s in crate::sources::list(root) {
             let rel = crate::sources::source_file(&s.dir);
+            if skip(&rel) {
+                continue;
+            }
             if let Ok(text) = std::fs::read_to_string(root.join(&rel)) {
                 out.push(Doc {
                     kind: Kind::Source,
@@ -1061,7 +1086,7 @@ mod bench {
             let dr = t1.elapsed();
             eprintln!("{q:12} eval {hits:4} in {dt:?}; may_match {raw:4} in {dr:?}");
         }
-        let docs = load_docs(&root, &[Kind::Dok, Kind::Session, Kind::Source]).unwrap();
+        let docs = load_docs(&root, &[Kind::Dok, Kind::Session, Kind::Source], &|_| false).unwrap();
         for q in ["zzzqqq", "m", "matcher"] {
             let n = text(q, true);
             let t0 = std::time::Instant::now();

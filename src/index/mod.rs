@@ -21,17 +21,21 @@
 //! indexed is the commit's payload, so the modified times come from
 //! `git log <last>..HEAD`, never the whole history again.
 //!
-//! Nothing calls it yet: the commands that do land as their own yaks. The
-//! query it answers is the matcher's [`Query`]; if the shared query tree
-//! (yaks-23c9) grows other clauses, [`Index::search`] is the one place that
-//! translates them.
+//! The commands use it through [`lookup`], which only *narrows*: the index
+//! names the files that can match ([`Index::candidates`], a superset of the
+//! scan's answer), and the command's own evaluator decides among them, so a
+//! command answers the same with the index, without it, or when the cache
+//! cannot be written. The query it answers is the matcher's [`Query`]; if
+//! the shared query tree (yaks-23c9) grows other clauses,
+//! [`Index::translate`] is the one place that translates them.
 
-// The library lands before its callers.
+// Some of the library's queries are for the TUI, which does not use them yet.
 #![allow(dead_code)]
 
 mod build;
 mod cache;
 mod git;
+pub mod lookup;
 mod schema;
 mod tokenizer;
 
@@ -64,6 +68,40 @@ pub enum Sort {
     Relevance,
     /// Most recently modified first.
     Modified,
+}
+
+/// What is known of an index on disk (`yaks index status`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Status {
+    pub dir: PathBuf,
+    pub documents: usize,
+    /// Size of the directory, bytes.
+    pub bytes: u64,
+    /// The schema version this build writes ([`schema::VERSION`]).
+    pub version: u64,
+    /// The farm commit the modified times are read up to; `None` outside git.
+    pub last_commit: Option<String>,
+}
+
+fn dir_size(dir: &Path) -> u64 {
+    std::fs::read_dir(dir)
+        .into_iter()
+        .flatten()
+        .flatten()
+        .filter_map(|e| e.metadata().ok())
+        .map(|m| if m.is_file() { m.len() } else { 0 })
+        .sum()
+}
+
+/// Whether an index of the farm at `farm` exists on disk (opening one would
+/// create it).
+pub fn exists(farm: &Path) -> bool {
+    cache::dir(farm).join("meta.json").is_file()
+}
+
+/// The directory a farm's index lives in.
+pub fn dir_of(farm: &Path) -> PathBuf {
+    cache::dir(farm)
 }
 
 /// What a [`Index::refresh`] did.
@@ -261,6 +299,12 @@ impl Index {
                     // Unchanged since the last refresh, and not committed
                     // after it: the time it had.
                     .or_else(|| was.filter(|o| !o.stat.dirty).map(|o| o.mtime))
+                    // Renamed by a mechanical commit: the old path's time.
+                    .or_else(|| {
+                        times.inherited(path, |o| {
+                            stored.get(o).filter(|s| !s.stat.dirty).map(|s| s.mtime)
+                        })
+                    })
                     // New to the index, or just clean again, and no commit of
                     // the pass changed it: its own history. A cold pass read
                     // all of history, so there is nothing more to ask.
@@ -403,6 +447,144 @@ impl Index {
                 })
             })
             .collect()
+    }
+
+    /// Every file that can match the text of `query`: a superset of what
+    /// scanning the files finds ([`crate::matcher::Query::matches`] over
+    /// their fields), which the caller confirms by evaluating its own query on
+    /// each. `None` when the query has no positive text (it names no file).
+    ///
+    /// Only the clauses that must hold are used: a negation is dropped (the
+    /// scan decides it), and a scope is looked for in every text field, since
+    /// the scan reads a scope's field however the file spells it (a yak's
+    /// `title:` is its frontmatter title, a dok's may be its heading). A
+    /// superset costs only a few extra files to read.
+    pub fn candidates(&self, query: &Query) -> Result<Option<HashSet<String>>> {
+        let Some(q) = self.positive(query) else {
+            return Ok(None);
+        };
+        let searcher = self.searcher();
+        searcher
+            .search(&*q, &DocSetCollector)?
+            .into_iter()
+            .map(|a| self.path_at(&searcher, a))
+            .collect::<Result<HashSet<_>>>()
+            .map(Some)
+    }
+
+    /// Every indexed path.
+    pub fn paths(&self) -> Result<HashSet<String>> {
+        Ok(self.stored()?.into_keys().collect())
+    }
+
+    fn positive(&self, q: &Query) -> Option<Box<dyn TantivyQuery>> {
+        let f = &self.f;
+        let all = [f.title, f.tags, f.body, f.meta, f.path_text];
+        match q {
+            Query::All | Query::Not(_) => None,
+            Query::Text(seq) => Some(text_query(&all, &seq.words, seq.prefix)),
+            Query::Field { value, .. } => Some(text_query(&all, &value.words, value.prefix)),
+            Query::And(parts) => {
+                let clauses: Vec<(Occur, Box<dyn TantivyQuery>)> = parts
+                    .iter()
+                    .filter_map(|p| self.positive(p))
+                    .map(|q| (Occur::Must, q))
+                    .collect();
+                (!clauses.is_empty()).then(|| Box::new(BooleanQuery::new(clauses)) as _)
+            }
+        }
+    }
+
+    /// Every file that can refer to yak `id` (a superset of what
+    /// [`crate::farm::backrefs_in`] and the link scan find): it links to it,
+    /// has it as `parent:` or `depends_on:`, or spells it in its title or
+    /// body (every form of a reference spells the id).
+    pub fn mentions_of(&self, id: &str) -> Result<HashSet<String>> {
+        let mut out: HashSet<String> = self.backlinks(id)?.into_iter().collect();
+        let f = &self.f;
+        let mut clauses: Vec<Box<dyn TantivyQuery>> = ["parent", "depends_on"]
+            .iter()
+            .map(|k| {
+                let id = Seq {
+                    words: Vec::new(),
+                    prefix: false,
+                    raw: id.to_string(),
+                };
+                raw_query(f.terms, &format!("{k}:"), &id)
+            })
+            .collect();
+        let words: Vec<String> = crate::matcher::tokenize(id)
+            .into_iter()
+            .filter(|t| t.is_word())
+            .map(|t| t.text)
+            .collect();
+        if !words.is_empty() {
+            clauses.push(text_query(&[f.title, f.body], &words, false));
+        }
+        let searcher = self.searcher();
+        for q in clauses {
+            for a in searcher.search(&*q, &DocSetCollector)? {
+                out.insert(self.path_at(&searcher, a)?);
+            }
+        }
+        Ok(out)
+    }
+
+    /// The modified time of every indexed document, by path.
+    pub fn times(&self) -> Result<HashMap<String, i64>> {
+        Ok(self
+            .stored()?
+            .into_iter()
+            .map(|(p, s)| (p, s.mtime))
+            .collect())
+    }
+
+    /// The same times as [`Index::times`], by reading the farm and its whole
+    /// history now, with no index: what a command uses when the cache cannot
+    /// be written. One rule ([`Index::refresh`] applies it incrementally): the
+    /// last commit that changed the file and is not mechanical, else the
+    /// last mechanical one, else the file's own time (uncommitted, or outside
+    /// git).
+    pub fn scan_times(farm: &Path) -> Result<HashMap<String, i64>> {
+        let files = walk(farm)?;
+        let git = git::Git::open(farm);
+        let (times, dirty) = match &git {
+            Some(g) => (
+                g.log(None)?,
+                g.dirty_among(&files.keys().cloned().collect())?,
+            ),
+            None => (git::Times::default(), HashSet::new()),
+        };
+        Ok(files
+            .into_iter()
+            .map(|(p, stat)| {
+                let own = stat.stat.div_euclid(1_000_000_000);
+                let t = if git.is_some() && !dirty.contains(&p) {
+                    times
+                        .edited
+                        .get(&p)
+                        .copied()
+                        .or_else(|| times.inherited(&p, |_| None))
+                        .or_else(|| times.mechanical.get(&p).copied())
+                        .unwrap_or(own)
+                } else {
+                    own
+                };
+                (p, t)
+            })
+            .collect())
+    }
+
+    /// What `yaks index status` shows.
+    pub fn status(&self) -> Result<Status> {
+        let payload = self.index.load_metas()?.payload;
+        Ok(Status {
+            dir: self.dir.clone(),
+            documents: self.len(),
+            bytes: dir_size(&self.dir),
+            version: schema::VERSION,
+            last_commit: payload.as_deref().and_then(parse_payload).flatten(),
+        })
     }
 
     /// The documents that link to `target`, sorted by path. `target` is a

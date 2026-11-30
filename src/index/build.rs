@@ -17,8 +17,9 @@ pub struct Entry {
     pub title: String,
     pub tags: Vec<String>,
     pub body: String,
-    /// Every frontmatter scalar except `title` and `tags`, for an unscoped
-    /// search of the frontmatter.
+    /// Every piece of text a scan searches besides the body ([`meta_of`]):
+    /// the frontmatter values, the id, the path, the kind, and what a missing
+    /// field defaults to (`hairy`, `note`).
     pub meta: Vec<String>,
     /// Every frontmatter key (lowercased) with its scalar values: lists and
     /// maps flatten, so `depends_on: [a, b]` is two values of `depends_on`.
@@ -45,6 +46,35 @@ pub fn yak_id(path: &str) -> Option<&str> {
     }
 }
 
+/// The text a scan searches besides title, tags and body: the fields of the
+/// same subject the query tree evaluates ([`crate::query::Subject`]: a yak
+/// for a yak file, else a dok, session note or source by where it lies), so
+/// a clause the scan matches is a clause the index finds. The title and the
+/// tags are indexed as their own fields too (a yak read as a dok can spell
+/// them differently); the body is the subject's last field.
+pub fn meta_of(path: &str, text: &str) -> Vec<String> {
+    use crate::query::{Doc, Kind, Subject};
+    let mut fields = match yak_id(path).and_then(|_| crate::model::Task::parse(text)) {
+        Some(t) => t.text_fields(),
+        None => {
+            let kind = if path.starts_with(&format!("{}/", crate::sessions::DIR)) {
+                Kind::Session
+            } else if path.starts_with(&format!("{}/", crate::sources::SOURCES_DIR)) {
+                Kind::Source
+            } else {
+                Kind::Dok
+            };
+            Doc {
+                kind,
+                dok: Dok::parse(path, text),
+            }
+            .text_fields()
+        }
+    };
+    fields.pop(); // the body
+    fields.into_iter().map(|f| f.text).collect()
+}
+
 fn scalars(v: &Value, out: &mut Vec<String>) {
     match v {
         Value::Null => {}
@@ -65,15 +95,11 @@ pub fn entry(path: &str, text: &str, is_yak: &dyn Fn(&str) -> bool) -> Entry {
     } else {
         kind.to_string()
     };
-    let mut meta = Vec::new();
     let mut fields = Vec::new();
     for (key, value) in dok.fields.iter() {
         let Some(value) = value else { continue };
         let mut vals = Vec::new();
         scalars(&value, &mut vals);
-        if key != "title" && key != "tags" {
-            meta.extend(vals.iter().cloned());
-        }
         fields.push((key.to_lowercase(), vals));
     }
     let mut set = BTreeSet::new();
@@ -89,7 +115,7 @@ pub fn entry(path: &str, text: &str, is_yak: &dyn Fn(&str) -> bool) -> Entry {
         title: dok.title(),
         tags: dok.tags(),
         body: dok.body.clone(),
-        meta,
+        meta: meta_of(path, text),
         fields,
         links: set.into_iter().collect(),
     }
@@ -134,7 +160,11 @@ mod tests {
         assert_eq!(e.tags, ["perf", "tui"]);
         assert!(e.body.starts_with("See [d]"));
         assert!(e.meta.contains(&"shaving".to_string()));
-        assert!(!e.meta.contains(&"Fix the crash".to_string()));
+        assert!(e.meta.contains(&"yaks-0001".to_string()), "the id");
+        assert!(
+            e.meta.contains(&"yaks/yaks/yaks-0001.md".to_string()),
+            "the path"
+        );
         assert!(
             e.fields
                 .contains(&("depends_on".to_string(), vec!["yaks-0002".to_string()]))

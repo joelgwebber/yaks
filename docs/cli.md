@@ -121,18 +121,18 @@ fields are flat. A field holding a map has no value (`key=` matches it).
 
 | Command | What it does |
 |---|---|
-| `list` | List tasks (non-dead by default; `--all` includes dead). Status renders as `[H]`/`[S]`/`[N]`/`[X]` — hairy / shaving / shor**n** / dead. `--due [--before <date>]` keeps the yaks with a `due:`, soonest first; a hairy or shaving one past it reads `overdue`. `--kind dok\|session\|source` (repeatable, or `--kind yak,dok`) lists those documents through the same filter flags, one `path  kind  type  title` row each (`--json`: the yaks, then each document as `dok show --json` gives it plus `kind`); the yak relations (`--ready`, `--tangled`, `--parent-of`) hold only for yaks. [Due dates](#due-dates-and-recurring-yaks) · [Queries](#queries) |
+| `list` | List tasks (non-dead by default; `--all` includes dead). `--sort modified` puts the most recently changed first, and `--json` rows carry a `modified` time ([modified time](#modified-time)). Status renders as `[H]`/`[S]`/`[N]`/`[X]` — hairy / shaving / shor**n** / dead. `--due [--before <date>]` keeps the yaks with a `due:`, soonest first; a hairy or shaving one past it reads `overdue`. `--kind dok\|session\|source` (repeatable, or `--kind yak,dok`) lists those documents through the same filter flags, one `path  kind  type  title` row each (`--json`: the yaks, then each document as `dok show --json` gives it plus `kind`); the yak relations (`--ready`, `--tangled`, `--parent-of`) hold only for yaks. [Due dates](#due-dates-and-recurring-yaks) · [Queries](#queries) |
 | `show <id> [--json]` | Show one yak: fields, references, children, body + notes. [Details](#show) |
 | `path [<id>...]` / `path <filters>` | Print each yak's current file path (absolute, one per line), by id or by the shared filter flags (`--all` adds dead yaks). With neither, prints the farm root this command resolved. [Details](#path) |
 | `next` (alias `ready`) | Hairy yaks whose dependencies are all resolved — the work queue. Leaves out `needs: human`; includes answered yaks (`needs: agent`), marked `✓ answered, awaiting pickup`. [Details](#next) |
 | `tangled` (alias `blocked`) | Hairy yaks with at least one unresolved dependency. |
-| `search <query>` | Search with a [query](#queries), best match first: an id prefix, then title, tag and other hits. Dead yaks are included (narrow with `--status` or `-status:dead`); `--kind dok\|session\|source` searches documents too. |
+| `search <query>` | Search with a [query](#queries), best match first: an id prefix, then title, tag and other hits. Dead yaks are included (narrow with `--status` or `-status:dead`); `--kind dok\|session\|source` searches documents too; `--sort modified` lists the matches newest first instead. |
 | `stats` | Counts by status, type, priority. |
 | `tags [--json]` | The farm's tag vocabulary, each tag with its description and how many yaks, doks, session notes and sources carry it. [Details](#tags) |
 | `sheds [--all]` | Who is working on what: one row per actor (the stamp on notes and moves), read from the farm alone: what it is `shaving`, `asking`, and wrote `recent`ly, `active`/`stale`/`idle`, and how fresh the farm is (`--json` for scripts). Read-only. [Details](#sheds) |
 | `log` | Timestamped notes and status moves (`moved: <from> -> <to>` entries) across a filtered set, oldest first (`--since <2h\|3d\|date>`, `--by <actor>`). |
 | `refs <id>` | The yaks a task points at (parent, deps, and in its title and body every link to a yak in any form, path links included, and every bare id mention), flagging danglers. |
-| `refs <id> --incoming [--json]` | The reverse: every yak that points AT this one, one line per reference (`child`, `depends` or `mention`), then the doks and session notes that link it. Computed by scanning the farm on demand. `--json`. The TUI's `B` key opens the same list. [Details](#refs) |
+| `refs <id> --incoming [--json]` | The reverse: every yak that points AT this one, one line per reference (`child`, `depends` or `mention`), then the doks and session notes that link it. Reads only the files the [index](#index) says can refer to it (the whole farm without one: same answer). `--json`. The TUI's `B` key opens the same list. [Details](#refs) |
 | `commits <id> [--fetch] [--json]` | Git commits linked to a yak — shas recorded in its notes (`yaks land` writes them), the branches they record (`--fetch` fetches first), those naming its id in the code repository (all branches), then the yak file's own history on the farm. [Details](#commits) |
 | `release changes [<range>] [--json] [--check]` | What a release's commit range names: shorn yaks by change line and section, shorn yaks with none (gaps), open yaks the commits name, commits naming no yak. `--check` exits 1 on a gap. [Details](#release) |
 | `release changelog [-o <file>] [--release <version>]` | Print (or write) a Keep a Changelog file for the checked-out branch from the farm's release doks, farm links as web URLs; `--release` prints one release's section. [Details](#release) |
@@ -185,7 +185,7 @@ Order: an actor with an open ask first, then active, stale, idle, then the most 
 
 The reverse: every yak that points AT this one, one line per reference saying how: `child` (its `parent:`), `depends` (its `depends_on:`), or `mention` with where (`title`, `body:L<n>` for a description line, `note:<ts> [actor]` for a note). Then the doks and session notes that link it, one line per link: `dok` or `session`, the path and `:L<line>`, and `<id>#<ts>` when the link names one of the yak's notes. Only markdown links count there (`[x](<id>)`, `[x](<id>#<ts>)`), not a bare id in a dok's prose.
 
-A mention in a yak's description or note is a markdown link that resolves to the subject in any form (`[x](yaks-1a2b)`, the stored `/yaks/yaks/yaks-1a2b.md`, a `#note` link, a link to one of its attachments), or a bare id in the prose around links (which the TUI still links); a title mention is a bare id. Ids are whole real ids, matched exactly as `refs` and the TUI do. Computed by scanning the farm on demand (no index).
+A mention in a yak's description or note is a markdown link that resolves to the subject in any form (`[x](yaks-1a2b)`, the stored `/yaks/yaks/yaks-1a2b.md`, a `#note` link, a link to one of its attachments), or a bare id in the prose around links (which the TUI still links); a title mention is a bare id. Ids are whole real ids, matched exactly as `refs` and the TUI do. Only the files the [derived index](#index) says can refer to the subject are read, and the whole farm when there is no index; the answer is the same either way.
 
 `--json` emits `{id, title, incoming: [{id, title, status, kind, in?, line?, ts?, actor?}], docs: [{path, kind, line, note}]}` (`docs` are the doks and session notes, `kind` `dok` or `session`, `note` the linked note's timestamp or null). The TUI's `B` key opens the same list as a picker.
 
@@ -350,7 +350,7 @@ The farm's one tag vocabulary: each known tag with its description, then the tag
 
 `find <pattern> [--regex] [--scope <prefix>]... [--kind yaks|doks|sources|sessions]... [--case-sensitive] [--json]`
 
-One search over the farm's prose. It reads yak files (title, description and notes: the whole file), doks (frontmatter and body), each source's file (`sources/<id>.md`, its provenance and text) and the text files beside it (a directory source's tree, a JSON or code original), and `sessions/**.md`. Binary files and files that are not UTF-8 are skipped. It scans the files each time, with no index: on this farm's ~700 yaks (about 10 MB) a search takes about 0.2 s, and on a 160-file Hearth import (1.5 MB of sources) about the same.
+One search over the farm's prose. It reads yak files (title, description and notes: the whole file), doks (frontmatter and body), each source's file (`sources/<id>.md`, its provenance and text) and the text files beside it (a directory source's tree, a JSON or code original), and `sessions/**.md`. Binary files and files that are not UTF-8 are skipped. It reads only the files the [derived index](#index) says can match (every file when there is no index, with the same result): on this farm's ~700 yaks (about 10 MB) a search takes well under 0.1 s either way, and on a synthetic 10,000-yak farm about 0.15 s with the index against 0.3 s scanning.
 
 - The pattern is a [query](#queries): whole words, case and accents ignored (`find cafe` finds `café`), `"a phrase"` (found across a line break, reported on the line it starts), `-word` (files without it) and `field:value` scopes on the file's document (`type:topic`, `tag:cli`, `status:shaving`). A file is reported when the whole query matches it, at each line where a word or phrase of it starts (line 1 when only field tests or negations matched). A pattern with no letters or digits is refused.
 - `--regex` searches line by line with a regular expression: `. [a-z] [^x] \d \w \s \b ^ $ ( ) (?: ) | * + ? {n,m}`, ignoring case. A pattern with a lookaround, backreference or inline flag is refused. Matching is linear in the line, so a pattern cannot hang. `--case-sensitive` searches line by line for the literal text, case exact (with `--regex`, the expression matches case exactly). `-i` is accepted and changes nothing.
@@ -767,6 +767,7 @@ Rules, the same for all four commands:
 | Command | What it does |
 |---|---|
 | `migrate [--dry-run]` | Bring a farm on an older schema up to this yaks' (schema 4 to 7 → 8), under the farm lock. `--dry-run` writes nothing. Idempotent; never commits. [Details](#migrate) |
+| `index status\|rebuild\|clear` | The derived search index, a per-user cache outside the farm: where it is and what it holds, delete and rebuild it, or delete it. Nothing needs it. [Details](#index) |
 | `weight [--json]` | What the farm costs a clone of this repository: commits, farm-only bytes, the tree by kind, the largest blobs. [Details](#weight) |
 | `lfs` | Store the farm's binary originals in Git LFS from now on. [Details](#weight) |
 | `private [--off]` | Mark this repository's farm private so it never leaves the machine: sets `git config yaks.private true` and installs a `pre-push` hook that refuses pushes of the farm branch. `--off` undoes it. [Details](#private) |
@@ -783,6 +784,23 @@ Rules, the same for all four commands:
 | `commit [-m <msg>] [--dry-run]` | Commit the farm on its branch, from any checkout. `-m` overrides the generated message. Never pushes. [Details](#commit) |
 | `land <sha> [--dry-run] [--force-discard] [--yak <id>]...` / `land --continue` / `land --abort` | Land a Delta worker's commit by SHA on the current branch of the code checkout (squash, else cherry-pick), and note the landed sha on the yaks it names. Needs no farm; never pushes. `--dry-run` changes nothing; `--force-discard` drops unexplained working-tree changes; `--yak` names a yak explicitly. A cherry-pick that stops on conflicts is finished with `--continue` (which records the landing) or given up with `--abort`. [Details](#land) |
 | `tui` | Open the interactive terminal UI (see [tui.md](tui.md)). |
+
+### `index`
+
+`index status [--json]` · `index rebuild` · `index clear`
+
+The index behind `search`, `find`, `list --search`, `refs --incoming` and `--sort modified`: one tantivy index per farm in the per-user cache (`$XDG_CACHE_HOME/yaks/index/<farm>-<hash>/`, `~/Library/Caches/yaks/index/` on macOS, `~/.cache/yaks/index/` elsewhere), never in the farm and never committed. It holds each markdown file's words (the same tokens the matcher uses), its links, its frontmatter values and its [modified time](#modified-time).
+
+- **It only narrows.** A command asks the index which files *can* match, reads those and evaluates its own query on them, so what it prints is what a scan prints. A file the index does not hold is never skipped. A test runs each command both ways and compares the output.
+- **Nothing to set up.** The first command that uses it builds it (about a second for 10,000 yaks) and every later one brings it up to date by checking each file's size and mtime. A cache directory that cannot be created or written, a locked or damaged index, or `YAKS_NO_INDEX=1` (for one command) makes the command scan the farm as before.
+- `index status` shows the path, `documents`, `size`, the schema `version` and the farm `commit` the modified times are read up to (`--json`: `{path, exists, enabled, documents, bytes, version, commit}`). It reads what is on disk and updates nothing.
+- `index rebuild` deletes the index and builds it again now; `index clear` only deletes it (the next command builds it again). Both are safe at any time.
+
+### Modified time
+
+A document's modified time is when git says it last changed *on purpose*: the time of the newest commit that touched its file, skipping any commit with a `Mechanical:` trailer. A file with uncommitted changes (or outside git) counts as of its own file time. It is what `--sort modified` orders by and what `modified` (RFC 3339, UTC) holds in the `--json` rows of `list` and `search`, for yaks and every other kind. A yak's `updated:` field is unchanged and still written.
+
+`Mechanical: <why>` is a git trailer yaks writes on the commits that change many files without changing what any of them says: `rename`, `rename-herd`, `mv`, `promote`, `rename-attachment`, `bulk --commit` (yaks and doks), the id-clash repair `sync` makes, and `migrate`. It sits beside `Yaks-Actor:`. A file renamed by such a commit keeps its old file's time, so renaming a yak does not make it the newest. Stamp your own bulk rewrite the same way (`git commit -m '...' -m 'Mechanical: reformat'`); any value counts.
 
 ### `migrate`
 

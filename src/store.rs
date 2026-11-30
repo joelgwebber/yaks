@@ -759,8 +759,22 @@ pub fn path_owner(rel: &str) -> Option<String> {
 /// Load every task in the given statuses, sorted by id: each
 /// `<root>/<herd>/yaks/<id>.md` ([`yak_files`]; status from its `status:` field).
 pub fn load(root: &Path, statuses: &[Status]) -> Result<Vec<Task>> {
+    load_skipping(root, statuses, &|_| false)
+}
+
+/// [`load`] without reading the yak files `skip` names (by farm-relative
+/// path): a caller that knows from the index ([`crate::index::lookup`]) that a
+/// file cannot matter does not pay to read it.
+pub fn load_skipping(
+    root: &Path,
+    statuses: &[Status],
+    skip: &dyn Fn(&str) -> bool,
+) -> Result<Vec<Task>> {
     let mut tasks = Vec::new();
     for path in yak_files(root) {
+        if skip(&rel_path(root, &path)) {
+            continue;
+        }
         let text =
             fs::read_to_string(&path).with_context(|| format!("reading {}", path.display()))?;
         if let Some(task) = Task::parse(&text) {
@@ -771,6 +785,14 @@ pub fn load(root: &Path, statuses: &[Status]) -> Result<Vec<Task>> {
     }
     tasks.sort_by(|a, b| a.id.cmp(&b.id));
     Ok(tasks)
+}
+
+/// `path` (under `root`) from the farm root, `/`-separated.
+pub fn rel_path(root: &Path, path: &Path) -> String {
+    path.strip_prefix(root)
+        .unwrap_or(path)
+        .to_string_lossy()
+        .replace('\\', "/")
 }
 
 /// Split `---\n<frontmatter>\n---\n<body>` into `(frontmatter, body)`; see

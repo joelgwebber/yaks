@@ -66,6 +66,7 @@ impl Repo {
             .unwrap()
             .current_dir(&self.dir)
             .env("XDG_DATA_HOME", data_home(&self.dir))
+            .env("XDG_CACHE_HOME", data_home(&self.dir))
             .env("YAKS_SKILLS_AUTOSYNC", "0")
             .env("YAKS_ACTOR", "tester")
             .args(args)

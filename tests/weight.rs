@@ -25,6 +25,7 @@ impl Farm {
             .unwrap()
             .current_dir(&self.dir)
             .env("XDG_DATA_HOME", common::data_home(&self.dir))
+            .env("XDG_CACHE_HOME", common::data_home(&self.dir))
             .env("YAKS_SKILLS_AUTOSYNC", "0")
             .env_remove("YAKS_NO_AUTOCOMMIT")
             .env("YAKS_ACTOR", "tester")

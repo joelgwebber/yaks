@@ -11,7 +11,7 @@ use tantivy::schema::{
 
 /// Bump when the schema or what a document holds changes: an index of another
 /// version is deleted and rebuilt on open.
-pub const VERSION: u64 = 1;
+pub const VERSION: u64 = 2;
 
 /// The schema's fields, looked up once.
 #[derive(Clone, Copy)]
