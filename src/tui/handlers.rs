@@ -211,18 +211,10 @@ impl AttachView {
     /// file (`sources/<name>.md`, yaks-e83f), or any other farm file,
     /// rendered when it is markdown.
     pub(crate) fn farm_doc(rel: &str, path: PathBuf, text: String, rev: Option<String>) -> Self {
-        let is_source = crate::sources::is_source_path(rel);
-        // A session note is a dok in all but its folder (yaks-85a6): it
-        // shows, and saves, the same way.
-        let is_session =
-            rel.starts_with(&format!("{}/", crate::sessions::DIR)) && rel.ends_with(".md");
-        let doc = if crate::doks::is_dok_path(rel) || is_session {
-            DocKind::Dok
-        } else if is_source {
-            DocKind::Source
-        } else {
-            DocKind::File
-        };
+        // The registry's kind by its path (a dok of `type: release` is a
+        // release), the rule every other reader of the farm uses.
+        let dok = crate::doks::is_dok_path(rel).then(|| crate::doks::Dok::parse(rel, &text));
+        let doc = DocKind::Farm(crate::kinds::of_path(rel, dok.as_ref()));
         let markdown = crate::links::is_markdown_name(rel);
         AttachView {
             target: rel.to_string(),
@@ -320,7 +312,7 @@ impl AttachView {
     pub(crate) fn copy_path(&self) -> &str {
         match self.doc {
             DocKind::Attachment => self.target.strip_prefix(".yaks/").unwrap_or(&self.target),
-            DocKind::Source | DocKind::Dok | DocKind::File | DocKind::Member => &self.target,
+            DocKind::Farm(_) | DocKind::Member => &self.target,
             DocKind::Code { .. } => self.code_rel().unwrap_or(&self.target),
         }
     }
@@ -329,12 +321,12 @@ impl AttachView {
     /// dok's kind (`topic`, ...), or `source`.
     pub(crate) fn kind_label(&self) -> String {
         match &self.doc {
-            DocKind::Attachment | DocKind::File | DocKind::Member if self.markdown => {
+            DocKind::Attachment | DocKind::Farm(None) | DocKind::Member if self.markdown => {
                 "markdown".into()
             }
-            DocKind::Attachment | DocKind::File | DocKind::Member => "text".into(),
-            DocKind::Dok => crate::doks::Dok::parse(&self.target, &self.text).kind(),
-            DocKind::Source => "source".into(),
+            DocKind::Attachment | DocKind::Farm(None) | DocKind::Member => "text".into(),
+            DocKind::Farm(Some(k)) if *k == &crate::kinds::SOURCE => "source".into(),
+            DocKind::Farm(Some(_)) => crate::doks::Dok::parse(&self.target, &self.text).kind(),
             DocKind::Code { .. } if self.markdown => "markdown".into(),
             DocKind::Code { .. } => "code".into(),
         }
@@ -345,10 +337,10 @@ impl AttachView {
     /// the frontmatter (a dok, a source).
     pub(crate) fn blocks(&self) -> Vec<&str> {
         match &self.doc {
-            DocKind::Attachment | DocKind::File | DocKind::Member | DocKind::Code { .. } => {
+            DocKind::Attachment | DocKind::Farm(None) | DocKind::Member | DocKind::Code { .. } => {
                 vec![self.text.as_str()]
             }
-            DocKind::Dok | DocKind::Source => vec![self.body()],
+            DocKind::Farm(Some(_)) => vec![self.body()],
         }
     }
 
@@ -420,9 +412,11 @@ impl AttachView {
                 return code_rows(&self.text, *lang, *marked, error.as_deref(), width);
             }
         }
-        if matches!(self.doc, DocKind::Dok | DocKind::Source) {
+        if self.doc.kind().is_some() {
             let blocks = self.blocks();
-            let mut out = frontmatter_rows(&self.text);
+            let mut out = crate::store::split_frontmatter(&self.text)
+                .map(|(front, _)| detail::field_rows(&crate::fields::Fields::parse(front)))
+                .unwrap_or_default();
             if let Some((label, rel, n)) = &self.files {
                 let target = detail::Target::Farm {
                     path: format!("{rel}/"),
@@ -460,15 +454,17 @@ impl AttachView {
     }
 }
 
-/// What a viewer shows: a yak attachment, a dok, a saved source (its file,
-/// provenance above its text), another farm file (a file beside a source, an
-/// image's sibling note, ...), or a file of the code checkout.
+/// What a viewer shows: a yak attachment, a farm file, or a file of the code
+/// checkout.
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) enum DocKind {
     Attachment,
-    Dok,
-    Source,
-    File,
+    /// A file of the farm by its path, with the registry's kind of it
+    /// ([`crate::kinds::of_path`]): a dok, a session note, a release or a
+    /// saved source (its file, provenance above its text) show their
+    /// frontmatter as field rows above the body; `None` is any other farm
+    /// file (a file beside a source, an image's sibling note, ...).
+    Farm(Option<&'static crate::kinds::Kind>),
     /// A file inside an archive attachment (yaks-93ee), read-only: `E`
     /// refuses, as for a pinned dok. Its `target` is the farm path through
     /// the archive.
@@ -483,6 +479,16 @@ pub(crate) enum DocKind {
         marked: Option<(u32, u32)>,
         error: Option<String>,
     },
+}
+
+impl DocKind {
+    /// The registry's kind of a farm document; `None` for anything else.
+    pub(crate) fn kind(&self) -> Option<&'static crate::kinds::Kind> {
+        match self {
+            DocKind::Farm(k) => *k,
+            _ => None,
+        }
+    }
 }
 
 /// A code file as rows: a line-number gutter that stays put when a long line
@@ -588,47 +594,6 @@ fn plain_row(text: String, kind: detail::Kind) -> detail::DLine {
         nowrap: None,
         image: None,
     }
-}
-
-/// A dok's frontmatter as detail-style field rows: `key:` in the dim label
-/// column, then a scalar, or a list of scalars joined with `, `. A value the
-/// row can't flatten (a list of maps, a block) shows its YAML lines as
-/// written, indented under the key.
-fn frontmatter_rows(text: &str) -> Vec<detail::DLine> {
-    let Some((front, _)) = crate::store::split_frontmatter(text) else {
-        return Vec::new();
-    };
-    let fields = crate::fields::Fields::parse(front);
-    let mut out = Vec::new();
-    for (key, value) in fields.iter() {
-        let label = format!("{key}:");
-        let flat = value.as_ref().and_then(|v| match v {
-            crate::fields::Value::Null => Some(String::new()),
-            // Tags read the same here as in the list and the detail pane.
-            crate::fields::Value::List(items) if key == "tags" => items
-                .iter()
-                .map(|i| i.as_str().map(String::from))
-                .collect::<Option<Vec<_>>>()
-                .map(|v| crate::model::tags_display(&v)),
-            crate::fields::Value::List(items) => items
-                .iter()
-                .map(|i| i.as_str().map(String::from))
-                .collect::<Option<Vec<_>>>()
-                .map(|v| v.join(", ")),
-            crate::fields::Value::Map(_) => None,
-            other => other.as_str().map(String::from),
-        });
-        match flat {
-            Some(v) if key == "tags" => out.push(detail::tags_row(&label, &v)),
-            Some(v) => out.push(plain_row(format!("{label:<13}{v}"), detail::Kind::Field)),
-            None => {
-                for l in fields.raw(key).unwrap_or("").split('\n') {
-                    out.push(plain_row(l.trim_end().to_string(), detail::Kind::Field));
-                }
-            }
-        }
-    }
-    out
 }
 
 /// Whether cancelling editor `ed` would lose work: an attachment edit when its
@@ -1573,8 +1538,10 @@ impl App {
             0
         };
         let vp = Viewport {
-            page: self.detail_page.saturating_sub(1 + peek).max(1) as usize,
-            pinned: 0,
+            page: self
+                .detail_page
+                .saturating_sub(PANE_HEADER_ROWS + peek)
+                .max(1) as usize,
         };
         Some((rows, vp))
     }
@@ -1824,7 +1791,7 @@ impl App {
             return;
         }
         // A source is a snapshot, written once (yaks-1532).
-        if matches!(v.doc, DocKind::Source) {
+        if v.doc.kind() == Some(&crate::kinds::SOURCE) {
             self.notification = Some(format!(
                 "{}: a source is a snapshot, written once; cite it from a dok",
                 v.target
@@ -1871,7 +1838,7 @@ impl App {
         let Some(root) = self.farm.as_ref().map(|h| h.root().to_path_buf()) else {
             return;
         };
-        let dok = v.doc == DocKind::Dok;
+        let dok = v.doc.kind().is_some_and(|k| k != &crate::kinds::SOURCE);
         if dok && crate::store::split_frontmatter(&text).is_none() {
             self.notification = Some(format!(
                 "{}: not saved: a dok starts with a --- frontmatter block closed by ---",

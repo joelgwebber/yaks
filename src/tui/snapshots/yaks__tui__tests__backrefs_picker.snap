@@ -1,8 +1,9 @@
 ---
 source: src/tui/tests.rs
+assertion_line: 4523
 expression: "draw(&app, 72, 14)"
 ---
- 🦬  Hairy (4)   🪒  Shaving (0)   🐑  Shorn (0)   🕒  Recent (4)   ⭐  Starr
+ 🦬  Hairy (4)   🪒  Shaving (0)   🐑  Shorn (0)   🧺  All (4)   ⭐  Starred
 
 ◂ References to a1  (2 matches)
 │ 🦬   a0 [body:L1] Root A

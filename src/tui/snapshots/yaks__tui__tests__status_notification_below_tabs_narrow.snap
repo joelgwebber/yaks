@@ -1,8 +1,9 @@
 ---
 source: src/tui/tests.rs
+assertion_line: 4280
 expression: narrow
 ---
- 🦬  Hairy (2)   🪒  Shaving (1)   🐑  Shorn (1)   🕒  Recent (4)   ⭐  Starred (0)   📖  Doks (
+ 🦬  Hairy (2)   🪒  Shaving (1)   🐑  Shorn (1)   🧺  All (4)   ⭐  Starred (0)   📖  Doks (0)
 saved view: quarterly-planning
  a0   p2 task     🦬  Root A
    a1 p3 task     🦬  Child A1

@@ -38,6 +38,31 @@ fn family_indicator_on_tab_row() {
     insta::assert_snapshot!(draw(&sample(), 100, 8));
 }
 
+/// yaks-59be: `F` cycles three scopes, not four. From the default
+/// (`~remaining`) it goes to all, lone, and back to `~remaining`: the default
+/// is no override, never a fourth state of its own beside `remaining`.
+#[test]
+fn f_cycles_three_scopes_with_the_default_as_no_override() {
+    let mut app = sample();
+    let mut seen = Vec::new();
+    for _ in 0..4 {
+        press(&mut app, "F");
+        seen.push(app.notification.clone().unwrap());
+    }
+    assert_eq!(
+        seen,
+        [
+            "family: all",
+            "family: lone",
+            "family: ~remaining",
+            "family: all"
+        ]
+    );
+    // Back on the default, nothing is stored.
+    press(&mut app, "FF");
+    assert!(!app.family_scope.contains_key("status:hairy"));
+}
+
 #[test]
 fn collapsed_root_hides_children() {
     let mut app = sample();
@@ -1346,7 +1371,7 @@ fn follow_link_to_a_dead_yak_shows_it_in_the_pane_and_leaves_the_list() {
         Some("a0"),
         "list stays"
     );
-    assert!(frame.contains("Task: d0"), "{frame}");
+    assert!(frame.contains("d0  task     p3  Dead plan"), "{frame}");
     assert!(frame.contains("not in this list"), "{frame}");
     assert!(app.state_header().contains("pane_yak=d0"));
     // Two stops: the list before the pane opened (yaks-aec7), and a0.
@@ -1366,14 +1391,18 @@ fn follow_link_to_a_dead_yak_shows_it_in_the_pane_and_leaves_the_list() {
 #[test]
 fn a_link_to_a_yak_the_list_has_moves_the_cursor_and_keeps_the_view() {
     // yaks-a2c5: following a link no longer switches to the target's status
-    // view. In Recent (flat, every status) the cursor moves to it; with a
+    // view. In All (flat, every status) the cursor moves to it; with a
     // query that hides it, the pane shows it from outside the list.
     let mut a0 = task("a0", "Root A", Status::Hairy, 2, None);
     a0.body = "see s1 and then a1".into();
     let s1 = task("s1", "Shaving one", Status::Shaving, 3, None);
     let a1 = task("a1", "Other", Status::Hairy, 3, None);
     let mut app = App::new(vec![a0, s1, a1]);
-    let recent = app.views.iter().position(|v| v.key == "recent").unwrap();
+    let recent = app
+        .views
+        .iter()
+        .position(|v| v.key == view::ALL_KEY)
+        .unwrap();
     app.set_view(recent);
     app.cursor = app
         .rows()
@@ -1383,7 +1412,7 @@ fn a_link_to_a_yak_the_list_has_moves_the_cursor_and_keeps_the_view() {
     enter_key(&mut app);
     tab_key(&mut app); // the s1 link
     enter_key(&mut app);
-    assert_eq!(app.active_view().key, "recent", "the view stays");
+    assert_eq!(app.active_view().key, view::ALL_KEY, "the view stays");
     assert_eq!(app.selected_id().as_deref(), Some("s1"));
     assert_eq!(app.pane_yak, None, "it is a row of this list");
 }
@@ -1529,18 +1558,18 @@ fn long_detail_app(body_lines: usize) -> App {
 fn scroll_into_view_is_stable_and_minimal() {
     let mut app = long_detail_app(60);
     draw(&app, 80, 13); // capture the detail width
-    app.detail_page = 10; // viewport shows 10 rows (8 once the header + rule are pinned)
+    app.detail_page = 10; // the pane: its header row, then 9 rows of body
     app.detail.scroll = 5; // currently rows 5..14
     app.scroll_line_into_view(8); // already visible -> unchanged
     assert_eq!(app.detail.scroll, 5);
     app.scroll_line_into_view(2); // above -> scroll up to it
     assert_eq!(app.detail.scroll, 2);
     app.detail.scroll = 5;
-    // Below -> land it on the last row that is actually visible: the pinned
-    // header and its rule cost two rows, so only 8 content rows show
-    // (yaks-15c7, yaks-66a3).
+    // Below -> land it on the last row that is actually visible: the pane
+    // shell's header costs one row at every scroll, so 9 rows show
+    // (yaks-15c7, yaks-fe9b).
     app.scroll_line_into_view(20);
-    assert_eq!(app.detail.scroll, 20 - (8 - 1));
+    assert_eq!(app.detail.scroll, 20 - (9 - 1));
 }
 
 #[test]
@@ -1591,8 +1620,10 @@ fn detail_last_line_is_visible_with_a_blank_row_below() {
 }
 
 #[test]
-fn pinned_header_has_a_rule_under_it_and_pushes_content_down_two_rows() {
-    // yaks-66a3: once scrolled, the one-line header gets a dim `─` rule row.
+fn the_pane_header_stays_on_top_at_every_scroll() {
+    // yaks-fe9b: the pane shell's header (once yaks-66a3's pinned header,
+    // shown only when scrolled) is the pane's top row at every scroll, and
+    // the body starts under it.
     let mut app = long_detail_app(40);
     let (w, h) = (80, 16);
     app.detail_page = h - 3;
@@ -1603,28 +1634,29 @@ fn pinned_header_has_a_rule_under_it_and_pushes_content_down_two_rows() {
     let hdr = rows
         .iter()
         .position(|l| l.contains("d0") && l.contains("Long") && l.contains("p3"))
-        .unwrap_or_else(|| panic!("no pinned header:\n{frame}"));
+        .unwrap_or_else(|| panic!("no pane header:\n{frame}"));
     assert!(
-        rows[hdr + 1].contains(&"\u{2500}".repeat(20)),
-        "no rule under the pinned header:\n{frame}"
-    );
-    assert!(
-        rows[hdr + 2].contains("line "),
-        "content should start right under the rule:\n{frame}"
+        rows[hdr + 1].contains("line "),
+        "content should start right under the header:\n{frame}"
     );
     assert_eq!(
         app.detail_rows_shown(app.detail.scroll),
-        (h - 3 - 2) as usize
+        (h - 3 - 1) as usize
     );
-    // The unpinned frame has no rule.
+    // At the top the header is the same row, the fields under it.
     app.detail.scroll = 0;
     let top = draw(&app, w, h);
-    assert!(!top.contains(&"\u{2500}".repeat(20)), "{top}");
+    let rows: Vec<&str> = top.lines().collect();
+    assert!(
+        rows[hdr].contains("d0") && rows[hdr].contains("Long"),
+        "{top}"
+    );
+    assert!(rows[hdr + 1].contains("Title:"), "{top}");
 }
 
 #[test]
 fn full_detail_header_shows_the_status_emoji() {
-    // yaks-66a3: the Status field carries the same icon as the pinned header.
+    // yaks-66a3: the Status field carries the same icon as the pane header.
     let app = long_detail_app(1);
     let frame = draw(&app, 80, 16);
     let row = frame
@@ -1650,7 +1682,7 @@ fn starred_marker_and_tab_bar() {
 #[test]
 fn default_views_and_tab_cycling() {
     let mut app = sample();
-    assert_eq!(app.views.len(), 10); // 3 status + Recent + Inbox + Due + Starred + Doks + Sheds + All
+    assert_eq!(app.views.len(), 9); // 3 status + All + Inbox + Due + Starred + Doks + Sheds
     assert_eq!(app.view, 0);
     assert_eq!(app.filter.statuses, vec![Status::Hairy]);
     tab_key(&mut app); // -> Shaving
@@ -1659,11 +1691,11 @@ fn default_views_and_tab_cycling() {
 }
 
 #[test]
-fn recent_view_is_flat_over_all_tasks() {
+fn all_view_is_flat_over_all_tasks() {
     let mut app = sample();
-    // Recent is index 3 (after the 3 status views).
+    // All is index 3 (after the 3 status views), where Recent was (yaks-7350).
     app.set_view(3);
-    assert_eq!(app.active_view().key, "recent");
+    assert_eq!(app.active_view().key, view::ALL_KEY);
     assert!(app.active_view().is_flat());
     let rows = app.rows();
     assert_eq!(rows.len(), 4); // all sample tasks, flat
@@ -1699,8 +1731,8 @@ fn save_view_creates_and_activates_custom_view() {
     handle_key(&mut app, key('V')); // save view
     typ(&mut app, "kids");
     enter_key(&mut app); // commit name
-    assert_eq!(app.views.len(), 11);
-    assert_eq!(app.view, 10);
+    assert_eq!(app.views.len(), 10);
+    assert_eq!(app.view, 9);
     let v = app.active_view();
     assert_eq!(v.name, "kids");
     assert_eq!(v.spec.search.as_deref(), Some("child"));
@@ -1726,7 +1758,7 @@ fn picker_activates_selected_view() {
     }
     enter_key(&mut app);
     assert!(matches!(app.overlay, Overlay::None));
-    assert_eq!(app.active_view().key, "recent");
+    assert_eq!(app.active_view().key, view::ALL_KEY);
 }
 
 #[test]
@@ -1768,11 +1800,11 @@ fn picker_deletes_custom_but_not_builtin() {
     handle_key(&mut app, key('V'));
     typ(&mut app, "mine");
     enter_key(&mut app);
-    assert_eq!(app.views.len(), 11);
+    assert_eq!(app.views.len(), 10);
     // Delete it via the picker (active view is the custom one, last index).
     handle_key(&mut app, key('`'));
     handle_key(&mut app, key('d'));
-    assert_eq!(app.views.len(), 10);
+    assert_eq!(app.views.len(), 9);
     // Deleting a built-in is refused.
     handle_key(&mut app, KeyEvent::new(KeyCode::Esc, KeyModifiers::NONE));
     handle_key(&mut app, key('`'));
@@ -2549,10 +2581,14 @@ mod live {
             .map(|r| r.yak().unwrap().id.as_str())
             .collect();
         assert_eq!(ids, vec!["t1"]);
-        // Recent (flat) also hides dead by default.
+        // All (flat, where Recent was) lists it: All is every status.
         app.set_view(3);
-        assert_eq!(app.active_view().key, "recent");
-        assert!(app.rows().iter().all(|r| r.yak().unwrap().id != "t1"));
+        assert_eq!(app.active_view().key, view::ALL_KEY);
+        assert!(
+            app.rows()
+                .iter()
+                .any(|r| r.yak().is_some_and(|t| t.id == "t1"))
+        );
     }
 
     #[test]
@@ -5907,7 +5943,7 @@ fn an_inline_image_is_drawn_clipped_at_the_pane_edge_and_scrolls() {
     draw(&app, 100, 14);
     let first = image_rows(&app)[0];
     // Scroll so the image starts two rows above the bottom edge of the content
-    // area (once scrolled, a pinned header takes two rows of the pane): two of
+    // area (the pane's header row sits above it): two of
     // its six rows are visible, clipped, not hidden.
     let shown = app.detail_rows_shown(1);
     app.detail.scroll = (first + 2 - shown) as u16;
@@ -7549,7 +7585,11 @@ mod query {
         search(&mut app, "widget");
         assert_eq!(count(&app, "status:shaving"), 1, "w1 of w1, w4");
         assert_eq!(count(&app, "status:hairy"), 1);
-        assert_eq!(count(&app, "recent"), 2, "Recent skips the dead yak");
+        assert_eq!(
+            count(&app, view::ALL_KEY),
+            5,
+            "every yak and document that matches"
+        );
         assert_eq!(count(&app, view::DOKS_KEY), 1, "the dok whose text matches");
         let frame = draw(&app, 120, 8);
         let tabs = frame.lines().next().unwrap();
@@ -7593,7 +7633,10 @@ mod query {
     fn the_all_view_lists_dead_yaks_then_doks_and_sources() {
         let mut app = farm();
         go(&mut app, "all");
-        assert!(!app.active_view().pinned, "reached from `v`, not a tab");
+        assert!(
+            app.active_view().pinned,
+            "a tab, where Recent was (yaks-7350)"
+        );
         assert!(app.active_view().is_flat());
         // Yaks newest-updated first (w4 has no date: last), dead included;
         // then every dok and source in the Doks's order.
@@ -7636,8 +7679,7 @@ mod query {
         // Just shorn: the facet narrows a flat view to it.
         app.filter.statuses = vec![Status::Shorn];
         assert_eq!(ids(&app), vec!["s1"]);
-        // Recent has no status axis: everything but dead, until asked.
-        go(&mut app, "recent");
+        // A flat view with no status axis: everything but dead, until asked.
         app.filter.statuses = vec![];
         assert_eq!(ids(&app).len(), 3);
         app.filter.statuses = vec![Status::Dead];
@@ -7653,11 +7695,15 @@ mod query {
             task("d1", "Gone", Status::Dead, 2, None),
         ]);
         assert_eq!(count(&app, "all"), 3);
-        assert_eq!(count(&app, "recent"), 2);
-        let i = app.views.iter().position(|v| v.key == "recent").unwrap();
+        assert_eq!(count(&app, "inbox"), 0);
+        let i = app
+            .views
+            .iter()
+            .position(|v| v.key == view::ALL_KEY)
+            .unwrap();
         app.views[i].spec.statuses = vec![Status::Hairy];
-        assert_eq!(count(&app, "recent"), 1, "a spec's status is honored");
-        go(&mut app, "recent");
+        assert_eq!(count(&app, view::ALL_KEY), 1, "a spec's status is honored");
+        go(&mut app, view::ALL_KEY);
         assert_eq!(app.row_count(), 1, "and its rows agree");
     }
 
@@ -8356,7 +8402,7 @@ mod keys {
         assert_eq!(app.focus, Focus::Detail);
         assert_eq!(app.selected_id().as_deref(), Some("a0"));
         // An empty view has nothing to show: the focus returns to the list.
-        press(&mut app, "}}}}"); // Shaving, Shorn, Recent, Starred (empty)
+        press(&mut app, "}}}}"); // Shaving, Shorn, All, Starred (empty)
         assert!(
             app.active_view().name.contains("Starred"),
             "{}",

@@ -6,15 +6,6 @@
 
 use super::*;
 
-/// What a star in the working set names now (see [`App::resolve_star`]).
-pub(crate) enum Star<'a> {
-    Yak(&'a Task),
-    /// A dok, a source or a session note.
-    Doc(&'a doks_tab::DoksEntry),
-    /// Anything else the pane can show, by its link destination.
-    Place(&'a str),
-}
-
 /// A starred place's list row ([`App::place_label`]).
 pub(crate) struct PlaceLabel {
     pub icon: &'static str,
@@ -52,18 +43,10 @@ impl App {
         if let Some(id) = self.selected_id() {
             return Ok(id);
         }
-        match self.selected_row() {
-            Some(tree::Item::Doc(e)) => {
-                let link = crate::links::Link::Farm {
-                    path: e.path.clone(),
-                    rev: None,
-                    anchor: None,
-                };
-                let dest = crate::links::dest(&link).unwrap_or_else(|| e.path.clone());
-                Ok(self.star_key(&dest))
-            }
-            Some(tree::Item::Place(dest)) => Ok(dest.to_string()),
-            Some(tree::Item::Yak(_) | tree::Item::Shed(_)) | None => Err("nothing to star"),
+        // A row's star is its key: the one name of every farm document.
+        match self.selected_row().map(|item| item.key()) {
+            Some(tree::Key::Dest(dest)) => Ok(self.star_key(&dest)),
+            Some(tree::Key::Shed(_)) | None => Err("nothing to star"),
         }
     }
 
@@ -104,18 +87,20 @@ impl App {
         self.working_set.iter().any(|s| *s == key)
     }
 
-    /// What star `star` names now, for the Starred list; `None` when it no
-    /// longer resolves (a gone yak, a deleted file or attachment). A commit
-    /// and a code file are not looked up (that is a git call per frame): they
-    /// stay listed, and opening one says what is missing.
-    pub(crate) fn resolve_star<'a>(&'a self, star: &'a str) -> Option<Star<'a>> {
+    /// The row star `star` (a key's destination) names now, for the Starred
+    /// list: a yak, a dok, source or session note, or any other place by its
+    /// destination. `None` when it no longer resolves (a gone yak, a deleted
+    /// file or attachment). A commit and a code file are not looked up (that
+    /// is a git call per frame): they stay listed, and opening one says what
+    /// is missing.
+    pub(crate) fn resolve_star<'a>(&'a self, star: &'a str) -> Option<tree::Item<'a>> {
         use crate::links::{self, Link};
         use crate::locate::{Place, Space};
         if let Some(t) = self.task(star) {
-            return Some(Star::Yak(t));
+            return Some(tree::Item::Yak(t));
         }
         // A bare token that is no yak is a yak that is gone.
-        if !star.contains(['/', ':']) {
+        if tree::yak_dest(star) {
             return None;
         }
         let link = links::parse(star, links::From::Cli, |s| self.task(s).is_some());
@@ -126,7 +111,7 @@ impl App {
             let rel = crate::locate::farm_file(path);
             let entry = self.doks.entries.iter().flatten().find(|e| e.path == *rel);
             if let Some(e) = entry {
-                return Some(Star::Doc(e));
+                return Some(tree::Item::Doc(e));
             }
         }
         let root = self.farm.as_ref()?.root();
@@ -145,7 +130,25 @@ impl App {
             }
             Place::Yak { .. } | Place::Url(_) | Place::Missing(_) => false,
         };
-        there.then_some(Star::Place(star))
+        there.then_some(tree::Item::Place(star))
+    }
+
+    /// Whether the subject `key` names is still there, for a history stop
+    /// whose row has left the list: a yak not slaughtered, a document a
+    /// star would still resolve to (a dok, a file, a directory), a shed in
+    /// the last scan.
+    pub(crate) fn key_exists(&self, key: &tree::Key) -> bool {
+        match key {
+            tree::Key::Dest(id) if tree::yak_dest(id) => {
+                self.task(id).is_some_and(|t| t.status != Status::Dead)
+            }
+            tree::Key::Dest(dest) => self.resolve_star(dest).is_some(),
+            tree::Key::Shed(name) => self
+                .sheds
+                .snapshot
+                .as_ref()
+                .is_some_and(|s| s.sheds().iter().any(|s| s.name == *name)),
+        }
     }
 
     /// The starred place under the cursor (a Starred row of a file,
@@ -506,14 +509,10 @@ impl App {
             return format!("{base} · {}", self.doks_state_header());
         }
 
-        // In the detail pane, expose the scroll offset and whether the sticky
-        // header is showing (the frontmatter top has scrolled off).
+        // In the detail pane, expose the scroll offset (the pane's header
+        // row is always shown, so it says nothing).
         if self.focus == Focus::Detail {
-            format!(
-                "{base} · detail_scroll={} · pinned={}",
-                self.detail.scroll,
-                if self.detail.scroll > 0 { "yes" } else { "no" }
-            )
+            format!("{base} · detail_scroll={}", self.detail.scroll)
         } else {
             base
         }

@@ -1,11 +1,11 @@
 ---
 source: src/tui/sheds_tab.rs
+assertion_line: 1086
 expression: "draw(&app, 120, 14)"
 ---
- 🦬  Hairy (0)   🪒  Shaving (4)   🐑  Shorn (2)   🕒  Recent (6)   ⭐  Starred (0)   📖  Doks (0)   🛖  Sheds (4)
+ 🦬  Hairy (0)   🪒  Shaving (4)   🐑  Shorn (2)   🧺  All (7)   ⭐  Starred (0)   📖  Doks (0)   🛖  Sheds (4)
 
-◂ Task: mem-f13a
-│
+◂  🪒  mem-f13a  task     p2  Add walk mode
 │ Title:       Add walk mode
 │ Status:      🪒  shaving
 │ Type:        task
@@ -13,6 +13,7 @@ expression: "draw(&app, 120, 14)"
 │ Created:     -
 │ Updated:     -
 │ Tags:        -
+│
 │
 │
 Esc:list  j/k:move  Tab:link  Enter:follow  p:peek  O:take out  i/o:fwd/back  E:edit  M:comment  D:dep  S:state  f:filte

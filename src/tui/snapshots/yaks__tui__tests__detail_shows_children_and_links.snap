@@ -1,11 +1,11 @@
 ---
 source: src/tui/tests.rs
+assertion_line: 1222
 expression: "draw(&app, 72, 16)"
 ---
- 🦬  Hairy (3)   🪒  Shaving (0)   🐑  Shorn (0)   🕒  Recent (3)   ⭐  Starr
+ 🦬  Hairy (3)   🪒  Shaving (0)   🐑  Shorn (0)   🧺  All (3)   ⭐  Starred
 
-◂ Task: a0
-│
+◂  🦬  a0  task     p2  Root A
 │ Title:       Root A
 │ Status:      🦬  hairy
 │ Type:        task
@@ -17,4 +17,5 @@ expression: "draw(&app, 72, 16)"
 │ Children:
 │   🦬  a1  Child A1
 │   🦬  a2  Child A2
+│
 Esc:list  j/k:move  Tab:link  Enter:follow  p:peek  O:take out  i/o:fwd/

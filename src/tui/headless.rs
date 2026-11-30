@@ -149,9 +149,10 @@ mod tests {
     }
 
     #[test]
-    fn detail_pins_sticky_header_once_scrolled() {
-        // A task whose body overflows a short detail pane, so scrolling to the
-        // end pushes the frontmatter off-screen and the sticky header engages.
+    fn the_pane_header_stays_while_the_detail_scrolls() {
+        // A task whose body overflows a short detail pane: scrolled to the end
+        // the frontmatter is off-screen, and the pane's header row is still on
+        // top (yaks-fe9b), naming the yak.
         let mut long = sample_task("a0", "Root A with a long body");
         long.body = (1..=40)
             .map(|i| format!("body line {i}"))
@@ -169,12 +170,12 @@ mod tests {
         let mut out: Vec<u8> = Vec::new();
         s.emit(&mut out).unwrap(); // list
         s.step("key Enter", &mut out).unwrap(); // open detail (not scrolled yet)
-        s.step("key G", &mut out).unwrap(); // jump to end -> scrolls; header pins
+        s.step("key G", &mut out).unwrap(); // jump to end -> scrolls
         let out = String::from_utf8(out).unwrap();
         assert!(out.contains("focus=detail"));
-        // The header is absent before scrolling and present after: the state
-        // header flips pinned=no -> pinned=yes, and the pin renders only then.
-        assert!(out.contains("pinned=no"));
-        assert!(out.contains("pinned=yes")); // implies detail.scroll > 0
+        let last = out.rsplit("=== frame").next().unwrap();
+        assert!(!last.contains("detail_scroll=0"), "{last}");
+        assert!(!last.contains("Title:"), "the fields scrolled off: {last}");
+        assert!(last.contains("a0") && last.contains("Root A"), "{last}");
     }
 }

@@ -1,9 +1,9 @@
 ---
 source: src/tui/tests.rs
-assertion_line: 712
+assertion_line: 864
 expression: frame
 ---
- 🦬  Hairy (1)   🪒  Shaving (0)   🐑  Shorn (0)   🕒  Recent (1)   ⭐  Starr
+ 🦬  Hairy (1)   🪒  Shaving (0)   🐑  Shorn (0)   🧺  All (1)   ⭐  Starred
 
 ◂ New yak
 │ ▸ title       le that keeps going well past the edge of the form END

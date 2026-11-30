@@ -57,6 +57,17 @@ impl DoksEntry {
     pub(crate) fn shown_path(&self) -> &str {
         &self.path
     }
+
+    /// Its kind in the registry ([`crate::kinds`]): a dok of `type: release`
+    /// is a release, as `kinds::of_path` reads the file.
+    pub(crate) fn doc_kind(&self) -> &'static crate::kinds::Kind {
+        match self.group {
+            DocGroup::Source => &crate::kinds::SOURCE,
+            DocGroup::Session => &crate::kinds::SESSION,
+            DocGroup::Dok if self.kind == crate::release::DOK_KIND => &crate::kinds::RELEASE,
+            DocGroup::Dok => &crate::kinds::DOK,
+        }
+    }
 }
 
 /// The tab's state: the entries last read (the list's rows index them).
@@ -640,7 +651,7 @@ mod tests {
         let Some(v) = app.attach() else {
             panic!("the viewer should be open");
         };
-        assert_eq!(v.doc, DocKind::Dok);
+        assert_eq!(v.doc, DocKind::Farm(Some(&crate::kinds::DOK)));
         let frame = draw(&app, 140, 30);
         assert!(
             frame.contains("doks/topics/vector-search.md  topic"),
@@ -735,7 +746,7 @@ mod tests {
         let Some(v) = app.attach() else {
             panic!("the viewer should be open");
         };
-        assert_eq!(v.doc, DocKind::Dok);
+        assert_eq!(v.doc, DocKind::Farm(Some(&crate::kinds::SESSION)));
         let frame = draw(&app, 140, 30);
         assert!(frame.contains("actor:"), "{frame}");
         assert!(
@@ -1135,7 +1146,11 @@ mod tests {
         );
         // Yaks first, then doks: star the yak after the dok.
         let doks = app.view;
-        let yaks = app.views.iter().position(|v| v.key == "recent").unwrap();
+        let yaks = app
+            .views
+            .iter()
+            .position(|v| v.key == view::ALL_KEY)
+            .unwrap();
         app.set_view(yaks);
         press(&mut app, "*");
         assert_eq!(

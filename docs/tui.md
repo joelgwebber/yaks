@@ -8,16 +8,22 @@ interchangeable.
 
 - **List pane** — the yaks in the active *view*, as a tree or flat list.
   Views are tabs across the top (`Tab`/`[`/`]` to switch). Built-in views
-  include the default tree, **Recent**, **Inbox** (yaks with a `needs` value: awaiting a human, or answered or requested and
+  include the default tree, **All** (every yak, dead ones too, newest change
+  first, then every dok, source and session note; no row cap; it replaced
+  Recent, and a saved view list that named Recent keeps its place as All),
+  **Inbox** (yaks with a `needs` value: awaiting a human, or answered or requested and
   awaiting an agent), **Due** (every open yak with a `due:`, soonest first, so
-  the overdue ones lead; unpinned, from the view picker, `` ` ``), **All**
-  (every yak, dead ones too, then every dok,
-  source and session note; unpinned, from the view picker, `` ` ``) and
+  the overdue ones lead; unpinned, from the view picker, `` ` ``) and
   **Starred** (what you starred with `*`: yaks, then doks, then other files, directories and commits, see [Starred](#starred)); you can save the current filter as a named view. The
   **Doks** tab lists the farm's doks, sources and session notes (see [Doks tab](#doks-tab)),
   and the **Sheds** tab is a tree of the farm's workers (actors) with the yaks
   each one touched (see [Sheds tab](#sheds-tab)).
-- **Detail pane** — the selected yak: fields, parent/deps/children, source and
+- **Detail pane** — the selected yak, or the document open in it. Every
+  subject shares one shell: a header row its kind supplies, fixed at the top
+  (a yak's status, id, type, priority and title; a document's path and kind;
+  a directory's, a commit's, an image's or a shed's name), then the body
+  scrolling under it. A dok's frontmatter and a yak's unmodeled fields are
+  drawn by the same field rows. For a yak: fields, parent/deps/children, source and
   pull requests (`PRs:`, one row per URL; set with `yaks update --pr`), the
   yak's code (`Code:`, see [Commits](#commits)), a `Needs:` line when blocked, and the body + timestamped notes. Task-id
   references and URLs in the body, the `Source:` URL and the `PRs:` URLs are
@@ -93,7 +99,9 @@ interchangeable.
   distinct axes and can co-occur.
 - The tab row's right edge shows the active **family scope** for tree views
   (`family: remaining`; a leading `~` means it inherits the global default).
-  Cycle it with `F`.
+  Cycle it with `F`: lone → remaining → all → lone, where remaining, the
+  default, is shown and stored as `~remaining` (no override), not as a
+  fourth state.
 - In a **multi-herd farm** (one farm holding several id prefixes / herds),
   each row's id prefix is tinted by herd so herds are easy to scan, the create
   form's header shows which herd a new yak will join, and the detail pane gains a
@@ -172,7 +180,7 @@ a character).
 | `Enter` | Show detail pane |
 | `h` / `←` | Collapse the row if it is an expanded parent, else go to its parent row (nothing on a root, in a flat view or on a dok row) |
 | `l` / `→` | Expand the row if it is a collapsed parent, else go to its first child (nothing on a leaf, in a flat view or on a dok row) |
-| `F` | Cycle **family scope** — how much of each tree shows: auto → lone → remaining → all |
+| `F` | Cycle **family scope** — how much of each tree shows: lone → remaining → all; remaining is the default (`~remaining`) |
 | `Space` | Collapse / expand subtree |
 | `m` | Mark / unmark row (multi-select) |
 | `S` (with marks) | Bulk state transition over the marked set (shearing asks for one optional comment for the set, a plain note on each) |
@@ -518,12 +526,13 @@ recent times (`just now`, `5m ago`, `3h ago`, `yesterday 14:05 -04:00`,
 
 ![yaks TUI detail pane](assets/tui-detail.svg)
 
-Once you scroll past the frontmatter (`j`/`k`/`d`/`u`/`G`), a sticky one-line
-header pins the yak's status, id, type, priority, and title to the top of the
-pane, with a dim rule under it, so a long body never leaves you wondering which
-yak you're reading. The unscrolled `Status:` field carries the same status icon.
+The pane's header row names the yak (status, id, type, priority and title) and
+stays at the top however far you scroll (`j`/`k`/`d`/`u`/`G`), so a long body
+never leaves you wondering which yak you're reading; a document open in the pane
+has the same header row, with its path and kind. The `Status:` field carries the
+same status icon.
 
-![yaks TUI detail pane with a pinned header](assets/tui-detail-pinned.svg)
+![yaks TUI detail pane scrolled, its header still on top](assets/tui-detail-pinned.svg)
 
 **Markdown styles** — one palette (`src/tui/palette.rs`) styles markdown in the
 detail pane and the editor, using only the 16 ANSI colours so it follows your
@@ -638,7 +647,7 @@ readiness) drops the documents, which have none.
 **Filter drawer** (`f`) — status / type / priority chips plus tag, search,
 parent, and `ready`/`tangled`/`inbox` predicates, and — on a multi-herd farm —
 a `herd` chip row to scope to one or more herds. It composes into any view.
-On a flat view (All, Recent, a sorted view) the status chips are the scope
+On a flat view (All, Inbox, Due, a sorted view) the status chips are the scope
 of the list: switch `shorn` off and no shorn yak remains; with none lit, the
 list holds every status but dead.
 
@@ -771,7 +780,7 @@ every tab. `o` goes back and `i` forward, in any pane and in the list.
   was slaughtered leaves the cursor at its old index and the notification says
   `moved` or `gone` after its name; a dok is read again from disk and its
   cursor clamped. Each notification names the view and the subject:
-  `← Recent · yaks-1234`.
+  `← All · yaks-1234`.
 
 ## Code files and taking things out
 

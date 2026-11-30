@@ -33,8 +33,8 @@ use std::path::Path;
 use crate::entries::Container;
 
 use ratatui::Frame;
-use ratatui::layout::{Constraint, Layout, Rect};
-use ratatui::style::{Color, Modifier, Style};
+use ratatui::layout::Rect;
+use ratatui::style::{Color, Style};
 use ratatui::text::{Line, Span};
 use ratatui::widgets::Paragraph;
 
@@ -295,20 +295,13 @@ fn size_label(bytes: u64) -> String {
 /// The pane: a header naming the directory, then the rows from the scroll
 /// down, the cursor's on a band.
 pub(crate) fn render_dir(app: &App, v: &DirView, frame: &mut Frame, area: Rect) {
-    let [head, body] = Layout::vertical([Constraint::Length(1), Constraint::Min(0)]).areas(area);
-    frame.render_widget(
-        Paragraph::new(Line::from(vec![
-            Span::styled(
-                format!("\u{1f4c1} {}/", v.rel),
-                Style::new().fg(Color::Cyan).add_modifier(Modifier::BOLD),
-            ),
-            Span::styled(
-                format!("  {}", files_phrase(v.total)),
-                Style::new().fg(Color::DarkGray),
-            ),
-        ])),
-        head,
+    let header = super::render::plain_header(
+        "\u{1f4c1}",
+        format!("{}/", v.rel),
+        files_phrase(v.total),
+        app.is_starred(&format!("/{}/", v.rel)),
     );
+    let body = super::render::pane_shell(frame, area, &header);
     app.hits.borrow_mut().doc = Some(body);
     let h = body.height as usize;
     let w = body.width as usize;

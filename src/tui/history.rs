@@ -33,80 +33,37 @@ use super::*;
 /// Most locations each stack keeps; the oldest are dropped past it.
 pub(crate) const CAP: usize = 100;
 
-/// A list row by what it is, not where it is: the same row is found again
-/// after the list changes.
+/// What the pane shows, and where in it: one subject by the same
+/// [`tree::Key`] a list row has (a yak's id, a document's link destination,
+/// a shed's name), read back on restore through the one resolver
+/// ([`App::place_of_dest`], yaks-84fe).
 #[derive(Clone, PartialEq, Debug)]
-pub(crate) enum RowKey {
-    /// A yak, by id.
-    Yak(String),
-    /// A document (a dok or source), by farm-relative path.
-    Doc(String),
-    /// A shed, by name.
-    Shed(String),
-    /// A starred place (an attachment, a directory, a code file, a commit),
-    /// by its link destination.
-    Place(String),
-}
-
-impl RowKey {
-    fn of(item: tree::Item<'_>) -> RowKey {
-        match item {
-            tree::Item::Yak(t) => RowKey::Yak(t.id.clone()),
-            tree::Item::Doc(e) => RowKey::Doc(e.path.clone()),
-            tree::Item::Shed(s) => RowKey::Shed(s.name.clone()),
-            tree::Item::Place(d) => RowKey::Place(d.to_string()),
-        }
-    }
-
-    /// What the notification calls it: the id, the path, the name, the
-    /// destination.
-    fn label(&self) -> &str {
-        match self {
-            RowKey::Yak(s) | RowKey::Doc(s) | RowKey::Shed(s) | RowKey::Place(s) => s,
-        }
-    }
-}
-
-/// What the pane shows, and where in it.
-#[derive(Clone, PartialEq, Debug)]
-pub(crate) enum PaneAt {
-    /// A yak's detail, shown whether or not it is the cursor's row.
-    Yak {
-        id: String,
-        line: usize,
-        scroll: u16,
-    },
-    /// A document open in the pane: an attachment, a dok, a source, an
-    /// image (whose line and scroll are 0), a directory, a code file or a
-    /// commit.
-    Doc {
-        /// What it is, as the link destination that names it
-        /// (`crate::links::dest`: `/doks/x.md`, `t0/proj/`, `code:src/a.rs@<sha>`,
-        /// `commit:<sha>`): the subject's one stable name (yaks-84fe), read
-        /// back through the resolver on restore.
-        dest: String,
-        /// Where focus goes when it closes ([`DocPane::from`]).
-        from: Focus,
-        /// The yak the pane showed under it, when that was not the cursor's
-        /// row ([`App::pane_yak`]).
-        under: Option<String>,
-        line: usize,
-        scroll: u16,
-        /// A directory or commit view's open folds (`line` is then its
-        /// cursor row); empty for any other document.
-        folds: Vec<String>,
-    },
-    /// The shed under the cursor, in the pane.
-    Shed(String),
+pub(crate) struct PaneAt {
+    pub(crate) key: tree::Key,
+    /// The line cursor (a directory's or a commit's cursor row) and the
+    /// scroll; 0 for an image and a shed.
+    pub(crate) line: usize,
+    pub(crate) scroll: u16,
+    /// Where focus goes when an open document closes ([`DocPane::from`]);
+    /// the list for a yak and a shed, which close to it.
+    pub(crate) from: Focus,
+    /// The yak the pane showed under an open document, when that was not
+    /// the cursor's row ([`App::pane_yak`]).
+    pub(crate) under: Option<String>,
+    /// A directory or commit view's open folds; empty for anything else.
+    pub(crate) folds: Vec<String>,
 }
 
 impl PaneAt {
-    fn label(&self) -> &str {
-        match self {
-            PaneAt::Yak { id, .. } => id,
-            // `/doks/x.md` reads as `doks/x.md`, as the viewer names it.
-            PaneAt::Doc { dest, .. } => dest.strip_prefix('/').unwrap_or(dest),
-            PaneAt::Shed(name) => name,
+    /// A yak's or a shed's pane, at `line` and `scroll`.
+    fn of(key: tree::Key, line: usize, scroll: u16) -> PaneAt {
+        PaneAt {
+            key,
+            line,
+            scroll,
+            from: Focus::List,
+            under: None,
+            folds: Vec::new(),
         }
     }
 }
@@ -121,7 +78,7 @@ pub(crate) struct Location {
     /// The query (part of a location, decision 1 of the design).
     pub(crate) query: Option<String>,
     /// The cursor's row; `None` on an empty list.
-    pub(crate) cursor: Option<RowKey>,
+    pub(crate) cursor: Option<tree::Key>,
     /// Its index: where the cursor goes when the row is not found.
     pub(crate) cursor_idx: usize,
     pub(crate) list_offset: usize,
@@ -133,21 +90,15 @@ pub(crate) struct Location {
 impl Location {
     /// The yak this location is about: the pane's, else the cursor's.
     fn yak(&self) -> Option<&str> {
-        match (&self.pane, &self.cursor) {
-            (Some(PaneAt::Yak { id, .. }), _) => Some(id),
-            (_, Some(RowKey::Yak(id))) => Some(id),
-            _ => None,
-        }
+        let pane = self.pane.as_ref().and_then(|p| p.key.yak_id());
+        pane.or_else(|| self.cursor.as_ref()?.yak_id())
     }
 
     /// What the notification calls the place: the pane's subject, else the
     /// cursor's row.
     fn subject(&self) -> Option<&str> {
-        match (&self.pane, &self.cursor) {
-            (Some(pane), _) => Some(pane.label()),
-            (None, Some(key)) => Some(key.label()),
-            _ => None,
-        }
+        let key = self.pane.as_ref().map(|p| &p.key);
+        Some(key.or(self.cursor.as_ref())?.label())
     }
 }
 
@@ -183,7 +134,7 @@ impl App {
         let rows = self.cached_rows();
         let cursor = rows
             .get(self.cursor)
-            .map(|r| RowKey::of(self.resolve_item(r.loc)));
+            .map(|r| self.resolve_item(r.loc).key());
         let pane = match &self.doc {
             Some(DocPane { view, from }) => {
                 // The cursor row and folds of whichever view it is; an image
@@ -196,23 +147,22 @@ impl App {
                 };
                 self.doc_link(view)
                     .and_then(|l| crate::links::dest(&l))
-                    .map(|dest| PaneAt::Doc {
-                        dest,
-                        from: *from,
-                        under: self.pane_yak.clone(),
+                    .map(|dest| PaneAt {
+                        key: tree::Key::Dest(dest),
                         line,
                         scroll,
+                        from: *from,
+                        under: self.pane_yak.clone(),
                         folds,
                     })
             }
             None if self.focus == Focus::Detail => {
                 if let Some(s) = self.selected_shed() {
-                    Some(PaneAt::Shed(s.name.clone()))
+                    Some(PaneAt::of(tree::Key::Shed(s.name.clone()), 0, 0))
                 } else {
-                    self.selected().map(|t| PaneAt::Yak {
-                        id: t.id.clone(),
-                        line: self.detail.line,
-                        scroll: self.detail.scroll,
+                    self.selected().map(|t| {
+                        let key = tree::Item::Yak(t).key();
+                        PaneAt::of(key, self.detail.line, self.detail.scroll)
                     })
                 }
             }
@@ -294,7 +244,7 @@ impl App {
     }
 
     /// Put the app where `loc` was, clamping what has changed since, and say
-    /// where that is: `Recent \u{b7} yaks-1234`, with ` moved` or ` gone` after
+    /// where that is: `All \u{b7} yaks-1234`, with ` moved` or ` gone` after
     /// a row that is no longer in the list. A view that is gone is named too.
     fn restore(&mut self, loc: &Location) -> String {
         // The pane the dok is in keeps its width through a re-read.
@@ -326,7 +276,7 @@ impl App {
         // as a yak under two sheds), else clamped to its index.
         let rows = self.cached_rows();
         let len = rows.len();
-        let key_at = |i: usize| RowKey::of(self.resolve_item(rows[i].loc));
+        let key_at = |i: usize| self.resolve_item(rows[i].loc).key();
         let on = loc.cursor.as_ref().and_then(|k| {
             if loc.cursor_idx < len && key_at(loc.cursor_idx) == *k {
                 Some(loc.cursor_idx)
@@ -337,14 +287,8 @@ impl App {
         self.cursor = on.unwrap_or(loc.cursor_idx.min(len.saturating_sub(1)));
         if let (None, Some(key)) = (on, &loc.cursor) {
             // Still a yak that is not shown here (another state, a facet, the
-            // query) or a dok that is: moved. Else gone.
-            let there = match key {
-                RowKey::Yak(id) => self.task(id).is_some_and(|t| t.status != Status::Dead),
-                RowKey::Doc(path) => self.doks.entries.iter().flatten().any(|e| e.path == *path),
-                RowKey::Shed(_) => false,
-                // Still starred, so only filtered out here.
-                RowKey::Place(dest) => self.is_starred(dest),
-            };
+            // query), or a document still there: moved. Else gone.
+            let there = self.key_exists(key);
             miss(key.label(), if there { "moved" } else { "gone" });
         }
         self.list_offset
@@ -352,55 +296,56 @@ impl App {
 
         // The pane.
         let mut shown = false;
-        match &loc.pane {
-            Some(PaneAt::Yak { id, line, scroll }) => {
-                if self.task(id).is_none() {
-                    miss(id, "gone");
-                } else {
-                    self.focus = Focus::Detail;
-                    self.show_yak_at(id);
-                    let last = self.detail_dlines().len().saturating_sub(1);
-                    self.detail.line = (*line).min(last);
-                    self.detail.scroll = (*scroll).min(self.detail_max_scroll());
-                    shown = true;
-                }
-            }
-            Some(PaneAt::Shed(name)) => {
-                if self.selected_shed().is_some_and(|s| s.name == *name) {
-                    self.detail = LineNav::default();
-                    shown = true;
-                } else {
-                    miss(name, "gone");
-                }
-            }
-            Some(PaneAt::Doc {
-                dest,
-                from,
-                under,
+        if let Some(pane) = &loc.pane {
+            let PaneAt {
+                key,
                 line,
                 scroll,
+                from,
+                under,
                 folds,
-            }) => match self.read_place(&self.place_of_dest(dest)) {
-                Ok(mut view) => {
-                    if let DocView::Dir(d) = &mut view {
-                        d.restore(folds, *line);
+            } = pane;
+            let (line, scroll) = (*line, *scroll);
+            match key {
+                tree::Key::Shed(name) => {
+                    if self.selected_shed().is_some_and(|s| s.name == *name) {
+                        self.detail = LineNav::default();
+                        shown = true;
                     }
-                    if let DocView::Commit(c) = &view {
-                        c.restore_folds(folds);
-                        c.restore(*line);
-                    }
-                    if let (DocView::Text(v), Some(w)) = (&mut view, doc_width) {
-                        v.width.set(w);
-                    }
-                    self.doc = Some(DocPane { view, from: *from });
-                    self.focus = Focus::Detail;
-                    self.pane_yak = under.clone().filter(|id| self.task(id).is_some());
-                    self.set_doc_position(*line, *scroll);
-                    shown = true;
                 }
-                Err(_) => miss(dest.strip_prefix('/').unwrap_or(dest), "gone"),
-            },
-            None => {}
+                tree::Key::Dest(id) if tree::yak_dest(id) => {
+                    if self.task(id).is_some() {
+                        self.focus = Focus::Detail;
+                        self.show_yak_at(id);
+                        let last = self.detail_dlines().len().saturating_sub(1);
+                        self.detail.line = line.min(last);
+                        self.detail.scroll = scroll.min(self.detail_max_scroll());
+                        shown = true;
+                    }
+                }
+                tree::Key::Dest(dest) => {
+                    if let Ok(mut view) = self.read_place(&self.place_of_dest(dest)) {
+                        if let DocView::Dir(d) = &mut view {
+                            d.restore(folds, line);
+                        }
+                        if let DocView::Commit(c) = &view {
+                            c.restore_folds(folds);
+                            c.restore(line);
+                        }
+                        if let (DocView::Text(v), Some(w)) = (&mut view, doc_width) {
+                            v.width.set(w);
+                        }
+                        self.doc = Some(DocPane { view, from: *from });
+                        self.focus = Focus::Detail;
+                        self.pane_yak = under.clone().filter(|id| self.task(id).is_some());
+                        self.set_doc_position(line, scroll);
+                        shown = true;
+                    }
+                }
+            }
+            if !shown {
+                miss(key.label(), "gone");
+            }
         }
         self.focus = if shown { loc.focus } else { Focus::List };
 
@@ -475,9 +420,13 @@ mod tests {
     }
 
     #[test]
-    fn a_link_out_of_a_recent_search_comes_back_with_the_query_cursor_and_line() {
+    fn a_link_out_of_an_all_search_comes_back_with_the_query_cursor_and_line() {
         let mut app = linked_yaks();
-        let recent = app.views.iter().position(|v| v.key == "recent").unwrap();
+        let recent = app
+            .views
+            .iter()
+            .position(|v| v.key == view::ALL_KEY)
+            .unwrap();
         app.set_view(recent);
         app.query = Some("Root".into());
         cursor_on(&mut app, "a1");
@@ -499,24 +448,18 @@ mod tests {
         assert_eq!(app.pane_yak.as_deref(), Some("s1"));
         assert_eq!(app.query.as_deref(), Some("Root"));
         press(&mut app, "o");
-        assert_eq!(app.active_view().key, "recent");
+        assert_eq!(app.active_view().key, view::ALL_KEY);
         assert_eq!(app.query.as_deref(), Some("Root"), "the query is restored");
         assert_eq!(app.cursor, at);
         assert_eq!(app.pane_yak, None);
         assert_eq!(app.focus, Focus::Detail);
         assert_eq!(app.selected_id().as_deref(), Some("a0"));
         assert_eq!((app.detail.line, app.detail.scroll), (line, scroll));
-        assert_eq!(
-            app.notification.as_deref(),
-            Some("\u{2190} Recent \u{b7} a0")
-        );
+        assert_eq!(app.notification.as_deref(), Some("\u{2190} All \u{b7} a0"));
         // `i` goes to s1 again, from outside the list.
         press(&mut app, "i");
         assert_eq!(app.pane_yak.as_deref(), Some("s1"));
-        assert_eq!(
-            app.notification.as_deref(),
-            Some("\u{2192} Recent \u{b7} s1")
-        );
+        assert_eq!(app.notification.as_deref(), Some("\u{2192} All \u{b7} s1"));
         // The view switch in between is the last stop forward.
         press(&mut app, "i");
         assert_eq!(app.active_view().key, "status:hairy");
@@ -524,13 +467,13 @@ mod tests {
         assert_eq!(app.notification.as_deref(), Some("no later location"));
     }
 
-    /// yaks-aec7: open a yak from the Recent list, follow a link out of it,
-    /// and back out: `o` returns to the yak, then to Recent with the cursor on
+    /// yaks-aec7: open a yak from the All list, follow a link out of it,
+    /// and back out: `o` returns to the yak, then to All with the cursor on
     /// its row and the pane closed, and only then to the view before.
     #[test]
     fn backing_out_of_a_detail_returns_to_the_list_it_was_opened_from() {
         let mut app = linked_yaks();
-        goto_view(&mut app, "recent");
+        goto_view(&mut app, view::ALL_KEY);
         cursor_on(&mut app, "a0");
         let row = app.cursor;
         enter_key(&mut app); // open a0 in the pane
@@ -542,7 +485,11 @@ mod tests {
         assert_eq!(app.selected_id().as_deref(), Some("a0"));
         assert_eq!(app.focus, Focus::Detail);
         press(&mut app, "o");
-        assert_eq!(app.active_view().key, "recent", "the list it came from");
+        assert_eq!(
+            app.active_view().key,
+            view::ALL_KEY,
+            "the list it came from"
+        );
         assert_eq!(app.focus, Focus::List);
         assert_eq!(app.cursor, row);
         press(&mut app, "o");
@@ -560,12 +507,12 @@ mod tests {
     #[test]
     fn o_and_i_work_from_the_list_too() {
         let mut app = linked_yaks();
-        goto_view(&mut app, "recent");
+        goto_view(&mut app, view::ALL_KEY);
         assert_eq!(app.focus, Focus::List);
         press(&mut app, "o");
         assert_eq!(app.active_view().key, "status:hairy");
         press(&mut app, "i");
-        assert_eq!(app.active_view().key, "recent");
+        assert_eq!(app.active_view().key, view::ALL_KEY);
     }
 
     #[test]
@@ -660,6 +607,46 @@ mod tests {
         let _ = std::fs::remove_dir_all(proj);
     }
 
+    /// yaks-fe9b: All lists yaks and doks, and the one history keys both by
+    /// destination: open a yak's row, then a dok's, and `o`/`i` step back
+    /// and forth across them with the cursor on each row.
+    #[test]
+    fn o_and_i_cross_a_yak_and_a_dok_in_the_all_list() {
+        let (proj, farm) = temp_farm(&[task("yaks-0001", "Search", Status::Hairy, 2, None)]);
+        crate::tui::doks_tab::fixture::write(farm.root());
+        let mut app = App::with_farm(farm).unwrap();
+        goto_view(&mut app, view::ALL_KEY);
+        assert_eq!(app.selected_id().as_deref(), Some("yaks-0001"));
+        enter_key(&mut app); // the yak's pane
+        let yak_row = app.cursor;
+        esc_key(&mut app);
+        press(&mut app, "j"); // the first dok, after the yaks
+        let dok = app.selected_doc().unwrap().path.clone();
+        enter_key(&mut app);
+        assert_eq!(app.attach().unwrap().target, dok);
+        press(&mut app, "o"); // the list, on the dok's row
+        assert!(app.doc.is_none());
+        assert_eq!(
+            app.selected_doc().map(|e| e.path.clone()),
+            Some(dok.clone())
+        );
+        press(&mut app, "o"); // the list on the yak's row, where its pane opened
+        assert_eq!(app.focus, Focus::List);
+        assert_eq!(app.cursor, yak_row);
+        let loc = app.current_location();
+        assert_eq!(loc.cursor, Some(tree::Key::Dest("yaks-0001".into())));
+        press(&mut app, "ii"); // forward to the dok again
+        assert_eq!(app.attach().unwrap().target, dok);
+        let loc = app.current_location();
+        assert_eq!(loc.pane.map(|p| p.key), Some(tree::Key::farm(&dok)));
+        assert_eq!(
+            loc.cursor,
+            Some(tree::Key::farm(&dok)),
+            "the row and the pane, one key"
+        );
+        let _ = std::fs::remove_dir_all(proj);
+    }
+
     #[test]
     fn a_dok_is_read_again_and_its_cursor_clamped_on_return() {
         let (proj, farm) = temp_farm(&[task("yaks-0001", "Search", Status::Hairy, 2, None)]);
@@ -684,14 +671,7 @@ mod tests {
         std::fs::remove_file(&file).unwrap();
         goto_view(&mut app, "status:hairy");
         app.history.back.push(Location {
-            pane: Some(PaneAt::Doc {
-                dest: format!("/{path}"),
-                from: Focus::List,
-                under: None,
-                line: 0,
-                scroll: 0,
-                folds: Vec::new(),
-            }),
+            pane: Some(PaneAt::of(tree::Key::farm(&path), 0, 0)),
             ..app.current_location()
         });
         press(&mut app, "o");
@@ -724,7 +704,7 @@ mod tests {
         assert_eq!(app.surface_kind(), Some(tree::RowKind::Yak));
         let frame = draw(&app, 120, 24);
         assert!(
-            frame.contains("Task: yaks-0001  not in this list"),
+            frame.contains("yaks-0001  task     p2  Search  not in this list"),
             "{frame}"
         );
         press(&mut app, "o");
@@ -736,7 +716,11 @@ mod tests {
     #[test]
     fn a_yak_slaughtered_meanwhile_is_gone_and_one_that_changed_state_moved() {
         let mut app = linked_yaks();
-        let recent = app.views.iter().position(|v| v.key == "recent").unwrap();
+        let recent = app
+            .views
+            .iter()
+            .position(|v| v.key == view::ALL_KEY)
+            .unwrap();
         app.set_view(recent);
         cursor_on(&mut app, "a0");
         enter_key(&mut app);
@@ -744,8 +728,9 @@ mod tests {
         tab_key(&mut app);
         enter_key(&mut app); // on to s1, in this list
         assert_eq!(app.selected_id().as_deref(), Some("s1"));
-        // a0 is slaughtered while we are away.
-        app.all.iter_mut().find(|t| t.id == "a0").unwrap().status = Status::Dead;
+        // a0 is deleted from the farm while we are away (All lists a
+        // slaughtered yak, dead included, so that would still be there).
+        app.all.retain(|t| t.id != "a0");
         app.touch();
         press(&mut app, "o");
         let note = app.notification.clone().unwrap();
@@ -770,7 +755,7 @@ mod tests {
     #[test]
     fn a_deleted_view_falls_back_to_the_subjects_status_view() {
         let mut app = linked_yaks();
-        goto_view(&mut app, "recent");
+        goto_view(&mut app, view::ALL_KEY);
         app.save_current_view("Mine".into());
         let mine = app.view;
         cursor_on(&mut app, "s1");
@@ -855,7 +840,7 @@ mod tests {
             ("t0/code.zip/", &format!("/{a}/code.zip/")),
         ] {
             app.open_dest(dest);
-            let Some(PaneAt::Doc { dest: kept, .. }) = app.current_location().pane else {
+            let Some(tree::Key::Dest(kept)) = app.current_location().pane.map(|p| p.key) else {
                 panic!("{dest}: no document in the pane ({:?})", app.notification);
             };
             assert_eq!(kept, want, "{dest}");

@@ -649,7 +649,7 @@ mod tests {
             );
             // History keeps the range: the location names it, and reading
             // that back is narrowed again.
-            let Some(history::PaneAt::Doc { dest: kept, .. }) = app.current_location().pane else {
+            let Some(tree::Key::Dest(kept)) = app.current_location().pane.map(|p| p.key) else {
                 panic!("{dest}: no document kept");
             };
             assert!(kept.contains(&format!("#L{first}-")), "{dest}: kept {kept}");

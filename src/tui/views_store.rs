@@ -241,8 +241,13 @@ pub fn reconcile(entries: &[Value], defaults: Vec<View>) -> Vec<View> {
         let Some(key) = e.get("key").and_then(|x| x.as_str()) else {
             continue;
         };
-        // The Wiki tab became the Doks tab (schema 8): keep its saved place.
-        let key = if key == "wiki" { view::DOKS_KEY } else { key };
+        // The Wiki tab became the Doks tab (schema 8), and Recent merged
+        // into All (yaks-7350): each keeps its saved place, name and pin.
+        let key = match key {
+            "wiki" => view::DOKS_KEY,
+            view::RECENT_KEY => view::ALL_KEY,
+            k => k,
+        };
         if key.is_empty() || seen.iter().any(|k| k == key) {
             continue;
         }
@@ -471,7 +476,7 @@ mod tests {
         for key in [
             "status:shaving",
             "status:shorn",
-            "recent",
+            "all",
             "inbox",
             "working-set",
         ] {
@@ -497,11 +502,10 @@ mod tests {
                 "status:hairy",
                 "status:shaving",
                 "status:shorn",
-                "recent",
+                "all",
                 "inbox",
                 "due",
                 "working-set",
-                "all",
             ]
         );
         assert_eq!(out.len(), default_views().len());
@@ -522,6 +526,29 @@ mod tests {
         assert_eq!(&keys[..2], ["sheds", "doks"], "{keys:?}");
         assert!(!out[1].pinned, "its pin follows");
         assert_eq!(out.iter().filter(|v| v.key == "doks").count(), 1);
+    }
+
+    /// yaks-7350: Recent merged into All. A views file that lists `recent`
+    /// gives its place, its pin and any rename to All, and an `all` entry it
+    /// also lists (unpinned, from before the merge) does not add a second.
+    #[test]
+    fn a_saved_recent_view_becomes_all_in_its_place() {
+        let entries = vec![
+            json!({"key": "status:hairy", "name": null, "pinned": true}),
+            json!({"key": "recent", "name": "Latest", "pinned": true}),
+            json!({"key": "all", "name": null, "pinned": false}),
+        ];
+        let out = reconcile(&entries, default_views());
+        let keys: Vec<&str> = out.iter().map(|v| v.key.as_str()).collect();
+        // Shaving and Shorn, unlisted, land before All, their neighbour.
+        assert_eq!(
+            &keys[..4],
+            ["status:hairy", "status:shaving", "status:shorn", "all"]
+        );
+        assert_eq!(out[3].name, "Latest");
+        assert!(out[3].pinned);
+        assert_eq!(out.iter().filter(|v| v.key == "all").count(), 1);
+        assert!(!out.iter().any(|v| v.key == "recent"));
     }
 
     #[test]

@@ -242,14 +242,14 @@ fn docshots() {
     press(&mut app, 'f');
     write_svg("tui-drawer", &app, w, h);
 
-    // 5. Pinned detail header: open the HITL yak's detail in a short pane and
-    //    scroll to the end (`G`) so the frontmatter is off-screen — the sticky
-    //    one-line header keeps its id / state / type / title in view.
+    // 5. The pane header while scrolled: open the HITL yak's detail in a short
+    //    pane and scroll to the end (`G`) so the frontmatter is off-screen; the
+    //    header row keeps its id / state / type / title in view.
     let ph = 18u16;
     let mut app = app_at(w, ph);
     view_to(&mut app, "inbox");
     press_key(&mut app, KeyCode::Enter); // open detail on the sole inbox row
-    press(&mut app, 'G'); // jump to the last line -> scrolls; the header pins
+    press(&mut app, 'G'); // jump to the last line -> scrolls; the header stays
     write_svg("tui-detail-pinned", &app, w, ph);
 
     // 6. Ephemeral status line placement: at a narrow width the yellow
@@ -641,7 +641,7 @@ fn docshots_md_palette() {
     eprintln!("wrote docs/assets/tui-md-palette.svg");
 }
 
-/// The list and the detail pane (line cursor, pinned header) on a dark and a
+/// The list and the detail pane (line cursor, pane header) on a dark and a
 /// light terminal, into `docs/assets/tui-surfaces.svg` (yaks-48e9): the
 /// highlight bands are derived from the terminal's own colours, so the same
 /// frame has a subtle selected row on both. Ignored by default; run explicitly:

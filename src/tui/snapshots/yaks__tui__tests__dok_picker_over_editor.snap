@@ -1,8 +1,9 @@
 ---
 source: src/tui/tests.rs
+assertion_line: 358
 expression: "draw(&app, 72, 14)"
 ---
- 🦬  Hairy (2)   🪒  Shaving (1)   🐑  Shorn (1)   🕒  Recent (4)   ⭐  Starr
+ 🦬  Hairy (2)   🪒  Shaving (1)   🐑  Shorn (1)   🧺  All (8)   ⭐  Starred
 
 ◂ Insert link  (1 matches)
 │     dok     doks/design/layout.md Layout design

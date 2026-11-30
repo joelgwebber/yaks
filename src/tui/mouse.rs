@@ -25,7 +25,7 @@ pub(crate) struct HitMap {
     pub(crate) list: Option<Rect>,
     /// The list's scroll offset as ratatui resolved it this frame.
     pub(crate) list_offset: usize,
-    /// The detail content area (below any sticky header); row `y - detail.y`
+    /// The detail content area (below the pane's header row); row `y - detail.y`
     /// shows detail line `detail.scroll + ..`.
     pub(crate) detail: Option<Rect>,
     /// The open document's page area (the text viewer, below its header and

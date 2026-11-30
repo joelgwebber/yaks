@@ -1,8 +1,8 @@
 //! View model for the list pane — ported from Python `yaktui.view`. A View is a
 //! named, ordered entry in the tab strip: a saved `FilterSpec` plus optional
 //! sort/limit. The three status views behave like the old fixed tabs (their
-//! spec scopes to one status); Recent is a flat most-recent list; Starred is
-//! the explicit working set. Activating a view loads its spec into the single
+//! spec scopes to one status); All is everything, flat, newest first; Starred
+//! is the explicit working set. Activating a view loads its spec into the single
 //! live filter, so status is just another (removable) filter axis at runtime.
 
 use crate::filter::FilterSpec;
@@ -86,15 +86,18 @@ impl FamilyScope {
         })
     }
 
-    /// The `h`-key cycle: `auto` (None) -> lone -> remaining -> all -> `auto`.
-    /// `None` means "clear the override and inherit the global default".
+    /// The `F`-key cycle over the three scopes: lone -> remaining -> all ->
+    /// lone, from the scope in effect (`cur`, an override, else the default).
+    /// `None` means the next scope is the default: the override is cleared,
+    /// so the view inherits it (shown `~remaining`), rather than the default
+    /// being a fourth state of its own (yaks-59be).
     pub fn cycle(cur: Option<FamilyScope>) -> Option<FamilyScope> {
-        match cur {
-            None => Some(FamilyScope::Lone),
-            Some(FamilyScope::Lone) => Some(FamilyScope::Remaining),
-            Some(FamilyScope::Remaining) => Some(FamilyScope::All),
-            Some(FamilyScope::All) => None,
-        }
+        let next = match cur.unwrap_or(FamilyScope::DEFAULT) {
+            FamilyScope::Lone => FamilyScope::Remaining,
+            FamilyScope::Remaining => FamilyScope::All,
+            FamilyScope::All => FamilyScope::Lone,
+        };
+        (next != FamilyScope::DEFAULT).then_some(next)
     }
 }
 
@@ -118,9 +121,6 @@ impl View {
         self.sort_by.is_some()
     }
 }
-
-/// How many rows Recent shows: a working list, not an archive, so it's capped.
-pub const RECENT_LIMIT: usize = 50;
 
 fn status_view(name: &str, status: Status) -> View {
     View {
@@ -154,20 +154,6 @@ pub fn builtin_status_views() -> Vec<View> {
         status_view("\u{1fa92} Shaving", Status::Shaving),
         status_view("\u{1f411} Shorn", Status::Shorn),
     ]
-}
-
-pub fn recent_view() -> View {
-    View {
-        name: "\u{1f552} Recent".into(),
-        key: "recent".into(),
-        status: None,
-        builtin: true,
-        pinned: true,
-        spec: FilterSpec::default(),
-        sort_by: Some(SortField::Updated),
-        sort_dir: SortDir::Desc,
-        limit: Some(RECENT_LIMIT),
-    }
 }
 
 /// The inbox: a flat list of every yak carrying a `needs` value (awaiting a
@@ -279,17 +265,22 @@ pub fn doks_view() -> View {
 /// flat row/count paths branch on it.
 pub const ALL_KEY: &str = "all";
 
+/// The key the Recent view had before it merged into All (yaks-7350): a
+/// saved views file that names it keeps its place and pin as All's.
+pub const RECENT_KEY: &str = "recent";
+
 /// The All view: everything, flat, newest change first (yaks), then the
-/// documents in the Doks's order. Unpinned (Joel, decision 3 of the design):
-/// reach it from `v`, or through the query chip's count; Recent stays the
-/// everyday list. Its spec lists every status, so a flat list keeps dead yaks.
+/// documents in the Doks's order, with no row cap. Pinned, beside the status
+/// views: Recent merged into it (yaks-7350, Joel 2026-11-27, overriding
+/// decisions 3 and 7 of the tui-model design). Its spec lists every status,
+/// so a flat list keeps dead yaks.
 pub fn all_view() -> View {
     View {
         name: "\u{1f9fa} All".into(),
         key: ALL_KEY.into(),
         status: None,
         builtin: true,
-        pinned: false,
+        pinned: true,
         spec: FilterSpec {
             statuses: vec![Status::Hairy, Status::Shaving, Status::Shorn, Status::Dead],
             ..Default::default()
@@ -302,13 +293,12 @@ pub fn all_view() -> View {
 
 pub fn default_views() -> Vec<View> {
     let mut v = builtin_status_views();
-    v.push(recent_view());
+    v.push(all_view());
     v.push(inbox_view());
     v.push(due_view());
     v.push(working_set_view());
     v.push(doks_view());
     v.push(sheds_view());
-    v.push(all_view());
     v
 }
 

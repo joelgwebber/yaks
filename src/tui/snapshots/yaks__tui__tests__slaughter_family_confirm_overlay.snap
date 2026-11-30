@@ -1,9 +1,9 @@
 ---
 source: src/tui/tests.rs
-assertion_line: 195
+assertion_line: 199
 expression: "draw(&app, 72, 14)"
 ---
- 🦬  Hairy (2)   🪒  Shaving (1)   🐑  Shorn (1)   🕒  Recent (4)   ⭐  Starr
+ 🦬  Hairy (2)   🪒  Shaving (1)   🐑  Shorn (1)   🧺  All (4)   ⭐  Starred
 
  a0   p2 task     🦬  Root A
    a1 p3 task     🦬  Child A1

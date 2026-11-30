@@ -245,6 +245,46 @@ pub(crate) fn tags_row(label: &str, value: &str) -> DLine {
     row
 }
 
+/// Frontmatter fields as field rows, the one renderer behind a document's
+/// header and a yak's unmodeled fields: `key:` in the label column, then a
+/// scalar, or a list of scalars joined with `, ` (tags in the tag style, as
+/// every surface shows them). A value a row can't flatten (a list of maps,
+/// a block) shows its YAML lines as written.
+pub(crate) fn field_rows(fields: &crate::fields::Fields) -> Vec<DLine> {
+    use crate::fields::Value;
+    let scalars = |items: &[Value]| {
+        items
+            .iter()
+            .map(|i| i.as_str().map(String::from))
+            .collect::<Option<Vec<_>>>()
+    };
+    let mut out = Vec::new();
+    for (key, value) in fields.iter() {
+        let label = format!("{key}:");
+        let flat = value.as_ref().and_then(|v| match v {
+            Value::Null => Some(String::new()),
+            Value::List(items) if key == "tags" => {
+                scalars(items).map(|v| crate::model::tags_display(&v))
+            }
+            Value::List(items) => scalars(items).map(|v| v.join(", ")),
+            Value::Map(_) => None,
+            other => other.as_str().map(String::from),
+        });
+        match flat {
+            Some(v) if key == "tags" => out.push(tags_row(&label, &v)),
+            Some(v) => out.push(field(&label, &v)),
+            None => {
+                for l in fields.raw(key).unwrap_or("").split('\n') {
+                    let mut row = field("", l.trim_end());
+                    row.text = l.trim_end().to_string();
+                    out.push(row);
+                }
+            }
+        }
+    }
+    out
+}
+
 fn field(label: &str, value: &str) -> DLine {
     DLine {
         text: format!("{label:<13}{value}"),
@@ -426,9 +466,9 @@ pub fn build_at(
         }
         prefixes.len() > 1
     };
+    // The id is the pane shell's header (`render::yak_header`), fixed above
+    // these rows, as a document's path is above its frontmatter.
     let mut out = vec![
-        section(&format!("Task: {}", task.id)),
-        empty(),
         field("Title:", &task.title),
         field(
             "Status:",
@@ -624,18 +664,7 @@ pub fn build_at(
     if !other.is_empty() {
         out.push(empty());
         out.push(section("Other fields:"));
-        for line in other.lines() {
-            out.push(DLine {
-                text: format!("  {line}"),
-                kind: Kind::Field,
-                links: vec![],
-                md: vec![],
-                cont: false,
-                src: None,
-                nowrap: None,
-                image: None,
-            });
-        }
+        out.extend(field_rows(&other));
     }
 
     out.extend(body_rows(task, &known, clock, width, edit, images));
@@ -1245,7 +1274,8 @@ mod detail_tests {
         ];
         let lines = build(&all[0], &all);
         let text: Vec<&str> = lines.iter().map(|l| l.text.as_str()).collect();
-        assert_eq!(text[0], "Task: yak-0001");
+        // The id is the pane shell's header, not a row of its own.
+        assert_eq!(text[0], "Title:       title yak-0001");
         assert!(text.iter().any(|l| l.starts_with("Status:")));
         assert!(
             text.iter()
@@ -1357,7 +1387,8 @@ mod detail_tests {
             .map(|l| l.text.clone())
             .collect();
         assert!(!plain.iter().any(|l| l == "Other fields:"));
-        // Non-empty: verbatim raw frontmatter lines under a section header.
+        // Non-empty: the fields as field rows, the renderer a dok's
+        // frontmatter uses (yaks-fe9b), under a section header.
         for (k, v) in
             crate::fields::Fields::parse("assignee: alice\nreviewers:\n- bob").raw_entries()
         {
@@ -1369,9 +1400,9 @@ mod detail_tests {
             .iter()
             .position(|l| l == "Other fields:")
             .expect("Other fields section present");
-        assert_eq!(text[sec + 1], "  assignee: alice");
-        assert_eq!(text[sec + 2], "  reviewers:");
-        assert_eq!(text[sec + 3], "  - bob");
+        assert_eq!(text[sec + 1], "assignee:    alice");
+        assert_eq!(text[sec + 2], "reviewers:   bob");
+        assert_eq!(text.len(), sec + 3);
         // The section carries no link targets (read-only).
         assert!(lines[sec + 1].links.is_empty());
     }

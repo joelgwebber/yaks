@@ -1,10 +1,11 @@
 ---
 source: src/tui/doks_tab.rs
+assertion_line: 1260
 expression: "draw(&app, 150, 26)"
 ---
- 🦬  Hairy (1)   🪒  Shaving (0)   🐑  Shorn (0)   🕒  Recent (1)   ⭐  Starred (0)   📖  Doks (4)   🛖  Sheds (…)
+ 🦬  Hairy (1)   🪒  Shaving (0)   🐑  Shorn (0)   🧺  All (7)   ⭐  Starred (0)   📖  Doks (4)   🛖  Sheds (…)
 
- Cut a release         howto                  doks/│ 📖  doks/topics/vector-search.md  topic
+ Cut a release         howto                  doks/│  📖  doks/topics/vector-search.md  topic
  Full-text search      topic    #search       doks/│ type:        topic
  Vector search in Pos  topic    #databases #  doks/│ title:       Vector search in Postgres
  TUI layout            note     #tui          yaks/│ description: pgvector, indexes and when to use them.

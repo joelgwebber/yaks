@@ -462,7 +462,7 @@ static BINDINGS: &[Binding] = &[
     bind_row(Yak, &[k(Enter)], PaneOpen, "Show detail pane", hint("Enter:detail")),
     bind_row(Yak, &[c('h'), k(Left)], TreeLeft, "Collapse the row, else go to its parent (tree views)", NoHint),
     bind_row(Yak, &[c('l'), k(Right)], TreeRight, "Expand the row, else go to its first child (tree views)", NoHint),
-    bind_row(Yak, &[c('F')], FamilyCycle, "Cycle the family scope (tree views)", hint("F:family")),
+    bind_row(Yak, &[c('F')], FamilyCycle, "Cycle the family scope of a tree view: lone, remaining (the default, ~remaining), all", hint("F:family")),
     bind_row(Yak, &[c(' ')], TreeToggle, "Collapse / expand subtree", NoHint),
     bind_row(Yak, &[c('m')], YakMark, "Mark / unmark row (multi-select)", NoHint),
     bind_row(Yak, &[c('`')], ViewPick, "View picker", hint("`:views")),

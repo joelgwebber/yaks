@@ -1,10 +1,11 @@
 ---
 source: src/tui/sheds_tab.rs
+assertion_line: 1084
 expression: "draw(&app, 120, 14)"
 ---
- 🦬  Hairy (0)   🪒  Shaving (4)   🐑  Shorn (2)   🕒  Recent (6)   ⭐  Starred (0)   📖  Doks (0)   🛖  Sheds (4)
+ 🦬  Hairy (0)   🪒  Shaving (4)   🐑  Shorn (2)   🧺  All (7)   ⭐  Starred (0)   📖  Doks (0)   🛖  Sheds (4)
 
-◂ walk-1  active · 9m ago
+◂  🛖  walk-1  active · 9m ago
 │ branch work/walk-1 @ 47076b0 (9m ago)
 │
 │ Yaks: 1 shaving · 1 recent

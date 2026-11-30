@@ -7,8 +7,7 @@
 //!   the page's rows and [`Viewport`]. Where it has been is not its own (the
 //!   app's one history, [`super::history`], holds that), nor is what it finds: the search register (`App::register`, yaks-c215) is
 //!   handed in, so every page searches the same text.
-//! - [`Viewport`] is the scroll geometry: the rows a page shows, and how many
-//!   of them a pinned header takes once scrolled.
+//! - [`Viewport`] is the scroll geometry: the rows a page shows.
 //! - The free functions ([`yank_text`], [`link_dest`], [`hscroll_step`]) are
 //!   the parts a host may use without the state.
 //!
@@ -31,20 +30,13 @@ pub(crate) const HSCROLL_STEP: usize = 8;
 pub(crate) struct Viewport {
     /// Rows the page area has.
     pub(crate) page: usize,
-    /// Rows a pinned header takes once the page is scrolled (0 for none).
-    pub(crate) pinned: usize,
 }
 
 impl Viewport {
-    /// Content rows visible at `scroll`: the whole page at the top, less the
-    /// pinned header once scrolled.
-    pub(crate) fn rows_shown(&self, scroll: usize) -> usize {
-        let page = self.page.max(1);
-        if scroll == 0 {
-            page
-        } else {
-            page.saturating_sub(self.pinned).max(1)
-        }
+    /// Content rows visible at `scroll`: the whole page, whatever the
+    /// scroll (a pane's header sits above the page, never in it).
+    pub(crate) fn rows_shown(&self, _scroll: usize) -> usize {
+        self.page.max(1)
     }
 
     /// Furthest `n` rows can scroll: far enough that a blank row sits below
@@ -533,7 +525,7 @@ mod tests {
         ]
     }
 
-    const VP: Viewport = Viewport { page: 3, pinned: 0 };
+    const VP: Viewport = Viewport { page: 3 };
 
     #[test]
     fn the_cursor_steps_and_clamps_and_scrolls_into_view() {

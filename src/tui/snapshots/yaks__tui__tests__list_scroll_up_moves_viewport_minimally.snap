@@ -1,8 +1,9 @@
 ---
 source: src/tui/tests.rs
+assertion_line: 4330
 expression: after
 ---
- 🦬  Hairy (30)   🪒  Shaving (0)   🐑  Shorn (0)   🕒  Recent (
+ 🦬  Hairy (30)   🪒  Shaving (0)   🐑  Shorn (0)   🧺  All (30)
 
  t17  p3 task     🦬  task 17
  t18  p3 task     🦬  task 18

@@ -7,8 +7,8 @@ use super::linenav::{self, LineNav, Viewport};
 use super::*;
 
 impl App {
-    /// The detail pane's scroll geometry: its page (less the peek pane,
-    /// [`App::detail_has_peek`]), less the pinned header once scrolled.
+    /// The detail pane's scroll geometry: its page less the pane shell's
+    /// header and the peek pane ([`App::detail_has_peek`]), as a document's.
     pub(crate) fn detail_viewport(&self) -> Viewport {
         let peek = if self.detail_has_peek() {
             super::follow::PEEK_ROWS
@@ -16,8 +16,10 @@ impl App {
             0
         };
         Viewport {
-            page: self.detail_page.saturating_sub(peek) as usize,
-            pinned: PINNED_ROWS as usize,
+            page: self
+                .detail_page
+                .saturating_sub(PANE_HEADER_ROWS + peek)
+                .max(1) as usize,
         }
     }
 
@@ -245,8 +247,8 @@ impl App {
         });
     }
 
-    /// Detail content rows visible at `scroll`: the whole pane at the top, one
-    /// fewer once scrolled (the sticky header and its rule take the top rows).
+    /// Detail content rows visible at `scroll`: the pane less its header row,
+    /// at every scroll.
     pub(crate) fn detail_rows_shown(&self, scroll: u16) -> usize {
         self.detail_viewport().rows_shown(scroll as usize)
     }
@@ -260,8 +262,7 @@ impl App {
 
     /// Move `detail.scroll` the minimum needed so `line` sits inside the detail
     /// viewport; leave it untouched when the line is already visible. The last
-    /// line also keeps a blank row beneath it, and the viewport shrinks by one
-    /// row once scrolled (sticky header), which this accounts for.
+    /// line also keeps a blank row beneath it.
     pub(crate) fn scroll_line_into_view(&mut self, line: u16) {
         let (n, scroll) = (self.detail_line_count(), self.detail.scroll as usize);
         self.detail.scroll = self

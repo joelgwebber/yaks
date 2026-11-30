@@ -13,10 +13,7 @@ use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
 use ratatui::Frame;
-use ratatui::layout::{Constraint, Layout, Rect};
-use ratatui::style::{Color, Modifier, Style};
-use ratatui::text::{Line, Span};
-use ratatui::widgets::Paragraph;
+use ratatui::layout::Rect;
 use ratatui_image::picker::Picker;
 use ratatui_image::sliced::{SignedPosition, SlicedImage, SlicedProtocol};
 use ratatui_image::{FilterType, Resize};
@@ -153,18 +150,10 @@ impl ImageView {
 /// A cyan header naming the file and its pixel size, then the window of the
 /// image the zoom and pan show of the rest of the pane.
 pub(crate) fn render_image(v: &ImageView, frame: &mut Frame, area: Rect) {
-    let [head, body] = Layout::vertical([Constraint::Length(1), Constraint::Min(0)]).areas(area);
     let (w, h) = v.dims();
-    frame.render_widget(
-        Paragraph::new(Line::from(vec![
-            Span::styled(
-                format!("🖼 {}", v.target),
-                Style::new().fg(Color::Cyan).add_modifier(Modifier::BOLD),
-            ),
-            Span::styled(format!("  image {w}×{h}"), Style::new().fg(Color::DarkGray)),
-        ])),
-        head,
-    );
+    let header =
+        super::render::plain_header("🖼", v.target.clone(), format!("image {w}×{h}"), false);
+    let body = super::render::pane_shell(frame, area, &header);
     v.render(frame, body);
 }
 
@@ -268,7 +257,7 @@ fn build_inline(app: &App, slot: &detail::ImageSlot) -> Option<SlicedProtocol> {
 
 /// Paint the inline images that intersect the visible rows of a pane (the
 /// detail pane, or the document viewer) over the blank rows the layout
-/// reserved for them. `area` is the content area (below any pinned header);
+/// reserved for them. `area` is the content area (below the pane's header row);
 /// `lines` are the pane's rows, scrolled `scroll` rows. An image
 /// partly scrolled out of view is clipped at the pane edge by `SlicedImage`
 /// (kitty and half-blocks skip rows, sixel drops bands, iTerm2 draws row

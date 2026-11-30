@@ -290,8 +290,6 @@ pub(crate) fn render_attachment(
     frame: &mut Frame,
     area: Rect,
 ) {
-    let [head, body] = Layout::vertical([Constraint::Length(1), Constraint::Min(0)]).areas(area);
-    let kind = v.kind_label();
     let icon = match v.doc {
         super::handlers::DocKind::Attachment | super::handlers::DocKind::Member => "📎",
         super::handlers::DocKind::Code { .. } => "{ }",
@@ -303,30 +301,31 @@ pub(crate) fn render_attachment(
         .as_ref()
         .map(|r| format!("@{}", &r[..r.len().min(7)]))
         .unwrap_or_default();
-    frame.render_widget(
-        Paragraph::new(Line::from(vec![
-            Span::styled(
-                format!("{icon} {}{pin}", v.target),
-                Style::new().fg(Color::Cyan).add_modifier(Modifier::BOLD),
-            ),
-            Span::styled(format!("  {kind}"), Style::new().fg(Color::DarkGray)),
-            // A range link's view (yaks-15dc): which lines, and how to widen.
-            Span::styled(
-                match v.range {
-                    Some(((a, b), true)) => format!("  lines {a}\u{2013}{b} \u{b7} w whole file"),
-                    Some(((a, b), false)) => format!("  w lines {a}\u{2013}{b}"),
-                    None => String::new(),
-                },
-                Style::new().fg(Color::Yellow),
-            ),
-            Span::raw(if app.is_starred(&v.target) {
-                " \u{2b50}"
+    let mut chips = vec![Span::styled(
+        format!("  {}", v.kind_label()),
+        Style::new().fg(Color::DarkGray),
+    )];
+    // A range link's view (yaks-15dc): which lines, and how to widen.
+    if let Some(((a, b), on)) = v.range {
+        chips.push(Span::styled(
+            if on {
+                format!("  lines {a}\u{2013}{b} \u{b7} w whole file")
             } else {
-                ""
-            }),
-        ])),
-        head,
-    );
+                format!("  w lines {a}\u{2013}{b}")
+            },
+            Style::new().fg(Color::Yellow),
+        ));
+    }
+    let header = PaneHeader {
+        glyph: icon.to_string(),
+        name: format!("{}{pin}", v.target),
+        name_style: Style::new().fg(Color::Cyan),
+        chips,
+        title: None,
+        starred: app.is_starred(&v.target),
+        not_listed: false,
+    };
+    let body = pane_shell(frame, area, &header);
     v.width.set(body.width);
     let rows = app.viewer_rows(v, body.width);
     // The peek pane under the page (yaks-7395): what the link under the
@@ -1148,49 +1147,120 @@ pub(crate) fn list_item<'a>(
     ListItem::new(Line::from(spans))
 }
 
-/// A one-line sticky summary of the task — status emoji, id, type, priority,
-/// title, star — pinned above the detail content when it has scrolled past the
-/// frontmatter, so you never lose track of which yak you're reading. Filled with
-/// a faint background band so it reads as a header rather than a content row.
-pub(crate) fn pinned_header_line(task: &Task, starred: bool, width: u16) -> Line<'static> {
+/// What a pane's header row says, supplied by the subject's kind: the one
+/// pane shell (design section 10) draws it for a yak and a document alike
+/// ([`pane_header`]).
+pub(crate) struct PaneHeader {
+    /// The kind's glyph: a yak's status emoji, `📖` a farm document, `📎` an
+    /// attachment, `{ }` a code file.
+    pub glyph: String,
+    /// Its name: a yak's id, a document's path (with any `@sha` pin).
+    pub name: String,
+    pub name_style: Style,
+    /// What the kind adds after the name: a yak's type and priority, a
+    /// document's kind, a range view's lines.
+    pub chips: Vec<Span<'static>>,
+    /// A yak's title, bold; truncated first when the row is narrow.
+    pub title: Option<String>,
+    pub starred: bool,
+    /// Shown from outside the list (a followed link the list lacks).
+    pub not_listed: bool,
+}
+
+/// The header for yak `task`: status emoji, id, type, priority, title.
+pub(crate) fn yak_header(task: &Task, starred: bool) -> PaneHeader {
+    PaneHeader {
+        glyph: task.status.emoji().to_string(),
+        name: task.id.clone(),
+        name_style: Style::new().fg(Color::Blue),
+        chips: vec![
+            Span::styled(format!("  {:8}", task.kind), Style::new().fg(Color::Cyan)),
+            Span::raw(" "),
+            Span::styled(format!("p{}", task.priority), priority_style(task.priority)),
+            Span::raw("  "),
+        ],
+        title: Some(task.title.clone()),
+        starred,
+        not_listed: false,
+    }
+}
+
+/// The one pane shell (design section 10): `header`, the kind's, on the top
+/// row of `area`, fixed while the body scrolls; returns the body's area
+/// below it. Every subject the pane shows goes through it: a yak, a shed, a
+/// text file, an image, a directory, a commit.
+pub(crate) fn pane_shell(frame: &mut Frame, area: Rect, header: &PaneHeader) -> Rect {
+    let [head, body] = Layout::vertical([Constraint::Length(1), Constraint::Min(0)]).areas(area);
+    frame.render_widget(Paragraph::new(pane_header(header, head.width)), head);
+    body
+}
+
+/// A header with just a glyph, a name (cyan) and one dim chip: what a
+/// directory, a commit, an image or a shed says about itself.
+pub(crate) fn plain_header(glyph: &str, name: String, chip: String, starred: bool) -> PaneHeader {
+    PaneHeader {
+        glyph: glyph.to_string(),
+        name,
+        name_style: Style::new().fg(Color::Cyan),
+        chips: vec![Span::styled(
+            format!("  {chip}"),
+            Style::new().fg(Color::DarkGray),
+        )],
+        title: None,
+        starred,
+        not_listed: false,
+    }
+}
+
+/// A pane's header row, the one renderer every subject's header goes
+/// through: glyph, name, the kind's chips, the title, then the star at the
+/// right edge, on the faint band so it reads as a header rather than a
+/// content row.
+pub(crate) fn pane_header(h: &PaneHeader, width: u16) -> Line<'static> {
     let bg = toque::theme::band();
-    let w = width as usize;
-    let emoji = task.status.emoji(); // display width 2
-    let type_s = format!("{:8}", task.kind);
-    let pri_s = format!("p{}", task.priority);
-    let star = if starred { " \u{2b50}" } else { "" };
-    let star_w = disp_width(star);
-
-    // Left cluster: " 🪒 yaks-b517  feature  p2  "
-    let left_plain = format!(" {emoji} {}  {type_s} {pri_s}  ", task.id);
-    let left_w = disp_width(&left_plain);
-    let title_avail = w.saturating_sub(left_w + star_w);
-    let title = truncate_disp(&task.title, title_avail);
-    let pad = w.saturating_sub(left_w + disp_width(&title) + star_w);
-
     let band = Style::new().bg(bg);
+    let w = width as usize;
+    let star = if h.starred { " \u{2b50}" } else { "" };
+    let note = if h.not_listed {
+        "  not in this list"
+    } else {
+        ""
+    };
     let mut spans = vec![
-        Span::styled(format!(" {emoji} "), band),
-        Span::styled(task.id.clone(), band.fg(Color::Blue)),
-        Span::styled("  ".to_string(), band),
-        Span::styled(type_s, band.fg(Color::Cyan)),
-        Span::styled(" ".to_string(), band),
-        Span::styled(pri_s, priority_style(task.priority).bg(bg)),
-        Span::styled("  ".to_string(), band),
-        Span::styled(title, band.add_modifier(Modifier::BOLD)),
+        Span::styled(format!(" {} ", h.glyph), band),
+        Span::styled(
+            h.name.clone(),
+            h.name_style.bg(bg).add_modifier(Modifier::BOLD),
+        ),
     ];
+    spans.extend(
+        h.chips
+            .iter()
+            .map(|s| Span::styled(s.content.clone(), s.style.bg(bg))),
+    );
+    let used: usize = spans.iter().map(|s| disp_width(&s.content)).sum();
+    let right_w = disp_width(star) + disp_width(note);
+    if let Some(title) = &h.title {
+        let title = truncate_disp(title, w.saturating_sub(used + right_w));
+        spans.push(Span::styled(title, band.add_modifier(Modifier::BOLD)));
+    }
+    if !note.is_empty() {
+        spans.push(Span::styled(note, band.fg(Color::DarkGray)));
+    }
+    let used: usize = spans.iter().map(|s| disp_width(&s.content)).sum();
+    let pad = w.saturating_sub(used + disp_width(star));
     if pad > 0 {
         spans.push(Span::styled(" ".repeat(pad), band));
     }
-    if starred {
-        spans.push(Span::styled(star.to_string(), band));
+    if h.starred {
+        spans.push(Span::styled(star, band));
     }
     Line::from(spans)
 }
 
-/// Rows the pinned detail header occupies: the one-line summary plus the rule
-/// under it. `App::detail_rows_shown` subtracts this from the viewport.
-pub(crate) const PINNED_ROWS: u16 = 2;
+/// Rows the pane shell's header takes above any subject's body
+/// ([`pane_shell`]); a viewport's page is the pane's height less it.
+pub(crate) const PANE_HEADER_ROWS: u16 = 1;
 
 pub(crate) fn render_detail(app: &App, frame: &mut Frame, area: Rect) {
     let focused = app.focus == Focus::Detail;
@@ -1204,21 +1274,10 @@ pub(crate) fn render_detail(app: &App, frame: &mut Frame, area: Rect) {
     // Capture the content width so the row-indexed model (and event handlers)
     // wrap to exactly what's rendered here.
     app.detail_width.set(area.width);
-    // When scrolled past the frontmatter, reserve the top two rows for a sticky
-    // header and a dim rule under it, and push the content down by both
-    // (nothing is hidden — the pin adds rows rather than overlaying them).
-    // `App::detail_rows_shown` mirrors this arithmetic (PINNED_ROWS).
-    let pinned = app.detail.scroll > 0 && area.height > PINNED_ROWS;
-    let content_area = if pinned {
-        Rect {
-            x: area.x,
-            y: area.y + PINNED_ROWS,
-            width: area.width,
-            height: area.height - PINNED_ROWS,
-        }
-    } else {
-        area
-    };
+    // The shell's header names the yak, and says when the list lacks it.
+    let mut header = yak_header(task, app.is_starred(&task.id));
+    header.not_listed = app.pane_yak_id().is_some();
+    let content_area = pane_shell(frame, area, &header);
     let lines = app.detail_dlines();
     // The peek pane under the lines (yaks-a004), as under a dok: what the
     // link under the cursor names, read by `links::peek`.
@@ -1265,19 +1324,6 @@ pub(crate) fn render_detail(app: &App, frame: &mut Frame, area: Rect) {
             rendered[i] = Line::default();
         }
     }
-    // A yak the pane shows from outside the list says so on its header row
-    // (the pinned one, once the first has scrolled off).
-    let not_listed = || {
-        Span::styled(
-            "  not in this list",
-            Style::new().fg(Color::DarkGray).add_modifier(Modifier::DIM),
-        )
-    };
-    if app.pane_yak_id().is_some() && !pinned {
-        if let Some(first) = rendered.first_mut() {
-            first.spans.push(not_listed());
-        }
-    }
     // No wrap: link/match highlight columns must stay valid. (Rows of a
     // no-wrap block are clipped to the pane by `render_dline`.)
     let p = Paragraph::new(rendered).scroll((app.detail.scroll, 0));
@@ -1286,25 +1332,6 @@ pub(crate) fn render_detail(app: &App, frame: &mut Frame, area: Rect) {
     if let Some(be) = app.block_edit() {
         let at = blockedit::render_block_editor(be, &lines, app.detail.scroll, frame, content_area);
         app.hits.borrow_mut().block_editor = at;
-    }
-    if pinned {
-        let mut header = pinned_header_line(task, app.is_starred(&task.id), area.width);
-        if app.pane_yak_id().is_some() {
-            header.spans.push(not_listed());
-        }
-        frame.render_widget(Paragraph::new(header), Rect { height: 1, ..area });
-        let rule = Line::from(Span::styled(
-            "\u{2500}".repeat(area.width as usize),
-            Style::new().fg(Color::DarkGray),
-        ));
-        frame.render_widget(
-            Paragraph::new(rule),
-            Rect {
-                y: area.y + 1,
-                height: 1,
-                ..area
-            },
-        );
     }
 }
 

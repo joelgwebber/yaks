@@ -1,8 +1,9 @@
 ---
 source: src/tui/tests.rs
+assertion_line: 7411
 expression: frame
 ---
- 🦬  Hairy (0)   🪒  Shaving (0)   🐑  Shorn (0)   🕒  Recent (0)   ⭐  Starred (0)   📖  Doks (0)   🛖  Sh
+ 🦬  Hairy (0)   🪒  Shaving (0)   🐑  Shorn (0)   🧺  All (0)   ⭐  Starred (0)   📖  Doks (0)   🛖  Sheds
 
 No tasks.
 

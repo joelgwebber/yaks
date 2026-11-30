@@ -493,13 +493,8 @@ pub(crate) fn render_farm_footer(app: &App, frame: &mut Frame, area: Rect) -> Re
 /// the shed in the list, where every yak key works on them; the pane does not
 /// repeat them as a list it cannot act on (yaks-cc2a).
 fn detail_lines(s: &Shed, now: chrono::DateTime<chrono::Utc>) -> Vec<Line<'static>> {
-    let mut lines: Vec<Line<'static>> = vec![Line::from(vec![
-        Span::styled(
-            s.name.clone(),
-            Style::new().fg(Color::Cyan).add_modifier(Modifier::BOLD),
-        ),
-        Span::raw(format!("  {}", sheds::status_text(s, now))),
-    ])];
+    // The name and liveness are the pane shell's header.
+    let mut lines: Vec<Line<'static>> = Vec::new();
     if let Some(c) = &s.checkpoint {
         lines.push(Line::from(vec![Span::styled(c.line(now), dim())]));
     }
@@ -530,6 +525,13 @@ pub(crate) fn render_shed_detail(app: &App, frame: &mut Frame, area: Rect) {
     let (Some(snap), Some(s)) = (&app.sheds.snapshot, app.selected_shed()) else {
         return;
     };
+    let header = super::render::plain_header(
+        "\u{1f6d6}",
+        s.name.clone(),
+        sheds::status_text(s, snap.report.now),
+        false,
+    );
+    let area = super::render::pane_shell(frame, area, &header);
     let visible: Vec<Line> = detail_lines(s, snap.report.now)
         .into_iter()
         .take(area.height as usize)

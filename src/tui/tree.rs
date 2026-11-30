@@ -39,13 +39,93 @@ pub enum RowKind {
     Place,
 }
 
-impl Item<'_> {
-    pub fn kind(&self) -> RowKind {
+/// A row's subject by its one name, which is also what the pane shows it by
+/// and what history finds it again by (design section 10: one row type,
+/// keyed by the subject's link destination). Every farm document, a yak
+/// included, is its [`crate::links::dest`]: a yak's id, `/doks/x.md`,
+/// `/sources/<name>.md`, `t0/shot.png`, `code:src/a.rs`, `commit:<sha>`. A
+/// shed is no farm document and has no destination: it is its actor's name.
+#[derive(Clone, PartialEq, Eq, Hash, Debug)]
+pub enum Key {
+    Dest(String),
+    Shed(String),
+}
+
+impl Key {
+    /// A farm file's key: its destination, `/<path>`.
+    pub fn farm(path: &str) -> Key {
+        let link = crate::links::Link::Farm {
+            path: path.to_string(),
+            rev: None,
+            anchor: None,
+        };
+        Key::Dest(crate::links::dest(&link).unwrap_or_else(|| format!("/{path}")))
+    }
+
+    /// What a notification calls it: a yak's id, a farm path without its
+    /// leading `/` (as the viewer names it), any other destination as
+    /// written, a shed's name.
+    pub fn label(&self) -> &str {
         match self {
-            Item::Yak(_) => RowKind::Yak,
-            Item::Doc(_) => RowKind::Doc,
-            Item::Shed(_) => RowKind::Shed,
-            Item::Place(_) => RowKind::Place,
+            Key::Dest(d) => d.strip_prefix('/').unwrap_or(d),
+            Key::Shed(name) => name,
+        }
+    }
+
+    /// The destination, for a farm document.
+    pub fn dest(&self) -> Option<&str> {
+        match self {
+            Key::Dest(d) => Some(d),
+            Key::Shed(_) => None,
+        }
+    }
+
+    /// The yak's id, when the key names a yak: see [`yak_dest`].
+    pub fn yak_id(&self) -> Option<&str> {
+        self.dest().filter(|d| yak_dest(d))
+    }
+}
+
+/// Whether destination `dest` names a yak: a bare token, with no `/` or `:`
+/// (`links::dest` writes every other kind with one). A yak that is gone keeps
+/// its id, so it still reads as a yak, one that is not there.
+pub fn yak_dest(dest: &str) -> bool {
+    !dest.is_empty() && !dest.contains(['/', ':'])
+}
+
+impl Item<'_> {
+    /// Which keys apply to the row: a yak's (the kind with a lifecycle), a
+    /// document's (any other registry kind), a starred place's (no kind) or
+    /// a shed's. Read off [`Item::doc_kind`], so a key follows what the row
+    /// is, not which view lists it.
+    pub fn kind(&self) -> RowKind {
+        match (self, self.doc_kind()) {
+            (Item::Shed(_), _) => RowKind::Shed,
+            (_, Some(k)) if k.has(crate::kinds::Cap::Lifecycle) => RowKind::Yak,
+            (_, Some(_)) => RowKind::Doc,
+            (_, None) => RowKind::Place,
+        }
+    }
+
+    /// The row's [`Key`]: the one name every part of the TUI finds it by.
+    pub fn key(&self) -> Key {
+        match self {
+            Item::Yak(t) => Key::Dest(t.id.clone()),
+            Item::Doc(e) => Key::farm(&e.path),
+            Item::Place(d) => Key::Dest(d.to_string()),
+            Item::Shed(s) => Key::Shed(s.name.clone()),
+        }
+    }
+
+    /// The document kind of the registry (`crate::kinds`) the row is: a yak,
+    /// a dok, a session note, a source or a release. `None` for a shed and
+    /// for a starred place (an attachment, a directory, a code file, a
+    /// commit), which no kind owns.
+    pub fn doc_kind(&self) -> Option<&'static crate::kinds::Kind> {
+        match self {
+            Item::Yak(_) => Some(&crate::kinds::YAK),
+            Item::Doc(e) => Some(e.doc_kind()),
+            Item::Shed(_) | Item::Place(_) => None,
         }
     }
 }
@@ -201,13 +281,8 @@ impl<'a> Row<'a> {
         Row::of(Item::Doc(entry))
     }
 
-    /// A depth-0, non-ghost, childless row for a starred place, by its link
-    /// destination.
-    pub fn place(dest: &'a str) -> Row<'a> {
-        Row::of(Item::Place(dest))
-    }
-
-    fn of(item: Item<'a>) -> Row<'a> {
+    /// A depth-0, non-ghost, childless row of any kind.
+    pub fn of(item: Item<'a>) -> Row<'a> {
         Row {
             item,
             depth: 0,
@@ -694,5 +769,37 @@ mod tests {
         assert!(d("kind:dok type:topic tag:hvac") && !d("kind:yak"));
         assert!(d("path:doks/topics") && d("heat"));
         assert!(query_matches(Item::Place("doks/a%20b.md"), "b.md"));
+    }
+
+    /// yaks-fe9b: one row identity. Every farm document's key is its link
+    /// destination, the same string the pane and a star name it by; a dok
+    /// row and a starred place naming the same file are one key; the kind
+    /// comes from the registry.
+    #[test]
+    fn every_row_is_keyed_by_its_link_destination() {
+        let y = t("yaks-0001", Status::Hairy, None);
+        let e = DoksEntry {
+            path: "doks/a b.md".into(),
+            title: "A".into(),
+            kind: "note".into(),
+            tags: vec![],
+            group: crate::tui::doks_tab::DocGroup::Dok,
+            text: String::new(),
+        };
+        let yak = Item::Yak(&y);
+        let dok = Item::Doc(&e);
+        assert_eq!(yak.key(), Key::Dest("yaks-0001".into()));
+        assert_eq!(yak.key().yak_id(), Some("yaks-0001"));
+        assert_eq!(dok.key(), Key::Dest("/doks/a%20b.md".into()));
+        assert_eq!(dok.key(), Item::Place("/doks/a%20b.md").key());
+        assert_eq!(dok.key().yak_id(), None);
+        assert_eq!(dok.key().label(), "doks/a%20b.md");
+        assert_eq!(yak.doc_kind(), Some(&crate::kinds::YAK));
+        assert_eq!(dok.doc_kind(), Some(&crate::kinds::DOK));
+        assert_eq!(Item::Place("t0/a.png").doc_kind(), None);
+        // Which keys apply follows the kind: lifecycle is a yak's.
+        assert_eq!(yak.kind(), RowKind::Yak);
+        assert_eq!(dok.kind(), RowKind::Doc);
+        assert_eq!(Item::Place("commit:abc").kind(), RowKind::Place);
     }
 }

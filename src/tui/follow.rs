@@ -982,7 +982,7 @@ mod tests {
         let (proj, mut app) = on_hub();
         tab_to(&mut app, "sources/2026-10-22-1a2b3c4d.md");
         enter_key(&mut app);
-        assert!(matches!(viewer(&app).doc, DocKind::Source));
+        assert_eq!(viewer(&app).doc.kind(), Some(&crate::kinds::SOURCE));
         press(&mut app, "o");
         tab_to(&mut app, "yaks-0001/run.log");
         enter_key(&mut app);

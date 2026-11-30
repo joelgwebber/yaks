@@ -30,8 +30,9 @@ impl App {
             .unwrap_or(view::FamilyScope::DEFAULT)
     }
 
-    /// Cycle the active view's family scope (the `F` key): auto -> lone ->
-    /// remaining -> all -> auto. Flat/working-set views have no tree, so it's a
+    /// Cycle the active view's family scope (the `F` key): lone -> remaining
+    /// -> all -> lone, with remaining, the default, kept as no override (so it
+    /// reads `~remaining`). Flat/working-set views have no tree, so it's a
     /// no-op there with a hint.
     pub(crate) fn cycle_family_scope(&mut self) {
         let v = self.active_view();
@@ -144,7 +145,7 @@ impl App {
         if v.key == view::DOKS_KEY {
             return self.doks_count();
         }
-        // Flat views (Recent/Inbox/custom sorted) count via the flat predicate
+        // Flat views (All/Inbox/custom sorted) count via the flat predicate
         // so facets the tree ignores for pruning — notably `needs_only` — are
         // honored (an Inbox tab shows the awaiting-a-human count, not the farm
         // size). Mirrors `flat_rows`: the spec's status scope, respect the row
@@ -218,33 +219,23 @@ impl App {
     /// file, a commit), each in star order. A star that no longer resolves
     /// (a deleted yak or file) is skipped.
     pub(crate) fn working_set_rows(&self) -> Vec<tree::Row<'_>> {
-        use actions::Star;
         let q = self.query.as_deref();
-        let stars: Vec<Star<'_>> = self
+        let mut items: Vec<tree::Item<'_>> = self
             .working_set
             .iter()
             .filter_map(|s| self.resolve_star(s))
+            .filter(|&item| q.is_none_or(|q| tree::query_matches(item, q)))
             .collect();
-        let yaks = stars.iter().filter_map(|s| match s {
-            Star::Yak(t) if self.query_keeps(t) => Some(tree::Row::leaf(t)),
-            _ => None,
+        // Yaks, then documents, then other places; star order within each.
+        items.sort_by_key(|item| match item.kind() {
+            tree::RowKind::Yak => 0,
+            tree::RowKind::Doc => 1,
+            tree::RowKind::Place | tree::RowKind::Shed => 2,
         });
-        let docs = stars.iter().filter_map(|s| match s {
-            Star::Doc(e) if q.is_none_or(|q| tree::query_matches(tree::Item::Doc(e), q)) => {
-                Some(tree::Row::doc(e))
-            }
-            _ => None,
-        });
-        let places = stars.iter().filter_map(|s| match s {
-            Star::Place(d) if q.is_none_or(|q| tree::query_matches(tree::Item::Place(d), q)) => {
-                Some(tree::Row::place(d))
-            }
-            _ => None,
-        });
-        yaks.chain(docs).chain(places).collect()
+        items.into_iter().map(tree::Row::of).collect()
     }
 
-    /// Flat, sorted rows for a sorted view (Recent / custom sorted).
+    /// Flat, sorted rows for a sorted view (All / Inbox / custom sorted).
     pub(crate) fn flat_rows(&self) -> Vec<tree::Row<'_>> {
         let v = self.active_view();
         let resolved = filter::resolved_ids(&self.all);
