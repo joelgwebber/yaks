@@ -5,7 +5,7 @@ status: shaving
 type: feature
 priority: 2
 created: '2026-11-27T02:38:24Z'
-updated: '2026-11-30T02:55:32Z'
+updated: '2026-11-30T02:55:33Z'
 parent: yaks-7e32
 depends_on:
 - yaks-8fb0
@@ -72,3 +72,9 @@ Decision: the vocabulary file is `schemas/tags.md` (`type: Dok Type`, a `tags:` 
 *kindreg-1*
 
 Decision: one tag display style is `#tag` joined by a space (`model::tags_display`), one style in `palette::tag()` (dim magenta), on yak list rows, the detail `Tags:` row, the dok viewer's `tags:` row and the Doks tab column. Rejected: `[a, b]` (what yak rows had; looks like a YAML list) and plain `a, b`. `#` matches what the Doks tab already did, and the typed form in editors stays `a, b`. Closes the intent of yaks-bd59 (the yakherd shears it).
+
+#### 2026-11-30T02:55:33Z
+
+*kindreg-1*
+
+Decision: capabilities are a flat `Cap` enum with a `BEHAVIOUR` table (field -> capability) in `src/kinds.rs`, not per-kind field lists of "forbidden" keys. A field warns only when it has behaviour somewhere and the kind lacks that capability: `parent`/`depends_on` (deps), `due`/`every`/`wake`/`regrown`/`needs` (recurrence), `verify`/`prs` (lifecycle), `stale_after`/`verified` (freshness). Generic names (`status`, `priority`, `source`) stay plain data on every kind, so no false positives; the real farm's `doctor` gained no findings. Rejected: warning on every key a kind does not "own" (the dok schema mechanism already does that for undeclared fields).
