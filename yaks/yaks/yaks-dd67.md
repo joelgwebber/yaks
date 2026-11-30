@@ -7,6 +7,8 @@ priority: 3
 created: '2026-11-30T14:37:12Z'
 updated: '2026-11-30T14:37:12Z'
 parent: yaks-7e32
+depends_on:
+- yaks-da00
 tags:
 - docs
 ---
