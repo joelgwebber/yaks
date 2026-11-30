@@ -5,7 +5,7 @@ status: shaving
 type: design
 priority: 2
 created: '2026-11-27T02:09:06Z'
-updated: '2026-11-30T04:23:59Z'
+updated: '2026-11-30T14:37:17Z'
 tags:
 - design
 - doks
@@ -108,3 +108,9 @@ Batch 2 landed (herd-unify): yaks-e61e `780792b9`, yaks-0b10 `86b25e6d` (+`cb457
 *herd-unify*
 
 Batch 3 landed (herd-unify): yaks-362d `3aa6bed5` (with yaks-bd59), yaks-9bcd slice 1 `c06fde67`, yaks-23c9 `6f71fda4` (with yaks-71c2, yaks-323b); installed. Batch 4: `index-2` yaks-9bcd slice 2 (claude-sonnet-5-5), `onerow-1` yaks-fe9b slice 1 (claude-opus-5-5). CLI design pass is an ask on yaks-da00.
+
+#### 2026-11-30T14:37:17Z
+
+*herd-unify*
+
+Batch 4 landed (herd-unify): yaks-fe9b slice 1 `d37633ca` (with 7350, 59be), yaks-9bcd slice 2 `f31857f1`, yaks-fe9b slice 2 `ee96dfa0` (with 7183); installed. Batch 5 (base `ee96dfa0`): `flags-1` yaks-671c and `addr-1` yaks-f30c (both claude-opus-5-5), the two halves of yaks-da00; then yaks-e3b1 (JSON contract) and yaks-dd67 (docs by taxonomy).
