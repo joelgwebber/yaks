@@ -5,7 +5,7 @@ status: shaving
 type: feature
 priority: 2
 created: '2026-11-27T02:38:25Z'
-updated: '2026-11-30T05:17:31Z'
+updated: '2026-11-30T05:17:32Z'
 parent: yaks-7e32
 depends_on:
 - yaks-8fb0
@@ -109,3 +109,13 @@ Decision: one pane shell is `render::pane_shell` + `PaneHeader`: a fixed header 
 Rejected: keeping the pin-when-scrolled header. It is a second header that exists only for yaks, with its own scroll arithmetic.
 
 This changes what yaks-66a3 settled; the judge may disagree.
+
+#### 2026-11-30T05:17:32Z
+
+*onerow-1*
+
+Decision: one field renderer is `detail::field_rows(&Fields)`, used for a dok's, a session's or a source's frontmatter and for a yak's unmodeled fields ("Other fields:"), which now read `key:  value` like a dok's instead of raw YAML lines. A yak's modeled fields (Title, Status, ...) keep their own rows, because they carry links, edit targets and relative dates that plain frontmatter has none of.
+
+`DocKind`'s Dok, Source and File cases become `DocKind::Farm(kinds::of_path(...))`.
+
+Rejected: rendering a yak's built-in fields through `field_rows`, because it would lose the edit targets (`E` on a row) and the dep/parent links.
