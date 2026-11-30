@@ -5,7 +5,7 @@ status: shaving
 type: feature
 priority: 2
 created: '2026-11-30T14:37:13Z'
-updated: '2026-11-30T15:24:15Z'
+updated: '2026-11-30T15:47:44Z'
 parent: yaks-da00
 tags:
 - cli
@@ -72,3 +72,13 @@ Decision: on a document, `update` takes `--set`/`--unset`, `--description`/`--de
 *addr-1*
 
 Checkpoint: the resolver (`src/address.rs`), `Cap::Attachments`, `relocate::Move::DocAttachment`, `Farm::{rename_attachment_of, promote_of, document_hashed, attachments_of}` and the dispatch for show/update/mv/refs/path/attach/attachment are in and build. In a scratch farm I ran show/update/attach/attachment list/rename/promote/mv/refs/path on a dok, and the refusals on a source and with cross-kind flags; output was as designed. Next: integration tests, the existing test suite, then docs and skills.
+
+#### 2026-11-30T15:47:44Z
+
+*addr-1*
+
+Checkpoint: `tests/addresses.rs` added (5 tests: read verbs × every kind, update on a dok = dok set, cross-kind refusals, mv dok/yak + `rename` alias, attachments on dok and session note + source refusals + old spellings). Full `cargo test -p yaks` green.
+
+Found and fixed on the way: `refs <source> --incoming` missed a link written by the source's bare id (`/sources/<id>`); `Farm::links_to` now reads each link through `locate::farm_file_in`, and `index::lookup::links_to` looks up every form of a source's name.
+
+Decision: a dok's attachment promotes to a source only (`--dok` is refused): attach refuses `.md` beside a document, so it never has a markdown attachment to turn into a dok. Rejected: allowing `--dok` for some future markdown case (no way to create one).
