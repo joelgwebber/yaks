@@ -25,7 +25,7 @@ moved: hairy -> shaving
 
 *herd-unify*
 
-Claim (yakherd `herd-unify`). Owner: worker `kinds-1` (claude-sonnet-5-5), base `1a1bed82`.
+Claim (yakherd `herd-unify`). Owner: worker `kindreg-1` (claude-sonnet-5-5), base `1a1bed82`.
 
 Scope: [design sections 2 and 6](/doks/design/one-document-model.md#2-principles).
 
@@ -33,6 +33,6 @@ Scope: [design sections 2 and 6](/doks/design/one-document-model.md#2-principles
 - One farm-wide tag vocabulary: move the `tags:` map out of `schemas/yak.md` into its own file (pick the name, e.g. `schemas/tags.md`; read the old location too until schema 11), applied to every kind: `model::normalize_tags` on dok/session tags too (`dok set --set tags=a,b` splits), the known-tag warning on every write that sets tags, `yaks tags` prints the vocabulary with descriptions (`--json`). One display style for tags in the TUI (list rows, the detail pane, the dok viewer's field rows, the Doks tab column): pick one and use it everywhere; closes yaks-bd59.
 - `schemas/yak.md` may document built-in yak fields (advisory; Rust stays the source of truth).
 
-You own: `src/kinds.rs`, `src/schemas.rs`, tag functions in `src/model.rs`, `warn_unknown_tags` and the new `tags` command in `src/main.rs`, doctor/check's schema and capability checks in `src/farm.rs`/`src/check.rs`, tag rendering in `src/tui/render.rs`, `detail.rs`, `doks_tab.rs`, `handlers.rs::frontmatter_rows`. Not: the query engine (`query-1` owns `filter.rs`, `find.rs`, `doks.rs`'s `--where` matcher), the index. Migrating this farm's tag map is a hand edit of the farm by the yakherd after landing: don't edit the real farm; ship reading both locations.
+You own: `src/kinds.rs`, `src/schemas.rs`, tag functions in `src/model.rs`, `warn_unknown_tags` and the new `tags` command in `src/main.rs`, doctor/check's schema and capability checks in `src/farm.rs`/`src/check.rs`, tag rendering in `src/tui/render.rs`, `detail.rs`, `doks_tab.rs`, `handlers.rs::frontmatter_rows`. Not: the query engine (`qtree-1` owns `filter.rs`, `find.rs`, `doks.rs`'s `--where` matcher), the index. Migrating this farm's tag map is a hand edit of the farm by the yakherd after landing: don't edit the real farm; ship reading both locations.
 
 Evidence: tests; a TUI frame of a yak row, a yak detail and a dok in the viewer showing the one tag style (attach); doctor output on a scratch farm with misplaced fields; docs (`docs/cli.md`, `docs/tui.md`, the `yaks`, `yaks-research` and `yaks-upkeep` skills where they describe tags or schemas, clap help). Gate, fmt. Judge: the yakherd, by the frame.

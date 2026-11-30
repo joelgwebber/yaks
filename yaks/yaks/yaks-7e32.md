@@ -101,4 +101,4 @@ Batch 2 (base `4c91ebbf`):
 
 *herd-unify*
 
-Batch 2 landed (herd-unify): yaks-e61e `780792b9`, yaks-0b10 `86b25e6d` (+`cb4578a6`), yaks-8fb0 `1a1bed82`; installed. Batch 3 (base `1a1bed82`): `query-1` yaks-23c9 (claude-opus-5-5), `kinds-1` yaks-362d (claude-sonnet-5-5), `index-1` yaks-9bcd first slice (claude-sonnet-5-5).
+Batch 2 landed (herd-unify): yaks-e61e `780792b9`, yaks-0b10 `86b25e6d` (+`cb4578a6`), yaks-8fb0 `1a1bed82`; installed. Batch 3 (base `1a1bed82`): `qtree-1` yaks-23c9 (claude-opus-5-5), `kindreg-1` yaks-362d (claude-sonnet-5-5), `index-1` yaks-9bcd first slice (claude-sonnet-5-5).

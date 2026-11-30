@@ -69,7 +69,7 @@ Scope: the index as a library, not yet wired into commands. A new `src/index/` m
 - Schema: path, kind, title, tags, body (positions on, the matcher's identifier-aware tokens via a custom tantivy tokenizer that calls `src/matcher/tokens.rs`), every frontmatter field's value as raw terms (`field:value`), outgoing link targets (from `links::extract`/`yak_mentions`), modified time (fast field).
 - Modified time from git, **incremental**: remember the last indexed farm commit, read only `git log --name-only <last>..HEAD` (skip commits with a `Mechanical:` trailer), dirty files from `git status` fall back to fs mtime.
 - Freshness: stat-validate on open (path, size, mtime per file) and reindex only what changed; batch writes in one commit.
-- API: `Index::open(farm)`, `refresh()`, `search(query)` taking the query tree from yaks-23c9 if it has landed by then, else a plain term/phrase/field query you define (worker `query-1` is building the tree in parallel: coordinate through the yakherd with `yaks ask`, not by editing their files), `backlinks(target)`, `modified(path)`.
+- API: `Index::open(farm)`, `refresh()`, `search(query)` taking the query tree from yaks-23c9 if it has landed by then, else a plain term/phrase/field query you define (worker `qtree-1` is building the tree in parallel: coordinate through the yakherd with `yaks ask`, not by editing their files), `backlinks(target)`, `modified(path)`.
 
 Out of scope: wiring into `find`, `refs`, the TUI; changing any existing command.
 

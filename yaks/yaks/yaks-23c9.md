@@ -26,7 +26,7 @@ moved: hairy -> shaving
 
 *herd-unify*
 
-Claim (yakherd `herd-unify`). Owner: worker `query-1` (claude-opus-5-5: the shared query engine), base `1a1bed82`.
+Claim (yakherd `herd-unify`). Owner: worker `qtree-1` (claude-opus-5-5: the shared query engine), base `1a1bed82`.
 
 Scope: [design section 8](/doks/design/one-document-model.md#8-queries-and-search) over the landed pieces: the matcher core (`src/matcher/`, yaks-7d41) and the substrate (`Document`, `Task` over `Fields`, yaks-8fb0).
 
@@ -34,6 +34,6 @@ Scope: [design section 8](/doks/design/one-document-model.md#8-queries-and-searc
 - Wire it into: `--search` and the shared filter flags (`FilterSpec` becomes a builder of the tree), `yaks search`, `yaks find` (word/phrase matching through the matcher, `--regex` stays line-based), `dok query`, `list --kind <k>` and `list --where` (any kind), `bulk` on any kind's fields, the TUI `/` (`tree::query_matches`) and the pickers' ranking (`tui/fuzzy.rs`). Runs by scanning; the index (yaks-9bcd, worker `index-1`) plugs in later behind the same API.
 - Search covers frontmatter too, and `search` stops hiding dead yaks only where the design says (keep `--all` semantics for list-like commands; say what you chose in a `Decision:` note).
 
-You own: `src/filter.rs`, `src/find.rs`, a new query module, the `--where` matcher in `src/doks.rs` (`matches`/`value_matches`), the `FilterFlags`, `List`, `Search`, `Find`, `Bulk` and `dok query` regions of `src/main.rs`, `tui/tree.rs::query_matches`, `tui/fuzzy.rs` ranking. Not: tags normalization, schemas, rendering (worker `kinds-1`), the index (`index-1`). Absorbs yaks-71c2 and yaks-323b (`session list --since` as a query): shear those with yours if done.
+You own: `src/filter.rs`, `src/find.rs`, a new query module, the `--where` matcher in `src/doks.rs` (`matches`/`value_matches`), the `FilterFlags`, `List`, `Search`, `Find`, `Bulk` and `dok query` regions of `src/main.rs`, `tui/tree.rs::query_matches`, `tui/fuzzy.rs` ranking. Not: tags normalization, schemas, rendering (worker `kindreg-1`), the index (`index-1`). Absorbs yaks-71c2 and yaks-323b (`session list --since` as a query): shear those with yours if done.
 
 Evidence: tests per operator, relation and kind; the search inconsistencies from the design pass fixed and shown (`find cafe` finds `café`; `--tag TUI` vs `tui` per the tag rules kinds-1 sets, or a note; a phrase across a line break; `search` sees frontmatter); docs (`docs/cli.md`, clap help, the `yaks` and `yaks-research` skills' query text, `docs/tui.md` for `/`). Gate `cargo test -p yaks`, fmt. Judge: the yakherd.
