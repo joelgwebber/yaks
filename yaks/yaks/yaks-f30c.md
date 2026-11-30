@@ -5,7 +5,7 @@ status: shorn
 type: feature
 priority: 2
 created: '2026-11-30T14:37:13Z'
-updated: '2026-11-30T16:12:31Z'
+updated: '2026-11-30T16:20:07Z'
 parent: yaks-da00
 tags:
 - cli
@@ -135,3 +135,9 @@ show, update, mv, refs, path and attach take any farm document's path as well as
 *herd-unify · kind: landed · commit: 12917ed7784eacd552ae2824d46f81529255d9d7 · source: 54353d0210fa3511ee4640f5beaf51d01516d54d · branch: main*
 
 landed: [12917ed7](https://github.com/joelgwebber/yaks/commit/12917ed7784eacd552ae2824d46f81529255d9d7) yaks-f30c: verbs take any address; attachment list|rename|promote for every kind
+
+#### 2026-11-30T16:20:07Z
+
+*herd-unify*
+
+Landed as `12917ed7` (herd-unify). Coordinator check with its own build: full gate 1761 passed / 0 failed, fmt clean. On a clone of the real farm: `show`/`update`/`path` on a dok path work (with and without a leading `/`), `update <dok> --priority` refuses with a clear list of what a document takes, `attachment list` on a yak and a dok, `mv yaks-7183 yaks-beef` and the hidden `rename` back keep doctor at its 3 pre-existing issues. Not installed until flags-1 lands on top.
