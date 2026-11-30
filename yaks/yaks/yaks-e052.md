@@ -5,7 +5,7 @@ status: shaving
 type: feature
 priority: 3
 created: '2026-11-27T02:09:10Z'
-updated: '2026-11-30T19:16:22Z'
+updated: '2026-11-30T19:16:24Z'
 parent: yaks-7e32
 tags:
 - doks
@@ -123,3 +123,9 @@ Not done: asks/needs on doks (yaks-190e) and note-kind schemas (yaks-4a0d), as t
 landed: [b2b9c256](https://github.com/joelgwebber/yaks/commit/b2b9c256679d84623559232029a240257b7cc263) yaks-e052: notes on doks: Cap::Notes on dok and release dok; update <dok> --note/--meta/--commit, --description keeps notes; show --json notes (contract 2); merge driver unions dok notes; note anchors on doks resolve in peek/doctor/TUI; TUI viewer shows notes, M adds one
 
 ![dn-verify](yaks-e052/dn-verify.png "Yakherd check: a design dok on a copy of the real farm with two notes (one with kind: review), after update --description kept them")
+
+#### 2026-11-30T19:16:24Z
+
+*herd-unify*
+
+Landed as `b2b9c256` (herd-unify). Coordinator check with its own build: gate 1789 passed / 0 failed, fmt clean. On a clone of the real farm: `update doks/design/tui-keys.md --note` twice (one with `--meta kind=review`), `--description` kept both notes, `show --json` lists them with their meta, `mv` left doctor at its 3 pre-existing issues, and the TUI shows them under the body (frame attached). JSON contract is now 2. Installed. yaks-4a0d graduated to the umbrella.
