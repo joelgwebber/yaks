@@ -5,10 +5,16 @@ status: hairy
 type: task
 priority: 3
 created: '2026-08-20T03:26:09Z'
-updated: '2026-11-27T02:38:57Z'
+updated: '2026-11-30T04:20:32Z'
 parent: yaks-9bcd
 depends_on:
 - yaks-6b8c
 tags:
 - rust
 ---
+
+#### 2026-11-30T04:20:32Z
+
+*herd-unify*
+
+Superseded by yaks-9bcd (herd-unify, 2026-11-30): the derived index is tantivy, not rkyv, decided by Joel on 2026-11-27 after the yaks-2704 prototype; its first slice landed as `c06fde67`.
