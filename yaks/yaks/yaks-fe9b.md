@@ -5,7 +5,7 @@ status: shaving
 type: feature
 priority: 2
 created: '2026-11-27T02:38:25Z'
-updated: '2026-11-30T04:23:57Z'
+updated: '2026-11-30T04:24:35Z'
 parent: yaks-7e32
 depends_on:
 - yaks-8fb0
@@ -38,3 +38,9 @@ Scope ([design section 10](/doks/design/one-document-model.md#10-tui), [tui-mode
 Out of scope: yaks-6905 and yaks-abdc (open design questions for Joel), the index, CLI. Note the design rule in AGENTS.md: keys live in `keymap.rs` `BINDINGS`; docs and in-app help change in the same commit.
 
 Evidence: insta snapshots (update only where the change is intended, and say which), a headless frame of All with yaks and doks, a dok open in the pane and a yak open in the pane (attach PNGs); `o`/`i` history across a yak and a dok; the docshots (`cargo test -p yaks docshots -- --ignored`) still render. Gate, fmt. Judge: the yakherd, by the frames.
+
+#### 2026-11-30T04:24:35Z
+
+*onerow-1*
+
+Started Mon Nov 30 04:24:35 UTC 2026. Farm file: /Users/joel/.local/share/yaks/farms/yaks-539d3edb/yaks/yaks/yaks-fe9b.md. Checkout: /Users/joel/src/yaks/.delta/worktrees/3xy77adz1dwf/yaks, base 6f71fda4.
