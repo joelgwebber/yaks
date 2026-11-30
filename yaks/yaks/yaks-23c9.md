@@ -1,11 +1,11 @@
 ---
 id: yaks-23c9
 title: One query tree and one matcher for search, filters, find, bulk and the TUI
-status: shaving
+status: shorn
 type: feature
 priority: 2
 created: '2026-11-27T02:38:23Z'
-updated: '2026-11-30T04:10:23Z'
+updated: '2026-11-30T04:10:32Z'
 parent: yaks-7e32
 depends_on:
 - yaks-8fb0
@@ -153,3 +153,15 @@ Summary (qtree-1): one query tree behind every search and filter.
 Evidence: [query-evidence.md](yaks-23c9/query-evidence.md) (the design pass's cases, run on a scratch farm: `find cafe` finds `café`, a phrase across a line break, `search` sees `source:`, `--tag tui` finds `TUI`, `tag:ui` is equality, dotted `--where` errors), the TUI frame above, `yaks verify` PASS, `cargo fmt --check` clean.
 
 Not done here: yaks-71c2's "a field may specialise its tokenizer" (the identifier tokens already cover `issues/123` → `123`; `source:123` works). Tag normalization on write is kindreg-1's (yaks-362d); this change only folds case and accents when comparing.
+
+#### 2026-11-30T04:10:32Z
+
+*qtree-1 · kind: move · from: shaving · to: shorn · thread: ksQQvf9tyN_TT6-lYi87QcE1GpLOAIXf0pIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: shaving -> shorn
+
+#### 2026-11-30T04:10:32Z
+
+*qtree-1 · kind: change*
+
+One query language everywhere: --search, yaks search, yaks find, the TUI / and pickers match whole words ignoring case and accents, with "phrases" across line breaks, -word and field:value; --where key=[op]value works on any kind; list/search --kind dok|session|source and bulk --kind dok
