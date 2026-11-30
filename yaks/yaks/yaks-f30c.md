@@ -5,7 +5,7 @@ status: shaving
 type: feature
 priority: 2
 created: '2026-11-30T14:37:13Z'
-updated: '2026-11-30T15:47:44Z'
+updated: '2026-11-30T16:03:25Z'
 parent: yaks-da00
 tags:
 - cli
@@ -82,3 +82,5 @@ Checkpoint: `tests/addresses.rs` added (5 tests: read verbs × every kind, updat
 Found and fixed on the way: `refs <source> --incoming` missed a link written by the source's bare id (`/sources/<id>`); `Farm::links_to` now reads each link through `locate::farm_file_in`, and `index::lookup::links_to` looks up every form of a source's name.
 
 Decision: a dok's attachment promotes to a source only (`--dok` is refused): attach refuses `.md` beside a document, so it never has a markdown attachment to turn into a dok. Rejected: allowing `--dok` for some future markdown case (no way to create one).
+
+[scratch-farm-transcript](yaks-f30c/scratch-farm-transcript.md)
