@@ -42,7 +42,7 @@ fn repo(tag: &str) -> (PathBuf, PathBuf) {
         ],
     );
     std::fs::write(wt.join("config.yaml"), "herd: yak\ndefault_type: chore\n").unwrap();
-    std::fs::write(wt.join("schema"), "10\n").unwrap();
+    std::fs::write(wt.join("schema"), "11\n").unwrap();
     std::fs::write(wt.join(".gitignore"), ".lock\n").unwrap();
     git(&wt, &["add", "-A"]);
     git(&wt, &["commit", "-q", "-m", "yaks: new farm"]);
@@ -99,7 +99,12 @@ fn every_change_is_committed_on_the_farm_branch_with_its_verb() {
         ]
     );
     // The yak file is where the root layout puts it, with no `.yaks/`.
-    assert!(wt.join("yak/yaks").join(format!("{id}.md")).is_file());
+    assert!(
+        wt.join("yak/yaks")
+            .join(&id[4..6])
+            .join(format!("{id}.md"))
+            .is_file()
+    );
     assert!(!wt.join(".yaks").exists());
     assert_eq!(
         yaks(&dir, &["status"]),

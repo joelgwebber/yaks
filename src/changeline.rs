@@ -120,7 +120,6 @@ mod tests {
             priority: 3,
             status: crate::model::Status::Shorn,
             created: None,
-            updated: None,
             parent: None,
             tags: vec![],
             depends_on: vec![],

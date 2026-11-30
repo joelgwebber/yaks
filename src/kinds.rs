@@ -95,10 +95,10 @@ const DOK_FIELDS: &[&str] = &[
     "id",
 ];
 
-/// A yak: `<herd>/yaks/<id>.md`, a stable flat id, the work in flight.
+/// A yak: `<herd>/yaks/<s1>/<id>.md`, a stable flat id, the work in flight.
 pub static YAK: Kind = Kind {
     name: "yak",
-    path_rule: "<herd>/yaks/<id>.md (never moves)",
+    path_rule: "<herd>/yaks/<s1>/<id>.md (never moves)",
     identity: "its id, a short stable alias",
     caps: &[
         Cap::Lifecycle,

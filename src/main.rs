@@ -38,6 +38,7 @@ mod matcher;
 mod mergedriver;
 mod migrate;
 mod migrate10;
+mod migrate11;
 mod model;
 mod preflight;
 mod privatefarm;
@@ -330,8 +331,9 @@ enum Command {
     /// One path per line: by id
     /// (`yaks path yaks-1a2b ...`) or by the shared filter flags
     /// (`yaks path --status shorn --tag cli`). Each yak's file is
-    /// `<herd>/yaks/<id>.md`, the same path for its whole life (a status move edits
-    /// it in place), handy for `git add`. Paths are absolute. An unknown
+    /// `<herd>/yaks/<s1>/<id>.md` (`<s1>`: the id's first two digits), the same
+    /// path for its whole life (a status move edits it in place), handy for
+    /// `git add`. Paths are absolute. An unknown
     /// id is reported on stderr and the exit status is non-zero (known ids are
     /// still printed). Give ids or filter flags, not both. With neither, print
     /// the farm root this command resolved (the farm branch's worktree when
@@ -349,7 +351,7 @@ enum Command {
     /// List the yaks a task points at, or (--incoming) what points at it.
     ///
     /// Outgoing references are the parent, deps, and in its text every link
-    /// to a yak (short id or `/<herd>/yaks/<id>.md` path) and bare id mention;
+    /// to a yak (short id or `/<herd>/yaks/<s1>/<id>.md` path) and bare id mention;
     /// any formal reference that dangles is flagged. With --incoming, list the
     /// yaks that point at it instead, then the doks and session notes that
     /// link it (or one of its notes: `<id>#<ts>`), with path and line. Given
@@ -421,7 +423,7 @@ enum Command {
     /// Attach a local file to a yak as evidence (or to a dok or session note).
     ///
     /// Copies the file under
-    /// `<herd>/yaks/<id>/` (beside the yak's file) and link it in the body as
+    /// `<herd>/yaks/<s1>/<id>/` (beside the yak's file) and link it in the body as
     /// `![name](<id>/<file>)` for an image (png, jpg, jpeg, gif, webp, svg)
     /// or `[name](<id>/<file>)` for any other file. Use for artifact
     /// evidence a human or coordinator can look at (screenshots, TUI frames).
@@ -489,7 +491,7 @@ enum Command {
     ///
     /// The owner is a yak id or the farm path of a dok, session note or
     /// release dok (a source has no attachments). A yak's attachments are in
-    /// `<herd>/yaks/<id>/`, a document's in its sibling directory (`doks/x/`
+    /// `<herd>/yaks/<s1>/<id>/`, a document's in its sibling directory (`doks/x/`
     /// beside `doks/x.md`). `attachment <owner> [<file>]` is the old
     /// spelling of `attachment list`.
     #[command(args_conflicts_with_subcommands = true)]
@@ -700,7 +702,7 @@ enum Command {
     /// "yaks merge-driver %O %A %B %P"`, registered for the farm branch with
     /// `**/*.md merge=yaks`). Merges the three versions of one yak into
     /// `<ours>` as a valid yak, never conflict markers: notes unioned by
-    /// timestamp, tags/deps merged, the later `updated`, and a field both
+    /// timestamp, tags/deps merged, the later of a pre-schema-11 `updated:`, and a field both
     /// sides changed differently keeps this side and records the other in a
     /// `merge-driver` note. Exits 1, leaving `<ours>` alone, when an input is
     /// not a yak file. Needs no farm.
@@ -1550,7 +1552,7 @@ enum Command {
     },
     /// Bring an older-schema farm up to this yaks' schema, or move it to a branch.
     ///
-    /// Brings a farm on an older schema up to this yaks' (schema 4 to 8 -> 9):
+    /// Brings a farm on an older schema up to this yaks' (schema 4 to 10 -> 11):
     /// moves every yak file and attachment dir from the farm root into its
     /// herd's directory (`<herd>/yaks/<id>.md`, `<herd>/yaks/<id>/`), renames
     /// `labels:` to `tags:`, puts the blank line after every comment's
@@ -1568,7 +1570,14 @@ enum Command {
     /// move, with no content change, then the rewrite). Works under the farm
     /// lock. Idempotent: a current farm reports "nothing to migrate". Every
     /// other command refuses an older farm and names this one. Before schema 9
-    /// it never commits: it prints the commit to make.
+    /// it never commits: it prints the commit to make. Schema 10 makes each
+    /// source one file. Schema 11 shards the yak files by id
+    /// (`<herd>/yaks/<s1>/<id>.md`), writes every yak link at its new path and
+    /// turns every bare yak id in prose into a link, stores `sources:` entries
+    /// as `/sources/<id>.md` links, retires `updated:` (the modified time is
+    /// git's) and writes every frontmatter through the one writer: up to three
+    /// commits on a farm branch (the move, the links, the fields), each marked
+    /// `Mechanical:` so no file's modified time moves.
     ///
     /// Once synced, every machine with an older yaks is refused the farm: a
     /// human decides when to migrate (agents ask). Upgrade every machine
@@ -5594,9 +5603,19 @@ fn with_modified(mut v: serde_json::Value, times: Option<&Times>, path: &str) ->
         chrono::DateTime::from_timestamp(*s, 0).map(|d| d.format("%Y-%m-%dT%H:%M:%SZ").to_string())
     });
     if let (serde_json::Value::Object(m), Some(at)) = (&mut v, at) {
-        m.insert("modified".into(), at.into());
+        stamp_modified(m, at);
     }
     v
+}
+
+/// Set `modified` on a JSON document, and on a yak its old `updated` too:
+/// schema 11 retired the `updated:` field, and for one release `updated`
+/// stays in a yak's JSON with the modified time in it (contract 3).
+fn stamp_modified(m: &mut serde_json::Map<String, serde_json::Value>, at: String) {
+    if m.get("kind").and_then(|k| k.as_str()) == Some("yak") {
+        m.insert("updated".into(), at.clone().into());
+    }
+    m.insert("modified".into(), at.into());
 }
 
 /// `v` with `modified` on every yak object in it (any depth: `tick`'s sections
@@ -5613,7 +5632,7 @@ fn stamped(farm: &Farm, mut v: serde_json::Value) -> serde_json::Value {
                         .and_then(|s| chrono::DateTime::from_timestamp(*s, 0));
                     if let Some(at) = at {
                         let at = at.format("%Y-%m-%dT%H:%M:%SZ").to_string();
-                        m.insert("modified".into(), at.into());
+                        stamp_modified(m, at);
                     }
                 } else {
                     m.values_mut().for_each(|x| walk(x, times));
@@ -5849,13 +5868,28 @@ fn report_migrate(r: &migrate::Report) {
         }
     }
     report_schema9(r);
+    report_schema11(r);
     let mut line = format!(
         "{} yak file(s) {}",
         r.files,
         if r.applied { "rewritten" } else { "to rewrite" }
     );
-    if r.applied && r.s9.commit.is_some() {
-        line.push_str("; the migration is committed (two commits: the move, then the rewrite)");
+    let s11 = [
+        &r.s11.move_commit,
+        &r.s11.links_commit,
+        &r.s11.fields_commit,
+    ];
+    let commits: Vec<&str> = [&r.s9.move_commit, &r.s9.commit]
+        .into_iter()
+        .chain(s11)
+        .filter_map(|c| c.as_deref())
+        .collect();
+    if r.applied && !commits.is_empty() {
+        line.push_str(&format!(
+            "; the migration is committed ({} commit(s), each marked Mechanical: {})",
+            commits.len(),
+            commits.join(" ")
+        ));
     } else if r.applied && r.git_tracked {
         line.push_str(&format!(
             "; commit with: yaks commit -m \"yaks: migrate the farm to schema {}\"",
@@ -5954,6 +5988,67 @@ fn report_schema9(r: &migrate::Report) {
     }
     for why in s.blocked.iter().chain(&s.plan_blocked) {
         println!("  BLOCKED: {why}");
+    }
+}
+
+/// The schema-11 part of a `yaks migrate` report (yaks-48b6): one line per
+/// step, with its commit when it made one. A dry run and a real run print the
+/// same numbers ([`migrate11::plan`] feeds both).
+fn report_schema11(r: &migrate::Report) {
+    let s = &r.s11;
+    let done = r.applied;
+    let commit = |c: &Option<String>| {
+        c.as_deref()
+            .map(|c| format!("; commit {c}"))
+            .unwrap_or_default()
+    };
+    if s.moved_files + s.moved_dirs > 0 {
+        println!(
+            "  shards: {} yak file(s) and {} attachment dir(s) {} <herd>/yaks/<s1>/ (git renames, no content change{})",
+            s.moved_files,
+            s.moved_dirs,
+            if done { "moved into" } else { "to move into" },
+            commit(&s.move_commit)
+        );
+    }
+    if s.links + s.mentions > 0 {
+        println!(
+            "  yak links: {} link(s) in {} file(s) {} their sharded path; {} bare mention(s) in {} file(s) {} links{}",
+            s.links,
+            s.link_files,
+            if done { "moved to" } else { "to move to" },
+            s.mentions,
+            s.mention_files,
+            if done { "made" } else { "to make" },
+            commit(&s.links_commit)
+        );
+    }
+    if s.source_links > 0 {
+        println!(
+            "  sources as links: {} `sources:`/`part_of:`/`superseded_by:` entr(ies) in {} file(s) {} /sources/<id>.md",
+            s.source_links,
+            s.source_link_files,
+            if done { "written as" } else { "to write as" }
+        );
+    }
+    if s.updated_removed > 0 {
+        println!(
+            "  updated: retired: {} yak(s) {} their `updated:` line (the modified time comes from git)",
+            s.updated_removed,
+            if done { "lost" } else { "to lose" }
+        );
+    }
+    if s.normalized > 0 {
+        println!(
+            "  canonical frontmatter: {} yak(s) and dok(s) {} the one writer (quoting, key order){}",
+            s.normalized,
+            if done {
+                "rewritten by"
+            } else {
+                "to rewrite by"
+            },
+            commit(&s.fields_commit)
+        );
     }
 }
 
@@ -7495,9 +7590,6 @@ fn render_show(s: &Show, zone: zone::Zone) {
     if let Some(c) = &t.created {
         println!("created:  {c}");
     }
-    if let Some(u) = &t.updated {
-        println!("updated:  {u}");
-    }
     if let Some(p) = &t.parent {
         println!("parent:   {p}");
     }
@@ -7807,7 +7899,6 @@ mod tests {
             priority: 3,
             status: Status::Hairy,
             created: None,
-            updated: None,
             parent: None,
             tags: vec![],
             depends_on: vec![],

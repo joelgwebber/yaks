@@ -131,7 +131,11 @@ fn conflict(tag: &str, named: bool) -> Scene {
 }
 
 fn notes(sc: &Scene) -> String {
-    std::fs::read_to_string(sc.farm.join(format!("t/yaks/{}.md", sc.id))).unwrap()
+    std::fs::read_to_string(
+        sc.farm
+            .join(format!("t/yaks/{}/{}.md", &sc.id[2..4], sc.id)),
+    )
+    .unwrap()
 }
 
 fn resolve(sc: &Scene) {

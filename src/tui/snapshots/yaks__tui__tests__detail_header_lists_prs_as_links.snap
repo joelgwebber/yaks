@@ -1,6 +1,6 @@
 ---
 source: src/tui/tests.rs
-assertion_line: 664
+assertion_line: 689
 expression: "draw(&app, 72, 24)"
 ---
  🦬  Hairy (1)   🪒  Shaving (0)   🐑  Shorn (0)   🧺  All (1)   ⭐  Starred
@@ -11,7 +11,7 @@ expression: "draw(&app, 72, 24)"
 │ Type:        task
 │ Priority:    p3
 │ Created:     -
-│ Updated:     -
+│ Modified:    -
 │ Tags:        -
 │
 │ Source:      https://example.com/PROJ-9

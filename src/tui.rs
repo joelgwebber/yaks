@@ -260,12 +260,19 @@ fn pri_index(p: u8) -> usize {
 }
 
 /// Sort key for a flat view field (ISO timestamps sort lexically; priority is
-/// zero-padded so it orders numerically as a string).
-fn sort_key(t: &Task, f: view::SortField, zone: crate::zone::Zone) -> String {
+/// zero-padded so it orders numerically as a string). `modified` is the yak
+/// file's modified time in seconds ([`App::modified_at`]); with none (no
+/// index yet) the yaks tie and keep their order.
+fn sort_key(
+    t: &Task,
+    f: view::SortField,
+    zone: crate::zone::Zone,
+    modified: Option<i64>,
+) -> String {
     match f {
         view::SortField::Priority => format!("{:03}", t.priority),
         view::SortField::Title => t.title.to_lowercase(),
-        view::SortField::Updated => t.updated.clone().unwrap_or_default(),
+        view::SortField::Modified => format!("{:020}", modified.unwrap_or(0).max(0)),
         view::SortField::Created => t.created.clone().unwrap_or_default(),
         view::SortField::Id => t.id.clone(),
         // The due instant, then the id, so equal deadlines keep a fixed order.

@@ -1353,7 +1353,7 @@ fn follow_link_to_a_dead_yak_shows_it_in_the_pane_and_leaves_the_list() {
     // cursor can't land on it. The pane shows it anyway, says it is not in
     // this list, and the list stays on a0; `o` goes back to a0.
     let mut a0 = task("a0", "Root A", Status::Hairy, 2, None);
-    a0.body = "see d0 for the old plan".into();
+    a0.body = "see [d0](d0) for the old plan".into();
     let mut app = App::new(vec![a0, task("d0", "Dead plan", Status::Dead, 3, None)]);
     assert!(
         app.views.iter().all(|v| v.status != Some(Status::Dead)),
@@ -1394,7 +1394,7 @@ fn a_link_to_a_yak_the_list_has_moves_the_cursor_and_keeps_the_view() {
     // view. In All (flat, every status) the cursor moves to it; with a
     // query that hides it, the pane shows it from outside the list.
     let mut a0 = task("a0", "Root A", Status::Hairy, 2, None);
-    a0.body = "see s1 and then a1".into();
+    a0.body = "see [s1](s1) and then [a1](a1)".into();
     let s1 = task("s1", "Shaving one", Status::Shaving, 3, None);
     let a1 = task("a1", "Other", Status::Hairy, 3, None);
     let mut app = App::new(vec![a0, s1, a1]);
@@ -1439,7 +1439,7 @@ fn nav_history_back_and_forward() {
 fn linked_long() -> App {
     let filler: String = (1..=30).map(|i| format!("filler line {i}\n\n")).collect();
     let mut a0 = task("a0", "Root A", Status::Hairy, 2, None);
-    a0.body = format!("{filler}now follow a1 please");
+    a0.body = format!("{filler}now follow [a1](a1) please");
     let mut a1 = task("a1", "Other A1", Status::Hairy, 3, None);
     a1.body = filler;
     let mut app = App::new(vec![a0, a1]);
@@ -2903,11 +2903,11 @@ mod live {
             }
             _ => panic!("E opens the edit form"),
         }
-        // Saved untouched: nothing is written, so `updated` does not move.
-        let before = app.task("s0").unwrap().updated.clone();
+        // Saved untouched: nothing is written.
+        let before = app.task("s0").unwrap().render();
         ctrl_s(&mut app);
         assert_eq!(
-            app.task("s0").unwrap().updated,
+            app.task("s0").unwrap().render(),
             before,
             "an untouched form writes nothing"
         );
@@ -4527,11 +4527,11 @@ fn b_opens_references_picker_over_incoming_yaks_and_enter_goes() {
     // how: a0's children a1 and a2 (a2 also depends on it); a1 is mentioned in
     // a0's body and a note of b0's.
     let mut a0 = task("a0", "Root A", Status::Hairy, 2, None);
-    a0.body = "follow a1 then a2".into();
+    a0.body = "follow [a1](a1) then [a2](a2)".into();
     let mut a2 = task("a2", "Child A2", Status::Hairy, 3, Some("a0"));
     a2.depends_on = vec!["a0".into()];
     let mut b0 = task("b0", "Unrelated B", Status::Hairy, 3, None);
-    b0.body = "desc\n\n---\n▸ 2026-01-02T00:00:00Z [ann]\n\nsee a1, not a10".into();
+    b0.body = "desc\n\n---\n▸ 2026-01-02T00:00:00Z [ann]\n\nsee [a1](a1), not a10".into();
     let mut app = App::new(vec![
         a0,
         task("a1", "Child A1", Status::Hairy, 3, Some("a0")),
@@ -7040,7 +7040,7 @@ mod memo {
     #[test]
     fn the_clock_minute_invalidates_relative_dates() {
         let mut t = task("a0", "Root", Status::Hairy, 2, None);
-        t.updated = Some("2026-09-10T11:55:00Z".into());
+        t.created = Some("2026-09-10T11:55:00Z".into());
         let mut app = App::new(vec![t]);
         let _ = draw(&app, 80, 20);
         let text = |app: &App| {
@@ -7538,13 +7538,10 @@ mod query {
     /// A farm with a dead yak and a body that only the query's body match
     /// finds, plus a dok and a source whose *text* says `widget`.
     fn farm() -> App {
-        let mut shaving = task("w1", "Shave the widget", Status::Shaving, 2, None);
-        shaving.updated = Some("2026-01-03T00:00:00Z".into());
+        let shaving = task("w1", "Shave the widget", Status::Shaving, 2, None);
         let mut hairy = task("w2", "Plain", Status::Hairy, 2, None);
         hairy.body = "mentions the Widget in passing".into();
-        hairy.updated = Some("2026-01-02T00:00:00Z".into());
-        let mut dead = task("w3", "Dead widget", Status::Dead, 2, None);
-        dead.updated = Some("2026-01-01T00:00:00Z".into());
+        let dead = task("w3", "Dead widget", Status::Dead, 2, None);
         let other = task("w4", "Unrelated", Status::Shaving, 2, None);
         let mut app = App::new(vec![shaving, hairy, dead, other]);
         app.set_doks_entries(vec![
@@ -7690,8 +7687,9 @@ mod query {
             "a tab, where Recent was (yaks-7350)"
         );
         assert!(app.active_view().is_flat());
-        // Yaks newest-updated first (w4 has no date: last), dead included;
-        // then every dok and source in the Doks's order.
+        // Yaks newest-modified first, dead included (no index here, so no
+        // times: the yaks keep their order); then every dok and source in
+        // the Doks's order.
         assert_eq!(
             ids(&app),
             vec![
@@ -7803,7 +7801,7 @@ mod query {
 /// first twice): a register hit moves between them, skipping the middle one.
 fn needles() -> App {
     let mut a0 = task("a0", "Root A", Status::Hairy, 2, None);
-    a0.body = "needle one\n\nfiller\n\nneedle again\n\nsee a1".into();
+    a0.body = "needle one\n\nfiller\n\nneedle again\n\nsee [a1](a1)".into();
     let mut a1 = task("a1", "Root B", Status::Hairy, 2, None);
     a1.body = "nothing here".into();
     let mut a2 = task("a2", "Root C", Status::Hairy, 2, None);

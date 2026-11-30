@@ -1,17 +1,17 @@
 ---
 source: tests/cli.rs
+assertion_line: 217
 expression: "run_untimed(&[\"show\", \"fix-0003\", \"--json\"])"
 ---
 {
   "kind": "yak",
-  "path": "fix/yaks/fix-0003.md",
+  "path": "fix/yaks/00/fix-0003.md",
   "status": "shorn",
   "id": "fix-0003",
   "title": "Gamma done",
   "type": "bug",
   "priority": 3,
   "created": "2026-01-03T00:00:00Z",
-  "updated": "2026-01-03T00:00:00Z",
   "tags": [],
   "source": "https://github.com/acme/widgets/issues/9",
   "fields": {
@@ -21,7 +21,6 @@ expression: "run_untimed(&[\"show\", \"fix-0003\", \"--json\"])"
     "type": "bug",
     "priority": 3,
     "created": "2026-01-03T00:00:00Z",
-    "updated": "2026-01-03T00:00:00Z",
     "source": "https://github.com/acme/widgets/issues/9"
   },
   "description": "Wrapped up the gamma work.\n\n---\n▸ 2026-01-03T12:00:00Z\n\nVerified in staging.",
@@ -36,11 +35,12 @@ expression: "run_untimed(&[\"show\", \"fix-0003\", \"--json\"])"
   "children": [
     {
       "kind": "yak",
-      "path": "fix/yaks/fix-0004.md",
+      "path": "fix/yaks/00/fix-0004.md",
       "id": "fix-0004",
       "status": "hairy",
       "title": "Delta child"
     }
   ],
+  "updated": "[time]",
   "modified": "[time]"
 }

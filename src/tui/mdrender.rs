@@ -749,7 +749,7 @@ impl Renderer<'_> {
             return self.push_plain(t, line, style);
         }
         let chars: Vec<char> = t.chars().collect();
-        let mut found = autolinks(&chars, self.known).into_iter().peekable();
+        let mut found = autolinks(&chars).into_iter().peekable();
         let mut i = 0;
         while i < chars.len() {
             if let Some((s, len, target)) = found.next_if(|(s, _, _)| *s == i) {
@@ -1149,9 +1149,13 @@ fn trim_url_end(chars: &[char], start: usize, mut end: usize) -> usize {
     end
 }
 
-/// Bare URLs and known yak ids in prose, as `(start, len, target)` char runs.
-/// A URL ends at whitespace, then [`trim_url_end`] applies (yaks-f67e).
-pub fn autolinks(chars: &[char], known: &HashSet<&str>) -> Vec<(usize, usize, Target)> {
+/// Bare URLs in prose, as `(start, len, target)` char runs. A URL ends at
+/// whitespace, then [`trim_url_end`] applies (yaks-f67e).
+///
+/// A bare yak id is plain text (schema 11, design section 5: no magic on
+/// prose). The migration turned every mention into a link, and writers store
+/// links, so a yak is linked the way GitHub shows it: by a markdown link.
+pub fn autolinks(chars: &[char]) -> Vec<(usize, usize, Target)> {
     let mut out = Vec::new();
     let mut i = 0;
     while i < chars.len() {
@@ -1171,16 +1175,6 @@ pub fn autolinks(chars: &[char], known: &HashSet<&str>) -> Vec<(usize, usize, Ta
                 Target::Url(chars[start..end].iter().collect()),
             ));
             i = end.max(start + 1);
-            continue;
-        }
-        if refs::is_ref_char(chars[i]) {
-            let (tok, end, run_end) = refs::token_at(chars, i);
-            if !tok.is_empty() {
-                if let Some(id) = refs::resolve(&tok, |t| known.contains(t)) {
-                    out.push((i, end - i, Target::Task(id)));
-                }
-            }
-            i = run_end;
             continue;
         }
         i += 1;
@@ -1369,6 +1363,7 @@ mod tests {
             80,
             &known,
         );
+        // A bare yak id is plain text (schema 11): only the URLs link.
         assert_eq!(rows[0].text, "Links and yak-0001 or https://e.com/a).");
         let targets: Vec<_> = rows[0]
             .links
@@ -1379,7 +1374,6 @@ mod tests {
             targets,
             vec![
                 (0, 5, Target::Url("https://example.com/".into())),
-                (10, 8, Target::Task("yak-0001".into())),
                 (22, 15, Target::Url("https://e.com/a".into())),
             ]
         );
@@ -1670,7 +1664,7 @@ mod tests {
     // yaks-f67e: where a bare URL ends.
     fn urls(line: &str) -> Vec<(usize, usize, Target)> {
         let chars: Vec<char> = line.chars().collect();
-        autolinks(&chars, &HashSet::new())
+        autolinks(&chars)
     }
 
     #[test]

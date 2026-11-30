@@ -556,12 +556,12 @@ fn opt(v: &Option<String>) -> Vec<String> {
 
 /// The farm-relative directory of a yak's attachments.
 pub fn yak_dir(id: &str) -> String {
-    format!("{}/yaks/{id}", crate::store::herd_of(id))
+    crate::store::yak_rel_dir(id)
 }
 
 /// The farm-relative path of a yak's file.
 pub fn yak_path(id: &str) -> String {
-    format!("{}/yaks/{id}.md", crate::store::herd_of(id))
+    crate::store::yak_rel(id)
 }
 
 impl Subject for Task {
@@ -576,7 +576,6 @@ impl Subject for Task {
             "type" => vec![self.kind.clone()],
             "priority" => vec![self.priority.to_string()],
             "created" => opt(&self.created),
-            "updated" => opt(&self.updated),
             "parent" => opt(&self.parent),
             "depends_on" => self.depends_on.clone(),
             "tags" => self.tags.clone(),
@@ -895,7 +894,7 @@ mod tests {
         assert!(ok(&w("due=<2027-01-01"), &t));
         assert!(ok(&w("herd=web"), &t));
         assert!(ok(&w("kind=yaks"), &t), "a plural kind is the kind");
-        assert!(ok(&w("path=web/yaks/web-1a2b.md"), &t));
+        assert!(ok(&w("path=web/yaks/1a/web-1a2b.md"), &t));
         assert!(ok(&w("status=hairy"), &t));
         assert!(ok(&w("verify="), &t));
         assert!(!ok(&w("status=shorn"), &t));

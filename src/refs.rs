@@ -18,7 +18,7 @@
 //! # Resolution is validation-based and prefix-agnostic
 //!
 //! A candidate token is a reference **iff it exactly equals a real yak id**
-//! ([`resolve`]). Nothing keys off the configured prefix, which is what lets a
+//! ([`scan`]'s `known`). Nothing keys off the configured prefix, which is what lets a
 //! farm mid-migration (a mix of `yak-` and `yaksrs-` ids) keep linking
 //! correctly, and why bare-hex shorthand like `0af1` is intentionally *not*
 //! resolved — agents are nudged to write the full `prefix-0af1` form (skill
@@ -78,13 +78,6 @@ pub fn token_at(chars: &[char], i: usize) -> (String, usize, usize) {
     }
     let tok: String = chars[i..end].iter().collect();
     (tok, end, run_end)
-}
-
-/// Resolve a single candidate `token` to a canonical yak id. `known` reports
-/// whether a given string is a real yak id. Prefix-agnostic and
-/// validation-based: the token resolves iff `known(token)` holds.
-pub fn resolve(token: &str, known: impl Fn(&str) -> bool) -> Option<String> {
-    known(token).then(|| token.to_string())
 }
 
 /// One detected reference within a run of text: char offsets into that text
@@ -212,16 +205,19 @@ mod tests {
     }
 
     #[test]
-    fn resolve_is_validation_based_not_prefix_based() {
+    fn resolution_is_validation_based_not_prefix_based() {
         let set = ids(&["yak-0af1", "yaksrs-15f7"]);
-        let known = known_from(&set);
+        let found = |t: &str| -> Vec<String> {
+            scan(t, known_from(&set))
+                .into_iter()
+                .map(|m| m.id)
+                .collect()
+        };
         // Both prefixes resolve because both ids are real — prefix-agnostic.
-        assert_eq!(resolve("yak-0af1", &known), Some("yak-0af1".into()));
-        assert_eq!(resolve("yaksrs-15f7", &known), Some("yaksrs-15f7".into()));
-        // Bare-hex shorthand does not resolve, even though it's a real tail.
-        assert_eq!(resolve("0af1", &known), None);
-        // An id-shaped token that isn't a real id does not resolve.
-        assert_eq!(resolve("yak-9999", &known), None);
+        assert_eq!(found("yak-0af1 yaksrs-15f7"), ["yak-0af1", "yaksrs-15f7"]);
+        // Bare-hex shorthand does not resolve, even though it's a real tail;
+        // nor does an id-shaped token that isn't a real id.
+        assert!(found("0af1 yak-9999").is_empty());
     }
 
     #[test]

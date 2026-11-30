@@ -527,13 +527,12 @@ pub fn touched(root: &Path, actor: &str, since: DateTime<Utc>) -> Result<Touched
     Ok(out)
 }
 
-/// `<herd>/yaks/<id>.md` -> `<id>`.
+/// A yak's own file (`<herd>/yaks/<s1>/<id>.md`, [`crate::store::yak_path_parts`]) -> `<id>`.
 fn yak_file_id(path: &str) -> Option<String> {
-    let mut parts = path.split('/');
-    let (_herd, dir, file) = (parts.next()?, parts.next()?, parts.next()?);
-    (dir == "yaks" && parts.next().is_none())
-        .then(|| file.strip_suffix(".md").map(String::from))
-        .flatten()
+    match crate::store::yak_path_parts(path)? {
+        (id, None) => Some(id.to_string()),
+        _ => None,
+    }
 }
 
 /// The farm-relative paths a farm commit changed, with git's status letter

@@ -129,7 +129,7 @@ impl CreateForm {
             herds: Vec::new(),
             herd_idx: 0,
             edit_id: Some(task.id.clone()),
-            base_updated: task.updated.clone(),
+            base_updated: Some(crate::doks::text_hash(&task.render())),
             draft: None,
             handler: make_handler(vim),
         }

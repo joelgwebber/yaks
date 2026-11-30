@@ -32,7 +32,6 @@ fn t(id: &str, title: &str, kind: &str, pri: u8, status: Status, parent: Option<
         priority: pri,
         status,
         created: Some("2026-09-01T10:00:00Z".into()),
-        updated: Some("2026-09-06T12:00:00Z".into()),
         parent: parent.map(String::from),
         tags: vec![],
         depends_on: vec![],

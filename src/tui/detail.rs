@@ -431,11 +431,14 @@ fn code_rows(task: &Task, clock: &Clock, out: &mut Vec<DLine>) {
 /// [`build_at`] against the pinned test clock (see [`Clock::app_default`]).
 #[cfg(test)]
 pub fn build(task: &Task, all: &[Task]) -> Vec<DLine> {
-    build_at(task, all, &Clock::app_default(), 0, None, None, 0)
+    build_at(task, all, &Clock::app_default(), 0, None, None, 0, None)
 }
 
-/// `clock` renders the Created/Updated timestamps (relative to its "now", in
-/// its timezone).
+/// `clock` renders the Created/Modified timestamps (relative to its "now", in
+/// its timezone). `modified` is the yak file's modified time in seconds (the
+/// index's: the last commit that changed it on purpose), `None` until the
+/// index has answered.
+#[allow(clippy::too_many_arguments)]
 pub fn build_at(
     task: &Task,
     all: &[Task],
@@ -444,6 +447,7 @@ pub fn build_at(
     edit: Option<&EditSlot>,
     images: Option<&ImageEnv>,
     attachments: usize,
+    modified: Option<i64>,
 ) -> Vec<DLine> {
     let by_id: HashMap<&str, &Task> = all.iter().map(|t| (t.id.as_str(), t)).collect();
     let known: HashSet<&str> = by_id.keys().copied().collect();
@@ -499,7 +503,14 @@ pub fn build_at(
     }
     out.push(field("Priority:", &format!("p{}", task.priority)));
     out.push(field("Created:", &opt_date(&task.created, clock)));
-    out.push(field("Updated:", &opt_date(&task.updated, clock)));
+    // When the yak last changed: its file's git modified time (schema 11
+    // retired the `updated:` field). A file the index has not seen yet is
+    // newer than its last refresh: `-` until it has.
+    let modified = modified
+        .filter(|s| *s != i64::MAX)
+        .and_then(|s| chrono::DateTime::from_timestamp(s, 0))
+        .map(|d| d.format("%Y-%m-%dT%H:%M:%SZ").to_string());
+    out.push(field("Modified:", &opt_date(&modified, clock)));
     out.push(tags_row("Tags:", &labels));
     // Due date and recurrence (yaks-2fc5): the yak's own fields, so their own
     // rows; an overdue open yak carries the warning accent.
@@ -1282,7 +1293,6 @@ mod detail_tests {
             priority: 3,
             status: Status::Hairy,
             created: Some("2025-12-31T19:00:00Z".into()),
-            updated: None,
             parent: parent.map(String::from),
             tags: vec![],
             depends_on: deps.iter().map(|s| s.to_string()).collect(),
@@ -1436,10 +1446,32 @@ mod detail_tests {
     }
 
     #[test]
-    fn created_and_updated_use_the_clock() {
+    fn created_and_modified_use_the_clock() {
         let mut task = t("a", None, &[]);
-        task.updated = Some("2026-09-10T11:00:00Z".into());
         task.created = Some("bogus".into());
+        // The modified time is the index's (seconds), shown by the clock.
+        let modified = chrono::DateTime::parse_from_rfc3339("2026-09-10T11:00:00Z")
+            .unwrap()
+            .timestamp();
+        let lines: Vec<String> = build_at(
+            &task,
+            &[task.clone()],
+            &Clock::app_default(),
+            0,
+            None,
+            None,
+            0,
+            Some(modified),
+        )
+        .iter()
+        .map(|l| l.text.clone())
+        .collect();
+        assert!(
+            lines
+                .iter()
+                .any(|l| l.ends_with("1h ago") && l.contains("Modified:"))
+        );
+        // No index yet: `-`.
         let lines: Vec<String> = build(&task, &[task.clone()])
             .iter()
             .map(|l| l.text.clone())
@@ -1447,7 +1479,7 @@ mod detail_tests {
         assert!(
             lines
                 .iter()
-                .any(|l| l.ends_with("1h ago") && l.contains("Updated:"))
+                .any(|l| l.contains("Modified:") && l.ends_with('-'))
         );
         assert!(
             lines
@@ -1498,7 +1530,6 @@ mod tests {
             priority: 3,
             status: Status::Hairy,
             created: None,
-            updated: None,
             parent: parent.map(String::from),
             tags: vec![],
             depends_on: deps.iter().map(|s| s.to_string()).collect(),
@@ -1517,7 +1548,7 @@ mod tests {
                 "yak-0001",
                 None,
                 &["yak-0002"],
-                "see yak-0003 and [[yak-0002]] here",
+                "see [yak-0003](yak-0003) and [yak-0002](/yak/yaks/00/yak-0002.md), not yak-0002",
             ),
             task("yak-0002", None, &[], ""),
             task("yak-0003", Some("yak-0001"), &[], ""), // child of 0001
@@ -1525,14 +1556,16 @@ mod tests {
         let lines = build(&all[0], &all);
         let jumps = jumplist(&lines);
         let targets: Vec<Target> = jumps.iter().map(|j| j.target.clone()).collect();
-        // parent: none; dep yak-0002; child yak-0003; body refs yak-0003, yak-0002.
+        // parent: none; dep yak-0002; child yak-0003; body links yak-0003,
+        // yak-0002 (the short form and the stored path). A bare id is plain
+        // text (schema 11: no autolinking).
         assert_eq!(
             targets,
             vec![
                 Target::Task("yak-0002".into()), // depends on
                 Target::Task("yak-0003".into()), // children
                 Target::Task("yak-0003".into()), // body ref
-                Target::Task("yak-0002".into()), // body ref (brackets stripped)
+                Target::Task("yak-0002".into()), // body ref (path link)
             ]
         );
     }
@@ -1676,11 +1709,16 @@ mod tests {
 
     #[test]
     fn body_link_span_points_at_the_id() {
-        let all = vec![task("yak-0001", None, &[], "x yak-0001 y")];
-        // self-id still scans in body (resolution is the caller's concern here).
+        let all = vec![task(
+            "yak-0001",
+            None,
+            &[],
+            "x [yak-0001](yak-0001) y yak-0001",
+        )];
         let lines = build(&all[0], &all);
         let body = lines.last().unwrap();
-        assert_eq!(body.text, "x yak-0001 y");
+        assert_eq!(body.text, "x yak-0001 y yak-0001");
+        // The link is a link; the bare id after it is plain text.
         assert_eq!(body.links.len(), 1);
         let (col, len, _) = &body.links[0];
         let slice: String = body.text.chars().skip(*col).take(*len).collect();

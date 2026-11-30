@@ -9,6 +9,13 @@ use assert_cmd::Command;
 use serde_json::Value;
 use std::path::PathBuf;
 
+/// Yak `id`'s file from the farm root at schema 11, `<herd>/yaks/<s1>/<id>.md`
+/// (the shard: the first two digits of a 4- or 5-digit id).
+fn yp(id: &str) -> String {
+    let (h, tail) = id.split_once('-').unwrap();
+    format!("{h}/yaks/{}/{id}.md", &tail[..2])
+}
+
 struct Farm {
     dir: PathBuf,
 }
@@ -142,7 +149,7 @@ fn show_path_and_refs_take_every_kind() {
         has(&incoming, &y);
     }
     // A yak by its id and by its file.
-    let yak_file = format!("/yak/yaks/{y}.md");
+    let yak_file = format!("/{}", yp(&y));
     has(&f.run(&["show", &yak_file]), "title:    Links");
     has(&f.run(&["refs", &yak_file]), &format!("{y}  Links"));
     assert_eq!(

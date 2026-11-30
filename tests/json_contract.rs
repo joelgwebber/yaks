@@ -82,9 +82,12 @@ fn farm(tag: &str) -> Farm {
 
 /// What every document has, whatever its kind.
 const COMMON: &[&str] = &["kind", "path", "title", "tags", "fields"];
+/// A yak's keys; the last two are its times, which a command that has not
+/// committed the yak yet (`create`) leaves out. `updated` holds the same time
+/// as `modified` since schema 11 (kept a release, contract 3).
 const YAK: &[&str] = &[
-    "kind", "path", "id", "status", "title", "type", "priority", "created", "updated", "tags",
-    "fields", "modified",
+    "kind", "path", "id", "status", "title", "type", "priority", "created", "tags", "fields",
+    "updated", "modified",
 ];
 const DOC: &[&str] = &[
     "kind",
@@ -113,10 +116,10 @@ fn yak_shape_is_the_same_in_every_command() {
     let show = json(&f.r, &["show", id]);
     has(&show, YAK, "show");
     assert_eq!(show["kind"], "yak");
-    assert_eq!(
-        show["path"],
-        format!("{}/yaks/{id}.md", id.split_once('-').unwrap().0)
-    );
+    assert_eq!(show["path"], {
+        let (herd, tail) = id.split_once('-').unwrap();
+        format!("{herd}/yaks/{}/{id}.md", &tail[..2])
+    });
     assert_eq!(show["fields"]["id"], id);
     assert_eq!(show["tags"][0], "api");
     // The same object (bar what only `show` adds) from every other command.
@@ -139,7 +142,7 @@ fn yak_shape_is_the_same_in_every_command() {
     }
     // `create`: the same object, plus `file`, the path on this machine.
     let made = json(&f.r, &["create", "Another"]);
-    has(&made, &YAK[..YAK.len() - 1], "create");
+    has(&made, &YAK[..YAK.len() - 2], "create");
     has(&made, &["file"], "create");
     assert!(!made["path"].as_str().unwrap().starts_with('/'));
     // The old key for the frontmatter beyond the built-ins, kept a release.

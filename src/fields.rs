@@ -438,6 +438,53 @@ impl Fields {
         self.entries.len() != before
     }
 
+    /// These fields as the canonical writer writes them (the schema-11
+    /// normalization, yaks-48b6): every entry re-rendered from its parsed
+    /// value by the one quoting rule ([`quote_str`]), a list written on one
+    /// line kept in flow style when it fits ([`Fields::set_flow`]), and, when
+    /// `order` is given, those keys first in that order, then the rest as
+    /// written. An entry is kept exactly as written when its value does not
+    /// parse, when it holds a `#` comment (which a value does not carry), or
+    /// when its re-rendering would not read back as the same value;
+    /// and the order is kept as written when the block holds a comment or a
+    /// blank line, which belongs to no key. Idempotent.
+    pub fn normalized(&self, order: &[&str]) -> Fields {
+        let mut out = Fields::default();
+        let mut keyed: Vec<(String, String)> = Vec::new();
+        let mut loose = false;
+        for e in &self.entries {
+            let text = e.text(&self.read);
+            let Some(key) = e.key(&self.read) else {
+                loose = true;
+                keyed.push((String::new(), text.to_string()));
+                continue;
+            };
+            let commented = text
+                .split('\n')
+                .any(|l| strip_comment(l.trim_end()) != l.trim_end());
+            let written = parse_entry(text).filter(|_| !commented).and_then(|v| {
+                let one_line = !text.contains('\n');
+                let mut f = Fields::default();
+                if one_line && matches!(&v, Value::List(items) if !items.is_empty()) {
+                    f.set_flow(key, &v);
+                } else {
+                    f.set(key, &v);
+                }
+                let new = f.raw(key)?.to_string();
+                parse_entry(&new)
+                    .is_some_and(|w| same_text(&w, &v))
+                    .then_some(new)
+            });
+            keyed.push((key.to_string(), written.unwrap_or_else(|| text.to_string())));
+        }
+        if !loose && !order.is_empty() {
+            let rank = |k: &str| order.iter().position(|o| *o == k).unwrap_or(order.len());
+            keyed.sort_by_key(|(k, _)| rank(k));
+        }
+        out.entries = keyed.into_iter().map(|(_, t)| Entry::new(t)).collect();
+        out
+    }
+
     /// A JSON object of every key whose value parses.
     pub fn to_json(&self) -> Json {
         let mut m = Map::new();
@@ -447,6 +494,26 @@ impl Fields {
             }
         }
         Json::Object(m)
+    }
+}
+
+/// Whether two values read the same: equal, with a plain and a quoted scalar
+/// of the same text counted equal. The quoting rule ([`quote_str`]) quotes a
+/// string that would read as anything else, so a value it writes plain still
+/// reads as the string it was.
+fn same_text(a: &Value, b: &Value) -> bool {
+    match (a, b) {
+        (Value::Plain(x) | Value::Str(x), Value::Plain(y) | Value::Str(y)) => x == y,
+        (Value::List(x), Value::List(y)) => {
+            x.len() == y.len() && x.iter().zip(y).all(|(a, b)| same_text(a, b))
+        }
+        (Value::Map(x), Value::Map(y)) => {
+            x.len() == y.len()
+                && x.iter()
+                    .zip(y)
+                    .all(|((ka, a), (kb, b))| ka == kb && same_text(a, b))
+        }
+        _ => a == b,
     }
 }
 

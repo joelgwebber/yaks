@@ -7,6 +7,13 @@ mod common;
 use common::Repo;
 use std::path::PathBuf;
 
+/// Yak `id`'s file from the farm root at schema 11, `<herd>/yaks/<s1>/<id>.md`
+/// (the shard: the first two digits of a 4- or 5-digit id).
+fn yp(id: &str) -> String {
+    let (h, tail) = id.split_once('-').unwrap();
+    format!("{h}/yaks/{}/{id}.md", &tail[..2])
+}
+
 fn farm(r: &Repo) -> PathBuf {
     PathBuf::from(r.run(&["path"]).trim())
 }
@@ -108,9 +115,8 @@ fn a_tag_with_no_dok_is_generated_and_one_without_entries_says_so() {
     assert!(!text.contains("Unreleased"), "{text}");
     // Headed by the tag's date, entries demoted under it, each linking its yak.
     assert!(text.contains("## [v0.2.0] - 20"), "{text}");
-    let herd = feat.split('-').next().unwrap();
     let pre = prefix(&r);
-    let url = |id: &str| format!("https://github.com/o/r/blob/yaks/{pre}{herd}/yaks/{id}.md");
+    let url = |id: &str| format!("https://github.com/o/r/blob/yaks/{pre}{}", yp(id));
     assert!(
         text.contains("### Added\n\n- Adds the feature. (["),
         "{text}"

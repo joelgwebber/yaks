@@ -329,19 +329,26 @@ pub fn build<'a>(
     query: Option<&str>,
     farm: FamilyScope,
 ) -> Vec<Row<'a>> {
-    build_with(all, spec, query, farm, &|t, q| {
-        query_matches(Item::Yak(t), q)
-    })
+    build_with(
+        all,
+        spec,
+        query,
+        farm,
+        &|t, q| query_matches(Item::Yak(t), q),
+        &|_| None,
+    )
 }
 
 /// [`build`] with the rule that keeps a yak for the query chosen: the TUI's
-/// puts the index's narrowing in front of [`query_matches`].
+/// puts the index's narrowing in front of [`query_matches`]. `modified` is a
+/// yak's modified time (the index's), which orders the shorn view newest first.
 pub fn build_with<'a>(
     all: &'a [Task],
     spec: &FilterSpec,
     query: Option<&str>,
     farm: FamilyScope,
     matches: &dyn Fn(&Task, &str) -> bool,
+    modified: &dyn Fn(&Task) -> Option<i64>,
 ) -> Vec<Row<'a>> {
     let by_id: HashMap<&str, &Task> = all.iter().map(|t| (t.id.as_str(), t)).collect();
 
@@ -423,15 +430,9 @@ pub fn build_with<'a>(
         })
         .collect();
     if eff == [Status::Shorn] {
-        // Recency-first for the (unbounded) shorn view.
-        roots.sort_by(|&a, &b| {
-            by_id[b]
-                .updated
-                .as_deref()
-                .unwrap_or("")
-                .cmp(by_id[a].updated.as_deref().unwrap_or(""))
-                .then(a.cmp(b))
-        });
+        // Recency-first for the (unbounded) shorn view: the modified time,
+        // newest first (no time yet: by id).
+        roots.sort_by_cached_key(|&a| (std::cmp::Reverse(modified(by_id[a])), a));
     } else {
         roots.sort_by(|&a, &b| by_id[a].priority.cmp(&by_id[b].priority).then(a.cmp(b)));
     }
@@ -566,7 +567,6 @@ mod tests {
             priority: 3,
             status,
             created: None,
-            updated: None,
             parent: parent.map(String::from),
             tags: vec![],
             depends_on: vec![],

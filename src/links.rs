@@ -241,6 +241,24 @@ pub fn parse(dest: &str, from: From, is_yak: impl Fn(&str) -> bool) -> Link {
         From::Dok(p) => p.rsplit_once('/').map_or("", |(d, _)| d),
         From::Yak | From::Attachment(_) | From::Cli => "",
     };
+    // Read from the farm root, a relative `<herd>/yaks/...` path names a yak's
+    // file or attachment exactly as the `/` form does, so a move of the yak's
+    // files (schema 11's shards) rewrites it too.
+    if base.is_empty() && rev.is_none() {
+        if let Some((id, tail)) = yak_file_parts(path).filter(|(id, _)| is_yak(id)) {
+            return match tail {
+                None => Link::Yak {
+                    id: id.to_string(),
+                    note: frag.filter(|f| is_note_anchor(f)).map(String::from),
+                },
+                Some(name) => Link::Attachment {
+                    id: id.to_string(),
+                    name: name.to_string(),
+                    anchor,
+                },
+            };
+        }
+    }
     let joined = if base.is_empty() {
         path.to_string()
     } else {
@@ -252,30 +270,30 @@ pub fn parse(dest: &str, from: From, is_yak: impl Fn(&str) -> bool) -> Link {
     }
 }
 
-/// `<herd>/yaks/<id>.md` -> `(id, None)` and `<herd>/yaks/<id>/<file>` ->
-/// `(id, Some(file))`, when the id's herd is the directory's (`store::herd_of`).
-/// The shape of a yak's own file and attachments in the farm (a path from the
-/// farm root, no leading `/`); `None` for any other path.
+/// `<herd>/yaks/<s1>/<id>.md` -> `(id, None)` and `<herd>/yaks/<s1>/<id>/<file>`
+/// -> `(id, Some(file))` ([`crate::store::yak_path_parts`], which also reads
+/// the unsharded path of schemas 6 to 10). The shape of a yak's own file and
+/// attachments in the farm (a path from the farm root, no leading `/`); `None`
+/// for any other path, or an attachment name the grammar refuses.
 pub(crate) fn yak_file_parts(path: &str) -> Option<(&str, Option<&str>)> {
-    let mut parts = path.split('/');
-    let (herd, dir, third) = (parts.next()?, parts.next()?, parts.next()?);
-    if dir != crate::store::YAKS_SUBDIR || herd.is_empty() {
-        return None;
-    }
-    let rest: Vec<&str> = parts.collect();
-    let (id, tail) = match (third.strip_suffix(".md"), rest.as_slice()) {
-        (Some(id), []) => (id, None),
-        // An attachment, or a file or directory inside an attached directory.
-        (None, [first, ..]) if !first.is_empty() => {
-            let start = herd.len() + dir.len() + third.len() + 3;
-            (third, Some(path.get(start..)?.trim_end_matches('/')))
-        }
-        _ => return None,
-    };
+    let (id, tail) = crate::store::yak_path_parts(path)?;
+    let tail = tail.map(|t| t.trim_end_matches('/'));
     if tail.is_some_and(|t| clean_attachment(t).is_none()) {
         return None;
     }
-    (crate::store::herd_of(id) == herd).then_some((id, tail))
+    Some((id, tail))
+}
+
+/// The stored link to yak `id`'s file, `/<herd>/yaks/<s1>/<id>.md`
+/// ([`crate::store::yak_rel`]): what every writer puts in a document.
+pub fn yak_link(id: &str) -> String {
+    format!("/{}", crate::store::yak_rel(id))
+}
+
+/// The stored link to yak `id`'s attachment `enc` (already percent-encoded),
+/// `/<herd>/yaks/<s1>/<id>/<enc>`.
+pub fn yak_attachment_link(id: &str, enc: &str) -> String {
+    format!("/{}/{enc}", crate::store::yak_rel_dir(id))
 }
 
 /// `src/a.rs:12` -> `("src/a.rs", Lines(12, 12))`: a trailing `:N`, `:N-M`,
@@ -439,7 +457,7 @@ pub fn latest_note_link(id: &str, body: &str) -> Option<String> {
 /// markdown host follows; a timestamp anchor keeps the bare id.
 pub fn note_link(id: &str, anchor: &str) -> String {
     if is_slug_ts(split_note_anchor(anchor).0) {
-        format!("/{}/yaks/{id}.md#{anchor}", crate::store::herd_of(id))
+        format!("{}#{anchor}", yak_link(id))
     } else {
         format!("{id}#{anchor}")
     }
@@ -699,7 +717,6 @@ pub fn canonical_dest(
         Some((_, f)) => format!("#{f}"),
         None => String::new(),
     };
-    let herd = crate::store::herd_of;
     let (want, kind) = match &link {
         Link::Yak { id, note } => {
             let anchor = note
@@ -707,24 +724,46 @@ pub fn canonical_dest(
                 .and_then(slug_note_anchor)
                 .map(|s| format!("#{s}"))
                 .unwrap_or_default();
-            (
-                format!("/{}/yaks/{id}.md{anchor}", herd(id)),
-                Canonical::Yak,
-            )
+            (format!("{}{anchor}", yak_link(id)), Canonical::Yak)
         }
-        // Already the path from the farm root: it resolves on a host from
-        // anywhere, so it is not shortened to a sibling name.
-        Link::Attachment { .. } if dest.starts_with('/') => return None,
+        // The path from the farm root of a yak's attachment, at its sharded
+        // place: it resolves on a host from anywhere, so it is not shortened
+        // to a sibling name. One at the unsharded place of schemas 6 to 10
+        // gets its shard.
+        Link::Attachment { id, name, .. } if dest.starts_with('/') => {
+            let want = format!(
+                "{}{frag}",
+                yak_attachment_link(id, &percent_encode_path(name))
+            );
+            let body = dest.split('#').next().unwrap_or(dest);
+            let at_place = body
+                .strip_prefix('/')
+                .is_some_and(|p| p.starts_with(&format!("{}/", crate::store::yak_rel_dir(id))));
+            if at_place {
+                return None;
+            }
+            (want, Canonical::Attachment)
+        }
         Link::Attachment { id, name, .. } => {
             let enc = percent_encode_path(name);
             let own_attachment = matches!(from, From::Attachment(o) if o == id);
-            let beside_yak = matches!(from, From::Yak) && own.is_some_and(|o| herd(o) == herd(id));
+            // `<id>/<file>` resolves on a host only from a file that sits
+            // beside the yak's directory: a yak in the same shard.
+            let beside_yak = matches!(from, From::Yak)
+                && own.is_some_and(|o| {
+                    let dir = |i: &str| {
+                        crate::store::yak_rel_dir(i)
+                            .rsplit_once('/')
+                            .map(|(d, _)| d.to_string())
+                    };
+                    dir(o) == dir(id)
+                });
             let want = if own_attachment {
                 format!("{enc}{frag}")
             } else if beside_yak {
                 format!("{id}/{enc}{frag}")
             } else {
-                format!("/{}/yaks/{id}/{enc}{frag}", herd(id))
+                format!("{}{frag}", yak_attachment_link(id, &enc))
             };
             (want, Canonical::Attachment)
         }
@@ -894,7 +933,7 @@ pub fn dest_ranges(text: &str) -> Vec<std::ops::Range<usize>> {
 /// that resolves to a yak (the short form `[x](yaks-1a2b)`, the path form
 /// `/<herd>/yaks/<id>.md`, a `#note`, an attachment, a pinned path), and
 /// every bare mention of a real id in the prose around them (which the TUI
-/// still autolinks). A link's destination is never read as prose, so a path
+/// no longer links: schema 11, but they are still references). A link's destination is never read as prose, so a path
 /// link counts once and `/<herd>/yaks/<id>.md` is not an unknown token.
 pub fn yak_mentions(text: &str, from: From, is_yak: impl Fn(&str) -> bool) -> Vec<(usize, String)> {
     let mut out: Vec<(usize, String)> = Vec::new();
@@ -2221,7 +2260,7 @@ mod tests {
         let body = "Desc.\n\n#### 2026-11-04T22:13:03Z\n\n*a*\n\nhello\n";
         assert_eq!(
             latest_note_link("yaks-1a2b", body).unwrap(),
-            "/yaks/yaks/yaks-1a2b.md#2026-11-04t221303z"
+            "/yaks/yaks/1a/yaks-1a2b.md#2026-11-04t221303z"
         );
         assert!(latest_note_link("yaks-1a2b", "Desc.").is_none());
     }

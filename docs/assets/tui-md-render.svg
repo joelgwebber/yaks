@@ -32,7 +32,7 @@ text{white-space:pre}
 <text xml:space="preserve" y="113.5"><tspan x="10.0" class="s2">│</tspan><tspan x="26.8" class="s6">Type:</tspan><tspan x="136.0">task</tspan></text>
 <text xml:space="preserve" y="131.5"><tspan x="10.0" class="s2">│</tspan><tspan x="26.8" class="s6">Priority:</tspan><tspan x="136.0">p3</tspan></text>
 <text xml:space="preserve" y="149.5"><tspan x="10.0" class="s2">│</tspan><tspan x="26.8" class="s6">Created:</tspan><tspan x="136.0">Sep 1, 2026 10:00 UTC</tspan></text>
-<text xml:space="preserve" y="167.5"><tspan x="10.0" class="s2">│</tspan><tspan x="26.8" class="s6">Updated:</tspan><tspan x="136.0">Sunday 12:00 UTC</tspan></text>
+<text xml:space="preserve" y="167.5"><tspan x="10.0" class="s2">│</tspan><tspan x="26.8" class="s6">Modified:</tspan><tspan x="136.0">-</tspan></text>
 <text xml:space="preserve" y="185.5"><tspan x="10.0" class="s2">│</tspan><tspan x="26.8" class="s6">Tags:</tspan><tspan x="136.0">-</tspan></text>
 <text xml:space="preserve" y="203.5"><tspan x="10.0" class="s2">│</tspan></text>
 <text xml:space="preserve" y="221.5"><tspan x="10.0" class="s2">│</tspan><tspan x="26.8">Our markdown rendering is often hard to read. We should aim for a more complete markdown-&gt;TUI (or console)</tspan></text>

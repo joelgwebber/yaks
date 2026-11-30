@@ -307,7 +307,7 @@ fn rewrite_file(text: &str, refs: &HashMap<String, Ref>) -> (String, usize) {
 fn referring_files(root: &Path) -> Vec<PathBuf> {
     let mut out = store::yak_files(root);
     for id in store::all_ids(root) {
-        for a in crate::farm::list_attachments(root, &id) {
+        for a in crate::farm::list_attachments_any(root, &id) {
             if crate::links::is_markdown_name(&a.name) {
                 out.push(a.path);
             }

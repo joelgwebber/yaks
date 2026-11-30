@@ -175,6 +175,7 @@ impl App {
             self.query.as_deref(),
             self.resolved_family_scope(v),
             &|t, q| self.matches_query(tree::Item::Yak(t), q),
+            &|t| self.modified_at(tree::Item::Yak(t)),
         )
         .iter()
         .filter(|r| !r.ghost)
@@ -252,11 +253,20 @@ impl App {
                     && self.query_keeps(t)
             })
             .collect();
-        let sort_by = v.sort_by.unwrap_or(view::SortField::Updated);
+        let sort_by = v.sort_by.unwrap_or(view::SortField::Modified);
         let zone = self.clock.zone();
-        matched.sort_by(|a, b| sort_key(a, sort_by, zone).cmp(&sort_key(b, sort_by, zone)));
+        let key = |t: &Task| {
+            let m = (sort_by == view::SortField::Modified)
+                .then(|| self.modified_at(tree::Item::Yak(t)))
+                .flatten();
+            sort_key(t, sort_by, zone, m)
+        };
+        // Stable either way: yaks with the same key (no modified time yet)
+        // keep their order, descending as ascending.
         if v.sort_dir == view::SortDir::Desc {
-            matched.reverse();
+            matched.sort_by_cached_key(|t| std::cmp::Reverse(key(t)));
+        } else {
+            matched.sort_by_cached_key(|t| key(t));
         }
         if let Some(lim) = v.limit {
             matched.truncate(lim);
@@ -267,8 +277,8 @@ impl App {
         if v.key == view::ALL_KEY && self.facets_are_the_views() {
             rows.extend(self.doks_rows().into_iter().map(tree::Row::doc));
             // Every kind, newest first by the index's modified time (the
-            // `list --sort modified` order). Without an index the yaks (by
-            // `updated:`) then the documents stay as they are: the sort is
+            // `list --sort modified` order). Without an index the yaks then
+            // the documents stay as they are: the sort is
             // stable and there is no time to sort by.
             if self.index.has_times() {
                 rows.sort_by_key(|r| std::cmp::Reverse(self.modified_at(r.item)));
@@ -338,6 +348,7 @@ impl App {
             self.query.as_deref(),
             scope,
             &|t, q| self.matches_query(tree::Item::Yak(t), q),
+            &|t| self.modified_at(tree::Item::Yak(t)),
         );
         tree::apply_collapse(flat, &self.collapsed)
     }

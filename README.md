@@ -70,7 +70,6 @@ status: shaving        # hairy | shaving | shorn | dead
 type: feature          # bug | feature | task | idea
 priority: 2            # 1 urgent … 5 lowest (default 3)
 created: "2026-02-16T10:00:00Z"
-updated: "2026-02-16T10:30:00Z"
 parent: yak-c3d4       # optional; only on child tasks
 depends_on: [yak-e5f6] # optional
 tags: [auth]         # optional

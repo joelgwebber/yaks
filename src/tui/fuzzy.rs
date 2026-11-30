@@ -179,7 +179,7 @@ impl Candidate<'_> {
     /// from the farm root (the form every farm link takes).
     pub(crate) fn dest(&self) -> String {
         match self.kind {
-            PickKind::Yak => format!("/{}/yaks/{}.md", crate::store::herd_of(self.key), self.key),
+            PickKind::Yak => crate::links::yak_link(self.key),
             _ => format!("/{}", self.key),
         }
     }

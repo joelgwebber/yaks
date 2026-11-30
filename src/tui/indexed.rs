@@ -7,7 +7,7 @@
 //!   modified time ([`App::modified_at`]), the time `list --sort modified`
 //!   prints. Until the index has answered (or when it cannot: an unwritable
 //!   cache, `YAKS_NO_INDEX=1`, no git) there are no times and All keeps its
-//!   old order, silently: yaks by `updated:`, then the documents.
+//!   fallback order, silently: the yaks by id, then the documents.
 //! - **Narrowing.** `/` asks the index which files can match the text of the
 //!   query ([`App::index_skips`]) so that only they are evaluated. As in the
 //!   commands, the index only narrows: what stays is decided by the same
@@ -249,9 +249,9 @@ mod tests {
             "---\ntype: note\ntitle: Middle dok\n---\n\nThe middle one.\n",
         )
         .unwrap();
-        at(&root, "yak/yaks/yak-0001.md", 3000);
+        at(&root, "yak/yaks/00/yak-0001.md", 3000);
         at(&root, "doks/middle.md", 2000);
-        at(&root, "yak/yaks/yak-0002.md", 1000);
+        at(&root, "yak/yaks/00/yak-0002.md", 1000);
         let mut app = App::with_farm(farm).unwrap();
         app.index.dir = Some(proj.join("cache"));
         app.index.scan = true;
@@ -280,11 +280,11 @@ mod tests {
     #[test]
     fn all_mixes_every_kind_newest_first_once_the_index_answers() {
         let (proj, mut app) = app_with_index();
-        // Before it has answered: today's order, the yaks (by `updated:`,
-        // here equal, so the sort's tie order), then the documents.
+        // Before it has answered there are no times: the yaks in their
+        // loaded order (by id), then the documents.
         assert_eq!(
             labels(&app),
-            ["yak-0002", "yak-0001", "doks/middle.md"],
+            ["yak-0001", "yak-0002", "doks/middle.md"],
             "the fallback order"
         );
         app.request_index_refresh();
@@ -320,7 +320,7 @@ mod tests {
         app.request_index_refresh();
         HeadlessApp::settle(&mut app);
         assert!(!app.index.has_times());
-        assert_eq!(labels(&app), ["yak-0002", "yak-0001", "doks/middle.md"]);
+        assert_eq!(labels(&app), ["yak-0001", "yak-0002", "doks/middle.md"]);
         let _ = std::fs::remove_dir_all(proj);
     }
 

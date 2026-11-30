@@ -672,6 +672,8 @@ pub struct Report {
     pub s9: Schema9,
     /// The schema-10 stage: sources become one file each.
     pub s10: crate::migrate10::Report,
+    /// The schema-11 stage: shards, links, fields ([`crate::migrate11`]).
+    pub s11: crate::migrate11::Report,
 }
 
 impl Report {
@@ -683,6 +685,7 @@ impl Report {
             && self.docs.is_empty()
             && self.s9.is_empty()
             && self.s10.is_empty()
+            && self.s11.is_empty()
             && self.from.is_none_or(|v| v == store::SCHEMA)
     }
 }
@@ -782,7 +785,7 @@ fn plan_schema9_with(
     // The markdown documents attached to a yak (an evidence write-up): links,
     // as siblings of that yak's attachments.
     for id in &ids {
-        for a in crate::farm::list_attachments(root, id) {
+        for a in crate::farm::list_attachments_any(root, id) {
             if !crate::links::is_markdown_name(&a.name) {
                 continue;
             }
@@ -966,12 +969,16 @@ pub fn run(root: &Path, dry_run: bool) -> Result<Report> {
         git_tracked: tracked_by_git(root),
         s9: Schema9::default(),
         s10: crate::migrate10::Report::default(),
+        s11: crate::migrate11::Report::default(),
     };
     if dry_run {
         // Earlier schemas' steps are not applied, so the farm is read as it
         // lies: plan the schema-9 stage only for a farm already at 8, whose
         // layout is the one it assumes.
-        if from.is_none_or(|v| v >= 8) {
+        // Only below 9: its link rule is the writers' (`canonical_dest`),
+        // which writes the schema-11 path now, and that rewrite is the
+        // schema-11 stage's to make, after its move.
+        if from.is_none_or(|v| (8..9).contains(&v)) {
             let (_, s9) = plan_schema9(root)?;
             report.s9 = s9;
             describe_layout_stage(root, &mut report.s9);
@@ -981,6 +988,10 @@ pub fn run(root: &Path, dry_run: bool) -> Result<Report> {
         if from.is_none_or(|v| v >= 9) {
             report.s10 = crate::migrate10::dry_run(root)?;
         }
+        // The schema-11 stage reads the farm in the schema-10 layout.
+        if from.is_none_or(|v| v >= 10) {
+            report.s11 = crate::migrate11::plan(root)?;
+        }
         return Ok(report);
     }
     if report.is_noop() && from.is_none_or(|v| v >= store::SCHEMA) {
@@ -989,7 +1000,7 @@ pub fn run(root: &Path, dry_run: bool) -> Result<Report> {
     for (path, text) in writes.iter().chain(&doc_writes) {
         store::write::atomic_write(path, text)?;
     }
-    (report.s9, report.s10) = apply_schema9(root)?;
+    (report.s9, report.s10, report.s11) = apply_schema9(root, from)?;
     Ok(report)
 }
 
@@ -1006,7 +1017,29 @@ pub fn run(root: &Path, dry_run: bool) -> Result<Report> {
 /// farm is at the root with its marker still below 9, so a re-run skips the
 /// move and does the rewrite (the stub says 9, so an older yaks says
 /// "upgrade" in either state).
-fn apply_schema9(root: &Path) -> Result<(Schema9, crate::migrate10::Report)> {
+fn apply_schema9(
+    root: &Path,
+    from: Option<u32>,
+) -> Result<(Schema9, crate::migrate10::Report, crate::migrate11::Report)> {
+    // A farm at 9 or later has had this stage: straight to the later ones
+    // (its link rule now writes the schema-11 path, which is schema 11's to
+    // write, after the move).
+    if from.is_some_and(|v| v >= 9) {
+        let s10 = crate::migrate10::apply(root)?;
+        let mut s9 = Schema9::default();
+        describe_layout_stage(root, &mut s9);
+        if s9.on_branch && worktree_dirty(root) {
+            s9.commit = Some(commit_all(
+                root,
+                &format!(
+                    "yaks: migrate the farm to schema 10 (sources: {} file(s))",
+                    s10.link_files + s10.sources
+                ),
+            )?);
+        }
+        let s11 = crate::migrate11::apply(root)?;
+        return Ok((s9, s10, s11));
+    }
     // Plan against the farm as it is, with the source renames the second
     // commit's links point at. Nothing is written until it is known to apply.
     let (_, mut s9) = plan_schema9(root)?;
@@ -1049,21 +1082,25 @@ fn apply_schema9(root: &Path) -> Result<(Schema9, crate::migrate10::Report)> {
     // Schema 10, at the farm's final root: each source becomes one file
     // (yaks-e83f). Before the marker, so an interrupted run is run again.
     let s10 = crate::migrate10::apply(&now)?;
-    store::write::atomic_write(&now.join("schema"), &format!("{}\n", store::SCHEMA))?;
-    // A farm branch gets the rewrite as a commit of its own: the move commit
-    // above, when there was one, and always when sources were converted, so
-    // the reshaped sources never sit uncommitted.
-    if s9.move_to_root || (s9.on_branch && !s10.is_empty()) {
-        let n = writes.len() + s10.link_files + s10.sources + 1;
+    // A farm branch gets everything the stages up to 10 wrote as a commit of
+    // its own, so the schema-11 move that follows is a pure move (yaks-48b6).
+    if s9.on_branch && worktree_dirty(&now) {
+        let n = writes.len() + s10.link_files + s10.sources;
         s9.commit = Some(commit_all(
             &now,
-            &format!(
-                "yaks: migrate the farm to schema {} (links, notes, sources: {n} file(s))",
-                store::SCHEMA
-            ),
+            &format!("yaks: migrate the farm to schema 10 (links, notes, sources: {n} file(s))"),
         )?);
     }
-    Ok((s9, s10))
+    // Schema 11 writes the `schema` marker last, so an interrupted run is run
+    // again.
+    let s11 = crate::migrate11::apply(&now)?;
+    Ok((s9, s10, s11))
+}
+
+/// Whether the farm branch's worktree holding `root` has anything to commit.
+fn worktree_dirty(root: &Path) -> bool {
+    crate::branchfarm::git(root, &["status", "--porcelain", "--", "."])
+        .is_ok_and(|s| !s.trim().is_empty())
 }
 
 /// Fill in what the layout stage would do and whether it must refuse: whether
@@ -1301,7 +1338,7 @@ fn untracked_under(top: &Path, dir: &str) -> Result<Vec<(String, String)>> {
 /// Commit everything under the farm worktree `top` as one commit, stamped with
 /// the actor like every farm commit (`Yaks-Actor` trailer, and the identity
 /// fallback for a machine with none). Returns the short hash.
-fn commit_all(top: &Path, message: &str) -> Result<String> {
+pub(crate) fn commit_all(top: &Path, message: &str) -> Result<String> {
     let git = |args: &[&str]| -> Result<String> { crate::branchfarm::git(top, args) };
     git(&["add", "-A", "--", "."])?;
     let actor = crate::actor::resolve_detail(None)
@@ -1449,16 +1486,16 @@ mod tests {
         );
         assert_eq!(
             out,
-            "see [a](/yaks/yaks/yaks-1a2b.md) and \
-             [n](/yaks/yaks/yaks-1a2b.md#2026-11-04t221303z) and [o](/other/yaks/other-0001.md)"
+            "see [a](/yaks/yaks/1a/yaks-1a2b.md) and \
+             [n](/yaks/yaks/1a/yaks-1a2b.md#2026-11-04t221303z) and [o](/other/yaks/00/other-0001.md)"
         );
         assert_eq!((e.yak, e.total()), (3, 3));
         // A `-1` suffix (a second note in one second) keeps its meaning.
         let (out, _) = links("[n](yaks-1a2b#2026-11-04T22:13:03Z-2)", At::Yak, None);
-        assert_eq!(out, "[n](/yaks/yaks/yaks-1a2b.md#2026-11-04t221303z-2)");
+        assert_eq!(out, "[n](/yaks/yaks/1a/yaks-1a2b.md#2026-11-04t221303z-2)");
         // The same from a dok, which sits in another directory.
         let (out, _) = links("[a](yaks-1a2b)", At::Dok("doks/topics/x.md"), None);
-        assert_eq!(out, "[a](/yaks/yaks/yaks-1a2b.md)");
+        assert_eq!(out, "[a](/yaks/yaks/1a/yaks-1a2b.md)");
     }
 
     #[test]
@@ -1483,15 +1520,19 @@ mod tests {
     #[test]
     fn an_attachment_link_becomes_the_form_that_works_from_where_it_sits() {
         use crate::links::From as At;
-        // In a yak of the same herd the file sits beside its directory: left alone.
-        let (out, e) = links("![s](yaks-1a2b/shot.png)", At::Yak, Some("yaks-3c4d"));
+        // In a yak of the same shard (schema 11) the file sits beside its
+        // directory: left alone.
+        let (out, e) = links("![s](yaks-1a2b/shot.png)", At::Yak, Some("yaks-1aff"));
         assert_eq!((out.as_str(), e.total()), ("![s](yaks-1a2b/shot.png)", 0));
-        // In another herd's yak, in a dok, or in a session: the path from the root.
-        let (out, e) = links("![s](yaks-1a2b/shot.png)", At::Yak, Some("other-0001"));
-        assert_eq!(out, "![s](/yaks/yaks/yaks-1a2b/shot.png)");
-        assert_eq!(e.attachment, 1);
+        // In another shard's or herd's yak, in a dok, or in a session: the
+        // path from the root.
+        for own in ["yaks-3c4d", "other-0001"] {
+            let (out, e) = links("![s](yaks-1a2b/shot.png)", At::Yak, Some(own));
+            assert_eq!(out, "![s](/yaks/yaks/1a/yaks-1a2b/shot.png)");
+            assert_eq!(e.attachment, 1);
+        }
         let (out, _) = links("[d](yaks-1a2b/log.txt)", At::Dok("doks/x.md"), None);
-        assert_eq!(out, "[d](/yaks/yaks/yaks-1a2b/log.txt)");
+        assert_eq!(out, "[d](/yaks/yaks/1a/yaks-1a2b/log.txt)");
         // Inside the attachment's own yak, a sibling is the bare name, and
         // the `<id>/<file>` form is shortened to it.
         let (out, _) = links(
@@ -1503,22 +1544,28 @@ mod tests {
         let (out, e) = links("![s](shot.png)", At::Attachment("yaks-1a2b"), None);
         assert_eq!((out.as_str(), e.total()), ("![s](shot.png)", 0));
         // A path already from the root is left alone, even where a shorter
-        // form would do.
+        // form would do; one at the unsharded place of schemas 6 to 10 gets
+        // its shard.
         let (out, e) = links(
-            "![s](/yaks/yaks/yaks-1a2b/shot.png)",
+            "![s](/yaks/yaks/1a/yaks-1a2b/shot.png)",
             At::Yak,
             Some("yaks-3c4d"),
         );
         assert_eq!(
             (out.as_str(), e.total()),
-            ("![s](/yaks/yaks/yaks-1a2b/shot.png)", 0)
+            ("![s](/yaks/yaks/1a/yaks-1a2b/shot.png)", 0)
+        );
+        let (out, e) = links("![s](/yaks/yaks/yaks-1a2b/shot.png)", At::Yak, None);
+        assert_eq!(
+            (out.as_str(), e.attachment),
+            ("![s](/yaks/yaks/1a/yaks-1a2b/shot.png)", 1)
         );
         // In another yak's attachment, an attachment of a third yak is a path.
         let (out, _) = links("![s](yaks-3c4d/a.png)", At::Attachment("yaks-1a2b"), None);
-        assert_eq!(out, "![s](/yaks/yaks/yaks-3c4d/a.png)");
+        assert_eq!(out, "![s](/yaks/yaks/3c/yaks-3c4d/a.png)");
         // An encoded name stays encoded; an anchor is kept.
         let (out, _) = links("[d](yaks-1a2b/my%20doc.md#top)", At::Dok("doks/x.md"), None);
-        assert_eq!(out, "[d](/yaks/yaks/yaks-1a2b/my%20doc.md#top)");
+        assert_eq!(out, "[d](/yaks/yaks/1a/yaks-1a2b/my%20doc.md#top)");
     }
 
     #[test]
@@ -1646,7 +1693,8 @@ mod tests {
         );
         assert!(!root.join("wiki").exists() && !root.join("yak/wiki").exists());
         let read = |rel: &str| std::fs::read_to_string(root.join(rel)).unwrap();
-        let yak = read("yak/yaks/yak-0001.md");
+        // Schema 11 shards it.
+        let yak = read("yak/yaks/00/yak-0001.md");
         assert!(
             yak.contains("[a](/doks/topics/a.md) and [b](/yak/doks/b.md#h)"),
             "{yak}"
@@ -1758,10 +1806,12 @@ mod tests {
                 .map(|(_, t)| t.clone())
                 .unwrap_or_else(|| panic!("{p} not rewritten"))
         };
+        // The stage's link rule is the writers' (`links::canonical_dest`),
+        // which writes the schema-11 path; the run moves the files there.
         let y1 = text("yak-0001.md");
-        assert!(y1.contains("[two](/yak/yaks/yak-0002.md)"), "{y1}");
+        assert!(y1.contains("[two](/yak/yaks/00/yak-0002.md)"), "{y1}");
         assert!(
-            y1.contains("[its note](/yak/yaks/yak-0002.md#2026-01-02t000000z)"),
+            y1.contains("[its note](/yak/yaks/00/yak-0002.md#2026-01-02t000000z)"),
             "{y1}"
         );
         assert!(y1.contains("[shot](yak-0002/a.png)"), "same herd: kept");
@@ -1776,19 +1826,19 @@ mod tests {
         );
         // The evidence document: a sibling of yak-0002's attachments.
         let ev = text("yak-0002/ev.md");
-        assert!(ev.contains("[back](/yak/yaks/yak-0001.md)"), "{ev}");
+        assert!(ev.contains("[back](/yak/yaks/00/yak-0001.md)"), "{ev}");
         assert!(ev.contains("[other](a.png)"), "{ev}");
         // A dok, a session.
         let dok = text("doks/topics/a.md");
-        assert!(dok.contains("[y](/yak/yaks/yak-0001.md)"), "{dok}");
+        assert!(dok.contains("[y](/yak/yaks/00/yak-0001.md)"), "{dok}");
         assert!(dok.contains("[s](/sessions/2026/11/s.md)"), "{dok}");
         assert!(
             dok.contains("[src](/sources/2026-01-01-abcd1234-a-saved-page)"),
             "{dok}"
         );
-        assert!(dok.contains("[att](/yak/yaks/yak-0002/a.png)"), "{dok}");
+        assert!(dok.contains("[att](/yak/yaks/00/yak-0002/a.png)"), "{dok}");
         assert!(
-            text("sessions/2026/11/s.md").contains("(/yak/yaks/yak-0002.md#2026-01-02t000000z)")
+            text("sessions/2026/11/s.md").contains("(/yak/yaks/00/yak-0002.md#2026-01-02t000000z)")
         );
         // The hand-headed yak is left alone, and reported.
         assert!(!writes.iter().any(|(p, _)| p.ends_with("yak-0003.md")));
@@ -1884,7 +1934,7 @@ mod tests {
     }
 
     #[test]
-    fn a_farm_branch_moves_to_the_branch_root_in_two_commits_a_move_and_a_rewrite() {
+    fn a_farm_branch_moves_to_the_branch_root_then_shards_each_move_a_commit_of_its_own() {
         let (code, wt) = farm_branch_at_8("move");
         let root = wt.join(".yaks");
         let commits_before = git(&wt, &["rev-list", "--count", "HEAD"])
@@ -1910,19 +1960,39 @@ mod tests {
             done.s9.move_commit.clone().expect("the move commit"),
             done.s9.commit.clone().expect("the rewrite commit"),
         );
+        // Then schema 11: the shard move and the fields. No links commit:
+        // the schema-9 rewrite already wrote every link at its schema-11
+        // place (one link rule, the writers'), so there is nothing left to
+        // relink, and a step with nothing to do makes no commit.
+        assert!(done.s11.links_commit.is_none(), "{:?}", done.s11);
+        let s11 = [
+            done.s11.move_commit.clone().expect("the shard commit"),
+            done.s11.fields_commit.clone().expect("the fields commit"),
+        ];
         assert_eq!(
             git(&wt, &["rev-list", "--count", "HEAD"])
                 .trim()
                 .parse::<usize>()
                 .unwrap(),
-            commits_before.parse::<usize>().unwrap() + 2,
-            "exactly two commits"
+            commits_before.parse::<usize>().unwrap() + 4,
+            "exactly four commits"
         );
-        assert_eq!(git(&wt, &["rev-parse", "--short", "HEAD"]).trim(), rewrite);
-        assert_eq!(git(&wt, &["rev-parse", "--short", "HEAD~1"]).trim(), mv);
-        for sha in [&mv, &rewrite] {
-            assert!(git(&wt, &["log", "-1", "--format=%B", sha]).contains("Yaks-Actor:"));
+        assert_eq!(
+            git(&wt, &["rev-parse", "--short", "HEAD~2"]).trim(),
+            rewrite
+        );
+        assert_eq!(git(&wt, &["rev-parse", "--short", "HEAD~3"]).trim(), mv);
+        assert_eq!(git(&wt, &["rev-parse", "--short", "HEAD"]).trim(), s11[1]);
+        for sha in [&mv, &rewrite].into_iter().chain(&s11) {
+            let msg = git(&wt, &["log", "-1", "--format=%B", sha]);
+            assert!(
+                msg.contains("Yaks-Actor:") && msg.contains("Mechanical:"),
+                "{msg}"
+            );
         }
+        // The shard move changes no bytes either.
+        let shard = git(&wt, &["show", "-M", "--name-status", "--format=", &s11[0]]);
+        assert!(shard.lines().all(|l| l.starts_with("R100")), "{shard}");
         // The move changes no bytes: every farm file in it is a 100% rename
         // (the new files, the README and the stub, are additions).
         let status = git(&wt, &["show", "-M", "--name-status", "--format=", &mv]);
@@ -1955,10 +2025,7 @@ mod tests {
             rw.lines().any(|l| l.ends_with("a-saved-page.md")),
             "the source's one file is in the rewrite commit: {rw}"
         );
-        assert!(
-            rw.contains("yak/yaks/yak-0001.md") && rw.contains("\tschema"),
-            "{rw}"
-        );
+        assert!(rw.contains("yak/yaks/yak-0001.md"), "{rw}");
         assert!(
             git(&wt, &["status", "--porcelain"]).trim().is_empty(),
             "clean after"
@@ -1967,7 +2034,7 @@ mod tests {
         // The farm is at the root; `.yaks/` holds only the stub.
         for f in [
             "config.yaml",
-            "yak/yaks/yak-0001.md",
+            "yak/yaks/00/yak-0001.md",
             "doks/topics/a.md",
             "README.md",
         ] {
@@ -2007,7 +2074,7 @@ mod tests {
                     "--follow",
                     "--format=%h",
                     "--",
-                    "yak/yaks/yak-0001.md"
+                    "yak/yaks/00/yak-0001.md"
                 ]
             )
             .lines()

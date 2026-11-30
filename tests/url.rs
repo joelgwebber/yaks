@@ -8,6 +8,13 @@ use assert_cmd::Command;
 use serde_json::Value;
 use std::path::{Path, PathBuf};
 
+/// Yak `id`'s file from the farm root at schema 11, `<herd>/yaks/<s1>/<id>.md`
+/// (the shard: the first two digits of a 4- or 5-digit id).
+fn yp(id: &str) -> String {
+    let (h, tail) = id.split_once('-').unwrap();
+    format!("{h}/yaks/{}/{id}.md", &tail[..2])
+}
+
 struct Farm {
     dir: PathBuf,
 }
@@ -163,13 +170,12 @@ fn farm_files_link_on_the_farm_branch_and_code_on_the_code_branch() {
     );
     let farm_head = git(&top, &["rev-parse", "HEAD"]);
     let code_head = git(&f.dir, &["rev-parse", "main"]);
-    let herd = id.split('-').next().unwrap();
 
     // A yak, a dok with a heading, an attachment.
     let (url, err) = f.both(&["url", &id]);
     assert_eq!(
         url,
-        format!("https://github.com/o/r/blob/yaks/{prefix}{herd}/yaks/{id}.md")
+        format!("https://github.com/o/r/blob/yaks/{prefix}{}", yp(&id))
     );
     assert_eq!(err, "");
     let (url, _) = f.both(&["url", "/doks/a.md#setup"]);
@@ -180,7 +186,10 @@ fn farm_files_link_on_the_farm_branch_and_code_on_the_code_branch() {
     let (url, _) = f.both(&["url", &format!("{id}/shot.txt")]);
     assert_eq!(
         url,
-        format!("https://github.com/o/r/blob/yaks/{prefix}{herd}/yaks/{id}/shot.txt")
+        format!(
+            "https://github.com/o/r/blob/yaks/{prefix}{}/shot.txt",
+            yp(&id).trim_end_matches(".md")
+        )
     );
     // A path on disk is the same file.
     let path = f.root().join("doks/a.md");

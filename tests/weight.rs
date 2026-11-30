@@ -6,6 +6,13 @@ mod common;
 use assert_cmd::Command;
 use std::path::{Path, PathBuf};
 
+/// Yak `id`'s file from the farm root at schema 11, `<herd>/yaks/<s1>/<id>.md`
+/// (the shard: the first two digits of a 4- or 5-digit id).
+fn yp(id: &str) -> String {
+    let (h, tail) = id.split_once('-').unwrap();
+    format!("{h}/yaks/{}/{id}.md", &tail[..2])
+}
+
 struct Farm {
     dir: PathBuf,
 }
@@ -120,7 +127,7 @@ fn lfs_stores_new_binary_attachments_as_pointers() {
     assert!(tracked.contains("after.PNG"), "{tracked}");
     assert!(tracked.contains("before.png"), "converted: {tracked}");
     // The committed blob is a pointer; the checkout holds the bytes.
-    let path = format!("yak/yaks/{id}/after.PNG");
+    let path = format!("{}/after.PNG", yp(&id).trim_end_matches(".md"));
     let blob = git(&wt, &["show", &format!("HEAD:{path}")]);
     assert!(
         blob.starts_with("version https://git-lfs.github.com/spec/v1"),

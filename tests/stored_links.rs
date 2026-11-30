@@ -7,6 +7,13 @@ mod common;
 use assert_cmd::Command;
 use std::path::PathBuf;
 
+/// Yak `id`'s file from the farm root at schema 11, `<herd>/yaks/<s1>/<id>.md`
+/// (the shard: the first two digits of a 4- or 5-digit id).
+fn yp(id: &str) -> String {
+    let (h, tail) = id.split_once('-').unwrap();
+    format!("{h}/yaks/{}/{id}.md", &tail[..2])
+}
+
 struct Farm {
     dir: PathBuf,
 }
@@ -90,7 +97,7 @@ impl Farm {
     }
 
     fn yak(&self, id: &str) -> String {
-        self.read(&format!("yaks/yaks/{id}.md"))
+        self.read(&yp(id))
     }
 }
 
@@ -123,9 +130,10 @@ fn dok_text(id: &str, sha: &str) -> String {
 
 fn canonical(id: &str, sha: &str) -> String {
     format!(
-        "[b](/yaks/yaks/{id}.md) [n](/yaks/yaks/{id}.md#2026-11-04t221303z) \
+        "[b](/{p}) [n](/{p}#2026-11-04t221303z) \
          ![s](https://github.com/o/r/raw/{sha}/doks/x/s.png) \
-         [d](https://github.com/o/r/blob/{sha}/doks/x.md#top) `[c]({id})`"
+         [d](https://github.com/o/r/blob/{sha}/doks/x.md#top) `[c]({id})`",
+        p = yp(id)
     )
 }
 
@@ -178,7 +186,7 @@ fn dok_new_and_dok_set_store_links_a_host_can_follow() {
     ]);
     assert!(
         f.read("doks/x.md")
-            .contains(&format!("see [y](/yaks/yaks/{id}.md)"))
+            .contains(&format!("see [y](/{})", yp(&id)))
     );
 }
 
@@ -228,10 +236,7 @@ fn a_farm_without_a_host_remote_keeps_the_pin_as_written() {
         let id = f.create(&["--description", &text(&first, &sha)]);
         let body = f.yak(&id);
         // The yak is still canonicalised; the pins are as written.
-        assert!(
-            body.contains(&format!("[b](/yaks/yaks/{first}.md)")),
-            "{body}"
-        );
+        assert!(body.contains(&format!("[b](/{})", yp(&first))), "{body}");
         assert!(
             body.contains(&format!("![s](doks/x/s.png@{sha})")),
             "{body}"
@@ -295,7 +300,7 @@ fn the_stored_forms_read_back_and_the_old_pin_stays_readable() {
     assert!(code.contains("code line"), "{code}");
     assert!(code.starts_with("── code:f.txt@"), "{code}");
     // A yak by its stored path.
-    let by_path = f.run(&["peek", &format!("/yaks/yaks/{id}.md")]);
+    let by_path = f.run(&["peek", &format!("/{}", yp(&id))]);
     assert_eq!(by_path, f.run(&["peek", &id]));
 }
 

@@ -100,6 +100,13 @@ pub fn list_attachments(root: &Path, id: &str) -> Vec<FoundAttachment> {
     list_attachments_in(&store::artifact_dir(root, id), false)
 }
 
+/// [`list_attachments`] in a farm being migrated, whose attachment
+/// directories may still be at their pre-schema-11 place
+/// ([`store::artifact_dir_any`]).
+pub(crate) fn list_attachments_any(root: &Path, id: &str) -> Vec<FoundAttachment> {
+    list_attachments_in(&store::artifact_dir_any(root, id), false)
+}
+
 /// The files directly in the attachment directory `dir`, sorted by name;
 /// with `docs_own`, not the `.md` files (beside a dok or session note those
 /// are documents of their own, never its attachments).
@@ -1045,7 +1052,7 @@ impl IssueKind {
                 "Unverified shear (shorn yak whose verify: command did not last PASS)"
             }
             IssueKind::MalformedTag => "Malformed tag (contains a comma or whitespace)",
-            IssueKind::MisplacedFile => "Misplaced yak file (not at <herd>/yaks/<id>.md)",
+            IssueKind::MisplacedFile => "Misplaced yak file (not at <herd>/yaks/<s1>/<id>.md)",
             IssueKind::NeedsDrift => {
                 "Needs drift (needs: disagrees with the latest ask/answer/request/pickup note)"
             }
@@ -1236,7 +1243,6 @@ impl Farm {
             &[("kind", "ask"), ("needs", needs)],
             &store::ask_text(needs, question.as_deref()),
         );
-        task.updated = Some(ts);
         store::write::save(&self.root, &task)?;
         Ok(Some(NeedsChange {
             status: task.status,
@@ -1281,7 +1287,6 @@ impl Farm {
                 &self.stored_yak(id, n),
             );
         }
-        task.updated = Some(ts);
         store::write::save(&self.root, &task)?;
         Ok(Some(NeedsChange {
             status: task.status,
@@ -1313,7 +1318,6 @@ impl Farm {
             &[("kind", "request")],
             &store::request_text(note.map(|n| self.stored_yak(id, n)).as_deref()),
         );
-        task.updated = Some(ts);
         store::write::save(&self.root, &task)?;
         Ok(Request::Requested(NeedsChange {
             status: task.status,
@@ -1352,7 +1356,6 @@ impl Farm {
             };
             task.needs = None;
             task.body = body;
-            task.updated = Some(ts);
             store::write::save(&self.root, &task)?;
             return Ok(Pickup::Picked);
         }
@@ -1365,7 +1368,6 @@ impl Farm {
             &[("kind", "pickup")],
             &store::pickup_text(note.map(|n| self.stored_yak(id, n)).as_deref()),
         );
-        task.updated = Some(ts);
         store::write::save(&self.root, &task)?;
         Ok(Pickup::Picked)
     }
@@ -1870,7 +1872,11 @@ impl Farm {
         let yak_schema = crate::schemas::load(&self.root, crate::schemas::YAK_TYPE);
         for t in &tasks {
             let mut warnings = match &yak_schema {
-                Some(s) => crate::schemas::check(s, &t.fields, crate::kinds::YAK.own_fields),
+                Some(s) => {
+                    let mut w = crate::schemas::check(s, &t.fields, crate::kinds::YAK.own_fields);
+                    w.extend(crate::schemas::check_links(&self.root, s, &t.fields));
+                    w
+                }
                 None => Vec::new(),
             };
             warnings.extend(crate::kinds::YAK.inert_fields(&t.fields));
@@ -2069,7 +2075,6 @@ impl Farm {
                     &meta,
                     &landed.text,
                 );
-                task.updated = Some(ts);
                 store::write::save(&self.root, &task)?;
             }
             out.push((id.clone(), LandedOutcome::Recorded));
@@ -2265,7 +2270,6 @@ impl Farm {
                 .unwrap_or_else(|| cfg.default_priority_for(&prefix)),
             status: Status::Hairy,
             created: Some(now.clone()),
-            updated: Some(now),
             parent: new.parent,
             tags: normalize_tags(&new.tags),
             depends_on: new.depends_on,
@@ -2382,7 +2386,6 @@ impl Farm {
             changed = true;
         }
         if changed {
-            task.updated = Some(store::now_iso());
             store::write::save(&self.root, &task)?;
             Ok(UpdateOutcome::Updated)
         } else {
@@ -2418,7 +2421,6 @@ impl Farm {
             &[("kind", "snooze")],
             &text,
         );
-        task.updated = Some(ts);
         store::write::save(&self.root, &task)?;
         Ok(SnoozeOutcome::Snoozed)
     }
@@ -3042,7 +3044,6 @@ impl Farm {
         let body = store_attachments(&dir, id, files, link, caption, &task.body)?;
         if link {
             task.body = body;
-            task.updated = Some(store::now_iso());
             store::write::save(&self.root, &task)?;
         }
         Ok(attached(files))
@@ -3234,7 +3235,6 @@ impl Farm {
                     &change.meta(),
                     &self.stored_yak(id, &change.text),
                 );
-                t.updated = Some(now);
                 store::write::save(&self.root, &t)?;
             }
         }
@@ -3271,6 +3271,7 @@ impl Farm {
             .map(|t| t.id)
             .collect();
         candidates.sort();
+        let times = std::cell::OnceCell::new();
         for id in candidates {
             let _lock = if dry_run {
                 None
@@ -3281,7 +3282,15 @@ impl Farm {
             let Some(task) = all.iter().find(|t| t.id == id) else {
                 continue;
             };
-            let plan = match recur::plan(task, now, zone) {
+            // The file's modified time, for a yak with nothing else to count
+            // from (the farm's times are read once per run).
+            let modified = || {
+                let times = times.get_or_init(|| crate::index::lookup::times(&self.root));
+                times
+                    .get(&store::yak_rel(&id))
+                    .and_then(|s| chrono::DateTime::from_timestamp(*s, 0))
+            };
+            let plan = match recur::plan(task, modified(), now, zone) {
                 Verdict::Regrow(p) => p,
                 Verdict::Invalid(why) => {
                     report.held.push((id, why));
@@ -3373,7 +3382,6 @@ impl Farm {
                         &text,
                     );
                 }
-                t.updated = Some(store::now_iso());
                 store::write::save(&self.root, &t)?;
             }
             report.regrew.push(Regrew {
@@ -3936,11 +3944,11 @@ mod tests {
         // From another herd's yak, `<id>/<file>` would not resolve on a
         // markdown host: the link is written from the farm root.
         let other = store::load_task_by_id(&root, "yak-0002").unwrap().unwrap();
-        assert_eq!(other.body, "![a](/yaks/yaks/yaks-0001/a.png)");
+        assert_eq!(other.body, "![a](/yaks/yaks/00/yaks-0001/a.png)");
         for t in [&renamed, &other] {
             // Every link names the moved file, whichever form it takes.
             for p in link_paths(&t.body) {
-                let p = p.strip_prefix("/yaks/yaks/").unwrap_or(&p);
+                let p = p.strip_prefix("/yaks/yaks/00/").unwrap_or(&p);
                 let (id, name) = p.split_once('/').unwrap();
                 assert!(
                     store::artifact_dir(&root, id).join(name).is_file(),
@@ -4054,7 +4062,6 @@ mod tests {
             priority: 3,
             status,
             created: Some("2026-01-01T00:00:00Z".into()),
-            updated: Some("2026-01-01T00:00:00Z".into()),
             parent: None,
             tags: vec![],
             depends_on: vec![],
@@ -5754,8 +5761,11 @@ mod tests {
         .unwrap();
         let dok = std::fs::read_to_string(root.join("doks/ev.md")).unwrap();
         // In a dok, an attachment is linked from the farm root.
-        assert!(dok.contains("![crop](/yak/yaks/yak-0001/b.png)"), "{dok}");
-        assert_eq!(broken(&root), ["/yak/yaks/yak-0001/nope.png"], "{dok}");
+        assert!(
+            dok.contains("![crop](/yak/yaks/00/yak-0001/b.png)"),
+            "{dok}"
+        );
+        assert_eq!(broken(&root), ["/yak/yaks/00/yak-0001/nope.png"], "{dok}");
     }
 
     /// With links (the default) `attach_many` writes the same body as one
@@ -5992,7 +6002,7 @@ mod tests {
         assert!(
             issues
                 .iter()
-                .any(|i| i.message.contains("web/yaks/web-0002.md"))
+                .any(|i| i.message.contains("web/yaks/00/web-0002.md"))
         );
         // A reserved name is refused as a herd.
         let out = farm

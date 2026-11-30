@@ -103,6 +103,7 @@ impl App {
             slot.as_ref(),
             env.as_ref(),
             self.attachment_count(&t.id),
+            self.modified_at(super::tree::Item::Yak(t)),
         );
         detail::wrap(lines, width)
     }

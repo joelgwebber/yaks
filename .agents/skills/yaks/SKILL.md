@@ -5,7 +5,7 @@ description: Yaks task tracking workflow. Use when the project tracks work with 
 
 # Yaks — Task tracking workflow
 
-This project tracks work with yaks: each task (a **yak**) is a markdown file with YAML frontmatter in a **farm** that lives on its own git branch (its root is the farm: `<herd>/yaks/<id>.md`, `doks/`, `sources/`, `config.yaml`). Follow this workflow so task state stays accurate.
+This project tracks work with yaks: each task (a **yak**) is a markdown file with YAML frontmatter in a **farm** that lives on its own git branch (its root is the farm: `<herd>/yaks/<s1>/<id>.md`, `doks/`, `sources/`, `config.yaml`). Follow this workflow so task state stays accurate.
 
 ## Running yaks
 
@@ -100,6 +100,7 @@ Bodies are GitHub-flavoured CommonMark. The TUI renders each note as its own doc
 - **A blank line between every block.** A single newline is only a space: lines with no blank line between them join into one paragraph. Separate each paragraph, list, heading, code fence and table from its neighbours by a blank line. Don't hard-wrap prose.
 - **Short blocks.** A paragraph makes one point in a few sentences. Parallel facts (results, files, per-case numbers, next steps, options) are a list, one item each, never enumerated inline (`(1) ... (2) ...`, or `X (option D), or Y (option A)` strung across clauses). A long body with distinct parts gets `##` headings.
 - Fence commands, code and pasted output, with a language (```` ```sh ````). Put ids, paths, flags and symbols in backticks.
+- A yak you refer to is a link, `[yak-0af1](yak-0af1)`: a bare id is plain text (see Links below).
 - Also rendered: tables, task lists (`- [ ]`), footnotes, strikethrough and alerts (`> [!NOTE]`, `TIP`, `IMPORTANT`, `WARNING`, `CAUTION`). HTML comments (`<!-- ... -->`) are hidden, as on GitHub. Not rendered: other inline HTML (shows as literal text), math, emoji shortcodes; mermaid shows as a code block.
 - Keep a `Decision:` note (the choice and the alternatives rejected) separate from progress notes.
 
@@ -126,8 +127,8 @@ Next: G3's question, which belongs with yak-7af5.
 
 **Links.**
 
-- Another yak: its **full id** (`yak-0af1`, never the bare `0af1`). Write `[x](yak-0af1)`; yaks stores it as the path GitHub can follow, `/<herd>/yaks/yak-0af1.md`, whenever it saves your text (`create`, `update`, `dok new`/`set`, `session note`), so a bare id never stays in the farm. The TUI makes it a link and `yaks refs <id> [--incoming]` lists the references, in either form (`--incoming` includes the doks and session notes that link it). Moving or renaming anything (`yaks rename`, `rename-herd`, `mv`, `promote`, `rename-attachment`) rewrites every link to it across the farm, frontmatter included: never fix links by hand after one.
-- One note of a yak: `[the answer](yak-0af1#2026-11-04T22:13:03Z)`, the note's timestamp as the anchor (`-1`, `-2` for later notes of the same second). `yaks update --note` prints the new note's link: copy it rather than building one. On a schema-9 farm it is a path a markdown host follows (`/<herd>/yaks/<id>.md#2026-11-04t221303z`, the heading's slug); either form resolves in yaks.
+- Another yak: its **full id** (`yak-0af1`, never the bare `0af1`). Write it as a link, `[x](yak-0af1)`: yaks stores it as the path GitHub can follow, `/<herd>/yaks/0a/yak-0af1.md` (`0a`, a shard: the id's first two digits), whenever it saves your text (`create`, `update`, `dok new`/`set`, `session note`). A bare `yak-0af1` in prose is plain text, in the TUI as on GitHub: nothing links it for you. The TUI follows the link and `yaks refs <id> [--incoming]` lists the references, in either form (`--incoming` includes the doks and session notes that link it). Moving or renaming anything (`yaks rename`, `rename-herd`, `mv`, `promote`, `rename-attachment`) rewrites every link to it across the farm, frontmatter included: never fix links by hand after one.
+- One note of a yak: `[the answer](yak-0af1#2026-11-04T22:13:03Z)`, the note's timestamp as the anchor (`-1`, `-2` for later notes of the same second). `yaks update --note` prints the new note's link: copy it rather than building one. On a schema-9 farm it is a path a markdown host follows (`/<herd>/yaks/<s1>/<id>.md#2026-11-04t221303z`, the heading's slug); either form resolves in yaks.
 - Repo code: `code:` and a path from the repo root, with GitHub's line fragment: `[fn parse](code:src/foo.rs#L12-L40)`; `@<sha>` before the fragment pins it to a commit (`code:src/foo.rs@3f2a9c1#L12`). The editor shorthand `code:src/foo.rs:12-40` reads the same. Link the lines that matter: a range opens narrowed to them in the TUI and `peek` prints just them. The older `../src/foo.rs` and `../blob/<sha>/src/foo.rs` still work in yaks.
 - A code commit: `commit:<sha>`, or paste the host's commit URL (`https://github.com/o/r/commit/<sha>`), which yaks reads as the same commit; a pinned host file URL reads as a pinned `code:` link. `yaks peek commit:<sha>` shows the commit. A bare hash in prose is not a link.
 - A dok: from the farm root, `[link grammar](/doks/design/link-grammar.md#heading)`; a relative link only goes down (`notes/detail.md`), never `../`. `@<sha>` pins a dok too; on a farm with a GitHub, GitLab or Gitea remote (not a private one) yaks stores a pinned farm link as the host's URL at that commit (`blob/<sha>/...`, `raw/<sha>/...` for an image, so an `<img>` loads), because a host reads `@<sha>` as part of the file name. yaks reads those URLs back as the pinned link, and an old `@<sha>` stays valid. Write whichever you like.
@@ -158,7 +159,7 @@ Skip what makes no sense for the change; never skip it because it is effort.
 
 **The summary note** is short: what changed and, unless that already says it all (a typo fix), the shape of the fix in a sentence or two; the evidence (linked or attached, per the list above), and any yaks spawned. Not a bare "done", and not a design doc: a long write-up goes in an attachment the note links to.
 
-`yaks attach` stores the file beside the yak in `<herd>/yaks/<id>/` and links it in the body (given a dok or session note path instead of an id, beside that document).
+`yaks attach` stores the file beside the yak in `<herd>/yaks/<s1>/<id>/` and links it in the body (given a dok or session note path instead of an id, beside that document).
 
 ## Tags
 
@@ -269,17 +270,16 @@ yaks list --kind dok --type topic --search 'vector -draft'
 
 ## Task format
 
-Each yak is one file, `<herd>/yaks/<id>.md`, at the same path for life (a state move edits `status:` in place):
+Each yak is one file, `<herd>/yaks/<s1>/<id>.md` (`<s1>`: the id's first two hex digits; a longer id gets one more level per two more digits), at the same path for life (a state move edits `status:` in place). When it last changed is git's business: there is no `updated:` field (`--json` and `--sort modified` give the time).
 
 ```markdown
 ---
-id: yak-a1b2              # flat {prefix}-{4hex}; never encodes hierarchy
+id: yak-a1b2              # flat {prefix}-{hex}, 4 digits until a herd outgrows them; never encodes hierarchy
 title: Fix the login crash
 status: shaving           # hairy | shaving | shorn | dead
 type: bug
 priority: 2
 created: "2026-02-16T10:00:00Z"
-updated: "2026-02-16T10:30:00Z"
 parent: yak-c3d4          # optional; the only source of hierarchy
 depends_on: [yak-e5f6]
 tags: [auth]

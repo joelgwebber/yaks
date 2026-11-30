@@ -598,7 +598,7 @@ pub fn dok_path(version: &str) -> String {
 
 /// A yak's file, as the farm-root link a markdown host follows.
 fn yak_link(id: &str) -> String {
-    format!("/{}/yaks/{id}.md", store::herd_of(id))
+    crate::links::yak_link(id)
 }
 
 fn linked(text: &str, id: &str) -> String {
@@ -958,7 +958,6 @@ mod tests {
             priority: 3,
             status,
             created: None,
-            updated: None,
             parent: parent.map(str::to_string),
             tags: vec![],
             depends_on: vec![],
@@ -1121,7 +1120,7 @@ mod tests {
         )];
         let b = block(&build(range(), &tasks, &commits, &|_| vec![]));
         let want = "<!-- yaks:changes -->\n\
-\n## Added\n\n- line of y-umbr ([y-umbr](/y/yaks/y-umbr.md))\n  - title y-kid ([y-kid](/y/yaks/y-kid.md))\n\
+\n## Added\n\n- line of y-umbr ([y-umbr](/y/yaks/um/y-umbr.md))\n  - title y-kid ([y-kid](/y/yaks/y-kid.md))\n\
 \n## Fixed\n\n- line of y-fix ([y-fix](/y/yaks/y-fix.md))\n\
 \n## Not described\n\n- title y-gap ([y-gap](/y/yaks/y-gap.md)) (no change line)\n\
 \n<!-- /yaks:changes -->\n";

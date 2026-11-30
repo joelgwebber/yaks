@@ -643,16 +643,125 @@ pub fn herd_dir(root: &Path, herd: &str) -> PathBuf {
     root.join(herd).join(YAKS_SUBDIR)
 }
 
-/// The one path of yak `id`'s file: `<root>/<herd>/yaks/<id>.md` (schema 6).
-/// It never changes, a status move included.
-pub fn task_path(root: &Path, id: &str) -> PathBuf {
-    herd_dir(root, herd_of(id)).join(format!("{id}.md"))
+/// The shard directories of yak `id` (schema 11, yaks-0f3a): successive pairs
+/// of its tail (the id after its herd's `-`, up to the first character that is
+/// not a letter or digit, so a legacy dotted id shards with its parent), as
+/// many as `floor((L - 2) / 2)` for an `L`-character tail: one for a 4- or
+/// 5-digit id, two for 6 or 7. `yaks-1a2b` -> `["1a"]`, `yaks-1a2b3c` ->
+/// `["1a", "2b"]`. No shard for an id without a tail.
+pub fn shards(id: &str) -> Vec<&str> {
+    let tail = id.split_once('-').map_or("", |(_, t)| t);
+    let run = tail
+        .find(|c: char| !c.is_ascii_alphanumeric())
+        .unwrap_or(tail.len());
+    let depth = run.saturating_sub(2) / 2;
+    (0..depth).map(|i| &tail[2 * i..2 * i + 2]).collect()
 }
 
-/// The directory holding yak `id`'s attachments: `<root>/<herd>/yaks/<id>/`,
+/// Whether a directory name under `<herd>/yaks/` is a shard ([`shards`]): two
+/// letters or digits. An id always has a `-`, so it is never one.
+pub fn is_shard_name(name: &str) -> bool {
+    name.len() == 2 && name.bytes().all(|b| b.is_ascii_alphanumeric())
+}
+
+/// Yak `id`'s attachment directory from the farm root, `/`-separated:
+/// `<herd>/yaks/<s1>[/<s2>...]/<id>` ([`shards`]). The one place the layout of
+/// a yak's paths is written; [`yak_rel`], [`task_path`] and [`artifact_dir`]
+/// are built on it, and [`yak_path_parts`] reads it back.
+pub fn yak_rel_dir(id: &str) -> String {
+    let mut s = format!("{}/{YAKS_SUBDIR}", herd_of(id));
+    for shard in shards(id) {
+        s.push('/');
+        s.push_str(shard);
+    }
+    s.push('/');
+    s.push_str(id);
+    s
+}
+
+/// Yak `id`'s file from the farm root: `<herd>/yaks/<s1>/<id>.md`.
+pub fn yak_rel(id: &str) -> String {
+    format!("{}.md", yak_rel_dir(id))
+}
+
+/// The one path of yak `id`'s file: `<root>/<herd>/yaks/<s1>/<id>.md` (schema
+/// 11, [`yak_rel`]). It never changes, a status move included.
+pub fn task_path(root: &Path, id: &str) -> PathBuf {
+    root.join(yak_rel(id))
+}
+
+/// The directory holding yak `id`'s attachments: `<root>/<herd>/yaks/<s1>/<id>/`,
 /// beside its file.
 pub fn artifact_dir(root: &Path, id: &str) -> PathBuf {
-    herd_dir(root, herd_of(id)).join(id)
+    root.join(yak_rel_dir(id))
+}
+
+/// Where yak `id`'s attachments are in a farm being migrated: its schema-11
+/// directory ([`artifact_dir`]) when that exists, else the unsharded one of
+/// schemas 6 to 10, `<herd>/yaks/<id>/`. Only the migrations read a farm in
+/// the older layout; every other reader is refused one.
+pub fn artifact_dir_any(root: &Path, id: &str) -> PathBuf {
+    let dir = artifact_dir(root, id);
+    if dir.is_dir() {
+        return dir;
+    }
+    let old = herd_dir(root, herd_of(id)).join(id);
+    if old.is_dir() { old } else { dir }
+}
+
+/// Read a path from the farm root (no leading `/`, `/`-separated) as a yak's
+/// own file, `(id, None)`, or a path inside its attachment directory,
+/// `(id, Some(rest))` (`rest` as written, possibly ending in `/`). The one
+/// classifier of yak paths: [`path_owner`], the link grammar, the merge
+/// driver, `sync`, `weight` and the index all read paths through it.
+///
+/// Accepts the schema-11 path ([`yak_rel`]) and the schema-6-to-10 one with no
+/// shard, `<herd>/yaks/<id>.md`, so a link or a commit from before the move
+/// still names its yak. The id's herd must be the directory's, and a shard
+/// must be the id's own: a lookalike path is not a yak's.
+pub fn yak_path_parts(path: &str) -> Option<(&str, Option<&str>)> {
+    let (herd, rest) = path.split_once('/')?;
+    if herd.is_empty() || herd.starts_with('.') || RESERVED_HERD_NAMES.contains(&herd) {
+        return None;
+    }
+    let rest = rest.strip_prefix(YAKS_SUBDIR)?.strip_prefix('/')?;
+    return walk(herd, rest, &mut Vec::new());
+
+    // `rest` is what follows `<herd>/yaks/` and the shards in `seen`. A
+    // segment shaped like a shard may also be a (test) id's own directory, so
+    // both readings are tried, the shard first; only one whose shards are
+    // the id's own ([`owned`]) is accepted.
+    fn walk<'a>(
+        herd: &str,
+        rest: &'a str,
+        seen: &mut Vec<&'a str>,
+    ) -> Option<(&'a str, Option<&'a str>)> {
+        let (seg, tail) = match rest.split_once('/') {
+            Some((s, t)) => (s, Some(t)),
+            None => (rest, None),
+        };
+        if seg.is_empty() || seg.starts_with('.') {
+            return None;
+        }
+        let Some(tail) = tail else {
+            let id = seg.strip_suffix(".md")?;
+            return owned(herd, id, seen).then_some((id, None));
+        };
+        if is_shard_name(seg) {
+            seen.push(seg);
+            if let Some(found) = walk(herd, tail, seen) {
+                return Some(found);
+            }
+            seen.pop();
+        }
+        (!tail.is_empty() && owned(herd, seg, seen)).then_some((seg, Some(tail)))
+    }
+
+    // `id` belongs at `<herd>/yaks/<seen...>/`: its herd and its shards, or no
+    // shard at all (the path before schema 11).
+    fn owned(herd: &str, id: &str, seen: &[&str]) -> bool {
+        !id.is_empty() && herd_of(id) == herd && (seen.is_empty() || shards(id) == seen)
+    }
 }
 
 /// Every herd directory of the farm at `root` that holds yaks: each top-level
@@ -669,7 +778,7 @@ pub fn herd_dirs(root: &Path) -> Vec<(String, PathBuf)> {
             if name.starts_with('.') || RESERVED_HERD_NAMES.contains(&name.as_str()) {
                 return None;
             }
-            let dir = e.path().join(YAKS_SUBDIR);
+            let dir = herd_dir(root, &name);
             dir.is_dir().then_some((name, dir))
         })
         .collect();
@@ -677,49 +786,49 @@ pub fn herd_dirs(root: &Path) -> Vec<(String, PathBuf)> {
     out
 }
 
-/// Every yak file of the farm at `root`: `<herd>/yaks/*.md` for each herd
-/// directory ([`herd_dirs`]), sorted by path. Fixed depth: one `read_dir` per
-/// herd, never a recursive walk (attachment dirs are not descended into).
+/// Every yak file of the farm at `root`: each `*.md` in a herd's `yaks/`
+/// directory ([`herd_dirs`]) and in its shard directories ([`is_shard_name`]),
+/// sorted by path. Attachment directories are never descended into, so this
+/// stays one `read_dir` per shard. A file found away from its own path (no
+/// shard, or another yak's) is still listed: `doctor` reports it.
 pub fn yak_files(root: &Path) -> Vec<PathBuf> {
+    // `top`: directly in `<herd>/yaks/`, where every `.md` is listed (an
+    // unsharded one is a schema-10 leftover doctor reports). In a shard, only
+    // a file that is a yak's own file there ([`yak_path_parts`]): a directory
+    // shaped like a shard can be an attachment directory.
+    fn walk(root: &Path, dir: &Path, top: bool, out: &mut Vec<PathBuf>) {
+        let Ok(rd) = fs::read_dir(dir) else { return };
+        for e in rd.flatten() {
+            let p = e.path();
+            let Ok(t) = e.file_type() else { continue };
+            if t.is_dir() {
+                if e.file_name().to_str().is_some_and(is_shard_name) {
+                    walk(root, &p, false, out);
+                }
+            } else if p.extension().and_then(|e| e.to_str()) == Some("md")
+                && p.is_file()
+                && (top || matches!(yak_path_parts(&rel_path(root, &p)), Some((_, None))))
+            {
+                out.push(p);
+            }
+        }
+    }
     let mut out = Vec::new();
     for (_, dir) in herd_dirs(root) {
-        let Ok(rd) = fs::read_dir(&dir) else { continue };
-        out.extend(
-            rd.flatten()
-                .map(|e| e.path())
-                .filter(|p| p.is_file() && p.extension().and_then(|e| e.to_str()) == Some("md")),
-        );
+        walk(root, &dir, true, &mut out);
     }
     out.sort();
     out
 }
 
-/// Split `rel`, a path RELATIVE TO THE FARM ROOT, into its parts under a
-/// herd's `yaks/` directory: `<herd>/yaks/<rest...>` gives `rest`.
-fn under_herd_yaks(rel: &str) -> Option<Vec<String>> {
-    let rel = rel.replace('\\', "/");
-    let parts: Vec<&str> = rel.split('/').filter(|p| !p.is_empty()).collect();
-    match parts.as_slice() {
-        [herd, sub, rest @ ..]
-            if *sub == YAKS_SUBDIR
-                && !herd.starts_with('.')
-                && !RESERVED_HERD_NAMES.contains(herd)
-                && !rest.is_empty() =>
-        {
-            Some(rest.iter().map(|s| s.to_string()).collect())
-        }
-        _ => None,
-    }
-}
-
 /// The id of the yak that owns `rel`, a path RELATIVE TO THE FARM ROOT, when
-/// it is one of that yak's attachments: `<herd>/yaks/<id>/<file...>`. `None`
-/// for a yak file or a farm file (`config.yaml`, `.gitignore`, `schema`).
-/// Accepts `/` or `\\` separators.
+/// it is one of that yak's attachments: `<herd>/yaks/<s1>/<id>/<file...>`
+/// ([`yak_path_parts`]). `None` for a yak file or a farm file (`config.yaml`,
+/// `.gitignore`, `schema`). Accepts `/` or `\\` separators.
 pub fn attachment_owner(rel: &str) -> Option<String> {
-    let rest = under_herd_yaks(rel)?;
-    match rest.as_slice() {
-        [id, _, ..] if !id.starts_with('.') => Some(id.clone()),
+    let rel = rel.replace('\\', "/");
+    match yak_path_parts(&rel)? {
+        (id, Some(_)) => Some(id.to_string()),
         _ => None,
     }
 }
@@ -745,15 +854,11 @@ pub fn farm_relative(repo_path: &str) -> &str {
 }
 
 /// The id of the yak that `rel`, a path RELATIVE TO THE FARM ROOT, belongs
-/// to: its own file `<herd>/yaks/<id>.md`, or one of its attachments (see
-/// [`attachment_owner`]). `None` for a farm file such as `config.yaml`.
+/// to: its own file `<herd>/yaks/<s1>/<id>.md`, or one of its attachments
+/// ([`yak_path_parts`]). `None` for a farm file such as `config.yaml`.
 pub fn path_owner(rel: &str) -> Option<String> {
-    let rest = under_herd_yaks(rel)?;
-    match rest.as_slice() {
-        [file] if !file.starts_with('.') => file.strip_suffix(".md").map(String::from),
-        [_] => None,
-        _ => attachment_owner(rel),
-    }
+    let rel = rel.replace('\\', "/");
+    yak_path_parts(&rel).map(|(id, _)| id.to_string())
 }
 
 /// Load every task in the given statuses, sorted by id: each
@@ -1294,13 +1399,34 @@ pub fn all_ids(root: &Path) -> std::collections::HashSet<String> {
         .collect()
 }
 
-/// Generate a collision-free `{prefix}-{4 lowercase hex}` id (Python-compatible).
+/// How many hex digits a new id of a herd holding `count` yaks gets (schema
+/// 11, design section 4): the smallest `L >= 4` that keeps the herd at most
+/// 1/16 full, `count < 16^L / 16`. 4 digits up to 4,095 yaks, 5 up to 65,535,
+/// 6 up to about a million. Existing ids never change.
+pub fn id_digits(count: usize) -> usize {
+    let mut l = 4;
+    // 16^(L-1) is 1/16 of the id space.
+    while l < 16 && (count as u128) >= 16u128.pow(l as u32 - 1) {
+        l += 1;
+    }
+    l
+}
+
+/// Generate a collision-free `{prefix}-{hex}` id, as many digits as
+/// [`id_digits`] gives for the herd's size.
 pub fn generate_id(root: &Path, prefix: &str) -> Result<String> {
     let existing = all_ids(root);
+    let herd = existing.iter().filter(|id| herd_of(id) == prefix).count();
+    let digits = id_digits(herd);
+    let mask: u64 = if digits >= 16 {
+        u64::MAX
+    } else {
+        (1u64 << (4 * digits)) - 1
+    };
     let mut state = rng_seed();
     for _ in 0..1000 {
-        let n = xorshift(&mut state) & 0xffff;
-        let id = format!("{prefix}-{n:04x}");
+        let n = xorshift(&mut state) & mask;
+        let id = format!("{prefix}-{n:0digits$x}");
         if !existing.contains(&id) {
             return Ok(id);
         }
@@ -1502,7 +1628,6 @@ pub fn move_task_with(
         &transition_text(status, dest),
     );
     task.status = dest;
-    task.updated = Some(now);
     write::save(root, &task)?;
     Ok(MoveOutcome::Moved)
 }
@@ -2418,7 +2543,9 @@ pub fn edited(old: &Task, new: &Task) -> bool {
         || old.source != new.source
         || old.prs != new.prs
         || old.verify != new.verify
-        || old.extra() != new.extra()
+        // A stamp of a file from before schema 11, which writers no longer
+        // keep: moving it is not an edit.
+        || old.extra().without(&["updated"]) != new.extra().without(&["updated"])
         || description(&old.body) != description(&new.body)
 }
 
@@ -2687,7 +2814,6 @@ pub fn add_dep(root: &Path, id: &str, dep: &str) -> Result<DepOutcome> {
         return Ok(DepOutcome::AlreadyDep);
     }
     task.depends_on.push(dep.to_string());
-    task.updated = Some(now_iso());
     write::save(root, &task)?;
     Ok(DepOutcome::Added)
 }
@@ -2701,7 +2827,6 @@ pub fn remove_dep(root: &Path, id: &str, dep: &str) -> Result<DepOutcome> {
         return Ok(DepOutcome::NotDep);
     }
     task.depends_on.retain(|d| d != dep);
-    task.updated = Some(now_iso());
     write::save(root, &task)?;
     Ok(DepOutcome::Removed)
 }
@@ -2746,7 +2871,6 @@ pub fn reparent(root: &Path, id: &str, new_parent: Option<String>) -> Result<Rep
     }
     let mut t = task.clone();
     t.parent = new_parent.clone();
-    t.updated = Some(now_iso());
     write::save(root, &t)?;
     Ok(Reparent::Done { new_parent })
 }
@@ -2766,8 +2890,12 @@ pub fn reparent(root: &Path, id: &str, new_parent: Option<String>) -> Result<Rep
 /// carries a readable slug. Schema 8 is read and migrated like the older ones.
 /// Schema 10 makes a source one file, `sources/<name>.md` (its provenance
 /// and its text), with its original or its tree in the directory beside it
-/// (yaks-e83f, [`crate::migrate10`]).
-pub const SCHEMA: u32 = 10;
+/// (yaks-e83f, [`crate::migrate10`]). Schema 11 (yaks-48b6,
+/// [`crate::migrate11`]) shards the yak files by id
+/// (`<herd>/yaks/<s1>/<id>.md`, [`yak_rel`]), stores every yak mention and
+/// `sources:` entry as a link, retires the `updated:` field and writes every
+/// frontmatter through the one writer once.
+pub const SCHEMA: u32 = 11;
 
 /// The first schema with the flat layout. Older farms are the old layout.
 pub const FLAT_SCHEMA: u32 = 4;
@@ -3046,7 +3174,6 @@ mod tests {
             priority: 2,
             status: Status::Shaving,
             created: Some("2026-08-19T00:00:00Z".into()),
-            updated: Some("2026-08-19T01:00:00Z".into()),
             parent: Some("yaksrs-6e21".into()),
             tags: vec!["rust".into()],
             depends_on: vec!["yaksrs-aaaa".into(), "yaksrs-bbbb".into()],
@@ -3324,7 +3451,6 @@ mod move_tests {
             priority: 3,
             status,
             created: Some("2026-01-01T00:00:00Z".into()),
-            updated: Some("2026-01-01T00:00:00Z".into()),
             parent: None,
             tags: vec![],
             depends_on: vec![],
@@ -3417,7 +3543,6 @@ mod move_tests {
                 priority: 3,
                 status: Status::Hairy,
                 created: None,
-                updated: None,
                 parent: None,
                 tags: vec![],
                 depends_on: vec![],
@@ -3554,7 +3679,8 @@ mod move_tests {
             move_task(&root, "yaksrs-mv01", Status::Shaving, None).unwrap(),
             MoveOutcome::Moved
         );
-        // The file stays put; only its `status:` (and `updated:`) change.
+        // The file stays put; only its `status:` changes (no `updated:`
+        // stamp since schema 11).
         assert!(path.is_file());
         assert!(!root.join("shaving").exists() && !root.join("hairy").exists());
 
@@ -3563,7 +3689,7 @@ mod move_tests {
         // The parser takes the status from the file, not the fallback.
         let moved = Task::parse(&text).unwrap();
         assert_eq!(moved.status, Status::Shaving);
-        assert_ne!(moved.updated.as_deref(), Some("2026-01-01T00:00:00Z"));
+        assert!(!text.contains("updated:"), "{text}");
 
         let _ = fs::remove_dir_all(&root);
     }
@@ -3654,7 +3780,6 @@ mod graph_tests {
             priority: 3,
             status: Status::Hairy,
             created: None,
-            updated: None,
             parent: parent.map(String::from),
             tags: vec![],
             depends_on: vec![],
@@ -3784,14 +3909,18 @@ mod schema_tests {
     #[test]
     fn schema_gate() {
         assert_eq!(
-            schema_status(&temp_root(Some("10"))),
+            schema_status(&temp_root(Some("11"))),
             SchemaStatus::Compatible
+        );
+        assert_eq!(
+            schema_status(&temp_root(Some("10"))),
+            SchemaStatus::Older(10)
         );
         assert_eq!(schema_status(&temp_root(Some("9"))), SchemaStatus::Older(9));
         assert_eq!(schema_status(&temp_root(Some("8"))), SchemaStatus::Older(8));
         assert_eq!(
-            schema_status(&temp_root(Some("11\n"))),
-            SchemaStatus::Newer(11)
+            schema_status(&temp_root(Some("12\n"))),
+            SchemaStatus::Newer(12)
         );
         assert_eq!(schema_status(&temp_root(Some("7"))), SchemaStatus::Older(7));
         assert_eq!(schema_status(&temp_root(Some("6"))), SchemaStatus::Older(6));
@@ -3835,7 +3964,13 @@ mod schema_tests {
                 .unwrap()
                 .contains("yaks migrate")
         );
-        assert!(migration_refusal(&temp_root(Some("10"))).is_none());
+        // And 10 (schema 11: shards, links, `updated:` retired).
+        assert!(
+            migration_refusal(&temp_root(Some("10")))
+                .unwrap()
+                .contains("yaks migrate")
+        );
+        assert!(migration_refusal(&temp_root(Some("11"))).is_none());
         assert!(migration_refusal(&temp_root(None)).is_none());
         assert_eq!(schema_status(&temp_root(None)), SchemaStatus::Compatible);
         assert_eq!(
@@ -4630,7 +4765,6 @@ mod replied_tests {
             priority: 3,
             status: Status::Hairy,
             created: None,
-            updated: None,
             parent: None,
             tags: vec![],
             depends_on: vec![],
@@ -4813,7 +4947,6 @@ mod layout_tests {
             priority: 3,
             status,
             created: Some("2026-01-01T00:00:00Z".into()),
-            updated: Some("2026-01-01T00:00:00Z".into()),
             parent: None,
             tags: vec![],
             depends_on: vec![],
@@ -4950,7 +5083,7 @@ mod layout_tests {
         let text = fs::read_to_string(task_path(&root, "y-0001")).unwrap();
         assert!(text.contains("\nstatus: shorn\n"), "{text}");
         assert!(text.trim_end().ends_with("moved: hairy -> shorn"), "{text}");
-        let entries: Vec<String> = fs::read_dir(herd_dir(&root, "y"))
+        let entries: Vec<String> = fs::read_dir(herd_dir(&root, "y").join("00"))
             .unwrap()
             .flatten()
             .map(|e| e.file_name().to_string_lossy().into_owned())
@@ -4960,44 +5093,110 @@ mod layout_tests {
 
     #[test]
     fn paths_resolve_to_their_owning_yak() {
-        assert_eq!(path_owner("y/yaks/y-0001.md").as_deref(), Some("y-0001"));
-        assert_eq!(
-            path_owner("y/yaks/y-0001/frame.svg").as_deref(),
-            Some("y-0001")
-        );
-        assert_eq!(
-            path_owner("y/yaks/y-0001/sub/notes.md").as_deref(),
-            Some("y-0001")
-        );
-        assert_eq!(path_owner("y\\yaks\\y-0001.md").as_deref(), Some("y-0001"));
+        // The schema-11 path, and the unsharded one of schemas 6 to 10, which
+        // a link or a commit from before the move still names.
+        for (path, owner) in [
+            ("y/yaks/00/y-0001.md", "y-0001"),
+            ("y/yaks/00/y-0001/frame.svg", "y-0001"),
+            ("y/yaks/00/y-0001/sub/notes.md", "y-0001"),
+            ("y\\yaks\\00\\y-0001.md", "y-0001"),
+            ("y/yaks/y-0001.md", "y-0001"),
+            ("y/yaks/y-0001/frame.svg", "y-0001"),
+            ("w/yaks/1a/2b/w-1a2b3c.md", "w-1a2b3c"),
+            ("w/yaks/1a/2b/w-1a2b3c/x.png", "w-1a2b3c"),
+            // An id of two characters, no tail (test fixtures): its directory
+            // is not a shard.
+            ("t0/yaks/t0.md", "t0"),
+            ("t0/yaks/t0/proj/src/", "t0"),
+        ] {
+            assert_eq!(path_owner(path).as_deref(), Some(owner), "{path}");
+        }
         for not_a_yak in [
             "config.yaml",
             "schema",
             ".gitignore",
             ".lock",
-            "y-0001.md",           // a loose schema-5 file is not loaded
-            "y/docs/page.md",      // a herd's docs are not yaks
-            "docs/yaks/y-0001.md", // `docs` is never a herd
+            "y-0001.md",              // a loose schema-5 file is not loaded
+            "y/docs/page.md",         // a herd's docs are not yaks
+            "docs/yaks/y-0001.md",    // `docs` is never a herd
+            "docs/yaks/00/y-0001.md", // nor sharded
             ".git/yaks/y-0001.md",
             "y/yaks/.hidden.md",
+            "y/yaks/00/.hidden.md",
+            "y/yaks/11/y-0001.md",   // another id's shard
+            "z/yaks/00/y-0001.md",   // another herd
+            "w/yaks/1a/w-1a2b3c.md", // one shard short of its own
         ] {
             assert_eq!(path_owner(not_a_yak), None, "{not_a_yak}");
         }
-        assert_eq!(attachment_owner("y/yaks/y-0001.md"), None);
+        assert_eq!(attachment_owner("y/yaks/00/y-0001.md"), None);
         assert_eq!(
-            attachment_owner("y/yaks/y-0001/a.png").as_deref(),
+            attachment_owner("y/yaks/00/y-0001/a.png").as_deref(),
             Some("y-0001")
         );
         assert_eq!(
             task_path(Path::new("/f"), "y-0001"),
-            Path::new("/f/y/yaks/y-0001.md")
+            Path::new("/f/y/yaks/00/y-0001.md")
         );
         assert_eq!(
             artifact_dir(Path::new("/f"), "y-0001"),
-            Path::new("/f/y/yaks/y-0001")
+            Path::new("/f/y/yaks/00/y-0001")
         );
         assert_eq!(herd_of("web-1a2b"), "web");
         assert_eq!(herd_of("odd"), "odd");
+    }
+
+    #[test]
+    fn shards_cascade_with_the_id_length() {
+        assert_eq!(shards("yaks-1a2b"), ["1a"]);
+        assert_eq!(shards("yaks-1a2b3"), ["1a"]);
+        assert_eq!(shards("yaks-1a2b3c"), ["1a", "2b"]);
+        assert_eq!(shards("yaks-1a2b3c4"), ["1a", "2b"]);
+        assert_eq!(shards("yaks-1a2b3c4d"), ["1a", "2b", "3c"]);
+        // A legacy dotted id shards with its tail's alphanumeric run.
+        assert_eq!(shards("yaks-1a2b.1"), ["1a"]);
+        assert!(shards("odd").is_empty() && shards("t0").is_empty());
+        assert_eq!(yak_rel("yaks-1a2b3c"), "yaks/yaks/1a/2b/yaks-1a2b3c.md");
+        assert_eq!(yak_rel("odd"), "odd/yaks/odd.md");
+    }
+
+    #[test]
+    fn ids_grow_to_keep_the_herd_at_most_a_sixteenth_full() {
+        assert_eq!(id_digits(0), 4);
+        assert_eq!(id_digits(4095), 4);
+        assert_eq!(id_digits(4096), 5);
+        assert_eq!(id_digits(65_535), 5);
+        assert_eq!(id_digits(65_536), 6);
+        assert_eq!(id_digits(1 << 20), 7);
+    }
+
+    #[test]
+    fn yak_files_walks_the_shards_and_finds_an_unsharded_file_too() {
+        let root = temp_root(Some("11"));
+        write::save(&root, &task("y-0001", Status::Hairy)).unwrap();
+        write::save(&root, &task("y-1a2b3c", Status::Hairy)).unwrap();
+        // A schema-10 leftover is found, so doctor can report it.
+        fs::write(
+            herd_dir(&root, "y").join("y-9999.md"),
+            "---\nid: y-9999\n---\n",
+        )
+        .unwrap();
+        // An attachment directory is not walked into.
+        fs::create_dir_all(artifact_dir(&root, "y-0001").join("ab")).unwrap();
+        fs::write(artifact_dir(&root, "y-0001").join("ab/n.md"), "x").unwrap();
+        let rels: Vec<String> = yak_files(&root)
+            .iter()
+            .map(|p| rel_path(&root, p))
+            .collect();
+        assert_eq!(
+            rels,
+            [
+                "y/yaks/00/y-0001.md",
+                "y/yaks/1a/2b/y-1a2b3c.md",
+                "y/yaks/y-9999.md"
+            ]
+        );
+        let _ = fs::remove_dir_all(&root);
     }
 }
 
@@ -5303,7 +5502,6 @@ mod note_shape_tests {
                 priority: 3,
                 status: Status::Hairy,
                 created: None,
-                updated: None,
                 parent: None,
                 tags: Vec::new(),
                 depends_on: Vec::new(),
@@ -5346,7 +5544,7 @@ mod note_shape_tests {
             });
         let Some(root) = root else { return Vec::new() };
         let mut files: Vec<PathBuf> = Vec::new();
-        let mut stack = vec![root];
+        let mut stack = vec![root.clone()];
         while let Some(dir) = stack.pop() {
             let Ok(rd) = fs::read_dir(&dir) else { continue };
             for e in rd.flatten() {
@@ -5354,9 +5552,8 @@ mod note_shape_tests {
                 if p.is_dir() {
                     stack.push(p);
                 } else if p.extension().is_some_and(|x| x == "md")
-                    && p.parent()
-                        .and_then(|d| d.file_name())
-                        .is_some_and(|d| d == "yaks")
+                    && path_owner(&rel_path(&root, &p)).is_some()
+                    && attachment_owner(&rel_path(&root, &p)).is_none()
                 {
                     files.push(p);
                 }

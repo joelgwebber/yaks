@@ -330,8 +330,10 @@ pub enum Verdict {
     Regrow(Plan),
 }
 
-/// When the yak was last shorn: its latest move into `shorn`, else `updated`.
-fn shorn_at(t: &Task) -> Option<When> {
+/// When the yak was last shorn: its latest move into `shorn`, else its
+/// modified time (`modified`, the git time of its file: schema 11 retired the
+/// `updated:` stamp that stood in before).
+fn shorn_at(t: &Task, modified: Option<DateTime<Utc>>) -> Option<When> {
     let moved = crate::store::parse_notes(&t.body)
         .into_iter()
         .rfind(|n| {
@@ -341,7 +343,10 @@ fn shorn_at(t: &Task) -> Option<When> {
                     .any(|(k, v)| k == "to" && v == Status::Shorn.as_str())
         })
         .map(|n| n.ts);
-    When::parse(&moved.or_else(|| t.updated.clone())?)
+    match moved {
+        Some(ts) => When::parse(&ts),
+        None => modified.map(|m| When::At(m.fixed_offset())),
+    }
 }
 
 enum Date {
@@ -370,7 +375,10 @@ fn date_field(t: &Task, key: &str) -> Date {
 /// - A yak never regrown counts from its `due:` (else the time it was shorn),
 ///   k starting at 1: the due date is the deadline of the round just shorn.
 /// - `regrown:` with no `due:` (someone cleared it) is the anchor, k from 1.
-pub fn plan(t: &Task, now: DateTime<Utc>, zone: Zone) -> Verdict {
+///
+/// `modified` is the yak file's modified time ([`crate::index`]), read only
+/// when the yak has no `due:`, no `regrown:` and no move note to count from.
+pub fn plan(t: &Task, modified: Option<DateTime<Utc>>, now: DateTime<Utc>, zone: Zone) -> Verdict {
     let Some(every) = t.fields.get(EVERY) else {
         return Verdict::NotRecurring;
     };
@@ -391,7 +399,7 @@ pub fn plan(t: &Task, now: DateTime<Utc>, zone: Zone) -> Verdict {
         (Date::Reads(_), Date::Reads(due)) => (due, 0),
         (Date::Reads(regrown), Date::Absent) => (regrown, 1),
         (Date::Absent, Date::Reads(due)) => (due, 1),
-        (Date::Absent, Date::Absent) => match shorn_at(t) {
+        (Date::Absent, Date::Absent) => match shorn_at(t, modified) {
             Some(shorn) => (shorn, 1),
             None => {
                 return Verdict::Invalid("no due:, regrown: or shear time to count from".into());
@@ -477,7 +485,6 @@ mod tests {
             priority: 3,
             status: Status::Shorn,
             created: None,
-            updated: Some("2026-10-01T09:00:00Z".into()),
             parent: None,
             tags: vec![],
             depends_on: vec![],
@@ -502,7 +509,7 @@ mod tests {
     }
 
     fn regrow_in(t: &Task, now: DateTime<Utc>, zone: Zone) -> Plan {
-        match plan(t, now, zone) {
+        match plan(t, None, now, zone) {
             Verdict::Regrow(p) => p,
             other => panic!("expected a regrow, got {other:?}"),
         }
@@ -681,10 +688,10 @@ mod tests {
         let t = shorn(&[("every", "P1W"), ("due", "2026-11-01")]);
         let p = regrow(&t, at(2026, 11, 9));
         assert_eq!((p.occurrence.render(), p.skipped), ("2026-11-08".into(), 0));
-        assert_eq!(plan(&t, at(2026, 11, 7), utc()), Verdict::Waiting);
+        assert_eq!(plan(&t, None, at(2026, 11, 7), utc()), Verdict::Waiting);
         // The occurrence itself counts: it is not in the future.
         assert!(matches!(
-            plan(&t, at(2026, 11, 8), utc()),
+            plan(&t, None, at(2026, 11, 8), utc()),
             Verdict::Regrow(_)
         ));
     }
@@ -718,7 +725,7 @@ mod tests {
             ("due", "2026-11-22"),
             ("regrown", "2026-11-16T14:03:00Z"),
         ]);
-        assert_eq!(plan(&t, at(2026, 11, 21), utc()), Verdict::Waiting);
+        assert_eq!(plan(&t, None, at(2026, 11, 21), utc()), Verdict::Waiting);
         let p = regrow(&t, at(2026, 11, 22));
         assert_eq!(p.occurrence.render(), "2026-11-22");
         assert_eq!(p.skipped, 0);
@@ -730,7 +737,7 @@ mod tests {
     #[test]
     fn regrown_alone_is_an_anchor_counted_from_one() {
         let t = shorn(&[("every", "P1W"), ("regrown", "2026-11-10T08:00:00Z")]);
-        assert_eq!(plan(&t, at(2026, 11, 17), utc()), Verdict::Waiting);
+        assert_eq!(plan(&t, None, at(2026, 11, 17), utc()), Verdict::Waiting);
         let p = regrow(&t, at(2026, 11, 18));
         assert_eq!(p.occurrence.render(), "2026-11-17T08:00:00Z");
         assert_eq!(p.due.render(), "2026-11-24T08:00:00Z");
@@ -742,9 +749,13 @@ mod tests {
         t.body = "---\n\u{25b8} 2026-10-20T10:00:00Z [a]\nkind: move\nfrom: shaving\nto: shorn\n---\n\nmoved: shaving -> shorn".into();
         let p = regrow(&t, at(2026, 10, 28));
         assert_eq!(p.occurrence.render(), "2026-10-27T10:00:00Z");
-        // Without a move note, `updated` stands in.
+        // Without a move note, the file's modified time stands in.
         let t = shorn(&[("every", "P1D")]);
-        let p = regrow(&t, at(2026, 10, 3));
+        let modified = "2026-10-01T09:00:00Z".parse::<DateTime<Utc>>().ok();
+        let p = match plan(&t, modified, at(2026, 10, 3), utc()) {
+            Verdict::Regrow(p) => p,
+            other => panic!("expected a regrow, got {other:?}"),
+        };
         assert_eq!(p.occurrence.render(), "2026-10-02T09:00:00Z");
     }
 
@@ -760,13 +771,18 @@ mod tests {
     fn only_shorn_yaks_with_a_reading_every_are_candidates() {
         let mut t = shorn(&[("every", "P1W"), ("due", "2026-01-01")]);
         assert_eq!(
-            plan(&shorn(&[("due", "2026-01-01")]), at(2026, 11, 1), utc()),
+            plan(
+                &shorn(&[("due", "2026-01-01")]),
+                None,
+                at(2026, 11, 1),
+                utc()
+            ),
             Verdict::NotRecurring
         );
         for status in [Status::Hairy, Status::Shaving, Status::Dead] {
             t.status = status;
             assert_eq!(
-                plan(&t, at(2026, 11, 1), utc()),
+                plan(&t, None, at(2026, 11, 1), utc()),
                 Verdict::NotRecurring,
                 "{status:?}"
             );
@@ -774,13 +790,13 @@ mod tests {
         for bad in ["monday", "P0D", "1W"] {
             let t = shorn(&[("every", bad), ("due", "2026-01-01")]);
             assert!(
-                matches!(plan(&t, at(2026, 11, 1), utc()), Verdict::Invalid(_)),
+                matches!(plan(&t, None, at(2026, 11, 1), utc()), Verdict::Invalid(_)),
                 "{bad}"
             );
         }
         let t = shorn(&[("every", "P1W"), ("due", "soon")]);
         assert!(matches!(
-            plan(&t, at(2026, 11, 1), utc()),
+            plan(&t, None, at(2026, 11, 1), utc()),
             Verdict::Invalid(_)
         ));
     }

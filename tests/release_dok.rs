@@ -6,6 +6,13 @@ mod common;
 use common::Repo;
 use std::path::PathBuf;
 
+/// Yak `id`'s file from the farm root at schema 11, `<herd>/yaks/<s1>/<id>.md`
+/// (the shard: the first two digits of a 4- or 5-digit id).
+fn yp(id: &str) -> String {
+    let (h, tail) = id.split_once('-').unwrap();
+    format!("{h}/yaks/{}/{id}.md", &tail[..2])
+}
+
 struct Rel {
     r: Repo,
     feat: String,
@@ -57,7 +64,7 @@ fn read(r: &Repo, rel: &str) -> String {
 }
 
 fn link(id: &str) -> String {
-    format!("[{id}](/yak/yaks/{id}.md)")
+    format!("[{id}](/{})", yp(id))
 }
 
 #[test]

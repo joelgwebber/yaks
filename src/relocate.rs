@@ -16,7 +16,8 @@
 //!   it was at that commit and is left alone;
 //! - link-typed frontmatter: a yak's `parent` and `depends_on`, and in any
 //!   document the [`LINK_KEYS`] and every field its schema types `link`;
-//! - for a yak id, its bare mentions in prose (which the TUI still autolinks),
+//! - for a yak id, its bare mentions in prose (plain text since schema 11,
+//!   but still references, and renamed with it),
 //!   outside link destinations.
 //!
 //! A link is rewritten when its target moved, or when the document holding it
@@ -99,12 +100,11 @@ pub struct Edit {
 /// The farm path of yak `id`'s attachment `name` (`<herd>/yaks/<id>/<name>`;
 /// an empty name is the directory itself, with its `/`).
 fn attachment_path(id: &str, name: &str) -> String {
-    let dir = format!("{}/{}/{id}/", store::herd_of(id), store::YAKS_SUBDIR);
-    format!("{dir}{name}")
+    format!("{}/{name}", store::yak_rel_dir(id))
 }
 
 fn yak_file(id: &str) -> String {
-    format!("{}/{}/{id}.md", store::herd_of(id), store::YAKS_SUBDIR)
+    store::yak_rel(id)
 }
 
 /// `#frag` of a destination as written, or empty.
@@ -838,8 +838,8 @@ mod tests {
         let (out, n) = r.text(text, From::Yak, From::Yak, Some("zz-0003"));
         assert_eq!(
             out,
-            "[a](/qq/yaks/qq-0002.md) [b](/qq/yaks/qq-0002.md#2026-11-04t221303z) \
-             [c](/qq/yaks/qq-0002/shot.png#L2) [d](/qq/yaks/qq-0002/shot.png) \
+            "[a](/qq/yaks/00/qq-0002.md) [b](/qq/yaks/00/qq-0002.md#2026-11-04t221303z) \
+             [c](/qq/yaks/00/qq-0002/shot.png#L2) [d](/qq/yaks/00/qq-0002/shot.png) \
              qq-0002, `qq-0002`, zz-00011, [e](zz-0003)"
         );
         assert_eq!(n, 6);

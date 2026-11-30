@@ -8,7 +8,7 @@ use assert_cmd::Command;
 use std::path::{Path, PathBuf};
 
 /// The farm schema this yaks writes (`store::SCHEMA`).
-const SCHEMA: u32 = 10;
+const SCHEMA: u32 = 11;
 
 fn tmp(tag: &str) -> PathBuf {
     let dir = std::env::temp_dir().join(format!("yaks-mdriver-{tag}-{}", std::process::id()));
@@ -113,7 +113,9 @@ fn assert_merged(b: &Path, id: &str) {
         !text.contains("<<<<<<<") && !text.contains(">>>>>>>"),
         "{text}"
     );
-    assert_eq!(text.matches("\nupdated:").count(), 1, "{text}");
+    // Schema 11 retired `updated:`: neither side writes one, and the merge
+    // adds none.
+    assert_eq!(text.matches("\nupdated:").count(), 0, "{text}");
     assert!(
         text.contains("note from a") && text.contains("note from b"),
         "{text}"
@@ -175,23 +177,23 @@ fn a_non_yak_file_still_conflicts_in_git() {
     // matched by the rule that is not a yak must conflict, never be mangled.
     let root = tmp("nonyak");
     let a = root.join("a");
-    std::fs::create_dir_all(a.join(".yaks/h/yaks")).unwrap();
+    std::fs::create_dir_all(a.join(".yaks/h/yaks/00")).unwrap();
     git(&a, &["init", "-q"]);
-    std::fs::write(a.join(".yaks/h/yaks/notes.md"), "one\n").unwrap();
+    std::fs::write(a.join(".yaks/h/yaks/00/h-0001.md"), "one\n").unwrap();
     git(&a, &["add", "."]);
     git(&a, &["commit", "-qm", "base"]);
     let branch = git(&a, &["branch", "--show-current"]).trim().to_string();
     git(&root, &["clone", "-q", a.to_str().unwrap(), "b"]);
     let b = root.join("b");
-    std::fs::write(a.join(".yaks/h/yaks/notes.md"), "two\n").unwrap();
+    std::fs::write(a.join(".yaks/h/yaks/00/h-0001.md"), "two\n").unwrap();
     git(&a, &["commit", "-qam", "a"]);
-    std::fs::write(b.join(".yaks/h/yaks/notes.md"), "three\n").unwrap();
+    std::fs::write(b.join(".yaks/h/yaks/00/h-0001.md"), "three\n").unwrap();
     git(&b, &["commit", "-qam", "b"]);
     register(&b);
     git(&b, &["fetch", "-q", "origin"]);
     let out = git_out(&b, &["merge", &format!("origin/{branch}")]);
     assert!(!out.status.success());
-    let text = std::fs::read_to_string(b.join(".yaks/h/yaks/notes.md")).unwrap();
+    let text = std::fs::read_to_string(b.join(".yaks/h/yaks/00/h-0001.md")).unwrap();
     assert_eq!(text, "three\n", "ours left untouched for git to report");
 }
 

@@ -321,7 +321,7 @@ mod bench {
                 if i % 9 == 0 && i > 0 {
                     t.depends_on = vec![format!("y-{:04}", i - 1)];
                 }
-                t.updated = Some(format!("2026-11-{:02}T10:{:02}:00Z", i % 28 + 1, i % 60));
+                t.created = Some(format!("2026-11-{:02}T10:{:02}:00Z", i % 28 + 1, i % 60));
                 t.body = format!("Body of yak {i}.\n\n- one\n- two\n\nSee y-0001.\n");
                 t
             })

@@ -1,6 +1,6 @@
 ---
 source: src/tui/tests.rs
-assertion_line: 4672
+assertion_line: 4708
 expression: "draw(&app, 100, 20)"
 ---
  🦬  Hairy (1)   🪒  Shaving (0)   🐑  Shorn (0)   🧺  All (1)   ⭐  Starred (0)   📖  Doks (0)   🛖  Sheds
@@ -12,7 +12,7 @@ expression: "draw(&app, 100, 20)"
 │ Type:        task
 │ Priority:    p3
 │ Created:     -
-│ Updated:     -
+│ Modified:    -
 │ Tags:        -
 │
 │ Which cache should the index use?

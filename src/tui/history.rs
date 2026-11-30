@@ -411,7 +411,7 @@ mod tests {
     /// a0 links to s1 (shaving) and the list has a1 too.
     fn linked_yaks() -> App {
         let mut a0 = task("a0", "Root A", Status::Hairy, 2, None);
-        a0.body = "filler\n\nsee s1 here".into();
+        a0.body = "filler\n\nsee [s1](s1) here".into();
         App::new(vec![
             a0,
             task("s1", "Shaving one", Status::Shaving, 3, None),

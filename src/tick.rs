@@ -321,7 +321,6 @@ mod tests {
             priority: 2,
             status,
             created: None,
-            updated: None,
             parent: None,
             tags: vec![],
             depends_on: vec![],

@@ -118,8 +118,12 @@ fn path_keeps_whole_segments_on_every_kind() {
     let herd = id.split('-').next().unwrap();
     assert!(r.run(&["list", "--path", herd]).contains(&id));
     assert!(
-        r.run(&["list", "--path", &format!("{herd}/yaks/{id}.md")])
-            .contains(&id)
+        r.run(&[
+            "list",
+            "--path",
+            &format!("{herd}/yaks/{}/{id}.md", &id[herd.len() + 1..][..2])
+        ])
+        .contains(&id)
     );
     assert!(!r.run(&["list", "--path", "doks"]).contains(&id));
     common::cleanup(&r.dir);

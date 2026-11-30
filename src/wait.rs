@@ -133,7 +133,6 @@ mod tests {
             priority: 3,
             status: Status::Shaving,
             created: Some("2026-01-01T00:00:00Z".into()),
-            updated: Some("2026-01-01T00:00:00Z".into()),
             parent: None,
             tags: vec![],
             depends_on: vec![],

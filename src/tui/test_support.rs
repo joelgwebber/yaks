@@ -30,7 +30,6 @@ pub(crate) fn task(
         priority,
         status,
         created: None,
-        updated: None,
         parent: parent.map(String::from),
         tags: vec![],
         depends_on: vec![],
@@ -110,7 +109,7 @@ pub(crate) fn editable() -> App {
 
 pub(crate) fn linked() -> App {
     let mut a0 = task("a0", "Root A", Status::Hairy, 2, None);
-    a0.body = "follow a1 then a2".into();
+    a0.body = "follow [a1](a1) then [a2](a2)".into();
     App::new(vec![
         a0,
         task("a1", "Child A1", Status::Hairy, 3, Some("a0")),

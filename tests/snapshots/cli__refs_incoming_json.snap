@@ -1,16 +1,17 @@
 ---
 source: tests/cli.rs
+assertion_line: 132
 expression: "run(&[\"refs\", \"fix-0003\", \"--incoming\", \"--json\"])"
 ---
 {
   "kind": "yak",
-  "path": "fix/yaks/fix-0003.md",
+  "path": "fix/yaks/00/fix-0003.md",
   "id": "fix-0003",
   "title": "Gamma done",
   "incoming": [
     {
       "kind": "yak",
-      "path": "fix/yaks/fix-0004.md",
+      "path": "fix/yaks/00/fix-0004.md",
       "id": "fix-0004",
       "title": "Delta child",
       "status": "hairy",
@@ -18,7 +19,7 @@ expression: "run(&[\"refs\", \"fix-0003\", \"--incoming\", \"--json\"])"
     },
     {
       "kind": "yak",
-      "path": "fix/yaks/fix-0005.md",
+      "path": "fix/yaks/00/fix-0005.md",
       "id": "fix-0005",
       "title": "Epsilon ready",
       "status": "hairy",

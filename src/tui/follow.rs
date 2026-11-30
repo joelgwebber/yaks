@@ -768,7 +768,7 @@ mod tests {
     /// A dok linking every way the grammar allows: dok-relative, from the
     /// farm root at a heading, an in-page anchor, a source, a line range, a
     /// yak, and an attachment.
-    const HUB: &str = "---\ntitle: Hub\n---\n\n# Hub\n\n- See [fts](full-text-search.md).\n- And [indexes](/doks/topics/vector-search.md#indexes).\n- Jump [below](#later).\n- Read [the source](/sources/2026-10-22-1a2b3c4d.md).\n- Lines [two](/doks/howto/release.md#L6-L7).\n- Yak yaks-0001.\n- Log [run](yaks-0001/run.log).\n\n## Later\n\nThe end.\n";
+    const HUB: &str = "---\ntitle: Hub\n---\n\n# Hub\n\n- See [fts](full-text-search.md).\n- And [indexes](/doks/topics/vector-search.md#indexes).\n- Jump [below](#later).\n- Read [the source](/sources/2026-10-22-1a2b3c4d.md).\n- Lines [two](/doks/howto/release.md#L6-L7).\n- Yak [yaks-0001](yaks-0001).\n- Log [run](yaks-0001/run.log).\n\n## Later\n\nThe end.\n";
 
     /// A live app on the fixture doks plus `doks/topics/hub.md`, with the hub
     /// open in the viewer and its pane measured.

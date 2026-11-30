@@ -131,7 +131,7 @@ fn finds_each_kind_with_path_line_and_title() {
     let (f, id) = stocked("kinds");
     let (code, out) = f.find(&["quokka"]);
     assert_eq!(code, 0);
-    let ypath = format!("yak/yaks/{id}.md");
+    let ypath = format!("yak/yaks/{}/{id}.md", &id[4..6]);
     // Group headers carry the title; match lines are `path:line: text`.
     assert!(out.contains(&format!("{ypath}  Zoo census\n")), "{out}");
     assert!(
@@ -196,7 +196,7 @@ fn json_has_kind_path_title_line_text() {
     let y = hits.iter().find(|h| h["found_in"] == "yaks").unwrap();
     assert_eq!(y["kind"], "yak");
     assert_eq!(y["id"], id.as_str());
-    assert_eq!(y["path"], format!("yak/yaks/{id}.md"));
+    assert_eq!(y["path"], format!("yak/yaks/{}/{id}.md", &id[4..6]));
     assert_eq!(y["title"], "Zoo census");
 }
 

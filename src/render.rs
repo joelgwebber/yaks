@@ -81,15 +81,15 @@ mod tests {
         let farm = d.join("farm");
         std::fs::create_dir_all(cwd.join("docs")).unwrap();
         std::fs::create_dir_all(farm.join("doks")).unwrap();
-        std::fs::create_dir_all(farm.join("yaks/yaks/yaks-1a2b")).unwrap();
+        std::fs::create_dir_all(farm.join("yaks/yaks/1a/yaks-1a2b")).unwrap();
         std::fs::write(cwd.join("docs/a.svg"), SVG).unwrap();
         std::fs::write(farm.join("doks/b.svg"), SVG).unwrap();
         std::fs::write(
-            farm.join("yaks/yaks/yaks-1a2b.md"),
+            farm.join("yaks/yaks/1a/yaks-1a2b.md"),
             "---\nid: yaks-1a2b\n---\n",
         )
         .unwrap();
-        std::fs::write(farm.join("yaks/yaks/yaks-1a2b/c.svg"), SVG).unwrap();
+        std::fs::write(farm.join("yaks/yaks/1a/yaks-1a2b/c.svg"), SVG).unwrap();
         let f = Some(farm.as_path());
         assert_eq!(
             resolve("docs/a.svg", &cwd, f).unwrap(),
@@ -101,7 +101,7 @@ mod tests {
         );
         assert_eq!(
             resolve("yaks-1a2b/c.svg", &cwd, f).unwrap(),
-            farm.join("yaks/yaks/yaks-1a2b/c.svg")
+            farm.join("yaks/yaks/1a/yaks-1a2b/c.svg")
         );
         assert!(resolve("nope.svg", &cwd, f).is_err());
         assert!(

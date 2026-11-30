@@ -189,7 +189,10 @@ fn a_note_link_from_update_peeks_and_is_checked() {
         .to_string();
     let herd = id.rsplit_once('-').unwrap().0;
     assert!(
-        link.starts_with(&format!("/{herd}/yaks/{id}.md#20")),
+        link.starts_with(&format!(
+            "/{herd}/yaks/{}/{id}.md#20",
+            &id[herd.len() + 1..][..2]
+        )),
         "a schema-9 farm prints the path a host follows: {link}"
     );
     let peek = f.run(&["peek", &link]);

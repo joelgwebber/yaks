@@ -1,6 +1,6 @@
 ---
 source: src/tui/sheds_tab.rs
-assertion_line: 1086
+assertion_line: 1091
 expression: "draw(&app, 120, 14)"
 ---
  🦬  Hairy (0)   🪒  Shaving (4)   🐑  Shorn (2)   🧺  All (7)   ⭐  Starred (0)   📖  Doks (0)   🛖  Sheds (4)
@@ -11,7 +11,7 @@ expression: "draw(&app, 120, 14)"
 │ Type:        task
 │ Priority:    p2
 │ Created:     -
-│ Updated:     -
+│ Modified:    -
 │ Tags:        -
 │
 │

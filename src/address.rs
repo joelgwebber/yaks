@@ -72,7 +72,7 @@ impl Address {
             return None;
         }
         Some(match self {
-            Address::Yak(id) => format!("{}/{}/{id}", store::herd_of(id), store::YAKS_SUBDIR),
+            Address::Yak(id) => store::yak_rel_dir(id),
             Address::Doc { rel, .. } => rel.strip_suffix(".md").unwrap_or(rel).to_string(),
         })
     }
@@ -183,7 +183,7 @@ mod tests {
     fn a_source_has_no_attachment_directory() {
         let root = farm("dirs");
         let dir = |a: &str| parse(&root, a).unwrap().attachment_dir();
-        assert_eq!(dir("yaks-1a2b").as_deref(), Some("yaks/yaks/yaks-1a2b"));
+        assert_eq!(dir("yaks-1a2b").as_deref(), Some("yaks/yaks/1a/yaks-1a2b"));
         assert_eq!(dir("doks/a/b.md").as_deref(), Some("doks/a/b"));
         assert_eq!(
             dir("sessions/2026/11/n.md").as_deref(),

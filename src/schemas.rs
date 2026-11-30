@@ -315,6 +315,43 @@ pub fn check(schema: &Schema, fields: &Fields, extra_ok: &[&str]) -> Vec<String>
     out
 }
 
+/// Warnings for the `link` fields of `schema` in `fields` (schema 11, design
+/// section 5): each value must be a link that resolves in the farm at
+/// `root`: a yak id, a farm path (`/doks/x.md`, `/sources/<id>.md`), a yak's
+/// attachment, a URL or a `code:`/`commit:` link (those two are not checked
+/// further, as `doctor` does not). Advisory, like every schema check. A list
+/// of links (`kind: link` on a list value) has each item checked.
+pub fn check_links(root: &Path, schema: &Schema, fields: &Fields) -> Vec<String> {
+    let ids = crate::store::all_ids(root);
+    let mut out = Vec::new();
+    for f in schema.fields.iter().filter(|f| f.kind == "link") {
+        let Some(v) = fields.get(&f.name) else {
+            continue;
+        };
+        for item in v.as_list() {
+            let Some(s) = item.as_str().map(str::trim).filter(|s| !s.is_empty()) else {
+                if !matches!(item, Value::Null) {
+                    out.push(format!("{}: expected a link", f.name));
+                }
+                continue;
+            };
+            let link = crate::links::parse(s, crate::links::From::Cli, |t| ids.contains(t));
+            let ok = match &link {
+                crate::links::Link::Yak { id, .. } => ids.contains(id),
+                crate::links::Link::Upward(_) | crate::links::Link::Local(_) => false,
+                other => crate::links::exists(root, other) != Some(false),
+            };
+            if !ok {
+                out.push(format!(
+                    "{}: {s} is not a link that resolves in this farm",
+                    f.name
+                ));
+            }
+        }
+    }
+    out
+}
+
 /// The schema type a document of `kind` is checked against: a session
 /// note's and a source's are fixed by the kind, a dok's is its own `type:`.
 fn schema_type(kind: &crate::kinds::Kind, dok: &crate::doks::Dok) -> String {
@@ -334,7 +371,11 @@ pub fn check_document(
     dok: &crate::doks::Dok,
 ) -> Vec<String> {
     let mut out = match load(root, &schema_type(kind, dok)) {
-        Some(s) => check(&s, &dok.fields, kind.own_fields),
+        Some(s) => {
+            let mut w = check(&s, &dok.fields, kind.own_fields);
+            w.extend(check_links(root, &s, &dok.fields));
+            w
+        }
         None => Vec::new(),
     };
     out.extend(kind.inert_fields(&dok.fields));

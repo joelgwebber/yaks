@@ -270,7 +270,6 @@ mod tests {
             priority: 3,
             status,
             created: None,
-            updated: None,
             parent: parent.map(String::from),
             tags: vec![],
             depends_on: deps.iter().map(|s| s.to_string()).collect(),

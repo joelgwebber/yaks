@@ -99,8 +99,10 @@ pub(crate) struct Draft {
     pub(crate) key: DraftKey,
     /// RFC 3339, when it was saved.
     pub(crate) saved_at: String,
-    /// The yak's `updated` when the edit began (an edit form only): what says
-    /// the yak has changed since.
+    /// The yak's content hash ([`crate::doks::text_hash`] of its file) when
+    /// the edit began (an edit form only): what says the yak has changed
+    /// since. Stored under its old name, `base_updated`, when it held the
+    /// yak's `updated:` stamp (before schema 11); such a draft reads as stale.
     pub(crate) base_updated: Option<String>,
     pub(crate) body: Body,
 }
@@ -396,10 +398,10 @@ impl App {
         let Body::Form(fields) = &d.body else { return };
         form.apply_fields(fields, self.editor_vim());
         form.base_updated = d.base_updated.clone();
-        let stale = form
-            .edit_id
-            .as_deref()
-            .is_some_and(|id| self.task(id).is_some_and(|t| t.updated != d.base_updated));
+        let stale = form.edit_id.as_deref().is_some_and(|id| {
+            self.task(id)
+                .is_some_and(|t| Some(crate::doks::text_hash(&t.render())) != d.base_updated)
+        });
         form.draft = Some(DraftBadge {
             saved: format!("saved {}", self.clock.format(&d.saved_at)),
             stale,

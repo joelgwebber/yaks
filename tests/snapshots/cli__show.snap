@@ -1,5 +1,6 @@
 ---
 source: tests/cli.rs
+assertion_line: 213
 expression: "run(&[\"show\", \"fix-0003\"])"
 ---
 id:       fix-0003
@@ -8,7 +9,6 @@ status:   Shorn
 type:     bug
 priority: 3
 created:  2026-01-03T00:00:00Z
-updated:  2026-01-03T00:00:00Z
 source:   https://github.com/acme/widgets/issues/9
 
 Wrapped up the gamma work.

@@ -278,7 +278,7 @@ come back as typed, the header shows `draft (saved 2h ago) · Ctrl-R original`
 (a comment's header says `draft · saved 2h ago`) and the status line says
 `restored draft — Ctrl-R for original`. `Ctrl-R` throws the draft away and
 reopens the form from the yak as it is now. If the yak changed since the draft
-began (its `updated` moved), the badge turns yellow, `draft (…, yak changed
+began (its file's text changed), the badge turns yellow, `draft (…, yak changed
 since)`: the draft's text is still restored, and saving it overwrites those
 changes, so look before you press `Ctrl-S`.
 
@@ -520,7 +520,7 @@ dependency-blocked yak; the `⏳` marks one awaiting a human.
 **Detail pane** — the selected yak. `Needs:` renders in a warning accent above
 the fields; `Blocks:`/`Parent:` list linked yaks; the body carries the
 description and timestamped, attributed notes (here a `[wtA]` → `[joel]`
-human-in-the-loop exchange). `Created:`/`Updated:` read relative to now for
+human-in-the-loop exchange). `Created:` and `Modified:` (the yak file's git modified time, from the index; `-` until it has answered) read relative to now for
 recent times (`just now`, `5m ago`, `3h ago`, `yesterday 14:05 -04:00`,
 `Tuesday 09:30 -04:00`) and as an absolute date past a week
 (`Aug 27, 2026 12:15 -04:00`), in your local timezone, which is always labelled.
@@ -646,7 +646,7 @@ the file on purpose, from the derived [index](cli.md#index)), so a dok edited
 yesterday sits between the yaks changed that day. It is built or refreshed on a
 background thread, so a cold build never holds the first frame; until it
 arrives, and for good when the index cannot be used (an unwritable cache,
-`YAKS_NO_INDEX=1`), All lists the yaks by `updated:`, then the documents, with
+`YAKS_NO_INDEX=1`), All lists the yaks by id, then the documents, with
 no message. A file the index has not seen yet sorts first. It is unpinned too
 (reach it from `` ` ``), and its count is the number in the query chip.
 Narrowing a yak facet in the drawer (a type, priority, status or readiness)
@@ -925,7 +925,7 @@ opens. Nothing here writes to the farm or the repository.
 ## Browsing a directory
 
 Some things in a farm are a *set* of files: a yak's attachment directory
-(`<herd>/yaks/<id>/`, with whatever `yaks attach <dir>` stored in it), a dok's or
+(`<herd>/yaks/<s1>/<id>/`, with whatever `yaks attach <dir>` stored in it), a dok's or
 a source's sibling directory (`doks/x.md` + `doks/x/`), a directory source's
 tree. The **directory view** lists one as a tree in the right pane, directories
 first, then files, each sorted by name, with a size beside each file. It is
@@ -1003,6 +1003,10 @@ detail; switching view (`Tab`, a tab click), `J`/`K` and a click on a list
 row also close it (the click selects the row). `q` quits, as everywhere, and
 `v` is visual select here (the view picker is `` ` `` on a list row).
 
+- **A yak is linked, never guessed.** A markdown link to a yak (`[x](yaks-1a2b)`,
+  `/yaks/yaks/1a/yaks-1a2b.md`, a `#note`) is a link; a bare id in prose is plain
+  text, as on GitHub (schema 11 turned every existing mention into a link, and
+  completion inserts one). A bare URL is still a link.
 - **`Enter` on a farm document** opens it in the viewer: a dok (frontmatter
   above the body), a source (its provenance above its text), or any other text file of
   the farm; an image opens in the image viewer. A `#heading` lands the cursor on
@@ -1037,7 +1041,7 @@ row also close it (the click selects the row). `q` quits, as everywhere, and
   `/sources/…`, `/sessions/…`, typed as far as you like) opens the same picker
   as `#` over every yak, dok, source and session note, seeded with what you
   typed, and the hint line says `Tab → complete link`. `Enter` replaces the
-  typed token with a markdown link to the pick: `[yaks-1a2b](/yaks/yaks/yaks-1a2b.md)`
+  typed token with a markdown link to the pick: `[yaks-1a2b](/yaks/yaks/1a/yaks-1a2b.md)`
   for a yak, `[Title](/doks/design/x.md)` for a document (the file name when it
   has no title). When the token sits right after `](`, as in `[text](/doks/de`,
   only the destination is inserted. `Ctrl-C` (or `Esc` out of Normal mode)

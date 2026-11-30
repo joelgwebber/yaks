@@ -188,12 +188,11 @@ fn rebase(top: &Path, remote: &str, branch: &str, merge: bool) -> Result<usize> 
     Ok(behind)
 }
 
-/// The id of the yak file at `path` (`<herd>/yaks/<id>.md`, git's path from
-/// the farm root), `None` for any other path.
+/// The id of the yak file at `path` (`<herd>/yaks/<s1>/<id>.md`, git's path
+/// from the farm root: [`store::yak_path_parts`]), `None` for any other path.
 fn yak_id(path: &str) -> Option<&str> {
-    let parts: Vec<&str> = path.split('/').collect();
-    match parts[..] {
-        [_, store::YAKS_SUBDIR, file] => file.strip_suffix(".md"),
+    match store::yak_path_parts(path)? {
+        (id, None) => Some(id),
         _ => None,
     }
 }

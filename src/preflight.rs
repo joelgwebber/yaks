@@ -443,7 +443,6 @@ mod tests {
             priority: 3,
             status,
             created: Some("2026-01-01T00:00:00Z".into()),
-            updated: Some("2026-01-01T00:00:00Z".into()),
             parent: None,
             tags: vec![],
             depends_on: vec![],
@@ -551,12 +550,12 @@ mod tests {
 
         // An edited yak, a new yak and a new attachment dir: three uncommitted
         // changes, none of them a failure.
-        let file = wt.join(".yaks/yak/yaks/yak-0001.md");
+        let file = wt.join(".yaks/yak/yaks/00/yak-0001.md");
         let text = std::fs::read_to_string(&file).unwrap();
         std::fs::write(&file, format!("{text}\nedited\n")).unwrap();
         store::write::save(&wt.join(".yaks"), &task("yak-0002", Status::Hairy)).unwrap();
-        std::fs::create_dir_all(wt.join(".yaks/yak/yaks/yak-0003")).unwrap();
-        std::fs::write(wt.join(".yaks/yak/yaks/yak-0003/f.txt"), "x").unwrap();
+        std::fs::create_dir_all(wt.join(".yaks/yak/yaks/00/yak-0003")).unwrap();
+        std::fs::write(wt.join(".yaks/yak/yaks/00/yak-0003/f.txt"), "x").unwrap();
         // --push-main is about the code branch: its local-remote failure is
         // there (no `local` remote here), the git state is not.
         let report = run(&farm, farm.root(), &[], false, true).unwrap();
@@ -578,7 +577,7 @@ mod tests {
     fn a_branch_farm_with_a_merge_conflict_still_fails() {
         let (_code, wt) = branch_farm();
         let farm = Farm::open(&wt).unwrap_or_else(|_| panic!("open farm at {wt:?}"));
-        let file = wt.join(".yaks/yak/yaks/yak-0001.md");
+        let file = wt.join(".yaks/yak/yaks/00/yak-0001.md");
         let base = std::fs::read_to_string(&file).unwrap();
         git(&wt, &["checkout", "-q", "-b", "side"]);
         std::fs::write(&file, format!("{base}\nside\n")).unwrap();

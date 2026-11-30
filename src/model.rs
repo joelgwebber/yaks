@@ -92,7 +92,10 @@ impl Status {
 /// bytes it was read from. Until then a built-in's entry in `fields` may be
 /// stale (or absent, for a task built in memory), so never read one there.
 ///
-/// `created`/`updated` are opaque ISO-8601 strings, never reformatted.
+/// `created` is an opaque ISO-8601 string, never reformatted. A yak has no
+/// `updated:` field since schema 11: when it last changed is the git modified
+/// time ([`crate::index`]); an `updated:` line left in a file is an ordinary
+/// key, kept as written.
 /// Equality compares the typed fields, the other keys ([`Task::extra`]) and
 /// the body, not how they are written.
 #[derive(Debug, Clone)]
@@ -103,7 +106,6 @@ pub struct Task {
     pub priority: u8,
     pub status: Status,
     pub created: Option<String>,
-    pub updated: Option<String>,
     pub parent: Option<String>,
     pub tags: Vec<String>,
     pub depends_on: Vec<String>,
@@ -150,7 +152,6 @@ impl PartialEq for Task {
             && self.priority == o.priority
             && self.status == o.status
             && self.created == o.created
-            && self.updated == o.updated
             && self.parent == o.parent
             && self.tags == o.tags
             && self.depends_on == o.depends_on
@@ -175,7 +176,6 @@ pub const BUILT_IN_KEYS: &[&str] = &[
     "type",
     "priority",
     "created",
-    "updated",
     "parent",
     "depends_on",
     "tags",
@@ -194,15 +194,15 @@ pub const NEEDS_AGENT: &str = "agent";
 
 /// The built-in keys in the order a new yak is written with them (the order
 /// `write::frontmatter` always used); a key added to an existing file goes
-/// after the last of the keys before it here that the file has.
-const CANONICAL: [&str; 14] = [
+/// after the last of the keys before it here that the file has. The schema-11
+/// normalization puts every yak's built-ins in this order once.
+pub const CANONICAL: [&str; 13] = [
     "id",
     "title",
     "status",
     "type",
     "priority",
     "created",
-    "updated",
     "parent",
     "depends_on",
     "tags",
@@ -286,7 +286,6 @@ impl Task {
             priority: 3,
             status: Status::Hairy,
             created: None,
-            updated: None,
             parent: None,
             tags: Vec::new(),
             depends_on: Vec::new(),
@@ -331,7 +330,6 @@ impl Task {
                 "type" => t.kind = v().scalar(),
                 "priority" => t.priority = v().scalar().parse().unwrap_or(3),
                 "created" => t.created = v().text(),
-                "updated" => t.updated = v().text(),
                 "parent" => t.parent = v().text(),
                 "source" => t.source = v().text(),
                 "needs" => t.needs = v().text(),
@@ -386,7 +384,6 @@ impl Task {
                 "type" => f.kind == self.kind,
                 "priority" => f.priority == self.priority,
                 "created" => f.created == self.created,
-                "updated" => f.updated == self.updated,
                 "parent" => f.parent == self.parent,
                 "depends_on" => f.depends_on == self.depends_on,
                 "tags" => f.tags == self.tags,
@@ -406,7 +403,6 @@ impl Task {
                 "type" => s(&self.kind),
                 "priority" => Some(Value::Plain(self.priority.to_string())),
                 "created" => opt(&self.created),
-                "updated" => opt(&self.updated),
                 "parent" => opt(&self.parent),
                 "depends_on" => list(&self.depends_on),
                 "tags" => {
@@ -515,7 +511,7 @@ mod task_view_tests {
     use super::*;
 
     const FILE: &str = "---\nid: y-0001\ntitle: 'A: title'\nstatus: hairy\ntype: task\npriority: 3\n\
-        created: '2026-01-01T00:00:00Z'\nupdated: '2026-01-01T00:00:00Z'\ndue: 2026-02-01 # soon\n\
+        created: '2026-01-01T00:00:00Z'\ndue: 2026-02-01 # soon\n\
         tags: [a, b]\nassignee: alice\n---\nBody without a blank line or a final newline";
 
     #[test]
@@ -529,12 +525,7 @@ mod task_view_tests {
     fn an_edit_rewrites_only_the_keys_it_changed() {
         let mut t = Task::parse(FILE).unwrap();
         t.status = Status::Shaving;
-        t.updated = Some("2026-01-02T00:00:00Z".into());
-        assert_eq!(
-            t.render(),
-            FILE.replace("status: hairy", "status: shaving")
-                .replace("updated: '2026-01-01", "updated: '2026-01-02")
-        );
+        assert_eq!(t.render(), FILE.replace("status: hairy", "status: shaving"));
         // A flow list stays a flow list; a new key goes after the canonical
         // keys before it, not at the end.
         let mut t = Task::parse(FILE).unwrap();
@@ -543,8 +534,8 @@ mod task_view_tests {
         assert_eq!(
             t.render(),
             FILE.replace("tags: [a, b]", "tags: [a, b, c]").replace(
-                "updated: '2026-01-01T00:00:00Z'\n",
-                "updated: '2026-01-01T00:00:00Z'\nparent: y-0000\n"
+                "created: '2026-01-01T00:00:00Z'\n",
+                "created: '2026-01-01T00:00:00Z'\nparent: y-0000\n"
             )
         );
         // Clearing a list removes its key.
@@ -588,7 +579,6 @@ mod task_view_tests {
         let read = Task::parse(FILE).unwrap();
         let mut built = Task::new("y-0001", "A: title");
         built.created = read.created.clone();
-        built.updated = read.updated.clone();
         built.tags = read.tags.clone();
         built.fields = read.extra();
         built.body = read.body.clone();

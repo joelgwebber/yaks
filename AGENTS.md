@@ -2,13 +2,16 @@
 
 yaks is a filesystem-native task tracker: a single self-contained Rust binary.
 Tasks are markdown files with YAML frontmatter at the root of its own branch (before schema 9, under `.yaks/`); a
-task's status is a frontmatter field; each yak is one file, `<herd>/yaks/<id>.md`.
+task's status is a frontmatter field; each yak is one file, `<herd>/yaks/<s1>/<id>.md`
+(`<s1>`, a shard: the id's first two digits, one more level per two more; schema 11).
 
 ## Invariants
 
 - **Files are authoritative.** Status is a frontmatter field (`status: hairy|
   shaving|shorn|dead`) and each yak is one file at the stable path
-  `<herd>/yaks/<id>.md` (attachments in `<herd>/yaks/<id>/`); a status change edits the
+  `<herd>/yaks/<s1>/<id>.md` (attachments in `<herd>/yaks/<s1>/<id>/`; one function,
+  `store::yak_rel_dir`, writes the path and one, `store::yak_path_parts`, reads it); a
+  status change edits the
   file in place. (A farm from before 0.0.16, with status directories, refuses
   to open; 0.0.16's `yaks migrate` converts it.) Parentage is a frontmatter `parent:`
   field; ids are flat and stable (any legacy dotted ids are inert — the `parent:`

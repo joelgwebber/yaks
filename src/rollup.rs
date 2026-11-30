@@ -241,7 +241,6 @@ mod tests {
             priority: 3,
             status: Status::Hairy,
             created: None,
-            updated: None,
             parent: parent.map(String::from),
             tags: vec![],
             depends_on: vec![],

@@ -140,6 +140,14 @@ fn has(text: &str, want: &str) {
     assert!(text.contains(want), "missing {want:?} in:\n{text}");
 }
 
+/// Yak `id`'s directory from the farm root at schema 11,
+/// `<herd>/yaks/<s1>/<id>` (its file is this plus `.md`): the shard is the
+/// first two digits of a 4- or 5-digit id.
+fn ydir(id: &str) -> String {
+    let (h, tail) = id.split_once('-').unwrap();
+    format!("{h}/yaks/{}/{id}", &tail[..2])
+}
+
 fn lacks(text: &str, gone: &str) {
     assert!(!text.contains(gone), "still has {gone:?} in:\n{text}");
 }
@@ -156,11 +164,11 @@ fn yak_forms(t: &str, slug: &str) -> String {
 /// [`yak_forms`] after `t` became `n` (herd `nh`), as written from `from`: a
 /// yak in another herd, or a dok (both write an attachment from the root).
 fn assert_yak_forms(text: &str, t: &str, n: &str, slug: &str) {
-    let nh = n.split('-').next().unwrap();
-    has(text, &format!("[a](/{nh}/yaks/{n}.md)"));
-    has(text, &format!("[b](/{nh}/yaks/{n}.md)"));
-    has(text, &format!("[c](/{nh}/yaks/{n}.md#{slug})"));
-    has(text, &format!("[e](/{nh}/yaks/{n}/shot.png#L2)"));
+    let d = ydir(n);
+    has(text, &format!("[a](/{d}.md)"));
+    has(text, &format!("[b](/{d}.md)"));
+    has(text, &format!("[c](/{d}.md#{slug})"));
+    has(text, &format!("[e](/{d}/shot.png#L2)"));
     has(text, &format!("bare {n}."));
     lacks(text, t);
 }
@@ -170,7 +178,7 @@ fn refs_read_a_path_form_link() {
     let f = Farm::new("refs");
     let t = f.create("zz", &[]);
     let s = f.create("zz", &["--description", &format!("see [x]({t})")]);
-    has(&f.yak(&s), &format!("[x](/zz/yaks/{t}.md)"));
+    has(&f.yak(&s), &format!("[x](/{}.md)", ydir(&t)));
     let out = f.run(&["refs", &s]);
     assert!(out.contains(&t), "refs misses the path link: {out}");
     let inc: Value = serde_json::from_str(&f.run(&["refs", &t, "--incoming", "--json"])).unwrap();
@@ -229,16 +237,16 @@ fn rename_rewrites_every_form_in_every_file_kind() {
         assert_yak_forms(&f.read(rel), &t, n, &slug);
     }
     has(&f.read("doks/a.md"), &format!("- {n}\n"));
-    let ev = f.read(&format!("qq/yaks/{y}/evidence.md"));
+    let ev = f.read(&format!("{}/evidence.md", ydir(&y)));
     assert_yak_forms(&ev, &t, n, &slug);
     // Its own body keeps the short attachment form beside it.
     has(&f.yak(n), &format!("![shot]({n}/shot.png)"));
-    assert!(f.root().join(format!("zz/yaks/{n}/shot.png")).is_file());
+    assert!(f.root().join(format!("{}/shot.png", ydir(n))).is_file());
     f.doctor();
 
     // And back: the farm is as it was, link for link.
     f.run(&["rename", n, &t]);
-    has(&f.yak(&y), &format!("[b](/zz/yaks/{t}.md)"));
+    has(&f.yak(&y), &format!("[b](/{}.md)", ydir(&t)));
     lacks(&f.yak(&y), n);
     f.doctor();
 }
@@ -311,7 +319,7 @@ fn mv_rewrites_doks_sessions_sources_attachments_and_link_fields() {
     has(&f.read("doks/d.md"), "supersedes: /doks/design/a.md\n");
     has(&f.yak(&y), "[s](/doks/design/a.md#setup)");
     has(
-        &f.read(&format!("zz/yaks/{y}/ev.md")),
+        &f.read(&format!("{}/ev.md", ydir(&y))),
         "[s](/doks/design/a.md)",
     );
     has(&f.read(&session), "[s](/doks/design/a.md)");
@@ -351,12 +359,12 @@ fn promote_rewrites_every_form_in_every_file_kind() {
         );
     };
     want(&f.yak(&y));
-    want(&f.read(&format!("qq/yaks/{y}/ev.md")));
+    want(&f.read(&format!("{}/ev.md", ydir(&y))));
     want(&f.read("doks/a.md"));
     want(&f.read(&session));
     want(&f.read(&source));
     has(
-        &f.read(&format!("zz/yaks/{t}/ev.md")),
+        &f.read(&format!("{}/ev.md", ydir(&t))),
         "[sib](/doks/finding.md)",
     );
     has(&f.yak(&t), "[finding](/doks/finding.md)");
@@ -378,17 +386,17 @@ fn rename_attachment_rewrites_every_form_in_every_file_kind() {
     f.doctor();
 
     let out = f.run(&["rename-attachment", &t, "shot.png", "pic"]);
-    has(&out, &format!("zz/yaks/{t}/pic.png"));
+    has(&out, &format!("{}/pic.png", ydir(&t)));
     let want = |text: &str| {
         // The path form stays a path from the farm root (never `<id>/...`
         // relative inside another document).
-        has(text, &format!("[b](/zz/yaks/{t}/pic.png#L1)"));
+        has(text, &format!("[b](/{}/pic.png#L1)", ydir(&t)));
         has(text, &format!("pic.png)"));
         lacks(text, "shot.png");
     };
     for text in [
         f.yak(&y),
-        f.read(&format!("qq/yaks/{y}/ev.md")),
+        f.read(&format!("{}/ev.md", ydir(&y))),
         f.read("doks/a.md"),
         f.read(&session),
         f.read(&source),
@@ -396,12 +404,12 @@ fn rename_attachment_rewrites_every_form_in_every_file_kind() {
         want(&text);
     }
     has(&f.yak(&t), &format!("![pic]({t}/pic.png)"));
-    has(&f.read(&format!("zz/yaks/{t}/ev.md")), "![pic](pic.png)");
+    has(&f.read(&format!("{}/ev.md", ydir(&t))), "![pic](pic.png)");
     f.doctor();
 
     // The error names where the attachments live (no stale `.yaks/`).
     let out = f.cmd(&["rename-attachment", &t, "nope.png", "x"]);
     let err = String::from_utf8_lossy(&out.stderr);
-    has(&err, &format!("(zz/yaks/{t}/)"));
+    has(&err, &format!("({}/)", ydir(&t)));
     lacks(&err, ".yaks");
 }

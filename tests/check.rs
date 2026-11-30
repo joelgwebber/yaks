@@ -358,7 +358,7 @@ fn source_mark_sets_and_clears_what_check_honours() {
     assert!(text.contains("\nuncited: 'kept: a reference'\n"), "{text}");
     let text = std::fs::read_to_string(f.root().join(format!("{old}.md"))).unwrap();
     assert!(
-        text.contains(&format!("superseded_by: {new}.md\n")),
+        text.contains(&format!("superseded_by: /{new}.md\n")),
         "{text}"
     );
     // The rest of the file is as it was.

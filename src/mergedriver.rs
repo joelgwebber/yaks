@@ -356,7 +356,8 @@ fn try_merge(base: &str, ours: &str, theirs: &str) -> Option<Merged> {
     };
 
     // Every frontmatter key, built-in or not, by the one field rule;
-    // `updated` is the later of the two sides' (below).
+    // `updated:` (retired at schema 11, so only in a file from before the
+    // migration) is the later of the two sides' (below), never a clash.
     let (fields, field_clashes) = merge_fields(&b.fields, &o.fields, &t.fields, &["updated"]);
     // (field, ours, theirs) for every value both sides changed differently.
     let mut clashes: Vec<(String, String, String)> = field_clashes
@@ -364,7 +365,12 @@ fn try_merge(base: &str, ours: &str, theirs: &str) -> Option<Merged> {
         .map(|c| (c.key.clone(), show_raw(&c.ours), show_raw(&c.theirs)))
         .collect();
 
-    let updated = std::cmp::max(o.updated.clone(), t.updated.clone());
+    let stamp = |d: &crate::document::Document| {
+        d.fields
+            .get("updated")
+            .and_then(|v| v.as_str().map(String::from))
+    };
+    let updated = std::cmp::max(stamp(&o.doc), stamp(&t.doc));
 
     // Body: description by the same three-way rule, then the notes.
     let (bd, od, td) = (
@@ -393,7 +399,6 @@ fn try_merge(base: &str, ours: &str, theirs: &str) -> Option<Merged> {
     if desc_clash {
         conflicts.push("description".to_string());
     }
-    let mut updated = updated;
     if !conflicts.is_empty() {
         let mut lines: Vec<String> = clashes
             .iter()
@@ -417,7 +422,6 @@ fn try_merge(base: &str, ours: &str, theirs: &str) -> Option<Merged> {
             ));
         }
         let ts = store::now_iso();
-        updated = std::cmp::max(updated, Some(ts.clone()));
         notes.push(NoteEntry {
             ts,
             actor: Some(ACTOR.to_string()),
@@ -430,12 +434,17 @@ fn try_merge(base: &str, ours: &str, theirs: &str) -> Option<Merged> {
     // sides' notes are already in one list), else the old.
     let body = rebuild_body(desc, &notes, [&o.body, &t.body, &b.body]);
     // The merged file is ours' document with the merged fields and body; its
-    // typed view is re-read from them, and only `updated` is set from it.
+    // typed view is re-read from them.
     let mut doc = o.doc.clone();
     doc.fields = fields;
+    // `fields` kept ours' `updated:` line; theirs' wins when it is later.
+    if updated.is_some() && updated != stamp(&o.doc) {
+        if let Some(raw) = t.doc.fields.raw("updated") {
+            doc.fields.set_raw("updated", raw.to_string());
+        }
+    }
     doc.body = body;
-    let mut merged = Task::from_document(doc)?;
-    merged.updated = updated;
+    let merged = Task::from_document(doc)?;
     Some(Merged {
         text: merged.render(),
         conflicts,
@@ -555,11 +564,15 @@ pub fn merge_document(base: &str, ours: &str, theirs: &str, notes: bool) -> Opti
     })
 }
 
-/// Whether repository path `path` is where a yak lives (`…/<herd>/yaks/<id>.md`,
-/// not inside doks/): such a file must merge as a yak or not at all.
+/// Whether repository path `path` is where a yak lives (`<herd>/yaks/<s1>/<id>.md`,
+/// or the unsharded path of schemas 6 to 10, at the branch root or under
+/// `.yaks/`: [`crate::store::yak_path_parts`]): such a file must merge as a yak
+/// or not at all.
 fn is_yak_path(path: &str) -> bool {
-    let parts: Vec<&str> = path.split('/').collect();
-    parts.len() >= 2 && parts[parts.len() - 2] == "yaks" && !parts.contains(&crate::doks::DOKS_DIR)
+    matches!(
+        crate::store::yak_path_parts(crate::store::farm_relative(path)),
+        Some((_, None))
+    )
 }
 
 /// Whether the farm file at repository path `path` (text `ours`) is of a kind
@@ -790,7 +803,14 @@ mod tests {
         let m = merge(&base, &a, &b);
         assert!(m.conflicts.is_empty());
         let t = parsed(&m);
-        assert_eq!(t.updated.as_deref(), Some("2026-01-02T00:00:00Z"));
+        // A pre-schema-11 `updated:` is the later side's, never a clash.
+        assert_eq!(
+            t.fields
+                .get("updated")
+                .and_then(|v| v.as_str().map(String::from))
+                .as_deref(),
+            Some("2026-01-02T00:00:00Z")
+        );
         let notes = store::parse_notes(&t.body);
         assert_eq!(
             notes.iter().map(|n| n.text.as_str()).collect::<Vec<_>>(),
@@ -1033,7 +1053,10 @@ mod tests {
         let m = merge(&base, &a, &b);
         assert!(m.conflicts.is_empty(), "{:?}", m.conflicts);
         let t = parsed(&m);
-        assert_eq!(t.extra().lines().collect::<Vec<_>>(), ["aliases: [b, c]"]);
+        assert_eq!(
+            t.extra().without(&["updated"]).lines().collect::<Vec<_>>(),
+            ["aliases: [b, c]"]
+        );
     }
 
     #[test]
@@ -1136,7 +1159,7 @@ mod tests {
         assert!(m.conflicts.is_empty());
         let t = parsed(&m);
         assert_eq!(
-            t.extra().lines().collect::<Vec<_>>(),
+            t.extra().without(&["updated"]).lines().collect::<Vec<_>>(),
             ["foo: 2", "bar: 5", "baz: 7"]
         );
     }
@@ -1182,13 +1205,15 @@ mod tests {
         std::fs::write(&b, "x: 1\n").unwrap();
         std::fs::write(&o, "x: 2\n").unwrap();
         std::fs::write(&t, "x: 3\n").unwrap();
-        assert_eq!(run(&b, &o, &t, ".yaks/h/yaks/notes.md").unwrap(), 1);
+        // A non-yak at a yak's path (sharded or the older unsharded one).
+        assert_eq!(run(&b, &o, &t, ".yaks/h/yaks/h-1111.md").unwrap(), 1);
+        assert_eq!(run(&b, &o, &t, "h/yaks/11/h-1111.md").unwrap(), 1);
         assert_eq!(std::fs::read_to_string(&o).unwrap(), "x: 2\n");
         let base = yak("hairy", "", "Desc");
         std::fs::write(&b, &base).unwrap();
         std::fs::write(&o, yak("shaving", "", "Desc")).unwrap();
         std::fs::write(&t, yak("shorn", "", "Desc")).unwrap();
-        assert_eq!(run(&b, &o, &t, ".yaks/y/yaks/t-1111.md").unwrap(), 0);
+        assert_eq!(run(&b, &o, &t, "t/yaks/11/t-1111.md").unwrap(), 0);
         assert!(
             std::fs::read_to_string(&o)
                 .unwrap()

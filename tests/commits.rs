@@ -153,7 +153,7 @@ fn worker_commit(r: &Path, file: &str, msg: &str) -> String {
 }
 
 fn notes_of(farm: &Path, id: &str) -> String {
-    std::fs::read_to_string(farm.join(format!("t/yaks/{id}.md"))).unwrap()
+    std::fs::read_to_string(farm.join(format!("t/yaks/{}/{id}.md", &id[2..4]))).unwrap()
 }
 
 #[test]
@@ -353,7 +353,7 @@ fn commits_marks_a_recorded_sha_the_code_repo_lacks() {
         ],
     );
     // A note with a commit this repository has never seen (a clone, a squash).
-    let path = farm.join(format!("t/yaks/{id}.md"));
+    let path = farm.join(format!("t/yaks/{}/{id}.md", &id[2..4]));
     let mut body = std::fs::read_to_string(&path).unwrap();
     body.push_str(&format!(
         "\n\n---\n\u{25b8} 2026-01-01T00:00:00Z [x]\nkind: landed\ncommit: {}\nbranch: other\n---\nlanded: dead gone\n",

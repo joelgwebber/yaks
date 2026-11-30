@@ -138,21 +138,24 @@ fn refs_incoming_json() {
 fn refs_incoming_none() {
     snap!("refs_incoming_none", &["refs", "fix-0006", "--incoming"]);
 }
-/// `args` run with every `modified` value replaced by `[time]`: it is a commit
-/// time of the checkout this runs in, so its presence is pinned, its value is
-/// not.
+/// `args` run with every `modified` value (and a yak's `updated`, which holds
+/// the same time since schema 11) replaced by `[time]`: it is a commit time of
+/// the checkout this runs in, so its presence is pinned, its value is not.
 fn run_untimed(args: &[&str]) -> String {
     let out: String = run(args)
         .lines()
-        .map(|l| match l.trim_start().strip_prefix("\"modified\": ") {
-            Some(rest) => {
-                let comma = if rest.ends_with(',') { "," } else { "" };
-                format!(
-                    "{}\"modified\": \"[time]\"{comma}\n",
-                    &l[..l.len() - l.trim_start().len()]
-                )
+        .map(|l| {
+            let t = l.trim_start();
+            let key = ["modified", "updated"]
+                .into_iter()
+                .find(|k| t.starts_with(&format!("\"{k}\": ")));
+            match key {
+                Some(k) => {
+                    let comma = if t.ends_with(',') { "," } else { "" };
+                    format!("{}\"{k}\": \"[time]\"{comma}\n", &l[..l.len() - t.len()])
+                }
+                None => format!("{l}\n"),
             }
-            None => format!("{l}\n"),
         })
         .collect();
     out.trim_end_matches('\n').to_string()
@@ -342,13 +345,14 @@ fn create_positional_title_and_json() {
     assert_eq!(v["title"], "from json");
     let path = v["path"].as_str().expect("path string");
     let file = v["file"].as_str().expect("file string");
-    // `<herd>/yaks/<id>.md` at the farm-branch root (schema 9; the default
-    // herd here is `yak`).
-    let herd = id.split_once('-').unwrap().0;
-    assert_eq!(path, format!("{herd}/yaks/{id}.md"));
+    // `<herd>/yaks/<s1>/<id>.md` at the farm-branch root (schema 11: the
+    // shard is the id's first two hex digits; the default herd here is `yak`).
+    let (herd, tail) = id.split_once('-').unwrap();
+    let want = format!("{herd}/yaks/{}/{id}.md", &tail[..2]);
+    assert_eq!(path, want);
     assert!(
-        file.ends_with(&format!("/{herd}/yaks/{id}.md")) && !file.contains(".yaks/"),
-        "file {file} should end with /{herd}/yaks/{id}.md, with no .yaks/"
+        file.ends_with(&format!("/{want}")) && !file.contains(".yaks/"),
+        "file {file} should end with /{want}, with no .yaks/"
     );
     assert!(
         std::path::Path::new(file).is_file(),
@@ -766,10 +770,8 @@ fn attach_name_and_rename_attachment() {
     ]);
     assert!(out.contains("-> dashboard.png"), "{out}");
     let farm_root = std::path::PathBuf::from(ok(&["path"]).trim());
-    let arts = farm_root
-        .join(id.split_once('-').unwrap().0)
-        .join("yaks")
-        .join(&id);
+    let (herd, tail) = id.split_once('-').unwrap();
+    let arts = farm_root.join(herd).join("yaks").join(&tail[..2]).join(&id);
     assert!(arts.join("dashboard.png").is_file());
     assert!(!arts.join("paste-20260921-234927.png").exists());
     let show = ok(&["show", &id]);
@@ -919,7 +921,7 @@ fn a_schema_3_farm_refuses_to_open_and_names_the_release_that_migrates_it() {
     assert!(!farm.join("yak-0001.md").exists());
     assert!(!cli(&["migrate"]).status.success());
     // A current farm opens.
-    std::fs::write(farm.join("schema"), "10\n").unwrap();
+    std::fs::write(farm.join("schema"), "11\n").unwrap();
     assert!(cli(&["list"]).status.success());
     let _ = std::fs::remove_dir_all(&dir);
 }

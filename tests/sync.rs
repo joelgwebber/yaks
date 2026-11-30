@@ -8,6 +8,13 @@ mod common;
 use assert_cmd::Command;
 use std::path::{Path, PathBuf};
 
+/// Yak `id`'s file from the farm root at schema 11, `<herd>/yaks/<s1>/<id>.md`
+/// (the shard: the first two digits of a 4- or 5-digit id).
+fn yp(id: &str) -> String {
+    let (h, tail) = id.split_once('-').unwrap();
+    format!("{h}/yaks/{}/{id}.md", &tail[..2])
+}
+
 fn tmp(tag: &str) -> PathBuf {
     let dir = std::env::temp_dir().join(format!("yaks-sync-{tag}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
@@ -196,12 +203,15 @@ fn concurrent_edits_to_one_yak_converge_from_both_machines() {
     assert!(out.contains("pulled 2 commit(s)"), "{out}");
     assert!(out.contains("pushed 2 commit(s)"), "{out}");
     a.yaks(&["sync"]);
-    let file =
-        |m: &Machine| std::fs::read_to_string(m.farm().join(format!("t/yaks/{id}.md"))).unwrap();
+    let file = |m: &Machine| std::fs::read_to_string(m.farm().join(yp(&id))).unwrap();
     let (fa, fb) = (file(&a), file(&b));
     assert_eq!(fa, fb, "both machines hold the same yak");
     assert!(fa.contains("from A") && fa.contains("from B"), "{fa}");
-    assert_eq!(fa.matches("\nupdated:").count(), 1, "{fa}");
+    assert_eq!(
+        fa.matches("\nupdated:").count(),
+        0,
+        "schema 11 writes none: {fa}"
+    );
     assert!(
         fa.contains("status: shaving") && fa.contains("- bee"),
         "{fa}"
@@ -224,7 +234,7 @@ fn half_syncs_skip_their_step() {
     assert!(!remote_heads(&base).contains("refs/heads/yaks"));
     // --no-commit with a dirty farm: no commit, no pull, push what is committed.
     // A yaks write commits itself (yaks-a838), so dirty it by hand.
-    let path = a.farm().join(format!("t/yaks/{id}.md"));
+    let path = a.farm().join(yp(&id));
     let text = std::fs::read_to_string(&path).unwrap();
     std::fs::write(&path, format!("{text}\nlocal only\n")).unwrap();
     let out = a.yaks(&["sync", "--no-commit"]);
@@ -300,7 +310,7 @@ fn a_yaks_dir_farm_is_refused() {
     let farm = base.join(".yaks");
     std::fs::create_dir_all(&farm).unwrap();
     std::fs::write(farm.join("config.yaml"), "herd: t\n").unwrap();
-    std::fs::write(farm.join("schema"), "10\n").unwrap();
+    std::fs::write(farm.join("schema"), "11\n").unwrap();
     git(&base, &["init", "-q", "-b", "main"]);
     let out = Command::cargo_bin("yaks")
         .unwrap()
@@ -347,15 +357,17 @@ fn a_minted_id_clash_is_repaired_by_renaming_the_local_yak() {
         out.contains(&format!("renamed {theirs} to ")) && out.contains("holds a different yak"),
         "{out}"
     );
-    let file = |m: &Machine, id: &str| m.farm().join(format!("t/yaks/{id}.md"));
+    let file = |m: &Machine, id: &str| m.farm().join(yp(id));
     let body = std::fs::read_to_string(file(&b, &theirs)).unwrap();
     assert!(
         body.contains("from A") && !body.contains("from B"),
         "{body}"
     );
+    // Every yak file, across the shard directories.
     let ids = |m: &Machine| -> Vec<String> {
         let mut v: Vec<String> = std::fs::read_dir(m.farm().join("t/yaks"))
             .unwrap()
+            .flat_map(|shard| std::fs::read_dir(shard.unwrap().path()).unwrap())
             .map(|e| e.unwrap().file_name().to_string_lossy().into_owned())
             .filter_map(|n| n.strip_suffix(".md").map(String::from))
             .collect();

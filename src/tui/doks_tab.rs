@@ -1083,7 +1083,7 @@ mod tests {
         ctrl(&mut app, 's');
         let saved = std::fs::read_to_string(root.join("doks/topics/full-text-search.md")).unwrap();
         assert!(
-            saved.contains(&format!("See [it](/yak/yaks/{id}.md).")),
+            saved.contains(&format!("See [it](/{}).", crate::store::yak_rel(&id))),
             "{saved}"
         );
         let _ = std::fs::remove_dir_all(base);

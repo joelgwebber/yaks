@@ -24,7 +24,7 @@ use crate::zone::Zone;
 /// The JSON contract's number (`yaks api`): bumped whenever a contract shape
 /// gains a key or changes, so a harness can test `contract >= N` once at start.
 /// Removing or renaming a key also needs a release note.
-pub const CONTRACT: u32 = 2;
+pub const CONTRACT: u32 = 3;
 
 /// `yaks api --json`: the version and the contract number.
 pub fn api_value() -> Value {
@@ -54,9 +54,6 @@ pub fn task_value(t: &Task, zone: Zone) -> Value {
     m.insert("priority".into(), json!(t.priority));
     if let Some(c) = &t.created {
         m.insert("created".into(), json!(c));
-    }
-    if let Some(u) = &t.updated {
-        m.insert("updated".into(), json!(u));
     }
     if let Some(p) = &t.parent {
         m.insert("parent".into(), json!(p));
@@ -345,7 +342,6 @@ mod tests {
             priority: 3,
             status: Status::Hairy,
             created: None,
-            updated: None,
             parent: None,
             tags: vec![],
             depends_on: vec![],

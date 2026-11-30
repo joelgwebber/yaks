@@ -1,18 +1,18 @@
 ---
 source: tests/cli.rs
+assertion_line: 166
 expression: "run_untimed(&[\"list\", \"--json\"])"
 ---
 [
   {
     "kind": "yak",
-    "path": "fix/yaks/fix-0001.md",
+    "path": "fix/yaks/00/fix-0001.md",
     "status": "hairy",
     "id": "fix-0001",
     "title": "Alpha task",
     "type": "task",
     "priority": 2,
     "created": "2026-01-01T00:00:00Z",
-    "updated": "2026-01-01T00:00:00Z",
     "tags": [
       "core"
     ],
@@ -23,23 +23,22 @@ expression: "run_untimed(&[\"list\", \"--json\"])"
       "type": "task",
       "priority": 2,
       "created": "2026-01-01T00:00:00Z",
-      "updated": "2026-01-01T00:00:00Z",
       "tags": [
         "core"
       ]
     },
+    "updated": "[time]",
     "modified": "[time]"
   },
   {
     "kind": "yak",
-    "path": "fix/yaks/fix-0004.md",
+    "path": "fix/yaks/00/fix-0004.md",
     "status": "hairy",
     "id": "fix-0004",
     "title": "Delta child",
     "type": "feature",
     "priority": 2,
     "created": "2026-01-04T00:00:00Z",
-    "updated": "2026-01-04T00:00:00Z",
     "parent": "fix-0003",
     "depends_on": [
       "fix-0002"
@@ -52,24 +51,23 @@ expression: "run_untimed(&[\"list\", \"--json\"])"
       "type": "feature",
       "priority": 2,
       "created": "2026-01-04T00:00:00Z",
-      "updated": "2026-01-04T00:00:00Z",
       "parent": "fix-0003",
       "depends_on": [
         "fix-0002"
       ]
     },
+    "updated": "[time]",
     "modified": "[time]"
   },
   {
     "kind": "yak",
-    "path": "fix/yaks/fix-0005.md",
+    "path": "fix/yaks/00/fix-0005.md",
     "status": "hairy",
     "id": "fix-0005",
     "title": "Epsilon ready",
     "type": "task",
     "priority": 3,
     "created": "2026-01-05T00:00:00Z",
-    "updated": "2026-01-05T00:00:00Z",
     "depends_on": [
       "fix-0003"
     ],
@@ -81,23 +79,22 @@ expression: "run_untimed(&[\"list\", \"--json\"])"
       "type": "task",
       "priority": 3,
       "created": "2026-01-05T00:00:00Z",
-      "updated": "2026-01-05T00:00:00Z",
       "depends_on": [
         "fix-0003"
       ]
     },
+    "updated": "[time]",
     "modified": "[time]"
   },
   {
     "kind": "yak",
-    "path": "fix/yaks/fix-0002.md",
+    "path": "fix/yaks/00/fix-0002.md",
     "status": "shaving",
     "id": "fix-0002",
     "title": "Beta: colon in title",
     "type": "feature",
     "priority": 1,
     "created": "2026-01-02T00:00:00Z",
-    "updated": "2026-01-02T00:00:00Z",
     "depends_on": [
       "fix-0001"
     ],
@@ -112,7 +109,6 @@ expression: "run_untimed(&[\"list\", \"--json\"])"
       "type": "feature",
       "priority": 1,
       "created": "2026-01-02T00:00:00Z",
-      "updated": "2026-01-02T00:00:00Z",
       "depends_on": [
         "fix-0001"
       ],
@@ -121,18 +117,18 @@ expression: "run_untimed(&[\"list\", \"--json\"])"
         "ui"
       ]
     },
+    "updated": "[time]",
     "modified": "[time]"
   },
   {
     "kind": "yak",
-    "path": "fix/yaks/fix-0003.md",
+    "path": "fix/yaks/00/fix-0003.md",
     "status": "shorn",
     "id": "fix-0003",
     "title": "Gamma done",
     "type": "bug",
     "priority": 3,
     "created": "2026-01-03T00:00:00Z",
-    "updated": "2026-01-03T00:00:00Z",
     "tags": [],
     "source": "https://github.com/acme/widgets/issues/9",
     "fields": {
@@ -142,10 +138,10 @@ expression: "run_untimed(&[\"list\", \"--json\"])"
       "type": "bug",
       "priority": 3,
       "created": "2026-01-03T00:00:00Z",
-      "updated": "2026-01-03T00:00:00Z",
       "source": "https://github.com/acme/widgets/issues/9"
     },
     "description": "Wrapped up the gamma work.\n\n---\n▸ 2026-01-03T12:00:00Z\n\nVerified in staging.",
+    "updated": "[time]",
     "modified": "[time]"
   }
 ]

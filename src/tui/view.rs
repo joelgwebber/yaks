@@ -10,7 +10,9 @@ use crate::model::Status;
 
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum SortField {
-    Updated,
+    /// The file's modified time (the index's; `updated` before schema 11,
+    /// which a saved view may still name).
+    Modified,
     Created,
     Priority,
     Title,
@@ -22,7 +24,7 @@ pub enum SortField {
 impl SortField {
     pub fn as_str(self) -> &'static str {
         match self {
-            SortField::Updated => "updated",
+            SortField::Modified => "modified",
             SortField::Created => "created",
             SortField::Priority => "priority",
             SortField::Title => "title",
@@ -33,7 +35,7 @@ impl SortField {
 
     pub fn parse(s: &str) -> Option<SortField> {
         Some(match s {
-            "updated" => SortField::Updated,
+            "modified" | "updated" => SortField::Modified,
             "created" => SortField::Created,
             "priority" => SortField::Priority,
             "title" => SortField::Title,
@@ -172,7 +174,7 @@ pub fn inbox_view() -> View {
             needs_only: true,
             ..Default::default()
         },
-        sort_by: Some(SortField::Updated),
+        sort_by: Some(SortField::Modified),
         sort_dir: SortDir::Desc,
         limit: None,
     }
@@ -287,7 +289,7 @@ pub fn all_view() -> View {
             statuses: vec![Status::Hairy, Status::Shaving, Status::Shorn, Status::Dead],
             ..Default::default()
         },
-        sort_by: Some(SortField::Updated),
+        sort_by: Some(SortField::Modified),
         sort_dir: SortDir::Desc,
         limit: None,
     }

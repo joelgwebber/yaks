@@ -93,12 +93,10 @@ fn kind_of(path: &str) -> &'static str {
     if parts.contains(&crate::doks::DOKS_DIR) {
         return "doks";
     }
-    if parts.len() >= 3 && parts[1] == "yaks" {
-        return if parts.len() == 3 {
-            "yaks"
-        } else {
-            "attachments"
-        };
+    match crate::store::yak_path_parts(rel) {
+        Some((_, None)) => return "yaks",
+        Some((_, Some(_))) => return "attachments",
+        None => {}
     }
     "other"
 }

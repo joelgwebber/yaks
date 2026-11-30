@@ -1,18 +1,18 @@
 ---
 source: tests/cli.rs
+assertion_line: 197
 expression: "run_untimed(&[\"tangled\", \"--json\"])"
 ---
 [
   {
     "kind": "yak",
-    "path": "fix/yaks/fix-0004.md",
+    "path": "fix/yaks/00/fix-0004.md",
     "status": "hairy",
     "id": "fix-0004",
     "title": "Delta child",
     "type": "feature",
     "priority": 2,
     "created": "2026-01-04T00:00:00Z",
-    "updated": "2026-01-04T00:00:00Z",
     "parent": "fix-0003",
     "depends_on": [
       "fix-0002"
@@ -25,7 +25,6 @@ expression: "run_untimed(&[\"tangled\", \"--json\"])"
       "type": "feature",
       "priority": 2,
       "created": "2026-01-04T00:00:00Z",
-      "updated": "2026-01-04T00:00:00Z",
       "parent": "fix-0003",
       "depends_on": [
         "fix-0002"
@@ -34,6 +33,7 @@ expression: "run_untimed(&[\"tangled\", \"--json\"])"
     "unresolved_deps": [
       "fix-0002"
     ],
+    "updated": "[time]",
     "modified": "[time]"
   }
 ]

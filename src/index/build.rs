@@ -154,7 +154,7 @@ mod tests {
     #[test]
     fn a_yak_is_its_frontmatter_and_body() {
         let text = "---\nid: yaks-0001\ntitle: Fix the crash\nstatus: shaving\ntags:\n- perf\n- tui\ndepends_on:\n- yaks-0002\n---\n\nSee [d](/doks/x.md#setup) and yaks-0003.\n";
-        let e = entry("yaks/yaks/yaks-0001.md", text, &is_yak);
+        let e = entry("yaks/yaks/00/yaks-0001.md", text, &is_yak);
         assert_eq!(e.kind, "yak");
         assert_eq!(e.title, "Fix the crash");
         assert_eq!(e.tags, ["perf", "tui"]);
@@ -162,7 +162,7 @@ mod tests {
         assert!(e.meta.contains(&"shaving".to_string()));
         assert!(e.meta.contains(&"yaks-0001".to_string()), "the id");
         assert!(
-            e.meta.contains(&"yaks/yaks/yaks-0001.md".to_string()),
+            e.meta.contains(&"yaks/yaks/00/yaks-0001.md".to_string()),
             "the path"
         );
         assert!(

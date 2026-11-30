@@ -44,6 +44,21 @@ pub fn source_file(dir: &str) -> String {
     format!("{dir}.md")
 }
 
+/// The stored link to the source whose stem is `dir`: `/sources/<name>.md`,
+/// from the farm root (schema 11). What `part_of:`, `superseded_by:` and a
+/// dok's `sources:` entries hold; readers also take the bare
+/// `sources/<name>.md` written before it ([`ref_path`]).
+pub fn source_link(dir: &str) -> String {
+    format!("/{}", source_file(dir))
+}
+
+/// A frontmatter reference to a source as a farm path: its leading `/` (the
+/// link form, schema 11) dropped, so `/sources/x.md` and `sources/x.md` read
+/// the same.
+pub fn ref_path(r: &str) -> &str {
+    r.trim().trim_start_matches('/')
+}
+
 /// Biggest single file saved (larger is refused: keep it outside, or in LFS
 /// by hand).
 pub const MAX_FILE: u64 = 20 * 1024 * 1024;
@@ -691,7 +706,7 @@ fn add_report_on(root: &Path, req: &Request, today: &str) -> Result<(Saved, Repo
             if !root.join(&found).is_file() {
                 bail!("--part-of {p}: no such file in the farm (give a source's sources/<id>.md)");
             }
-            Some(found)
+            Some(format!("/{found}"))
         }
     };
     let is_dir = abs.is_dir();
@@ -1205,7 +1220,7 @@ pub fn list_rows(root: &Path, all: &[Source]) -> Vec<String> {
             tags.push(format!("[kept uncited: {why}]"));
         }
         if let Some(by) = mark("superseded_by") {
-            let by = by
+            let by = ref_path(&by)
                 .strip_prefix("sources/")
                 .map(|b| id_of(b.strip_suffix(".md").unwrap_or(b)).to_string())
                 .unwrap_or(by);
@@ -1295,7 +1310,7 @@ pub fn mark(root: &Path, source: &str, how: &Mark) -> Result<(String, bool)> {
             if by_dir == dir {
                 bail!("{dir} cannot supersede itself");
             }
-            Some(("superseded_by", Value::Str(source_file(&by_dir))))
+            Some(("superseded_by", Value::Str(source_link(&by_dir))))
         }
         Mark::Clear => None,
     };
@@ -2625,7 +2640,7 @@ mod tests {
         .unwrap();
         let note = std::fs::read_to_string(root.join(source_file(&want))).unwrap();
         assert!(
-            note.contains(&format!("superseded_by: {newer}.md")),
+            note.contains(&format!("superseded_by: /{newer}.md")),
             "{note}"
         );
         assert!(dir_for(&root, "2026-01-01-00000000").is_none());
@@ -2691,7 +2706,7 @@ mod tests {
         };
         let note = std::fs::read_to_string(root.join(source_file(&dir))).unwrap();
         assert!(
-            note.contains(&format!("part_of: sources/{name}.md")),
+            note.contains(&format!("part_of: /sources/{name}.md")),
             "{note}"
         );
         let _ = std::fs::remove_dir_all(&base);
