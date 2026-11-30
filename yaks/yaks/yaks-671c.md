@@ -1,11 +1,11 @@
 ---
 id: yaks-671c
 title: 'CLI slice A: grouped help, global flags, shared flag sets, one body flag, --yes, --path'
-status: shaving
+status: shorn
 type: feature
 priority: 2
 created: '2026-11-30T14:37:13Z'
-updated: '2026-11-30T16:37:26Z'
+updated: '2026-11-30T16:37:27Z'
 parent: yaks-da00
 tags:
 - cli
@@ -111,3 +111,15 @@ Summary (worker `flags-1`).
 - **Docs:** `docs/cli.md`, `README.md`, the `yaks`, `yaks-upkeep`, `yaks-research` and `yaks-coordinating` skills, `AGENTS.md` layout.
 
 Evidence: help before/after and `dok new --help`/`update --help` attached; `tests/cli_flags.rs` (`--as` on `dok new`/`create`/`update`/`shave` before and after the command, `--json` refusal writing nothing, aliases `--body`, `--prefix`, `--scope`, `bulk --commit`, `--path` segments on yaks and doks); `cargo test -p yaks` PASS (verify note above); `cargo fmt --check` clean.
+
+#### 2026-11-30T16:37:27Z
+
+*flags-1 · kind: move · from: shaving · to: shorn · thread: ksQQvf9tyN_TT6-lYi87QcE1GpLOAIg805IBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: shaving -> shorn
+
+#### 2026-11-30T16:37:27Z
+
+*flags-1 · kind: change · section: none*
+
+No user-facing change.
