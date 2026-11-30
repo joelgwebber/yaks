@@ -5,7 +5,7 @@ status: shorn
 type: feature
 priority: 2
 created: '2026-11-30T14:37:13Z'
-updated: '2026-11-30T16:37:35Z'
+updated: '2026-11-30T16:54:27Z'
 parent: yaks-da00
 tags:
 - cli
@@ -129,3 +129,9 @@ No user-facing change.
 *flags-1 · kind: change · section: changed*
 
 `yaks --help` groups commands by function; `--as` and `--json` are global (every write takes `--as`; `--json` is refused where a command has no JSON form); a body is `--description` everywhere (`--body` still works), `bulk` applies with `--yes`, and `--path <prefix>` filters by farm path (`find --scope`, `dok query --prefix` still work).
+
+#### 2026-11-30T16:54:27Z
+
+*herd-unify · kind: landed · commit: 68e5b3fd1c5bf8abaa16c4d541067edeb85df05e · source: 4b758c5bc6832f9711ca59974e4c65cf0487b1f3 · branch: main*
+
+landed: [68e5b3fd](https://github.com/joelgwebber/yaks/commit/68e5b3fd1c5bf8abaa16c4d541067edeb85df05e) yaks-671c: grouped yaks --help; global --as/--json; shared flag sets with headings; --description everywhere; bulk --yes; one --path filter (closes yaks-b2e9)

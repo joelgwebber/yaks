@@ -5,7 +5,7 @@ status: shorn
 type: bug
 priority: 2
 created: '2026-11-25T04:22:33Z'
-updated: '2026-11-30T16:37:27Z'
+updated: '2026-11-30T16:54:27Z'
 parent: yaks-671c
 tags:
 - cli
@@ -33,3 +33,9 @@ moved: hairy -> shorn
 *flags-1 · kind: change · section: none*
 
 No user-facing change.
+
+#### 2026-11-30T16:54:27Z
+
+*herd-unify · kind: landed · commit: 68e5b3fd1c5bf8abaa16c4d541067edeb85df05e · source: 4b758c5bc6832f9711ca59974e4c65cf0487b1f3 · branch: main*
+
+landed: [68e5b3fd](https://github.com/joelgwebber/yaks/commit/68e5b3fd1c5bf8abaa16c4d541067edeb85df05e) yaks-671c: grouped yaks --help; global --as/--json; shared flag sets with headings; --description everywhere; bulk --yes; one --path filter (closes yaks-b2e9)
