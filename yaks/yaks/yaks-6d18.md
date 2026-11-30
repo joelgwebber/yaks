@@ -5,7 +5,7 @@ status: shaving
 type: bug
 priority: 3
 created: '2026-11-30T20:38:49Z'
-updated: '2026-11-30T20:52:36Z'
+updated: '2026-11-30T20:52:43Z'
 parent: yaks-9bcd
 tags:
 - tests
@@ -48,3 +48,11 @@ Decision: per-repo `cache_home` beside the repo for `Repo`/`cli`-style tests wit
 *leak-1 · kind: verify · result: pass*
 
 verify: `cargo test --workspace` -> PASS (exit 0)
+
+#### 2026-11-30T20:52:43Z
+
+*leak-1*
+
+Summary: every test that runs the yaks binary now sets `XDG_CACHE_HOME` in its spawn, through `common::cache_home` (per repo) or `common::shared_cache_home` (per test binary). Nine files changed, all under `tests/`: `archive`, `cli`, `common/mod`, `dash_c`, `merge_driver`, `sheds`, `skills_install`, `skills_notice`, `sync`. Each spawn site was found by scanning `tests/` for binary runs and checking the env for `XDG_CACHE_HOME`.
+
+Evidence: `cargo test --workspace` exit 0, 1789 passed, 0 failed. `cargo fmt --check` clean. `~/Library/Caches/yaks/index` held 23 entries before the run and 23 after, with an empty diff of the name list.
