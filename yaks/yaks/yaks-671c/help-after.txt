@@ -1,0 +1,85 @@
+Filesystem-native task tracker (Rust)
+
+Usage: yaks [OPTIONS] <COMMAND>
+
+Yaks:
+  create       Create a new task (in hairy)
+  update       Update fields, tags, or append a timestamped note
+  shave        Start shaving one or more yaks (move to shaving) [alias: work]
+  shorn        Mark one or more yaks shorn (move to shorn) [alias: close]
+  regrow       Regrow one or more shorn yaks (move back to hairy) [alias: reopen]
+  slaughter    Slaughter one or more yaks (move to dead)
+  revive       Revive one or more dead yaks (move back to hairy)
+  reparent     Move tasks under a new parent (--parent) or to top-level (--unparent)
+  dep          Add or remove a dependency
+  snooze       Put off one or more open yaks: move `due:` and leave a note saying so
+  verify       Run a yak's `verify:` command and record PASS/FAIL as a note
+  bulk         Apply one field edit (and/or reparent) to every yak matching a filter
+
+Find:
+  list         List tasks (non-dead by default; --all also includes dead)
+  next         List hairy tasks whose dependencies are all resolved [alias: ready]
+  tangled      List hairy tasks with at least one unresolved dependency [alias: blocked]
+  search       Search yaks (or other kinds) with a text query, best match first
+  find         Full-text search over the farm: yaks (notes included), doks, sources' text and sessions
+  show         Show one task by id
+  refs         List the yaks a task points at, or (--incoming) what points at it
+  log          Activity log: timestamped notes and status moves, oldest first
+  inbox        List yaks awaiting a human or awaiting an agent
+  tags         The farm's tag vocabulary: each known tag, what it means and how many documents carry it
+
+Documents and links:
+  dok          Work with the farm's doks: markdown documents that are not yaks
+  source       Save outside material as a source, or list the farm's sources
+  session      Session notes: a short account of a working session, under `sessions/`, for a later review and reflection to learn from
+  attach       Attach a local file to a yak as evidence (or to a dok or session note)
+  attachment   Find a yak's attachments (their absolute paths)
+  mv           Move a dok and rewrite every link to it, in every yak, markdown attachment, dok, session note and source
+  peek         Print only what a link names: a line range, a markdown section, or a document's frontmatter and first paragraph
+  url          Print the web URL of a link, a yak or a file, on the host of its repository (GitHub and GHES, GitLab, Gitea/Forgejo)
+  path         Print the on-disk file path of yaks, by id or by filter flags
+
+Coordinate:
+  ask          Block a yak on a human decision and record the question
+  answer       Answer a question: record the reply and hand the yak to an agent
+  request      Hand a yak to an agent: set `needs: agent` and record the request
+  pickup       Pick up a yak awaiting an agent: clear `needs: agent` and note who took it
+  wait         Block until the inbox has something, then print it like `inbox`
+  sheds        Who is working on what: one row per actor, read from the farm alone
+  brief        Print the worker brief for one yak: what a cold worker needs to start
+  land         Land a Delta worker's commit by SHA on the current branch
+  whoami       Show (or set) the name this checkout's notes are stamped with
+  tick         Kick off a scheduling round: reopen what is due, then say what needs you
+
+Farm:
+  init         Start a farm on its own branch, or join another repo's, and install the skills.
+  sync         Sync the farm branch with its remote: commit, rebase, push
+  commit       Commit the farm's own changes (only the farm's files) with a generated message
+  status       Show what the farm has changed that git does not have yet
+  undo         Revert farm commits: the given ones, or every commit `--by` an actor `--since` a time
+  conflicts    List farm documents holding a merge conflict to settle
+  doctor       Read-only farm-integrity check; exits non-zero on any issue
+  check        Read-only upkeep check on the farm's doks and sources
+  preflight    Read-only landing-readiness check
+  weight       What the farm costs to clone: its commits, history size, the bytes a clone of this repository fetches for it, the current tree by kind (yaks, attachments, doks, sources), and the largest blobs ever committed
+  lfs          Store the farm's binary originals (images, PDFs, office files, audio, video, archives in the farm) in Git LFS from now on
+  private      Mark this repository's farm private: it never leaves the machine
+  rename-herd  Rename a whole herd: move every yak to a new id prefix
+  migrate      Bring an older-schema farm up to this yaks' schema, or move it to a branch
+  merge        Merge another farm's yaks into this one (consolidation)
+  skills       Install or check the bundled agent skills
+  index        The derived search index: where it is, what it holds, rebuild or drop it
+  release      What a release contains, computed from its commits (never stored)
+  stats        Show task statistics
+  rollup       Group yaks by the external issue they roll up to
+  commits      Show the git commits linked to a yak
+  tui          Open the interactive terminal UI
+
+`yaks help <command>` or `yaks <command> --help` for a command's flags.
+
+Options:
+  -C <PATH>         Run as if started in <PATH> (like `git -C`; repeatable, each relative to the previous)
+      --as <ACTOR>  Attribute this command's writes to ACTOR (else `$YAKS_ACTOR`, `git config yaks.actor`, the harness, the git user: `yaks whoami`)
+      --json        Machine output (JSON), where the command has a JSON form; refused where it has none
+  -h, --help        Print help
+  -V, --version     Print version

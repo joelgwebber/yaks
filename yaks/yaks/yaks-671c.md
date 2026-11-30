@@ -5,7 +5,7 @@ status: shaving
 type: feature
 priority: 2
 created: '2026-11-30T14:37:13Z'
-updated: '2026-11-30T15:24:25Z'
+updated: '2026-11-30T16:33:10Z'
 parent: yaks-da00
 tags:
 - cli
@@ -57,3 +57,11 @@ Plan (after reading `src/main.rs`, clap 4.6 internals):
 - Grouped `yaks --help`: a help template built at runtime from a `GROUPS` table and each subcommand's `about`; test that every visible command is in exactly one group.
 - Shared sets with `next_help_heading`: `FilterFlags`, `PathFlags` (`--path`, aliases `--scope`/`--prefix`), `BodyFlags` (`--description[-file]`, aliases `--body[-file]`, `--text` on `source set`), `NoteFlags`.
 - `--yes` on `bulk` (hidden alias `--commit`).
+
+[help-before](yaks-671c/help-before.txt)
+
+[help-after](yaks-671c/help-after.txt)
+
+[dok-new-help](yaks-671c/dok-new-help.txt)
+
+[update-help](yaks-671c/update-help.txt)

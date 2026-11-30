@@ -1,0 +1,84 @@
+Update fields, tags, or append a timestamped note.
+
+Accepts multiple ids; the same edit is applied to each. `--description` replaces the text before the first note (the notes are kept byte for byte; `""` clears it). `--note` prints the note's link (`<id>#<timestamp>`), for citing it from elsewhere.
+
+Usage: yaks update [OPTIONS] <IDS>...
+
+Arguments:
+  <IDS>...
+          
+
+Options:
+      --title <TITLE>
+          A new title
+
+      --type <KIND>
+          A new type
+
+      --priority <PRIORITY>
+          A new priority, 1 (highest) to 5
+
+      --add-tag <ADD_TAG>...
+          Tags to add. Commas and spaces separate tags (`ui,docs`). A tag the farm does not list in `schemas/tags.md` still works but prints a warning. `--add-label` is the old spelling
+
+      --remove-tag <REMOVE_TAG>...
+          Tags to remove. Commas and spaces separate tags (`ui,docs`). `--remove-label` is the old spelling
+
+      --source <SOURCE>
+          Set (or clear, with an empty string) this yak's `source:` URL
+
+      --pr <URL>
+          Add a pull-request URL to this yak's `prs:` list (repeatable; a URL already listed is a no-op)
+
+      --remove-pr <URL>
+          Remove a pull-request URL from this yak's `prs:` list (repeatable)
+
+      --verify <VERIFY>
+          Set (or clear, with an empty string) this yak's `verify:` command
+
+      --due <WHEN>
+          When the yak should be done: a date (`2026-11-15`), an RFC 3339 datetime (kept with the offset you give), or `+2d` / `+1w` from today on the farm's calendar (`timezone:` in config.yaml); an empty string clears it. Sugar for `--set due=...`
+
+      --every <DURATION>
+          Make the yak recur: an ISO 8601 duration (`P1D`, `P2W`, `P1M`, `P1Y`); an empty string clears it. Sugar for `--set every=...`
+
+      --wake <WHO>
+          Who a recurring yak goes to when it regrows: `agent` or `human`; an empty string clears it. Sugar for `--set wake=...`
+
+      --set <KEY=VALUE>
+          Set any other frontmatter field, as `key=value` (repeatable): `--set due=2026-11-05`, `--set commit=[3f2a9c1,e99754d]` (a list), `--set 'owner={team: web}'` (a map). An empty value removes the field. Built-in fields (title, tags, ...) have their own flags
+
+      --unset <KEY>
+          Remove a frontmatter field set with `--set` (repeatable)
+
+      --meta <KEY=VALUE>
+          Metadata for the note, as `key=value` (repeatable): `key: value` lines under its marker, like `kind=checkpoint`. Needs a note
+
+      --commit [<REV>]
+          Record a code commit on the note as `commit: <full sha>`, checking it exists and is pushed: `--commit` is `HEAD`, `--commit <rev>` any rev, in the code checkout (the cwd's, else the farm's host). Refuses a rev that does not resolve, and one the remote has not got as last fetched (it names the push command; a checkout with no remote only warns). Needs a note; not with `--meta commit=...`. Give the yak id before it (`update <id> --commit`), so the id is not read as a rev
+
+  -h, --help
+          Print help (see a summary with '-h')
+
+Write:
+      --description <DESCRIPTION>
+          The body: the text before the notes (markdown); `-` reads stdin. `--body` is the old name
+
+      --description-file <PATH>
+          Read the body from this file (`-` is stdin). `--body-file` is the old name
+
+      --note <NOTE>
+          An attributed, timestamped note (markdown); `-` reads stdin
+
+      --note-file <PATH>
+          Read the note from this file (`-` is stdin)
+
+Global options:
+  -C <PATH>
+          Run as if started in <PATH> (like `git -C`; repeatable, each relative to the previous)
+
+      --as <ACTOR>
+          Attribute this command's writes to ACTOR (else `$YAKS_ACTOR`, `git config yaks.actor`, the harness, the git user: `yaks whoami`)
+
+      --json
+          Machine output (JSON), where the command has a JSON form; refused where it has none

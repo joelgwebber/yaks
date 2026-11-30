@@ -1,0 +1,21 @@
+Create a dok. Refuses a path that exists or is not `doks/<kebab-parts>.md` / `<herd>/doks/<kebab-parts>.md`. Stamps `created:` now (UTC) unless `--set created=...` gives one
+
+Usage: yaks dok new [OPTIONS] <PATH>
+
+Arguments:
+  <PATH>  
+
+Options:
+      --type <KIND>      The dok's kind (default `note`)
+      --title <TITLE>    Its title (default: from the file name)
+      --set <KEY=VALUE>  Any other field, `key=value` (repeatable): `--set 'tags=[a, b]'`
+  -h, --help             Print help
+
+Write:
+      --description <DESCRIPTION>  The body: the text before the notes (markdown); `-` reads stdin. `--body` is the old name
+      --description-file <PATH>    Read the body from this file (`-` is stdin). `--body-file` is the old name
+
+Global options:
+  -C <PATH>         Run as if started in <PATH> (like `git -C`; repeatable, each relative to the previous)
+      --as <ACTOR>  Attribute this command's writes to ACTOR (else `$YAKS_ACTOR`, `git config yaks.actor`, the harness, the git user: `yaks whoami`)
+      --json        Machine output (JSON), where the command has a JSON form; refused where it has none
