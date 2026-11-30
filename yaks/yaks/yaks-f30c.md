@@ -5,7 +5,7 @@ status: shorn
 type: feature
 priority: 2
 created: '2026-11-30T14:37:13Z'
-updated: '2026-11-30T16:11:47Z'
+updated: '2026-11-30T16:12:31Z'
 parent: yaks-da00
 tags:
 - cli
@@ -129,3 +129,9 @@ moved: shaving -> shorn
 *addr-1 · kind: change*
 
 show, update, mv, refs, path and attach take any farm document's path as well as a yak id (update <dok> replaces dok set, mv <id> replaces rename), and yaks attachment list|rename|promote works on yaks, doks and session notes
+
+#### 2026-11-30T16:12:31Z
+
+*herd-unify · kind: landed · commit: 12917ed7784eacd552ae2824d46f81529255d9d7 · source: 54353d0210fa3511ee4640f5beaf51d01516d54d · branch: main*
+
+landed: [12917ed7](https://github.com/joelgwebber/yaks/commit/12917ed7784eacd552ae2824d46f81529255d9d7) yaks-f30c: verbs take any address; attachment list|rename|promote for every kind
