@@ -100,3 +100,18 @@ Decision: `merge_document` takes a `notes: bool` the driver derives from the kin
 *doknotes-1*
 
 Decision: a note anchor on a dok is recognised in `links::exists`/`peek` and the viewer by `links::note_fragment` (a heading slug is lowercased on parsing, so the timestamp form is upper-cased back). A fragment that is a note anchor is checked against the dok's notes, never as a heading. Rejected: a new `Link` variant for a dok's note (`Link::Farm` with a heading anchor already carries it, and `relocate` keeps the fragment unchanged, which the `mv` test pins).
+
+#### 2026-11-30T19:04:54Z
+
+*doknotes-1*
+
+Summary. A dok and a release dok now have the note log (`Cap::Notes`); a session note and a source do not.
+
+- CLI: `update <dok> --note/--note-file [--meta k=v] [--commit]` appends through `Farm::dok_set` (new `DokNote`), the same `append_note_meta_in` a yak uses; `--description` keeps the notes; `show <dok> --json` lists `notes` (contract 2). The yak-only refusal list loses `--note/--meta/--commit`.
+- Merge driver: two notes appended on two machines union by timestamp, with `merge_conflicts:` kept for fields (`union_notes`, shared with the yak path).
+- Links: `/doks/x.md#<slug-or-timestamp>` resolves in `peek`, `doctor` (a missing note is a broken link) and the TUI (cursor on the note's header); `mv` keeps the anchor.
+- TUI: the viewer shows a dok's notes under header rows (`detail::note_rows`); `M` adds a note (`EditAction::NoteOnDok`). Frame attached (`dok-notes.png`, plus a text frame) and a docshots scene `docs/assets/tui-doks-notes.svg`.
+- Docs: `docs/cli.md`, `docs/tui.md`, clap `update --help`, the `yaks` and `yaks-research` skills.
+- Tests: `tests/dok_notes.rs` (append, `--description`, JSON, merge union, anchor + `mv`), a TUI test, and `tests/addresses.rs` adjusted. Gate: `yaks verify yaks-e052` PASS (`cargo test --workspace`), `cargo fmt --check` clean.
+
+Not done: asks/needs on doks (yaks-190e) and note-kind schemas (yaks-4a0d), as the claim put them out of scope. The TUI's `M` writes a plain note (no `--meta`), as a yak's `M` does.
