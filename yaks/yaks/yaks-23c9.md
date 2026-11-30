@@ -5,7 +5,7 @@ status: shaving
 type: feature
 priority: 2
 created: '2026-11-27T02:38:23Z'
-updated: '2026-11-30T04:02:35Z'
+updated: '2026-11-30T04:06:15Z'
 parent: yaks-7e32
 depends_on:
 - yaks-8fb0
@@ -130,3 +130,9 @@ Checkpoint (performance): the TUI asks the query of every document about 3,000 t
 Measured on the real farm (862 yaks, 125 docs), headless TUI, `/` then `matcher` typed a letter at a time: old binary 0.32-0.56 s, this branch 0.47 s. Per-pass bench (`YAKS_BENCH_FARM=<farm> cargo test --release --bin yaks query::bench -- --ignored --nocapture`): `m` over all yaks 6 ms (was 270 ms before `is_match`).
 
 ![tui-phrase-frame](yaks-23c9/tui-phrase-frame.png "TUI / typing an open phrase \"when the new: the yak whose body breaks the line between 'the' and 'new' stays")
+
+#### 2026-11-30T04:06:15Z
+
+*qtree-1 · kind: verify · result: pass*
+
+verify: `cargo test -p yaks` -> PASS (exit 0)
