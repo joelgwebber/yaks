@@ -5,7 +5,7 @@ status: shaving
 type: feature
 priority: 2
 created: '2026-11-27T02:38:23Z'
-updated: '2026-11-30T03:05:48Z'
+updated: '2026-11-30T03:05:49Z'
 parent: yaks-7e32
 depends_on:
 - yaks-8fb0
@@ -102,3 +102,11 @@ Rejected: silently matching nothing for a dotted key (yaks-dca5's complaint).
 Decision: `yaks find` without `--regex`/`--case-sensitive` runs the text query through the matcher over the whole file: whole words (so `quokka` no longer finds `Quokkas`, and `earch` no longer finds `search`), `cafe` finds `café`, a phrase across a line break (reported on the line it starts), `-word` drops files that have it, field scopes test the file's document. A file matches when the whole query does; the lines reported are the lines each positive word or phrase starts on (a file matched only by field tests or negations reports line 1). `--regex` stays line-based; `--case-sensitive` becomes the line-based exact-case literal (there is no case-sensitive word query). A pattern with no words (punctuation only) is refused with a pointer to `--regex`.
 
 Rejected: keep `find` substring-based (the design says one matcher); report every line that has any word (noise for common words in an AND query).
+
+#### 2026-11-30T03:05:49Z
+
+*qtree-1*
+
+Decision: `list --kind dok|session|source` and `search --kind` list documents through the same `FilterSpec` → query tree: `--where`, `--search`, `--tag`, `--type`, `--status`, `--herd`, `--source` read any document's fields; the yak relations (`--ready`, `--tangled`, `--parent-of`) are false for a non-yak, so they empty a document list rather than erroring. Text rows are `path  kind  type  title`; JSON is the yak objects then `dok show --json` objects with a `kind`. `bulk --kind dok` edits doks (`--add-tag`, `--remove-tag`, `--set-type`, `--set`, `--unset`, through `dok set`'s write path); sessions and sources are refused (yaks writes their frontmatter); `bulk` on yaks gains `--set/--unset` too.
+
+Rejected: a separate `dok bulk` (one more verb per kind is what the design removes).
