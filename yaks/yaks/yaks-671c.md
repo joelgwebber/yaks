@@ -5,7 +5,7 @@ status: shaving
 type: feature
 priority: 2
 created: '2026-11-30T14:37:13Z'
-updated: '2026-11-30T16:37:11Z'
+updated: '2026-11-30T16:37:26Z'
 parent: yaks-da00
 tags:
 - cli
@@ -95,3 +95,19 @@ Decision: `scan-ids`, `render`, `regrow-due` are now `hide = true` (the ask's Hi
 *flags-1 · kind: verify · result: pass*
 
 verify: `cargo test -p yaks` -> PASS (exit 0)
+
+#### 2026-11-30T16:37:26Z
+
+*flags-1*
+
+Summary (worker `flags-1`).
+
+- **Grouped help:** the new `src/help.rs` prints `yaks --help` from a `GROUPS` table (Yaks, Find, Documents and links, Coordinate, Farm). The hidden commands are hidden. Tests check that every visible command is in exactly one group, that every flag of every command has a help line, and that a command's help shows `Options`, then `Write`/`Filter`/`Output`, then `Global options`.
+- **Global flags:** `-C`, `--as`, `--json` on `Cli`. Every per-command `as_actor` field is gone (except `brief`'s worker name); `dok new`, `source add`, `create` and the rest now take `--as`, which closes yaks-b2e9. `--json` is refused (exit 2) on a command with no JSON form.
+- **Shared sets** with headings: `FilterFlags` (now with `--path`), `PathFlags`, `BodyFlags`, `NoteFlags`.
+- **One body flag:** `--description[-file]` on `create`, `update`, `dok new`, `dok set`, `session note`, `source set`. Aliases: `--body`, `--body-file`, `source set --text`.
+- **`bulk --yes`** (alias `--commit`); `undo --yes` was already there.
+- **`--path`** with whole segments, one rule `query::under`: in the shared filter, `find` (alias `--scope`), `dok query` (alias `--prefix`).
+- **Docs:** `docs/cli.md`, `README.md`, the `yaks`, `yaks-upkeep`, `yaks-research` and `yaks-coordinating` skills, `AGENTS.md` layout.
+
+Evidence: help before/after and `dok new --help`/`update --help` attached; `tests/cli_flags.rs` (`--as` on `dok new`/`create`/`update`/`shave` before and after the command, `--json` refusal writing nothing, aliases `--body`, `--prefix`, `--scope`, `bulk --commit`, `--path` segments on yaks and doks); `cargo test -p yaks` PASS (verify note above); `cargo fmt --check` clean.
