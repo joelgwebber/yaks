@@ -5,7 +5,7 @@ status: shaving
 type: feature
 priority: 2
 created: '2026-11-27T02:38:23Z'
-updated: '2026-11-30T01:31:35Z'
+updated: '2026-11-30T02:07:03Z'
 parent: yaks-7e32
 depends_on:
 - yaks-8fb0
@@ -46,3 +46,13 @@ Start (qtree-1): `Mon Nov 30 01:31:29 UTC 2026`.
 
 - farm file: `/Users/joel/.local/share/yaks/farms/yaks-539d3edb/yaks/yaks/yaks-23c9.md`
 - checkout: `/Users/joel/src/yaks/.delta/worktrees/3cvg45j5j1y5/yaks`, base `1a1bed82`
+
+#### 2026-11-30T02:07:03Z
+
+*qtree-1*
+
+Plan (qtree-1):
+
+- New `src/query.rs`: the query tree (`Node`: text through the matcher, `Where` field predicates with the `--where` operators, relations, `Not`/`And`/`Or`) over a `Subject` trait (yaks, doks, sessions, sources, TUI rows), one key resolver (aliases `tag`→`tags`, `kind`, `herd`, `path`, typed yak built-ins), `--where` parsing (dotted key is an error).
+- `FilterSpec` compiles to it (`content()`, `query()`), gains `wheres`; `mask`/`matches` evaluate the tree.
+- Wire: `--where` in the shared filter flags, `list --kind`, `search` (matcher, any kind), `find` (matcher, `--regex` line-based), `dok query`, `bulk --kind`, `session list --since/--where`, TUI `/` (`tree::query_matches`), picker ranking.
