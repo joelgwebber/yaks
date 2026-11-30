@@ -36,3 +36,9 @@ Start `date -u`: 2026-11-30 20:39 UTC. Yak path: `/Users/joel/.local/share/yaks/
 Cause: `src/index/cache.rs` falls back to `~/Library/Caches` when `XDG_CACHE_HOME` is unset. Count of `~/Library/Caches/yaks/index` before the run: 23.
 
 Plan: add `common::cache_home` (a per-repo sibling, removed by `cleanup`) and `common::shared_cache_home` (one temp dir per test binary), then set `XDG_CACHE_HOME` at every spawn site that lacked it.
+
+#### 2026-11-30T20:48:17Z
+
+*leak-1*
+
+Decision: per-repo `cache_home` beside the repo for `Repo`/`cli`-style tests with a repo, and one `shared_cache_home` per test binary for fixture farms and runs with no repo (`scan-ids` on the fixture, `dash_c`, `sheds`, `sync`, `merge_driver`, `skills_*`). Rejected: one global cache dir for every test (parallel test binaries would share the index and race on it), and a count-the-dirs test (not reliable, the brief says so).
