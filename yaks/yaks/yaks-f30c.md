@@ -5,7 +5,7 @@ status: shaving
 type: feature
 priority: 2
 created: '2026-11-30T14:37:13Z'
-updated: '2026-11-30T16:04:39Z'
+updated: '2026-11-30T16:11:28Z'
 parent: yaks-da00
 tags:
 - cli
@@ -90,3 +90,9 @@ Decision: a dok's attachment promotes to a source only (`--dok` is refused): att
 *addr-1*
 
 Decision: the old spellings keep working but are hidden from `--help`: `dok show`, `dok set`, `rename-attachment`, `promote` (hidden commands) and `rename` (a clap alias of `mv`); `attachment <owner> [<file>]` still lists (`args_conflicts_with_subcommands`). Rejected: leaving them listed in help for the release (two spellings of each verb is the synonym sprawl yaks-da00 is removing, and help would teach the old form); and removing them now (the ask approved aliases for a release). `dok show` on a non-dok path keeps its old refusal, so the old spelling does not widen.
+
+#### 2026-11-30T16:11:28Z
+
+*addr-1 · kind: verify · result: pass*
+
+verify: `cargo test -p yaks` -> PASS (exit 0)
