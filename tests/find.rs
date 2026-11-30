@@ -173,22 +173,29 @@ fn finds_each_kind_with_path_line_and_title() {
 }
 
 #[test]
-fn json_has_path_kind_title_line_text() {
+fn json_has_kind_path_title_line_text() {
     let (f, id) = stocked("json");
     let hits = f.find_json(&["quokka"]);
     let h = hits
         .iter()
         .find(|h| h["path"] == "sessions/2026/chat.md")
         .unwrap();
-    assert_eq!(h["kind"], "sessions");
+    // `kind` is the document's (singular); `found_in` the old `kind`, kept a release.
+    assert_eq!(h["kind"], "session");
+    assert_eq!(h["found_in"], "sessions");
     assert_eq!(h["title"], "Zoo chat");
     assert_eq!(h["line"], 4);
     assert_eq!(h["text"], "we talked about a quokka");
-    let kinds: Vec<&str> = hits.iter().map(|h| h["kind"].as_str().unwrap()).collect();
+    let kinds: Vec<&str> = hits
+        .iter()
+        .map(|h| h["found_in"].as_str().unwrap())
+        .collect();
     for k in ["yaks", "doks", "sessions"] {
         assert!(kinds.contains(&k), "{k} missing: {kinds:?}");
     }
-    let y = hits.iter().find(|h| h["kind"] == "yaks").unwrap();
+    let y = hits.iter().find(|h| h["found_in"] == "yaks").unwrap();
+    assert_eq!(y["kind"], "yak");
+    assert_eq!(y["id"], id.as_str());
     assert_eq!(y["path"], format!("yak/yaks/{id}.md"));
     assert_eq!(y["title"], "Zoo census");
 }
@@ -209,14 +216,20 @@ fn kind_flag_limits_what_is_searched() {
             .chain(f.find_json(&["quokkas", "--kind", kind]))
             .collect::<Vec<_>>();
         assert!(!hits.is_empty(), "{kind}");
-        assert!(hits.iter().all(|h| h["kind"] == only), "{kind}: {hits:?}");
+        assert!(
+            hits.iter().all(|h| h["found_in"] == only),
+            "{kind}: {hits:?}"
+        );
     }
     let two = f.find_json(&["quokka", "--kind", "doks", "--kind", "sessions"]);
     assert!(
         two.iter()
-            .all(|h| h["kind"] == "doks" || h["kind"] == "sessions")
+            .all(|h| h["found_in"] == "doks" || h["found_in"] == "sessions")
     );
-    assert!(two.iter().any(|h| h["kind"] == "doks") && two.iter().any(|h| h["kind"] == "sessions"));
+    assert!(
+        two.iter().any(|h| h["found_in"] == "doks")
+            && two.iter().any(|h| h["found_in"] == "sessions")
+    );
     assert!(
         !f.cmd(&["find", "quokka", "--kind", "bogus"])
             .status
@@ -328,7 +341,8 @@ fn a_directory_sources_tree_is_searched_in_place() {
     );
     let hits = f.find_json(&["needle-in-tree"]);
     assert_eq!(paths(&hits), ["sources/2026-02-02-cccccccc/src/zoo.rs"]);
-    assert_eq!(hits[0]["kind"], "sources");
+    assert_eq!(hits[0]["kind"], "source");
+    assert_eq!(hits[0]["found_in"], "sources");
     assert_eq!(hits[0]["title"], "Zoo repo");
     assert_eq!(hits[0]["line"], 1);
 }
@@ -346,6 +360,7 @@ fn sessions_is_a_reserved_herd_name() {
     );
     let hits = f.find_json(&["needle"]);
     assert_eq!(hits.len(), 1);
-    assert_eq!(hits[0]["kind"], "sessions");
+    assert_eq!(hits[0]["kind"], "session");
+    assert_eq!(hits[0]["found_in"], "sessions");
     assert!(!f.run(&["list", "--json"]).contains("sessions-0001"));
 }

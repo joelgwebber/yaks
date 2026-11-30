@@ -180,7 +180,7 @@ A farm also holds **doks**: markdown documents that are not yaks, under `doks/` 
 
 ## Commands
 
-Every command has `--help`, which lists all its flags; `yaks --help` groups the commands (Yaks, Find, Documents and links, Coordinate, Farm); this is the map. Global flags, accepted by every command before or after it: `-C <path>` (run as if in `<path>`, like `git -C`), `--as <actor>` (attributes every write the command makes; else `$YAKS_ACTOR`, else the checkout's `yaks whoami --set` name, else a Delta thread name, else the git user), `--json` (machine output; a command with no JSON form refuses it). A body is always `--description` / `--description-file` (`-` reads stdin; `--body` is the old name); a writer that previews by default (`bulk`, `undo`) applies with `--yes`.
+Every command has `--help`, which lists all its flags; `yaks --help` groups the commands (Yaks, Find, Documents and links, Coordinate, Farm); this is the map. Global flags, accepted by every command before or after it: `-C <path>` (run as if in `<path>`, like `git -C`), `--as <actor>` (attributes every write the command makes; else `$YAKS_ACTOR`, else the checkout's `yaks whoami --set` name, else a Delta thread name, else the git user), `--json` (machine output; a command with no JSON form refuses it; every document prints as one shape per kind, `kind` `path` `title` `tags` `fields` first, and `yaks api --json` gives the contract number to check). A body is always `--description` / `--description-file` (`-` reads stdin; `--body` is the old name); a writer that previews by default (`bulk`, `undo`) applies with `--yes`.
 
 | Command | What it does |
 |---|---|
@@ -196,6 +196,7 @@ Every command has `--help`, which lists all its flags; `yaks --help` groups the 
 | `verify <id>` | Run the yak's `verify:` (else the config default) and record PASS/FAIL |
 | `attach <id> <file-or-dir>...` | Store and link evidence; a directory keeps its layout, prefer it to an archive (`--caption`: the image's caption; `--no-link`: store only, for the parts of a document that links them itself); a dok's or session note's path works too |
 | `attachment list` / `rename` / `promote` | A yak's, dok's or session note's attachments: list their paths, rename one (links follow), make one a source (`--dok <path>`: a yak's markdown attachment becomes a dok) |
+| `api [--json]` | The yaks version and the `--json` contract number: a harness checks it once at start (shapes: `docs/cli.md`, "JSON contract") |
 | `whoami [--set <name>]` | The name your writes are stamped with, and why; `--set` names this checkout once |
 | `log` | Notes and moves over a filtered set, oldest first; `--since 2h`, `--by <actor>` |
 | `refs <id-or-path>` | What it points at; `--incoming` for the yaks, doks and session notes that point at it |

@@ -1031,23 +1031,27 @@ impl Source {
     }
 }
 
-/// One source read from its file: `dir` is the stem, `text` the whole file.
-fn read_source(dir: String, path_for_parse: &str, text: &str) -> Source {
-    let p = crate::doks::Dok::parse(path_for_parse, text);
-    let resource = p
-        .fields
+/// A source's `resource`: the first `sources:` entry's, the URL or file name it
+/// is a copy of; empty when it has none.
+pub fn resource_of(fields: &Fields) -> String {
+    fields
         .get("sources")
         .and_then(|v| {
             v.as_list()
                 .first()
                 .and_then(|e| e.get("resource").and_then(|r| r.as_str().map(String::from)))
         })
-        .unwrap_or_default();
+        .unwrap_or_default()
+}
+
+/// One source read from its file: `dir` is the stem, `text` the whole file.
+fn read_source(dir: String, path_for_parse: &str, text: &str) -> Source {
+    let p = crate::doks::Dok::parse(path_for_parse, text);
     Source {
         dir,
         title: p.title(),
         media_type: p.str_field("media_type").unwrap_or_default(),
-        resource,
+        resource: resource_of(&p.fields),
         fields: p.0.fields,
     }
 }

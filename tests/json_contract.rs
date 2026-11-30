@@ -1,0 +1,356 @@
+//! The `--json` contract (yaks-e3b1, `docs/cli.md` "JSON contract"): one shape
+//! per document kind, whichever command prints it. Each test names the keys a
+//! harness may rely on and asserts them, so a key that is renamed or removed
+//! fails here. Adding a key never does: update the contract table and bump
+//! `json::CONTRACT` instead.
+
+mod common;
+use common::Repo;
+use serde_json::Value;
+
+fn json(r: &Repo, args: &[&str]) -> Value {
+    let mut a = args.to_vec();
+    a.push("--json");
+    serde_json::from_str(&r.run(&a)).unwrap_or_else(|e| panic!("{args:?}: {e}"))
+}
+
+/// `v` has every key in `keys`.
+fn has(v: &Value, keys: &[&str], what: &str) {
+    for k in keys {
+        assert!(v.get(*k).is_some(), "{what}: missing `{k}` in {v}");
+    }
+}
+
+/// A farm with one of everything: a yak with an attachment, a dok, a release
+/// dok, a session note and a source.
+struct Farm {
+    r: Repo,
+    yak: String,
+}
+
+fn farm(tag: &str) -> Farm {
+    let r = Repo::new(&format!("jc-{tag}"));
+    let yak = r.create("Contract yak", "task", None);
+    r.run(&["update", &yak, "--add-tag", "api"]);
+    r.run(&[
+        "dok",
+        "new",
+        "doks/d1.md",
+        "--title",
+        "D one",
+        "--set",
+        "tags=[t1]",
+    ]);
+    r.run(&["dok", "new", "doks/releases/v9.md", "--type", "release"]);
+    std::fs::write(r.dir.join("a.txt"), "hello source\n").unwrap();
+    r.run(&[
+        "source",
+        "add",
+        "a.txt",
+        "--title",
+        "A source",
+        "--url",
+        "http://x.test/a",
+    ]);
+    std::fs::write(
+        r.dir.join("note.md"),
+        format!(
+            "## Summary\nx\n\n## Turns\n- good: ok\n\n## Lessons\n- none\n\n## Discussion\nsee {yak}\n"
+        ),
+    )
+    .unwrap();
+    r.run(&[
+        "session",
+        "note",
+        "--title",
+        "Sess",
+        "--description-file",
+        "note.md",
+    ]);
+    std::fs::write(r.dir.join("att.txt"), "x\n").unwrap();
+    r.run(&["attach", &yak, "att.txt"]);
+    // A dok that links the yak, for `refs --incoming`.
+    r.run(&[
+        "dok",
+        "new",
+        "doks/links.md",
+        "--description",
+        &format!("see [the yak]({yak})"),
+    ]);
+    Farm { r, yak }
+}
+
+/// What every document has, whatever its kind.
+const COMMON: &[&str] = &["kind", "path", "title", "tags", "fields"];
+const YAK: &[&str] = &[
+    "kind", "path", "id", "status", "title", "type", "priority", "created", "updated", "tags",
+    "fields", "modified",
+];
+const DOC: &[&str] = &[
+    "kind",
+    "path",
+    "type",
+    "title",
+    "description",
+    "herd",
+    "tags",
+    "fields",
+    "modified",
+];
+
+fn by_kind<'a>(rows: &'a Value, kind: &str) -> &'a Value {
+    rows.as_array()
+        .unwrap()
+        .iter()
+        .find(|v| v["kind"] == kind)
+        .unwrap_or_else(|| panic!("no {kind} in {rows}"))
+}
+
+#[test]
+fn yak_shape_is_the_same_in_every_command() {
+    let f = farm("yak");
+    let id = f.yak.as_str();
+    let show = json(&f.r, &["show", id]);
+    has(&show, YAK, "show");
+    assert_eq!(show["kind"], "yak");
+    assert_eq!(
+        show["path"],
+        format!("{}/yaks/{id}.md", id.split_once('-').unwrap().0)
+    );
+    assert_eq!(show["fields"]["id"], id);
+    assert_eq!(show["tags"][0], "api");
+    // The same object (bar what only `show` adds) from every other command.
+    let list = json(&f.r, &["list"]);
+    let search = json(&f.r, &["search", "Contract"]);
+    let next = json(&f.r, &["next"]);
+    let mixed = json(&f.r, &["list", "--kind", "yak,dok"]);
+    for (what, rows) in [
+        ("list", &list),
+        ("search", &search),
+        ("next", &next),
+        ("list --kind", &mixed),
+    ] {
+        let row = by_kind(rows, "yak");
+        has(row, YAK, what);
+        assert_eq!(row["id"], id, "{what}");
+        for k in COMMON {
+            assert_eq!(row[*k], show[*k], "{what}: `{k}`");
+        }
+    }
+    // `create`: the same object, plus `file`, the path on this machine.
+    let made = json(&f.r, &["create", "Another"]);
+    has(&made, &YAK[..YAK.len() - 1], "create");
+    has(&made, &["file"], "create");
+    assert!(!made["path"].as_str().unwrap().starts_with('/'));
+    // The old key for the frontmatter beyond the built-ins, kept a release.
+    f.r.run(&["update", id, "--set", "wat=foo"]);
+    has(
+        &json(&f.r, &["show", id]),
+        &["extra"],
+        "show (old key `extra`)",
+    );
+}
+
+#[test]
+fn inbox_and_tick_rows_are_yaks_with_their_own_keys() {
+    let f = farm("inbox");
+    f.r.run(&["ask", &f.yak, "--note", "which one?"]);
+    let inbox = json(&f.r, &["inbox"]);
+    let row = &inbox[0];
+    has(row, YAK, "inbox");
+    has(row, &["needs", "replied", "why"], "inbox");
+    let tick = json(&f.r, &["tick"]);
+    has(
+        &tick,
+        &[
+            "dry_run",
+            "regrew",
+            "held",
+            "within",
+            "overdue",
+            "due_soon",
+            "awaiting_human",
+            "awaiting_agent",
+            "stale",
+            "findings",
+            "quiet",
+        ],
+        "tick",
+    );
+    has(&tick["awaiting_human"][0], YAK, "tick awaiting_human");
+    has(
+        &tick["awaiting_human"][0],
+        &["needs", "replied", "why"],
+        "tick awaiting_human",
+    );
+}
+
+#[test]
+fn dok_shape_is_the_same_in_every_command() {
+    let f = farm("dok");
+    let show = json(&f.r, &["show", "doks/d1.md"]);
+    has(&show, DOC, "show");
+    has(&show, &["hash", "body"], "show");
+    assert_eq!(show["kind"], "dok");
+    assert_eq!(show["path"], "doks/d1.md");
+    assert_eq!(show["tags"][0], "t1");
+    assert_eq!(show["fields"]["title"], "D one");
+    let rows = [
+        ("dok list", json(&f.r, &["dok", "list"])),
+        ("dok query", json(&f.r, &["dok", "query", "--type", "note"])),
+        ("list --kind dok", json(&f.r, &["list", "--kind", "dok"])),
+        ("search", json(&f.r, &["search", "D one", "--kind", "dok"])),
+    ];
+    for (what, rows) in &rows {
+        let row = rows
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|v| v["path"] == "doks/d1.md")
+            .unwrap_or_else(|| panic!("{what}: {rows}"));
+        has(row, DOC, what);
+        for k in COMMON {
+            assert_eq!(row[*k], show[*k], "{what}: `{k}`");
+        }
+    }
+}
+
+#[test]
+fn release_shape_is_a_dok_of_kind_release() {
+    let f = farm("release");
+    let show = json(&f.r, &["show", "doks/releases/v9.md"]);
+    has(&show, DOC, "show");
+    assert_eq!(show["kind"], "release");
+    assert_eq!(show["type"], "release");
+    let rows = json(&f.r, &["list", "--kind", "dok"]);
+    let row = by_kind(&rows, "release");
+    assert_eq!(row["path"], "doks/releases/v9.md");
+}
+
+#[test]
+fn session_shape() {
+    let f = farm("session");
+    let rows = json(&f.r, &["session", "list"]);
+    let row = by_kind(&rows, "session");
+    has(row, DOC, "session list");
+    assert!(row["path"].as_str().unwrap().starts_with("sessions/"));
+    has(
+        &row["fields"],
+        &["actor", "day", "written"],
+        "session fields",
+    );
+    let show = json(&f.r, &["show", row["path"].as_str().unwrap()]);
+    has(&show, DOC, "show");
+    has(&show, &["hash", "body"], "show");
+    assert_eq!(show["kind"], "session");
+}
+
+#[test]
+fn source_shape() {
+    let f = farm("source");
+    let rows = json(&f.r, &["source", "list"]);
+    let row = by_kind(&rows, "source");
+    has(row, DOC, "source list");
+    has(row, &["media_type", "resource"], "source list");
+    assert!(row["path"].as_str().unwrap().starts_with("sources/"));
+    assert_eq!(row["resource"], "http://x.test/a");
+    assert_eq!(row["media_type"], "text/plain");
+    // The old key, kept a release: the path without `.md`.
+    assert_eq!(
+        format!("{}.md", row["dir"].as_str().unwrap()),
+        row["path"].as_str().unwrap()
+    );
+    let show = json(&f.r, &["show", row["path"].as_str().unwrap()]);
+    has(&show, DOC, "show");
+    has(&show, &["hash", "body", "media_type", "resource"], "show");
+    for k in COMMON {
+        assert_eq!(row[*k], show[*k], "`{k}`");
+    }
+}
+
+#[test]
+fn find_hit_shape() {
+    let f = farm("find");
+    let hits = json(&f.r, &["find", "hello"]);
+    let hit = by_kind(&hits, "source");
+    has(
+        hit,
+        &["kind", "path", "title", "line", "text", "found_in"],
+        "find",
+    );
+    assert_eq!(hit["found_in"], "sources");
+    let found = json(&f.r, &["find", "Contract"]);
+    let yak_hit = by_kind(&found, "yak");
+    has(
+        yak_hit,
+        &["id", "path", "title", "line", "text"],
+        "find (yak)",
+    );
+    assert_eq!(yak_hit["id"], f.yak.as_str());
+    let found = json(&f.r, &["find", "release"]);
+    let rel = by_kind(&found, "release");
+    assert_eq!(rel["found_in"], "doks");
+}
+
+#[test]
+fn refs_incoming_shape() {
+    let f = farm("refs");
+    let refs = json(&f.r, &["refs", &f.yak, "--incoming"]);
+    has(
+        &refs,
+        &["kind", "path", "id", "title", "incoming", "docs"],
+        "refs",
+    );
+    assert_eq!(refs["kind"], "yak");
+    let doc = refs["docs"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|d| d["path"] == "doks/links.md")
+        .unwrap_or_else(|| panic!("{refs}"));
+    has(doc, &["kind", "path", "line", "note"], "refs docs");
+    assert_eq!(doc["kind"], "dok");
+    // A yak that points at it: `kind` is the yak, `via` the relation.
+    f.r.create("Child", "task", Some(&f.yak));
+    let refs = json(&f.r, &["refs", &f.yak, "--incoming"]);
+    let child = &refs["incoming"][0];
+    has(
+        child,
+        &["kind", "path", "id", "title", "status", "via"],
+        "refs incoming",
+    );
+    assert_eq!(child["kind"], "yak");
+    assert_eq!(child["via"], "child");
+    // A dok's incoming links: the document's identity beside the rows.
+    let links = json(&f.r, &["refs", "doks/links.md", "--incoming"]);
+    has(&links, &["kind", "path", "title", "incoming"], "refs <dok>");
+    assert_eq!(links["kind"], "dok");
+    assert_eq!(links["path"], "doks/links.md");
+}
+
+#[test]
+fn attachment_shape() {
+    let f = farm("attachment");
+    let rows = json(&f.r, &["attachment", "list", &f.yak]);
+    let row = &rows[0];
+    has(
+        row,
+        &["kind", "path", "name", "owner", "file"],
+        "attachment list",
+    );
+    assert_eq!(row["kind"], "attachment");
+    assert_eq!(row["name"], "att.txt");
+    assert_eq!(row["owner"], f.yak.as_str());
+    assert!(row["path"].as_str().unwrap().ends_with("/att.txt"));
+    assert!(!row["path"].as_str().unwrap().starts_with('/'));
+    assert!(std::path::Path::new(row["file"].as_str().unwrap()).is_file());
+}
+
+#[test]
+fn api_shape() {
+    let r = Repo::new("jc-api");
+    let v = json(&r, &["api"]);
+    has(&v, &["version", "contract"], "api");
+    assert_eq!(v["version"], env!("CARGO_PKG_VERSION"));
+    assert!(v["contract"].as_u64().unwrap() >= 1);
+}

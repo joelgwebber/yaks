@@ -138,11 +138,11 @@ fn refs_incoming_json() {
 fn refs_incoming_none() {
     snap!("refs_incoming_none", &["refs", "fix-0006", "--incoming"]);
 }
-#[test]
-fn list_json() {
-    // `modified` is a commit time of the checkout this runs in: its presence
-    // is pinned, its value is not.
-    let out: String = run(&["list", "--json"])
+/// `args` run with every `modified` value replaced by `[time]`: it is a commit
+/// time of the checkout this runs in, so its presence is pinned, its value is
+/// not.
+fn run_untimed(args: &[&str]) -> String {
+    let out: String = run(args)
         .lines()
         .map(|l| match l.trim_start().strip_prefix("\"modified\": ") {
             Some(rest) => {
@@ -155,7 +155,12 @@ fn list_json() {
             None => format!("{l}\n"),
         })
         .collect();
-    insta::assert_snapshot!("list_json", out.trim_end_matches('\n'));
+    out.trim_end_matches('\n').to_string()
+}
+
+#[test]
+fn list_json() {
+    insta::assert_snapshot!("list_json", run_untimed(&["list", "--json"]));
 }
 #[test]
 fn list_filtered() {
@@ -178,7 +183,7 @@ fn next() {
 }
 #[test]
 fn next_json() {
-    snap!("next_json", &["next", "--json"]);
+    insta::assert_snapshot!("next_json", run_untimed(&["next", "--json"]));
 }
 #[test]
 fn tangled() {
@@ -186,7 +191,7 @@ fn tangled() {
 }
 #[test]
 fn tangled_json() {
-    snap!("tangled_json", &["tangled", "--json"]);
+    insta::assert_snapshot!("tangled_json", run_untimed(&["tangled", "--json"]));
 }
 #[test]
 fn search() {
@@ -206,7 +211,7 @@ fn show() {
 }
 #[test]
 fn show_json() {
-    snap!("show_json", &["show", "fix-0003", "--json"]);
+    insta::assert_snapshot!("show_json", run_untimed(&["show", "fix-0003", "--json"]));
 }
 #[test]
 fn parent_of() {
@@ -326,23 +331,26 @@ fn create_positional_title_and_json() {
         .trim();
     assert!(!pos_id.is_empty(), "empty id from positional create: {out}");
 
-    // `create --json` emits an object with id + path (+ basic fields).
+    // `create --json` emits the yak's object: `path` is farm-relative, `file`
+    // the file on this machine.
     let json_out = cli(&["create", "from json", "--json"]);
     let v: serde_json::Value = serde_json::from_str(&json_out).expect("parseable JSON");
     let id = v["id"].as_str().expect("id string");
     assert!(!id.is_empty(), "empty id in JSON: {json_out}");
     assert_eq!(v["title"], "from json");
     let path = v["path"].as_str().expect("path string");
+    let file = v["file"].as_str().expect("file string");
     // `<herd>/yaks/<id>.md` at the farm-branch root (schema 9; the default
     // herd here is `yak`).
     let herd = id.split_once('-').unwrap().0;
+    assert_eq!(path, format!("{herd}/yaks/{id}.md"));
     assert!(
-        path.ends_with(&format!("/{herd}/yaks/{id}.md")) && !path.contains(".yaks/"),
-        "path {path} should end with /{herd}/yaks/{id}.md, with no .yaks/"
+        file.ends_with(&format!("/{herd}/yaks/{id}.md")) && !file.contains(".yaks/"),
+        "file {file} should end with /{herd}/yaks/{id}.md, with no .yaks/"
     );
     assert!(
-        std::path::Path::new(path).is_file(),
-        "JSON path is not a file: {path}"
+        std::path::Path::new(file).is_file(),
+        "JSON file is not a file: {file}"
     );
 
     let _ = std::fs::remove_dir_all(&dir);

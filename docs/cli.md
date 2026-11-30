@@ -21,7 +21,8 @@ sets it takes (`Filter`, `Write`, `Output`), then the global ones.
   <name>` is different: the worker being briefed.
 - `--json` asks for machine output. A command with a JSON form prints it; one
   without (yet) refuses with `` `yaks <command>` has no JSON form yet `` and
-  exit 2, writing nothing.
+  exit 2, writing nothing. Which shapes a harness can build on is the
+  [JSON contract](#json-contract).
 
 **One body flag.** Everywhere a body is written (`create`, `update`, `dok new`,
 `dok set`, `session note`, `source set`) it is `--description <text>` or
@@ -90,6 +91,79 @@ yaks -C <checkout> path   # prints "created the farm worktree ..."
 ```
 
 Restart a running `yaks tui` afterwards.
+
+## JSON contract
+
+A harness that reads `--json` needs to know which shapes it may build on. The
+**contract shapes** below only ever gain keys: a key is never renamed or
+removed without a line in the release notes (the changelog says "JSON
+contract"), and `yaks api` prints the version and the **contract number**, which
+goes up whenever a contract shape gains a key or changes. Check it once at
+start:
+
+```sh
+yaks api --json    # {"version": "0.0.42", "contract": 1}
+```
+
+A harness written for contract `N` runs on any contract `>= N` (new keys are
+ignored) and should stop on a lower one.
+
+**One shape per kind of document.** Every command that prints a document as
+JSON prints the same object for a document of that kind, whichever command it
+came from (`show`, `list`, `search`, `next`, `tangled`, `create`, `inbox`,
+`tick`, `dok list`, `dok query`, `session list`, `source list`):
+
+| Key | Every kind | Meaning |
+|---|---|---|
+| `kind` | yes | `yak`, `dok`, `session`, `source` or `release`: the document's kind, singular |
+| `path` | yes | farm-relative, `/`-separated (a yak's is `<herd>/yaks/<id>.md`) |
+| `title` | yes | |
+| `tags` | yes | a list, `[]` when none |
+| `fields` | yes | the whole frontmatter, parsed |
+| `modified` | where the command reads the farm's times | RFC 3339, UTC ([modified time](#modified-time)) |
+
+Then the kind's own keys:
+
+- **yak**: `id`, `status`, `type`, `priority`, `created`, `updated`, and when set
+  `parent`, `depends_on`, `source`, `prs`, `needs`, `overdue`, `description` (the
+  whole body, notes included). `show` adds `notes` and `children` (each a yak
+  with `kind`, `path`, `id`, `status`, `title`); `inbox` and `tick`'s inbox
+  sections add `replied` and `why`; `tangled` adds `unresolved_deps`; `create`
+  adds `file` (below). `extra` (the frontmatter that is not built-in) is the old
+  spelling of part of `fields`, kept for one release.
+- **dok**, **release**, **session**: `type` (the document's own `type:`),
+  `description` (a dok's one-line index entry, or null), `herd` (or null). `show`
+  adds `hash` and `body`.
+- **source**: the dok keys, plus `media_type`, `resource` (what it is a copy
+  of) and `dir`, the path without `.md` (the old key of `source list`, kept for
+  one release).
+
+`path` is always the farm-relative path; where a command also knows the file on
+this machine, that is `file` (`create`, `attachment list`). Before the contract
+`create --json` and `attachment list --json` put it in `path`.
+
+**Other contract shapes**
+
+| Command | Shape |
+|---|---|
+| `find` | `[{kind, path, title, line, text, found_in}]`; `kind` is the kind of the document the line is in, and a yak's hit also has `id`. `found_in` is the old `kind`, the plural `--kind` value (`yaks`, `doks`, `sources`, `sessions`), kept for one release |
+| `refs <id> --incoming` | `{kind, path, id, title, incoming: [...], docs: [...]}`. An `incoming` row is a yak (`kind`, `path`, `id`, `title`, `status`) with `via` (`child`, `depends` or `mention`) and, for a mention, `in`, `line` or `ts` and `actor`. A `docs` row is `{kind, path, line, note}` with `kind` `dok` or `session`. `via` is the old `kind` of an `incoming` row: that key now says it is a yak, so the old value is not kept |
+| `refs <dok path> --incoming` | `{kind, path, title, incoming: [...]}` |
+| `attachment list` | `[{kind: "attachment", path, name, owner, file}]` (`path` farm-relative) |
+| `tick` | the `regrow-due` keys, then `within`, `overdue`, `due_soon`, `awaiting_human`, `awaiting_agent` (yaks), `stale`, `findings`, `quiet` |
+| `inbox`, `wait` | an array of yaks |
+| `api` | `{version, contract}` |
+
+**Diagnostic, not a contract.** The rest (`status`, `check`, `doctor`, `sheds`,
+`weight`, `index status`, `stats`, `rollup`, `commits`, `release changes`,
+`log`, `tags`, `conflicts`, `scan-ids`, `session touched`, `land`, `regrow-due`
+on its own) describe the machine or the moment. Their keys may change in any
+release; read them by key, not by position, and do not build a long-lived
+integration on them. One that a harness needs is promoted here, with a test.
+
+`tests/json_contract.rs` asserts each shape's required keys against the real
+binary, so a removed key fails a test. Adding a key does not: add it to the
+tables above and bump `CONTRACT` in `src/json.rs`.
 
 ## Filter flags (shared)
 
@@ -175,7 +249,7 @@ Show one yak: fields, references, children, body + notes. An unknown id exits 1.
 | `mv` | renames the id | moves the file | refused | refused |
 | `attach`, `attachment` | yes | yes | yes | refused (no attachments) |
 
-Given a document, `show` prints its file text, with the file's **hash** (the first 12 hex digits of the sha256 of its bytes) on stderr as `hash: <h>`, so stdout stays the file; `--json` gives `path`, `hash`, `type`, `title`, `description` (null when none), `herd` (null outside a herd), `fields` parsed, and `body`. Pass the hash to `update <path> --if-hash`. `dok show <path>` is the old spelling (doks only).
+Given a document, `show` prints its file text, with the file's **hash** (the first 12 hex digits of the sha256 of its bytes) on stderr as `hash: <h>`, so stdout stays the file; `--json` gives the document's [contract shape](#json-contract): `kind`, `path`, `hash`, `type`, `title`, `description` (null when none), `herd` (null outside a herd), `tags`, `fields` parsed, `modified`, and `body`. Pass the hash to `update <path> --if-hash`. `dok show <path>` is the old spelling (doks only).
 
 The text header lists `prs:` (comma-separated) after `source:`. `--json` is the task object (with `prs: [...]` when the yak has any, like `source`) plus, when the yak has notes, `notes: [{ts, actor, meta, text}]` in file order (`meta` is an object of the note's [metadata](#note-metadata), `{}` for a plain note; `actor` is null for a bare note). `description` still holds the whole body, notes included. `yaks log --json` entries carry the same `meta`.
 
@@ -220,7 +294,7 @@ The reverse: every yak that points AT this one, one line per reference saying ho
 
 A mention in a yak's description or note is a markdown link that resolves to the subject in any form (`[x](yaks-1a2b)`, the stored `/yaks/yaks/yaks-1a2b.md`, a `#note` link, a link to one of its attachments), or a bare id in the prose around links (which the TUI still links); a title mention is a bare id. Ids are whole real ids, matched exactly as `refs` and the TUI do. Only the files the [derived index](#index) says can refer to the subject are read, and the whole farm when there is no index; the answer is the same either way.
 
-`--json` emits `{id, title, incoming: [{id, title, status, kind, in?, line?, ts?, actor?}], docs: [{path, kind, line, note}]}` (`docs` are the doks and session notes, `kind` `dok` or `session`, `note` the linked note's timestamp or null). The TUI's `B` key opens the same list as a picker.
+`--json` emits `{kind, path, id, title, incoming: [{kind, path, id, title, status, via, in?, line?, ts?, actor?}], docs: [{kind, path, line, note}]}` (`via` is `child`, `depends` or `mention`; `docs` are the doks and session notes, `kind` `dok` or `session`, `note` the linked note's timestamp or null). Before the [JSON contract](#json-contract) `via` was an `incoming` row's `kind`. The TUI's `B` key opens the same list as a picker.
 
 ## Create / edit
 
@@ -398,7 +472,7 @@ One search over the farm's prose. It reads yak files (title, description and not
 - `--path` keeps paths under a prefix of the farm, by whole segments, repeatable: `doks`, `sources`, a herd name (its yaks and its doks), or a longer one such as `doks/topics`. `web` does not match `webby/`, and `doks/topics/vec` does not match `doks/topics/vector.md`. `--scope` is the old name.
 - `--kind` keeps one kind of file, repeatable.
 - Output is a header per file, `path  title` (the yak's, dok's or source's title), then `path:line: text` per matching line (`line` counts the file's own lines, frontmatter included), text trimmed to about 160 characters around the match. Files come yaks, doks, sources, sessions, each sorted by path.
-- `--json` gives `[{path, kind, title, line, text}]`, `kind` being a `--kind` value; `[]` when nothing matched.
+- `--json` gives `[{kind, path, title, line, text, found_in}]` (a yak's hit also has `id`); `kind` is the kind of the document the line is in, `found_in` the old `kind`, a `--kind` value, kept for one release ([JSON contract](#json-contract)); `[]` when nothing matched.
 - Exit 1 when nothing matches, like `grep`; 1 with `error: invalid pattern: ...` when a regex does not parse.
 
 `yaks search` runs the same query over yaks (or `--kind` documents) with the shared filters and lists matching yaks, best first, rather than lines.
@@ -415,7 +489,7 @@ A **source** is a snapshot of material from outside the farm, written once and c
 - The description is built from the URL or the file's name, never from a path on your machine. Neither is the path or the machine's host name recorded in the `sources:` entry (earlier versions recorded both for a file outside a temp directory; existing sources are not rewritten).
 - **One file for text.** A markdown or plain-text original is the source's body, kept once. `--text-only` does the same for any text file (a JSON export, a code file) whose text is all you want: no copy of the original is kept beside it. It is refused for a directory, for a file that is not text or not UTF-8, and together with `--text`; it works with `--refresh`.
 - **Living sources.** A source is a snapshot, so by default a changed page is a second source. For material that changes under a stable URL (a shared document, a wiki page), `source add <file> --url <URL> --refresh` updates in place: the source whose resource is `<URL>` keeps its name and id (the slug is not changed when the title is: a rename would break every link), takes the new text, original, `sha256` and `size`, and records the hash it replaced as `previous_sha256`; its title and `part_of` are kept unless you give new ones; the file has the current title, which `source list` and `mark` show. Unchanged content reports `Already saved:` and writes nothing; a new URL is saved as a new source (so one command creates and refreshes), and `--refresh` without `--url`, or with a URL that more than one source names, is refused. Citations of the source stay valid, and the farm's git history keeps the earlier versions. The id's `-<sha8>` is the hash it was first saved with, so saving the same content again finds a source by the `sha256:` in its frontmatter, not by its id. yaks still fetches and converts nothing: a skill (or you) fetches the document and hands yaks the file, and nothing refreshes by itself.
-- `source list` prints the directory, media type, title and resource, oldest first. A part (saved with `--part-of`) is indented under its source with `└`, and a marker ends the row of a source `yaks check` would act on: `[uncited]` on the head of a family that no dok or yak cites (the parts have none: the family is one), `[kept uncited: <why>]` and `[superseded by <id>]` for the marks `source mark` sets. The citation rule is `check`'s own, so the two agree. `--json` is unchanged (`fields.part_of`, `fields.uncited`, `fields.superseded_by` carry the same facts).
+- `source list` prints the directory, media type, title and resource, oldest first. A part (saved with `--part-of`) is indented under its source with `└`, and a marker ends the row of a source `yaks check` would act on: `[uncited]` on the head of a family that no dok or yak cites (the parts have none: the family is one), `[kept uncited: <why>]` and `[superseded by <id>]` for the marks `source mark` sets. The citation rule is `check`'s own, so the two agree. `--json` is the [contract shape](#json-contract) of a source (`kind: source`, `path`, `title`, `media_type`, `resource`, `fields`, `modified`; `dir` is the old key, kept for one release); `fields.part_of`, `fields.uncited`, `fields.superseded_by` carry the marks.
 - `source set <id> [--title <title>] [--description-file <file> | --description <text>]` corrects a source in place, as one commit: its title, the one field a person would fix, and/or its text, the body (`--description-file -` reads stdin; `--text` is the old name). New text is for a source that had none or had a poor one (a scan OCR'd later, a better conversion): it replaces the body and stamps `text_updated: {by, at}`; the provenance, `sha256` and any original kept beside the file stay as saved, so a save of the same bytes still finds the source. Give at least one of the two. `<id>` is as for `source mark`: the id with or without its slug, `sources/<id>`, or `sources/<id>.md`. The file keeps its name, slug and all, since a rename would break every link to it, so `source list` shows the new title and the tree still shows the old slug. An empty or multi-line title, empty text and a missing source are refused, with nothing written; the same title reports `No changes`. `source add` of the same bytes never retitles (see above).
 - `source mark <id> (--uncited "<why>" | --superseded-by <id> | --clear)` keeps a source off `yaks check`'s list of uncited sources, by writing the field it honours in the source's file (`uncited: <why>` or `superseded_by: sources/<id>.md`) as one commit. `<id>` is the source's id (with or without its slug), `sources/<id>`, or `sources/<id>.md`; `--superseded-by` takes the same forms for the newer source. One mark at a time: setting one replaces the other, and `--clear` removes either. A missing source, a `--superseded-by` that does not exist or names the source itself, and an empty reason are refused, with nothing written. Marking one source of a `--part-of` family keeps the whole family off the list, as a citation would. It is only a mark: the source stays, and so does its history.
 - `attachment promote <owner> <file>` (old spelling `promote <id>/<file>`) turns an attachment of a yak, dok or session note into a source (resource `<owner>/<file>`); `--dok doks/<path>.md` turns a markdown attachment into a dok instead (given `type: note` and a title when it has no frontmatter). The attachment is removed and every link to it, in any yak, markdown attachment, dok, session note or source, now points at the new place (see [moving things](#moving-things-keeps-links-right)); a markdown attachment promoted to a dok has its bare sibling links (`shot.png`) rewritten to the farm-root path (`/<herd>/yaks/<id>/shot.png`) so they keep naming the yak's attachments.
@@ -573,7 +647,7 @@ The non-scriptable, look-at-it form of evidence: an **external file** (committed
 
 One group for every kind with attachments. The owner is a yak id or the farm path of a dok, session note or release dok ([any address](#show)); its attachments are in `<herd>/yaks/<id>/`, or the document's sibling directory (`doks/x/` beside `doks/x.md`). A source has none (its sibling directory holds its original): refused. The old spellings still work: `attachment <owner> [<file>]` (list), `rename-attachment <id> <old> <new>` and `promote <id>/<file>` (unrelated to `session promote`).
 
-- `list`: with no `<file>`, the absolute path of each attachment (the files directly in the directory: an attached directory is reached through its link; beside a document, a `.md` file is a document, never listed); with `<file>`, that one's path. Exit 1 when there are none, or no such one. `--json` gives `[{name, path}]`. Read-only.
+- `list`: with no `<file>`, the absolute path of each attachment (the files directly in the directory: an attached directory is reached through its link; beside a document, a `.md` file is a document, never listed); with `<file>`, that one's path. Exit 1 when there are none, or no such one. `--json` gives `[{kind: "attachment", path, name, owner, file}]` (`path` from the farm root, `file` the absolute one; before the [JSON contract](#json-contract) `path` was the absolute one). Read-only.
 - `rename`: rename `<old>` (e.g. an ugly `paste-….png`) and rewrite every link to it across the farm (the `![name]` / `[name]` text follows the new stem, and the link form follows the new extension). `<new>` is sanitized and keeps `<old>`'s extension if it omits one; refuses to overwrite an existing attachment, and a `.md` name beside a document (it would read as another document). Every link to it is rewritten, in yaks, markdown attachments, doks, session notes and sources (see [moving things](#moving-things-keeps-links-right)), each keeping the form it used: a bare sibling stays bare, `<id>/<file>` stays qualified, a farm path stays a farm path. Prints where the file is now, from the farm root, and how many documents changed.
 - `promote`: turn the attachment into a source (resource `<owner>/<file>`, described as promoted from it); `--dok doks/<path>.md` turns a yak's markdown attachment into a dok instead (refused for a document's attachment, which is never markdown). The attachment is removed and every link to it now points at the new place ([`source`](#source) has the details).
 
@@ -592,7 +666,7 @@ One group for every kind with attachments. The owner is a yak id or the farm pat
 
 ### Due dates and recurring yaks
 
-Three extra yak fields, no new file format (they are written like any `--set` field and listed under `extra` in `show --json`):
+Three extra yak fields, no new file format (they are written like any `--set` field and listed under `fields` in `show --json`, and under the old `extra`):
 
 - `due:` — a date (`2026-11-15`) or an RFC 3339 datetime: when the yak should be done. `--due <when>` sets it; besides a date or datetime it takes `+Nd` or `+Nw` (N days or weeks from today, stored as that date; no months, no `-`, no weekday words). A **hairy or shaving** yak past it is **overdue**: `list` and `next` print ` due 2026-11-15 overdue`, `show` prints `due ... (overdue)`, `--json` adds `"overdue": true`, and the TUI shows the date in red. A date is overdue once its day has passed; a datetime the moment it does. A shorn or dead yak is never overdue.
 - `every:` — an ISO 8601 duration only: `P1D`, `P2W`, `P1M`, `P3M`, `P1Y`, or a run of them in Y M W D order (`P1Y2M`). `--every <duration>` sets it; zero (`P0D`) and words (`monday`) are refused. It makes the yak recur.
@@ -764,7 +838,7 @@ Every yak with a `needs` value, across all statuses, in two sections: **Awaiting
 
 `--for` shows one section.
 
-`--json` is one array of yaks, each with `needs`, a derived `replied` boolean, and a derived `why`: `"answered"` or `"requested"` for a yak awaiting an agent, else `null`.
+`--json` is one array of [yaks](#json-contract), each with `needs`, a derived `replied` boolean, and a derived `why`: `"answered"` or `"requested"` for a yak awaiting an agent, else `null`.
 
 `ask` records an `asked: needs <who>` first line in its note: that is what `replied` is measured from, so a yak whose `needs:` was set by hand has no known asker and is never `replied`.
 
@@ -836,6 +910,7 @@ Rules, the same for all four commands:
 | `doctor` | Read-only integrity check: invalid status, duplicate id, misplaced file, dangling parent/deps, malformed tags, `needs:` that disagrees with the latest kinded ask/answer/request/pickup note, a shorn or dead yak over unfinished children. Exits non-zero on any issue. `--strict` also flags shorn yaks with no note or whose `verify:` did not last PASS. [Details](#doctor) |
 | `check [--json]` | Read-only upkeep check on doks and sources: doks past their `stale_after`, sources no dok or yak cites, dok kinds that differ only by plural or hyphens, doks citing `code:` paths that have moved on, plus `doctor`'s broken links, schema mismatches, merge conflicts and dok problems. Exits 1 on any finding. [Details](#check) |
 | `preflight [<id>...] [--all] [--push-main]` | Read-only landing check: shorn yaks' `verify:` last PASSed, farm integrity, no merge conflict in the farm. `--push-main` checks the `local` remote. [Details](#preflight) |
+| `api [--json]` | Print the yaks version and the [JSON contract](#json-contract) number a harness checks at start (`--json`: `{version, contract}`). Needs no farm. |
 | `whoami [--set <name>]` | Show the actor this checkout's writes are stamped with, and why; `--set` stores one for this checkout (`git config yaks.actor`), which outlasts fresh shells. Warns on a name another thread uses. [Details](#whoami) |
 | `brief <id> --as <name> [--yaks-dir <path>]` | Print the worker brief for one yak, read-only: the part a worker needs that the yak, the config and the farm determine. `--yaks-dir` names the farm. [Details](#brief) |
 | `status [--check] [--json]` | What the farm has changed that git does not have yet, one line per yak, in yak terms. Read-only. `--check` exits 1 when the farm is dirty; `--json`. [Details](#status) |

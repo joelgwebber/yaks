@@ -1,6 +1,13 @@
 //! JSON rendering for `--json`. Output shapes are stable, pinned by golden
-//! snapshot
-//! tests. serde_json's `preserve_order` keeps key order deterministic.
+//! snapshot tests and, for the documents, by `tests/json_contract.rs`.
+//! serde_json's `preserve_order` keeps key order deterministic.
+//!
+//! One shape per document kind (yaks-e3b1): [`task_value`] is a yak and
+//! [`dok_value_hashed`] is a dok, session note, source or release dok, and
+//! every command that prints a document builds it here. The keys every kind
+//! has (`kind`, `path`, `title`, `tags`, `fields`) come first, the kind's own
+//! after. The shapes are a contract (`docs/cli.md`, "JSON contract"): a key is
+//! only added, and [`CONTRACT`] goes up when one is.
 //!
 //! Pure rendering: takes typed results from `farm` and returns `Value`s.
 
@@ -9,9 +16,20 @@ use std::path::Path;
 use serde_json::{Map, Value, json};
 
 use crate::farm::Stats;
+use crate::kinds;
 use crate::model::{Status, Task};
 use crate::rollup::Group;
 use crate::zone::Zone;
+
+/// The JSON contract's number (`yaks api`): bumped whenever a contract shape
+/// gains a key or changes, so a harness can test `contract >= N` once at start.
+/// Removing or renaming a key also needs a release note.
+pub const CONTRACT: u32 = 1;
+
+/// `yaks api --json`: the version and the contract number.
+pub fn api_value() -> Value {
+    json!({"version": env!("CARGO_PKG_VERSION"), "contract": CONTRACT})
+}
 
 fn status_str(s: Status) -> &'static str {
     match s {
@@ -22,9 +40,13 @@ fn status_str(s: Status) -> &'static str {
     }
 }
 
-/// Canonical JSON object for a task.
+/// Canonical JSON object for a yak: the common document keys (`kind`, `path`,
+/// `title`, `tags`, `fields`) and the yak's own. `extra` is the old name for
+/// the frontmatter `fields` does not repeat; kept for one release.
 pub fn task_value(t: &Task, zone: Zone) -> Value {
     let mut m = Map::new();
+    m.insert("kind".into(), json!(kinds::YAK.name));
+    m.insert("path".into(), json!(crate::query::yak_path(&t.id)));
     m.insert("status".into(), json!(status_str(t.status)));
     m.insert("id".into(), json!(t.id));
     m.insert("title".into(), json!(t.title));
@@ -42,9 +64,7 @@ pub fn task_value(t: &Task, zone: Zone) -> Value {
     if !t.depends_on.is_empty() {
         m.insert("depends_on".into(), json!(t.depends_on));
     }
-    if !t.tags.is_empty() {
-        m.insert("tags".into(), json!(t.tags));
-    }
+    m.insert("tags".into(), json!(t.tags));
     if let Some(s) = &t.source {
         m.insert("source".into(), json!(s));
     }
@@ -54,8 +74,11 @@ pub fn task_value(t: &Task, zone: Zone) -> Value {
     if let Some(n) = &t.needs {
         m.insert("needs".into(), json!(n));
     }
-    // Every other frontmatter field, parsed (`commit:`, `due:`, a hand-added
-    // key). One the parser can't read is left out here; it still round-trips.
+    // Every frontmatter field, parsed, as for every other kind. One the parser
+    // can't read is left out here; it still round-trips.
+    m.insert("fields".into(), t.doc.fields.to_json());
+    // The fields that are not built-in (`commit:`, `due:`, a hand-added key):
+    // what `fields` replaces, kept one release.
     if !t.extra().is_empty() {
         m.insert("extra".into(), t.extra().to_json());
     }
@@ -111,12 +134,14 @@ pub fn tasks_array(tasks: &[Task], zone: Zone) -> Value {
     Value::Array(tasks.iter().map(|t| task_value(t, zone)).collect())
 }
 
-/// JSON for a freshly created task: the canonical task object plus its
-/// on-disk file path, for scripting `create --json`.
-pub fn create_value(t: &Task, path: &Path, zone: Zone) -> Value {
+/// JSON for a freshly created task: the canonical task object plus `file`,
+/// its on-disk path on this machine, for scripting `create --json` (`path` is
+/// the farm-relative one, as for every document; before the contract it held
+/// the absolute path).
+pub fn create_value(t: &Task, file: &Path, zone: Zone) -> Value {
     let mut v = task_value(t, zone);
     if let Value::Object(m) = &mut v {
-        m.insert("path".into(), json!(path.display().to_string()));
+        m.insert("file".into(), json!(file.display().to_string()));
     }
     v
 }
@@ -166,7 +191,15 @@ pub fn show_value(t: &Task, children: &[Task], zone: Zone) -> Value {
         if !children.is_empty() {
             let kids: Vec<Value> = children
                 .iter()
-                .map(|c| json!({"id": c.id, "status": status_str(c.status), "title": c.title}))
+                .map(|c| {
+                    json!({
+                        "kind": kinds::YAK.name,
+                        "path": crate::query::yak_path(&c.id),
+                        "id": c.id,
+                        "status": status_str(c.status),
+                        "title": c.title,
+                    })
+                })
                 .collect();
             m.insert("children".into(), Value::Array(kids));
         }
@@ -226,9 +259,12 @@ pub fn doctor_array(issues: &[crate::farm::Issue]) -> Value {
     )
 }
 
-/// A dok for `--json`: path, kind, title, description (or null), herd (or
-/// null), every frontmatter field parsed under `fields`, and with `body` its
-/// markdown body.
+/// A document (dok, session note, source or release dok) for `--json`: its
+/// `kind`, farm-relative `path`, `type` (the document's own `type:`), `title`,
+/// `description` (or null), `herd` (or null), `tags`, every frontmatter field
+/// parsed under `fields`, and with `body` its markdown body. A source also
+/// has `media_type`, `resource` and `dir` (the stem of `path`, the old key of
+/// `source list --json`, kept one release).
 pub fn dok_value(p: &crate::doks::Dok, body: bool) -> Value {
     dok_value_hashed(p, body, None)
 }
@@ -236,7 +272,9 @@ pub fn dok_value(p: &crate::doks::Dok, body: bool) -> Value {
 /// [`dok_value`] with, when `hash` is given, the file's `hash` (the one
 /// `update --if-hash` checks) after `path`.
 pub fn dok_value_hashed(p: &crate::doks::Dok, body: bool, hash: Option<&str>) -> Value {
+    let kind = kinds::of_path(&p.path, Some(p)).unwrap_or(&kinds::DOK);
     let mut m = Map::new();
+    m.insert("kind".into(), json!(kind.name));
     m.insert("path".into(), json!(p.path));
     if let Some(h) = hash {
         m.insert("hash".into(), json!(h));
@@ -245,11 +283,32 @@ pub fn dok_value_hashed(p: &crate::doks::Dok, body: bool, hash: Option<&str>) ->
     m.insert("title".into(), json!(p.title()));
     m.insert("description".into(), json!(p.description()));
     m.insert("herd".into(), json!(p.herd()));
+    m.insert("tags".into(), json!(p.tags()));
     m.insert("fields".into(), p.fields.to_json());
+    if *kind == kinds::SOURCE {
+        m.insert(
+            "media_type".into(),
+            json!(p.str_field("media_type").unwrap_or_default()),
+        );
+        m.insert(
+            "resource".into(),
+            json!(crate::sources::resource_of(&p.fields)),
+        );
+        m.insert(
+            "dir".into(),
+            json!(p.path.strip_suffix(".md").unwrap_or(&p.path)),
+        );
+    }
     if body {
         m.insert("body".into(), json!(p.file_body()));
     }
     Value::Object(m)
+}
+
+/// A source as the document it is (its file, no body), for `source list`.
+pub fn source_value(s: &crate::sources::Source) -> Value {
+    let page = crate::doks::Dok::new(crate::sources::source_file(&s.dir), s.fields.clone(), "");
+    dok_value(&page, false)
 }
 
 pub fn print(v: &Value) -> anyhow::Result<()> {

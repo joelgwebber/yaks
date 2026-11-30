@@ -110,7 +110,9 @@ struct Cli {
     )]
     as_actor: Option<String>,
     /// Machine output (JSON), where the command has a JSON form; refused
-    /// where it has none.
+    /// where it has none. A document is one shape per kind (`kind`, `path`,
+    /// `title`, `tags`, `fields`, then the kind's own keys); `yaks api` says
+    /// the contract number.
     #[arg(long, global = true, help_heading = GLOBAL)]
     json: bool,
     #[command(subcommand)]
@@ -318,7 +320,8 @@ enum Command {
     Show {
         /// A yak id, or a document's farm path (a leading `/` is accepted).
         id: String,
-        /// Machine output: the yak's fields, body and notes.
+        /// Machine output: the document as every command prints it (a yak's
+        /// `notes` and `children` too, a document's `hash` and `body`).
         #[arg(long, help_heading = OUTPUT)]
         json: bool,
     },
@@ -601,7 +604,8 @@ enum Command {
     /// segments (`doks/topics`, `sources`, a herd such as `web`; repeatable;
     /// `--scope` is the old name), `--kind` keeps one of
     /// yaks, doks, sources or sessions (repeatable). `--json` prints
-    /// `[{path, kind, title, line, text}]`. Exits 1 when nothing matches, like
+    /// `[{kind, path, title, line, text, found_in}]` (`kind` is the document's;
+    /// `found_in` the old plural one). Exits 1 when nothing matches, like
     /// `grep`. `yaks search` is the quick yak-only lookup with the shared
     /// filters.
     Find {
@@ -678,6 +682,17 @@ enum Command {
         /// Store this name as the checkout's actor (`git config yaks.actor`).
         #[arg(long, value_name = "NAME")]
         set: Option<String>,
+    },
+    /// Print the yaks version and the `--json` contract number.
+    ///
+    /// The `--json` shapes of `docs/cli.md`'s "JSON contract" are only ever
+    /// added to; the contract number goes up each time one gains a key or
+    /// changes. A harness runs `yaks api --json` once at start and checks
+    /// `contract` against the number it was written for. Needs no farm.
+    Api {
+        /// Machine output: `{"version": "...", "contract": N}`.
+        #[arg(long, help_heading = OUTPUT)]
+        json: bool,
     },
     /// Internal: git's merge driver for yak files.
     ///
@@ -2558,6 +2573,19 @@ fn main() -> Result<()> {
     if let Command::Whoami { set } = &cli.command {
         return run_whoami(set.as_deref());
     }
+    // `api` reports this binary: no farm, no actor.
+    if let Command::Api { json } = &cli.command {
+        if *json {
+            json::print(&json::api_value())?;
+        } else {
+            println!(
+                "yaks {} (JSON contract {})",
+                skills::version(),
+                json::CONTRACT
+            );
+        }
+        return Ok(());
+    }
     // The CLI (never the TUI) says once when a write's actor was derived.
     if !matches!(cli.command, Command::Tui { .. }) {
         actor::warn_on_derived();
@@ -2833,7 +2861,12 @@ fn main() -> Result<()> {
             };
             match shown {
                 Some(shown) if json => {
-                    json::print(&json::show_value(&shown.task, &shown.children, zone))?
+                    let times = index::lookup::times(farm.root());
+                    json::print(&with_modified(
+                        json::show_value(&shown.task, &shown.children, zone),
+                        Some(&times),
+                        &query::yak_path(&shown.task.id),
+                    ))?
                 }
                 Some(shown) => render_show(&shown, zone),
                 None => {}
@@ -2910,6 +2943,7 @@ fn main() -> Result<()> {
         Command::Skills { .. } => unreachable!("skills is handled before opening a farm"),
         Command::Render { .. } => unreachable!("render is handled before opening a farm"),
         Command::Whoami { .. } => unreachable!("whoami is handled before opening a farm"),
+        Command::Api { .. } => unreachable!("api is handled before opening a farm"),
         Command::Private { .. } => unreachable!("private is handled before opening a farm"),
         Command::Land { .. } => unreachable!("land is handled before opening a farm"),
         Command::MergeDriver { .. } => {
@@ -3348,7 +3382,7 @@ fn main() -> Result<()> {
         Command::Next { filter, json } => {
             let rows = farm.next(build_spec(filter)?)?;
             if json {
-                json::print(&json::tasks_array(&rows, zone))?;
+                json::print(&stamped(&farm, json::tasks_array(&rows, zone)))?;
             } else if rows.is_empty() {
                 println!("No yaks ready to shave.");
             } else {
@@ -3361,7 +3395,7 @@ fn main() -> Result<()> {
         Command::Tangled { filter, json } => {
             let rows = farm.tangled(build_spec(filter)?)?;
             if json {
-                json::print(&json::tangled_array(&rows, zone))?;
+                json::print(&stamped(&farm, json::tangled_array(&rows, zone)))?;
             } else if rows.is_empty() {
                 println!("No tangled yaks.");
             } else {
@@ -3771,7 +3805,7 @@ fn main() -> Result<()> {
             json,
         } => {
             let rows = farm.inbox(build_spec(filter)?)?;
-            render_inbox(&rows, audience, json, zone)?;
+            render_inbox(&farm, &rows, audience, json, zone)?;
         }
         Command::Wait {
             filter,
@@ -3799,7 +3833,7 @@ fn main() -> Result<()> {
                 None => t.needs.is_some(),
             };
             match wait::wait_for(|| farm.inbox(spec.clone()), keep, &opts, &wait::RealClock)? {
-                Some(rows) => render_inbox(&rows, audience, json, zone)?,
+                Some(rows) => render_inbox(&farm, &rows, audience, json, zone)?,
                 None => {
                     let who = match audience {
                         Some(Audience::Human) => "awaiting a human",
@@ -3892,7 +3926,7 @@ fn main() -> Result<()> {
             let findings = check::run(&farm).ok().map(|f| f.len());
             let digest = tick::build(&tasks, inbox, regrow, findings, now, zone, within, dry_run);
             if json {
-                json::print(&tick::to_json(&digest))?;
+                json::print(&stamped(&farm, tick::to_json(&digest)))?;
             } else {
                 print!("{}", tick::render(&digest, |t| fmt_row(t, zone)));
             }
@@ -4080,13 +4114,15 @@ fn main() -> Result<()> {
             SourceAction::List { json } => {
                 let all = sources::list(farm.root());
                 if json {
+                    let times = index::lookup::times(farm.root());
                     json::print(&serde_json::Value::Array(
                         all.iter()
                             .map(|s| {
-                                serde_json::json!({
-                                    "dir": s.dir, "title": s.title, "media_type": s.media_type,
-                                    "resource": s.resource, "fields": s.fields.to_json(),
-                                })
+                                with_modified(
+                                    json::source_value(s),
+                                    Some(&times),
+                                    &sources::source_file(&s.dir),
+                                )
                             })
                             .collect(),
                     ))?;
@@ -5408,6 +5444,7 @@ enum Audience {
 /// `why`), or two text sections, "awaiting a human" and "awaiting an agent"
 /// (each agent row marked `answered` or `requested`).
 fn render_inbox(
+    farm: &Farm,
     rows: &[Task],
     audience: Option<Audience>,
     json: bool,
@@ -5423,7 +5460,7 @@ fn render_inbox(
         .collect();
     if json {
         let kept: Vec<&Task> = human.iter().chain(agent.iter()).copied().collect();
-        json::print(&json::inbox_array(&kept, zone))?;
+        json::print(&stamped(farm, json::inbox_array(&kept, zone)))?;
         return Ok(());
     }
     if human.is_empty() && agent.is_empty() {
@@ -5557,6 +5594,44 @@ fn with_modified(mut v: serde_json::Value, times: Option<&Times>, path: &str) ->
     v
 }
 
+/// `v` with `modified` on every yak object in it (any depth: `tick`'s sections
+/// hold yaks), so a yak is the same wherever a command prints it.
+fn stamped(farm: &Farm, mut v: serde_json::Value) -> serde_json::Value {
+    fn walk(v: &mut serde_json::Value, times: &Times) {
+        match v {
+            serde_json::Value::Array(a) => a.iter_mut().for_each(|x| walk(x, times)),
+            serde_json::Value::Object(m) => {
+                let yak = m.get("kind").and_then(|k| k.as_str()) == Some("yak");
+                if let (true, Some(p)) = (yak, m.get("path").and_then(|p| p.as_str())) {
+                    let at = times
+                        .get(p)
+                        .and_then(|s| chrono::DateTime::from_timestamp(*s, 0));
+                    if let Some(at) = at {
+                        let at = at.format("%Y-%m-%dT%H:%M:%SZ").to_string();
+                        m.insert("modified".into(), at.into());
+                    }
+                } else {
+                    m.values_mut().for_each(|x| walk(x, times));
+                }
+            }
+            _ => {}
+        }
+    }
+    walk(&mut v, &index::lookup::times(farm.root()));
+    v
+}
+
+/// The documents `rows` as `--json` rows: each as [`json::dok_value`] has it,
+/// with its `modified` time.
+fn dok_rows_json(farm: &Farm, rows: &[&doks::Dok]) -> serde_json::Value {
+    let times = index::lookup::times(farm.root());
+    serde_json::Value::Array(
+        rows.iter()
+            .map(|d| with_modified(json::dok_value(d, false), Some(&times), &d.path))
+            .collect(),
+    )
+}
+
 /// Order the yaks and (separately) the documents newest first by modified
 /// time; equal times and unknown ones keep their order.
 fn sort_newest(rows: &mut [Task], docs: &mut [query::Doc], times: Option<&Times>) {
@@ -5617,11 +5692,11 @@ fn render_mixed(
             .map(|t| with_modified(json::task_value(t, zone), times, &query::yak_path(&t.id)))
             .collect();
         for d in docs {
-            let mut v = json::dok_value(&d.dok, false);
-            if let serde_json::Value::Object(m) = &mut v {
-                m.insert("kind".into(), d.kind.name().into());
-            }
-            out.push(with_modified(v, times, &d.dok.path));
+            out.push(with_modified(
+                json::dok_value(&d.dok, false),
+                times,
+                &d.dok.path,
+            ));
         }
         return json::print(&serde_json::Value::Array(out));
     }
@@ -6099,9 +6174,7 @@ fn run_session(farm: &Farm, action: SessionAction) -> Result<()> {
                     .unwrap_or_default()
             };
             if json {
-                json::print(&serde_json::Value::Array(
-                    rows.iter().map(|d| json::dok_value(d, false)).collect(),
-                ))?;
+                json::print(&dok_rows_json(farm, &rows))?;
             } else if rows.is_empty() {
                 println!(
                     "{}",
@@ -6153,9 +6226,7 @@ fn run_dok(farm: &Farm, action: DokAction) -> Result<()> {
             let rows: Vec<&doks::Dok> =
                 all.iter().filter(|p| under(p, prefix.as_slice())).collect();
             if json {
-                json::print(&serde_json::Value::Array(
-                    rows.iter().map(|p| json::dok_value(p, false)).collect(),
-                ))?;
+                json::print(&dok_rows_json(farm, &rows))?;
             } else {
                 print_dok_rows(&rows);
             }
@@ -6409,9 +6480,7 @@ fn run_dok(farm: &Farm, action: DokAction) -> Result<()> {
                 .map(|d| &d.dok)
                 .collect();
             if json {
-                json::print(&serde_json::Value::Array(
-                    rows.iter().map(|p| json::dok_value(p, false)).collect(),
-                ))?;
+                json::print(&dok_rows_json(farm, &rows))?;
             } else {
                 print_dok_rows(&rows);
             }
@@ -6738,7 +6807,12 @@ fn show_document(farm: &Farm, path: &str, json: bool) -> Result<()> {
         std::process::exit(1);
     };
     if json {
-        json::print(&json::dok_value_hashed(&p, true, Some(&hash)))?;
+        let times = index::lookup::times(farm.root());
+        json::print(&with_modified(
+            json::dok_value_hashed(&p, true, Some(&hash)),
+            Some(&times),
+            &p.path,
+        ))?;
     } else {
         print!("{}", p.render());
         eprintln!("hash: {hash}");
@@ -6866,9 +6940,15 @@ fn run_attachment(farm: &Farm, action: AttachmentAction) -> Result<()> {
                 let items: Vec<serde_json::Value> = found
                     .iter()
                     .map(|a| {
+                        // `path` is the farm-relative one, `file` the one on this
+                        // machine (before the contract `path` held that).
+                        let dir = owner.attachment_dir().unwrap_or_default();
                         serde_json::json!({
+                            "kind": "attachment",
+                            "path": format!("{dir}/{}", a.name),
                             "name": a.name,
-                            "path": a.path.display().to_string(),
+                            "owner": label,
+                            "file": a.path.display().to_string(),
                         })
                     })
                     .collect();
@@ -6959,7 +7039,10 @@ fn run_dok_refs(farm: &Farm, path: &str, incoming: bool, json: bool) -> Result<(
             })
             .collect();
         let key = if incoming { "incoming" } else { "links" };
-        json::print(&serde_json::json!({ "path": path, "title": dok.title(), key: rows }))?;
+        let kind = kinds::of_path(&path, Some(&dok)).unwrap_or(&kinds::DOK);
+        json::print(&serde_json::json!({
+            "kind": kind.name, "path": path, "title": dok.title(), key: rows,
+        }))?;
         return Ok(());
     }
     println!("{path}  {}", dok.title());
@@ -7040,12 +7123,13 @@ fn doc_kind(path: &str) -> &'static str {
     }
 }
 
-/// `refs --incoming --json`: `{id, title, incoming: [...], docs: [...]}`. Each
-/// `incoming` object is a referring yak's `id`, `title`, `status`, `kind`
-/// (`child`/`depends`/`mention`), and for a mention `in` (`title`/`body`/
+/// `refs --incoming --json`: `{kind, path, id, title, incoming: [...], docs:
+/// [...]}`. Each `incoming` object is a referring yak's `kind`, `path`, `id`,
+/// `title`, `status`, `via` (`child`/`depends`/`mention`), and for a mention
+/// `in` (`title`/`body`/
 /// `note`) plus `line` (body) or `ts` and `actor` (note, `actor` may be null).
-/// Each `docs` object is a dok or session note that links the yak: `path`,
-/// `kind` (`dok`/`session`), `line` and `note` (the yak note's timestamp, or
+/// Each `docs` object is a dok or session note that links the yak: `kind`
+/// (`dok`/`session`), `path`, `line` and `note` (the yak note's timestamp, or
 /// null for a link to the yak itself).
 fn backrefs_json(r: &TaskBackRefs) -> serde_json::Value {
     use farm::BackRefVia;
@@ -7054,10 +7138,12 @@ fn backrefs_json(r: &TaskBackRefs) -> serde_json::Value {
         .iter()
         .map(|e| {
             let mut v = serde_json::json!({
+                "kind": kinds::YAK.name,
+                "path": query::yak_path(&e.id),
                 "id": e.id,
                 "title": e.title,
                 "status": e.status.as_str(),
-                "kind": e.via.kind(),
+                "via": e.via.kind(),
             });
             let m = v.as_object_mut().expect("object");
             match &e.via {
@@ -7083,14 +7169,21 @@ fn backrefs_json(r: &TaskBackRefs) -> serde_json::Value {
         .iter()
         .map(|d| {
             serde_json::json!({
-                "path": d.path,
                 "kind": doc_kind(&d.path),
+                "path": d.path,
                 "line": d.line,
                 "note": d.note,
             })
         })
         .collect();
-    serde_json::json!({ "id": r.id, "title": r.title, "incoming": incoming, "docs": docs })
+    serde_json::json!({
+        "kind": kinds::YAK.name,
+        "path": query::yak_path(&r.id),
+        "id": r.id,
+        "title": r.title,
+        "incoming": incoming,
+        "docs": docs,
+    })
 }
 
 fn commit_json(c: &farm::CommitRef) -> serde_json::Value {

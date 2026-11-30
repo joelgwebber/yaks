@@ -59,6 +59,9 @@ pub struct Hit {
     /// Farm-relative, `/`-separated.
     pub path: String,
     pub kind: Kind,
+    /// The kind of the document the line is in, as a document has it (`yak`,
+    /// `dok`, `session`, `source`, `release`): `kind` is where it was found.
+    pub document: &'static str,
     /// The yak's, dok's or source's title.
     pub title: String,
     /// 1-based line number in the file.
@@ -211,10 +214,12 @@ fn scan(root: &Path, kind: Kind, rel: &str, abs: &Path, search: &Search, hits: &
             } else {
                 title_of(root, kind, rel, &text)
             };
+            let document = document_kind(kind, rel, &text);
             for (line, at, l) in lines {
                 hits.push(Hit {
                     path: rel.to_string(),
                     kind,
+                    document,
                     title: title.clone(),
                     line,
                     text: snippet(l, at),
@@ -234,6 +239,7 @@ fn scan(root: &Path, kind: Kind, rel: &str, abs: &Path, search: &Search, hits: &
         hits.push(Hit {
             path: rel.to_string(),
             kind,
+            document: document_kind(kind, rel, &text),
             title,
             line: i + 1,
             text: snippet(line, at),
@@ -312,6 +318,19 @@ fn query_lines<'t>(
     out
 }
 
+/// The name of the document kind of the file at `rel` ([`Hit::document`]).
+fn document_kind(kind: Kind, rel: &str, text: &str) -> &'static str {
+    match kind {
+        Kind::Yaks => crate::kinds::YAK.name,
+        Kind::Sessions => crate::kinds::SESSION.name,
+        Kind::Sources => crate::kinds::SOURCE.name,
+        Kind::Doks => {
+            let dok = doks::Dok::parse(rel, text);
+            crate::kinds::of_path(rel, Some(&dok)).map_or(crate::kinds::DOK.name, |k| k.name)
+        }
+    }
+}
+
 /// The title shown on a file's group: a yak's, a dok's or session's, and for
 /// a source (its file, or a file beside it) the title in its file.
 fn title_of(root: &Path, kind: Kind, rel: &str, text: &str) -> String {
@@ -380,15 +399,24 @@ pub fn render_text(hits: &[Hit]) -> String {
     out
 }
 
-/// `[{path, kind, title, line, text}]`, `kind` being a `--kind` value.
+/// `[{kind, path, title, line, text, found_in}]`: the identity keys of the
+/// document the line is in (`kind` is its kind, singular, as every document
+/// has it; a yak's hit also has its `id`), then the line. `found_in` is the old
+/// `kind`, the plural `--kind` value, kept one release.
 pub fn to_json(hits: &[Hit]) -> Value {
     Value::Array(
         hits.iter()
             .map(|h| {
-                json!({
-                    "path": h.path, "kind": h.kind.name(), "title": h.title,
-                    "line": h.line, "text": h.text,
-                })
+                let mut v = json!({"kind": h.document, "path": h.path, "title": h.title});
+                if let Some((id, None)) = crate::links::yak_file_parts(&h.path)
+                    && h.kind == Kind::Yaks
+                {
+                    v["id"] = json!(id);
+                }
+                v["line"] = json!(h.line);
+                v["text"] = json!(h.text);
+                v["found_in"] = json!(h.kind.name());
+                v
             })
             .collect(),
     )

@@ -75,6 +75,7 @@ pub const GROUPS: &[(&str, &[&str])] = &[
             "weight",
             "lfs",
             "private",
+            "api",
             "rename-herd",
             "migrate",
             "merge",

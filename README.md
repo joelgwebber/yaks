@@ -137,6 +137,7 @@ with no JSON form).
 | `yaks dok define <kind> --field name=type[!]...` | write or extend a typed kind's `schemas/<kind>.md` (`!` = required; `--title`, `--description`, `--stale-after`; `--replace` to change an existing field's type) |
 | `yaks session note\|touched\|list\|promote` | session notes: a short account of a working session under `sessions/`, its `## Saved` written from the yak notes and doks you wrote; list the unreviewed and mark them reviewed (the `yaks-upkeep` skill) |
 | `yaks preflight [<id>...]` | read-only landing check: each shorn yak's `verify:` last PASSed, no invalid `status:` or duplicate id, no merge conflict in the farm; `--push-main` also checks `local` is the human's checkout |
+| `yaks api [--json]` | the yaks version and the `--json` contract number a harness checks at start (the shapes are in [`docs/cli.md`](docs/cli.md#json-contract)) |
 | `yaks whoami [--set <name>]` | the actor this checkout's notes are stamped with, and why; `--set` stores one per checkout, so fresh shells keep it |
 | `yaks brief <id> --as <name>` | print the worker brief for a yak: the actor prefix, the gate (`verify:`), how to finish, how to ask |
 | `yaks status [--check] [--json]` | the farm's uncommitted changes, one line per yak, and whether its branch is published / ahead / behind |
@@ -148,7 +149,7 @@ with no JSON form).
 | `yaks scan-ids [file]` | flag real yak-ids in text (file and/or stdin) — a leak check for a pre-commit / PR gate; exits non-zero if any are found |
 | `yaks tui` | open the interactive terminal UI |
 
-Add `--json` to any query command for machine-readable output. The
+Add `--json` to any query command for machine-readable output; the document shapes are a [contract](docs/cli.md#json-contract) (`yaks api --json` says which). The
 state-transition verbs (`shave`, `shorn`, `regrow`, `slaughter`, `revive`) plus
 `update` and `reparent` accept **multiple ids** and apply the same change to
 each. Every write takes `--as <actor>` to attribute the note, move or farm commit (falling back to

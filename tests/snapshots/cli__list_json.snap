@@ -1,9 +1,11 @@
 ---
 source: tests/cli.rs
-expression: "out.trim_end_matches('\\n')"
+expression: "run_untimed(&[\"list\", \"--json\"])"
 ---
 [
   {
+    "kind": "yak",
+    "path": "fix/yaks/fix-0001.md",
     "status": "hairy",
     "id": "fix-0001",
     "title": "Alpha task",
@@ -14,9 +16,23 @@ expression: "out.trim_end_matches('\\n')"
     "tags": [
       "core"
     ],
+    "fields": {
+      "id": "fix-0001",
+      "title": "Alpha task",
+      "status": "hairy",
+      "type": "task",
+      "priority": 2,
+      "created": "2026-01-01T00:00:00Z",
+      "updated": "2026-01-01T00:00:00Z",
+      "tags": [
+        "core"
+      ]
+    },
     "modified": "[time]"
   },
   {
+    "kind": "yak",
+    "path": "fix/yaks/fix-0004.md",
     "status": "hairy",
     "id": "fix-0004",
     "title": "Delta child",
@@ -28,9 +44,25 @@ expression: "out.trim_end_matches('\\n')"
     "depends_on": [
       "fix-0002"
     ],
+    "tags": [],
+    "fields": {
+      "id": "fix-0004",
+      "title": "Delta child",
+      "status": "hairy",
+      "type": "feature",
+      "priority": 2,
+      "created": "2026-01-04T00:00:00Z",
+      "updated": "2026-01-04T00:00:00Z",
+      "parent": "fix-0003",
+      "depends_on": [
+        "fix-0002"
+      ]
+    },
     "modified": "[time]"
   },
   {
+    "kind": "yak",
+    "path": "fix/yaks/fix-0005.md",
     "status": "hairy",
     "id": "fix-0005",
     "title": "Epsilon ready",
@@ -41,9 +73,24 @@ expression: "out.trim_end_matches('\\n')"
     "depends_on": [
       "fix-0003"
     ],
+    "tags": [],
+    "fields": {
+      "id": "fix-0005",
+      "title": "Epsilon ready",
+      "status": "hairy",
+      "type": "task",
+      "priority": 3,
+      "created": "2026-01-05T00:00:00Z",
+      "updated": "2026-01-05T00:00:00Z",
+      "depends_on": [
+        "fix-0003"
+      ]
+    },
     "modified": "[time]"
   },
   {
+    "kind": "yak",
+    "path": "fix/yaks/fix-0002.md",
     "status": "shaving",
     "id": "fix-0002",
     "title": "Beta: colon in title",
@@ -58,9 +105,27 @@ expression: "out.trim_end_matches('\\n')"
       "core",
       "ui"
     ],
+    "fields": {
+      "id": "fix-0002",
+      "title": "Beta: colon in title",
+      "status": "shaving",
+      "type": "feature",
+      "priority": 1,
+      "created": "2026-01-02T00:00:00Z",
+      "updated": "2026-01-02T00:00:00Z",
+      "depends_on": [
+        "fix-0001"
+      ],
+      "tags": [
+        "core",
+        "ui"
+      ]
+    },
     "modified": "[time]"
   },
   {
+    "kind": "yak",
+    "path": "fix/yaks/fix-0003.md",
     "status": "shorn",
     "id": "fix-0003",
     "title": "Gamma done",
@@ -68,7 +133,18 @@ expression: "out.trim_end_matches('\\n')"
     "priority": 3,
     "created": "2026-01-03T00:00:00Z",
     "updated": "2026-01-03T00:00:00Z",
+    "tags": [],
     "source": "https://github.com/acme/widgets/issues/9",
+    "fields": {
+      "id": "fix-0003",
+      "title": "Gamma done",
+      "status": "shorn",
+      "type": "bug",
+      "priority": 3,
+      "created": "2026-01-03T00:00:00Z",
+      "updated": "2026-01-03T00:00:00Z",
+      "source": "https://github.com/acme/widgets/issues/9"
+    },
     "description": "Wrapped up the gamma work.\n\n---\n▸ 2026-01-03T12:00:00Z\n\nVerified in staging.",
     "modified": "[time]"
   }

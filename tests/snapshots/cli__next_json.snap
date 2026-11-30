@@ -1,9 +1,11 @@
 ---
 source: tests/cli.rs
-expression: "run(&[\"next\", \"--json\"])"
+expression: "run_untimed(&[\"next\", \"--json\"])"
 ---
 [
   {
+    "kind": "yak",
+    "path": "fix/yaks/fix-0001.md",
     "status": "hairy",
     "id": "fix-0001",
     "title": "Alpha task",
@@ -13,9 +15,24 @@ expression: "run(&[\"next\", \"--json\"])"
     "updated": "2026-01-01T00:00:00Z",
     "tags": [
       "core"
-    ]
+    ],
+    "fields": {
+      "id": "fix-0001",
+      "title": "Alpha task",
+      "status": "hairy",
+      "type": "task",
+      "priority": 2,
+      "created": "2026-01-01T00:00:00Z",
+      "updated": "2026-01-01T00:00:00Z",
+      "tags": [
+        "core"
+      ]
+    },
+    "modified": "[time]"
   },
   {
+    "kind": "yak",
+    "path": "fix/yaks/fix-0005.md",
     "status": "hairy",
     "id": "fix-0005",
     "title": "Epsilon ready",
@@ -25,6 +42,20 @@ expression: "run(&[\"next\", \"--json\"])"
     "updated": "2026-01-05T00:00:00Z",
     "depends_on": [
       "fix-0003"
-    ]
+    ],
+    "tags": [],
+    "fields": {
+      "id": "fix-0005",
+      "title": "Epsilon ready",
+      "status": "hairy",
+      "type": "task",
+      "priority": 3,
+      "created": "2026-01-05T00:00:00Z",
+      "updated": "2026-01-05T00:00:00Z",
+      "depends_on": [
+        "fix-0003"
+      ]
+    },
+    "modified": "[time]"
   }
 ]

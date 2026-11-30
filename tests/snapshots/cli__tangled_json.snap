@@ -1,9 +1,11 @@
 ---
 source: tests/cli.rs
-expression: "run(&[\"tangled\", \"--json\"])"
+expression: "run_untimed(&[\"tangled\", \"--json\"])"
 ---
 [
   {
+    "kind": "yak",
+    "path": "fix/yaks/fix-0004.md",
     "status": "hairy",
     "id": "fix-0004",
     "title": "Delta child",
@@ -15,8 +17,23 @@ expression: "run(&[\"tangled\", \"--json\"])"
     "depends_on": [
       "fix-0002"
     ],
+    "tags": [],
+    "fields": {
+      "id": "fix-0004",
+      "title": "Delta child",
+      "status": "hairy",
+      "type": "feature",
+      "priority": 2,
+      "created": "2026-01-04T00:00:00Z",
+      "updated": "2026-01-04T00:00:00Z",
+      "parent": "fix-0003",
+      "depends_on": [
+        "fix-0002"
+      ]
+    },
     "unresolved_deps": [
       "fix-0002"
-    ]
+    ],
+    "modified": "[time]"
   }
 ]
