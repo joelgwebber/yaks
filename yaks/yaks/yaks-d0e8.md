@@ -5,7 +5,7 @@ status: shaving
 type: feature
 priority: 2
 created: '2026-11-30T00:04:42Z'
-updated: '2026-11-30T01:02:03Z'
+updated: '2026-11-30T01:02:04Z'
 tags:
 - doks
 - links
@@ -35,3 +35,20 @@ Notes: overlaps the document-substrate work (yaks-8fb0) and schema 11's sources-
 moved: hairy -> shaving
 
 [archive-evidence](yaks-d0e8/archive-evidence.txt)
+
+#### 2026-11-30T01:02:04Z
+
+*delta:Design archive approach for unindexed so · kind: checkpoint · branch: yaks-d0e8-archive*
+
+Decision (Joel): no `archived:` frontmatter stamp; other threads are reworking frontmatter, so keep this simple.
+
+Built on branch yaks-d0e8-archive (910e8425, pushed), not landed:
+
+- `src/archive.rs`, its own module on `links::parse`, pulldown-cmark and the store's writers; `main.rs` only gains the two commands, `farm.rs` two lock wrappers, `check.rs` the `archived-link` kind, `sources::resolve_dir` became pub(crate).
+- One lock, so one per-change commit for a batch (git sees renames).
+- Links: within the batch and to the archive follow; from live documents removed, text kept (pinned too); frontmatter entries dropped (`sources: []` when emptied); prose mentions listed; an archived dok's own relative links keep working.
+- `unarchive` restores; a restored document's links into the archive are removed; removed links are not restored.
+
+Evidence: `cargo test --release --no-fail-fast` (44 binaries, 0 failed, 3 new in tests/archive.rs), `cargo fmt --check`, clippy adds no warnings (147 before and after), the attached CLI run, and the TUI Doks view listing only live items. Docs: docs/cli.md (`archive` section, table row, `archived-link`), the yaks and yaks-research skills, the farm README text in migrate.rs.
+
+Not done: a `.archive/` link written in a dok's frontmatter by hand isn't checked by `archived-link` (it reads markdown links only). Hearth side (pin, agent policy) waits for the landing.
