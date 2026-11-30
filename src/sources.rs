@@ -26,7 +26,7 @@
 //!
 //! Saving the same content again (same sha256, on any day, whatever the
 //! title) returns the existing source: dedup reads the `sha256:` in each
-//! source's frontmatter, never a name, so a slug cannot hide a duplicate. `yaks promote` turns a yak's attachment into a source or
+//! source's frontmatter, never a name, so a slug cannot hide a duplicate. `yaks attachment promote` turns an attachment into a source or
 //! a page and rewrites the yak's link to it.
 
 use crate::fields::{Fields, Value};
@@ -885,7 +885,7 @@ fn add_report_on(root: &Path, req: &Request, today: &str) -> Result<(Saved, Repo
     // Provenance never carries a scratch path: `--url` and the title say
     // where it came from, and the file's name is all a description needs.
     let desc = match (&req.url, is_dir) {
-        _ if req.origin.is_some() => format!("Promoted from the yak attachment {local}"),
+        _ if req.origin.is_some() => format!("Promoted from the attachment {local}"),
         (Some(u), _) => format!("Saved copy of {u}"),
         (None, true) => format!("Snapshot of the directory {name} ({} files)", files.len()),
         (None, false) => format!("Snapshot of {name}"),

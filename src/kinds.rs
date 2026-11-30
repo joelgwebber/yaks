@@ -36,6 +36,11 @@ pub enum Cap {
     Rows,
     /// Where the document came from: `sources`, `generated`, who and where.
     Provenance,
+    /// Files of its own in a sibling directory (`<herd>/yaks/<id>/`,
+    /// `doks/x/` beside `doks/x.md`): `attach` and `attachment
+    /// list|rename|promote`. A source has none: its sibling directory holds
+    /// its original, which `source add --refresh` replaces.
+    Attachments,
 }
 
 impl Cap {
@@ -49,6 +54,7 @@ impl Cap {
             Cap::Freshness => "freshness",
             Cap::Rows => "table rows",
             Cap::Provenance => "provenance",
+            Cap::Attachments => "attachments",
         }
     }
 }
@@ -90,7 +96,13 @@ pub static YAK: Kind = Kind {
     name: "yak",
     path_rule: "<herd>/yaks/<id>.md (never moves)",
     identity: "its id, a short stable alias",
-    caps: &[Cap::Lifecycle, Cap::Notes, Cap::Deps, Cap::Recurrence],
+    caps: &[
+        Cap::Lifecycle,
+        Cap::Notes,
+        Cap::Deps,
+        Cap::Recurrence,
+        Cap::Attachments,
+    ],
     own_fields: &[
         "id",
         "title",
@@ -119,7 +131,7 @@ pub static DOK: Kind = Kind {
     name: "dok",
     path_rule: "doks/<kebab-path>.md or <herd>/doks/<kebab-path>.md",
     identity: "its farm path",
-    caps: &[Cap::Freshness, Cap::Rows, Cap::Provenance],
+    caps: &[Cap::Freshness, Cap::Rows, Cap::Provenance, Cap::Attachments],
     own_fields: DOK_FIELDS,
 };
 
@@ -128,7 +140,7 @@ pub static SESSION: Kind = Kind {
     name: "session",
     path_rule: "sessions/YYYY/MM/<actor>-<day>-<hhmm>-<slug>.md",
     identity: "its farm path",
-    caps: &[Cap::Provenance],
+    caps: &[Cap::Provenance, Cap::Attachments],
     own_fields: &[
         "type",
         "title",
@@ -183,7 +195,7 @@ pub static RELEASE: Kind = Kind {
     name: "release",
     path_rule: "doks/releases/<version>.md",
     identity: "its version",
-    caps: &[Cap::Freshness, Cap::Provenance],
+    caps: &[Cap::Freshness, Cap::Provenance, Cap::Attachments],
     // Its own fields (`version`, `tag`, `date`, `range`, `yanked`) are
     // `schemas/release.md`'s, written with the first release dok.
     own_fields: DOK_FIELDS,

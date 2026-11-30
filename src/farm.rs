@@ -12,6 +12,7 @@ use std::path::{Path, PathBuf};
 use anyhow::{Context, Result, bail};
 use chrono::Utc;
 
+use crate::address::Address;
 use crate::fields::{Fields, Value};
 use crate::filter::{self, FilterSpec};
 use crate::model::{NEEDS_AGENT, Status, Task, is_canonical_tag, normalize_tags};
@@ -67,6 +68,11 @@ pub fn locate_attachment(root: &Path, id: &str, name: &str) -> Option<FoundAttac
 /// source keeps them (`proj/.github/ci.yml`). `None` for a name that is not
 /// a safe path.
 pub fn attachment_path(root: &Path, id: &str, name: &str) -> Option<PathBuf> {
+    attachment_path_in(&store::artifact_dir(root, id), name)
+}
+
+/// [`attachment_path`] in the attachment directory `dir`, of any owner.
+fn attachment_path_in(dir: &Path, name: &str) -> Option<PathBuf> {
     let name = name.strip_suffix('/').unwrap_or(name);
     if name.is_empty()
         || name.contains('\\')
@@ -75,21 +81,31 @@ pub fn attachment_path(root: &Path, id: &str, name: &str) -> Option<PathBuf> {
     {
         return None;
     }
-    Some(store::artifact_dir(root, id).join(name))
+    Some(dir.join(name))
 }
 
 /// Every attachment of yak `id` in the farm at `root`, sorted by name.
 /// Only the files directly in its directory: an attached directory is one
 /// link, and its files are reached through it.
 pub fn list_attachments(root: &Path, id: &str) -> Vec<FoundAttachment> {
-    let Ok(rd) = std::fs::read_dir(store::artifact_dir(root, id)) else {
+    list_attachments_in(&store::artifact_dir(root, id), false)
+}
+
+/// The files directly in the attachment directory `dir`, sorted by name;
+/// with `docs_own`, not the `.md` files (beside a dok or session note those
+/// are documents of their own, never its attachments).
+fn list_attachments_in(dir: &Path, docs_own: bool) -> Vec<FoundAttachment> {
+    let Ok(rd) = std::fs::read_dir(dir) else {
         return Vec::new();
     };
     let mut out: Vec<FoundAttachment> = rd
         .flatten()
         .filter_map(|e| {
             let name = e.file_name().to_string_lossy().into_owned();
-            (!name.starts_with('.') && e.path().is_file()).then(|| FoundAttachment {
+            let keep = !name.starts_with('.')
+                && e.path().is_file()
+                && !(docs_own && name.ends_with(".md"));
+            keep.then(|| FoundAttachment {
                 name,
                 path: e.path(),
             })
@@ -97,6 +113,32 @@ pub fn list_attachments(root: &Path, id: &str) -> Vec<FoundAttachment> {
         .collect();
     out.sort_by(|a, b| a.name.cmp(&b.name));
     out
+}
+
+/// Every attachment of the yak or document `owner` (see
+/// [`list_attachments`]); empty for a kind without attachments.
+pub fn attachments_of(root: &Path, owner: &Address) -> Vec<FoundAttachment> {
+    match (owner, owner.attachment_dir()) {
+        (Address::Yak(id), _) => list_attachments(root, id),
+        (_, Some(dir)) => list_attachments_in(&root.join(dir), true),
+        (_, None) => Vec::new(),
+    }
+}
+
+/// [`locate_attachment`] for any owner: its attachment `name`, when it is a
+/// file there (a document's `.md` neighbour is a document, never this).
+pub fn locate_attachment_of(root: &Path, owner: &Address, name: &str) -> Option<FoundAttachment> {
+    match (owner, owner.attachment_dir()) {
+        (Address::Yak(id), _) => locate_attachment(root, id, name),
+        (_, Some(dir)) if !name.ends_with(".md") => {
+            let path = attachment_path_in(&root.join(dir), name)?;
+            path.is_file().then(|| FoundAttachment {
+                name: name.to_string(),
+                path,
+            })
+        }
+        _ => None,
+    }
 }
 
 /// The yaks in `tasks` carrying a `needs` value, whatever their status (a set
@@ -406,9 +448,9 @@ pub fn open_descendants(tasks: &[Task], id: &str) -> Vec<String> {
 /// Result of renaming an attachment in `.yaks/<id>/`.
 #[derive(Debug, PartialEq)]
 pub enum RenameAttachmentOutcome {
-    /// Renamed to `name`; `rewritten` yak files had links to it updated.
+    /// Renamed to `name`; `rewritten` documents had links to it updated.
     Renamed { name: String, rewritten: usize },
-    /// No yak with that id.
+    /// No yak with that id, or no document at that path.
     TaskNotFound,
     /// No such file under the yak's attachment directory.
     NoSuchAttachment(String),
@@ -1797,7 +1839,7 @@ impl Farm {
                     kind: IssueKind::MalformedTag,
                     message: format!(
                         "{} has tag {:?}; tags may not contain commas or spaces (would be [{}] \
-                         — `yaks dok set {} --set tags=...` to fix)",
+                         — `yaks update {} --set tags=...` to fix)",
                         p.path,
                         l,
                         normalize_tags([l]).join(", "),
@@ -2382,9 +2424,21 @@ impl Farm {
         crate::doks::load(&self.root, path)
     }
 
-    /// The dok at `path` with its content hash ([`crate::doks::text_hash`]).
-    pub fn dok_hashed(&self, path: &str) -> Result<Option<(crate::doks::Dok, String)>> {
-        crate::doks::load_hashed(&self.root, path)
+    /// Any farm document (a dok, session note, source or release dok) at
+    /// farm-relative `rel`, with its content hash ([`crate::doks::text_hash`]):
+    /// what `show <path>` prints. `Ok(None)`: no such file.
+    pub fn document_hashed(&self, rel: &str) -> Result<Option<(crate::doks::Dok, String)>> {
+        let rel = crate::doks::normalize(rel);
+        let path = self.root.join(&rel);
+        if !path.is_file() {
+            return Ok(None);
+        }
+        let text = std::fs::read_to_string(&path)
+            .with_context(|| format!("reading {}", path.display()))?;
+        Ok(Some((
+            crate::doks::Dok::parse(&rel, &text),
+            crate::doks::text_hash(&text),
+        )))
     }
 
     /// Create the dok at `path` (see [`crate::doks::new_dok`]) under the
@@ -2519,7 +2573,7 @@ impl Farm {
             if want != current {
                 anyhow::bail!(
                     "{} changed since it was read: its hash is {current}, not {want}; \
-                     nothing was written (`yaks dok show` for the current text and hash, \
+                     nothing was written (`yaks show <path>` for the current text and hash, \
                      then redo the edit)",
                     dok.path
                 );
@@ -2549,7 +2603,7 @@ impl Farm {
                 }
                 0 => anyhow::bail!(
                     "{}: --old text matches 0 times in the body; nothing was written \
-                     (it must match exactly once: `yaks dok show` for the current text)",
+                     (it must match exactly once: `yaks show <path>` for the current text)",
                     dok.path
                 ),
                 n => anyhow::bail!(
@@ -2657,23 +2711,34 @@ impl Farm {
         crate::schemas::define(&self.root, def)
     }
 
-    /// Move yak `id`'s attachment `name` out of the yak: into `sources/` as a
-    /// source (`to_dok: None`), or to a dok at `to_dok` (a markdown
-    /// attachment, given frontmatter when it has none). Every link to the
-    /// attachment, in any yak or dok, is rewritten to the new place. Under
-    /// the farm lock. Returns the new farm-relative path.
-    pub fn promote(
+    /// Move `owner`'s attachment `name` out of it: into `sources/` as a
+    /// source (`to_dok: None`), or, for a yak's markdown attachment, to a dok
+    /// at `to_dok` (given frontmatter when it has none). Every link to the
+    /// attachment, in any document, is rewritten to the new place. The owner
+    /// is a yak, or a dok, session note or release dok (`doks/x/<name>`).
+    /// Under the farm lock. Returns the new farm-relative path.
+    pub fn promote_of(
         &self,
-        id: &str,
+        owner: &Address,
         name: &str,
         to_dok: Option<&str>,
         actor: &str,
     ) -> Result<String> {
+        let Some(rel_dir) = owner.attachment_dir() else {
+            bail!("{}: {} has no attachments", owner.label(), owner.a_kind());
+        };
         let _mechanical = crate::autocommit::mechanical("promote");
         let _lock = store::lock(&self.root)?;
-        let Some(found) = locate_attachment(&self.root, id, name) else {
-            anyhow::bail!("{id}/{name}: no such attachment (`yaks attachment {id}` lists them)");
+        let label = owner.label();
+        let Some(found) = locate_attachment_of(&self.root, owner, name) else {
+            anyhow::bail!(
+                "{label}: no attachment {name} (`yaks attachment list {label}` lists them)"
+            );
         };
+        let Address::Yak(id) = owner else {
+            return self.promote_doc_attachment(&rel_dir, &found, to_dok, actor);
+        };
+        let id = id.as_str();
         let new_path = match to_dok {
             None => {
                 // `add` refuses a path inside the farm (cite it instead), so
@@ -2758,6 +2823,54 @@ impl Farm {
         Ok(new_path)
     }
 
+    /// [`Farm::promote_of`] for a document's attachment `found`, in its
+    /// attachment directory `rel_dir`: saved as a source, removed, and every
+    /// link to it rewritten to the source's file. The caller holds the lock.
+    fn promote_doc_attachment(
+        &self,
+        rel_dir: &str,
+        found: &FoundAttachment,
+        to_dok: Option<&str>,
+        actor: &str,
+    ) -> Result<String> {
+        let name = &found.name;
+        if to_dok.is_some() {
+            bail!("{name}: only a markdown attachment becomes a dok; promote it as a source");
+        }
+        let tmp = std::env::temp_dir().join(format!("yaks-promote-{}", std::process::id()));
+        std::fs::create_dir_all(&tmp)?;
+        let copy = tmp.join(name);
+        std::fs::copy(&found.path, &copy)?;
+        let old = format!("{rel_dir}/{name}");
+        let saved = crate::sources::add(
+            &self.root,
+            &crate::sources::Request {
+                path: copy,
+                title: Some(name.to_string()),
+                actor: actor.to_string(),
+                origin: Some(old.clone()),
+                ..Default::default()
+            },
+        );
+        let _ = std::fs::remove_dir_all(&tmp);
+        let new_path = crate::sources::source_file(saved?.dir());
+        std::fs::remove_file(&found.path)?;
+        let adir = self.root.join(rel_dir);
+        if std::fs::read_dir(&adir).is_ok_and(|mut d| d.next().is_none()) {
+            let _ = std::fs::remove_dir(&adir);
+        }
+        // A path move whose source is gone already: only references follow.
+        crate::relocate::run(
+            &self.root,
+            vec![crate::relocate::Move::Path {
+                old,
+                new: new_path.clone(),
+            }],
+            false,
+        )?;
+        Ok(new_path)
+    }
+
     /// Every markdown link in the farm that names the dok or file at
     /// farm-relative `path` (any rev or anchor), with where it sits.
     /// With `narrow` ([`crate::index::lookup::links_to`]) only the files the
@@ -2769,9 +2882,14 @@ impl Farm {
     ) -> Result<Vec<crate::links::Edge>> {
         let path = crate::doks::normalize(path);
         let skip = |p: &str| narrow.is_some_and(|n| n.skips(p));
+        // A source is linked by its bare id too (`/sources/<id>`): each link
+        // is read as the file it names ([`crate::locate::farm_file_in`]).
         Ok(crate::links::edges_among(&self.root, &skip)?
             .into_iter()
-            .filter(|e| crate::links::farm_path(&e.link).as_deref() == Some(path.as_str()))
+            .filter(|e| {
+                crate::links::farm_path(&e.link)
+                    .is_some_and(|p| crate::locate::farm_file_in(&self.root, &p) == path.as_str())
+            })
             .collect())
     }
 
@@ -2948,20 +3066,45 @@ impl Farm {
         old: &str,
         new: &str,
     ) -> Result<RenameAttachmentOutcome> {
+        self.rename_attachment_of(&Address::Yak(id.to_string()), old, new)
+    }
+
+    /// [`Farm::rename_attachment`] for any owner with attachments: a yak, or
+    /// a dok, session note or release dok by its farm path (its attachment
+    /// directory is the sibling `doks/x/` of `doks/x.md`). Refuses a `.md`
+    /// name on a document (it would read as another document), and a kind
+    /// without attachments (a source).
+    pub fn rename_attachment_of(
+        &self,
+        owner: &Address,
+        old: &str,
+        new: &str,
+    ) -> Result<RenameAttachmentOutcome> {
         use RenameAttachmentOutcome as R;
+        let Some(rel_dir) = owner.attachment_dir() else {
+            bail!("{}: {} has no attachments", owner.label(), owner.a_kind());
+        };
         let _mechanical = crate::autocommit::mechanical("rename-attachment");
         let _lock = store::lock(&self.root)?;
-        if store::load_task_by_id(&self.root, id)?.is_none() {
+        if !owner.exists(&self.root) {
             return Ok(R::TaskNotFound);
         }
-        let dir = store::artifact_dir(&self.root, id);
+        let doc = owner.yak().is_none();
+        let dir = self.root.join(&rel_dir);
         let src = dir.join(old);
-        if old.contains(['/', '\\']) || old.is_empty() || !src.is_file() {
+        if old.contains(['/', '\\'])
+            || old.is_empty()
+            || !src.is_file()
+            || (doc && old.ends_with(".md"))
+        {
             return Ok(R::NoSuchAttachment(old.to_string()));
         }
         let Some(name) = attachment_name(new, old) else {
             return Ok(R::Invalid(new.to_string()));
         };
+        if doc && name.ends_with(".md") {
+            return Ok(R::Invalid(new.to_string()));
+        }
         if name == old {
             return Ok(R::Unchanged);
         }
@@ -2969,16 +3112,19 @@ impl Farm {
         if dir.join(&name).exists() && !name.eq_ignore_ascii_case(old) {
             return Ok(R::Collision(name));
         }
-        let rewritten = crate::relocate::run(
-            &self.root,
-            vec![crate::relocate::Move::Attachment {
-                id: id.to_string(),
+        let mv = match owner {
+            Address::Yak(id) => crate::relocate::Move::Attachment {
+                id: id.clone(),
                 old: old.to_string(),
                 new: name.clone(),
-            }],
-            false,
-        )?
-        .len();
+            },
+            Address::Doc { .. } => crate::relocate::Move::DocAttachment {
+                dir: rel_dir,
+                old: old.to_string(),
+                new: name.clone(),
+            },
+        };
+        let rewritten = crate::relocate::run(&self.root, vec![mv], false)?.len();
         Ok(R::Renamed { name, rewritten })
     }
 
@@ -5557,8 +5703,13 @@ mod tests {
         assert!(t.contains("[again](yak-0001/b.png#x)"), "{t}");
 
         // Promoting the document to a dok keeps its parts reachable.
-        farm.promote("yak-0001", "evidence.md", Some("doks/ev.md"), "t")
-            .unwrap();
+        farm.promote_of(
+            &Address::Yak("yak-0001".into()),
+            "evidence.md",
+            Some("doks/ev.md"),
+            "t",
+        )
+        .unwrap();
         let dok = std::fs::read_to_string(root.join("doks/ev.md")).unwrap();
         // In a dok, an attachment is linked from the farm root.
         assert!(dok.contains("![crop](/yak/yaks/yak-0001/b.png)"), "{dok}");

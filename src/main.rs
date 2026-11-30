@@ -5,6 +5,7 @@
 //! --json). Tasks live as markdown files in a farm on its own branch; status is a frontmatter field.
 
 mod actor;
+mod address;
 mod autocommit;
 mod branchfarm;
 mod branchlog;
@@ -66,6 +67,7 @@ use anyhow::{Context, Result};
 use clap::{Args, Parser, Subcommand};
 use std::env;
 
+use address::Address;
 use farm::{
     AttachOutcome, Commits, CreateOutcome, DepOutcome, Farm, Issue, IssueKind, LogEntry,
     MergeOutcome, MoveOutcome, NewTask, OpenError, Pickup, RefKind, RenameAttachmentOutcome,
@@ -221,8 +223,16 @@ enum Command {
         #[arg(long)]
         json: bool,
     },
-    /// Show one task by id.
+    /// Show one yak by id, or any farm document by its path.
+    ///
+    /// A document (`doks/x.md`, `sessions/2026/11/n.md`, `sources/<id>`, a
+    /// release dok) prints its file text, with its hash on stderr as
+    /// `hash: <h>` (a `hash` field in `--json`, which parses its fields): pass
+    /// it to `update <path> --if-hash`. The hash is the first 12 hex digits
+    /// of the sha256 of the file's bytes. `dok show <path>` is the old
+    /// spelling.
     Show {
+        /// A yak id, or a document's farm path (a leading `/` is accepted).
         id: String,
         #[arg(long)]
         json: bool,
@@ -237,9 +247,10 @@ enum Command {
     /// id is reported on stderr and the exit status is non-zero (known ids are
     /// still printed). Give ids or filter flags, not both. With neither, print
     /// the farm root this command resolved (the farm branch's worktree when
-    /// the farm is a branch): which farm am I on?
+    /// the farm is a branch): which farm am I on? A document's farm path
+    /// (`doks/x.md`, `sources/<id>`) prints its file's absolute path.
     Path {
-        /// Yak ids to resolve.
+        /// Yak ids or document farm paths to resolve.
         ids: Vec<String>,
         #[command(flatten)]
         filter: FilterFlags,
@@ -254,9 +265,11 @@ enum Command {
     /// any formal reference that dangles is flagged. With --incoming, list the
     /// yaks that point at it instead, then the doks and session notes that
     /// link it (or one of its notes: `<id>#<ts>`), with path and line. Given
-    /// a dok path (`doks/x.md`) instead of an id, `--incoming` lists the yaks and doks that link to it, and
-    /// plain `refs` the links the dok holds.
+    /// a document's farm path (`doks/x.md`, a session note, `sources/<id>`)
+    /// instead of an id, `--incoming` lists the yaks and documents that link
+    /// to it, and plain `refs` the links the document holds.
     Refs {
+        /// A yak id, or a document's farm path.
         id: String,
         /// Incoming references: every yak whose `parent:` or `depends_on:` names
         /// this one, or whose title, description or a note mentions its id (whole
@@ -343,6 +356,8 @@ enum Command {
     /// files go in its sibling directory (`doks/x/`) and the link appended to
     /// its body goes down into it (`![name](x/<file>)`). `--note` and `.md`
     /// files are refused there; `yaks mv` takes the directory with its dok.
+    /// A source has no attachments (its sibling directory is its original):
+    /// refused.
     ///
     /// A directory attaches with its layout, under its own name
     /// (`<id>/<dir>/...`), in one write, and one link names it
@@ -380,28 +395,27 @@ enum Command {
         #[arg(long = "as")]
         as_actor: Option<String>,
     },
-    /// Rename a yak's attachment and rewrite every link to it.
-    ///
-    /// Renames the attachment in `<herd>/yaks/<id>/` and rewrites every
-    /// link to it across the farm (the link text follows the new stem, and
-    /// the `!` of an image link follows the new extension). NEW is sanitized
-    /// and keeps OLD's extension if it omits one; refuses to overwrite an
-    /// existing attachment.
+    /// The old spelling of `attachment rename <owner> <old> <new>`.
+    #[command(hide = true)]
     RenameAttachment {
         id: String,
-        /// Current filename under `<herd>/yaks/<id>/`.
         old: String,
-        /// New filename (e.g. `login-page`, becomes `login-page.png`).
         new: String,
     },
-    /// Find a yak's attachments (their absolute paths).
+    /// List, rename or promote the attachments of a yak or document.
     ///
-    /// With no FILE, lists the absolute path of each attachment of the yak.
-    /// With FILE, prints that one's absolute path, or exits 1 when the yak
-    /// has no such attachment. Read-only.
+    /// The owner is a yak id or the farm path of a dok, session note or
+    /// release dok (a source has no attachments). A yak's attachments are in
+    /// `<herd>/yaks/<id>/`, a document's in its sibling directory (`doks/x/`
+    /// beside `doks/x.md`). `attachment <owner> [<file>]` is the old
+    /// spelling of `attachment list`.
+    #[command(args_conflicts_with_subcommands = true)]
     Attachment {
-        id: String,
-        /// An attachment filename under `<herd>/yaks/<id>/` (as in its link).
+        #[command(subcommand)]
+        action: Option<AttachmentAction>,
+        /// (Old spelling) the owner: a yak id or a document's farm path.
+        id: Option<String>,
+        /// (Old spelling) one attachment's file name.
         file: Option<String>,
         #[arg(long)]
         json: bool,
@@ -608,7 +622,7 @@ enum Command {
     /// map of `schemas/yak.md` in a farm from before it), applied to every
     /// kind of document: yaks, doks, session notes and sources. Tags in use
     /// that the vocabulary does not list follow, marked as such. Pick from
-    /// these before inventing one; `create`, `update` and `dok set` warn about
+    /// these before inventing one; `create`, `update` and `dok new` warn about
     /// a tag that is not here (the write still goes ahead).
     Tags {
         /// Emit `[{tag, description, yaks, doks, sessions, sources, known}]`.
@@ -710,7 +724,16 @@ enum Command {
     /// Update fields, tags, or append a timestamped note.
     ///
     /// Accepts multiple ids; the same edit is applied to each.
+    ///
+    /// Given a dok's farm path (`doks/x.md`, a release dok), it edits the dok
+    /// as `dok set` did: `--set`/`--unset` any field, `--title`, `--type`,
+    /// `--add-tag`/`--remove-tag`, `--description` (the whole body: a dok has
+    /// no notes), or one exact piece of the body with `--old`/`--new`, and
+    /// prints the file's new hash (`hash: <h>`) for `--if-hash`. The yak-only
+    /// flags (`--priority`, `--note`, `--due`, ...) are refused there. A
+    /// session note or source is written by yaks: refused.
     Update {
+        /// Yak ids, or a dok's farm path.
         #[arg(required = true, num_args = 1..)]
         ids: Vec<String>,
         #[arg(long)]
@@ -807,6 +830,34 @@ enum Command {
         /// never implies ownership. `yaks whoami` shows which one applies.
         #[arg(long = "as")]
         as_actor: Option<String>,
+        /// A dok: refuse (exit 1, nothing written) unless the file's hash is
+        /// this one, as `show` or the last `update` reported it, so an edit
+        /// built from a stale read is not written over a newer body.
+        #[arg(long = "if-hash", value_name = "HASH")]
+        if_hash: Option<String>,
+        /// A dok: replace this exact text of the body (with `--new`). It must
+        /// match exactly once, else nothing is written. `-` reads stdin;
+        /// trailing newlines are dropped.
+        #[arg(long, conflicts_with_all = ["description", "description_file"])]
+        old: Option<String>,
+        /// Read the `--old` text from this file (`-` is stdin).
+        #[arg(
+            long = "old-file",
+            value_name = "PATH",
+            conflicts_with_all = ["old", "description", "description_file"]
+        )]
+        old_file: Option<String>,
+        /// A dok: what replaces the `--old` text (`''` deletes it). `-` reads
+        /// stdin.
+        #[arg(long, conflicts_with_all = ["description", "description_file"])]
+        new: Option<String>,
+        /// Read the `--new` text from this file (`-` is stdin).
+        #[arg(
+            long = "new-file",
+            value_name = "PATH",
+            conflicts_with_all = ["new", "description", "description_file"]
+        )]
+        new_file: Option<String>,
     },
     /// Block a yak on a human decision and record the question.
     ///
@@ -1265,18 +1316,28 @@ enum Command {
         #[arg(long)]
         yes: bool,
     },
-    /// Move a dok and rewrite every link to it, in every yak, markdown
-    /// attachment, dok, session note and source.
+    /// Move a dok, or rename a yak's id, and rewrite every link to it.
     ///
-    /// Links are rewritten to the farm-root form (`/doks/new/path.md`),
+    /// Every yak, markdown attachment, dok, session note and source is
+    /// rewritten. Links are rewritten to the farm-root form (`/doks/new/path.md`),
     /// keeping their `#anchor` (a pinned `@rev` link keeps naming the old
     /// path at that commit), and so are link-typed frontmatter fields
     /// (`sources:`, `part_of:`, a schema's `link` fields). The dok's attachment directory
     /// (`doks/x/` beside `doks/x.md`) moves with it and links into it
     /// follow; refused if that directory also holds doks. `--dry-run` lists
     /// what would change.
+    ///
+    /// Given a yak id, `mv <id> <new-id>` renames the yak: its file, its id
+    /// and every reference to it across the farm (parent and depends_on,
+    /// every link to the yak, its notes and attachments in any form, in
+    /// yaks, markdown attachments, doks, session notes and sources, and bare
+    /// id mentions in prose). `rename` is the old spelling. A session note or
+    /// source does not move: yaks names them.
+    #[command(alias = "rename")]
     Mv {
+        /// A yak id, or the farm path of a dok.
         from: String,
+        /// The yak's new id, or the dok's new farm path.
         to: String,
         #[arg(long)]
         dry_run: bool,
@@ -1308,9 +1369,8 @@ enum Command {
         #[command(subcommand)]
         action: SessionAction,
     },
-    /// Move a yak's attachment into the farm's knowledge: a source, or (a
-    /// markdown attachment, with `--dok <path>`) a dok. Every link to the
-    /// attachment is rewritten to the new place.
+    /// The old spelling of `attachment promote`.
+    #[command(hide = true)]
     Promote {
         /// The attachment, `<id>/<file>` (as the yak links it).
         attachment: String,
@@ -1408,20 +1468,6 @@ enum Command {
         /// Actually apply the mutation. Without it, this is a dry run.
         #[arg(long)]
         commit: bool,
-    },
-    /// Rename a yak, updating its file, id and every reference to it.
-    ///
-    /// References are rewritten across the farm: parent and depends_on,
-    /// every link to the yak, its notes and attachments in any form (short
-    /// id, `/<herd>/yaks/<id>.md` path, `<id>/<file>`), in yaks, markdown
-    /// attachments, doks, session notes and sources, and bare id mentions in
-    /// prose.
-    Rename {
-        old: String,
-        new: String,
-        /// Preview the change without writing anything.
-        #[arg(long)]
-        dry_run: bool,
     },
     /// Rename a whole herd: move every yak to a new id prefix.
     ///
@@ -2108,6 +2154,52 @@ enum SourceAction {
     },
 }
 
+/// `yaks attachment`: one group for every owner kind with attachments.
+#[derive(Subcommand)]
+enum AttachmentAction {
+    /// The absolute path of each attachment (or of the one FILE names: exit
+    /// 1 when there is no such attachment). Only the files directly in the
+    /// attachment directory: an attached directory is reached through its
+    /// link. Read-only.
+    List {
+        /// A yak id, or a dok's, session note's or release dok's farm path.
+        owner: String,
+        /// One attachment's file name (as in its link).
+        file: Option<String>,
+        #[arg(long)]
+        json: bool,
+    },
+    /// Rename an attachment and rewrite every link to it across the farm
+    /// (the link text follows the new stem, and the `!` of an image link
+    /// follows the new extension). NEW is sanitized and keeps OLD's
+    /// extension if it omits one; refuses to overwrite an existing
+    /// attachment, and a `.md` name beside a document (it would read as
+    /// another document). `rename-attachment` is the old spelling.
+    Rename {
+        /// A yak id, or a dok's, session note's or release dok's farm path.
+        owner: String,
+        /// The current file name.
+        old: String,
+        /// The new file name (e.g. `login-page`, becomes `login-page.png`).
+        new: String,
+    },
+    /// Move an attachment into the farm's knowledge: a source, or (a yak's
+    /// markdown attachment, with `--dok <path>`) a dok. Every link to the
+    /// attachment is rewritten to the new place. `promote <id>/<file>` is
+    /// the old spelling (`session promote` is another command).
+    Promote {
+        /// A yak id, or a dok's, session note's or release dok's farm path.
+        owner: String,
+        /// The attachment's file name.
+        file: String,
+        /// Make it a dok at this path (`doks/topics/x.md`) instead of a source.
+        #[arg(long)]
+        dok: Option<String>,
+        #[arg(long = "as")]
+        as_actor: Option<String>,
+    },
+}
+
 #[derive(Subcommand)]
 enum DokAction {
     /// List doks: path, type and title, sorted by path, each followed by its
@@ -2119,10 +2211,9 @@ enum DokAction {
         #[arg(long)]
         json: bool,
     },
-    /// Print one dok: its file text, or `--json` with fields parsed. The
-    /// file's hash goes to stderr as `hash: <h>` (a `hash` field in
-    /// `--json`): pass it to `dok set --if-hash`. It is the first 12 hex
-    /// digits of the sha256 of the file's bytes.
+    /// The old spelling of `yaks show <path>` (doks only): the file text, or
+    /// `--json` with fields parsed, its hash on stderr as `hash: <h>`.
+    #[command(hide = true)]
     Show {
         path: String,
         #[arg(long)]
@@ -2149,11 +2240,10 @@ enum DokAction {
         #[arg(long = "body-file", value_name = "PATH")]
         body_file: Option<String>,
     },
-    /// Set or remove frontmatter fields of a dok, replace its body, or
-    /// replace one exact piece of it (`--old`/`--new`). Prints the file's
-    /// new hash (`hash: <h>`, as `dok show` reports it: the first 12 hex
-    /// digits of the sha256 of the file's bytes), so a second edit can
-    /// chain on it with `--if-hash`.
+    /// The old spelling of `yaks update <path>`, with `--body` for
+    /// `--description`: set or remove a dok's fields, replace its body, or
+    /// one exact piece of it (`--old`/`--new`); prints the new hash.
+    #[command(hide = true)]
     Set {
         path: String,
         /// `key=value` (repeatable); an empty value removes the field.
@@ -2169,7 +2259,7 @@ enum DokAction {
         #[arg(long = "body-file", value_name = "PATH")]
         body_file: Option<String>,
         /// Refuse (exit 1, nothing written) unless the file's hash is this
-        /// one, as `dok show` or the last `dok set` reported it: an edit
+        /// one, as `show` or the last `update` reported it: an edit
         /// built from a stale read is not written over a newer body.
         #[arg(long = "if-hash", value_name = "HASH")]
         if_hash: Option<String>,
@@ -2648,14 +2738,25 @@ fn main() -> Result<()> {
             render_log(&entries, json)?;
         }
         Command::Show { id, json } => {
-            let Some(shown) = farm.show(&id)? else {
-                eprintln!("no such task: {id}");
-                std::process::exit(1);
+            let shown = match address::parse(farm.root(), &id)? {
+                Address::Doc { rel, .. } => {
+                    show_document(&farm, &rel, json)?;
+                    None
+                }
+                Address::Yak(id) => match farm.show(&id)? {
+                    Some(s) => Some(s),
+                    None => {
+                        eprintln!("no such task: {id}");
+                        std::process::exit(1);
+                    }
+                },
             };
-            if json {
-                json::print(&json::show_value(&shown.task, &shown.children, zone))?;
-            } else {
-                render_show(&shown, zone);
+            match shown {
+                Some(shown) if json => {
+                    json::print(&json::show_value(&shown.task, &shown.children, zone))?
+                }
+                Some(shown) => render_show(&shown, zone),
+                None => {}
             }
         }
         Command::Path { ids, filter, all } => {
@@ -2671,7 +2772,6 @@ fn main() -> Result<()> {
                 std::process::exit(code);
             }
         }
-        Command::Rename { old, new, dry_run } => report_rename(farm.rename(&old, &new, dry_run)?),
         Command::RenamePrefix { old, new, dry_run } => {
             report_rename(farm.rename_prefix(&old, &new, dry_run)?)
         }
@@ -2735,8 +2835,11 @@ fn main() -> Result<()> {
         Command::MergeDriver { .. } => {
             unreachable!("merge-driver is handled before opening a farm")
         }
-        Command::Refs { id, incoming, json } if doks::is_dok_path(&doks::normalize(&id)) => {
-            run_dok_refs(&farm, &id, incoming, json)?
+        Command::Refs { id, incoming, json } if id.contains('/') || id.ends_with(".md") => {
+            match address::parse(farm.root(), &id)? {
+                Address::Doc { rel, .. } => run_dok_refs(&farm, &rel, incoming, json)?,
+                Address::Yak(y) => run_yak_refs(&farm, &y, incoming, json)?,
+            }
         }
         Command::Peek { link, context } => {
             let cwd = env::current_dir()?;
@@ -2860,38 +2963,24 @@ fn main() -> Result<()> {
             let new = autocommit::revert(farm.root(), &shas)?;
             println!("Undid {} commit(s) as {new}", shas.len());
         }
-        Command::Mv { from, to, dry_run } => {
-            let changed = farm.dok_move(&from, &to, dry_run)?;
-            let verb = if dry_run { "Would move" } else { "Moved" };
-            println!(
-                "{verb} {} -> {}",
-                doks::normalize(&from),
-                doks::normalize(&to)
-            );
-            for (doc, n) in &changed {
-                let s = if *n == 1 { "" } else { "s" };
-                println!("  {doc}: {n} link{s}");
+        Command::Mv { from, to, dry_run } => match address::parse(farm.root(), &from)? {
+            Address::Yak(id) => report_rename(farm.rename(&id, &to, dry_run)?),
+            Address::Doc { rel, kind } if is_dok_kind(kind) => {
+                let changed = farm.dok_move(&rel, &to, dry_run)?;
+                let verb = if dry_run { "Would move" } else { "Moved" };
+                println!("{verb} {rel} -> {}", doks::normalize(&to));
+                for (doc, n) in &changed {
+                    let s = if *n == 1 { "" } else { "s" };
+                    println!("  {doc}: {n} link{s}");
+                }
             }
-        }
-        Command::Refs {
-            id,
-            incoming: true,
-            json,
-        } => match farm.backrefs(&id, index::lookup::mentions(farm.root(), &id).as_ref())? {
-            None => {
-                eprintln!("no such task: {id}");
-                std::process::exit(1);
-            }
-            Some(r) if json => json::print(&backrefs_json(&r))?,
-            Some(r) => render_backrefs(&r),
+            other => anyhow::bail!(
+                "{}: {} keeps the path yaks gave it; mv moves yaks and doks",
+                other.label(),
+                other.a_kind()
+            ),
         },
-        Command::Refs { id, .. } => match farm.refs(&id)? {
-            None => {
-                eprintln!("no such task: {id}");
-                std::process::exit(1);
-            }
-            Some(r) => render_refs(&r),
-        },
+        Command::Refs { id, incoming, json } => run_yak_refs(&farm, &id, incoming, json)?,
         Command::Commits { id, fetch, json } => {
             match farm.commits(&id, &env::current_dir()?, fetch)? {
                 None => {
@@ -3078,12 +3167,21 @@ fn main() -> Result<()> {
                 eprintln!("error: --caption captions an image; a directory is linked by name");
                 std::process::exit(1);
             }
-            // A yak id is flat; a dok or session note is a farm path.
-            let is_doc = id.contains('/') || id.ends_with(".md");
+            let owner = address::parse(farm.root(), &id)?;
+            let Some(dir) = owner.attachment_dir() else {
+                anyhow::bail!(
+                    "{}: {} has no attachments (its sibling directory is its original); \
+                     cite it from a dok or a yak instead",
+                    owner.label(),
+                    owner.a_kind()
+                );
+            };
+            let is_doc = owner.yak().is_none();
             if is_doc && note.is_some() {
                 eprintln!("error: a dok or session note has no notes log; --note is for a yak");
                 std::process::exit(1);
             }
+            let id = owner.label().to_string();
             let outcome = if is_doc {
                 farm.attach_doc_many(&id, &files, !no_link, caption.as_deref())?
             } else {
@@ -3100,15 +3198,8 @@ fn main() -> Result<()> {
                     std::process::exit(1);
                 }
                 AttachOutcome::Attached(n) => {
-                    // Farm-relative (schema 9 dropped the `.yaks/` root).
-                    let dir = if is_doc {
-                        let rel = doks::normalize(&id);
-                        std::path::PathBuf::from(rel.strip_suffix(".md").unwrap_or(&rel))
-                    } else {
-                        store::artifact_dir(std::path::Path::new(""), &id)
-                    };
                     let linked = if no_link { ", not linked" } else { "" };
-                    println!("attached {n} to {id} ({}{linked})", dir.display());
+                    println!("attached {n} to {id} ({dir}{linked})");
                     // What a directory's walk left out, as `source add` says it.
                     if !dir_skipped.is_empty() {
                         println!("{}", sources::skipped_summary(&dir_skipped));
@@ -3127,66 +3218,28 @@ fn main() -> Result<()> {
                 }
             }
         }
-        Command::RenameAttachment { id, old, new } => {
-            match farm.rename_attachment(&id, &old, &new)? {
-                RenameAttachmentOutcome::Renamed { name, rewritten } => println!(
-                    "renamed {old} -> {name} on {id} ({}); \
-                     links rewritten in {rewritten} document(s)",
-                    attachment_display(&farm, &id, &name)
-                ),
-                RenameAttachmentOutcome::Unchanged => println!("{old}: name unchanged"),
-                refused => {
-                    let why = match refused {
-                        RenameAttachmentOutcome::TaskNotFound => format!("no such task: {id}"),
-                        RenameAttachmentOutcome::NoSuchAttachment(n) => {
-                            format!(
-                                "no attachment {n} on {id} ({})",
-                                attachment_display(&farm, &id, "")
-                            )
-                        }
-                        RenameAttachmentOutcome::Invalid(n) => {
-                            format!("invalid attachment name: {n:?}")
-                        }
-                        RenameAttachmentOutcome::Collision(n) => {
-                            format!("{id} already has an attachment named {n}")
-                        }
-                        _ => unreachable!("handled above"),
-                    };
-                    eprintln!("error: {why}");
-                    std::process::exit(1);
+        Command::RenameAttachment { id, old, new } => run_attachment(
+            &farm,
+            AttachmentAction::Rename {
+                owner: id,
+                old,
+                new,
+            },
+        )?,
+        Command::Attachment {
+            action,
+            id,
+            file,
+            json,
+        } => {
+            let action = match (action, id) {
+                (Some(a), _) => a,
+                (None, Some(owner)) => AttachmentAction::List { owner, file, json },
+                (None, None) => {
+                    anyhow::bail!("name a subcommand: `attachment list|rename|promote <owner> ...`")
                 }
-            }
-        }
-        Command::Attachment { id, file, json } => {
-            let found = match &file {
-                Some(f) => farm::locate_attachment(farm.root(), &id, f)
-                    .into_iter()
-                    .collect(),
-                None => farm::list_attachments(farm.root(), &id),
             };
-            if json {
-                let items: Vec<serde_json::Value> = found
-                    .iter()
-                    .map(|a| {
-                        serde_json::json!({
-                            "name": a.name,
-                            "path": a.path.display().to_string(),
-                        })
-                    })
-                    .collect();
-                println!("{}", serde_json::to_string_pretty(&items)?);
-            } else {
-                for a in &found {
-                    println!("{}", a.path.display());
-                }
-            }
-            if found.is_empty() {
-                match &file {
-                    Some(f) => eprintln!("no attachment {f} on {id}"),
-                    None => eprintln!("no attachments on {id}"),
-                }
-                std::process::exit(1);
-            }
+            run_attachment(&farm, action)?
         }
         Command::ScanIds { file, json } => {
             let text = read_scan_input(file.as_deref())?;
@@ -3383,44 +3436,135 @@ fn main() -> Result<()> {
             meta,
             commit,
             as_actor,
+            if_hash,
+            old,
+            old_file,
+            new,
+            new_file,
         } => {
-            warn_unknown_tags(farm.root(), &add_tag);
-            // The sugar flags go first, so a later `--set due=...` wins.
-            let mut fields = due_every_fields(due, every, wake, zone)?;
-            fields.extend(parse_field_args(&set, &unset)?);
-            let mut stdin = StdinText::real();
-            let description =
-                resolve_text("--description", description, description_file, &mut stdin)?;
-            let note = resolve_text("--note", note, note_file, &mut stdin)?;
-            let mut meta = parse_meta_args(&meta, note.is_some())?;
-            warn_branch_under_farm(&meta, farm.root());
-            if let Some(rev) = &commit {
-                let full = resolve_commit_arg(farm.root(), rev, note.is_some(), &meta)?;
-                meta.push(("commit".to_string(), full));
+            let addrs = ids
+                .iter()
+                .map(|i| address::parse(farm.root(), i))
+                .collect::<Result<Vec<_>>>()?;
+            let docs: Vec<&Address> = addrs.iter().filter(|a| a.yak().is_none()).collect();
+            let doc_flags: Vec<&str> = [
+                (if_hash.is_some(), "--if-hash"),
+                (old.is_some() || old_file.is_some(), "--old"),
+                (new.is_some() || new_file.is_some(), "--new"),
+            ]
+            .into_iter()
+            .filter_map(|(on, f)| on.then_some(f))
+            .collect();
+            if !docs.is_empty() {
+                let yak_flags: Vec<&str> = [
+                    (priority.is_some(), "--priority"),
+                    (source.is_some(), "--source"),
+                    (!add_pr.is_empty(), "--pr"),
+                    (!remove_pr.is_empty(), "--remove-pr"),
+                    (verify.is_some(), "--verify"),
+                    (due.is_some(), "--due"),
+                    (every.is_some(), "--every"),
+                    (wake.is_some(), "--wake"),
+                    (note.is_some() || note_file.is_some(), "--note"),
+                    (!meta.is_empty(), "--meta"),
+                    (commit.is_some(), "--commit"),
+                    (as_actor.is_some(), "--as"),
+                ]
+                .into_iter()
+                .filter_map(|(on, f)| on.then_some(f))
+                .collect();
+                if !yak_flags.is_empty() {
+                    anyhow::bail!(
+                        "{} {} for a yak; {} has no notes, priority or schedule \
+                         (on a document: --set/--unset, --title, --type, --add-tag/--remove-tag, \
+                         --description, --old/--new, --if-hash)",
+                        yak_flags.join(", "),
+                        if yak_flags.len() == 1 { "is" } else { "are" },
+                        docs[0].label()
+                    );
+                }
+                if let Some(d) = docs.iter().find(|d| !is_dok_kind(d.kind())) {
+                    let instead = if *d.kind() == kinds::SOURCE {
+                        "`source set` corrects its title and text"
+                    } else {
+                        "edit its text by hand; `session promote` stamps it"
+                    };
+                    anyhow::bail!(
+                        "{}: {} is written by yaks, not by update ({instead})",
+                        d.label(),
+                        d.a_kind()
+                    );
+                }
             }
-            let actor = note
-                .as_ref()
-                .and_then(|_| actor::resolve(as_actor.as_deref()));
-            let edit = TaskEdit {
-                title,
-                kind,
-                priority,
-                description,
-                // `update_many` gives each yak's description edit its own
-                // base: the new text replaces the description, the notes stay.
-                base: None,
-                add_tags: add_tag,
-                remove_tags: remove_tag,
-                source,
-                add_prs: add_pr,
-                remove_prs: remove_pr,
-                verify,
-                fields,
-                note,
-                meta,
-                actor,
-            };
-            update_many(&farm, &ids, edit)?;
+            if docs.len() < addrs.len() && !doc_flags.is_empty() {
+                anyhow::bail!(
+                    "{} {} for a dok, not a yak (a yak's description is replaced whole with \
+                     --description; its notes are kept)",
+                    doc_flags.join(", "),
+                    if doc_flags.len() == 1 { "is" } else { "are" }
+                );
+            }
+            if !docs.is_empty() {
+                if addrs.len() > 1 {
+                    anyhow::bail!(
+                        "update edits one document at a time (its hash is per file); give one path"
+                    );
+                }
+                let mut set = set;
+                if let Some(t) = title {
+                    set.push(format!("title={t}"));
+                }
+                if let Some(k) = kind {
+                    set.push(format!("type={k}"));
+                }
+                update_document(
+                    &farm,
+                    docs[0].label(),
+                    DocEditArgs {
+                        set,
+                        unset,
+                        add_tag,
+                        remove_tag,
+                        body: description,
+                        body_file: description_file,
+                        body_flag: "--description",
+                        if_hash,
+                        old,
+                        old_file,
+                        new,
+                        new_file,
+                    },
+                )?;
+            } else {
+                update_yaks(
+                    &farm,
+                    &ids,
+                    YakEditArgs {
+                        title,
+                        kind,
+                        priority,
+                        description,
+                        description_file,
+                        add_tag,
+                        remove_tag,
+                        source,
+                        add_pr,
+                        remove_pr,
+                        verify,
+                        due,
+                        every,
+                        wake,
+                        set,
+                        unset,
+                        note,
+                        note_file,
+                        meta,
+                        commit,
+                        as_actor,
+                    },
+                    zone,
+                )?;
+            }
         }
         Command::Ask {
             id,
@@ -3889,9 +4033,15 @@ fn main() -> Result<()> {
             let Some((id, name)) = attachment.split_once('/') else {
                 anyhow::bail!("{attachment}: give the attachment as <id>/<file>");
             };
-            let actor = actor::resolve(as_actor.as_deref()).unwrap_or_default();
-            let to = farm.promote(id, name, dok.as_deref(), &actor)?;
-            println!("Promoted {attachment} -> {to}; links to it now point there");
+            run_attachment(
+                &farm,
+                AttachmentAction::Promote {
+                    owner: id.to_string(),
+                    file: name.to_string(),
+                    dok,
+                    as_actor,
+                },
+            )?
         }
         Command::Reparent {
             ids,
@@ -4318,10 +4468,22 @@ fn run_path(
     }
     let mut code = 0;
     for id in ids {
-        match farm.path_of(id) {
-            Some(p) => writeln!(out, "{}", p.display())?,
-            None => {
-                writeln!(err, "no such task: {id}")?;
+        let found = match address::parse(farm.root(), id) {
+            Ok(Address::Yak(y)) => farm.path_of(&y).ok_or("task"),
+            Ok(a @ Address::Doc { .. }) => {
+                let f = a.file(farm.root());
+                if f.is_file() { Ok(f) } else { Err("document") }
+            }
+            Err(e) => {
+                writeln!(err, "error: {e}")?;
+                code = 1;
+                continue;
+            }
+        };
+        match found {
+            Ok(p) => writeln!(out, "{}", p.display())?,
+            Err(what) => {
+                writeln!(err, "no such {what}: {id}")?;
                 code = 1;
             }
         }
@@ -4831,6 +4993,95 @@ fn warn_unknown_tags(root: &Path, tags: &[String]) {
     for w in schemas::unknown_tag_warnings(root, &normalize_tags(tags)) {
         eprintln!("warning: {w}");
     }
+}
+
+/// The flags `update` takes for yaks, by name (the document flags are
+/// [`DocEditArgs`]).
+struct YakEditArgs {
+    title: Option<String>,
+    kind: Option<String>,
+    priority: Option<u8>,
+    description: Option<String>,
+    description_file: Option<String>,
+    add_tag: Vec<String>,
+    remove_tag: Vec<String>,
+    source: Option<String>,
+    add_pr: Vec<String>,
+    remove_pr: Vec<String>,
+    verify: Option<String>,
+    due: Option<String>,
+    every: Option<String>,
+    wake: Option<String>,
+    set: Vec<String>,
+    unset: Vec<String>,
+    note: Option<String>,
+    note_file: Option<String>,
+    meta: Vec<String>,
+    commit: Option<String>,
+    as_actor: Option<String>,
+}
+
+/// `update <id>...`: the same edit applied to each yak.
+fn update_yaks(farm: &Farm, ids: &[String], a: YakEditArgs, zone: zone::Zone) -> Result<()> {
+    let YakEditArgs {
+        title,
+        kind,
+        priority,
+        description,
+        description_file,
+        add_tag,
+        remove_tag,
+        source,
+        add_pr,
+        remove_pr,
+        verify,
+        due,
+        every,
+        wake,
+        set,
+        unset,
+        note,
+        note_file,
+        meta,
+        commit,
+        as_actor,
+    } = a;
+    warn_unknown_tags(farm.root(), &add_tag);
+    // The sugar flags go first, so a later `--set due=...` wins.
+    let mut fields = due_every_fields(due, every, wake, zone)?;
+    fields.extend(parse_field_args(&set, &unset)?);
+    let mut stdin = StdinText::real();
+    let description = resolve_text("--description", description, description_file, &mut stdin)?;
+    let note = resolve_text("--note", note, note_file, &mut stdin)?;
+    let mut meta = parse_meta_args(&meta, note.is_some())?;
+    warn_branch_under_farm(&meta, farm.root());
+    if let Some(rev) = &commit {
+        let full = resolve_commit_arg(farm.root(), rev, note.is_some(), &meta)?;
+        meta.push(("commit".to_string(), full));
+    }
+    let actor = note
+        .as_ref()
+        .and_then(|_| actor::resolve(as_actor.as_deref()));
+    let edit = TaskEdit {
+        title,
+        kind,
+        priority,
+        description,
+        // `update_many` gives each yak's description edit its own
+        // base: the new text replaces the description, the notes stay.
+        base: None,
+        add_tags: add_tag,
+        remove_tags: remove_tag,
+        source,
+        add_prs: add_pr,
+        remove_prs: remove_pr,
+        verify,
+        fields,
+        note,
+        meta,
+        actor,
+    };
+    update_many(farm, ids, edit)
 }
 
 fn update_many(farm: &Farm, ids: &[String], edit: TaskEdit) -> Result<()> {
@@ -5846,19 +6097,15 @@ fn run_dok(farm: &Farm, action: DokAction) -> Result<()> {
                 print_dok_rows(&rows);
             }
         }
+        // The old spelling of `show <path>`: a dok only, as it always was.
         DokAction::Show { path, json } => {
-            let Some((p, hash)) = farm.dok_hashed(&path)? else {
+            if !doks::is_dok_path(&doks::normalize(&path)) {
                 eprintln!(
                     "error: no dok {path} (doks live under doks/ or <herd>/doks/; `yaks dok list`)"
                 );
                 std::process::exit(1);
-            };
-            if json {
-                json::print(&json::dok_value_hashed(&p, true, Some(&hash)))?;
-            } else {
-                print!("{}", p.render());
-                eprintln!("hash: {hash}");
             }
+            show_document(farm, &path, json)?
         }
         DokAction::New {
             path,
@@ -5876,6 +6123,7 @@ fn run_dok(farm: &Farm, action: DokAction) -> Result<()> {
             println!("{}", file.display());
             print_schema_warnings(&farm, &path, &fields)?;
         }
+        // The old spelling of `update <path>`.
         DokAction::Set {
             path,
             set,
@@ -5887,45 +6135,24 @@ fn run_dok(farm: &Farm, action: DokAction) -> Result<()> {
             old_file,
             new,
             new_file,
-        } => {
-            let fields = parse_dok_fields(&set, &unset)?;
-            let mut stdin = StdinText::real();
-            let body = resolve_text("--body", body, body_file, &mut stdin)?;
-            let old = resolve_text("--old", old, old_file, &mut stdin)?;
-            let new = resolve_text("--new", new, new_file, &mut stdin)?;
-            let edit = match (old, new) {
-                (Some(old), Some(new)) => Some(farm::DokEdit { old, new }),
-                (None, None) => None,
-                _ => anyhow::bail!("--old and --new go together: give both"),
-            };
-            if fields.is_empty() && body.is_none() && edit.is_none() {
-                anyhow::bail!(
-                    "nothing to set: give --set, --unset, --body, --body-file or --old/--new"
-                );
-            }
-            match farm.dok_set(
-                &path,
-                &fields,
-                body.as_deref(),
-                edit.as_ref(),
-                if_hash.as_deref(),
-            )? {
-                None => {
-                    eprintln!("error: no dok {path}");
-                    std::process::exit(1);
-                }
-                Some(done) => {
-                    let name = doks::normalize(&path);
-                    if done.changed {
-                        println!("Updated {name}");
-                    } else {
-                        println!("No changes to {name}");
-                    }
-                    println!("hash: {}", done.hash);
-                }
-            }
-            print_schema_warnings(&farm, &path, &fields)?;
-        }
+        } => update_document(
+            farm,
+            &path,
+            DocEditArgs {
+                set,
+                unset,
+                add_tag: Vec::new(),
+                remove_tag: Vec::new(),
+                body,
+                body_file,
+                body_flag: "--body",
+                if_hash,
+                old,
+                old_file,
+                new,
+                new_file,
+            },
+        )?,
         DokAction::Define {
             kind,
             field,
@@ -6197,18 +6424,6 @@ fn render_stats(s: &Stats) {
     }
 }
 
-/// Where yak `id`'s attachment `name` lives, from the farm root
-/// (`<herd>/yaks/<id>/<name>`; an empty name is the directory, with its `/`).
-fn attachment_display(farm: &Farm, id: &str, name: &str) -> String {
-    let dir = store::artifact_dir(farm.root(), id);
-    let rel = dir
-        .strip_prefix(farm.root())
-        .unwrap_or(&dir)
-        .display()
-        .to_string();
-    format!("{rel}/{name}")
-}
-
 fn report_rename(out: RenameOutcome) {
     match out {
         RenameOutcome::NotFound(id) => {
@@ -6418,10 +6633,238 @@ fn render_rename(plan: &RenamePlan) {
 }
 
 /// `refs` for a dok: its outgoing links, or with `incoming` the links to it.
+/// `refs <id>` and `refs <id> --incoming` for a yak.
+fn run_yak_refs(farm: &Farm, id: &str, incoming: bool, json: bool) -> Result<()> {
+    if incoming {
+        match farm.backrefs(id, index::lookup::mentions(farm.root(), id).as_ref())? {
+            None => {
+                eprintln!("no such task: {id}");
+                std::process::exit(1);
+            }
+            Some(r) if json => json::print(&backrefs_json(&r))?,
+            Some(r) => render_backrefs(&r),
+        }
+    } else {
+        match farm.refs(id)? {
+            None => {
+                eprintln!("no such task: {id}");
+                std::process::exit(1);
+            }
+            Some(r) => render_refs(&r),
+        }
+    }
+    Ok(())
+}
+
+/// `show <path>` (and `dok show`): any farm document's file text, its hash
+/// on stderr, or `--json` with its fields parsed and the hash.
+fn show_document(farm: &Farm, path: &str, json: bool) -> Result<()> {
+    let Some((p, hash)) = farm.document_hashed(path)? else {
+        let rel = doks::normalize(path);
+        if doks::is_dok_path(&rel) {
+            eprintln!("error: no dok {rel} (`yaks dok list` lists them)");
+        } else {
+            eprintln!("error: no document {rel}");
+        }
+        std::process::exit(1);
+    };
+    if json {
+        json::print(&json::dok_value_hashed(&p, true, Some(&hash)))?;
+    } else {
+        print!("{}", p.render());
+        eprintln!("hash: {hash}");
+    }
+    Ok(())
+}
+
+/// Whether documents of `kind` are the ones `update` and `mv` write: doks
+/// (a release dok is one), never a session note or source, whose frontmatter
+/// yaks writes itself.
+fn is_dok_kind(kind: &kinds::Kind) -> bool {
+    *kind == kinds::DOK || *kind == kinds::RELEASE
+}
+
+/// The flags a document edit takes (`update <path>`, `dok set`).
+struct DocEditArgs {
+    set: Vec<String>,
+    unset: Vec<String>,
+    add_tag: Vec<String>,
+    remove_tag: Vec<String>,
+    body: Option<String>,
+    body_file: Option<String>,
+    /// How the body flag is spelt in messages (`--description`, `--body`).
+    body_flag: &'static str,
+    if_hash: Option<String>,
+    old: Option<String>,
+    old_file: Option<String>,
+    new: Option<String>,
+    new_file: Option<String>,
+}
+
+/// Edit the dok at `path` (`update <path>`, `dok set`): fields, tags, the
+/// body or one exact piece of it, then print the file's new hash.
+fn update_document(farm: &Farm, path: &str, a: DocEditArgs) -> Result<()> {
+    let mut fields = parse_dok_fields(&a.set, &a.unset)?;
+    let mut stdin = StdinText::real();
+    let body = resolve_text(a.body_flag, a.body, a.body_file, &mut stdin)?;
+    let old = resolve_text("--old", a.old, a.old_file, &mut stdin)?;
+    let new = resolve_text("--new", a.new, a.new_file, &mut stdin)?;
+    let edit = match (old, new) {
+        (Some(old), Some(new)) => Some(farm::DokEdit { old, new }),
+        (None, None) => None,
+        _ => anyhow::bail!("--old and --new go together: give both"),
+    };
+    if !a.add_tag.is_empty() || !a.remove_tag.is_empty() {
+        let Some(dok) = farm.dok(path)? else {
+            eprintln!("error: no dok {}", doks::normalize(path));
+            std::process::exit(1);
+        };
+        let add = normalize_tags(&a.add_tag);
+        let remove = normalize_tags(&a.remove_tag);
+        let mut tags = dok.tags();
+        for t in &add {
+            if !tags.contains(t) {
+                tags.push(t.clone());
+            }
+        }
+        tags.retain(|t| !remove.contains(t));
+        let v = if tags.is_empty() {
+            fields::Value::Null
+        } else {
+            fields::Value::List(tags.into_iter().map(fields::Value::Plain).collect())
+        };
+        fields.push(("tags".into(), v));
+    }
+    if fields.is_empty() && body.is_none() && edit.is_none() {
+        anyhow::bail!(
+            "nothing to set: give --set, --unset, {flag} or --old/--new",
+            flag = a.body_flag
+        );
+    }
+    match farm.dok_set(
+        path,
+        &fields,
+        body.as_deref(),
+        edit.as_ref(),
+        a.if_hash.as_deref(),
+    )? {
+        None => {
+            eprintln!("error: no dok {}", doks::normalize(path));
+            std::process::exit(1);
+        }
+        Some(done) => {
+            let name = doks::normalize(path);
+            if done.changed {
+                println!("Updated {name}");
+            } else {
+                println!("No changes to {name}");
+            }
+            println!("hash: {}", done.hash);
+        }
+    }
+    print_schema_warnings(farm, path, &fields)
+}
+
+/// `attachment list|rename|promote`, for any owner with attachments (and
+/// the old `attachment`, `rename-attachment` and `promote`).
+fn run_attachment(farm: &Farm, action: AttachmentAction) -> Result<()> {
+    let owner_of = |arg: &str| -> Result<(Address, String)> {
+        let owner = address::parse(farm.root(), arg)?;
+        match owner.attachment_dir() {
+            Some(dir) => Ok((owner, dir)),
+            None => anyhow::bail!(
+                "{}: {} has no attachments (its sibling directory is its original)",
+                owner.label(),
+                owner.a_kind()
+            ),
+        }
+    };
+    match action {
+        AttachmentAction::List { owner, file, json } => {
+            let (owner, _) = owner_of(&owner)?;
+            let label = owner.label();
+            if !owner.exists(farm.root()) {
+                eprintln!("no such {}: {label}", owner.kind().name);
+                std::process::exit(1);
+            }
+            let found = match &file {
+                Some(f) => farm::locate_attachment_of(farm.root(), &owner, f)
+                    .into_iter()
+                    .collect(),
+                None => farm::attachments_of(farm.root(), &owner),
+            };
+            if json {
+                let items: Vec<serde_json::Value> = found
+                    .iter()
+                    .map(|a| {
+                        serde_json::json!({
+                            "name": a.name,
+                            "path": a.path.display().to_string(),
+                        })
+                    })
+                    .collect();
+                println!("{}", serde_json::to_string_pretty(&items)?);
+            } else {
+                for a in &found {
+                    println!("{}", a.path.display());
+                }
+            }
+            if found.is_empty() {
+                match &file {
+                    Some(f) => eprintln!("no attachment {f} on {label}"),
+                    None => eprintln!("no attachments on {label}"),
+                }
+                std::process::exit(1);
+            }
+        }
+        AttachmentAction::Rename { owner, old, new } => {
+            use RenameAttachmentOutcome as R;
+            let (owner, dir) = owner_of(&owner)?;
+            let id = owner.label();
+            match farm.rename_attachment_of(&owner, &old, &new)? {
+                R::Renamed { name, rewritten } => println!(
+                    "renamed {old} -> {name} on {id} ({dir}/{name}); \
+                     links rewritten in {rewritten} document(s)"
+                ),
+                R::Unchanged => println!("{old}: name unchanged"),
+                refused => {
+                    let why = match refused {
+                        R::TaskNotFound => format!("no such {}: {id}", owner.kind().name),
+                        R::NoSuchAttachment(n) => format!("no attachment {n} on {id} ({dir}/)"),
+                        R::Invalid(n) if n.ends_with(".md") && owner.yak().is_none() => format!(
+                            "{n}: a .md file beside a document would read as another document"
+                        ),
+                        R::Invalid(n) => format!("invalid attachment name: {n:?}"),
+                        R::Collision(n) => format!("{id} already has an attachment named {n}"),
+                        R::Renamed { .. } | R::Unchanged => unreachable!("handled above"),
+                    };
+                    eprintln!("error: {why}");
+                    std::process::exit(1);
+                }
+            }
+        }
+        AttachmentAction::Promote {
+            owner,
+            file,
+            dok,
+            as_actor,
+        } => {
+            let (owner, dir) = owner_of(&owner)?;
+            let actor = actor::resolve(as_actor.as_deref()).unwrap_or_default();
+            let to = farm.promote_of(&owner, &file, dok.as_deref(), &actor)?;
+            // As its links name it: `<id>/<file>` for a yak's, the farm path
+            // for a document's.
+            let from = owner.yak().unwrap_or(&dir);
+            println!("Promoted {from}/{file} -> {to}; links to it now point there");
+        }
+    }
+    Ok(())
+}
+
 fn run_dok_refs(farm: &Farm, path: &str, incoming: bool, json: bool) -> Result<()> {
     let path = doks::normalize(path);
-    let Some(dok) = farm.dok(&path)? else {
-        eprintln!("error: no dok {path}");
+    let Some((dok, _)) = farm.document_hashed(&path)? else {
+        eprintln!("error: no document {path}");
         std::process::exit(1);
     };
     let edges: Vec<links::Edge> = if incoming {

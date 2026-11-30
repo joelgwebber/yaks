@@ -2,10 +2,10 @@
 //! section 5): when something in the farm moves, every reference to it is
 //! rewritten to its new place, in every document that can hold one.
 //!
-//! A move is a [`Move`]: a yak's id (`rename`, `rename-herd`), one of a yak's
-//! attachments (`rename-attachment`), an attachment leaving its yak
-//! (`promote`), or a farm path, a file or a directory (`mv`, a herd's doks in
-//! `rename-herd`). [`run`] reads every yak (title, body, frontmatter), every
+//! A move is a [`Move`]: a yak's id (`mv <id>`, `rename-herd`), one of a
+//! yak's or a document's attachments (`attachment rename`), an attachment
+//! leaving its owner (`attachment promote`), or a farm path, a file or a
+//! directory (`mv`, a herd's doks in `rename-herd`). [`run`] reads every yak (title, body, frontmatter), every
 //! markdown attachment, every dok, session note and source, and rewrites:
 //!
 //! - body links, in every form the grammar reads (the short `yaks-1a2b`, the
@@ -67,6 +67,15 @@ pub enum Move {
     /// A farm path, from the farm root: a file, or a directory when both end
     /// in `/` (everything below it moves).
     Path { old: String, new: String },
+    /// A document's attachment (a file, or an attached directory) in its
+    /// attachment directory `dir` (`doks/x` for `doks/x.md`) is now `new`:
+    /// a path move whose links' text follows the new name, as
+    /// [`Move::Attachment`]'s does.
+    DocAttachment {
+        dir: String,
+        old: String,
+        new: String,
+    },
 }
 
 /// One document a relocation changed (or would, in a dry run).
@@ -121,6 +130,9 @@ pub struct Relocation {
     ids: HashMap<String, String>,
     /// Farm paths that move, old -> new; a directory ends in `/`.
     paths: Vec<(String, String)>,
+    /// The farm paths of renamed attachments (no trailing `/`), old -> new:
+    /// a link whose text is the old file stem follows the new one.
+    renamed: Vec<(String, String)>,
     before: HashSet<String>,
     after: HashSet<String>,
 }
@@ -130,6 +142,12 @@ impl Relocation {
     pub fn new(moves: Vec<Move>, before: HashSet<String>) -> Relocation {
         let mut ids = HashMap::new();
         let mut paths = Vec::new();
+        let mut renamed = Vec::new();
+        let mut rename = |paths: &mut Vec<(String, String)>, old: String, new: String| {
+            paths.push((old.clone(), new.clone()));
+            paths.push((format!("{old}/"), format!("{new}/")));
+            renamed.push((old, new));
+        };
         for m in &moves {
             match m {
                 Move::Yak { old, new } => {
@@ -137,12 +155,13 @@ impl Relocation {
                     paths.push((yak_file(old), yak_file(new)));
                     paths.push((attachment_path(old, ""), attachment_path(new, "")));
                 }
-                Move::Attachment { id, old, new } => {
-                    paths.push((attachment_path(id, old), attachment_path(id, new)));
-                    paths.push((
-                        format!("{}/", attachment_path(id, old)),
-                        format!("{}/", attachment_path(id, new)),
-                    ));
+                Move::Attachment { id, old, new } => rename(
+                    &mut paths,
+                    attachment_path(id, old),
+                    attachment_path(id, new),
+                ),
+                Move::DocAttachment { dir, old, new } => {
+                    rename(&mut paths, format!("{dir}/{old}"), format!("{dir}/{new}"))
                 }
                 Move::Promoted { id, name, path } => {
                     paths.push((attachment_path(id, name), path.clone()));
@@ -160,9 +179,27 @@ impl Relocation {
             moves,
             ids,
             paths,
+            renamed,
             before,
             after,
         }
+    }
+
+    /// The new farm path of the renamed attachment `link` names, with the
+    /// old one, when it names one.
+    fn renamed_target(&self, link: &Link) -> Option<(&str, &str)> {
+        let path = match link {
+            Link::Attachment { id, name, .. } => attachment_path(id, name),
+            Link::Farm {
+                path, rev: None, ..
+            } => path.clone(),
+            _ => return None,
+        };
+        let path = path.trim_end_matches('/');
+        self.renamed
+            .iter()
+            .find(|(o, _)| o == path)
+            .map(|(o, n)| (o.as_str(), n.as_str()))
     }
 
     fn renames_yaks(&self) -> bool {
@@ -337,10 +374,9 @@ impl Relocation {
                 edit.dest = Some(dest);
             }
             // A link whose text is the attachment's file stem (what `attach`
-            // writes) follows a renamed file, and its `!` follows the image line.
-            if let (Link::Attachment { name: on, .. }, Link::Attachment { name: nn, .. }) =
-                (&link, &new)
-                && on != nn
+            // writes) follows a renamed file, and its `!` follows the image
+            // line: a yak's attachment or a document's alike.
+            if let Some((on, nn)) = self.renamed_target(&link)
                 && span.label == stem(on)
             {
                 edit.label = Some(stem(nn));
@@ -738,6 +774,10 @@ fn move_files(root: &Path, r: &Relocation) -> Result<()> {
                 rename(&dir.join(old), &dir.join(new))?;
             }
             Move::Promoted { .. } => {}
+            Move::DocAttachment { dir, old, new } => {
+                let dir = root.join(dir);
+                rename(&dir.join(old), &dir.join(new))?;
+            }
             Move::Path { old, new } => {
                 let from = root.join(old.trim_end_matches('/'));
                 if from.exists() {

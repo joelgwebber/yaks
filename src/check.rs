@@ -223,7 +223,7 @@ pub fn render(found: &[Finding]) -> String {
     {
         s.push_str(
             "\nTo clear a code finding: read the dok against the code, fix what drifted, then \
-`yaks dok set <path> --set verified=<date>`.\n",
+`yaks update <path> --set verified=<date>`.\n",
         );
     }
     s

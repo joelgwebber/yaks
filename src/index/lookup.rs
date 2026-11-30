@@ -68,11 +68,30 @@ pub fn mentions(farm: &Path, id: &str) -> Option<Narrow> {
     })
 }
 
-/// The files that can link to the farm path `path` (a dok, any anchor or rev).
+/// The files that can link to the farm path `path` (a document, any anchor
+/// or rev). A source's file is also linked by its stem and by its bare
+/// `<date>-<sha8>` id, with or without `.md` (the forms
+/// [`crate::locate::farm_file_in`] reads as it): each is looked up.
 pub fn links_to(farm: &Path, path: &str) -> Option<Narrow> {
     let i = fresh(farm)?;
+    let path = path.strip_prefix('/').unwrap_or(path);
+    let mut forms = vec![path.to_string()];
+    if let Some(stem) = path
+        .strip_prefix("sources/")
+        .and_then(|n| n.strip_suffix(".md"))
+    {
+        let id = crate::sources::id_of(stem);
+        for f in [stem, id] {
+            forms.push(format!("sources/{f}"));
+            forms.push(format!("sources/{f}.md"));
+        }
+    }
+    let mut candidates = HashSet::new();
+    for f in forms {
+        candidates.extend(i.backlinks(&f).ok()?);
+    }
     Some(Narrow {
-        candidates: i.backlinks(path).ok()?.into_iter().collect(),
+        candidates,
         indexed: i.paths().ok()?,
     })
 }

@@ -234,7 +234,7 @@ pub fn dok_value(p: &crate::doks::Dok, body: bool) -> Value {
 }
 
 /// [`dok_value`] with, when `hash` is given, the file's `hash` (the one
-/// `dok set --if-hash` checks) after `path`.
+/// `update --if-hash` checks) after `path`.
 pub fn dok_value_hashed(p: &crate::doks::Dok, body: bool, hash: Option<&str>) -> Value {
     let mut m = Map::new();
     m.insert("path".into(), json!(p.path));

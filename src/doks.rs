@@ -233,7 +233,7 @@ pub fn load(root: &Path, rel: &str) -> Result<Option<Dok>> {
 }
 
 /// A dok file's content hash (yaks-252c): the first 12 hex digits of the
-/// sha256 of its bytes. `dok show` reports it and `dok set --if-hash` checks
+/// sha256 of its bytes. `show` reports it and `update --if-hash` checks
 /// it, so an edit built from a stale read is refused, not written over a
 /// newer body.
 pub fn text_hash(text: &str) -> String {
@@ -321,7 +321,7 @@ pub fn new_dok(
         bail!("{rel}: {why}");
     }
     if root.join(&rel).exists() {
-        bail!("{rel} already exists; edit it with `yaks dok set` or your editor");
+        bail!("{rel} already exists; edit it with `yaks update` or your editor");
     }
     let mut f = Fields::default();
     f.set(
