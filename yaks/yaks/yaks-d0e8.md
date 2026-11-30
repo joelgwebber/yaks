@@ -5,7 +5,7 @@ status: shaving
 type: feature
 priority: 2
 created: '2026-11-30T00:04:42Z'
-updated: '2026-11-30T00:10:10Z'
+updated: '2026-11-30T01:02:03Z'
 tags:
 - doks
 - links
@@ -33,3 +33,5 @@ Notes: overlaps the document-substrate work (yaks-8fb0) and schema 11's sources-
 *delta:Design archive approach for unindexed so · kind: move · from: hairy · to: shaving · thread: ksQQPxsvPiQYTLWoKRpVF-RxYpLOAIVBI5IBxBCA0aLJyrhJPreUvVwLftHG*
 
 moved: hairy -> shaving
+
+[archive-evidence](yaks-d0e8/archive-evidence.txt)

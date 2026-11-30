@@ -1,0 +1,43 @@
+$ yaks archive doks/topics/old.md doks/topics/other.md 2026-11-30-d406d4dd
+Archived doks/topics/old.md -> .archive/doks/topics/old.md
+Archived doks/topics/other.md -> .archive/doks/topics/other.md
+Archived sources/2026-11-30-d406d4dd-zebra-notes.md -> .archive/sources/2026-11-30-d406d4dd-zebra-notes.md
+  doks/topics/keep.md: 3 links removed
+  .archive/doks/topics/old.md: 1 link followed
+
+$ git log --stat -1 (one commit)
+  yaks: doks .archive/doks/topics/old.md, .archive/doks/topics/other.md, doks/topics/keep.md, doks/topics/old.md, doks/topics/other.md and 1 more; farm config
+  
+   {doks => .archive/doks}/topics/old.md                            | 2 +-
+   {doks => .archive/doks}/topics/other.md                          | 0
+   {sources => .archive/sources}/2026-11-30-d406d4dd-zebra-notes.md | 0
+   doks/topics/keep.md                                              | 5 ++---
+   4 files changed, 3 insertions(+), 4 deletions(-)
+
+$ cat doks/topics/keep.md
+---
+type: note
+title: Keep
+created: '2026-11-30T01:01:52Z'
+description: k
+sources: []
+---
+
+Keep old and zebra.
+
+$ cat .archive/doks/topics/old.md (body)
+See [other](/.archive/doks/topics/other.md) and [keep](/doks/topics/keep.md).
+
+$ yaks find zebra
+doks/topics/keep.md  Keep
+doks/topics/keep.md:9: Keep old and zebra.
+(exit 0)
+$ yaks dok list
+  doks/topics/keep.md  note  Keep
+                             k
+$ yaks peek /.archive/doks/topics/other.md
+Back to [old](old.md).
+$ yaks doctor
+All clear: no farm-integrity issues found.
+$ yaks check
+All clear: nothing to check up on.
