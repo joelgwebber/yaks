@@ -29,3 +29,19 @@ Open question carried from the Haks dok: is this worth doing before a second out
 *herd-unify · kind: move · from: hairy · to: shaving · thread: ksQQvf9tyN_TT6-lYi87QcE1GpLOAHx7AZIBxBCA0aLJyrhJPreUvVwLftHG*
 
 moved: hairy -> shaving
+
+#### 2026-11-30T17:09:05Z
+
+*herd-unify*
+
+Claim (yakherd `herd-unify`). Owner: worker `json-1` (claude-sonnet-5-5), base `d64fb598` (both CLI slices and v0.0.42 merged).
+
+Scope: answer 6 on yaks-da00 (one JSON shape per document kind, written down as a contract) plus this yak's own proposal.
+
+- **One document shape.** Every command that prints a document as JSON (`show`, `list`, `search`, `dok list`, `dok query`, `session list`, `source list`, `find` hits, `refs` rows, `attachment list`, `create`, `tick`, `inbox`) uses one shape for a document of a given kind: common keys for every kind (`kind` singular: `yak`, `dok`, `session`, `source`, `release`; `path` farm-relative; `title`; `tags`; `modified`; `fields` parsed), plus the kind's own keys (a yak's `id`, `status`, `priority`, `parent`, `depends_on`, `needs`, notes; a source's provenance; a dok's `hash` where the command reads the file). Keep the old keys a harness may read as additional keys for one release where they differ (`source list`'s `dir`, `find`'s plural `kind`: add the singular and note the old), and say so in `docs/cli.md`.
+- **Contract in docs:** a `docs/cli.md` section listing the contract shapes (fields are only added, never renamed or removed without a release note) and which outputs are diagnostic.
+- **`yaks --version --json`** (or `yaks api --json`, pick one, `Decision:` note): version and a contract number.
+- **Tests:** one per contract shape, asserting the required keys, so a removed field fails.
+- Writers that gained global `--json` acceptance but have no JSON form keep refusing; don't add JSON to every writer here, only where a document shape is the natural output (`update`, `mv` printing the changed documents is welcome if small, otherwise list it as a follow-up).
+
+Out of scope: the TUI, the docs reorganization (yaks-dd67). Evidence: the contract tests; a before/after of `show --json` on a yak and a dok and `source list --json` on a scratch farm (attach). Docs, skills (`--json` mentions), clap help. Gate, fmt. Judge: the yakherd.
