@@ -5,7 +5,7 @@ status: shaving
 type: task
 priority: 2
 created: '2026-11-27T02:38:22Z'
-updated: '2026-11-30T01:15:52Z'
+updated: '2026-11-30T01:27:26Z'
 parent: yaks-7e32
 depends_on:
 - yaks-3b08
@@ -251,3 +251,9 @@ Evidence, in the attached `subst-1-evidence.md`:
 - a one-field edit changes only that key's lines, checked on all 862 yaks
 - `cargo test -p yaks` green, snapshots and docshots unchanged, `cargo fmt --check` clean, `yaks verify` PASS
 - startup about 2-5% slower in wall time at 10k, accepted by the yakherd (option A)
+
+#### 2026-11-30T01:27:26Z
+
+*herd-unify · kind: landed · commit: 1a1bed821d313410d42b238381d44d69698f2eea · source: 85dfc89e44a64a07a27abfadacb4bfda93b10323 · branch: main*
+
+landed: [1a1bed82](https://github.com/joelgwebber/yaks/commit/1a1bed821d313410d42b238381d44d69698f2eea) yaks-8fb0: Task is a typed view over a Document; one frontmatter parser, writer and quoting rule
