@@ -5,7 +5,7 @@ status: shaving
 type: task
 priority: 2
 created: '2026-11-27T02:38:22Z'
-updated: '2026-11-30T01:14:37Z'
+updated: '2026-11-30T01:14:38Z'
 parent: yaks-7e32
 depends_on:
 - yaks-3b08
@@ -202,3 +202,5 @@ What would close the rest is outside this yak's scope: startup-1's yaks-e61e rem
 verify: `cargo test --workspace` -> PASS (exit 0)
 
 [subst-1-evidence](yaks-8fb0/subst-1-evidence.md "Gates 1-4 output: zero-diff round trip of the farm copy, base control, startup bench, fmt and snapshots")
+
+[subst-1-gen-farm](yaks-8fb0/subst-1-gen-farm.py "Minimal 10k/50k farm generator used for the startup bench (python3 gen.py DIR N)")
