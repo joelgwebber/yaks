@@ -5,7 +5,7 @@ status: shaving
 type: feature
 priority: 2
 created: '2026-11-27T02:38:25Z'
-updated: '2026-11-30T06:37:44Z'
+updated: '2026-11-30T07:52:27Z'
 parent: yaks-7e32
 depends_on:
 - yaks-8fb0
@@ -209,3 +209,5 @@ Scope:
 Out of scope: yaks-6905, yaks-abdc (design questions for Joel), the CLI.
 
 Evidence: a headless frame of All on a copy of the real farm with doks and yaks interleaved by time (attach); a test that All's order matches `yaks list --sort modified --kind all` (or the equivalent) on a scratch farm; the 10k timings; snapshots updated only where intended. Gate, fmt. Judge: the yakherd, by the frame.
+
+![mixall-all](yaks-fe9b/mixall-all.png "All on a copy of the real farm (988 rows): the dok 'One document model' sits between yaks, ordered by the index's modified time")
