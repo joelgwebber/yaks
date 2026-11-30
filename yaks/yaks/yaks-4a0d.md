@@ -5,7 +5,7 @@ status: hairy
 type: idea
 priority: 4
 created: '2026-11-25T04:24:44Z'
-updated: '2026-11-27T02:39:08Z'
+updated: '2026-11-30T19:16:23Z'
 parent: yaks-e052
 tags:
 - doks
@@ -23,3 +23,9 @@ Vercel Board registers versioned JSON Schemas (`security-finding@1`) and validat
 - A query over note metadata (`yaks find --meta kind=review --meta verdict=approve`), which Haks also wanted.
 
 Lower priority than the coordination ideas; builds on the note metadata design (yaks-6a11).
+
+#### 2026-11-30T19:16:23Z
+
+*herd-unify*
+
+Graduated from yaks-e052 (notes on doks, landed) to directly under the umbrella yaks-7e32 by `herd-unify`: note-kind schemas build on it but weren't part of it.
