@@ -5,7 +5,7 @@ status: shaving
 type: feature
 priority: 2
 created: '2026-11-27T02:38:25Z'
-updated: '2026-11-30T05:33:50Z'
+updated: '2026-11-30T05:33:51Z'
 parent: yaks-7e32
 depends_on:
 - yaks-8fb0
@@ -147,3 +147,27 @@ verify: `cargo test --workspace` -> PASS (exit 0)
 *onerow-1 · kind: verify · result: pass*
 
 verify: `cargo test --workspace` -> PASS (exit 0)
+
+#### 2026-11-30T05:33:51Z
+
+*onerow-1*
+
+Slice 1 done (onerow-1); yaks-fe9b stays open for the next slices.
+
+Shape:
+
+- **One row identity:** `tree::Key` (a farm document's `links::dest`, a yak's id; a shed's name) via `Item::key()`, with `Item::doc_kind()` from `kinds.rs` deciding `RowKind`. `history::RowKey` and `actions::Star` are gone, and `PaneAt` is one struct keyed by `Key`. `DocKind`'s Dok, Source and File cases become `Farm(kinds::of_path)`.
+- **One pane shell:** `render::pane_shell` + `PaneHeader`, a fixed header row per kind for a yak, text file, image, directory, commit and shed. It replaces the yak's `Task:` row and the scrolled-only pinned header; `Viewport::pinned` is gone.
+- **One field renderer:** `detail::field_rows` draws dok, source and session frontmatter and a yak's unmodeled fields.
+- **yaks-7350:** All replaces Recent (pinned, 4th, no cap); a saved `recent` reconciles to All.
+- **yaks-59be:** `F` cycles lone, remaining and all, with the default kept as no override (`~remaining`).
+
+Evidence:
+
+- the frames attached here (All, yak pane, dok pane, `o`/`o` back across a dok and a yak) and the headless session text;
+- tests `every_row_is_keyed_by_its_link_destination`, `o_and_i_cross_a_yak_and_a_dok_in_the_all_list`, `f_cycles_three_scopes_with_the_default_as_no_override` and `a_saved_recent_view_becomes_all_in_its_place`;
+- the snapshot changes listed in the checkpoint note;
+- docshots re-rendered (15 pass);
+- `cargo test --workspace` and `cargo fmt --check` green, and `yaks verify` PASS.
+
+Docs: `docs/tui.md` (views, the pane shell, the `F` cycle, the scrolled header, the history notification example) and the `F` help line in `keymap.rs`.
