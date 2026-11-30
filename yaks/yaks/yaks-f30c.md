@@ -5,7 +5,7 @@ status: shorn
 type: feature
 priority: 2
 created: '2026-11-30T14:37:13Z'
-updated: '2026-11-30T16:20:07Z'
+updated: '2026-11-30T16:55:33Z'
 parent: yaks-da00
 tags:
 - cli
@@ -141,3 +141,9 @@ landed: [12917ed7](https://github.com/joelgwebber/yaks/commit/12917ed7784eacd552
 *herd-unify*
 
 Landed as `12917ed7` (herd-unify). Coordinator check with its own build: full gate 1761 passed / 0 failed, fmt clean. On a clone of the real farm: `show`/`update`/`path` on a dok path work (with and without a leading `/`), `update <dok> --priority` refuses with a clear list of what a document takes, `attachment list` on a yak and a dok, `mv yaks-7183 yaks-beef` and the hidden `rename` back keep doctor at its 3 pre-existing issues. Not installed until flags-1 lands on top.
+
+#### 2026-11-30T16:55:33Z
+
+*herd-unify*
+
+Installed with slice A (`68e5b3fd`, herd-unify).
