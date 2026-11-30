@@ -5,7 +5,7 @@ status: shaving
 type: feature
 priority: 2
 created: '2026-11-27T02:38:24Z'
-updated: '2026-11-30T02:47:14Z'
+updated: '2026-11-30T02:47:16Z'
 parent: yaks-7e32
 depends_on:
 - yaks-8fb0
@@ -44,3 +44,5 @@ Evidence: tests; a TUI frame of a yak row, a yak detail and a dok in the viewer 
 Started 2026-11-30T01:31:35Z. Farm file: /Users/joel/.local/share/yaks/farms/yaks-539d3edb/yaks/yaks/yaks-362d.md. Checkout: /Users/joel/src/yaks/.delta/worktrees/b3kt6kgkttzm/yaks.
 
 ![1-yak-list](yaks-362d/1-yak-list.png "Yak list rows: tags as #tag at the right edge")
+
+![2-yak-detail](yaks-362d/2-yak-detail.png "Yak detail pane: Tags row as #cli #tui")
