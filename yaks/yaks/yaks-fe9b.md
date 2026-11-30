@@ -213,3 +213,27 @@ Evidence: a headless frame of All on a copy of the real farm with doks and yaks 
 ![mixall-all](yaks-fe9b/mixall-all.png "All on a copy of the real farm (988 rows): the dok 'One document model' sits between yaks, ordered by the index's modified time")
 
 [mixall-all-frame](yaks-fe9b/mixall-all-frame.txt)
+
+#### 2026-11-30T07:52:29Z
+
+*mixall-1*
+
+Started 2026-11-30T06:38Z (mixall-1). Farm file: `/Users/joel/.local/share/yaks/farms/yaks-539d3edb/yaks/yaks/yaks-fe9b.md`. Checkout: `/Users/joel/src/yaks/.delta/worktrees/m34h5z64kc3v/yaks`, base `f31857f1`.
+
+Slice 2 shape (yaks-7183 and the `/` through the index):
+
+- New `src/tui/indexed.rs`: `IndexTab` on `App`, `request_index_refresh` (a thread calling `index::lookup::refreshed`), `settle_index` (collected on the event loop tick, and blocking in headless `settle`), `modified_at`, `index_skips`, `matches_query`.
+- All (`flat_rows`) sorts every kind by `modified_at` once an index has answered; before that, and when it cannot be used, today's order (yaks by `updated:`, then doks), silently.
+- Every view's query now goes through `App::matches_query` (index narrows, `tree::query_matches` decides): `query_keeps`, `tree::build_with`, working set, doks, sheds count.
+
+Decision: the index is a field of `App` that is *out on the refresh thread* while it refreshes, so nothing narrows during a refresh (stale index can never hide a file) but the last times still order All. Rejected: sharing the index behind a mutex (a reader would wait on a multi-second build) and reopening it per keystroke (open is cheap, but it would read the cache dir on the UI thread).
+
+Decision: the refresh is requested from `reload_doks`, which every reload path already calls, so one hook covers edits, the watcher and `r`. Rejected: a separate hook in each reload path.
+
+Decision: a path the index has not seen sorts as newest (`i64::MAX`) and is never skipped by `/`. Rejected: oldest (a file you just created would sink).
+
+Decision: `App::with_farm` turns indexing on only outside `cfg(test)`; a test that wants it sets `app.index.scan` and `app.index.dir`. Rejected: indexing in every test (writes the user's cache).
+
+Decision: `matches_query` keeps the answers for the latest query (per path, keyed by `data_gen`). A frame asks each row's question once per tab count plus once for the rows; without this the Sheds count alone cost 150 ms per frame at 10k.
+
+Found while measuring: `busy_sheds_count` bypassed the shared rule and called `self.task(id)` (a linear scan) per touched yak. It now goes through `matches_query` with an id map.
