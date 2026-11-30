@@ -5,7 +5,7 @@ status: shaving
 type: task
 priority: 2
 created: '2026-11-27T02:38:24Z'
-updated: '2026-11-30T03:05:09Z'
+updated: '2026-11-30T03:05:10Z'
 parent: yaks-7e32
 depends_on:
 - yaks-8fb0
@@ -118,3 +118,25 @@ Decision: when a yak file appears or disappears, documents that mention its bare
 Decision: writes use one writer thread (prototype: faster than the default pool on a farm-sized corpus), one commit per refresh, then `garbage_collect_files` and merge wait. A concurrent refresh waits up to 5 s for the writer lock, then errors.
 
 Decision: tantivy features `mmap` and `lz4-compression`, `default-features = false` (the prototype's pure-Rust set).
+
+#### 2026-11-30T03:05:10Z
+
+*index-1*
+
+Evidence (index-1), first slice done; yaks-9bcd stays open for wiring.
+
+- Gate: `yaks verify` recorded PASS (`cargo test --workspace`); `cargo fmt --check` clean. 19 new tests in `src/index/` (`cargo test -p yaks index::`): cold build; words, phrases, prefix, folding, identifiers (`issues/123`); field scopes; backlinks and outgoing; refresh after an edit (1 file written, others untouched); a commit moving a time; a dirty file then committed; a mechanical commit skipped; a deleted file; a new yak turning bare ids into edges; warm reopen; corrupt meta rebuilt; no git.
+- Bench (release, `index_bench`, an ignored test, `YAKS_INDEX_BENCH=<clone of a farm>`), M-series Mac, warm OS cache:
+
+| | this farm (1146 docs, 3314 commits) | gen-farm 10k (1 commit) |
+|---|---|---|
+| cold build (walk, full log, index, gc) | 2.6 s | 2.4 s |
+| index size | 3.3 MB | 5.0 MB |
+| warm open | 0.4 ms | 0.4 ms |
+| refresh, nothing changed | 30 ms | 107 ms |
+| refresh after one edit | 170 ms | 215 ms |
+| phrase query | 0.19 ms | 0.04 ms |
+
+- Binary: 14,671,840 bytes before, 19,135,728 after (+4.46 MB, release profile). Cargo.lock adds the tantivy tree.
+- Cold build on this farm is mostly the full `git log` (1.7 s); the synthetic farm has one commit, so it does not show the 28k-commit cost the prototype saw (9 s). Not measured here.
+- Not done: wiring into any command; `--help`/docs/skills untouched (no user-facing change); only `AGENTS.md`'s layout list gained the `src/index/` entry. The mention-reindex when a yak appears uses a text query on `body`; an id written only in frontmatter is not an edge anyway.
