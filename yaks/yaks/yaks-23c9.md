@@ -5,7 +5,7 @@ status: shaving
 type: feature
 priority: 2
 created: '2026-11-27T02:38:23Z'
-updated: '2026-11-30T03:05:50Z'
+updated: '2026-11-30T03:59:08Z'
 parent: yaks-7e32
 depends_on:
 - yaks-8fb0
@@ -116,3 +116,15 @@ Rejected: a separate `dok bulk` (one more verb per kind is what the design remov
 *qtree-1*
 
 Decision: `session list --since <date>` (absorbs yaks-323b) is `--where day=>=<date>` on the one tree, reviewed or not (combine with `--unreviewed`); it also takes `--where`. A duration (`7d`) counts back from now.
+
+#### 2026-11-30T03:59:08Z
+
+*qtree-1*
+
+Checkpoint (performance): the TUI asks the query of every document about 3,000 times per keystroke (tab counts and rows) on this farm, so a naive switch from substring to matcher made seven keystrokes take 5.1 s against 0.56 s before. Fixed with three cheap, sound steps, no behaviour change:
+
+- `query::may_match`: rejects a document when an ASCII query word starts a word in none of its raw text (a per-character rough fold, `matcher::rough_fold`, that keeps every ASCII run of the real fold).
+- `Query::is_match` (matcher): a lazy yes/no that indexes a field only when a clause reaches it and stops at the first hit.
+- a one-word ASCII clause is tested line by line, normalizing only lines whose rough fold has the word at a word start (a token never spans whitespace).
+
+Measured on the real farm (862 yaks, 125 docs), headless TUI, `/` then `matcher` typed a letter at a time: old binary 0.32-0.56 s, this branch 0.47 s. Per-pass bench (`YAKS_BENCH_FARM=<farm> cargo test --release --bin yaks query::bench -- --ignored --nocapture`): `m` over all yaks 6 ms (was 270 ms before `is_match`).
