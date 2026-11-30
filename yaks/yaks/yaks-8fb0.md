@@ -5,7 +5,7 @@ status: shaving
 type: task
 priority: 2
 created: '2026-11-27T02:38:22Z'
-updated: '2026-11-30T00:57:46Z'
+updated: '2026-11-30T01:08:10Z'
 parent: yaks-7e32
 depends_on:
 - yaks-3b08
@@ -165,3 +165,32 @@ Remaining gap: about 4 ms of parse per load, two loads at startup, around 1-2% o
 Decision: the merge driver merges a yak's whole `fields` with `merge_fields` (built-ins included) and re-reads the typed view from the result (`Task::from_document`). Only `updated` is set afterwards, as the later of the two sides. The per-field `scalar!` macro and the three typed `merge_list` calls are gone. To keep the old behaviour, `merge_fields` compares values instead of raw text: a side that only requoted a value (`A yak` vs `'A yak'`), or rewrote a flow list as a block, did not change it. A key missing on one side counts as the empty list when the other sides hold lists (a yak drops an emptied `tags:` or `prs:`). The side that changed a key gives its text; otherwise ours' text stays. A new test covers the requote case. Rejected: keeping the typed per-field merge next to `merge_fields`, which would mean two rules for one file.
 
 Decision: `merge_document` (doks, sources) keeps ours' framing and merges the body as content plus a newline (`merge_description`), so a merged file ends the way ours did. collide-1's yaks-0b10 adds its check at the top of `try_merge`, which still starts with `let o = parse(ours)?; let t = parse(theirs)?;` and the empty-base branch, so their small function slots in unchanged.
+
+#### 2026-11-30T01:08:10Z
+
+*subst-1*
+
+Gate 3 (startup), final numbers. The machine was heavily loaded the whole time (load average 15-26), so treat the absolute times loosely; the runs alternate base and branch, so the comparison is fair.
+
+10k generated farm, 40 interleaved runs of `printf 'quit\n' | yaks tui --headless`:
+
+- base `4c91ebbf`: wall median 1.005 s (min 0.902) | user median 0.134 s
+- this branch: wall median 1.058 s (min 0.920) | user median 0.150 s
+
+50k, 4 interleaved runs:
+
+- base: wall 5.28 s (min 4.97) | user 0.657 s
+- branch: wall 5.73 s (min 5.46) | user 0.730 s
+
+An earlier quieter 40-run set at 10k gave 0.855 vs 0.860 s wall median, and 0.125 vs 0.140 s user.
+
+Not met to the letter: the branch is about 2-5% slower in wall time and 11-12% in user CPU. Where it goes, from phase timing:
+
+- Every yak now keeps its whole frontmatter: the text once, plus a span list.
+- Per 10k yaks, building the document costs 3.4 ms and the typed view 5 ms, against 6.6 ms for the old `parse_task` in total.
+- Startup loads the farm twice (`regrow_due`, then `list`), so the parse gap counts twice.
+- File reads (about 185 ms per load at 10k) dominate both and are unchanged.
+
+What I did to close it: `Fields` keeps the text once with entries as spans, fast paths for the shapes yaks write (all checked against the full parser in a test), a byte-scan `key_span`, `Farm::list` moves rows out instead of cloning them, and borrowed scalar reads in `Task::from_document`.
+
+What would close the rest is outside this yak's scope: startup-1's yaks-e61e removes the duplicate loads (its decision note: load once, feed the sheds scan from it), which saves far more than the gap. A narrower fast path that skips `Fields` for listing would bring back the second parser this yak removes. `yaks ask` follows: whether this residual is acceptable once yaks-e61e lands.
