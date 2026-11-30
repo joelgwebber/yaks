@@ -190,6 +190,7 @@ Every command has `--help`, which lists all its flags; `yaks --help` groups the 
 | `update <id>...` | Fields, `--description`/`--description-file` (replaces the description only; the notes stay), `--add-tag`/`--remove-tag`, `--note` (with `--meta key=value`), `--verify`, `--source`, `--pr`/`--remove-pr`, `--set key=value`/`--unset key` (any other field). On a dok's path: `--set`/`--unset`, `--title`, `--type`, tags, `--description` (the body), `--old`/`--new`, `--if-hash` |
 | `shave` / `shorn` / `regrow` / `slaughter` / `revive` | State moves; several ids at once; each appends an attributed `moved:` entry. `slaughter --family` takes open descendants too |
 | `tick` | Kick off a scheduling round by hand: `regrow-due`, then one report of what is overdue, due soon, awaiting a human or an agent, stale, plus a `check` count (`--dry-run`, `--within 3d`, `--json`). Never syncs or notifies |
+| `snooze <id> --to <when>` | Put an open yak's `due:` off, with a note (see Due dates) |
 | `verify <id>` | Run the yak's `verify:` (else the config default) and record PASS/FAIL |
 | `dep` / `reparent` | Add/remove a dependency; move under `--parent <id>` or `--unparent` |
 | `bulk` | One field edit or reparent over a filtered set; dry-run unless `--yes`; refuses without a filter |
@@ -201,6 +202,7 @@ Every command has `--help`, which lists all its flags; `yaks --help` groups the 
 | `list` / `next` / `tangled` / `search` | Query (shared filters, below); `next` = hairy with deps met, `tangled` = blocked on deps; `list`/`search` take `--sort modified` (newest change first) and their `--json` rows a `modified` time |
 | `find <pattern>` | Full-text search over yak bodies and notes, doks, sources' text and sessions (`--path <prefix>`, `--kind yaks\|doks\|sources\|sessions`, `--regex`, `-i`, `--json`); `path:line: text` per match, exit 1 when none. `search` takes the same query and lists matching documents, best first, rather than lines |
 | `show <id-or-path>` | A yak's full details, parent and children; given a farm path (`doks/x.md`, `sessions/...`, `sources/<id>`), the document and its `hash:` |
+| `inbox` | Yaks awaiting a human or an agent (above); `--for human\|agent` |
 | `log` | Notes and moves over a filtered set, oldest first; `--since 2h`, `--by <actor>` |
 | `refs <id-or-path>` | What it points at; `--incoming` for the yaks, doks and session notes that point at it |
 
@@ -215,12 +217,15 @@ Every command has `--help`, which lists all its flags; `yaks --help` groups the 
 | `dok list` / `new` / `query` / `types` / `define` | The farm's doks (`doks/**.md`, `<herd>/doks/**.md`): see "Doks" below; `define <kind> --field name=type[!]` writes or extends `schemas/<kind>.md` |
 | `source add` / `list` / `mark` | Outside material as write-once sources; `mark <id> --uncited "<why>"` or `--superseded-by <id>` keeps one off `yaks check`'s uncited list (`--clear` undoes it) |
 | `mv` / `rename-herd` | `mv <id> <new-id>` renames a yak (`rename` is the old spelling), `mv <dok> <new-path>` moves a dok; `rename-herd` a whole herd. Every reference is rewritten; `--dry-run` first |
+| `archive` / `unarchive` | Take doks and sources out of search, listings and agent context into `.archive/`, still readable by path; bring them back (see Doks) |
+| `peek <link>` / `url <link>` | Print just what a link names; its web URL on the repo's host (see Notes and descriptions) |
 
 **Coordinate**
 
 | Command | What it does |
 |---|---|
-| `ask` / `answer` / `request` / `pickup` / `inbox` / `wait` | The inbox (above); `inbox --for human\|agent`, `wait --timeout 10m` |
+| `ask` / `answer` / `request` / `pickup` / `wait` | The inbox (above); `wait --timeout 10m` blocks until it has something |
+| `sheds` / `brief` / `land` | Who is working on what; a worker's brief; land a worker's commit: the **yaks-coordinating** skill |
 | `whoami [--set <name>]` | The name your writes are stamped with, and why; `--set` names this checkout once |
 
 **Farm**
@@ -228,6 +233,7 @@ Every command has `--help`, which lists all its flags; `yaks --help` groups the 
 | Command | What it does |
 |---|---|
 | `api [--json]` | The yaks version and the `--json` contract number: a harness checks it once at start (shapes: `docs/cli.md`, "JSON contract") |
+| `release changes` / `dok` / `changelog` | What a release contains, from its commits; its release dok; the changelog (the **yaks-coordinating** skill) |
 | `commits <id>` | Commits recorded on the yak (`yaks land` writes them) and the branches its checkpoints name (`--fetch` fetches them), then those naming it in the code repo you run it from, then the yak file's farm history |
 | `undo` | Revert farm commits: named, or `--by <actor> [--since 2h]` (lists; `--yes` reverts) |
 | `status` / `commit` / `sync` | The farm's uncommitted changes; commit them; commit, pull and push it |
@@ -242,11 +248,10 @@ Every command has `--help`, which lists all its flags; `yaks --help` groups the 
 | `skills install` / `skills status` | Install or check these skills |
 | `tui` | The interactive UI (`?` lists its keys) |
 
-Coordinating several agents (`brief`, `land`, `sheds`) is the **yaks-coordinating** skill.
 
 ## Filtering
 
-`list`, `next`, `tangled`, `search`, `path`, `log` and `bulk` share filters: `--status`, `--type`, `--priority`, `--tag`, `--herd` (each repeatable, OR within a flag; equality ignoring case and accents), `--path <prefix>` (farm path under a prefix, by whole segments: `doks/topics`, a herd), `--search Q`, `--where key=[op]value`, `--source <url>` (the yak for that external issue or PR), `--ready`, `--tangled`, `--needs`, `--run-on` (a body whose lines join into one paragraph), `--parent-of <id>` (its descendants); AND across flags. `--all` includes dead yaks.
+`list`, `next`, `tangled`, `search`, `path`, `log`, `inbox`, `rollup` and `bulk` share filters: `--status`, `--type`, `--priority`, `--tag`, `--herd` (each repeatable, OR within a flag; equality ignoring case and accents), `--path <prefix>` (farm path under a prefix, by whole segments: `doks/topics`, a herd), `--search Q`, `--where key=[op]value`, `--source <url>` (the yak for that external issue or PR), `--ready`, `--tangled`, `--needs`, `--run-on` (a body whose lines join into one paragraph), `--parent-of <id>` (its descendants); AND across flags. `--all` includes dead yaks.
 
 - **A query** (`--search`, `yaks search`, `yaks find`, the TUI `/`): words ANDed, whole words (`earch` does not find `search`), case and accents ignored, `"a phrase"` (across line breaks), `-word`, `field:value` (`title:crash`, `source:123`, any frontmatter key; `tag:` `status:` `type:` `kind:` `herd:` test equality). Frontmatter is searched too. `yaks search` includes dead yaks and ranks an id prefix first.
 - **`--where key=[op]value`** tests any frontmatter key: `=x` equals, `=~x` contains, `=<x` `=>=x` compare (dates as `YYYY-MM-DD`), `=!x` not equal (missing matches), `=` missing or empty. Fields are flat: a dotted key is an error.

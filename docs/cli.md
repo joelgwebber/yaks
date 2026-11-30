@@ -207,6 +207,24 @@ to the thread that used it. (The git author, the human under Delta, is not what 
 a move: the entry in the yak file is.) Attribution, never
 ownership — a yak belongs to no one.
 
+### Every change commits
+
+On a farm branch, every command that writes the farm commits what it wrote as one commit on that branch, with a `Yaks-Actor: <actor>` trailer naming who made it (yaks-a838). Nothing is pushed: `yaks sync` publishes.
+
+- The commit holds only the paths the command wrote. Anything else dirty in the farm (a dok you are editing by hand, a scratch file) is left exactly as it was, staged or not.
+- If the command rewrites a file that held an uncommitted hand edit, that edit is committed first, by itself (`yaks: hand edits to ...`), so undoing the command never takes the hand edit with it.
+- In `yaks tui`, a quick burst of saves to the same files by the same actor (within 5 seconds, not yet pushed) folds into one commit.
+- A commit that fails never fails the command: the change is written, the reason is printed (in the TUI, the status line), and `yaks commit` commits it later. Nothing is committed while a merge or cherry-pick is in progress in the farm worktree.
+- `YAKS_NO_AUTOCOMMIT=1` turns it off for one command. A `YAKS_DIR` farm outside git never commits.
+
+`yaks commit` remains for hand edits (a dok edited in your editor) and anything else left dirty. A hand edit is the person's by design, so that commit carries no `Yaks-Actor`; an agent that edited a dok by hand commits it with `yaks commit --as <actor>` to own it (see [`commit`](#commit)).
+
+### Modified time
+
+A document's modified time is when git says it last changed *on purpose*: the time of the newest commit that touched its file, skipping any commit with a `Mechanical:` trailer. A file with uncommitted changes (or outside git) counts as of its own file time. It is what `--sort modified` orders by and what `modified` (RFC 3339, UTC) holds in the `--json` rows of `list` and `search`, for yaks and every other kind. A yak's `updated:` field is unchanged and still written.
+
+`Mechanical: <why>` is a git trailer yaks writes on the commits that change many files without changing what any of them says: `mv` (and `rename`), `rename-herd`, `attachment promote`, `attachment rename`, `bulk --yes` (yaks and doks), the id-clash repair `sync` makes, and `migrate`. It sits beside `Yaks-Actor:`. A file renamed by such a commit keeps its old file's time, so renaming a yak does not make it the newest. Stamp your own bulk rewrite the same way (`git commit -m '...' -m 'Mechanical: reformat'`); any value counts.
+
 ### JSON contract
 
 A harness that reads `--json` needs to know which shapes it may build on. The
@@ -1025,12 +1043,6 @@ The index behind `search`, `find`, `list --search`, `refs --incoming` and `--sor
 - `index status` shows the path, `documents`, `size`, the schema `version` and the farm `commit` the modified times are read up to (`--json`: `{path, exists, enabled, documents, bytes, version, commit}`). It reads what is on disk and updates nothing.
 - `index rebuild` deletes the index and builds it again now; `index clear` only deletes it (the next command builds it again). Both are safe at any time.
 
-### Modified time
-
-A document's modified time is when git says it last changed *on purpose*: the time of the newest commit that touched its file, skipping any commit with a `Mechanical:` trailer. A file with uncommitted changes (or outside git) counts as of its own file time. It is what `--sort modified` orders by and what `modified` (RFC 3339, UTC) holds in the `--json` rows of `list` and `search`, for yaks and every other kind. A yak's `updated:` field is unchanged and still written.
-
-`Mechanical: <why>` is a git trailer yaks writes on the commits that change many files without changing what any of them says: `mv` (and `rename`), `rename-herd`, `attachment promote`, `attachment rename`, `bulk --yes` (yaks and doks), the id-clash repair `sync` makes, and `migrate`. It sits beside `Yaks-Actor:`. A file renamed by such a commit keeps its old file's time, so renaming a yak does not make it the newest. Stamp your own bulk rewrite the same way (`git commit -m '...' -m 'Mechanical: reformat'`); any value counts.
-
 ### `migrate`
 
 `migrate [--dry-run]`
@@ -1229,18 +1241,6 @@ A private farm (`yaks private`) commits and pulls but is never pushed.
 A rebase that stops on a conflict the driver cannot settle (a non-yak file such as `config.yaml`) is aborted, leaving the branch exactly as it was, and the files are named. Refuses a `YAKS_DIR` farm that is not a farm branch.
 
 The CLI never syncs by itself (only `yaks tui` does, every `sync_interval` in `config.yaml`: seconds or `30s`/`5m`, default `5m`, `0`/`off` to disable, `YAKS_NO_AUTOSYNC=1` to skip it for a run): run it at session start, after landings and before a machine switch. Ends with the `yaks status` sync line.
-
-### Every change commits
-
-On a farm branch, every command that writes the farm commits what it wrote as one commit on that branch, with a `Yaks-Actor: <actor>` trailer naming who made it (yaks-a838). Nothing is pushed: `yaks sync` publishes.
-
-- The commit holds only the paths the command wrote. Anything else dirty in the farm (a dok you are editing by hand, a scratch file) is left exactly as it was, staged or not.
-- If the command rewrites a file that held an uncommitted hand edit, that edit is committed first, by itself (`yaks: hand edits to ...`), so undoing the command never takes the hand edit with it.
-- In `yaks tui`, a quick burst of saves to the same files by the same actor (within 5 seconds, not yet pushed) folds into one commit.
-- A commit that fails never fails the command: the change is written, the reason is printed (in the TUI, the status line), and `yaks commit` commits it later. Nothing is committed while a merge or cherry-pick is in progress in the farm worktree.
-- `YAKS_NO_AUTOCOMMIT=1` turns it off for one command. A `YAKS_DIR` farm outside git never commits.
-
-`yaks commit` remains for hand edits (a dok edited in your editor) and anything else left dirty. A hand edit is the person's by design, so that commit carries no `Yaks-Actor`; an agent that edited a dok by hand commits it with `yaks commit --as <actor>` to own it (see [`commit`](#commit)).
 
 ### `undo`
 

@@ -119,7 +119,7 @@ with no JSON form).
 | `yaks refs <id>` | List what a task points at (parent, deps, and in its text every link to a yak, short or path form, and bare id mention), flagging any that dangle; `--incoming` lists what points AT it instead (children, dependents, mentions in titles/descriptions/notes, each saying how; then the doks and session notes that link it; `--json`) |
 | `yaks inbox` | The `needs` queue, two sections: awaiting a human (`replied` marks a plain-note reply that skipped `answer`) and awaiting an agent (marked `answered` or `requested`); `--for human\|agent`, `--json` |
 | `yaks next` / `tangled` | ready tasks / dependency-blocked tasks |
-| `yaks search <q>` | search yaks (or `--kind dok`) with a query: whole words, accents and case ignored, `"phrases"`, `-word`, `tag:`/`status:` scopes; best match first, dead yaks included |
+| `yaks search <q>` | search yaks (or `--kind dok`) with a query: whole words, accents and case ignored, `"phrases"`, `-word`, `tag:`/`status:` scopes; best match first, dead yaks included; `list`/`search --sort modified` puts the newest change first |
 | `yaks find <pattern>` | full-text search over yak bodies and notes, doks, sources' text and sessions, with the same query as `search` (or `--regex`): `path:line: text` per match; `--path`, `--kind`, `--regex`, `--json` (exit 1 when nothing matches) |
 | `yaks log` | timestamped notes and status moves across a filtered set, oldest first (an activity log); `--since`/`--by` narrow it |
 | `yaks stats` | task statistics |
@@ -131,6 +131,8 @@ with no JSON form).
 | `yaks path [<id>…]` / `path <filters>` | each yak's (or document's, by farm path) current absolute file path (for a precise `git add`); no arguments: the farm root in use |
 | `yaks show\|update\|mv\|refs <id-or-path>` | the verbs take a yak id or any document's farm path (`doks/x.md`, `sessions/…`, `sources/<id>`): `show <path>` prints the document and its hash, `update <dok>` edits its fields and body (`--set`, `--old/--new`, `--if-hash`; `dok set` is the old spelling), `mv <id> <new-id>` renames a yak (old: `rename`) and `mv <dok> <path>` moves a dok, links following |
 | `yaks attachment list\|rename\|promote <owner>` | the attachments of a yak, dok or session note: list them, rename one (links follow), make one a source (old: `rename-attachment`, `promote`) |
+| `yaks archive <path>…` / `unarchive` | take doks and sources out of search, listings and agent context into `.archive/`, keeping them readable by path; bring them back |
+| `yaks peek <link>` / `url <link>` | print just what a link names (lines, a section, a dok's head); its web URL on the repository's host |
 | `yaks source set <id> [--title <title>] [--text <file>]` | correct a source in place: its title (the file keeps its name; `source add` of the same bytes keeps the old title and says so) and/or its text, the body (a scan OCR'd later) |
 | `yaks source mark <id> (--uncited <why>\|--superseded-by <id>\|--clear)` | keep a source on purpose: sets the `uncited:` / `superseded_by:` mark in its file that `yaks check` honours |
 | `yaks dok define <kind> --field name=type[!]...` | write or extend a typed kind's `schemas/<kind>.md` (`!` = required; `--title`, `--description`, `--stale-after`; `--replace` to change an existing field's type) |
