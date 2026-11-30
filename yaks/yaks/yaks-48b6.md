@@ -5,7 +5,7 @@ status: shaving
 type: task
 priority: 2
 created: '2026-11-27T02:38:26Z'
-updated: '2026-11-30T23:44:47Z'
+updated: '2026-11-30T23:44:48Z'
 parent: yaks-7e32
 depends_on:
 - yaks-3b08
@@ -157,3 +157,9 @@ Decision: the converged writer is `Fields::normalized`: every entry re-rendered 
 *schema11-1*
 
 Decision: TUI autolinking of bare ids is removed outright, not gated on the farm's schema: this binary opens only schema-11 farms, where the migration has made every mention a link, so the gate would never be off. `mdrender::autolinks` keeps bare URLs. `refs::resolve` (used only there) went with it. Rejected: a schema check in the renderer (dead branch).
+
+#### 2026-11-30T23:44:48Z
+
+*schema11-1*
+
+Decision: `sources:` as links. Writers (`source add --part-of`, `source mark --superseded-by`) store `/sources/<id>.md`; readers accept both forms (`sources::ref_path`; `check`'s citation scan already matched either). The migration rewrites only scalar `sources/...` entries of `sources:`, `part_of:` and `superseded_by:` (a source's provenance map in `sources:` is not a reference). Schema `link` fields are now validated (`schemas::check_links`, advisory, from `doctor`/`check` and dok writes): a yak id, a farm path that exists, an attachment, a URL, or a `code:`/`commit:` link. Rejected: validating every `sources:` entry as a link (OKF doks also hold provenance maps there).
