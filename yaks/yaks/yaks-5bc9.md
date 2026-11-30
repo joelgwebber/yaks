@@ -6,7 +6,7 @@ type: idea
 priority: 3
 created: '2026-11-25T04:24:42Z'
 updated: '2026-11-30T01:30:08Z'
-parent: yaks-8fb0
+parent: yaks-7e32
 tags:
 - cli
 - agent
