@@ -5,7 +5,7 @@ status: shaving
 type: feature
 priority: 2
 created: '2026-11-27T02:38:25Z'
-updated: '2026-11-30T05:17:32Z'
+updated: '2026-11-30T05:17:33Z'
 parent: yaks-7e32
 depends_on:
 - yaks-8fb0
@@ -127,3 +127,11 @@ Rejected: rendering a yak's built-in fields through `field_rows`, because it wou
 Decision (yaks-7350): All takes Recent's place: pinned, 4th tab, no cap, yaks by `updated:` desc then doks (the mixed sort is the next slice, yaks-7183). A saved views file naming `recent` reconciles to All in that place, keeping its rename and pin; there is no separate Recent view and no `RECENT_LIMIT`.
 
 Rejected: keeping Recent as an alias view, which would be two views with one list.
+
+#### 2026-11-30T05:17:33Z
+
+*onerow-1*
+
+Decision (yaks-59be): `F` cycles lone → remaining → all from the scope in effect. Landing on the default clears the override (shown `~remaining`), so there is no separate `auto` state beside `remaining`.
+
+Rejected: storing an explicit `remaining`, which would bring back two indistinguishable states.
