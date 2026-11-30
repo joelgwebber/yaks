@@ -5,7 +5,7 @@ status: shaving
 type: feature
 priority: 3
 created: '2026-11-27T02:09:10Z'
-updated: '2026-11-30T19:04:51Z'
+updated: '2026-11-30T19:04:52Z'
 parent: yaks-7e32
 tags:
 - doks
@@ -70,3 +70,9 @@ verify: `cargo test --workspace` -> PASS (exit 0)
 *doknotes-1*
 
 Decision: `M` is the TUI's key for a note on a dok (the yak pane's `Cmd::YakComment`, bound again in the viewer context), not a new command or key. Rejected: a new `dok.note` command (a second name for one intent, against "one command per intent"). `M` is already the uppercase "change an existing document" tier, so no key-rule exception.
+
+#### 2026-11-30T19:04:52Z
+
+*doknotes-1*
+
+Decision: the capability is checked through `Kind::has(Cap::Notes)` at every site (`json::dok_value_hashed`, `mergedriver::has_notes`, `AttachView::has_notes`), so a later kind switches notes on by adding the cap. Rejected: testing `is_dok_kind` or `!= SOURCE` at each site.
