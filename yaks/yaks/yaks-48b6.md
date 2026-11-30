@@ -5,7 +5,7 @@ status: shaving
 type: task
 priority: 2
 created: '2026-11-27T02:38:26Z'
-updated: '2026-11-30T22:46:27Z'
+updated: '2026-11-30T23:44:19Z'
 parent: yaks-7e32
 depends_on:
 - yaks-3b08
@@ -109,3 +109,9 @@ Next: `sources:` links, TUI autolinks, `migrate11`.
 *schema11-1*
 
 Progress (23:00Z): `src/migrate11.rs` in; `store::SCHEMA` = 11. First full rehearsal on a fresh clone (`/tmp/s11-ev/rehearse.sh`): 3 commits (move 1285 R100; links 958 + 3751 mentions; fields), doctor = the 3 baseline findings, `list --sort modified --all` byte-identical before/after, a second `migrate` is a no-op. Found and fixed one bug on the way (a relative `yaks/yaks/<id>/x` link from the farm root was not read as the yak's attachment, so the move broke it). Now: 53 unit tests that assume the unsharded path or `updated`.
+
+#### 2026-11-30T23:44:19Z
+
+*schema11-1*
+
+Decision: one path rule and one classifier. `store::yak_rel_dir` writes a yak's place (`<herd>/yaks/<s1>[/<s2>]/<id>`) and `store::yak_path_parts` reads it back, accepting the schema-6..10 unsharded path too; `path_owner`, `links::yak_file_parts`, the merge driver, `sync`, `weight`, `sessions::touched`, `preflight`/`land` and the index all go through it. A shard must be the id's own (`y/yaks/11/y-0001.md` is not a yak). Rejected: a separate "legacy" classifier for old paths (two rules to drift apart).
