@@ -5,7 +5,7 @@ status: shaving
 type: design
 priority: 2
 created: '2026-11-27T02:09:06Z'
-updated: '2026-11-30T17:08:44Z'
+updated: '2026-11-30T18:22:51Z'
 tags:
 - design
 - doks
@@ -120,3 +120,9 @@ Batch 4 landed (herd-unify): yaks-fe9b slice 1 `d37633ca` (with 7350, 59be), yak
 *herd-unify*
 
 Merged `origin/main` (v0.0.42: yaks-d0e8 `archive`/`unarchive`, landed in parallel by another thread) into this worktree's `main` as `d64fb598` (herd-unify), so the unification work sits on top of the release. Resolved: `mv`'s handler (address-aware, from yaks-f30c) beside the new `archive`/`unarchive` arms; docs and skill rows kept from both; `archive`/`unarchive` added to the Documents and links help group and `unarchive`'s flags given help lines (the yaks-671c tests caught both). Gate 1772 passed / 0 failed, fmt clean; archive on a farm clone takes a dok out of `find` and doctor stays at its 3 pre-existing issues. Installed 0.0.42+.
+
+#### 2026-11-30T18:22:51Z
+
+*herd-unify*
+
+Batch 5 landed (herd-unify): yaks-f30c `12917ed7`, yaks-671c `68e5b3fd` (with yaks-b2e9), v0.0.42 merged `d64fb598`, yaks-e3b1 `c5386d84`, yaks-dd67 (yakherd, `f3e4635b` + `55e98010`); yaks-da00 and yaks-8d53 shorn, yaks-54e9 graduated. Installed. Batch 6: `doknotes-1` yaks-e052 (claude-sonnet-5-5).
