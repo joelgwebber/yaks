@@ -119,3 +119,11 @@ Decision: one field renderer is `detail::field_rows(&Fields)`, used for a dok's,
 `DocKind`'s Dok, Source and File cases become `DocKind::Farm(kinds::of_path(...))`.
 
 Rejected: rendering a yak's built-in fields through `field_rows`, because it would lose the edit targets (`E` on a row) and the dep/parent links.
+
+#### 2026-11-30T05:17:32Z
+
+*onerow-1*
+
+Decision (yaks-7350): All takes Recent's place: pinned, 4th tab, no cap, yaks by `updated:` desc then doks (the mixed sort is the next slice, yaks-7183). A saved views file naming `recent` reconciles to All in that place, keeping its rename and pin; there is no separate Recent view and no `RECENT_LIMIT`.
+
+Rejected: keeping Recent as an alias view, which would be two views with one list.
