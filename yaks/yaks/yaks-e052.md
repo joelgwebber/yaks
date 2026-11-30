@@ -88,3 +88,9 @@ Decision: `update <dok> --description` replaces only the text before the notes (
 *doknotes-1*
 
 Decision: `show <dok> --json` gains `notes`, so the JSON contract number goes 1 -> 2 (`json::CONTRACT`, `docs/cli.md`). Rejected: leaving the number alone (the contract says a gained key bumps it).
+
+#### 2026-11-30T19:04:53Z
+
+*doknotes-1*
+
+Decision: `merge_document` takes a `notes: bool` the driver derives from the kind of `%P` (`has_notes`), and a dok merges as a yak's body does (description as text, notes unioned by `union_notes`, shared with the yak path). Rejected: always parsing notes for any markdown file (a source's text or a session note could hold `#### <timestamp>` headings that are prose). A dok body with no note in any of the three versions still merges as plain text, byte for byte as before.
