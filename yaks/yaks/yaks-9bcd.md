@@ -5,7 +5,7 @@ status: shaving
 type: task
 priority: 2
 created: '2026-11-27T02:38:24Z'
-updated: '2026-11-30T06:26:08Z'
+updated: '2026-11-30T06:30:20Z'
 parent: yaks-7e32
 depends_on:
 - yaks-8fb0
@@ -211,3 +211,9 @@ Decision: `--sort modified` is a `ValueEnum` (`SortBy::Modified`), the only valu
 Decision: `yaks index` is a visible top-level command with `status [--json]`, `rebuild`, `clear`, next to `weight` and `lfs` (admin), not hidden: a person debugging "why is search stale" needs to find it. `status` reads what is on disk without refreshing. `clear` deletes the directory only when it holds a `meta.json`.
 
 Decision: integration tests set `XDG_CACHE_HOME` to a temp dir (55 call sites in `tests/` plus `tests/common`), because commands now write the per-user cache and `cargo test` had put 25 index directories in the developer's `~/Library/Caches/yaks/index/` (the 25 already there are from this run's first, unisolated pass; safe to delete).
+
+#### 2026-11-30T06:30:20Z
+
+*index-2 · kind: verify · result: pass*
+
+verify: `cargo test --workspace` -> PASS (exit 0)
