@@ -5,7 +5,7 @@ status: shaving
 type: task
 priority: 2
 created: '2026-11-27T02:38:24Z'
-updated: '2026-11-30T03:15:33Z'
+updated: '2026-11-30T04:20:33Z'
 parent: yaks-7e32
 depends_on:
 - yaks-8fb0
@@ -154,3 +154,18 @@ landed: [c06fde67](https://github.com/joelgwebber/yaks/commit/c06fde670a5ff20ee3
 First slice landed as `c06fde67` (herd-unify). Coordinator check: full gate 1716 passed / 0 failed, fmt clean; `index_bench` on a fresh clone of the real farm: cold build 2.9 s (1146 documents; most of it the first full `git log`), 3.3 MB, warm open 0.4 ms, untouched refresh 27 ms, one-edit refresh 182 ms, phrase query 0.17 ms. Binary size unchanged until the index is wired (the linker drops it).
 
 Next slice (after qtree-1 lands the query tree): wire it behind `find`, `--search`, `refs --incoming` and the TUI's All list and `/`, with modified time replacing `updated:` for sorting, and fall back to scanning when the cache cannot be written. Also: define the `Mechanical:` trailer where commits are written (index-1 had to guess it) and stamp it on migrations, `relocate` rewrites and bulk renames.
+
+#### 2026-11-30T04:20:33Z
+
+*herd-unify*
+
+Claim, second slice (yakherd `herd-unify`). Owner: worker `index-2` (claude-sonnet-5-5), base `6f71fda4`. Wiring on the CLI side; the TUI's use of the index is yaks-fe9b's.
+
+- **Mechanical commits.** Define the `Mechanical:` trailer in one place where farm commits are written (`src/autocommit.rs` / `src/commit.rs`): a constant, a helper to stamp it, and stamp it on commits that change many files without changing meaning: `relocate::run` rewrites (rename, rename-herd, mv, promote, rename-attachment, the sync clash repair), `migrate`, `bulk`. Document it (`docs/cli.md`, a line in AGENTS.md's index paragraph). The index's modified time skips them (it already reads the trailer: check the key matches).
+- **Behind the query API.** `search`, `find` (non-regex), `list --kind` text terms and `refs --incoming` use the index when it opens and refreshes, and fall back to today's scan when the cache cannot be created or written (read-only home, `YAKS_NO_INDEX=1`). Results must be identical either way: a test runs each command both ways on a scratch farm and compares.
+- **Modified time.** `list` and `search` gain `--sort modified` (newest first) from the index; JSON output gains a `modified` field for every kind. Don't remove or stop writing yak `updated:` (schema 11 does that).
+- **Housekeeping.** `yaks index` subcommand: `status` (path, size, documents, last commit), `rebuild`, `clear`. Hidden or under the farm group: pick and note.
+
+Out of scope: `src/tui/` (yaks-fe9b), clap help restructure (yaks-da00).
+
+Evidence: the both-ways equivalence test; `refs --incoming` and `search` timings on a fresh clone of this farm with and without the index; `--sort modified` on a scratch farm where a mechanical rename doesn't bump the renamed yaks' time; docs and help. Gate, fmt. Judge: the yakherd.
