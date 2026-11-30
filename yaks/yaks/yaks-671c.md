@@ -5,7 +5,7 @@ status: shorn
 type: feature
 priority: 2
 created: '2026-11-30T14:37:13Z'
-updated: '2026-11-30T16:55:32Z'
+updated: '2026-11-30T16:55:33Z'
 parent: yaks-da00
 tags:
 - cli
@@ -137,3 +137,11 @@ No user-facing change.
 landed: [68e5b3fd](https://github.com/joelgwebber/yaks/commit/68e5b3fd1c5bf8abaa16c4d541067edeb85df05e) yaks-671c: grouped yaks --help; global --as/--json; shared flag sets with headings; --description everywhere; bulk --yes; one --path filter (closes yaks-b2e9)
 
 [help](yaks-671c/help.txt "Yakherd check: yaks --help after both slices landed")
+
+#### 2026-11-30T16:55:33Z
+
+*herd-unify*
+
+Landed as `68e5b3fd` (herd-unify) by cherry-pick over slice B (`12917ed7`). Resolved on landing: 15 conflict blocks in `src/main.rs`, `docs/cli.md` and the `yaks` skill, taking slice B's handlers and flags and slice A's flag names (`--description`, `--path`, `--yes`); removed the per-command `as_actor` that slice B still had on `update` and `attachment promote` (now the global `--as`); gave `attachment list --json` its help line and `Output` heading (the help test caught it).
+
+Coordinator check with its own build: full gate 1769 passed / 0 failed, fmt clean. `yaks --help` in five groups with `attachment` under Documents and links (attached); `update --help` lists its own flags, the Write section and the global `--as`/`--json`; `--as` before or after `dok new` stamps the commit's `Yaks-Actor`; `mv --json` exits 2 writing nothing; `bulk --kind dok --path doks/topics` previews and applies with the hidden `--commit` alias; `find --scope` and `dok query --prefix` still work. Installed.
