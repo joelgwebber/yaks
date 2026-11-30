@@ -60,3 +60,9 @@ Then the skills and docs rewrite against the new help, in the same change.
 picked up
 
 All seven approved (Joel). Splitting into two parallel slices (flags and help; addresses and attachments), then the JSON contract (yaks-e3b1); docs taxonomy filed as a follow-up.
+
+#### 2026-11-30T14:37:11Z
+
+*herd-unify*
+
+Decision (Joel, 2026-11-30, answering the ask): all seven proposals as written. Additions: individual command help must still list every flag it takes with its short description, including the global ones (a brief line each); consider organizing the docs around the same taxonomy (follow-up).
