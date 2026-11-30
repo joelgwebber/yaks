@@ -5,7 +5,7 @@ status: shaving
 type: feature
 priority: 2
 created: '2026-11-27T02:38:25Z'
-updated: '2026-11-30T07:52:29Z'
+updated: '2026-11-30T07:56:34Z'
 parent: yaks-7e32
 depends_on:
 - yaks-8fb0
@@ -237,3 +237,9 @@ Decision: `App::with_farm` turns indexing on only outside `cfg(test)`; a test th
 Decision: `matches_query` keeps the answers for the latest query (per path, keyed by `data_gen`). A frame asks each row's question once per tab count plus once for the rows; without this the Sheds count alone cost 150 ms per frame at 10k.
 
 Found while measuring: `busy_sheds_count` bypassed the shared rule and called `self.task(id)` (a linear scan) per touched yak. It now goes through `matches_query` with an id map.
+
+#### 2026-11-30T07:56:34Z
+
+*mixall-1 · kind: verify · result: pass*
+
+verify: `cargo test --workspace` -> PASS (exit 0)
