@@ -5,7 +5,7 @@ status: shaving
 type: feature
 priority: 2
 created: '2026-11-27T02:38:23Z'
-updated: '2026-11-30T01:30:58Z'
+updated: '2026-11-30T01:31:35Z'
 parent: yaks-7e32
 depends_on:
 - yaks-8fb0
@@ -37,3 +37,12 @@ Scope: [design section 8](/doks/design/one-document-model.md#8-queries-and-searc
 You own: `src/filter.rs`, `src/find.rs`, a new query module, the `--where` matcher in `src/doks.rs` (`matches`/`value_matches`), the `FilterFlags`, `List`, `Search`, `Find`, `Bulk` and `dok query` regions of `src/main.rs`, `tui/tree.rs::query_matches`, `tui/fuzzy.rs` ranking. Not: tags normalization, schemas, rendering (worker `kindreg-1`), the index (`index-1`). Absorbs yaks-71c2 and yaks-323b (`session list --since` as a query): shear those with yours if done.
 
 Evidence: tests per operator, relation and kind; the search inconsistencies from the design pass fixed and shown (`find cafe` finds `café`; `--tag TUI` vs `tui` per the tag rules kinds-1 sets, or a note; a phrase across a line break; `search` sees frontmatter); docs (`docs/cli.md`, clap help, the `yaks` and `yaks-research` skills' query text, `docs/tui.md` for `/`). Gate `cargo test -p yaks`, fmt. Judge: the yakherd.
+
+#### 2026-11-30T01:31:35Z
+
+*qtree-1*
+
+Start (qtree-1): `Mon Nov 30 01:31:29 UTC 2026`.
+
+- farm file: `/Users/joel/.local/share/yaks/farms/yaks-539d3edb/yaks/yaks/yaks-23c9.md`
+- checkout: `/Users/joel/src/yaks/.delta/worktrees/3cvg45j5j1y5/yaks`, base `1a1bed82`
