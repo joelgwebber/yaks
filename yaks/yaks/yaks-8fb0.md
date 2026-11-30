@@ -5,7 +5,7 @@ status: shaving
 type: task
 priority: 2
 created: '2026-11-27T02:38:22Z'
-updated: '2026-11-29T23:40:37Z'
+updated: '2026-11-30T00:37:58Z'
 parent: yaks-7e32
 depends_on:
 - yaks-3b08
@@ -135,3 +135,25 @@ Progress: everything builds and `cargo test -p yaks` passes (1403 unit tests plu
 Gate 3 (startup) failed on the first measurement. 10k generated farm, first headless frame, best of 5: base 0.79 s real / 0.12 s user, this branch 0.87 s / 0.18 s. 50k: base 10.4 s / 0.68 s user, this branch 5.8 s / 0.98 s user (wall time is dominated by `open()` sys time and swings with load).
 
 Parse microbench on the same 10k files: base `parse_task` 6.6 ms, `Task::parse` 18 ms, `Fields::parse` alone 7.7 ms. The cost is allocation: `Fields` keeps every frontmatter line as its own `String`, and a yak now keeps all its lines there, where base kept only the unknown keys. Fixing it in `Fields` (one `String` per entry, the key as a range into it) rather than adding a second fast parser.
+
+#### 2026-11-30T00:37:58Z
+
+*subst-1*
+
+Progress on gate 3 (startup). 10k generated farm (`/tmp/subst-1-gen.py`, my own minimal generator: 10k yaks with a realistic frontmatter, tags block list, notes; 40 interleaved runs of `printf 'quit\n' | yaks tui --headless`):
+
+- base `4c91ebbf`: wall median 0.855 s (min 0.787) | user median 0.125 s
+- this branch: wall median 0.860 s (min 0.810) | user median 0.140 s
+
+Phase timing (instrumented scratch builds, not committed): the two `store::load` passes at startup spend about 185 ms each reading files (identical to base) and about 11 ms parsing, against base's 7 ms. Everything else matches base within noise.
+
+Done so far:
+
+- `Fields` holds the frontmatter text once, with entries as spans, so a read is two allocations instead of one per line.
+- Fast paths for the shapes yaks write (`parse_simple`, `plain_raw`, `plain_list_raw`, all checked against the full parser in a test).
+- Faster `key_span` and `strip_comment`.
+- `Farm::list` moves rows out of the load instead of cloning them (`filter::mask`).
+
+Parse microbench: 6.6 ms (base) -> 9.7 ms per 10k.
+
+Remaining gap: about 4 ms of parse per load, two loads at startup, around 1-2% of wall time. That is inside the run-to-run noise on this machine (load 15-17), but measurable in user time. Continuing.
