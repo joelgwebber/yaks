@@ -22,3 +22,49 @@ Section 12 of [the design](/doks/design/one-document-model.md#12-migration-and-o
 *herd-unify · kind: move · from: hairy · to: shaving · thread: ksQQvf9tyN_TT6-lYi87QcE1GpLOAHx7AZIBxBCA0aLJyrhJPreUvVwLftHG*
 
 moved: hairy -> shaving
+
+#### 2026-11-30T20:38:48Z
+
+*herd-unify*
+
+Claim (yakherd `herd-unify`). Owner: worker `schema11-1` (claude-opus-5-5: the one format migration), base `b2b9c256`.
+
+Read first: [design section 4 (ids and sharding)](/doks/design/one-document-model.md#4-ids-and-sharding), [section 5 (links)](/doks/design/one-document-model.md#5-links-and-references), [section 9 (modified time)](/doks/design/one-document-model.md#9-the-index-and-modified-time), [section 12](/doks/design/one-document-model.md#12-migration-and-order-of-work), [farm-layout-and-links](/doks/design/farm-layout-and-links.md) (how schema 9 did its layout move and link rewrite: two commits, a pure move then the rewrite, so git pairs renames at 100%), `src/migrate.rs` and `src/migrate10.rs` (the existing migrations), and the howto [/doks/howto/migrate-a-farm.md](/doks/howto/migrate-a-farm.md).
+
+## What schema 11 changes
+
+1. **Sharding (closes yaks-0f3a).** A yak lives at `<herd>/yaks/<s1>/[<s2>/…]<id>.md`, the shards successive pairs of the id's hex tail, depth `floor((L-2)/2)` for an L-digit tail (one level for 4- and 5-digit ids, two for 6 and 7). Attachments stay beside the file (`.../<s1>/<id>/`). One function computes the path from the id (`store::task_path`, `artifact_dir`); every place that assumes `<herd>/yaks/<id>.md` at a fixed depth goes through it or a matching classifier: `yak_files`, `path_owner`, `mergedriver::is_yak_path`, `land::is_yak_path`, `weight::kind_of`, `preflight`, `sync::yak_id`, `address`, `links`/`locate` (stored yak links become `/<herd>/yaks/<s1>/<id>.md`, and the reader still accepts the schema-9 `/<herd>/yaks/<id>.md` form and the bare id), `relocate`, the index (`src/index/`), the TUI's yak-path checks. Grep for `YAKS_SUBDIR`, `\"yaks\"`, `.md\"` patterns.
+2. **Growing ids.** `generate_id` picks the smallest tail length L ≥ 4 that keeps the herd at most 1/16 full (4 digits to 4,096 yaks, 5 to 65,536, …). Existing ids never change.
+3. **`sources:` as links.** Every entry of a dok's `sources:` (and `part_of:`/`superseded_by:` on sources) is stored as a farm link `/sources/<id>.md` (today a bare `sources/<id>.md`); readers accept both. The schema `link` type is validated (the value must be a link that resolves; advisory warning like every schema check).
+4. **Prose yak mentions become links.** A bare `yaks-1a2b` in prose that names a real yak becomes `[yaks-1a2b](/<herd>/yaks/<s1>/yaks-1a2b.md)`; in yak bodies and notes, doks, session notes, markdown attachments; **not** in sources (snapshots), code spans or fences, link text/destinations, headings' anchors, or frontmatter. Writers from now on: completion and `create`/`update` already store links; no writer auto-links prose (Joel, 2026-11-27). The TUI stops autolinking bare mentions (`mdrender::autolinks`) on a schema-11 farm.
+5. **`updated:` retires.** The migration removes `updated:` from every yak; writers stop stamping it; everything that read it (Recent order is gone already; `recur::shorn_at`, sheds, the merge driver's `max`, JSON `updated`, the TUI sort field) reads the git modified time (the index, or `scan_times`) instead. Keep `updated` in JSON for one release, filled from the modified time, and bump the JSON contract.
+6. **Converged writer.** One pass that writes every yak and dok through the substrate's canonical writer, so quoting and key order are uniform once (yaks-8fb0 made writes byte-preserving; this is the one deliberate normalization). Show the size of this diff in the rehearsal and keep it to what the converged writer actually changes.
+7. **Mechanical trailer** on every migration commit (`autocommit::mechanical`), so modified times survive the migration.
+
+## How it runs
+
+- `yaks migrate` from schema 10 to 11, with `--dry-run` reporting counts per step. Commits: (a) the pure move into shards (100% renames), (b) the link and mention rewrite, (c) the field changes (sources links, `updated:` removal, writer normalization). Each with `Mechanical:`. `store::SCHEMA` = 11; schema-10 farms are refused by every command but `migrate`, as today; write the `.yaks/schema`-style stub or whatever schema 9 did so older binaries refuse cleanly.
+- Per-machine TUI state keyed by paths (stars, saved views with `Key`s that are yak link destinations) is migrated or keyed so it survives.
+- The farm's `min_version` handling stays as is; don't change config.
+
+## Rehearsal (required evidence, not optional)
+
+On a **fresh clone of this farm** (`git clone \"$(yaks path)\" /tmp/<you>-farm`, `YAKS_DIR` it, own `XDG_CACHE_HOME`), never the real farm:
+
+- `yaks migrate --dry-run`, then `yaks migrate`; attach both outputs.
+- `git log --stat -3`, `git show -M --stat HEAD~2 | tail` showing 100% renames for the move commit.
+- `yaks doctor` and `yaks check`: no findings beyond the 3 doctor issues this farm has today (`yaks-5250`'s broken session link, `yaks-d262`'s dangling deps; list them) — any new one is a bug.
+- `ls <farm>/yaks/yaks | wc -l` (shard count) and the largest shard's entry count.
+- Before/after counts: path links, prose mentions (should be ~0 after outside sources/code), `updated:` lines (0 after).
+- `yaks list --sort modified` top 10 before and after: same order (the mechanical trailer working).
+- `refs --incoming` on two well-linked yaks (yaks-7e32, yaks-3b08) before and after: same set.
+- The TUI on the migrated clone: a yak with links, a dok, All; attach frames.
+- A second `yaks migrate` is a no-op.
+
+Attach the rehearsal as one markdown report with the outputs. **Do not migrate the real farm**: the yakherd and Joel do that.
+
+## Docs
+
+`docs/cli.md` (`migrate`, the layout in "Which farm a command uses", link forms, modified time, `updated`), the `yaks` skill (task format example, links section, the stored link form), `/doks/howto/migrate-a-farm.md` is a farm dok: put the text you'd want there in your report instead (the yakherd edits the farm), AGENTS.md's invariants paragraph (paths), README.
+
+Gate: `cargo test -p yaks`, `cargo fmt --check`. Judge: the yakherd, re-running the rehearsal on its own clone.
