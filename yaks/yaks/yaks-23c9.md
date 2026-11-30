@@ -5,7 +5,7 @@ status: shorn
 type: feature
 priority: 2
 created: '2026-11-27T02:38:23Z'
-updated: '2026-11-30T04:10:32Z'
+updated: '2026-11-30T04:11:25Z'
 parent: yaks-7e32
 depends_on:
 - yaks-8fb0
@@ -165,3 +165,9 @@ moved: shaving -> shorn
 *qtree-1 · kind: change*
 
 One query language everywhere: --search, yaks search, yaks find, the TUI / and pickers match whole words ignoring case and accents, with "phrases" across line breaks, -word and field:value; --where key=[op]value works on any kind; list/search --kind dok|session|source and bulk --kind dok
+
+#### 2026-11-30T04:11:25Z
+
+*herd-unify · kind: landed · commit: 6f71fda4f49b06892b8c0f3bdc7a12847e225b06 · source: 449983efdb071162cf60eb1e9950161f149edf98 · branch: main*
+
+landed: [6f71fda4](https://github.com/joelgwebber/yaks/commit/6f71fda4f49b06892b8c0f3bdc7a12847e225b06) yaks-23c9: one query tree and one matcher behind --search, --where, search, find, dok query, list/search --kind, bulk --kind dok, session list --since, the TUI / and the pickers
