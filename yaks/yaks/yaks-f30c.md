@@ -5,7 +5,7 @@ status: shaving
 type: feature
 priority: 2
 created: '2026-11-30T14:37:13Z'
-updated: '2026-11-30T15:07:11Z'
+updated: '2026-11-30T15:17:53Z'
 parent: yaks-da00
 tags:
 - cli
@@ -54,3 +54,9 @@ Plan (after reading `main.rs` dispatch, `farm.rs` attach/rename/promote, `reloca
 - `attachment list|rename|promote <owner>`; the old `attachment <id> [<file>]` keeps working (`args_conflicts_with_subcommands`).
 - New `Cap::Attachments` in `src/kinds.rs` (yak, dok, session, release); a source's sibling directory is its original/tree, so it is listable but not attach/rename/promote.
 - Doc attachment rename: a new `relocate::Move::DocAttachment` (path move + the link-text-follows-stem rule, which becomes one rule keyed on farm paths for both yak and doc attachments).
+
+#### 2026-11-30T15:17:53Z
+
+*addr-1*
+
+Decision: which kinds each verb writes. `show`, `refs`, `path` read every kind (yak, dok, session, source, release). `update <path>` and `mv <path>` write doks and release doks only, as `dok set` and `mv` did; a session note or source is refused with the command that does write it (`source set`, `session promote`, or a hand edit), since yaks writes their frontmatter (the rule `bulk --kind` already states). Rejected: letting `update` write a session or source's frontmatter (it would let a hand-off stamp like `promoted:` or a source's `sha256:` be edited through a generic verb).
