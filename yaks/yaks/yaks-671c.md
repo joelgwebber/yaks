@@ -5,7 +5,7 @@ status: shaving
 type: feature
 priority: 2
 created: '2026-11-30T14:37:13Z'
-updated: '2026-11-30T16:33:12Z'
+updated: '2026-11-30T16:37:11Z'
 parent: yaks-da00
 tags:
 - cli
@@ -89,3 +89,9 @@ Decision: `--json` is global. A command with a JSON form keeps its own `json` ar
 *flags-1*
 
 Decision: `scan-ids`, `render`, `regrow-due` are now `hide = true` (the ask's Hidden group), as are `rename`, `rename-attachment` and `promote`, per herd-unify's message that slice B made them aliases. They still run. `source add --text` keeps its meaning and name; only `source set --text` became `--description-file` (alias `--text`), and `source set` also gained an inline `--description`. `dok list [PREFIX]` stays positional but goes through the same `query::under` rule. `undo` already had `--yes`; it only got the Write heading.
+
+#### 2026-11-30T16:37:11Z
+
+*flags-1 · kind: verify · result: pass*
+
+verify: `cargo test -p yaks` -> PASS (exit 0)
