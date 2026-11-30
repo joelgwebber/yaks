@@ -5,7 +5,7 @@ status: shaving
 type: task
 priority: 2
 created: '2026-11-27T02:38:24Z'
-updated: '2026-11-30T04:20:33Z'
+updated: '2026-11-30T04:20:52Z'
 parent: yaks-7e32
 depends_on:
 - yaks-8fb0
@@ -169,3 +169,12 @@ Claim, second slice (yakherd `herd-unify`). Owner: worker `index-2` (claude-sonn
 Out of scope: `src/tui/` (yaks-fe9b), clap help restructure (yaks-da00).
 
 Evidence: the both-ways equivalence test; `refs --incoming` and `search` timings on a fresh clone of this farm with and without the index; `--sort modified` on a scratch farm where a mechanical rename doesn't bump the renamed yaks' time; docs and help. Gate, fmt. Judge: the yakherd.
+
+#### 2026-11-30T04:20:52Z
+
+*index-2*
+
+index-2 started: 2026-11-30T04:20:47Z
+
+- farm file: /Users/joel/.local/share/yaks/farms/yaks-539d3edb/yaks/yaks/yaks-9bcd.md
+- my checkout: /Users/joel/src/yaks/.delta/worktrees/6jsyrf8t1q2g/yaks
