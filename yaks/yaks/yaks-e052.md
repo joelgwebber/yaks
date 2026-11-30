@@ -76,3 +76,9 @@ Decision: `M` is the TUI's key for a note on a dok (the yak pane's `Cmd::YakComm
 *doknotes-1*
 
 Decision: the capability is checked through `Kind::has(Cap::Notes)` at every site (`json::dok_value_hashed`, `mergedriver::has_notes`, `AttachView::has_notes`), so a later kind switches notes on by adding the cap. Rejected: testing `is_dok_kind` or `!= SOURCE` at each site.
+
+#### 2026-11-30T19:04:52Z
+
+*doknotes-1*
+
+Decision: `update <dok> --description` replaces only the text before the notes (`store::with_description`, as for a yak). Rejected: keeping "the whole body" for doks. A dok with no notes behaves as before, since `with_description` returns the new text whole when there is no note.
