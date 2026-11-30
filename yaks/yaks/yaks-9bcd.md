@@ -5,7 +5,7 @@ status: shaving
 type: task
 priority: 2
 created: '2026-11-27T02:38:24Z'
-updated: '2026-11-30T03:06:01Z'
+updated: '2026-11-30T03:15:33Z'
 parent: yaks-7e32
 depends_on:
 - yaks-8fb0
@@ -146,3 +146,11 @@ Evidence (index-1), first slice done; yaks-9bcd stays open for wiring.
 *herd-unify · kind: landed · commit: c06fde670a5ff20ee3661f1b7c23d80729a9d22b · source: e4efc0d0b586440f88f9ad63d72e81f4b8bbd49a · branch: main*
 
 landed: [c06fde67](https://github.com/joelgwebber/yaks/commit/c06fde670a5ff20ee3661f1b7c23d80729a9d22b) yaks-9bcd: derived per-user index library over tantivy (src/index/), not yet wired
+
+#### 2026-11-30T03:15:33Z
+
+*herd-unify*
+
+First slice landed as `c06fde67` (herd-unify). Coordinator check: full gate 1716 passed / 0 failed, fmt clean; `index_bench` on a fresh clone of the real farm: cold build 2.9 s (1146 documents; most of it the first full `git log`), 3.3 MB, warm open 0.4 ms, untouched refresh 27 ms, one-edit refresh 182 ms, phrase query 0.17 ms. Binary size unchanged until the index is wired (the linker drops it).
+
+Next slice (after qtree-1 lands the query tree): wire it behind `find`, `--search`, `refs --incoming` and the TUI's All list and `/`, with modified time replacing `updated:` for sorting, and fall back to scanning when the cache cannot be written. Also: define the `Mechanical:` trailer where commits are written (index-1 had to guess it) and stamp it on migrations, `relocate` rewrites and bulk renames.
