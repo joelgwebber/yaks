@@ -5,7 +5,7 @@ status: shaving
 type: feature
 priority: 2
 created: '2026-11-27T02:38:25Z'
-updated: '2026-11-30T05:40:25Z'
+updated: '2026-11-30T05:40:26Z'
 parent: yaks-7e32
 depends_on:
 - yaks-8fb0
@@ -181,3 +181,15 @@ landed: [d37633ca](https://github.com/joelgwebber/yaks/commit/d37633cab2fe0bcd15
 ![all](yaks-fe9b/all.png "Yakherd check: All (pinned, 4th tab) on a copy of the real farm")
 
 ![yak](yaks-fe9b/yak.png "Yakherd check: a yak scrolled, with the one fixed header row")
+
+#### 2026-11-30T05:40:26Z
+
+*herd-unify*
+
+Slice 1 landed as `d37633ca` (herd-unify). Coordinator check with its own build: full gate 1741 passed / 0 failed, fmt clean; on a copy of the real farm All is the pinned 4th tab with 987 rows, and a scrolled yak keeps its one header row (frames attached).
+
+On decision 3 (one fixed header row replacing yaks-66a3's pinned summary that appeared on scroll): accepted. It is the same information, always in the same place, which is what the pane shell is for.
+
+Noticed, not caused by this slice: the All tab's 🧺 icon and the dead-yak glyph draw as missing-glyph boxes in the SVG/PNG renderer (toque's embedded font); a real terminal draws them. Filed separately.
+
+Next slice: the All list mixes every kind by modified time (yaks-7183), after index-2 lands `--sort modified`.
