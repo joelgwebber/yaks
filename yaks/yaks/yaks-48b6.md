@@ -5,7 +5,7 @@ status: shaving
 type: task
 priority: 2
 created: '2026-11-27T02:38:26Z'
-updated: '2026-11-30T23:44:49Z'
+updated: '2026-11-30T23:51:15Z'
 parent: yaks-7e32
 depends_on:
 - yaks-3b08
@@ -175,3 +175,16 @@ Decision: `generate_id` counts the yaks of the herd it mints for (not the whole 
 *schema11-1*
 
 Decision: older binaries. The farm's `schema` marker says 11, so a schema-10 yaks refuses with "newer schema, upgrade" (`newer_schema_refusal`). A farm that still carries the schema-9 stub `.yaks/schema` gets it bumped to 11 too. Per-machine TUI state needs no migration: stars and saved views key a yak by its bare id and an attachment by `<id>/<name>`, neither of which carries a path; a saved view's `sort_by: updated` reads as `modified`. Rejected: a stub file per shard or herd (nothing reads one).
+
+#### 2026-11-30T23:51:15Z
+
+*schema11-1*
+
+Rehearsal (final binary, fresh clone of the farm): [the report](yaks-48b6/schema11-rehearsal.md), with frames and the script attached beside it.
+
+- 3 commits, all `Mechanical: migrate`; the move is 1286 renames, every one R100.
+- doctor: the same 3 findings as before; `check` identical modulo shard paths.
+- 252 shards, the largest holds 14 entries; `yaks/yaks/` has 252 entries (1059 before).
+- `updated:` lines 869 -> 0; 3751 bare mentions made links in 681 files.
+- `list --sort modified --all` byte-identical before and after; `refs --incoming` for yaks-7e32 and yaks-3b08 lose nothing and gain the doks whose mention became a link.
+- A second `migrate`: "nothing to migrate", no commit.
