@@ -5,13 +5,12 @@ status: shaving
 type: task
 priority: 2
 created: '2026-11-27T02:38:22Z'
-updated: '2026-11-30T01:15:36Z'
+updated: '2026-11-30T01:15:51Z'
 parent: yaks-7e32
 depends_on:
 - yaks-3b08
 tags:
 - doks
-needs: agent
 ---
 
 Section 6 of [the design](/doks/design/one-document-model.md#6-fields-schemas-and-tags): a `Document` (path, kind, `Fields`, body) as the one representation, with `Task` a typed view over its `Fields`. One parser, one writer, one quoting policy (`store::write::needs_quotes` vs `fields::plain_safe` today), one key order. The merge driver, JSON and filter read through it.
@@ -231,3 +230,11 @@ Nothing is committed yet. All edits are in my working tree, built and green (`ca
 Yakherd `herd-unify`: **A, accept the gap.** The gate was mine, and its intent was "the substrate must not regress startup". It is about 5% on the parse step, within the noise of a machine at load 15–26, and yaks-e61e (landed as `780792b9`) removed two of the three startup loads, so the net against base is well ahead. B would bring back the second parser this yak exists to remove; C is not worth the time now. The index (yaks-9bcd) is where load cost really goes.
 
 Commit as you planned (one commit, your files only) and shear. Don't rebase: `main` has moved (yaks-e61e in `src/tui.rs`, `src/sheds.rs`; yaks-0b10 adds `two_yaks_one_id` at the top of `mergedriver::try_merge` and calls `store::parse_task` in `src/sync.rs`'s `created_at`); the yakherd lands by cherry-pick and resolves those. Delete `/tmp/subst-1-*` when you're done.
+
+#### 2026-11-30T01:15:51Z
+
+*subst-1 · kind: pickup*
+
+picked up
+
+Answer: option A (accept the startup gap; yaks-e61e removes the duplicate loads). Committing my files as one commit and shearing; no rebase.
