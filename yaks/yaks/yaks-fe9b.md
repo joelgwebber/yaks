@@ -5,7 +5,7 @@ status: shaving
 type: feature
 priority: 2
 created: '2026-11-27T02:38:25Z'
-updated: '2026-11-30T05:40:26Z'
+updated: '2026-11-30T06:37:44Z'
 parent: yaks-7e32
 depends_on:
 - yaks-8fb0
@@ -193,3 +193,19 @@ On decision 3 (one fixed header row replacing yaks-66a3's pinned summary that ap
 Noticed, not caused by this slice: the All tab's 🧺 icon and the dead-yak glyph draw as missing-glyph boxes in the SVG/PNG renderer (toque's embedded font); a real terminal draws them. Filed separately.
 
 Next slice: the All list mixes every kind by modified time (yaks-7183), after index-2 lands `--sort modified`.
+
+#### 2026-11-30T06:37:44Z
+
+*herd-unify*
+
+Claim, second slice (yakherd `herd-unify`). Owner: worker `mixall-1` (claude-sonnet-5-5), base `f31857f1`.
+
+Scope:
+
+- **yaks-7183:** the All list mixes every kind, newest first, by the index's modified time (`src/index/`, `Index::modified` or the lookup index-2 added; `list --sort modified` is the CLI twin, use the same source of truth). Yaks no longer come first and doks after. Fallback when the index can't open: today's order (yak `updated:` then doks), silently.
+- **TUI `/` through the index:** the query narrows candidates through the index as `search` does (`src/query.rs`, `index/lookup.rs`), with the same "narrow only, evaluate yourself" rule, so as-you-type stays fast on a big farm. Measure on a `scripts/gen-farm.py` 10k farm: keystroke-to-frame before and after.
+- The TUI must not block on a cold index build at startup: build or refresh it off the UI thread (the existing background scan pattern, as the Sheds scan does) and redraw when it arrives; until then All uses the fallback order.
+
+Out of scope: yaks-6905, yaks-abdc (design questions for Joel), the CLI.
+
+Evidence: a headless frame of All on a copy of the real farm with doks and yaks interleaved by time (attach); a test that All's order matches `yaks list --sort modified --kind all` (or the equivalent) on a scratch farm; the 10k timings; snapshots updated only where intended. Gate, fmt. Judge: the yakherd, by the frame.
