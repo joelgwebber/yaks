@@ -5,7 +5,7 @@ status: shaving
 type: feature
 priority: 3
 created: '2026-11-27T02:09:10Z'
-updated: '2026-11-30T19:03:47Z'
+updated: '2026-11-30T19:04:51Z'
 parent: yaks-7e32
 tags:
 - doks
@@ -64,3 +64,9 @@ Progress: core done and tested. `Cap::Notes` on dok and release; `Farm::dok_set`
 *doknotes-1 · kind: verify · result: pass*
 
 verify: `cargo test --workspace` -> PASS (exit 0)
+
+#### 2026-11-30T19:04:51Z
+
+*doknotes-1*
+
+Decision: `M` is the TUI's key for a note on a dok (the yak pane's `Cmd::YakComment`, bound again in the viewer context), not a new command or key. Rejected: a new `dok.note` command (a second name for one intent, against "one command per intent"). `M` is already the uppercase "change an existing document" tier, so no key-rule exception.
