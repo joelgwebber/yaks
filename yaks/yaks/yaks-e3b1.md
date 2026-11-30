@@ -5,7 +5,7 @@ status: shorn
 type: idea
 priority: 3
 created: '2026-11-07T16:57:33Z'
-updated: '2026-11-30T18:02:19Z'
+updated: '2026-11-30T18:02:53Z'
 parent: yaks-da00
 depends_on:
 - yaks-671c
@@ -110,3 +110,9 @@ moved: shaving -> shorn
 *json-1 · kind: change*
 
 Every --json document now has one shape per kind (kind, path, title, tags, fields, plus the kind's own keys), written down as a contract in docs/cli.md, with a contract number from the new `yaks api --json`; find's kind is now the document's (old value in found_in), refs --incoming's relation moved to via, and create and attachment list put the absolute path in file.
+
+#### 2026-11-30T18:02:53Z
+
+*herd-unify · kind: landed · commit: c5386d845f95b8aeb98f6f9b7dda68011c79ce3f · source: cb8156c8e6bd9b3afdc40318aa93ceaff8a11a07 · branch: main*
+
+landed: [c5386d84](https://github.com/joelgwebber/yaks/commit/c5386d845f95b8aeb98f6f9b7dda68011c79ce3f) yaks-e3b1: one --json shape per document kind, the JSON contract in docs/cli.md, yaks api
