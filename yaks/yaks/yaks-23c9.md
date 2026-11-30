@@ -5,7 +5,7 @@ status: shaving
 type: feature
 priority: 2
 created: '2026-11-27T02:38:23Z'
-updated: '2026-11-30T04:06:15Z'
+updated: '2026-11-30T04:10:23Z'
 parent: yaks-7e32
 depends_on:
 - yaks-8fb0
@@ -136,3 +136,20 @@ Measured on the real farm (862 yaks, 125 docs), headless TUI, `/` then `matcher`
 *qtree-1 · kind: verify · result: pass*
 
 verify: `cargo test -p yaks` -> PASS (exit 0)
+
+#### 2026-11-30T04:10:23Z
+
+*qtree-1*
+
+Summary (qtree-1): one query tree behind every search and filter.
+
+- `src/query.rs` (new): `Node` (text through the matcher, `Where` field predicates with the `--where` operators, relations ready/tangled/needs/due/run-on/parent-of/live, `Not`/`And`/`Or`), `Subject` for yaks, doks, sessions, sources and TUI rows, `text()` compiling a query string (shorthand scopes become `Where` equalities), `Rank`, `load_docs`.
+- `FilterSpec` (`src/filter.rs`) is a builder of the tree (`content`, `scope`, `node`; new `wheres`); `mask`/`matches` evaluate it.
+- CLI: `--where` on the shared filter flags; `list --kind`, `search --kind` (matcher, ranked, dead included); `find` through the matcher (`--regex`/`--case-sensitive` stay line-based); `dok query` on the tree (the old `doks::matches`/`value_matches` removed); `bulk --kind dok`, `bulk --set/--unset`; `session list --since/--where` (closes yaks-323b).
+- TUI: `tree::query_matches` and the picker ranking (`tui/fuzzy.rs`) use the same query, as-you-type. Matcher gains a lazy `Query::is_match` and a rough-fold prefilter so the TUI stays as fast as before (numbers in the performance note).
+- Tests: `query.rs` unit tests per operator, key, relation and kind; `tree.rs` and `matcher/search.rs` tests; `tests/query.rs` end to end; `tests/find.rs` updated for whole words.
+- Docs: `docs/cli.md` (new Queries section, filter flags, list, search, find, dok query, bulk, session list), `docs/tui.md` (`/`, `#` picker), `README.md`, the `yaks`, `yaks-research`, `yaks-upkeep` skills, clap help.
+
+Evidence: [query-evidence.md](yaks-23c9/query-evidence.md) (the design pass's cases, run on a scratch farm: `find cafe` finds `café`, a phrase across a line break, `search` sees `source:`, `--tag tui` finds `TUI`, `tag:ui` is equality, dotted `--where` errors), the TUI frame above, `yaks verify` PASS, `cargo fmt --check` clean.
+
+Not done here: yaks-71c2's "a field may specialise its tokenizer" (the identifier tokens already cover `issues/123` → `123`; `source:123` works). Tag normalization on write is kindreg-1's (yaks-362d); this change only folds case and accents when comparing.
