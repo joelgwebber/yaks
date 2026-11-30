@@ -5,7 +5,7 @@ status: shaving
 type: task
 priority: 2
 created: '2026-11-27T02:38:26Z'
-updated: '2026-11-30T23:44:20Z'
+updated: '2026-11-30T23:44:46Z'
 parent: yaks-7e32
 depends_on:
 - yaks-3b08
@@ -133,3 +133,9 @@ Decision: migration commits. The schema-11 stage makes up to three commits (move
 *schema11-1*
 
 Decision: which bare mentions become links. A whole-token real id in markdown text: paragraphs, lists, tables, quotes, and `[[id]]` wiki aliases (the brackets go). Not: code spans/fences, headings (their slug is an anchor), link and image text, HTML, a new-shape note's italic metadata line, an old-shape note's `key: value` metadata block (`child: yaks-x`; it is text in the parser's eyes but metadata to `parse_meta`), a token beside `/ # @ \` (paths), a word holding `://` or starting `www.`, frontmatter (titles stay plain text), and sources. Rejected: converting titles (frontmatter is plain text, and `title:` is shown in lists, where a link would show as markdown).
+
+#### 2026-11-30T23:44:46Z
+
+*schema11-1*
+
+Correction to the mentions Decision: an old-shape metadata block (`kind: move` ... `---`) is skipped because markdown reads its lines plus the closing `---` as a setext heading, which the heading rule already skips; there is no separate rule for it.
