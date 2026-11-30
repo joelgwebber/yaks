@@ -5,7 +5,7 @@ status: shaving
 type: feature
 priority: 3
 created: '2026-11-27T02:09:10Z'
-updated: '2026-11-30T19:04:53Z'
+updated: '2026-11-30T19:04:54Z'
 parent: yaks-7e32
 tags:
 - doks
@@ -94,3 +94,9 @@ Decision: `show <dok> --json` gains `notes`, so the JSON contract number goes 1 
 *doknotes-1*
 
 Decision: `merge_document` takes a `notes: bool` the driver derives from the kind of `%P` (`has_notes`), and a dok merges as a yak's body does (description as text, notes unioned by `union_notes`, shared with the yak path). Rejected: always parsing notes for any markdown file (a source's text or a session note could hold `#### <timestamp>` headings that are prose). A dok body with no note in any of the three versions still merges as plain text, byte for byte as before.
+
+#### 2026-11-30T19:04:54Z
+
+*doknotes-1*
+
+Decision: a note anchor on a dok is recognised in `links::exists`/`peek` and the viewer by `links::note_fragment` (a heading slug is lowercased on parsing, so the timestamp form is upper-cased back). A fragment that is a note anchor is checked against the dok's notes, never as a heading. Rejected: a new `Link` variant for a dok's note (`Link::Farm` with a heading anchor already carries it, and `relocate` keeps the fragment unchanged, which the `mv` test pins).
