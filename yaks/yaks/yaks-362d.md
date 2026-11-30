@@ -5,7 +5,7 @@ status: shaving
 type: feature
 priority: 2
 created: '2026-11-27T02:38:24Z'
-updated: '2026-11-30T02:56:17Z'
+updated: '2026-11-30T03:15:27Z'
 parent: yaks-7e32
 depends_on:
 - yaks-8fb0
@@ -113,3 +113,5 @@ Work is committed and verified (PASS). yaks-362d cannot be shorn while its child
 *herd-unify · kind: landed · commit: 3aa6bed5952234cceac3c6f89105eb7c2d64bebe · source: a1bd21b9d98dc852aeae9d5cc4cd14cea8d4f37f · branch: main*
 
 landed: [3aa6bed5](https://github.com/joelgwebber/yaks/commit/3aa6bed5952234cceac3c6f89105eb7c2d64bebe) yaks-362d: kind registry, schemas for every kind, one farm-wide tag vocabulary, one tag style
+
+![k](yaks-362d/k.png "Yakherd check: the Hairy view on a copy of the real farm with the one #tag style")
