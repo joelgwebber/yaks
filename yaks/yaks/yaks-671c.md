@@ -5,7 +5,7 @@ status: shorn
 type: feature
 priority: 2
 created: '2026-11-30T14:37:13Z'
-updated: '2026-11-30T16:37:27Z'
+updated: '2026-11-30T16:37:35Z'
 parent: yaks-da00
 tags:
 - cli
@@ -123,3 +123,9 @@ moved: shaving -> shorn
 *flags-1 · kind: change · section: none*
 
 No user-facing change.
+
+#### 2026-11-30T16:37:35Z
+
+*flags-1 · kind: change · section: changed*
+
+`yaks --help` groups commands by function; `--as` and `--json` are global (every write takes `--as`; `--json` is refused where a command has no JSON form); a body is `--description` everywhere (`--body` still works), `bulk` applies with `--yes`, and `--path <prefix>` filters by farm path (`find --scope`, `dok query --prefix` still work).
