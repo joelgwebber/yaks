@@ -5,7 +5,7 @@ status: shaving
 type: task
 priority: 2
 created: '2026-11-27T02:38:26Z'
-updated: '2026-11-30T20:39:13Z'
+updated: '2026-11-30T21:31:02Z'
 parent: yaks-7e32
 depends_on:
 - yaks-3b08
@@ -77,3 +77,17 @@ Started (schema11-1): `Mon Nov 30 20:39:08 UTC 2026`.
 
 - `yaks path yaks-48b6`: `/Users/joel/.local/share/yaks/farms/yaks-539d3edb/yaks/yaks/yaks-48b6.md`
 - checkout: `/Users/joel/src/yaks/.delta/worktrees/w862zyhvzvf3/yaks`, base `b2b9c256`
+
+#### 2026-11-30T21:31:02Z
+
+*schema11-1*
+
+Read the claim, design sections 4/5/9/12, `migrate.rs`, `migrate10.rs` and the path code. Plan, in order:
+
+- one path rule in `store` (`yak_rel`, `yak_rel_dir`, `task_path`, `artifact_dir`) and one classifier (`store::yak_path_parts`) that `links::yak_file_parts`, `path_owner`, the merge driver, `sync`, `weight`, the index and `land`/`preflight` all use;
+- `generate_id` grows with the herd;
+- `updated` removed from `Task`; readers move to the git modified time;
+- `sources:`/`part_of:`/`superseded_by:` written as `/sources/<id>.md`; `link` schema fields validated;
+- the TUI stops autolinking bare ids;
+- `src/migrate11.rs`: three commits (move, links+mentions, fields+normalization+marker), each `Mechanical:`;
+- then the tests, the docs, and the rehearsal on a clone.
