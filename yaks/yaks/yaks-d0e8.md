@@ -1,11 +1,11 @@
 ---
 id: yaks-d0e8
 title: 'yaks archive / unarchive: move doks and sources into .archive/, unlinking them from live documents'
-status: shaving
+status: shorn
 type: feature
 priority: 2
 created: '2026-11-30T00:04:42Z'
-updated: '2026-11-30T01:02:04Z'
+updated: '2026-11-30T12:26:49Z'
 tags:
 - doks
 - links
@@ -52,3 +52,15 @@ Built on branch yaks-d0e8-archive (910e8425, pushed), not landed:
 Evidence: `cargo test --release --no-fail-fast` (44 binaries, 0 failed, 3 new in tests/archive.rs), `cargo fmt --check`, clippy adds no warnings (147 before and after), the attached CLI run, and the TUI Doks view listing only live items. Docs: docs/cli.md (`archive` section, table row, `archived-link`), the yaks and yaks-research skills, the farm README text in migrate.rs.
 
 Not done: a `.archive/` link written in a dok's frontmatter by hand isn't checked by `archived-link` (it reads markdown links only). Hearth side (pin, agent policy) waits for the landing.
+
+#### 2026-11-30T12:26:49Z
+
+*delta:Design archive approach for unindexed so · kind: move · from: shaving · to: shorn · thread: ksQQPxsvPiQYTLWoKRpVF-RxYpLOAIVBI5IBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: shaving -> shorn
+
+#### 2026-11-30T12:26:49Z
+
+*delta:Design archive approach for unindexed so · kind: change*
+
+`yaks archive <path>...` takes doks and sources out of search, listings and agent context by moving them under `.archive/` in one commit, keeping them readable by path; links among the archived items follow them and links to them from live documents are removed. `yaks unarchive` brings them back, and `yaks check` reports a live link into the archive (`archived-link`).
