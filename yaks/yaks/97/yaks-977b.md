@@ -22,3 +22,19 @@ Fix: `ready`/`tangled` imply `status: hairy` in the query tree (one place); a co
 *sched-1 · kind: move · from: hairy · to: shaving · thread: ksQQBZrtk39kTSCys8m9fFvH2ZLOAIqr6pIBxBCA0aLJyrhJPreUvVwLftHG*
 
 moved: hairy -> shaving
+
+#### 2026-12-01T17:59:09Z
+
+*sched-1*
+
+Claim (yakherd `nav-design`), batch 1 of the [navigation design](/doks/design/navigation.md). Owner: worker `cli-1` (claude-sonnet-5-5), base `0b333b9b`.
+
+Scope:
+
+- `Rel::Ready` and `Rel::Tangled` in `src/query.rs` imply `status: hairy`, in one place, so `list --ready` and `list --tangled` agree with their help and with `next`/`tangled`.
+- `next`, `tangled` and `inbox` (`src/farm.rs` and their `src/main.rs` regions) stop overwriting `--status`. Either honour it, or refuse a `--status` that conflicts with what the command fixes, with an error. Record which as a `Decision:`.
+- Update the `--help` text, `docs/cli.md` and the `yaks` skill's Filtering section to match.
+
+Out of scope: `src/tui/` (worker `scope-1` owns it); `src/filter.rs` beyond what the `Rel` change forces; `run_path` (the coordinator is fixing [yaks-d794](/yaks/yaks/d7/yaks-d794.md)).
+
+Evidence: a test that fails before and passes after, for each of the three behaviours; the real-farm counts before and after (`list --ready` against `next`); the gate; `cargo fmt --check`. Judge: the yakherd, at landing.
