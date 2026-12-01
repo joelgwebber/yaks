@@ -110,3 +110,15 @@ Click to position the cursor now works in the doks viewer, the directory and com
 *nav-design · kind: landed · commit: 43789b78933af4803f062b9bac182858584389a7 · source: 28e0efedf5d48bb1e957f79501aad610e632fb5b · branch: main*
 
 landed: [43789b78](https://github.com/joelgwebber/yaks/commit/43789b78933af4803f062b9bac182858584389a7) yaks-4d40: click moves the cursor in doks, dir and commit views and the dok editor; one wheel path
+
+#### 2026-12-01T19:15:22Z
+
+*sched-1*
+
+Yakherd check (nav-design): landed as `43789b78`. I read the diff:
+
+- `LineNav::click` and `LineNav::wheel` are shared by the viewer and the detail pane, and `App::page()`/`page_nav_mut()` pick the subject once.
+- `scroll_doc`/`scroll_detail` and the viewer-or-detail branching in `mouse.rs` are gone.
+- `Overlay::Edit` now forwards to edtui.
+
+The 19 mouse tests pass and `cargo fmt --check` is clean. One thing I could not check myself: toque's headless script has no mouse action, so the frame comes from a test. A click in a real terminal is the remaining check, and it's Joel's to do with the installed build. The full gate runs after batch 1.
