@@ -1,7 +1,7 @@
 ---
 id: yaks-3ac6
 title: 'TUI: one scope evaluator (parent facet is a no-op; tab counts disagree with rows; facet changes not marked modified)'
-status: shaving
+status: shorn
 type: bug
 priority: 3
 created: '2026-12-01T16:51:22Z'
@@ -108,3 +108,15 @@ verify: `cargo test --workspace` -> PASS (exit 0)
 *scope-1*
 
 Summary: flat and tree views take their scope from `filter::mask` (the parent facet works in both); a tab's count is the memoised row builder under that view's facets; `spec_eq` covers every field. Gate `yaks verify` PASS; `cargo fmt --check` clean. Source delta in src/docs: +314 / -238 across 14 files (about +160 of it new tests and docs; production code is net negative). Docs parity grep for `admits_status|doks_count|busy_sheds_count|docs_matching_query|same_set|searches()` over src, docs, .agents, README.md: no hits.
+
+#### 2026-12-01T19:18:38Z
+
+*scope-1 · kind: move · from: shaving · to: shorn · thread: ksQQBZrtk39kTSCys8m9fFvH2ZLOAItRD5IBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: shaving -> shorn
+
+#### 2026-12-01T19:18:38Z
+
+*scope-1 · kind: change*
+
+TUI: flat and tree views share the CLI's scope evaluator (the drawer's parent facet now works); tab counts come from the memoised rows (Doks and All-with-facets agree); herd, inbox and every other facet mark the view modified and revert on Esc
