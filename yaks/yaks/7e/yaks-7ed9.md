@@ -37,3 +37,5 @@ Out of scope: list rows ([yaks-60ad](/yaks/yaks/60/yaks-60ad.md), later); `fuzzy
 Evidence: a test per place kind (attachment, archive member, attachment directory, dok); before/after frames of an archive member header (attach); docshots re-rendered; gate; fmt.
 
 ![before-archive-member](yaks-7ed9/before-archive-member.svg "Before: archive member header and 'viewing' line show the farm path")
+
+![after-archive-member](yaks-7ed9/after-archive-member.svg "After: both read yak-1a2b/code.zip/src/lib.rs")
