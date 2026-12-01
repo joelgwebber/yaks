@@ -105,3 +105,9 @@ n/N and / scroll the pane only as far as shows the match with three rows of cont
 *nav-design · kind: landed · commit: d56ab97958eff8627ffdd751e561cd053eb1c87e · source: d9ebef034c3a0c58bb7a1c23886a832ed7662477 · branch: main*
 
 landed: [d56ab979](https://github.com/joelgwebber/yaks/commit/d56ab97958eff8627ffdd751e561cd053eb1c87e) yaks-8a9d: n/N and / keep the match in view with context, stepping from the cursor
+
+#### 2026-12-01T19:25:54Z
+
+*sched-1*
+
+Yakherd check (nav-design): landed as `d56ab979`. I looked at the attached frame: match 5/15 for 'lens' sits mid-page with context below it, not on the top line. `dirview` and `commitview` now use the shared `scroll_into_view`. `find_edge` keeps the move into the next matching yak landing on that yak's first or last match. `cargo fmt --check` is clean; the full combined gate is running.
