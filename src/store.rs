@@ -588,9 +588,46 @@ pub(crate) fn farm_git(root: &Path) -> Option<FarmGit> {
 /// Resolve `$YAKS_DIR`: a farm dir, or a directory containing `.yaks`.
 fn from_yaks_dir(start: &Path, value: &str) -> Result<Discovered> {
     let target = expand_path(start, value);
+    if let Some(parent) = schema_stub_parent(&target) {
+        anyhow::bail!(
+            "YAKS_DIR={value} is not a farm root: it holds only a schema stub kept for \
+             older yaks, and its number says nothing about the farm. The farm is {}: \
+             set YAKS_DIR to that, or unset it (`yaks path` prints what discovery finds)",
+            parent.display()
+        );
+    }
     let root = resolve_farm_root(&target)
         .with_context(|| format!("YAKS_DIR={value} is not a .yaks/ farm"))?;
     Ok(Discovered { root, prefix: None })
+}
+
+/// The farm root `dir` is the stub of: `dir` holds a `schema` file and nothing
+/// else but a `README.md` (what `yaks migrate` leaves at `<root>/.yaks/` for an
+/// older yaks, [`crate::migrate`]), no `config.yaml`, no herd or `doks/`
+/// directories, and its parent holds a `schema` file. `None` for anything
+/// else, so the schema check never sees a stub as a farm.
+fn schema_stub_parent(dir: &Path) -> Option<PathBuf> {
+    if !dir.join("schema").is_file() || dir.join("config.yaml").exists() {
+        return None;
+    }
+    let only_stub_files = fs::read_dir(dir).ok()?.all(|e| {
+        e.is_ok_and(|e| {
+            e.file_type().is_ok_and(|t| t.is_file())
+                && matches!(
+                    e.file_name().to_str(),
+                    Some("schema" | "README.md" | ".lock")
+                )
+        })
+    });
+    if !only_stub_files {
+        return None;
+    }
+    let dir = dir.canonicalize().unwrap_or_else(|_| dir.to_path_buf());
+    let parent = dir.parent()?;
+    parent
+        .join("schema")
+        .is_file()
+        .then(|| parent.to_path_buf())
 }
 
 /// Expand `~/…` and anchor a relative `path` at `base`.

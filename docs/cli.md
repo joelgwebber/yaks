@@ -46,6 +46,10 @@ except `init` uses the first of:
 
 1. **`$YAKS_DIR`**: a farm directory (the branch root, or a pre-schema-9 `.yaks/`), or a directory containing one
    (relative to the cwd). A value that names no farm is an error.
+   A value that names the schema stub `yaks migrate` leaves at `<root>/.yaks/` (a
+   `schema` and a `README.md`, nothing else, under a directory with a `schema`) is
+   refused as "not a farm root", naming that parent: the stub's schema number says
+   nothing about the farm, so no migrate or pull advice is given.
 2. **`git config yaks.farm <checkout>`**: another repository's farm branch
    (any checkout of it). `git config yaks.herd <prefix>` is this repo's default
    herd for `create`. Set both with `yaks init --farm`.

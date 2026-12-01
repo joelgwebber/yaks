@@ -17,7 +17,7 @@ A plain CLI, run from the shell (no slash commands, nothing to keep running): `y
 
 ## Where the farm lives
 
-The farm is an orphan branch (`yaks`) whose root is the farm, checked out once per machine under `~/.local/share/yaks/farms/`. Every checkout of the repo (yours, the human's, each agent clone, and any other copy of the repository with the same `origin` URL) reads and writes that one farm, so yak edits are live everywhere.
+The farm is an orphan branch (`yaks`) whose root is the farm, checked out once per machine under `~/.local/share/yaks/farms/`. Every checkout of the repo (yours, the human's, each agent clone, and any other copy of the repository with the same `origin` URL) reads and writes that one farm, so yak edits are live everywhere. `yaks path` prints it. Don't point `YAKS_DIR` at a `.yaks/` directory: the farm's root is the farm (a leftover `.yaks/` holds only a schema stub, and yaks refuses it as "not a farm root").
 
 ```sh
 yaks path                  # which farm am I on?
