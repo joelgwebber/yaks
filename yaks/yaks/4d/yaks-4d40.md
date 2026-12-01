@@ -40,3 +40,9 @@ Evidence: tests for a click in the viewer (cursor moves; second click follows) a
 *sched-1*
 
 Correction: the find worker is `nfind-1`, not `find-1`.
+
+#### 2026-12-01T18:01:13Z
+
+*click-1*
+
+Start: Tue Dec  1 18:01:08 UTC 2026. Farm file: /Users/joel/.local/share/yaks/farms/yaks-539d3edb/yaks/yaks/4d/yaks-4d40.md. Checkout: /Users/joel/src/yaks/.delta/worktrees/6pr514p3b5r5/yaks.
