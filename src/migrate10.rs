@@ -56,6 +56,10 @@ struct Ref {
     /// file's path in the tree, so `extracted.md#docs-amd` keeps naming
     /// `docs/a.md`.
     headings: HashMap<String, String>,
+    /// The name of an original that was removed because it is the text
+    /// itself (`Original-Name.md`): a link to it follows the text to the
+    /// source's new file.
+    removed_original: Option<String>,
 }
 
 /// What [`apply`] did, or a dry run would.
@@ -129,6 +133,7 @@ pub fn plan(root: &Path) -> Result<Plan> {
             remove.push("extracted.md".into());
         }
         let mut headings = HashMap::new();
+        let mut removed_original = None;
         let mut body = if is_dir {
             let listed = fields.get("files").map(|v| v.as_list().len()).unwrap_or(0);
             let count = if listed > 0 {
@@ -162,6 +167,7 @@ pub fn plan(root: &Path) -> Result<Plan> {
             if redundant {
                 if let Some(f) = file.as_ref().filter(|f| *f != "extracted.md") {
                     remove.push(f.clone());
+                    removed_original = Some(f.clone());
                 }
                 fields.remove("file");
             }
@@ -193,6 +199,7 @@ pub fn plan(root: &Path) -> Result<Plan> {
             dir: s.dir.clone(),
             is_dir,
             headings,
+            removed_original,
         };
         let id = crate::sources::id_of(&name).to_string();
         if id != name {
@@ -245,6 +252,11 @@ fn rewrite_ref(r: &str, refs: &HashMap<String, Ref>) -> Option<String> {
             None => format!("{}/", src.dir),
         },
         "extracted.md" => format!("{file}{anchor}"),
+        // A removed original is now the source's own file, and its text is
+        // `extracted.md`'s, so a fragment keeps its meaning.
+        p if src.removed_original.as_deref() == Some(crate::links::percent_decode(p).as_str()) => {
+            format!("{file}{anchor}")
+        }
         p if src.is_dir && (p == "files" || p.starts_with("files/")) => {
             let inner = p.trim_start_matches("files").trim_start_matches('/');
             format!("{}/{inner}{anchor}", src.dir)
@@ -581,6 +593,37 @@ mod tests {
             assert!(x.contains(want), "{want} in:\n{x}");
         }
         assert_eq!(x.matches("bbbbbbbb-repo/docs/a.md)").count(), 2, "{x}");
+    }
+
+    #[test]
+    fn a_link_to_a_removed_original_follows_the_text() {
+        let root = old_farm("orig");
+        put(
+            &root,
+            "doks/y.md",
+            "---\ntitle: Y\n---\n\n\
+             [plain](/sources/2026-01-01-aaaaaaaa-page/page.md), \
+             [frag](/sources/2026-01-01-aaaaaaaa-page/page.md#page), \
+             [rel](../sources/2026-01-01-aaaaaaaa-page/page.md#page), \
+             [id](/sources/2026-01-01-aaaaaaaa/page.md), \
+             [pinned](/sources/2026-01-01-aaaaaaaa-page/page.md@1234567) and \
+             [kept](/sources/2026-01-03-cccccccc-shot/shot.png).\n",
+        );
+        apply(&root).unwrap();
+        let y = read(&root, "doks/y.md");
+        assert_eq!(
+            y.matches("(/sources/2026-01-01-aaaaaaaa-page.md)").count(),
+            2,
+            "{y}"
+        );
+        for want in [
+            "(/sources/2026-01-01-aaaaaaaa-page.md#page)",
+            "(../sources/2026-01-01-aaaaaaaa-page.md#page)",
+            "(/sources/2026-01-01-aaaaaaaa-page/page.md@1234567)",
+            "(/sources/2026-01-03-cccccccc-shot/shot.png)",
+        ] {
+            assert!(y.contains(want), "{want} in:\n{y}");
+        }
     }
 
     #[test]
