@@ -35,3 +35,5 @@ Scope: one display name for a place, used by every pane header and the 'viewing'
 Out of scope: list rows ([yaks-60ad](/yaks/yaks/60/yaks-60ad.md), later); `fuzzy.rs` (`pick-2`); `viewmodel.rs`, `view.rs` and `tree.rs` (`lens-1`).
 
 Evidence: a test per place kind (attachment, archive member, attachment directory, dok); before/after frames of an archive member header (attach); docshots re-rendered; gate; fmt.
+
+![before-archive-member](yaks-7ed9/before-archive-member.svg "Before: archive member header and 'viewing' line show the farm path")
