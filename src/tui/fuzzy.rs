@@ -53,6 +53,14 @@ pub(crate) struct FuzzyPick {
     /// pairs, best first (the farm's known tags, then those in use by count),
     /// instead of the candidates ([`tag_candidates`]).
     pub(crate) tags: Option<Vec<(String, String)>>,
+    /// The rows that are neither a yak nor a document entry (attachments,
+    /// directories, sheds), gathered once when the `#` picker opens
+    /// ([`goto_files`]); empty for every other picker, which is how they keep
+    /// their kind filters.
+    pub(crate) files: Vec<PickFile>,
+    /// The ranking of the latest query ([`ranked`]), so a frame and a key
+    /// press read it instead of ranking again.
+    ranked: RefCell<Option<Ranked>>,
 }
 
 pub(crate) enum FuzzyAction {
@@ -124,6 +132,8 @@ impl FuzzyPick {
             replace_len: 0,
             dest_only: false,
             tags: None,
+            files: Vec::new(),
+            ranked: RefCell::new(None),
         }
     }
 
@@ -139,6 +149,12 @@ pub(crate) enum PickKind {
     Dok,
     Source,
     Session,
+    /// A file attached to a yak or a dok.
+    Attachment,
+    /// A directory of the farm: an attachment directory, or a folder of doks.
+    Directory,
+    /// A worker of the Sheds tab, by actor name.
+    Shed,
 }
 
 impl PickKind {
@@ -157,21 +173,30 @@ impl PickKind {
             PickKind::Dok => "dok",
             PickKind::Source => "source",
             PickKind::Session => "session",
+            PickKind::Attachment => "attach",
+            PickKind::Directory => "dir",
+            PickKind::Shed => "shed",
         }
     }
 }
 
-/// One row of the picker: a yak or a document.
+/// One row of the picker: a yak, a document, or (in `#` only) an attachment,
+/// a directory or a shed.
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct Candidate<'a> {
     pub(crate) kind: PickKind,
-    /// A yak's id; a document's farm-relative path.
+    /// What the row says it is: a yak's id; a document's farm-relative path;
+    /// an attachment's or directory's name under its owner (`yaks-1a2b/x.png`,
+    /// `doks/x/`); a shed's actor name.
     pub(crate) key: &'a str,
+    /// What opens it: the key for a yak and a document, the link destination
+    /// for an attachment or directory, the actor for a shed.
+    pub(crate) open: &'a str,
+    /// A yak's or document's title; for an attachment or directory its
+    /// owner's; for a shed how it is doing.
     pub(crate) title: &'a str,
-    /// A yak's status (the row's emoji); `None` for a document.
+    /// A yak's status (the row's emoji); `None` for anything else.
     pub(crate) status: Option<Status>,
-    /// A yak's priority; a document sorts after the yaks of its tier.
-    priority: u8,
 }
 
 impl Candidate<'_> {
@@ -197,6 +222,169 @@ impl Candidate<'_> {
     }
 }
 
+/// A row of the `#` picker that is not a yak or a document entry: gathered
+/// once when it opens ([`goto_files`]), so a keystroke only ranks.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) struct PickFile {
+    pub(crate) kind: PickKind,
+    /// See [`Candidate::key`].
+    pub(crate) key: String,
+    /// See [`Candidate::open`].
+    pub(crate) open: String,
+    /// See [`Candidate::title`].
+    pub(crate) detail: String,
+    /// The kind a `kind:` scope reads the row as: its owner's (a shed's is a
+    /// yak's). The narrowing chips (yaks-4d69) give these kinds of their own.
+    scope: crate::query::Kind,
+    /// The farm-relative file of the yak or document that owns it: its
+    /// modified time orders the row.
+    owner: Option<String>,
+    /// A shed's last write, in seconds.
+    at: Option<i64>,
+}
+
+/// The `#` picker's attachments, directories and sheds. Attachments are those
+/// of every yak and of every document that takes them
+/// ([`crate::farm::attachments_of`], the CLI's rule); a directory is a yak's
+/// attachment directory or a document's sibling directory, with the
+/// directories inside it, each only when there is something in it. A shed is
+/// a worker the Sheds tab has scanned.
+pub(crate) fn goto_files(app: &App) -> Vec<PickFile> {
+    use crate::address::Address;
+    use crate::query::Kind;
+    let mut out = Vec::new();
+    if let Some(farm) = &app.farm {
+        let root = farm.root();
+        for t in &app.all {
+            let dir = crate::store::yak_rel_dir(&t.id);
+            let files = crate::farm::list_attachments(root, &t.id);
+            owned_files(
+                &mut out,
+                root,
+                Owned {
+                    dir: &dir,
+                    shown: &t.id,
+                    open: &t.id,
+                    detail: &t.title,
+                    scope: Kind::Yak,
+                    owner: crate::store::yak_rel(&t.id),
+                },
+                files,
+            );
+        }
+        for e in app.doks.entries.iter().flatten() {
+            let Some(stem) = e.path.strip_suffix(".md") else {
+                continue;
+            };
+            let kind = crate::kinds::of_path(&e.path, None);
+            let address = kind.map(|kind| Address::Doc {
+                rel: e.path.clone(),
+                kind,
+            });
+            let files = address
+                .as_ref()
+                .map(|a| crate::farm::attachments_of(root, a))
+                .unwrap_or_default();
+            let open = format!("/{stem}");
+            owned_files(
+                &mut out,
+                root,
+                Owned {
+                    dir: stem,
+                    shown: stem,
+                    open: &open,
+                    detail: &e.title,
+                    scope: match e.group {
+                        DocGroup::Dok => Kind::Dok,
+                        DocGroup::Source => Kind::Source,
+                        DocGroup::Session => Kind::Session,
+                    },
+                    owner: e.path.clone(),
+                },
+                files,
+            );
+        }
+    }
+    if let Some(snap) = &app.sheds.snapshot {
+        for s in snap.sheds() {
+            out.push(PickFile {
+                kind: PickKind::Shed,
+                key: s.name.clone(),
+                open: s.name.clone(),
+                detail: crate::sheds::status_text(s, snap.report.now),
+                scope: Kind::Yak,
+                owner: None,
+                at: crate::store::parse_ts(&s.last_write).map(|t| t.timestamp()),
+            });
+        }
+    }
+    out
+}
+
+/// What owns a directory of files: the farm-relative `dir`, the name rows
+/// show for it (`shown`), the link destination that opens it (`open`; a yak's
+/// is its bare id, a document's starts with `/`), and what the rows say and
+/// scope as.
+struct Owned<'a> {
+    dir: &'a str,
+    shown: &'a str,
+    open: &'a str,
+    detail: &'a str,
+    scope: crate::query::Kind,
+    owner: String,
+}
+
+/// The rows of one owner's directory: a row for the directory when it holds
+/// anything, one per attachment `files` and one per directory inside it.
+fn owned_files(
+    out: &mut Vec<PickFile>,
+    root: &std::path::Path,
+    o: Owned<'_>,
+    files: Vec<crate::farm::FoundAttachment>,
+) {
+    let Ok(rd) = std::fs::read_dir(root.join(o.dir)) else {
+        return;
+    };
+    let row = |kind, key: String, open: String| PickFile {
+        kind,
+        key,
+        open,
+        detail: o.detail.to_string(),
+        scope: o.scope,
+        owner: Some(o.owner.clone()),
+        at: None,
+    };
+    let mut subdirs: Vec<String> = rd
+        .flatten()
+        .filter(|e| e.file_type().is_ok_and(|t| t.is_dir()))
+        .map(|e| e.file_name().to_string_lossy().into_owned())
+        .filter(|n| !n.starts_with('.'))
+        .collect();
+    if files.is_empty() && subdirs.is_empty() {
+        return;
+    }
+    out.push(row(
+        PickKind::Directory,
+        format!("{}/", o.shown),
+        format!("{}/", o.open),
+    ));
+    subdirs.sort();
+    for d in subdirs {
+        out.push(row(
+            PickKind::Directory,
+            format!("{}/{d}/", o.shown),
+            format!("{}/{}/", o.open, crate::links::percent_encode_path(&d)),
+        ));
+    }
+    for f in files {
+        out.push(row(
+            PickKind::Attachment,
+            format!("{}/{}", o.shown, f.name),
+            format!("{}/{}", o.open, crate::links::percent_encode_path(&f.name)),
+        ));
+    }
+}
+
 /// Whether the picker offers documents as well as yaks: the pickers that
 /// open or link anything do; add-dependency, reparent and find-references are
 /// about yaks.
@@ -204,16 +392,109 @@ pub(crate) fn offers_docs(fp: &FuzzyPick) -> bool {
     fp.only.is_none() && matches!(fp.action, FuzzyAction::Goto | FuzzyAction::InsertRef)
 }
 
+/// Where a ranked row is.
+#[derive(Clone, Copy)]
+enum Row {
+    Yak(usize),
+    Doc(usize),
+    File(usize),
+}
+
+/// A ranking and what it was made for: the query and the data it ranked.
+struct Ranked {
+    stamp: (String, u64, usize, usize),
+    rows: Vec<Row>,
+}
+
 /// Ranked matches over the yaks (and, for a picker that offers them, the
-/// documents), honoring the picker's exclude set and query. The query is the
+/// documents; for `#`, the attachments, directories and sheds), honoring the
+/// picker's exclude set and query. The query is the
 /// shared text query, as-you-type ([`crate::query::text`]: whole words, the
 /// last a prefix, case and accents ignored, `tag:`/`status:`/`kind:`
 /// scopes), matched against a row's id or path, title and tags: a picker
-/// names a thing, so bodies are not searched. Empty query lists everything
+/// names a thing, so bodies are not searched (an attachment or directory is
+/// found by its name, not its owner's title). Empty query lists everything
 /// (capped). Ranked by [`crate::query::Rank`] (an id or path prefix first,
 /// then title hits over tag and id hits), then priority (yaks before
-/// documents), then id or path.
-pub(crate) fn candidates<'a>(app: &'a App, fp: &FuzzyPick) -> Vec<Candidate<'a>> {
+/// everything else), then recency (the index's modified time of the row, or
+/// of its owner; newest first, a row with none last), then id or path.
+///
+/// Ranked once per query and data generation, kept in the picker: a frame and
+/// a key press read that.
+pub(crate) fn candidates<'a>(app: &'a App, fp: &'a FuzzyPick) -> Vec<Candidate<'a>> {
+    let stamp = (
+        fp.query_text(),
+        app.data_gen,
+        app.all.len(),
+        app.doks.entries.as_ref().map_or(0, Vec::len),
+    );
+    let rows = {
+        let mut kept = fp.ranked.borrow_mut();
+        match &*kept {
+            Some(r) if r.stamp == stamp => r.rows.clone(),
+            _ => {
+                let rows = rank(app, fp);
+                *kept = Some(Ranked {
+                    stamp,
+                    rows: rows.clone(),
+                });
+                rows
+            }
+        }
+    };
+    rows.into_iter()
+        .map(|r| match r {
+            Row::Yak(i) => {
+                let t = &app.all[i];
+                Candidate {
+                    kind: PickKind::Yak,
+                    key: &t.id,
+                    open: &t.id,
+                    title: &t.title,
+                    status: Some(t.status),
+                }
+            }
+            Row::Doc(i) => {
+                let e = app.doks.entries.as_ref().map(|v| &v[i]).expect("ranked");
+                Candidate {
+                    kind: PickKind::of(e.group),
+                    key: &e.path,
+                    open: &e.path,
+                    title: &e.title,
+                    status: None,
+                }
+            }
+            Row::File(i) => {
+                let f = &fp.files[i];
+                Candidate {
+                    kind: f.kind,
+                    key: &f.key,
+                    open: &f.open,
+                    title: &f.detail,
+                    status: None,
+                }
+            }
+        })
+        .collect()
+}
+
+#[cfg(test)]
+thread_local! {
+    static RANKINGS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
+/// How many times [`rank`] ran on this thread, so a test can pin that a frame
+/// does not rank again.
+#[cfg(test)]
+pub(crate) fn rankings() -> usize {
+    RANKINGS.with(|c| c.get())
+}
+
+/// [`candidates`]' ranking, in the rows' order.
+fn rank(app: &App, fp: &FuzzyPick) -> Vec<Row> {
+    #[cfg(test)]
+    RANKINGS.with(|c| c.set(c.get() + 1));
+    use super::tree::Item;
     use crate::matcher::Field;
     use crate::query::{self, Ctx, Kind, Loose, Rank};
     let node = query::text(&fp.query_text(), true);
@@ -247,8 +528,16 @@ pub(crate) fn candidates<'a>(app: &'a App, fp: &FuzzyPick) -> Vec<Candidate<'a>>
         node.eval(&subject, &cx)
             .then(|| query::rank(&node, &subject))
     };
-    let mut scored: Vec<(Rank, Candidate)> = Vec::new();
-    for t in &app.all {
+    struct Scored<'a> {
+        rank: Rank,
+        /// A yak's priority; everything else sorts after the yaks of its tier.
+        priority: u8,
+        at: Option<i64>,
+        key: &'a str,
+        row: Row,
+    }
+    let mut scored: Vec<Scored> = Vec::new();
+    for (i, t) in app.all.iter().enumerate() {
         if fp.exclude.contains(&t.id) {
             continue;
         }
@@ -261,52 +550,60 @@ pub(crate) fn candidates<'a>(app: &'a App, fp: &FuzzyPick) -> Vec<Candidate<'a>>
             ("priority", vec![t.priority.to_string()]),
             ("herd", vec![crate::store::herd_of(&t.id).to_string()]),
         ];
-        let Some(score) = score(Kind::Yak, &t.id, &t.title, &t.tags, extra) else {
+        let Some(rank) = score(Kind::Yak, &t.id, &t.title, &t.tags, extra) else {
             continue;
         };
-        scored.push((
-            score,
-            Candidate {
-                kind: PickKind::Yak,
-                key: &t.id,
-                title: &t.title,
-                status: Some(t.status),
-                priority: t.priority,
-            },
-        ));
+        scored.push(Scored {
+            rank,
+            priority: t.priority,
+            at: app.modified_at(Item::Yak(t)),
+            key: &t.id,
+            row: Row::Yak(i),
+        });
     }
     if offers_docs(fp) {
-        for e in app.doks.entries.iter().flatten() {
+        for (i, e) in app.doks.entries.iter().flatten().enumerate() {
             let kind = match e.group {
                 DocGroup::Dok => Kind::Dok,
                 DocGroup::Source => Kind::Source,
                 DocGroup::Session => Kind::Session,
             };
             let extra = vec![("type", vec![e.kind.clone()])];
-            let Some(score) = score(kind, &e.path, &e.title, &e.tags, extra) else {
+            let Some(rank) = score(kind, &e.path, &e.title, &e.tags, extra) else {
                 continue;
             };
-            scored.push((
-                score,
-                Candidate {
-                    kind: PickKind::of(e.group),
-                    key: &e.path,
-                    title: &e.title,
-                    status: None,
-                    priority: u8::MAX,
-                },
-            ));
+            scored.push(Scored {
+                rank,
+                priority: u8::MAX,
+                at: app.modified_at(Item::Doc(e)),
+                key: &e.path,
+                row: Row::Doc(i),
+            });
         }
     }
+    for (i, f) in fp.files.iter().enumerate() {
+        let Some(rank) = score(f.scope, &f.key, "", &[], Vec::new()) else {
+            continue;
+        };
+        scored.push(Scored {
+            rank,
+            priority: u8::MAX,
+            at: f.at.or_else(|| app.modified_at_path(f.owner.as_deref()?)),
+            key: &f.key,
+            row: Row::File(i),
+        });
+    }
     scored.sort_by(|a, b| {
-        b.0.cmp(&a.0)
-            .then(a.1.priority.cmp(&b.1.priority))
-            .then_with(|| a.1.key.cmp(b.1.key))
+        b.rank
+            .cmp(&a.rank)
+            .then(a.priority.cmp(&b.priority))
+            .then(b.at.cmp(&a.at))
+            .then_with(|| a.key.cmp(b.key))
     });
     // A restricted universe (find-references) is shown whole; the open
     // pickers stay capped.
     let cap = if fp.only.is_some() { usize::MAX } else { 20 };
-    scored.into_iter().take(cap).map(|(_, c)| c).collect()
+    scored.into_iter().take(cap).map(|s| s.row).collect()
 }
 
 /// The tags of a tag completion matching the query: tag-prefix < tag-substring

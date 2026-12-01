@@ -1128,18 +1128,51 @@ impl App {
         ));
     }
 
-    /// `#` — go to anything by id, path or title: the one picker over yaks,
-    /// doks, sources and session notes; Enter opens the pick in the pane
-    /// through the link opener, with o/i history (yaks-63f3, yaks-958d).
+    /// `#` — go to anything by id, path, name or title: the one picker over
+    /// yaks, doks, sources, session notes, their attachments and directories,
+    /// and sheds; Enter opens the pick in the pane through the link opener
+    /// (a shed as the Sheds tab does), with o/i history (yaks-63f3, yaks-958d,
+    /// yaks-1b9e).
     pub(crate) fn open_goto_picker(&mut self) {
         self.ensure_doks_loaded();
-        self.overlay = Overlay::Fuzzy(FuzzyPick::new(
+        let mut fp = FuzzyPick::new(
             self.editor_vim(),
             "Go to".into(),
             HashSet::new(),
             false,
             FuzzyAction::Goto,
-        ));
+        );
+        fp.files = goto_files(self);
+        self.overlay = Overlay::Fuzzy(fp);
+    }
+
+    /// Show shed `name` in the pane as its row on the Sheds tab does: a jump
+    /// (`o` comes back).
+    fn goto_shed(&mut self, name: &str) {
+        let Some(view) = self.views.iter().position(|v| v.key == view::SHEDS_KEY) else {
+            self.notification = Some(format!("{name}: no Sheds view"));
+            return;
+        };
+        let mut found = false;
+        self.jump(|app| {
+            app.set_view(view);
+            let at = app
+                .rows()
+                .iter()
+                .position(|r| matches!(r.item, tree::Item::Shed(s) if s.name == name));
+            if let Some(at) = at {
+                app.cursor = at;
+                app.focus = Focus::Detail;
+                app.pane_yak = None;
+                app.detail.to_top();
+                found = true;
+            }
+        });
+        self.notification = Some(if found {
+            format!("\u{2192} {name}")
+        } else {
+            format!("{name}: not in the Sheds view (a search hides it?)")
+        });
     }
 
     /// The picker's documents: read the farm's doks, sources and sessions if
@@ -2858,7 +2891,7 @@ impl App {
             Some(None)
         } else {
             let at = fp.sel - (fp.allow_none as usize);
-            cands.get(at).map(|c| Some((c.kind, c.key.to_string())))
+            cands.get(at).map(|c| Some((c.kind, c.open.to_string())))
         };
         let Some(picked) = picked else {
             self.notification = Some("nothing selected".into());
@@ -2895,9 +2928,15 @@ impl App {
                     Err(e) => self.notification = Some(format!("error: {e}")),
                 }
             }
-            // The one opener: a yak's detail, a document in the viewer.
+            // The one opener: a yak's detail, a document in the viewer, an
+            // attachment or directory as the link to it, a shed's pane.
             FuzzyAction::Goto => match picked {
                 Some((PickKind::Yak, id)) => self.goto_task(&id),
+                Some((PickKind::Shed, name)) => self.goto_shed(&name),
+                Some((PickKind::Attachment | PickKind::Directory, dest)) => {
+                    let place = self.place_of_dest(&dest);
+                    self.open_place(&place);
+                }
                 Some((_, path)) => self.open_farm_doc(&path, None, None),
                 None => {}
             },

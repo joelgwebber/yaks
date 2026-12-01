@@ -152,9 +152,13 @@ impl App {
     /// index has answered or the item is no file. A file the index has not
     /// seen (created since its refresh) is the newest there is.
     pub(crate) fn modified_at(&self, item: tree::Item<'_>) -> Option<i64> {
+        self.modified_at_path(&path_of(item)?)
+    }
+
+    /// [`App::modified_at`] of the farm file at `path` (farm-relative).
+    pub(crate) fn modified_at_path(&self, path: &str) -> Option<i64> {
         let times = self.index.times.as_ref()?;
-        let path = path_of(item)?;
-        Some(times.get(&path).copied().unwrap_or(i64::MAX))
+        Some(times.get(path).copied().unwrap_or(i64::MAX))
     }
 
     /// Whether the index rules `item` out for query `q`: it holds the file and
@@ -294,6 +298,47 @@ mod tests {
             labels(&app),
             ["yak-0002", "doks/middle.md", "yak-0001"],
             "by modified time"
+        );
+        let _ = std::fs::remove_dir_all(proj);
+    }
+
+    /// yaks-1b9e: the `#` picker breaks a tie by recency, after rank and
+    /// priority: equal yaks list newest first once the index has answered
+    /// (by id before it), and an attachment is as new as its owner.
+    #[test]
+    fn the_goto_picker_breaks_ties_by_modified_time() {
+        let (proj, mut app) = app_with_index();
+        let root = app.farm.as_ref().unwrap().root().to_path_buf();
+        for id in ["yak-0001", "yak-0002"] {
+            let dir = crate::store::artifact_dir(&root, id);
+            std::fs::create_dir_all(&dir).unwrap();
+            std::fs::write(dir.join("shot.txt"), "x").unwrap();
+        }
+        let picked = |app: &mut App, query: &str| -> Vec<String> {
+            app.open_goto_picker();
+            let Overlay::Fuzzy(fp) = &app.overlay else {
+                panic!("the picker")
+            };
+            fp.query.borrow_mut().lines = Lines::from(query);
+            let rows = crate::tui::fuzzy::candidates(app, fp)
+                .iter()
+                .filter(|c| c.kind != crate::tui::fuzzy::PickKind::Directory)
+                .map(|c| c.key.to_string())
+                .collect();
+            app.overlay = Overlay::None;
+            rows
+        };
+        let before = picked(&mut app, "yak-000");
+        assert_eq!(before[..2], ["yak-0001", "yak-0002"], "by id without times");
+        app.request_index_refresh();
+        HeadlessApp::settle(&mut app);
+        let after = picked(&mut app, "yak-000");
+        assert_eq!(after[..2], ["yak-0002", "yak-0001"], "newest first");
+        let files = picked(&mut app, "shot");
+        assert_eq!(
+            files,
+            ["yak-0002/shot.txt", "yak-0001/shot.txt"],
+            "an attachment takes its owner's time"
         );
         let _ = std::fs::remove_dir_all(proj);
     }

@@ -4510,6 +4510,196 @@ fn hash_enter_on_a_dok_opens_it_in_the_viewer_and_o_comes_back() {
     assert_eq!(app.selected_id().as_deref(), Some("a0"));
 }
 
+/// A farm for the `#` picker's files: yak `a0` with an attachment and an
+/// attached directory, a dok with a sibling directory, a source and a
+/// session note without any.
+fn goto_files_app() -> (PathBuf, App) {
+    let (dir, farm) = temp_farm(&[
+        task("a0", "Root A", Status::Hairy, 2, None),
+        task("b0", "Other", Status::Hairy, 3, None),
+    ]);
+    let put = |rel: &str, data: &str| {
+        let p = farm.root().join(rel);
+        std::fs::create_dir_all(p.parent().unwrap()).unwrap();
+        std::fs::write(p, data).unwrap();
+    };
+    let a0 = crate::store::yak_rel_dir("a0");
+    put(
+        &format!("{a0}/sketch notes.md"),
+        "# sketch\n\nthe sketch body\n",
+    );
+    put(&format!("{a0}/proj/main.rs"), "fn main() {}\n");
+    put(
+        "doks/layout.md",
+        "---\ntitle: Layout design\nkind: note\n---\n\nbody text\n",
+    );
+    put("doks/layout/diagram.txt", "a diagram\n");
+    let app = App::with_farm(farm).unwrap();
+    (dir, app)
+}
+
+#[test]
+fn hash_lists_attachments_directories_and_sheds_with_their_kind() {
+    use crate::tui::fuzzy::PickKind::*;
+    let (_dir, mut app) = goto_files_app();
+    app.apply_sheds_snapshot(crate::tui::sheds_tab::fixture::snapshot());
+    handle_key(&mut app, key('#'));
+    press(&mut app, "sketch");
+    let a0 = crate::store::yak_rel_dir("a0");
+    assert_eq!(
+        goto_rows(&app),
+        vec![(Attachment, "a0/sketch notes.md".to_string())]
+    );
+    for typed in ["a0/proj", "layout/diag", "tex-1"] {
+        let mut app2 = goto_files_app().1;
+        app2.apply_sheds_snapshot(crate::tui::sheds_tab::fixture::snapshot());
+        handle_key(&mut app2, key('#'));
+        press(&mut app2, typed);
+        let first = goto_rows(&app2).remove(0);
+        let want = match typed {
+            "a0/proj" => (Directory, "a0/proj/".to_string()),
+            "layout/diag" => (Attachment, "doks/layout/diagram.txt".to_string()),
+            _ => (Shed, "tex-1".to_string()),
+        };
+        assert_eq!(first, want, "{typed}");
+    }
+    let _ = a0;
+    let shown = draw(&app, 100, 14);
+    assert!(shown.contains("attach"), "{shown}");
+}
+
+#[test]
+fn hash_enter_on_an_attachment_opens_it_and_o_comes_back() {
+    let (_dir, mut app) = goto_files_app();
+    handle_key(&mut app, key('#'));
+    press(&mut app, "a0/sketch");
+    enter_key(&mut app);
+    assert!(matches!(app.overlay, Overlay::None));
+    assert!(
+        app.attach()
+            .is_some_and(|v| v.target.ends_with("sketch%20notes.md")),
+        "the attachment opens in the viewer: {:?}",
+        app.notification
+    );
+    handle_key(&mut app, key('o'));
+    assert!(app.doc.is_none());
+    assert_eq!(app.selected_id().as_deref(), Some("a0"));
+}
+
+#[test]
+fn hash_enter_on_a_directory_opens_the_directory_view_and_o_comes_back() {
+    let (_dir, mut app) = goto_files_app();
+    // A yak's attachment directory, and a directory inside it.
+    handle_key(&mut app, key('#'));
+    press(&mut app, "a0/proj");
+    enter_key(&mut app);
+    let d = app.dir().expect("the directory view");
+    assert!(d.rel.ends_with("a0/proj"), "{}", d.rel);
+    handle_key(&mut app, key('o'));
+    assert!(app.doc.is_none());
+    // A dok's sibling directory.
+    handle_key(&mut app, key('#'));
+    press(&mut app, "doks/layout/");
+    let first = goto_rows(&app).remove(0);
+    assert_eq!(
+        first,
+        (
+            crate::tui::fuzzy::PickKind::Directory,
+            "doks/layout/".to_string()
+        )
+    );
+    enter_key(&mut app);
+    assert_eq!(app.dir().expect("the directory view").rel, "doks/layout");
+    handle_key(&mut app, key('o'));
+    assert!(app.doc.is_none());
+    assert_eq!(app.selected_id().as_deref(), Some("a0"));
+}
+
+#[test]
+fn hash_enter_on_a_shed_shows_it_in_the_sheds_tab_and_o_comes_back() {
+    let (_dir, mut app) = goto_files_app();
+    app.apply_sheds_snapshot(crate::tui::sheds_tab::fixture::snapshot());
+    let before = app.active_view().key.clone();
+    assert_ne!(before, crate::tui::view::SHEDS_KEY);
+    handle_key(&mut app, key('#'));
+    press(&mut app, "walk-1");
+    assert_eq!(
+        goto_rows(&app)[0],
+        (crate::tui::fuzzy::PickKind::Shed, "walk-1".to_string())
+    );
+    enter_key(&mut app);
+    assert_eq!(app.active_view().key, crate::tui::view::SHEDS_KEY);
+    assert_eq!(app.focus, Focus::Detail);
+    assert_eq!(app.selected_shed().map(|s| s.name.as_str()), Some("walk-1"));
+    handle_key(&mut app, key('o'));
+    assert_eq!(app.active_view().key, before);
+    assert_eq!(app.selected_id().as_deref(), Some("a0"));
+}
+
+#[test]
+fn only_the_goto_picker_offers_files_and_sheds() {
+    let (_dir, mut app) = goto_files_app();
+    app.apply_sheds_snapshot(crate::tui::sheds_tab::fixture::snapshot());
+    for k in ['D', 'R'] {
+        handle_key(&mut app, key(k));
+        let rows = goto_rows(&app);
+        assert!(
+            rows.iter()
+                .all(|(kind, _)| *kind == crate::tui::fuzzy::PickKind::Yak),
+            "{k}"
+        );
+        esc_key(&mut app);
+        esc_key(&mut app);
+    }
+    // Link completion offers documents, never attachments or sheds.
+    open_body_editor(&mut app);
+    typ(&mut app, "see /doks/");
+    tab(&mut app);
+    assert!(
+        goto_rows(&app).iter().all(|(kind, _)| matches!(
+            kind,
+            crate::tui::fuzzy::PickKind::Dok
+                | crate::tui::fuzzy::PickKind::Source
+                | crate::tui::fuzzy::PickKind::Session
+        )),
+        "{:?}",
+        goto_rows(&app)
+    );
+}
+
+#[test]
+fn the_picker_ranks_once_per_query_not_per_frame() {
+    let (_dir, mut app) = goto_files_app();
+    handle_key(&mut app, key('#'));
+    let before = crate::tui::fuzzy::rankings();
+    press(&mut app, "sk");
+    let rows = |app: &App| {
+        let Overlay::Fuzzy(fp) = &app.overlay else {
+            panic!("the picker")
+        };
+        crate::tui::fuzzy::candidates(app, fp)
+            .iter()
+            .map(|c| c.key.to_string())
+            .collect::<Vec<_>>()
+    };
+    let first = rows(&app);
+    draw(&app, 100, 14);
+    draw(&app, 100, 14);
+    assert_eq!(first, rows(&app));
+    assert_eq!(
+        crate::tui::fuzzy::rankings(),
+        before + 1,
+        "three reads and two frames, one ranking"
+    );
+    press(&mut app, "e");
+    rows(&app);
+    assert_eq!(
+        crate::tui::fuzzy::rankings(),
+        before + 2,
+        "a keystroke ranks again"
+    );
+}
+
 #[test]
 fn dependency_and_reparent_pickers_offer_only_yaks() {
     for k in ['D', 'R'] {

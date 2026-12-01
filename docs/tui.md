@@ -437,12 +437,19 @@ match on every row). `Esc` on a list clears the query first; the next `Esc`
 reverts the facets to the view. `V` saves the facets (the drawer's search row),
 not the query. `#` go to anything (list or detail pane, the viewers and the
 directory and commit views: one picker over every yak, dok, source and session
-note, each row showing its kind — type an id like `yaks-a1`, a path like
-`doks/design/`, or title words (whole words, the last a prefix; `tag:` and
-`status:` scopes work; an id or path prefix ranks first, then title matches),
-then `Enter` opens the pick like following a
-link to it: a yak's detail, a document in the viewer, the list staying where it
-is, and records the jump so `o` comes back); `f` filter drawer; `Esc` clear the query, then
+note, every file attached to a yak or a dok (`attach`), every directory of
+attachments (`dir`: a yak's, a dok's sibling, the folders inside them) and every
+shed (`shed`, by actor name), each row showing its kind — type an id like
+`yaks-a1`, a path like `doks/design/` or `yaks-a1/shot.png`, an actor like
+`walk-1`, or title words (whole words, the last a prefix; `tag:` and
+`status:` scopes work; an id or path prefix ranks first, then title matches;
+equal matches go yaks first, then the most recently modified once the index has
+answered: an attachment or directory is as recent as its owner, a shed as its
+last write), then `Enter` opens the pick like following a
+link to it: a yak's detail, a document or attachment in the viewer, a directory
+in the directory view, a shed in the Sheds tab with its pane open, the list
+staying where it is (a shed switches to the tab), and records the jump so `o`
+comes back; the ranking is made once per keystroke); `f` filter drawer; `Esc` clear the query, then
 revert the filter to the active view.
 
 **The search register** — `/` in a yak's detail pane or in a dok or attachment
@@ -1060,7 +1067,8 @@ row also close it (the click selects the row). `q` quits, as everywhere, and
 - **Completing a link**: in any multi-line editor, `Tab` after `<prefix>-…`
   (a yak id) or after a farm-root document path (`/doks/…`, `/<herd>/doks/…`,
   `/sources/…`, `/sessions/…`, typed as far as you like) opens the same picker
-  as `#` over every yak, dok, source and session note, seeded with what you
+  as `#` over every yak, dok, source and session note (never its
+  attachments, directories or sheds), seeded with what you
   typed, and the hint line says `Tab → complete link`. `Enter` replaces the
   typed token with a markdown link to the pick: `[yaks-1a2b](/yaks/yaks/1a/yaks-1a2b.md)`
   for a yak, `[Title](/doks/design/x.md)` for a document (the file name when it
