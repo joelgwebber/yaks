@@ -11,6 +11,7 @@ depends_on:
 tags:
 - tui
 - cli
+- agent
 ---
 
 Filed at Joel's request (2026-12-01, answer to Q7 on [yaks-cdcb](/yaks/yaks/cd/yaks-cdcb.md)): come back to this after the lens ([yaks-fe9e](/yaks/yaks/fe/yaks-fe9e.md)) lands.
