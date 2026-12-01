@@ -124,3 +124,17 @@ Correction (nav-design): the note above says Q2 and Q4–Q8 were unanswered. Tha
 6. **Display keys as proposed.** The key-column width is a parameter, so it can be widened later.
 7. **Named views in the CLI: yes**, including creating and editing them (`yaks view list|show|save|rm`, §7). Showing a view to the user in a running TUI is filed as [yaks-5ac3](/yaks/yaks/5a/yaks-5ac3.md), under [yaks-2c16](/yaks/yaks/2c/yaks-2c16.md), after the lens.
 8. **Order as proposed.** Start with the bugs, in parallel where possible.
+
+#### 2026-12-01T18:01:15Z
+
+*sched-1*
+
+Batch 1 (yakherd `nav-design`), base `0b333b9b`, all on claude-sonnet-5-5 (mid tier: each is one outcome with a file and symbol scope):
+
+- `cli-1` → [yaks-977b](/yaks/yaks/97/yaks-977b.md), thread `ksQQBZrtk39kTSCys8m9fFvH2ZLOAItPZ5IBxBCA0aLJyrhJPreUvVwLftHG`
+- `scope-1` → [yaks-3ac6](/yaks/yaks/3a/yaks-3ac6.md), thread `ksQQBZrtk39kTSCys8m9fFvH2ZLOAItRD5IBxBCA0aLJyrhJPreUvVwLftHG`
+- `nfind-1` → [yaks-8a9d](/yaks/yaks/8a/yaks-8a9d.md), thread `ksQQBZrtk39kTSCys8m9fFvH2ZLOAItS45IBxBCA0aLJyrhJPreUvVwLftHG`
+- `click-1` → [yaks-4d40](/yaks/yaks/4d/yaks-4d40.md), thread `ksQQBZrtk39kTSCys8m9fFvH2ZLOAItXK5IBxBCA0aLJyrhJPreUvVwLftHG`
+- [yaks-d794](/yaks/yaks/d7/yaks-d794.md): the yakherd, directly.
+
+Held for later: [yaks-76ce](/yaks/yaks/76/yaks-76ce.md) (edtui fork; needs a fork commit plus a `Cargo.lock` bump) and [yaks-abdc](/yaks/yaks/ab/yaks-abdc.md) (touches `switch_tab`, next to `scope-1`'s files). Both go in batch 2, together with the lens ([yaks-fe9e](/yaks/yaks/fe/yaks-fe9e.md)) once `scope-1` lands.
