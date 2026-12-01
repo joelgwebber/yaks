@@ -56,9 +56,9 @@ Decision: no code-block background. Alternatives rejected: Indexed(236/237) grey
 
 Decision: headings = H1 magenta+bold+underline, H2 blue+bold, H3 default-fg bold+italic, H4-6 dark grey bold. Alternatives rejected: yellow (the old heading colour; clashes with the Warn/needs accent), cyan (is the pane-label colour). Levels differ by colour AND weight/underline/italic so they read on monochrome terminals. A unit test asserts no level equals `pane_label()`.
 
-Decision: API = plain `pub fn x() -> Style` in src/tui/palette.rs plus glyph fns/consts (`bullet_glyph(depth)`, `task_glyph`, `QUOTE_BAR`, `RULE_CHAR`) and an `AlertKind` enum with `label()`/`glyph()`. Alternative rejected: a `Palette` struct (nothing to configure yet; fns are simplest to call from mdrender). `#![allow(dead_code)]` on the module until yaks-649d consumes it.
+Decision: API = plain `pub fn x() -> Style` in src/tui/palette.rs plus glyph fns/consts (`bullet_glyph(depth)`, `task_glyph`, `QUOTE_BAR`, `RULE_CHAR`) and an `AlertKind` enum with `label()`/`glyph()`. Alternative rejected: a `Palette` struct (nothing to configure yet; fns are simplest to call from mdrender). `#![allow(dead_code)]` on the module until [yaks-649d](/yaks/yaks/64/yaks-649d.md) consumes it.
 
-Decision: quote text is italic only (not dark grey); the `>` / `▎` bar is dark grey. Rationale: yaks-ea13's "unending sea of gray" case: a quote holding a list or code must keep their colours. Editor highlighter now matches (marker `>` dim + italic text).
+Decision: quote text is italic only (not dark grey); the `>` / `▎` bar is dark grey. Rationale: [yaks-ea13](/yaks/yaks/ea/yaks-ea13.md)'s "unending sea of gray" case: a quote holding a list or code must keep their colours. Editor highlighter now matches (marker `>` dim + italic text).
 
 Decision: editor headings: the `# ` run (including the space) is the dim marker span, the text gets heading(level); previously the whole line was yellow bold. Behaviour change visible in the editor + `detail::build`'s md spans (one test updated: build_attaches_markdown_spans_to_body_lines now expects 2 spans). Display width unchanged.
 
@@ -86,7 +86,7 @@ verify: `cargo test --workspace` -> PASS (exit 0)
 
 asked: needs human
 
-Joel: please sign off on the palette frame before the renderer core (yaks-649d) consumes it. Attached: yaks-bc53/tui-md-palette.png (+ .svg); also docs/assets/tui-md-palette.svg in the commit. Left = default dark, right = VS Code Light+ ANSI.
+Joel: please sign off on the palette frame before the renderer core ([yaks-649d](/yaks/yaks/64/yaks-649d.md)) consumes it. Attached: yaks-bc53/tui-md-palette.png (+ .svg); also docs/assets/tui-md-palette.svg in the commit. Left = default dark, right = VS Code Light+ ANSI.
 
 What I'd like your eye on:
 1. Heading levels vs pane labels: H1 magenta bold underline, H2 blue bold, H3 default-colour bold italic, H4 grey bold, vs the pane's cyan-bold `Children:` / `Depends on:`. Distinct enough? (H3 has no colour, only weight/italic.)

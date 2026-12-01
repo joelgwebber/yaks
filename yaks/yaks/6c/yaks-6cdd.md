@@ -26,7 +26,7 @@ moved: hairy -> shaving
 
 *herd-upkeep-2*
 
-Claim (yakherd herd-upkeep-2, 2026-11-06): worker `query-1`, after yaks-39f9, in the same checkout.
+Claim (yakherd herd-upkeep-2, 2026-11-06): worker `query-1`, after [yaks-39f9](/yaks/yaks/39/yaks-39f9.md), in the same checkout.
 
 - **Scope:** write rows of a table dok: `yaks dok row set <dok>#<key> --set col=value ...` creates or updates the row whose first column is `<key>`, keeping the table's column order (a new column is appended to the header and every row gets an empty cell), cell escaping (`|`), and the rows' order (a new row goes at the end, unless the rows are already sorted by key, then in place). `yaks dok row delete <dok>#<key>` removes one. Refused, with what to do, when the dok has no table, or two rows share the key. The rest of the body is untouched byte for byte.
 - **Files:** a new `rows` function set beside `schemas::table_rows`, `Farm` methods under the farm lock, a `DokAction::Row` subcommand; docs: `docs/cli.md` `### dok`, the `yaks-research` skill's table-dok line.

@@ -67,7 +67,7 @@ Decision (herd-files): how a line-range link opens narrowed.
 
 *herd-files*
 
-Done (herd-files), in `412882e4` with yaks-9f55.
+Done (herd-files), in `412882e4` with [yaks-9f55](/yaks/yaks/9f/yaks-9f55.md).
 
 - **Shorthand:** `path:12`, `:12-40`, `:L12-L40`, after `@<rev>` too, read as `#L12-L40` on every path link (`links::split_line_suffix`). Not when a `#` fragment is present, never on `commit:`, never `:0`. `links::dest` writes the `#L` form. `yaks doctor` output on this farm is unchanged.
 - **One line rule:** every viewer row now records its file line (plain text rows included), so a line anchor, the range cut and `e`-at-the-line read one function, `AttachView::row_line`, for code, plain text, markdown and archive members. The code viewer's own landing (`land_on_line`) and its separate open path are gone: `open_code` goes through `open_place`.

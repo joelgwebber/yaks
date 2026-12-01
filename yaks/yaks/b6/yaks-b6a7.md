@@ -11,7 +11,7 @@ tags:
 - tui
 ---
 
-A note link (`yaks-1a2b#<timestamp>`, yaks-c5bd) opens its yak in the TUI but leaves the cursor at the top. It should land on the note, as a `#heading` link lands on its heading in the text viewer. Found while building yaks-c5bd.
+A note link (`yaks-1a2b#<timestamp>`, [yaks-c5bd](/yaks/yaks/c5/yaks-c5bd.md)) opens its yak in the TUI but leaves the cursor at the top. It should land on the note, as a `#heading` link lands on its heading in the text viewer. Found while building [yaks-c5bd](/yaks/yaks/c5/yaks-c5bd.md).
 
 #### 2026-11-06T23:12:43Z
 
@@ -88,4 +88,4 @@ moved: shaving -> shorn
 
 *herd-upkeep-2 · kind: landed · commit: 6006e665e18eada8f3e71526a8430003c9f78893 · source: fcce895f48fb36292df815df0104bc114f3b79cb · branch: main*
 
-landed: 6006e665 yaks-b6a7: following a note link in the TUI lands on its note
+landed: 6006e665 [yaks-b6a7](/yaks/yaks/b6/yaks-b6a7.md): following a note link in the TUI lands on its note

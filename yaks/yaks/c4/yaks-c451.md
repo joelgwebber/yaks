@@ -11,4 +11,4 @@ tags:
 - tui
 ---
 
-Followup to the buffer->SVG renderer (yaks-3677): drive the headless TUI through a keystroke SEQUENCE, render a frame per step, and stitch them into ONE animated SVG using SMIL (<animate>/<set> toggling per-frame layers via visibility/opacity, keyTimes over a loop). Gives self-contained, dependency-free animated 'screencasts' that render in a browser/markdown. Joel's idea; deferred. Consider frame-diffing to keep size down.
+Followup to the buffer->SVG renderer ([yaks-3677](/yaks/yaks/36/yaks-3677.md)): drive the headless TUI through a keystroke SEQUENCE, render a frame per step, and stitch them into ONE animated SVG using SMIL (<animate>/<set> toggling per-frame layers via visibility/opacity, keyTimes over a loop). Gives self-contained, dependency-free animated 'screencasts' that render in a browser/markdown. Joel's idea; deferred. Consider frame-diffing to keep size down.

@@ -11,7 +11,7 @@ tags:
 - tui
 ---
 
-Part of yaks-1151. The starred yaks yaks-bf1b, yaks-1a16, yaks-b2ed, yaks-df01, yaks-8874, yaks-640a: which are independent and ready for a worker, which overlap the link work (yak-id completion inserts links), which are already done or superseded.
+Part of [yaks-1151](/yaks/yaks/11/yaks-1151.md). The starred yaks [yaks-bf1b](/yaks/yaks/bf/yaks-bf1b.md), [yaks-1a16](/yaks/yaks/1a/yaks-1a16.md), [yaks-b2ed](/yaks/yaks/b2/yaks-b2ed.md), [yaks-df01](/yaks/yaks/df/yaks-df01.md), [yaks-8874](/yaks/yaks/88/yaks-8874.md), [yaks-640a](/yaks/yaks/64/yaks-640a.md): which are independent and ready for a worker, which overlap the link work (yak-id completion inserts links), which are already done or superseded.
 
 #### 2026-11-11T22:08:04Z
 
@@ -21,8 +21,8 @@ Triage (triage-1), against main e4d0ff5a.
 
 | yak | vs code | size | worker-ready? | blocker / question |
 |---|---|---|---|---|
-| b2ed | done: yak/dok completion (yaks-5656), tag completion (yaks-8d6a) | – | shear | (a) was approved; label completion already shipped |
-| 640a | superseded: `schemas/yak.md` `tags:` (yaks-f04d, shorn) | – | shear | per-herd tags is the only leftover (schemas::load is farm-global, src/schemas.rs:168); file it only if wanted |
+| b2ed | done: yak/dok completion ([yaks-5656](/yaks/yaks/56/yaks-5656.md)), tag completion ([yaks-8d6a](/yaks/yaks/8d/yaks-8d6a.md)) | – | shear | (a) was approved; label completion already shipped |
+| 640a | superseded: `schemas/yak.md` `tags:` ([yaks-f04d](/yaks/yaks/f0/yaks-f04d.md), shorn) | – | shear | per-herd tags is the only leftover (schemas::load is farm-global, src/schemas.rs:168); file it only if wanted |
 | 0e15 | shorn, fixed (links.rs:140) | – | – | – |
 | 1a16 | accurate | S | yes (bundle with bf1b) | – |
 | bf1b | accurate: only the form's tags field completes (handlers.rs:452, docs/tui.md:796) | S–M | yes | – |
@@ -31,7 +31,7 @@ Triage (triage-1), against main e4d0ff5a.
 | 8874 | accurate (keymap.rs:671,737) | S | no | which key? |
 | 5f70 | accurate (yaks-upkeep SKILL.md:53,67) | S | after a decision | citation form |
 | 6cf2 | accurate (no code: check in src/check.rs) | M | after the 3 design points | see sketch |
-| bede | wrong premise, plus a real bug | S | partly | layout belongs to yaks-1151 |
+| bede | wrong premise, plus a real bug | S | partly | layout belongs to [yaks-1151](/yaks/yaks/11/yaks-1151.md) |
 | c3d0 | accurate | M–L | no | design (below) |
 | 9173 | other repo's farm | S | no | the human's call |
 
@@ -45,7 +45,7 @@ Triage (triage-1), against main e4d0ff5a.
 
 **8874.** Keys free on Shift in both the yak list and the yak pane: only `I` and `Y`. Lean: tags to `T` (the common edit), type to `Y` (Shift tier; the clash with `y` copy is mnemonic only). Alternative: tags on `I`. `keys:` overrides key by `yak.tags`, so they survive. Docs: tui.md:209/619/796.
 
-**5f70.** Lean: link the date or the phrase the session settled. No `sessions:` frontmatter for now. yaks-85a6 (sessions open in the TUI) has shipped.
+**5f70.** Lean: link the date or the phrase the session settled. No `sessions:` frontmatter for now. [yaks-85a6](/yaks/yaks/85/yaks-85a6.md) (sessions open in the TUI) has shipped.
 
 **6cf2.** Lean: unpinned links count from `verified:`, else from the dok's last farm commit. No threshold. With no checkout, skip and print one info line (as `peek` does). It reuses `links::code_base`/`git`.
 
@@ -70,7 +70,7 @@ Triage (triage-1), against main e4d0ff5a.
   - (a) materialize the temp copy and copy that path;
   - (b) the worktree path when the file is unchanged since the pin, else (a). This is what open already does (source.rs:118). My lean.
   - (c) copy `path@sha` / `git show sha:./path`;
-  - (d) the host permalink `blob/<sha>/path#L…`, the natural one for a pin. Needs a remote → web URL from yaks-7d13.
+  - (d) the host permalink `blob/<sha>/path#L…`, the natural one for a pin. Needs a remote → web URL from [yaks-7d13](/yaks/yaks/7d/yaks-7d13.md).
 
 **Overlaps and ordering.**
 - 1a16+bf1b share `finish_insert`/`open_ref_picker`/`tag_completion` and docs/tui.md: one worker.

@@ -15,7 +15,7 @@ tags:
 - git
 ---
 
-Section 12 of [the design](/doks/design/one-document-model.md#12-migration-and-order-of-work): the one format change. Sharding by id cascading with id length (section 4, closes yaks-0f3a), ids growing with the herd, `sources:` as links, prose yak mentions converted to inline links and TUI autolinking dropped, the converged writer (quoting, key order), `updated:` retired, the mechanical-commit trailer. Rehearsed on a clone of this farm, applied here in place, other farms at the next release. Last; a human picks the moment (the coordinating skill's schema-bump order).
+Section 12 of [the design](/doks/design/one-document-model.md#12-migration-and-order-of-work): the one format change. Sharding by id cascading with id length (section 4, closes [yaks-0f3a](/yaks/yaks/0f/yaks-0f3a.md)), ids growing with the herd, `sources:` as links, prose yak mentions converted to inline links and TUI autolinking dropped, the converged writer (quoting, key order), `updated:` retired, the mechanical-commit trailer. Rehearsed on a clone of this farm, applied here in place, other farms at the next release. Last; a human picks the moment (the coordinating skill's schema-bump order).
 
 #### 2026-11-30T20:38:48Z
 
@@ -33,12 +33,12 @@ Read first: [design section 4 (ids and sharding)](/doks/design/one-document-mode
 
 ## What schema 11 changes
 
-1. **Sharding (closes yaks-0f3a).** A yak lives at `<herd>/yaks/<s1>/[<s2>/…]<id>.md`, the shards successive pairs of the id's hex tail, depth `floor((L-2)/2)` for an L-digit tail (one level for 4- and 5-digit ids, two for 6 and 7). Attachments stay beside the file (`.../<s1>/<id>/`). One function computes the path from the id (`store::task_path`, `artifact_dir`); every place that assumes `<herd>/yaks/<id>.md` at a fixed depth goes through it or a matching classifier: `yak_files`, `path_owner`, `mergedriver::is_yak_path`, `land::is_yak_path`, `weight::kind_of`, `preflight`, `sync::yak_id`, `address`, `links`/`locate` (stored yak links become `/<herd>/yaks/<s1>/<id>.md`, and the reader still accepts the schema-9 `/<herd>/yaks/<id>.md` form and the bare id), `relocate`, the index (`src/index/`), the TUI's yak-path checks. Grep for `YAKS_SUBDIR`, `\"yaks\"`, `.md\"` patterns.
+1. **Sharding (closes [yaks-0f3a](/yaks/yaks/0f/yaks-0f3a.md)).** A yak lives at `<herd>/yaks/<s1>/[<s2>/…]<id>.md`, the shards successive pairs of the id's hex tail, depth `floor((L-2)/2)` for an L-digit tail (one level for 4- and 5-digit ids, two for 6 and 7). Attachments stay beside the file (`.../<s1>/<id>/`). One function computes the path from the id (`store::task_path`, `artifact_dir`); every place that assumes `<herd>/yaks/<id>.md` at a fixed depth goes through it or a matching classifier: `yak_files`, `path_owner`, `mergedriver::is_yak_path`, `land::is_yak_path`, `weight::kind_of`, `preflight`, `sync::yak_id`, `address`, `links`/`locate` (stored yak links become `/<herd>/yaks/<s1>/<id>.md`, and the reader still accepts the schema-9 `/<herd>/yaks/<id>.md` form and the bare id), `relocate`, the index (`src/index/`), the TUI's yak-path checks. Grep for `YAKS_SUBDIR`, `\"yaks\"`, `.md\"` patterns.
 2. **Growing ids.** `generate_id` picks the smallest tail length L ≥ 4 that keeps the herd at most 1/16 full (4 digits to 4,096 yaks, 5 to 65,536, …). Existing ids never change.
 3. **`sources:` as links.** Every entry of a dok's `sources:` (and `part_of:`/`superseded_by:` on sources) is stored as a farm link `/sources/<id>.md` (today a bare `sources/<id>.md`); readers accept both. The schema `link` type is validated (the value must be a link that resolves; advisory warning like every schema check).
 4. **Prose yak mentions become links.** A bare `yaks-1a2b` in prose that names a real yak becomes `[yaks-1a2b](/<herd>/yaks/<s1>/yaks-1a2b.md)`; in yak bodies and notes, doks, session notes, markdown attachments; **not** in sources (snapshots), code spans or fences, link text/destinations, headings' anchors, or frontmatter. Writers from now on: completion and `create`/`update` already store links; no writer auto-links prose (Joel, 2026-11-27). The TUI stops autolinking bare mentions (`mdrender::autolinks`) on a schema-11 farm.
 5. **`updated:` retires.** The migration removes `updated:` from every yak; writers stop stamping it; everything that read it (Recent order is gone already; `recur::shorn_at`, sheds, the merge driver's `max`, JSON `updated`, the TUI sort field) reads the git modified time (the index, or `scan_times`) instead. Keep `updated` in JSON for one release, filled from the modified time, and bump the JSON contract.
-6. **Converged writer.** One pass that writes every yak and dok through the substrate's canonical writer, so quoting and key order are uniform once (yaks-8fb0 made writes byte-preserving; this is the one deliberate normalization). Show the size of this diff in the rehearsal and keep it to what the converged writer actually changes.
+6. **Converged writer.** One pass that writes every yak and dok through the substrate's canonical writer, so quoting and key order are uniform once ([yaks-8fb0](/yaks/yaks/8f/yaks-8fb0.md) made writes byte-preserving; this is the one deliberate normalization). Show the size of this diff in the rehearsal and keep it to what the converged writer actually changes.
 7. **Mechanical trailer** on every migration commit (`autocommit::mechanical`), so modified times survive the migration.
 
 ## How it runs
@@ -57,7 +57,7 @@ On a **fresh clone of this farm** (`git clone \"$(yaks path)\" /tmp/<you>-farm`,
 - `ls <farm>/yaks/yaks | wc -l` (shard count) and the largest shard's entry count.
 - Before/after counts: path links, prose mentions (should be ~0 after outside sources/code), `updated:` lines (0 after).
 - `yaks list --sort modified` top 10 before and after: same order (the mechanical trailer working).
-- `refs --incoming` on two well-linked yaks (yaks-7e32, yaks-3b08) before and after: same set.
+- `refs --incoming` on two well-linked yaks ([yaks-7e32](/yaks/yaks/7e/yaks-7e32.md), [yaks-3b08](/yaks/yaks/3b/yaks-3b08.md)) before and after: same set.
 - The TUI on the migrated clone: a yak with links, a dok, All; attach frames.
 - A second `yaks migrate` is a no-op.
 
@@ -186,7 +186,7 @@ Rehearsal (final binary, fresh clone of the farm): [the report](yaks-48b6/schema
 - doctor: the same 3 findings as before; `check` identical modulo shard paths.
 - 252 shards, the largest holds 14 entries; `yaks/yaks/` has 252 entries (1059 before).
 - `updated:` lines 869 -> 0; 3751 bare mentions made links in 681 files.
-- `list --sort modified --all` byte-identical before and after; `refs --incoming` for yaks-7e32 and yaks-3b08 lose nothing and gain the doks whose mention became a link.
+- `list --sort modified --all` byte-identical before and after; `refs --incoming` for [yaks-7e32](/yaks/yaks/7e/yaks-7e32.md) and [yaks-3b08](/yaks/yaks/3b/yaks-3b08.md) lose nothing and gain the doks whose mention became a link.
 - A second `migrate`: "nothing to migrate", no commit.
 
 #### 2026-11-30T23:51:29Z
@@ -195,7 +195,7 @@ Rehearsal (final binary, fresh clone of the farm): [the report](yaks-48b6/schema
 
 Text for the yakherd to put in `/doks/howto/migrate-a-farm.md` (a farm dok, not mine to edit), after the schema-9 paragraph:
 
-> **Schema 11** ([yaks-48b6](/yaks/yaks/yaks-48b6.md)) shards the yak files and converts every mention to a link. Like schema 9 it refuses with uncommitted changes, a merge in progress or a branch behind its upstream, and makes its own commits: up to three, the move (every yak file and attachment directory to `<herd>/yaks/<s1>/`, all 100% renames), the links (yak links at their new paths, bare `yaks-1a2b` in prose made `[yaks-1a2b](/yaks/yaks/1a/yaks-1a2b.md)`), then the fields (`sources:`/`part_of:`/`superseded_by:` as `/sources/<id>.md`, every `updated:` removed, frontmatter through the one writer) with the marker. Each carries `Mechanical: migrate`, so `--sort modified` and the TUI's All keep their order. Rehearse it on a clone (the report on yaks-48b6 lists the checks: `list --sort modified --all` identical before and after, doctor's findings unchanged, a second run a no-op), then the same order as schema 9: everyone syncs and has the new binary, `yaks migrate --dry-run` against the rehearsal's numbers, `yaks migrate`, `yaks doctor`, `yaks sync`, every machine fast-forwards and restarts `yaks tui`. A schema-10 yaks refuses the farm afterwards with "newer schema, upgrade". For this farm the rehearsal numbers were 869 files and 190 attachment dirs moved, 958 links moved and 3751 mentions linked in 681 files, 50 source entries, 869 `updated:` lines.
+> **Schema 11** ([yaks-48b6](/yaks/yaks/48/yaks-48b6.md)) shards the yak files and converts every mention to a link. Like schema 9 it refuses with uncommitted changes, a merge in progress or a branch behind its upstream, and makes its own commits: up to three, the move (every yak file and attachment directory to `<herd>/yaks/<s1>/`, all 100% renames), the links (yak links at their new paths, bare `yaks-1a2b` in prose made `[yaks-1a2b](/yaks/yaks/1a/yaks-1a2b.md)`), then the fields (`sources:`/`part_of:`/`superseded_by:` as `/sources/<id>.md`, every `updated:` removed, frontmatter through the one writer) with the marker. Each carries `Mechanical: migrate`, so `--sort modified` and the TUI's All keep their order. Rehearse it on a clone (the report on [yaks-48b6](/yaks/yaks/48/yaks-48b6.md) lists the checks: `list --sort modified --all` identical before and after, doctor's findings unchanged, a second run a no-op), then the same order as schema 9: everyone syncs and has the new binary, `yaks migrate --dry-run` against the rehearsal's numbers, `yaks migrate`, `yaks doctor`, `yaks sync`, every machine fast-forwards and restarts `yaks tui`. A schema-10 yaks refuses the farm afterwards with "newer schema, upgrade". For this farm the rehearsal numbers were 869 files and 190 attachment dirs moved, 958 links moved and 3751 mentions linked in 681 files, 50 source entries, 869 `updated:` lines.
 
 #### 2026-11-30T23:56:42Z
 
@@ -207,7 +207,7 @@ Done, ready for the yakherd: commit `3fc6433c` on this worker's `main` (base `b2
 
 *herd-unify · kind: landed · commit: 4ae995435f762f9f475bb12030b2bb22472672db · source: 3fc6433cac6e68a4c4ef19f2761d328a6910fcf9 · branch: main*
 
-landed: [4ae99543](https://github.com/joelgwebber/yaks/commit/4ae995435f762f9f475bb12030b2bb22472672db) Schema 11: shard yak files, link mentions and sources, retire updated (yaks-48b6)
+landed: [4ae99543](https://github.com/joelgwebber/yaks/commit/4ae995435f762f9f475bb12030b2bb22472672db) Schema 11: shard yak files, link mentions and sources, retire updated ([yaks-48b6](/yaks/yaks/48/yaks-48b6.md))
 
 ![s11-yak](yaks-48b6/s11-yak.svg "Yakherd check: TUI on a schema-11 clone of the real farm (Modified from git, sharded links resolve)")
 

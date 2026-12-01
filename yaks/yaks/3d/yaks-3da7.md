@@ -12,7 +12,7 @@ tags:
 - doks
 ---
 
-Found while ingesting sources in yaks-3610 (0.0.33).
+Found while ingesting sources in [yaks-3610](/yaks/yaks/36/yaks-3610.md) (0.0.33).
 
 `yaks source add <dir>` skips every entry whose name starts with `.` ([`src/sources.rs`](code:src/sources.rs), the directory walk, `name.starts_with('.')`), and says nothing. A repo snapshot of `donjaime/yass` (196 files in a `git archive`) saved as 168 files. The 28 missing include `.agents/`, `.claude/`, `.github/workflows/`, `.gitignore` and `.goreleaser.yaml`, and with them the six agent playbooks that are the core of that project (`kit/.agents/skills/...` was missing too, since `kit/.agents` is a dot-directory).
 
@@ -23,7 +23,7 @@ The source looked complete: the listing shows no count, `source.md` lists only w
 - Report what was skipped: `Saved sources/<id> (168 files; skipped 28 hidden)` and a line in `source.md`.
 - Decide whether hidden files belong in: `.git` must stay out, but `.agents/`, `.github/` and `.gitignore` are often the point of a repo snapshot. Lean: keep them, skip only `.git`, `.DS_Store` and the existing SKIP names, and keep the 200-file and 5 MiB limits as the guard.
 
-Related: yaks-535c (what a directory source stores).
+Related: [yaks-535c](/yaks/yaks/53/yaks-535c.md) (what a directory source stores).
 
 #### 2026-11-17T21:42:25Z
 
@@ -35,10 +35,10 @@ moved: hairy -> shaving
 
 *sources-triage*
 
-Claim (yakherd `sources-triage`). Owner: worker `srccli-1`, who also owns yaks-4dd3, yaks-06aa and yaks-fb15. All four live in `src/sources.rs` and the `source` arms of `src/main.rs`, so they go to one worker as four commits.
+Claim (yakherd `sources-triage`). Owner: worker `srccli-1`, who also owns [yaks-4dd3](/yaks/yaks/4d/yaks-4dd3.md), [yaks-06aa](/yaks/yaks/06/yaks-06aa.md) and [yaks-fb15](/yaks/yaks/fb/yaks-fb15.md). All four live in `src/sources.rs` and the `source` arms of `src/main.rs`, so they go to one worker as four commits.
 
 - Scope: `sources::add_on`'s directory walk. Keep dot-files and dot-directories, skip only `.git`, `.DS_Store` and the existing skip names, and report what was skipped (the stdout line and one line in `source.md`'s body).
-- Out of scope: the source layout (yaks-e83f is deciding a schema-10 format). Change nothing about `files/`, `extracted.md` or the `files:` list.
+- Out of scope: the source layout ([yaks-e83f](/yaks/yaks/e8/yaks-e83f.md) is deciding a schema-10 format). Change nothing about `files/`, `extracted.md` or the `files:` list.
 - Evidence: a test with a dot-dir in the tree that fails before and passes after; the gate; a real `source add` of a tree with `.github/` in a scratch farm.
 
 #### 2026-11-17T21:44:20Z
@@ -57,7 +57,7 @@ Decision: the walk is `pub(crate) fn sources::walk_dir(&Path) -> Result<(Vec<(St
 
 Decision: the report is a `sources::Report {dir_files, skipped}` returned by a new `add_reporting` (and `Farm::source_add_reporting`); `add` and `Farm::source_add` keep their signatures so `promote` and every other caller is untouched. Rejected: adding a field to `Saved`, which would break every `Saved::New(dir)` pattern in the tests.
 
-Decision: stdout is `Saved <dir>/source.md (N files; skipped M: a, b, ...)`, five names then `and K more`, only for a directory that skipped something; `source.md` gets a `Skipped M: ...` paragraph in the body (twenty names). The frontmatter and `files:` are unchanged (yaks-e83f owns the layout). Same line on `Already saved:`/`Refreshed`.
+Decision: stdout is `Saved <dir>/source.md (N files; skipped M: a, b, ...)`, five names then `and K more`, only for a directory that skipped something; `source.md` gets a `Skipped M: ...` paragraph in the body (twenty names). The frontmatter and `files:` are unchanged ([yaks-e83f](/yaks/yaks/e8/yaks-e83f.md) owns the layout). Same line on `Already saved:`/`Refreshed`.
 
 Evidence, before: the installed 0.0.37 on a tree with `.github/ci.yml` and `a.md` printed `Saved sources/2026-11-17-596dd9c9-p/source.md` and `files/` held only `a.md`.
 
@@ -91,7 +91,7 @@ moved: shaving -> shorn
 
 *sources-triage · kind: landed · commit: 9f613dee9b447f4832a6d03fef5c76f2fa0f5845 · source: c8990d9517a3016965214868faf27575c82ab25a · branch: main*
 
-landed: 9f613dee yaks-3da7: directory sources keep dot files, skip only .git/.DS_Store/build dirs, and report what was skipped; expose walk_dir
+landed: 9f613dee [yaks-3da7](/yaks/yaks/3d/yaks-3da7.md): directory sources keep dot files, skip only .git/.DS_Store/build dirs, and report what was skipped; expose walk_dir
 
 #### 2026-11-17T22:28:06Z
 
@@ -110,7 +110,7 @@ Re-ran each with my own release build in a fresh scratch farm:
 
 *sources-triage*
 
-Merge note (`sources-triage`): landing 3da7 conflicted with `attach-2`'s yaks-a57c, which had made the old `dir_files` `pub(crate)`. I kept this yak's `walk_dir`, switched `yaks attach <dir>` to it, and adjusted to match:
+Merge note (`sources-triage`): landing 3da7 conflicted with `attach-2`'s [yaks-a57c](/yaks/yaks/a5/yaks-a57c.md), which had made the old `dir_files` `pub(crate)`. I kept this yak's `walk_dir`, switched `yaks attach <dir>` to it, and adjusted to match:
 
 - `farm::attachment_path` now allows dot files inside an attached directory (`proj/.github/ci.yml`). It still refuses a hidden top-level attachment, `.`, `..` and empty segments.
 - `docs/cli.md`'s attach paragraph names the new skip list.

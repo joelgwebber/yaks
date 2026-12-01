@@ -31,7 +31,7 @@ moved: hairy -> shaving
 
 *delta:farm-wiki*
 
-Workflow layer complete on `wiki`: `yaks check` (yaks-c0ac), the `yaks-research` skill (yaks-577f), `yaks import-hearth` plus the joel rehearsal (yaks-5550), and `yaks find` (yaks-bdcb). The real joel migration waits for `wiki` to land (Joel's call).
+Workflow layer complete on `wiki`: `yaks check` ([yaks-c0ac](/yaks/yaks/c0/yaks-c0ac.md)), the `yaks-research` skill ([yaks-577f](/yaks/yaks/57/yaks-577f.md)), `yaks import-hearth` plus the joel rehearsal ([yaks-5550](/yaks/yaks/55/yaks-5550.md)), and `yaks find` ([yaks-bdcb](/yaks/yaks/bd/yaks-bdcb.md)). The real joel migration waits for `wiki` to land (Joel's call).
 
 #### 2026-11-01T23:51:14Z
 

@@ -12,7 +12,7 @@ tags:
 - delta
 ---
 
-Follows yaks-2177 (yaks discover). Its findings 2 and 3: from a linked Delta clone the primary's plain git worktrees are missed (run git worktree list in the repo alternates/local names, when it is a checkout); from a managed clone only the root scan finds siblings. Wire the root scan into sheds::discover; then the -C/--shed reference-shed selector (yaks-7eea).
+Follows [yaks-2177](/yaks/yaks/21/yaks-2177.md) (yaks discover). Its findings 2 and 3: from a linked Delta clone the primary's plain git worktrees are missed (run git worktree list in the repo alternates/local names, when it is a checkout); from a managed clone only the root scan finds siblings. Wire the root scan into sheds::discover; then the -C/--shed reference-shed selector ([yaks-7eea](/yaks/yaks/7e/yaks-7eea.md)).
 
 #### 2026-10-09T20:01:45Z
 

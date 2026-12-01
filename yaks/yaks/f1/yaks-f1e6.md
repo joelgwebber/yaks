@@ -16,7 +16,7 @@ The current sheds view implementation wastes a lot of space -- there are never m
 - Open sheds show their PRs, and perhaps the metadata in the shed detail (state, path, git, et al).
 - Shed children become the yaks it's touching. Selecting them gives you the yak details.
 - Navigation within yak-details uses the same affordances as regular list/tree views, so you don't lose the shed context.
-- Have sheds assume the same place in the global navigation stack that other lists/details do (modulo the generalization to be done in yaks-158d).
+- Have sheds assume the same place in the global navigation stack that other lists/details do (modulo the generalization to be done in [yaks-158d](/yaks/yaks/15/yaks-158d.md)).
 
 #### 2026-10-31T15:56:25Z
 
@@ -34,7 +34,7 @@ Graduated from `yaks-da23` (shorn) to `yaks-039b`: a shorn parent must not hold 
 
 *tui-design*
 
-Folded into the unified TUI design, [wiki/design/tui-model.md](/doks/design/tui-model.md), tracked by yaks-9c3c: §1 "Rows and views" and phase 3.
+Folded into the unified TUI design, [wiki/design/tui-model.md](/doks/design/tui-model.md), tracked by [yaks-9c3c](/yaks/yaks/9c/yaks-9c3c.md): §1 "Rows and views" and phase 3.
 
 Sheds becomes an ordinary tree view:
 
@@ -46,11 +46,11 @@ Sheds becomes an ordinary tree view:
 
 *herd-tui*
 
-Done by herd-tui through the unified model's phase 3 (yaks-5d08): Sheds is now an ordinary tree view, landed as `200d48fa`.
+Done by herd-tui through the unified model's phase 3 ([yaks-5d08](/yaks/yaks/5d/yaks-5d08.md)): Sheds is now an ordinary tree view, landed as `200d48fa`.
 
 - Each actor is a collapsible root; its children are the yaks it touched (working, asking, recent).
 - Selecting a yak shows the normal yak detail with the shed tree beside it; `J`/`K`, `U`, `W` and every yak key work there.
-- Its place in the global history comes with phase 5 (yaks-a2c5).
+- Its place in the global history comes with phase 5 ([yaks-a2c5](/yaks/yaks/a2/yaks-a2c5.md)).
 
 #### 2026-11-03T04:46:15Z
 

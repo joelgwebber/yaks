@@ -1,7 +1,7 @@
 # yaks-158d design: global back/forward navigation
 
 Design scout, 2026-09-23. Read-only study of `main` (7112fba) plus the in-flight
-`lane-navpos` diff for yaks-28b4.
+`lane-navpos` diff for [yaks-28b4](/yaks/yaks/28/yaks-28b4.md).
 
 ## 1. Where we are today
 
@@ -9,7 +9,7 @@ Design scout, 2026-09-23. Read-only study of `main` (7112fba) plus the in-flight
   (Enter on a yak link in the detail pane). `o` / `i` are bound **only** in
   detail focus. They are not reset when you enter the detail pane; they survive
   for the whole session.
-- yaks-28b4 (lane-navpos, in flight) turns each stack entry into
+- [yaks-28b4](/yaks/yaks/28/yaks-28b4.md) (lane-navpos, in flight) turns each stack entry into
   `NavEntry { id, line, scroll }`, snapshotting the entry as you *leave* it
   (`current_nav_entry`) and clamping on restore (`restore_nav_entry`). That
   "snapshot on departure, restore and clamp on return" model is the right one.
@@ -164,7 +164,7 @@ acceptable; mapping renames isn't worth it.
 
 ## 8. Phased plan (each phase shippable on its own)
 
-- **P0 (in flight, yaks-28b4):** `NavEntry{id,line,scroll}` + clamp on restore.
+- **P0 (in flight, [yaks-28b4](/yaks/yaks/28/yaks-28b4.md)):** `NavEntry{id,line,scroll}` + clamp on restore.
   Land it first. P1 builds on it directly.
 - **P1: the list context rides the stack.** Wrap 28b4's struct as
   `DetailPos`. Add `ListCtx` + `focus` to `NavEntry`.

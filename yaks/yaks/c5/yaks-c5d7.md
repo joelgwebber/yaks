@@ -30,11 +30,11 @@ moved: hairy -> shaving
 
 *delta:starred-batch*
 
-Fixed with yaks-91d9: a markdown image is now classified by the link grammar like any link. A farm path (`/sources/<id>/image-28.png`, or page-relative in a page) is a farm document; it opens in the image viewer and is drawn in place when alone. Before, every image was an "attachment", so `/sources/...` failed with "no such attachment".
+Fixed with [yaks-91d9](/yaks/yaks/91/yaks-91d9.md): a markdown image is now classified by the link grammar like any link. A farm path (`/sources/<id>/image-28.png`, or page-relative in a page) is a farm document; it opens in the image viewer and is drawn in place when alone. Before, every image was an "attachment", so `/sources/...` failed with "no such attachment".
 
 In a yak a relative image is still an attachment path, as before.
 
-Evidence: the yaks-91d9 test covers `/sources/...`; the attached frame there is this exact image from the report.
+Evidence: the [yaks-91d9](/yaks/yaks/91/yaks-91d9.md) test covers `/sources/...`; the attached frame there is this exact image from the report.
 
 #### 2026-11-03T21:21:27Z
 

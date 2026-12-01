@@ -84,4 +84,4 @@ moved: shaving -> shorn
 
 *herd-unlock · kind: landed · commit: d147c2bc8876a1ab29a8345d4fb04b91c2a8e2e4 · source: 1f23b31dbed4e9af0999a173a7b285932b33a2b9 · branch: main*
 
-landed: d147c2bc yaks-c14e: flat views honour the drawer's status chips (FilterSpec::admits_status)
+landed: d147c2bc [yaks-c14e](/yaks/yaks/c1/yaks-c14e.md): flat views honour the drawer's status chips (FilterSpec::admits_status)

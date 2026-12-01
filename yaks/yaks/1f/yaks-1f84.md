@@ -14,7 +14,7 @@ tags:
 
 Enter at the end of a `> `, `- `, `* `, `1. ` (renumbered to `2. `) or `- [ ] ` line starts the next line with the same prefix and indent; Enter on an item with an empty body removes the prefix (ends the list/quote). Insert mode only.
 
-Implement in the edtui fork (a line-break hook or a markdown-aware `LineBreak` option on the `yaks-integration` branch), not as a yaks-side key shim: yaks-182f removed those because shims break vim count composition. Then `cargo update -p edtui`.
+Implement in the edtui fork (a line-break hook or a markdown-aware `LineBreak` option on the `yaks-integration` branch), not as a yaks-side key shim: [yaks-182f](/yaks/yaks/18/yaks-182f.md) removed those because shims break vim count composition. Then `cargo update -p edtui`.
 
 #### 2026-10-17T05:00:46Z
 
@@ -52,7 +52,7 @@ Claim (yakherd delta-lead, 2026-10-17): owner **autocont-1**.
 
 Two repos:
 
-- **edtui fork.** Clone https://github.com/joelgwebber/edtui into `target/edtui` of your own checkout (`gh repo clone joelgwebber/edtui target/edtui -- -b yaks-integration`). Branch `yaks/md-autocontinue` off `yaks-integration`. Implement an opt-in markdown continuation for Insert-mode Enter, as an option on `EditorState` (e.g. `set_markdown_continuation(bool)`), so plain edtui users are unaffected and vim counts still compose (no yaks-side key shim; see yaks-182f):
+- **edtui fork.** Clone https://github.com/joelgwebber/edtui into `target/edtui` of your own checkout (`gh repo clone joelgwebber/edtui target/edtui -- -b yaks-integration`). Branch `yaks/md-autocontinue` off `yaks-integration`. Implement an opt-in markdown continuation for Insert-mode Enter, as an option on `EditorState` (e.g. `set_markdown_continuation(bool)`), so plain edtui users are unaffected and vim counts still compose (no yaks-side key shim; see [yaks-182f](/yaks/yaks/18/yaks-182f.md)):
   - continue `> `, `- `, `* `, `+ `, `1. ` (renumbered to `2. `; `1)` too), `- [ ] ` / `- [x] ` (as `- [ ] `), keeping leading indent;
   - Enter on an item whose body is empty removes the marker (ends the list or quote) instead of continuing;
   - Enter in the middle of a line splits as today, and the second half gets the prefix.
@@ -69,7 +69,7 @@ Evidence: fork tests; yaks tests; a headless or toque frame of the comment edito
 Started autocont-1.
 
 - date -u: Sat Oct 17 05:03:16 PM UTC 2026
-- yaks path yaks-1f84: /home/joel/src/yaks/.delta/worktrees/8jz5f03z51k9/yaks/.yaks/yaks-1f84.md (my checkout)
+- yaks path [yaks-1f84](/yaks/yaks/1f/yaks-1f84.md): /home/joel/src/yaks/.delta/worktrees/8jz5f03z51k9/yaks/.yaks/yaks-1f84.md (my checkout)
 
 [autocont-list](yaks-1f84/autocont-list.txt)
 
@@ -87,7 +87,7 @@ verify: `cargo test --workspace` -> PASS (exit 0)
 
 Decision: continuation lives in `LineBreak` itself, behind `EditorState::set_markdown_continuation(bool)` (default off).
 
-- Rejected: a yaks-side Enter shim (yaks-182f: shims break count composition).
+- Rejected: a yaks-side Enter shim ([yaks-182f](/yaks/yaks/18/yaks-182f.md): shims break count composition).
 - Rejected: a new action bound to Enter. It would need keymap changes in both vim and emacs maps, and plain `LineBreak` users (Ctrl-J, the `Ctrl-o` chain) would diverge.
 - Result: Enter, Ctrl-J, counts and dot-repeat all go through one path, and the undo behaviour is unchanged.
 

@@ -19,7 +19,7 @@ Fix: regenerate all docshots once in their own commit (after checking that the d
 
 *herd-files*
 
-Duplicate of yaks-daa4 (same docshot refresh, filed twice); worked there in the pre-v0.0.41 batch, which also covers the Sheds tab shots this one names.
+Duplicate of [yaks-daa4](/yaks/yaks/da/yaks-daa4.md) (same docshot refresh, filed twice); worked there in the pre-v0.0.41 batch, which also covers the Sheds tab shots this one names.
 
 #### 2026-11-22T16:40:59Z
 

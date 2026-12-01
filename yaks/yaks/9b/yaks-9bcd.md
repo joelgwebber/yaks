@@ -14,7 +14,7 @@ tags:
 - perf
 ---
 
-Section 9 of [the design](/doks/design/one-document-model.md#9-the-index-and-modified-time): one derived per-user cache (positional postings, link edges, parsed fields, modified times from git with mechanical commits skipped). Start with the prototype: tantivy against SQLite FTS5 over the whole job, measuring a cold-cache build of this farm and a synthetic 10k one; tantivy only if it needs no second store (Joel, 2026-11-27). Takes over yaks-8f50; needs a per-user cache home (yaks-0ef9).
+Section 9 of [the design](/doks/design/one-document-model.md#9-the-index-and-modified-time): one derived per-user cache (positional postings, link edges, parsed fields, modified times from git with mechanical commits skipped). Start with the prototype: tantivy against SQLite FTS5 over the whole job, measuring a cold-cache build of this farm and a synthetic 10k one; tantivy only if it needs no second store (Joel, 2026-11-27). Takes over [yaks-8f50](/yaks/yaks/8f/yaks-8f50.md); needs a per-user cache home ([yaks-0ef9](/yaks/yaks/0e/yaks-0ef9.md)).
 
 #### 2026-11-27T02:43:25Z
 
@@ -28,7 +28,7 @@ moved: hairy -> shaving
 
 asked: needs human
 
-Index storage, from the prototype (yaks-2704, [report](/yaks/yaks/yaks-2704/index-storage-report.md)). Both stores do the whole job with **no second store**, and every query is under 3.5 ms median at 10k files. The worker recommends SQLite; your rule from 2026-11-27 ("ok with a heavy Rust crate if it solves the whole problem without an external dep") points at tantivy, which qualifies.
+Index storage, from the prototype ([yaks-2704](/yaks/yaks/27/yaks-2704.md), [report](/yaks/yaks/27/yaks-2704/index-storage-report.md)). Both stores do the whole job with **no second store**, and every query is under 3.5 ms median at 10k files. The worker recommends SQLite; your rule from 2026-11-27 ("ok with a heavy Rust crate if it solves the whole problem without an external dep") points at tantivy, which qualifies.
 
 | | SQLite FTS5 | tantivy |
 |---|---|---|
@@ -62,13 +62,13 @@ Decision (Joel, 2026-11-27, answering the ask): **tantivy**, `default-features =
 
 Claim, first slice (yakherd `herd-unify`). Owner: worker `index-1` (claude-sonnet-5-5), base `1a1bed82`.
 
-Scope: the index as a library, not yet wired into commands. A new `src/index/` module over **tantivy** (`default-features = false`; allowed: add `tantivy` to `Cargo.toml` with its `Cargo.lock` change, nothing else there), following the prototype in [yaks-2704's report](/yaks/yaks/yaks-2704/index-storage-report.md) and its source (`yaks-2704/idxproto-src/`, read it):
+Scope: the index as a library, not yet wired into commands. A new `src/index/` module over **tantivy** (`default-features = false`; allowed: add `tantivy` to `Cargo.toml` with its `Cargo.lock` change, nothing else there), following the prototype in [yaks-2704's report](/yaks/yaks/27/yaks-2704/index-storage-report.md) and its source (`yaks-2704/idxproto-src/`, read it):
 
-- Per-user cache location (`$XDG_CACHE_HOME/yaks/index/<farm-key>/`, macOS `~/Library/Caches/yaks/...`; settle it with yaks-0ef9's per-user state home if that has a helper, else a small function and a `Decision:` note). Never in the farm, rebuildable, safe to delete.
+- Per-user cache location (`$XDG_CACHE_HOME/yaks/index/<farm-key>/`, macOS `~/Library/Caches/yaks/...`; settle it with [yaks-0ef9](/yaks/yaks/0e/yaks-0ef9.md)'s per-user state home if that has a helper, else a small function and a `Decision:` note). Never in the farm, rebuildable, safe to delete.
 - Schema: path, kind, title, tags, body (positions on, the matcher's identifier-aware tokens via a custom tantivy tokenizer that calls `src/matcher/tokens.rs`), every frontmatter field's value as raw terms (`field:value`), outgoing link targets (from `links::extract`/`yak_mentions`), modified time (fast field).
 - Modified time from git, **incremental**: remember the last indexed farm commit, read only `git log --name-only <last>..HEAD` (skip commits with a `Mechanical:` trailer), dirty files from `git status` fall back to fs mtime.
 - Freshness: stat-validate on open (path, size, mtime per file) and reindex only what changed; batch writes in one commit.
-- API: `Index::open(farm)`, `refresh()`, `search(query)` taking the query tree from yaks-23c9 if it has landed by then, else a plain term/phrase/field query you define (worker `qtree-1` is building the tree in parallel: coordinate through the yakherd with `yaks ask`, not by editing their files), `backlinks(target)`, `modified(path)`.
+- API: `Index::open(farm)`, `refresh()`, `search(query)` taking the query tree from [yaks-23c9](/yaks/yaks/23/yaks-23c9.md) if it has landed by then, else a plain term/phrase/field query you define (worker `qtree-1` is building the tree in parallel: coordinate through the yakherd with `yaks ask`, not by editing their files), `backlinks(target)`, `modified(path)`.
 
 Out of scope: wiring into `find`, `refs`, the TUI; changing any existing command.
 
@@ -100,7 +100,7 @@ verify: `cargo test --workspace` -> PASS (exit 0)
 
 *index-1*
 
-Decision: cache location is a small function in `src/index/cache.rs` (`$XDG_CACHE_HOME`, else `~/Library/Caches` on macOS, `~/.cache` elsewhere, else `%LOCALAPPDATA%`, else the temp dir; `yaks/index/<dirname>-<8 hex of the canonical farm path>/`). Rejected: waiting for yaks-0ef9's state home (it is hairy and has no cache helper) and reusing `farm_home`'s data dir (a cache is not data, and macOS has a Caches dir). Moving to a shared helper later is a one-function change.
+Decision: cache location is a small function in `src/index/cache.rs` (`$XDG_CACHE_HOME`, else `~/Library/Caches` on macOS, `~/.cache` elsewhere, else `%LOCALAPPDATA%`, else the temp dir; `yaks/index/<dirname>-<8 hex of the canonical farm path>/`). Rejected: waiting for [yaks-0ef9](/yaks/yaks/0e/yaks-0ef9.md)'s state home (it is hairy and has no cache helper) and reusing `farm_home`'s data dir (a cache is not data, and macOS has a Caches dir). Moving to a shared helper later is a one-function change.
 
 Decision: the matcher's `Query` is the search input, since `matcher::{Query, parse}` had already landed. A scope `title`, `tags`/`tag`, `body`, `path` maps to its text field, `kind` and any other key to a raw `key:value` term (value folded; `status:Hairy` finds `hairy`). Rejected: waiting for qtree-1's richer tree; `Index::search` is the one place that translates, so new clauses are added there.
 
@@ -122,7 +122,7 @@ Decision: tantivy features `mmap` and `lz4-compression`, `default-features = fal
 
 *index-1*
 
-Evidence (index-1), first slice done; yaks-9bcd stays open for wiring.
+Evidence (index-1), first slice done; [yaks-9bcd](/yaks/yaks/9b/yaks-9bcd.md) stays open for wiring.
 
 - Gate: `yaks verify` recorded PASS (`cargo test --workspace`); `cargo fmt --check` clean. 19 new tests in `src/index/` (`cargo test -p yaks index::`): cold build; words, phrases, prefix, folding, identifiers (`issues/123`); field scopes; backlinks and outgoing; refresh after an edit (1 file written, others untouched); a commit moving a time; a dirty file then committed; a mechanical commit skipped; a deleted file; a new yak turning bare ids into edges; warm reopen; corrupt meta rebuilt; no git.
 - Bench (release, `index_bench`, an ignored test, `YAKS_INDEX_BENCH=<clone of a farm>`), M-series Mac, warm OS cache:
@@ -144,7 +144,7 @@ Evidence (index-1), first slice done; yaks-9bcd stays open for wiring.
 
 *herd-unify · kind: landed · commit: c06fde670a5ff20ee3661f1b7c23d80729a9d22b · source: e4efc0d0b586440f88f9ad63d72e81f4b8bbd49a · branch: main*
 
-landed: [c06fde67](https://github.com/joelgwebber/yaks/commit/c06fde670a5ff20ee3661f1b7c23d80729a9d22b) yaks-9bcd: derived per-user index library over tantivy (src/index/), not yet wired
+landed: [c06fde67](https://github.com/joelgwebber/yaks/commit/c06fde670a5ff20ee3661f1b7c23d80729a9d22b) [yaks-9bcd](/yaks/yaks/9b/yaks-9bcd.md): derived per-user index library over tantivy (src/index/), not yet wired
 
 #### 2026-11-30T03:15:33Z
 
@@ -158,14 +158,14 @@ Next slice (after qtree-1 lands the query tree): wire it behind `find`, `--searc
 
 *herd-unify*
 
-Claim, second slice (yakherd `herd-unify`). Owner: worker `index-2` (claude-sonnet-5-5), base `6f71fda4`. Wiring on the CLI side; the TUI's use of the index is yaks-fe9b's.
+Claim, second slice (yakherd `herd-unify`). Owner: worker `index-2` (claude-sonnet-5-5), base `6f71fda4`. Wiring on the CLI side; the TUI's use of the index is [yaks-fe9b](/yaks/yaks/fe/yaks-fe9b.md)'s.
 
 - **Mechanical commits.** Define the `Mechanical:` trailer in one place where farm commits are written (`src/autocommit.rs` / `src/commit.rs`): a constant, a helper to stamp it, and stamp it on commits that change many files without changing meaning: `relocate::run` rewrites (rename, rename-herd, mv, promote, rename-attachment, the sync clash repair), `migrate`, `bulk`. Document it (`docs/cli.md`, a line in AGENTS.md's index paragraph). The index's modified time skips them (it already reads the trailer: check the key matches).
 - **Behind the query API.** `search`, `find` (non-regex), `list --kind` text terms and `refs --incoming` use the index when it opens and refreshes, and fall back to today's scan when the cache cannot be created or written (read-only home, `YAKS_NO_INDEX=1`). Results must be identical either way: a test runs each command both ways on a scratch farm and compares.
 - **Modified time.** `list` and `search` gain `--sort modified` (newest first) from the index; JSON output gains a `modified` field for every kind. Don't remove or stop writing yak `updated:` (schema 11 does that).
 - **Housekeeping.** `yaks index` subcommand: `status` (path, size, documents, last commit), `rebuild`, `clear`. Hidden or under the farm group: pick and note.
 
-Out of scope: `src/tui/` (yaks-fe9b), clap help restructure (yaks-da00).
+Out of scope: `src/tui/` ([yaks-fe9b](/yaks/yaks/fe/yaks-fe9b.md)), clap help restructure ([yaks-da00](/yaks/yaks/da/yaks-da00.md)).
 
 Evidence: the both-ways equivalence test; `refs --incoming` and `search` timings on a fresh clone of this farm with and without the index; `--sort modified` on a scratch farm where a mechanical rename doesn't bump the renamed yaks' time; docs and help. Gate, fmt. Judge: the yakherd.
 
@@ -222,7 +222,7 @@ verify: `cargo test --workspace` -> PASS (exit 0)
 
 *index-2*
 
-Evidence (index-2), second slice: CLI wiring done. yaks-9bcd stays open for the TUI (yaks-fe9b).
+Evidence (index-2), second slice: CLI wiring done. [yaks-9bcd](/yaks/yaks/9b/yaks-9bcd.md) stays open for the TUI ([yaks-fe9b](/yaks/yaks/fe/yaks-fe9b.md)).
 
 What changed:
 
@@ -249,13 +249,13 @@ Timings (release binary, wall seconds, a fresh clone of this farm: 1149 document
 
 Cold build: 1.2 s on both (this farm's first `search`, 10k's first `search`). Outputs matched (md5) for every row above. On this farm a scan was already fast (the first measurement of 1.21 s for `search` without the index was a cold file cache; repeated, 0.03 s), so the win here is `--sort modified` (no whole-history `git log`) and at 10k a 2-2.5x on search/find/refs. `list --sort modified` at 10k is slightly slower with the index because the log pass is one commit and the refresh stats 10k files; not tuned.
 
-Not done: TUI use of the index (yaks-fe9b); `modified` on `show`/`find` JSON; no `--sort` other than `modified`; the regex/case-sensitive `find` forms still scan (line-based, nothing to narrow by).
+Not done: TUI use of the index ([yaks-fe9b](/yaks/yaks/fe/yaks-fe9b.md)); `modified` on `show`/`find` JSON; no `--sort` other than `modified`; the regex/case-sensitive `find` forms still scan (line-based, nothing to narrow by).
 
 #### 2026-11-30T06:31:24Z
 
 *herd-unify · kind: landed · commit: f31857f1957b325bb724cb4318f7d3c79b82db7d · source: 551b1bafb66bd988acdcf2ab2dac11327bc0493f · branch: main*
 
-landed: [f31857f1](https://github.com/joelgwebber/yaks/commit/f31857f1957b325bb724cb4318f7d3c79b82db7d) yaks-9bcd: wire the derived index behind search, find, list and refs; Mechanical trailer, --sort modified, yaks index
+landed: [f31857f1](https://github.com/joelgwebber/yaks/commit/f31857f1957b325bb724cb4318f7d3c79b82db7d) [yaks-9bcd](/yaks/yaks/9b/yaks-9bcd.md): wire the derived index behind search, find, list and refs; Mechanical trailer, --sort modified, yaks index
 
 #### 2026-11-30T06:37:31Z
 
@@ -263,4 +263,4 @@ landed: [f31857f1](https://github.com/joelgwebber/yaks/commit/f31857f1957b325bb7
 
 Slice 2 landed as `f31857f1` (herd-unify). Coordinator check with its own build: full gate 1749 passed / 0 failed, fmt clean, and the gate wrote no new cache dirs (the 25 left by index-2's first run, all from deleted test farms, are removed). On a fresh clone of the real farm, `search tags`, `find relocate`, `refs yaks-7e32 --incoming` and `list --sort modified --kind dok` print the same with the index and with `YAKS_NO_INDEX=1`; `yaks index status` shows 1149 documents, 3.4 MB. Installed.
 
-Accepted: `bulk` commits are mechanical (a bulk retag doesn't make 40 yaks "newest"). Remaining for this yak: the TUI side (All sorted by modified time across kinds, `/` through the index), which is yaks-fe9b's next slice.
+Accepted: `bulk` commits are mechanical (a bulk retag doesn't make 40 yaks "newest"). Remaining for this yak: the TUI side (All sorted by modified time across kinds, `/` through the index), which is [yaks-fe9b](/yaks/yaks/fe/yaks-fe9b.md)'s next slice.

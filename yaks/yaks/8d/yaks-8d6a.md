@@ -26,7 +26,7 @@ moved: hairy -> shaving
 
 *herd-unlock*
 
-Claim (yakherd herd-unlock-2): worker `tagcomplete-1`, Sonnet 5.5. (Depends on yaks-b2ed, which Joel agreed is covered by yaks-5656's picker.)
+Claim (yakherd herd-unlock-2): worker `tagcomplete-1`, Sonnet 5.5. (Depends on [yaks-b2ed](/yaks/yaks/b2/yaks-b2ed.md), which Joel agreed is covered by [yaks-5656](/yaks/yaks/56/yaks-5656.md)'s picker.)
 
 ## Scope
 
@@ -78,4 +78,4 @@ moved: shaving -> shorn
 
 *herd-unlock · kind: landed · commit: ef5c259ebe7d8e9fce08180827810de1f2c537ba · source: 9b28281d03d42fb3c98400a48e3e4cede6fa1a6e · branch: main*
 
-landed: ef5c259e yaks-8d6a: complete tags with Tab in the form's tags field
+landed: ef5c259e [yaks-8d6a](/yaks/yaks/8d/yaks-8d6a.md): complete tags with Tab in the form's tags field

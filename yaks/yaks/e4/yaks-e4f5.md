@@ -35,7 +35,7 @@ What it found, in short:
 - Two instances of drift in hand: `knowledge-store.md` describes `wiki/`, `yaks page` and `import-hearth`, and `AGENTS.md`'s list of files `cargo fmt` reformats is half out of date.
 - The loop isn't running: three session notes, no `lessons.md`, no recurring upkeep yaks.
 
-Filed under yaks-1c89: [yaks-6cf2](/yaks/yaks/yaks-6cf2.md) (check flags doks whose cited code changed), [yaks-464b](/yaks/yaks/yaks-464b.md) (refresh knowledge-store), and [yaks-2b40](/yaks/yaks/yaks-2b40.md) (the skill and convention changes, held on one ask to Joel).
+Filed under [yaks-1c89](/yaks/yaks/1c/yaks-1c89.md): [yaks-6cf2](/yaks/yaks/6c/yaks-6cf2.md) (check flags doks whose cited code changed), [yaks-464b](/yaks/yaks/46/yaks-464b.md) (refresh knowledge-store), and [yaks-2b40](/yaks/yaks/2b/yaks-2b40.md) (the skill and convention changes, held on one ask to Joel).
 
 #### 2026-11-08T16:24:17Z
 

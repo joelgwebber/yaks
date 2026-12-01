@@ -12,7 +12,7 @@ tags:
 - markdown
 ---
 
-Follow-ups to the request verb (see the design note on yaks-33c8): canned request kinds the skill defines, a doctor/list lint that finds bodies with runs of adjacent plain lines, bulk --request to queue them, and auto-tidy on import (yaks-00c4).
+Follow-ups to the request verb (see the design note on [yaks-33c8](/yaks/yaks/33/yaks-33c8.md)): canned request kinds the skill defines, a doctor/list lint that finds bodies with runs of adjacent plain lines, bulk --request to queue them, and auto-tidy on import ([yaks-00c4](/yaks/yaks/00/yaks-00c4.md)).
 
 #### 2026-10-26T23:07:03Z
 
@@ -39,7 +39,7 @@ Decision: finding candidates is a **shared filter flag `--run-on`**: a yak whose
 
 **Queue in bulk:** `yaks bulk --run-on --request tidy --commit`.
 
-Out of scope: auto-tidy on import, since yaks-00c4 (import) isn't built; noted there.
+Out of scope: auto-tidy on import, since [yaks-00c4](/yaks/yaks/00/yaks-00c4.md) (import) isn't built; noted there.
 
 Workers:
 
@@ -51,7 +51,7 @@ Workers:
 
 *delta-lead*
 
-Fan-out (delta-lead): runon-1 on yaks-ef3b (thread …AC17XpIB…), kinds-1 on yaks-f853 (thread …AC17k5IB…), both on the profile default model, base 696348e.
+Fan-out (delta-lead): runon-1 on [yaks-ef3b](/yaks/yaks/ef/yaks-ef3b.md) (thread …AC17XpIB…), kinds-1 on [yaks-f853](/yaks/yaks/f8/yaks-f853.md) (thread …AC17k5IB…), both on the profile default model, base 696348e.
 
 #### 2026-10-26T23:19:10Z
 
@@ -59,12 +59,12 @@ Fan-out (delta-lead): runon-1 on yaks-ef3b (thread …AC17XpIB…), kinds-1 on y
 
 Done (delta-lead). Pushed to the human's checkout as `ab5e667`; installed with `cargo install --path .`.
 
-- yaks-ef3b: the `--run-on` filter (`537960e`). 124 live yaks match.
-- yaks-f853: `request --kind tidy|summarize` and `bulk --request` (landed as `58c6b3d`).
+- [yaks-ef3b](/yaks/yaks/ef/yaks-ef3b.md): the `--run-on` filter (`537960e`). 124 live yaks match.
+- [yaks-f853](/yaks/yaks/f8/yaks-f853.md): `request --kind tidy|summarize` and `bulk --request` (landed as `58c6b3d`).
 - Skills (`ab5e667`): canned requests are followed literally, `--run-on` is in the filter list, and the coordinating skill shows the bulk recipe.
 - Gate: 873 passed, 0 failed.
 
-Auto-tidy on import stays with yaks-00c4 (noted there).
+Auto-tidy on import stays with [yaks-00c4](/yaks/yaks/00/yaks-00c4.md) (noted there).
 
 #### 2026-10-26T23:19:10Z
 

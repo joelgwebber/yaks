@@ -15,7 +15,7 @@ partial: 1
 
 ## Summary
 
-Built and rehearsed the schema-9 migration for [yaks-1151](/yaks/yaks/yaks-1151.md): the farm moves from `.yaks/` to the branch root, links become paths a markdown host follows, sources get slugs, and notes get the `#### <timestamp>` shape. The work landed on local `main` (not pushed) and was rehearsed on clones of five real farms, with the numbers and the checks on [yaks-acc0](/yaks/yaks/yaks-acc0.md). Docs, skills and clap help were swept in [yaks-df4e](/yaks/yaks/yaks-df4e.md). No real farm was migrated; that is the human's call.
+Built and rehearsed the schema-9 migration for [yaks-1151](/yaks/yaks/11/yaks-1151.md): the farm moves from `.yaks/` to the branch root, links become paths a markdown host follows, sources get slugs, and notes get the `#### <timestamp>` shape. The work landed on local `main` (not pushed) and was rehearsed on clones of five real farms, with the numbers and the checks on [yaks-acc0](/yaks/yaks/ac/yaks-acc0.md). Docs, skills and clap help were swept in [yaks-df4e](/yaks/yaks/df/yaks-df4e.md). No real farm was migrated; that is the human's call.
 
 ## Turns
 
@@ -29,7 +29,7 @@ Built and rehearsed the schema-9 migration for [yaks-1151](/yaks/yaks/yaks-1151.
 - A migration that moves paths strands anything a late writer commits at the old path. The refusal when behind upstream is not enough alone: `yaks check` now reports `stray-layout`, found by simulating a late writer on a clone.
 - Two printers of the same thing (`update --note` and `session touched`) both emitted the old note-link form until a test failed. When a form changes, grep for every emitter, not only the one in the task.
 - Tests that build a temp directory from the process id alone collide when two tests in one process do; that made `doks_tab` fail one run in three.
-- A worker's friction, recorded on yaks-1151: the brief names `/Users/joel/.local/bin/yaks` in one place and `~/.cargo/bin/yaks` in another; `YAKS_DIR` wants the directory holding `config.yaml` but the error says "not a .yaks/ farm"; a failing test's name scrolls out of `yaks verify` output.
+- A worker's friction, recorded on [yaks-1151](/yaks/yaks/11/yaks-1151.md): the brief names `/Users/joel/.local/bin/yaks` in one place and `~/.cargo/bin/yaks` in another; `YAKS_DIR` wants the directory holding `config.yaml` but the error says "not a .yaks/ farm"; a failing test's name scrolls out of `yaks verify` output.
 
 ## Saved
 

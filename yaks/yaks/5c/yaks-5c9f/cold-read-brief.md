@@ -1,6 +1,6 @@
 # Cold-read brief for a skill change (reusable)
 
-Used for the skills passes of yaks-5c9f (2026-10-05). Spawn a `scout` (a weak, cheap model is a stricter reader), title it `cold-read-N: ...`, and paste the body below, editing only the list of files and the scenario questions.
+Used for the skills passes of [yaks-5c9f](/yaks/yaks/5c/yaks-5c9f.md) (2026-10-05). Spawn a `scout` (a weak, cheap model is a stricter reader), title it `cold-read-N: ...`, and paste the body below, editing only the list of files and the scenario questions.
 
 ## Rules for the reader
 - Read ONLY the skill files you list (and `land.sh`'s header if the Delta skill changed). No AGENTS.md, README, docs, src, `.yaks/`.

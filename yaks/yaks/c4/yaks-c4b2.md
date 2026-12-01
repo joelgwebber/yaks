@@ -24,12 +24,12 @@ Verified findings:
 - Footgun: git clean -fdx in the OUTER repo deletes the gitignored/excluded .yaks/ and its nested repo. Push often.
 - Provenance-to-code is cross-repo in private mode (already moot: nothing commits with code).
 - A gitignored/excluded .yaks/ is NOT auto-shared across outer git worktrees (absent in fresh checkouts).
-- Herd-location override (YAKS_DIR/--herd, ex yaks-d4e7, slaughtered) is NOT needed for private-multi-machine; keep only as a deferred idea for out-of-tree or non-.yaks-named herds.
+- Herd-location override (YAKS_DIR/--herd, ex [yaks-d4e7](/yaks/yaks/d4/yaks-d4e7.md), slaughtered) is NOT needed for private-multi-machine; keep only as a deferred idea for out-of-tree or non-.yaks-named herds.
 
 Updates needed:
-- Skills: extend the yak skill's local-vs-team section to cover the private-multi-machine nested-repo pattern, the correct hiding method per case ('*' vs .git/info/exclude vs global), and the clean -x footgun. Relates to yaks-7cd1 (per-repo agent context).
+- Skills: extend the yak skill's local-vs-team section to cover the private-multi-machine nested-repo pattern, the correct hiding method per case ('*' vs .git/info/exclude vs global), and the clean -x footgun. Relates to [yaks-7cd1](/yaks/yaks/7c/yaks-7cd1.md) (per-repo agent context).
 - Docs: document public/private patterns + multi-machine sync in README/docs.
-- CLI: optional yaks sync wrapper (pull/commit/push the herd repo); tie into the init command (yaks-7511) to offer local/team/private setup; yaks path (yaks-aa49) to locate the herd. Override stays deferred.
+- CLI: optional yaks sync wrapper (pull/commit/push the herd repo); tie into the init command ([yaks-7511](/yaks/yaks/75/yaks-7511.md)) to offer local/team/private setup; yaks path ([yaks-aa49](/yaks/yaks/aa/yaks-aa49.md)) to locate the herd. Override stays deferred.
 
 #### 2026-09-02T23:28:43Z
 
@@ -37,7 +37,7 @@ Docs: extended skills/yak/SKILL.md local-vs-team section to add the three privat
 
 #### 2026-09-02T23:28:43Z
 
-Follow-up (CLI, not done here — src/ owned by a parallel worker): add an optional 'yaks sync' wrapper (pull/commit/push the herd repo), tie into 'yaks init' (yaks-7511) to offer local/team/private setup, and 'yaks path' (yaks-aa49) to locate the herd. Herd-location override (YAKS_DIR/--herd, ex yaks-d4e7) stays deferred — not needed for private-multi-machine.
+Follow-up (CLI, not done here — src/ owned by a parallel worker): add an optional 'yaks sync' wrapper (pull/commit/push the herd repo), tie into 'yaks init' ([yaks-7511](/yaks/yaks/75/yaks-7511.md)) to offer local/team/private setup, and 'yaks path' ([yaks-aa49](/yaks/yaks/aa/yaks-aa49.md)) to locate the herd. Herd-location override (YAKS_DIR/--herd, ex [yaks-d4e7](/yaks/yaks/d4/yaks-d4e7.md)) stays deferred — not needed for private-multi-machine.
 
 #### 2026-09-02T23:28:50Z
 

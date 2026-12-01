@@ -13,7 +13,7 @@ tags:
 - doks
 ---
 
-In the `joel` farm, `sources/2026-11-03-bea6d0de` (Confluence HTML) and `sources/2026-11-03-14a63718` (its markdown conversion, hand-fixed in `extracted.md`) are the case that started yaks-dedc.
+In the `joel` farm, `sources/2026-11-03-bea6d0de` (Confluence HTML) and `sources/2026-11-03-14a63718` (its markdown conversion, hand-fixed in `extracted.md`) are the case that started [yaks-dedc](/yaks/yaks/de/yaks-dedc.md).
 
 Once the tool fix is in (needs `--text`), replace them with one source: the markdown as `extracted.md`, `--url` the Confluence page, title "Surveyor service: API (Confluence, draft v10)". Drop the raw HTML. Check first what cites them (`yaks refs sources/<id>/source.md --incoming` on each, and `yaks find` for the ids) and repoint those; this touches Joel's farm content, so say what was changed in a note. Never edit sources in place otherwise: they are write-once, so this is a new source and a removal, not a rewrite.
 

@@ -20,7 +20,7 @@ Storage spectrum (synthesis). There are not two options but a spectrum, trading 
 
 *delta:herd-pass*
 
-Decided otherwise: the farm is plain files on an orphan branch in its own worktree (yaks-73f4), the 'files on a separate orphan ref' point of the spectrum above, keeping files authoritative and greppable. yaks-6a34 superseded yaks-5f12 as the decision record. Family slaughtered in the 2026-10-19 herd pass.
+Decided otherwise: the farm is plain files on an orphan branch in its own worktree ([yaks-73f4](/yaks/yaks/73/yaks-73f4.md)), the 'files on a separate orphan ref' point of the spectrum above, keeping files authoritative and greppable. [yaks-6a34](/yaks/yaks/6a/yaks-6a34.md) superseded [yaks-5f12](/yaks/yaks/5f/yaks-5f12.md) as the decision record. Family slaughtered in the 2026-10-19 herd pass.
 
 #### 2026-10-19T04:26:23Z
 

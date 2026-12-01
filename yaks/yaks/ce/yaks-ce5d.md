@@ -14,7 +14,7 @@ tags:
 - git
 ---
 
-The TUI side of the explicit sync lifecycle (yaks-472e: no auto-commit, so the human needs to SEE that the farm has unpublished state and act on it in place).
+The TUI side of the explicit sync lifecycle ([yaks-472e](/yaks/yaks/47/yaks-472e.md): no auto-commit, so the human needs to SEE that the farm has unpublished state and act on it in place).
 
 #### 2026-10-21T21:11:20Z
 

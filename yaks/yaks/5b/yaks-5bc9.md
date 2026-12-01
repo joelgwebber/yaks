@@ -28,4 +28,4 @@ All under the farm lock; a refusal writes nothing and exits non-zero with a stab
 
 *herd-unify*
 
-Graduated from yaks-8fb0 (document substrate, now landed) to directly under the umbrella yaks-7e32 by `herd-unify`: it builds on the substrate but isn't part of it.
+Graduated from [yaks-8fb0](/yaks/yaks/8f/yaks-8fb0.md) (document substrate, now landed) to directly under the umbrella [yaks-7e32](/yaks/yaks/7e/yaks-7e32.md) by `herd-unify`: it builds on the substrate but isn't part of it.

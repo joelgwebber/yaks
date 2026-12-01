@@ -40,7 +40,7 @@ Preferably human-friendly with relative shorthand for nearby date/times, like "1
 
 *delta-lead*
 
-Restructured 2026-10-17 under yaks-e9de. Children: yaks-66a3 (pinned-header rule + status icon), yaks-93cd (comment headers, shared with the edit form), yaks-2362 (markdown-friendly comment format, question open), yaks-ef82 (dates), yaks-a893 (design: unify view and edit, which covers the "comment editor takes over the pane" item), yaks-c6f4 (accordion overflow; may be obviated by yaks-a893).
+Restructured 2026-10-17 under [yaks-e9de](/yaks/yaks/e9/yaks-e9de.md). Children: [yaks-66a3](/yaks/yaks/66/yaks-66a3.md) (pinned-header rule + status icon), [yaks-93cd](/yaks/yaks/93/yaks-93cd.md) (comment headers, shared with the edit form), [yaks-2362](/yaks/yaks/23/yaks-2362.md) (markdown-friendly comment format, question open), [yaks-ef82](/yaks/yaks/ef/yaks-ef82.md) (dates), [yaks-a893](/yaks/yaks/a8/yaks-a893.md) (design: unify view and edit, which covers the "comment editor takes over the pane" item), [yaks-c6f4](/yaks/yaks/c6/yaks-c6f4.md) (accordion overflow; may be obviated by [yaks-a893](/yaks/yaks/a8/yaks-a893.md)).
 
 #### 2026-10-17T04:31:30Z
 
@@ -52,7 +52,7 @@ moved: hairy -> shaving
 
 *delta-lead*
 
-Arc complete: every child shorn (or moved out / slaughtered), released in 0.0.20 (yaks-ade2).
+Arc complete: every child shorn (or moved out / slaughtered), released in 0.0.20 ([yaks-ade2](/yaks/yaks/ad/yaks-ade2.md)).
 
 #### 2026-10-17T19:55:57Z
 

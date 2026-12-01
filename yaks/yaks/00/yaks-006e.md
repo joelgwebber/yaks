@@ -17,4 +17,4 @@ There's no way to search for a yak by herd in the CLI, except by name-grepping.
 
 *agent*
 
-SHORN — already delivered by yaks-3290. The repeatable --herd <prefix> filter is on every query command including search (yaks search demo --herd test scopes correctly), matching on id prefix via FilterSpec.herds. No new work needed.
+SHORN — already delivered by [yaks-3290](/yaks/yaks/32/yaks-3290.md). The repeatable --herd <prefix> filter is on every query command including search (yaks search demo --herd test scopes correctly), matching on id prefix via FilterSpec.herds. No new work needed.

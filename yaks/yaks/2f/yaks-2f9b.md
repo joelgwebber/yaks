@@ -20,7 +20,7 @@ Delta-specific guidance, starting from the case study: the parent thread is the 
 
 *delta-lead*
 
-Requirements gathered from the observation log (yaks-df61): worker-brief template (O5: yak id, how to get the binary, actor name, scope, evidence contract + judge, forbidden moves, commit-or-leave, return format); export YAKS_ACTOR / --as (O4); build the binary in your own checkout (matrix gap 4); git add new artifact dirs (O9); coordinator re-runs verification and rejects what it cannot reproduce (O6); reviews happen after landing because finished workers' commits arrive in the parent (O2); skills are not loadable via the skill tool mid-thread, so inline the rules (O1); private/out-of-tree farms are shared live across threads (O11); extra repos are attached by the human (O10). Unverified, needs a trial: uncommitted claim visible to workers (O3), worker un-staged evidence on merge (O9b), push into the user's checkout (O12).
+Requirements gathered from the observation log ([yaks-df61](/yaks/yaks/df/yaks-df61.md)): worker-brief template (O5: yak id, how to get the binary, actor name, scope, evidence contract + judge, forbidden moves, commit-or-leave, return format); export YAKS_ACTOR / --as (O4); build the binary in your own checkout (matrix gap 4); git add new artifact dirs (O9); coordinator re-runs verification and rejects what it cannot reproduce (O6); reviews happen after landing because finished workers' commits arrive in the parent (O2); skills are not loadable via the skill tool mid-thread, so inline the rules (O1); private/out-of-tree farms are shared live across threads (O11); extra repos are attached by the human (O10). Unverified, needs a trial: uncommitted claim visible to workers (O3), worker un-staged evidence on merge (O9b), push into the user's checkout (O12).
 
 [worker-brief-template](yaks-2f9b/worker-brief-template.md)
 
@@ -28,7 +28,7 @@ Requirements gathered from the observation log (yaks-df61): worker-brief templat
 
 *delta-lead*
 
-Draft worker-brief template (team-mode, Delta). Each section traces to an observation-log entry. First used in trial 1 (yaks-fe33); revise from what the workers do.
+Draft worker-brief template (team-mode, Delta). Each section traces to an observation-log entry. First used in trial 1 ([yaks-fe33](/yaks/yaks/fe/yaks-fe33.md)); revise from what the workers do.
 
 #### 2026-10-03T21:14:11Z
 

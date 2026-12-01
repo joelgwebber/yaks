@@ -12,7 +12,7 @@ tags:
 - markdown
 ---
 
-Follow-up to yaks-4305. Decide how a yak author says how big an image shows, and what the default is, once images render inline (and in the viewer). Research findings so far, so we pick a syntax that does not break other viewers:
+Follow-up to [yaks-4305](/yaks/yaks/43/yaks-4305.md). Decide how a yak author says how big an image shows, and what the default is, once images render inline (and in the viewer). Research findings so far, so we pick a syntax that does not break other viewers:
 
 **There is no CommonMark standard.** The spec has no image dimensions; the thread on talk.commonmark.org (2014) never settled one. What exists:
 
@@ -51,13 +51,13 @@ Grammar: the token is the LAST whitespace-separated word of the alt, `=` then `W
 
 Decision (yakherd): default and explicit sizing, as one pure function. No size given: natural size (pixels over the cell size), shrunk to fit the pane width and a caller-supplied max row count, never enlarged (what GitHub does). Width given: that width (clamped to the pane), height from the aspect ratio, no row cap (an explicit size is the author's call). Height only: likewise. Both: fit INSIDE the WxH box keeping the aspect (not distorting). Pixels use `Picker::font_size()` so the same image can take different cell counts per terminal.
 
-Owner: `size-1`. Scope: a new `src/tui/imagesize.rs` (parse + resolve, pure, unit tests first), `src/tui/mdrender.rs` (strip the token from the shown alt, carry the parsed size on `MdRow`, see below), `docs/tui.md`. NOT the viewer, `detail.rs`, `handlers.rs`, `render.rs`: the layout that uses the cell counts is yaks-0bf0, which lands after this.
+Owner: `size-1`. Scope: a new `src/tui/imagesize.rs` (parse + resolve, pure, unit tests first), `src/tui/mdrender.rs` (strip the token from the shown alt, carry the parsed size on `MdRow`, see below), `docs/tui.md`. NOT the viewer, `detail.rs`, `handlers.rs`, `render.rs`: the layout that uses the cell counts is [yaks-0bf0](/yaks/yaks/0b/yaks-0bf0.md), which lands after this.
 
 API to build (names are mine; change them if you have a reason and say why in a Decision note):
 - `pub struct ImageSize { pub width: Option<Dim>, pub height: Option<Dim> }`, `pub enum Dim { Px(u32), Percent(u32) }`.
 - `pub fn split_alt(alt: &str) -> (&str, Option<ImageSize>)`.
 - `pub fn cells(size: Option<ImageSize>, natural_px: (u32, u32), cell_px: (u16, u16), pane_cols: u16, max_rows: u16) -> (u16, u16)` returning at least (1, 1).
-- `MdRow` gains `pub images: Vec<MdImage>` where `MdImage { target: String, alt: String, size: Option<ImageSize> }`, one per image whose marker sits on that row (an image wrapped across rows belongs to its first row). It is read only by yaks-0bf0 for now: put `#[allow(dead_code)]` on the field with a comment saying so (the compiler warns on a bin-crate field nobody reads).
+- `MdRow` gains `pub images: Vec<MdImage>` where `MdImage { target: String, alt: String, size: Option<ImageSize> }`, one per image whose marker sits on that row (an image wrapped across rows belongs to its first row). It is read only by [yaks-0bf0](/yaks/yaks/0b/yaks-0bf0.md) for now: put `#[allow(dead_code)]` on the field with a comment saying so (the compiler warns on a bin-crate field nobody reads).
 
 Evidence: unit tests that fail first for `split_alt` (each form, `px`, `%`, zero, junk, a token not in last position, `=` inside normal alt text like `a = b`) and for `cells` (default shrink, never enlarge, height cap, width-only, height-only, both, pane clamp, 1x1 floor); an mdrender test that `🖼 shot` shows without the token and `MdRow.images` carries it; the existing attachment mdrender test unchanged. A docs/tui.md paragraph with the grammar and the defaults. Gate: `cargo test --workspace`.
 
@@ -71,7 +71,7 @@ Started: 2026-10-22T20:59:50Z; yak file: /Users/joel/.local/share/yaks/farms/yak
 
 *size-1*
 
-Decision: API kept as briefed (`Dim`, `ImageSize`, `split_alt`, `cells`, `MdRow.images: Vec<MdImage>`). Additions: `cells` and `MdImage` carry `#[allow(dead_code)]` (no non-test caller until yaks-0bf0).
+Decision: API kept as briefed (`Dim`, `ImageSize`, `split_alt`, `cells`, `MdRow.images: Vec<MdImage>`). Additions: `cells` and `MdImage` carry `#[allow(dead_code)]` (no non-test caller until [yaks-0bf0](/yaks/yaks/0b/yaks-0bf0.md)).
 
 #### 2026-10-22T20:59:51Z
 
@@ -101,7 +101,7 @@ verify: `cargo test --workspace` -> PASS (exit 0)
 
 *size-1*
 
-Summary: added src/tui/imagesize.rs (split_alt, cells + 14 unit tests written first; the cells zero-cell-size test needed its expectation corrected to (25,25) once I worked it through), MdRow.images/MdImage in mdrender.rs with the token hidden from the `🖼 alt` row (2 new mdrender tests; the existing attachment test is unchanged and passes), docs/tui.md "Image size" paragraph, one line in the yaks skill. Docs parity checked by grep of docs/ README.md .agents/skills/ src/ for 🖼/image: only docs/tui.md (:109, :246 describe the marker, still true) and imageview.rs's title (the viewer, untouched) mention it; README has nothing. Gate: cargo test --workspace green; yaks verify PASS. Nothing draws an image; yaks-0bf0 reads MdRow.images and calls imagesize::cells.
+Summary: added src/tui/imagesize.rs (split_alt, cells + 14 unit tests written first; the cells zero-cell-size test needed its expectation corrected to (25,25) once I worked it through), MdRow.images/MdImage in mdrender.rs with the token hidden from the `🖼 alt` row (2 new mdrender tests; the existing attachment test is unchanged and passes), docs/tui.md "Image size" paragraph, one line in the yaks skill. Docs parity checked by grep of docs/ README.md .agents/skills/ src/ for 🖼/image: only docs/tui.md (:109, :246 describe the marker, still true) and imageview.rs's title (the viewer, untouched) mention it; README has nothing. Gate: cargo test --workspace green; yaks verify PASS. Nothing draws an image; [yaks-0bf0](/yaks/yaks/0b/yaks-0bf0.md) reads MdRow.images and calls imagesize::cells.
 
 #### 2026-10-22T21:00:36Z
 
@@ -117,4 +117,4 @@ Landed in the thread clone as 7462a6f (squash of size-1's 3a87135; base was HEAD
 
 Reviewed the diff (5 files, nothing under .yaks/). Re-ran on 7462a6f myself: `cargo test --workspace` all green (724 in the bin). Reproduced with my own release build: a body with `![shot =50%](yak-0000/x.png)` and `![a = b](q.png)` shows `Look: 🖼 shot end. And 🖼 a = b.` in `yaks tui --headless`: the size token is hidden, an `=` that is not a size stays.
 
-No follow-ups from this one. yaks-0bf0 (inline images) is now unblocked on its dependency; it still waits on two human questions.
+No follow-ups from this one. [yaks-0bf0](/yaks/yaks/0b/yaks-0bf0.md) (inline images) is now unblocked on its dependency; it still waits on two human questions.

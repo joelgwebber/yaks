@@ -48,9 +48,9 @@ $ git worktree list
 [exit 0]
 
 $ git log --oneline -3
-e4c2bf5 yaks-f49c: file and claim the worker-view probe for cross-machine threads
-5301dac yaks-99ec, yaks-df61: file cross-machine Delta threads (O50)
-4fc959e yaks-5c9f: land.sh, the Delta landing procedure as a tested script; selftest runs in cargo test
+e4c2bf5 [yaks-f49c](/yaks/yaks/f4/yaks-f49c.md): file and claim the worker-view probe for cross-machine threads
+5301dac [yaks-99ec](/yaks/yaks/99/yaks-99ec.md), [yaks-df61](/yaks/yaks/df/yaks-df61.md): file cross-machine Delta threads (O50)
+4fc959e [yaks-5c9f](/yaks/yaks/5c/yaks-5c9f.md): land.sh, the Delta landing procedure as a tested script; selftest runs in cargo test
 [exit 0]
 
 $ git status -sb
@@ -151,7 +151,7 @@ To /home/joel/.local/share/delta/user_01jrxs42eest3dk5825m868ym9/managed-reposit
 [exit 0]
 ## 6
 
-$ YAKS_ACTOR=probe-1 ./target/release/yaks path yaks-f49c
+$ YAKS_ACTOR=probe-1 ./target/release/yaks path [yaks-f49c](/yaks/yaks/f4/yaks-f49c.md)
 /home/joel/.local/share/delta/worktrees/3d4gr26p09ng/yaks/.yaks/shaving/yaks-f49c.md
 [exit 0]
 
@@ -164,13 +164,13 @@ All clear: no farm-integrity issues found.
 [exit 0]
 
 $ YAKS_ACTOR=probe-1 ./target/release/yaks list --status shaving
-  [S] yaks-5c9f  p2 task     Restructure coordinator/worker skills by farm mode (public / private / out-of-tree) [skills] (deps: yaks-80d5)
-  [S] yaks-64c4  p4 idea     Yak archaeology: fast retrieval of past reasoning & provenance stitching [cli,search]
-  [S] yaks-77a5  p3 task     Case study: reconstruct the 2026-09-23 UI lightning round (11 lanes + 3 scouts) [ui]
-  [S] yaks-b5a0  p2 task     Parallel development: finish and harden coordinator/worker skills + tooling (git worktrees, Delta) [agent,skills]
-  [S] yaks-df61  p2 task     Delta observation log: how threads, worktrees, clones and the farm interact [delta,agent]
-  [S] yaks-f04d  p3 feature  Known labels in configuration [config,labels]
-  [S] yaks-f49c  p3 task     Probe: a worker's clone, remotes and sibling visibility on a shared-thread machine [delta,agent]
+  [S] [yaks-5c9f](/yaks/yaks/5c/yaks-5c9f.md)  p2 task     Restructure coordinator/worker skills by farm mode (public / private / out-of-tree) [skills] (deps: [yaks-80d5](/yaks/yaks/80/yaks-80d5.md))
+  [S] [yaks-64c4](/yaks/yaks/64/yaks-64c4.md)  p4 idea     Yak archaeology: fast retrieval of past reasoning & provenance stitching [cli,search]
+  [S] [yaks-77a5](/yaks/yaks/77/yaks-77a5.md)  p3 task     Case study: reconstruct the 2026-09-23 UI lightning round (11 lanes + 3 scouts) [ui]
+  [S] [yaks-b5a0](/yaks/yaks/b5/yaks-b5a0.md)  p2 task     Parallel development: finish and harden coordinator/worker skills + tooling (git worktrees, Delta) [agent,skills]
+  [S] [yaks-df61](/yaks/yaks/df/yaks-df61.md)  p2 task     Delta observation log: how threads, worktrees, clones and the farm interact [delta,agent]
+  [S] [yaks-f04d](/yaks/yaks/f0/yaks-f04d.md)  p3 feature  Known labels in configuration [config,labels]
+  [S] [yaks-f49c](/yaks/yaks/f4/yaks-f49c.md)  p3 task     Probe: a worker's clone, remotes and sibling visibility on a shared-thread machine [delta,agent]
 [exit 0]
 ## extra (read-only follow-ups to explain section 5)
 

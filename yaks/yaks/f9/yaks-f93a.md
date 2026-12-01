@@ -91,4 +91,4 @@ moved: shaving -> shorn
 
 *herd-unlock · kind: landed · commit: dd0656cc8f1c4d854e273377170360237ed57a49 · source: 2a72292743ff6bf5d8797ef9f0a847304e08cb26 · branch: main*
 
-landed: dd0656cc yaks-f93a: star doks with * (Doks tab, viewer), listed in the Starred view
+landed: dd0656cc [yaks-f93a](/yaks/yaks/f9/yaks-f93a.md): star doks with * (Doks tab, viewer), listed in the Starred view

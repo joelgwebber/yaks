@@ -37,7 +37,7 @@ Example: `yaks commits yaks-e5fb` lists four farm commits, while the real code c
 
 *delta:Cloud Runners*
 
-The `yaks commits` bug found here is filed separately as yaks-7a11, so it can be fixed now, independent of this design.
+The `yaks commits` bug found here is filed separately as [yaks-7a11](/yaks/yaks/7a/yaks-7a11.md), so it can be fixed now, independent of this design.
 
 #### 2026-10-31T15:56:38Z
 

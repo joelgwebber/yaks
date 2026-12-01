@@ -24,7 +24,7 @@ moved: hairy -> shaving
 
 *herd-files*
 
-Claim (herd-files): worker change-1 (Sonnet). Scope: `Command::Shorn` and its dispatch in src/main.rs (add --change/--no-change), the Farm method that writes the shear (src/farm.rs: a change note written with the move, under the same lock), the TUI shear prompt (src/tui: S → n pre-fills the comment with a change line seeded from the title; Joel 2026-11-21: pre-fill with the title for the human to edit), and docs/skills/brief text. Out of scope: release commands (yaks-045c). Evidence: CLI run on a scratch farm showing the note in `yaks show --json`, a TUI headless frame of the pre-filled prompt, tests that fail before. Judge: herd-files at landing.
+Claim (herd-files): worker change-1 (Sonnet). Scope: `Command::Shorn` and its dispatch in src/main.rs (add --change/--no-change), the Farm method that writes the shear (src/farm.rs: a change note written with the move, under the same lock), the TUI shear prompt (src/tui: S → n pre-fills the comment with a change line seeded from the title; Joel 2026-11-21: pre-fill with the title for the human to edit), and docs/skills/brief text. Out of scope: release commands ([yaks-045c](/yaks/yaks/04/yaks-045c.md)). Evidence: CLI run on a scratch farm showing the note in `yaks show --json`, a TUI headless frame of the pre-filled prompt, tests that fail before. Judge: herd-files at landing.
 
 #### 2026-11-21T21:39:27Z
 
@@ -61,7 +61,7 @@ Decision: the change note is written by a new `Farm::transition_noting` (the mov
 
 Decision: `--section` is a flag of `shorn` and requires `--change`; values validated by clap against the six Keep a Changelog names. Rejected: `--meta section=` on shorn (the brief says not needed) and accepting any string.
 
-Decision: the shared reader is a new tiny module `src/changeline.rs` (`ChangeNote` to write, `latest(&Task) -> Option<Change>` and `default_section` to read; `#![allow(dead_code)]` until yaks-045c uses it). Rejected: putting it in model.rs/store.rs (model has no note parsing; store is already huge).
+Decision: the shared reader is a new tiny module `src/changeline.rs` (`ChangeNote` to write, `latest(&Task) -> Option<Change>` and `default_section` to read; `#![allow(dead_code)]` until [yaks-045c](/yaks/yaks/04/yaks-045c.md) uses it). Rejected: putting it in model.rs/store.rs (model has no note parsing; store is already huge).
 
 Decision: TUI prefill applies to the single-yak shear only; the bulk (marked set) prompt stays an empty optional plain note, since a line describes one yak. Rejected: writing one title-seeded line on every marked yak, and refusing bulk shear. The cursor is moved to the end of the pre-filled title so typing appends.
 
@@ -95,7 +95,7 @@ moved: shaving -> shorn
 
 *herd-files · kind: landed · commit: d63203fc54e1e56d8148e06fe8879432e23481b2 · source: 68d90322ed8978a2fa5e9ab25290154337fdf213 · branch: main*
 
-landed: [d63203fc](https://github.com/joelgwebber/yaks/commit/d63203fc54e1e56d8148e06fe8879432e23481b2) yaks-bcb8: yaks shorn --change/--no-change write a kind: change note; the TUI shear prompt offers the title as the change line
+landed: [d63203fc](https://github.com/joelgwebber/yaks/commit/d63203fc54e1e56d8148e06fe8879432e23481b2) [yaks-bcb8](/yaks/yaks/bc/yaks-bcb8.md): yaks shorn --change/--no-change write a kind: change note; the TUI shear prompt offers the title as the change line
 
 [shear-prompt](yaks-bcb8/shear-prompt.txt "Coordinator's reproduction: S → n pre-fills the title as the change line; typing ' (TUI)' + Enter wrote kind: change 'Live preview (TUI)'")
 

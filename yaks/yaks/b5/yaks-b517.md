@@ -42,4 +42,4 @@ FOLLOW-UPS: (1) TUI inbox filter + badge (CLI is the durable part; done here). (
 
 *coordinator*
 
-Clearing the needs block Joel set while dogfooding ('yaks ask yaks-b517' on an already-SHORN yak). That probe revealed the inbox-visibility gap: ask set needs=human but inbox (hairy+shaving only) never surfaced it — a silent block. Captured as yaks-bc68 (inbox must show every needs-blocked yak, status-independent). Restoring b517 to a clean shorn state.
+Clearing the needs block Joel set while dogfooding ('yaks ask [yaks-b517](/yaks/yaks/b5/yaks-b517.md)' on an already-SHORN yak). That probe revealed the inbox-visibility gap: ask set needs=human but inbox (hairy+shaving only) never surfaced it — a silent block. Captured as [yaks-bc68](/yaks/yaks/bc/yaks-bc68.md) (inbox must show every needs-blocked yak, status-independent). Restoring b517 to a clean shorn state.

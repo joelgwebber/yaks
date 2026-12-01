@@ -12,7 +12,7 @@ tags:
 - delta
 ---
 
-Overlay part (d) + the arrival flash of yaks-7204: the Inbox view (and its tab count) also lists a yak of this farm whose copy in another shed is awaiting a human (the TUI form of `yaks inbox --sheds`); `a` on such a row answers it in that shed (`yaks answer <id>@<shed>`, as the Sheds tab's `a` does); and when a scan brings an ask that was not in the previous snapshot, a notification names it. Yaks that exist only in a shed are not rows here (design pending on yaks-7204); the flash and the Sheds tab still show them.
+Overlay part (d) + the arrival flash of [yaks-7204](/yaks/yaks/72/yaks-7204.md): the Inbox view (and its tab count) also lists a yak of this farm whose copy in another shed is awaiting a human (the TUI form of `yaks inbox --sheds`); `a` on such a row answers it in that shed (`yaks answer <id>@<shed>`, as the Sheds tab's `a` does); and when a scan brings an ask that was not in the previous snapshot, a notification names it. Yaks that exist only in a shed are not rows here (design pending on [yaks-7204](/yaks/yaks/72/yaks-7204.md)); the flash and the Sheds tab still show them.
 
 #### 2026-10-13T01:29:43Z
 
@@ -24,10 +24,10 @@ moved: hairy -> shaving
 
 *delta-lead*
 
-Claim (delta-lead, yakherd): owner inbox-1 (Sonnet worker). Parallel with badge-1 (yaks-ed6d) and disco-1 (yaks-93fe).
+Claim (delta-lead, yakherd): owner inbox-1 (Sonnet worker). Parallel with badge-1 ([yaks-ed6d](/yaks/yaks/ed/yaks-ed6d.md)) and disco-1 ([yaks-93fe](/yaks/yaks/93/yaks-93fe.md)).
 
 Goal:
-1. Inbox membership: the Inbox view (key `inbox`, `view::inbox_view`, flat, `needs_only`) also shows a yak of THIS farm whose copy in another shed is awaiting a human: an id in `snapshot.open_asks()` (src/tui/sheds_tab.rs; it leaves out this shed and landed changes) that `self.task(id)` finds. Its tab count (`view_count`) agrees. The drawer's `inbox` chip on other views: leave as is (home `needs:` only) unless it is trivial to share the rule; say which in a Decision note. A shed-only yak (not in this farm) is not a row (ghost rows are pending design on yaks-7204).
+1. Inbox membership: the Inbox view (key `inbox`, `view::inbox_view`, flat, `needs_only`) also shows a yak of THIS farm whose copy in another shed is awaiting a human: an id in `snapshot.open_asks()` (src/tui/sheds_tab.rs; it leaves out this shed and landed changes) that `self.task(id)` finds. Its tab count (`view_count`) agrees. The drawer's `inbox` chip on other views: leave as is (home `needs:` only) unless it is trivial to share the rule; say which in a Decision note. A shed-only yak (not in this farm) is not a row (ghost rows are pending design on [yaks-7204](/yaks/yaks/72/yaks-7204.md)).
 2. `a` on such a row (list or detail): when the home copy is not awaiting a human but a shed copy is, answer it in that shed: reuse `EditAction::AnswerInShed` and `App::commit_answer_in_shed` from sheds_tab.rs (several sheds asking about one yak: the first in `open_asks()` order, and the prompt names the shed). Otherwise `a` behaves exactly as today (`open_ask_or_answer` in src/tui/handlers.rs).
 3. Arrival flash: in `App::apply_sheds_snapshot`, compare the new snapshot's open asks with the previous snapshot's (key: shed path + yak id + the ask note's timestamp, so a re-ask counts again) and, for ones not seen before, set `self.notification` to `⏳ new ask in <shed>: <id> <title>` (one line; with several, the first plus `(+N more)`). No flash on the FIRST snapshot (startup), and none for this shed's own asks.
 
@@ -64,7 +64,7 @@ test result: FAILED. 16 passed; 5 failed
 
 *inbox-1*
 
-Real machine (own binary, `yaks tui --headless --size 150x30`, scratch `git worktree add --detach $DELTA_SCRATCH_DIR/wt HEAD`; discovery names that shed `main` today, yaks-93fe):
+Real machine (own binary, `yaks tui --headless --size 150x30`, scratch `git worktree add --detach $DELTA_SCRATCH_DIR/wt HEAD`; discovery names that shed `main` today, [yaks-93fe](/yaks/yaks/93/yaks-93fe.md)):
 - `YAKS_ACTOR=inbox-scratch yaks ask yaks-0012 --note "which way, scratch?"` in the scratch shed.
 - Inbox (view picker, 5th row) showed 4 rows; the new last row `yaks-0012 p2 task 🦬 Op model + compile: yak operations, Lamport clocks, snapshot` was NOT awaiting a human at home (only the shed asks), the other three are home `needs:` rows. `G` then `a` opened the prompt `Answer yaks-0012 in shed main (Enter save · Ctrl-C cancel): `; typed text + Enter gave `answered yaks-0012 in main: uncommitted there, for its worker to commit`, and the row dropped (rows=3).
 - Scratch shed's file after: `git diff` there = `+needs: agent`, the inbox-scratch ask note and the answer note "scratch answer from the inbox", uncommitted. 
@@ -99,7 +99,7 @@ verify: `cargo test -p yaks` -> PASS (exit 0)
 
 *inbox-1*
 
-Summary: Inbox rows and tab count include a home yak whose shed copy asks (`App::flat_matches`); `a` answers it in the first asking shed via the shared `open_answer_in_shed_prompt`; `apply_sheds_snapshot` flashes `⏳ new ask in <shed>: <id> <title>` (+N more) for asks not in the previous good scan, keyed by shed path + id + ask-note ts. Docs: docs/tui.md (Inbox paragraph, `a` row), README TUI paragraph, yaks skill TUI line, `a` help_content line. Gate: full `cargo test --release` ok (563 passed + integration suites), `yaks verify` PASS. New insta snapshot inbox_shed_ask_row read by eye (row yaks-8814 listed under the home-blocked yaks-07fe). Not run: docshots generator (coordinator). Caveat: test `a_outside_the_inbox_is_as_before` is weak (Hairy's selection is whatever the tree holds); the unit tests (ii) are the two a_on_* tests.
+Summary: Inbox rows and tab count include a home yak whose shed copy asks (`App::flat_matches`); `a` answers it in the first asking shed via the shared `open_answer_in_shed_prompt`; `apply_sheds_snapshot` flashes `⏳ new ask in <shed>: <id> <title>` (+N more) for asks not in the previous good scan, keyed by shed path + id + ask-note ts. Docs: docs/tui.md (Inbox paragraph, `a` row), README TUI paragraph, yaks skill TUI line, `a` help_content line. Gate: full `cargo test --release` ok (563 passed + integration suites), `yaks verify` PASS. New insta snapshot inbox_shed_ask_row read by eye (row [yaks-8814](/yaks/yaks/88/yaks-8814.md) listed under the home-blocked [yaks-07fe](/yaks/yaks/07/yaks-07fe.md)). Not run: docshots generator (coordinator). Caveat: test `a_outside_the_inbox_is_as_before` is weak (Hairy's selection is whatever the tree holds); the unit tests (ii) are the two a_on_* tests.
 
 #### 2026-10-13T01:48:05Z
 

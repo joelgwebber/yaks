@@ -23,7 +23,7 @@ It appears that, because selecting a tab always selects a yak/dok, switching tab
 
 asked: needs human
 
-Design pass (yakherd `herd-unify`, 2026-11-30). What happens today: `}`/`{` with the pane open calls `switch_tab`, which runs `set_view` (cursor to 0) and then `show_selected_row_in_pane` (yaks-7c6e). So the pane always jumps to the new view's **first row**: switching tabs while reading a yak replaces it with an unrelated one. Since yaks-fe9b every row has one identity (`tree::Key`), so "is this subject in that view?" is now a cheap question.
+Design pass (yakherd `herd-unify`, 2026-11-30). What happens today: `}`/`{` with the pane open calls `switch_tab`, which runs `set_view` (cursor to 0) and then `show_selected_row_in_pane` ([yaks-7c6e](/yaks/yaks/7c/yaks-7c6e.md)). So the pane always jumps to the new view's **first row**: switching tabs while reading a yak replaces it with an unrelated one. Since [yaks-fe9b](/yaks/yaks/fe/yaks-fe9b.md) every row has one identity (`tree::Key`), so "is this subject in that view?" is now a cheap question.
 
 Options:
 

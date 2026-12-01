@@ -12,7 +12,7 @@ tags:
 - cli
 ---
 
-The skills rewrite (yaks-b048) folds `yaks-coordinating-team`, `-private`, `-worktrees` and `-delta` into `yaks-coordinating`. Dropping them from the binary is not enough: anyone who ran `yaks skills install --with coordination` keeps the old copies, which then teach the retired per-shed model forever (nothing upgrades a skill the binary no longer knows).
+The skills rewrite ([yaks-b048](/yaks/yaks/b0/yaks-b048.md)) folds `yaks-coordinating-team`, `-private`, `-worktrees` and `-delta` into `yaks-coordinating`. Dropping them from the binary is not enough: anyone who ran `yaks skills install --with coordination` keeps the old copies, which then teach the retired per-shed model forever (nothing upgrades a skill the binary no longer knows).
 
 #### 2026-10-21T23:00:07Z
 
@@ -46,7 +46,7 @@ Claim (yakherd delta:herd-dirs). Owner: `retire-1` (Sonnet worker).
 
 *retire-1*
 
-Start: Wed Oct 21 23:00:32 UTC 2026; yaks path yaks-4c93 = /Users/joel/.local/share/yaks/farms/yaks-539d3edb/.yaks/yaks/yaks/yaks-4c93.md
+Start: Wed Oct 21 23:00:32 UTC 2026; yaks path [yaks-4c93](/yaks/yaks/4c/yaks-4c93.md) = /Users/joel/.local/share/yaks/farms/yaks-539d3edb/.yaks/yaks/yaks/yaks-4c93.md
 
 #### 2026-10-21T23:03:00Z
 

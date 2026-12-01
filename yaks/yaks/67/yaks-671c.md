@@ -11,10 +11,10 @@ tags:
 - cli
 ---
 
-Slice A of yaks-da00: answers 1, 3, 4, 5, 6 on yaks-da00 (read the ask and the answer there).
+Slice A of [yaks-da00](/yaks/yaks/da/yaks-da00.md): answers 1, 3, 4, 5, 6 on [yaks-da00](/yaks/yaks/da/yaks-da00.md) (read the ask and the answer there).
 
 - **Grouped help:** a help template prints `yaks --help` in the five groups listed in the ask (Yaks, Find, Documents and links, Coordinate, Farm), hidden ones hidden (`merge-driver`, `render`, `scan-ids`, `regrow-due`); a test that every visible command appears in exactly one group, so a new command must pick one. Include the commands slice B adds (`attachment`) and `index`, `tags`.
-- **Global flags in their own section:** `-C`, `--as` (accepted by every write, closes yaks-b2e9; remove the per-command `as_actor` fields in favour of the global one), `--json` (accepted everywhere; a command with no JSON form yet errors clearly rather than ignoring it). Each command's own `--help` still lists every flag it takes, globals included, with a one-line description (Joel's condition).
+- **Global flags in their own section:** `-C`, `--as` (accepted by every write, closes [yaks-b2e9](/yaks/yaks/b2/yaks-b2e9.md); remove the per-command `as_actor` fields in favour of the global one), `--json` (accepted everywhere; a command with no JSON form yet errors clearly rather than ignoring it). Each command's own `--help` still lists every flag it takes, globals included, with a one-line description (Joel's condition).
 - **Shared flag sets with headings:** filter flags (`FilterFlags`), output flags, write flags each declared once with `#[command(flatten)]` and a `help_heading`, so they read as one section on every command that takes them.
 - **One body flag:** `--description` / `--description-file` everywhere a body is set; `--body` / `--body-file` (`dok new`, `dok set`, `session note`) and `--text` on `source set` stay as aliases. Mind `source add --text <file>` (it means "my conversion of the original"; leave its meaning, alias only where it is a body).
 - **`--yes`:** writers that preview by default (`bulk`, `undo`) apply with `--yes`; `bulk --commit` stays a hidden alias for a release. `update --commit` keeps meaning a code sha.
@@ -34,7 +34,7 @@ moved: hairy -> shaving
 
 *herd-unify*
 
-Claim (yakherd `herd-unify`). Owner: worker `flags-1` (claude-opus-5-5), base `ee96dfa0`. Scope: the description. Absorbs yaks-b2e9 (`--as` on every write): shear it with yours. Judge: the yakherd.
+Claim (yakherd `herd-unify`). Owner: worker `flags-1` (claude-opus-5-5), base `ee96dfa0`. Scope: the description. Absorbs [yaks-b2e9](/yaks/yaks/b2/yaks-b2e9.md) (`--as` on every write): shear it with yours. Judge: the yakherd.
 
 #### 2026-11-30T14:37:42Z
 
@@ -76,7 +76,7 @@ Decision: `--path` matches whole path segments everywhere, so `find --scope doks
 
 *flags-1*
 
-Decision: global `--as` works through a process-wide `actor::set_explicit` that `resolve_detail` consults, not by threading a value into each handler. That reaches every write (per-change commit trailers, `land`, `undo`, the TUI), including ones that never had a per-command field. `yaks commit` still stamps a trailer only on an explicit `--as` (`actor::explicit()`). `brief --as NAME` keeps its own required arg under the same clap id; for `brief`, main skips `set_explicit`. Rejected: an `--as` field on every variant (that is the per-command copy yaks-b2e9 asked to remove).
+Decision: global `--as` works through a process-wide `actor::set_explicit` that `resolve_detail` consults, not by threading a value into each handler. That reaches every write (per-change commit trailers, `land`, `undo`, the TUI), including ones that never had a per-command field. `yaks commit` still stamps a trailer only on an explicit `--as` (`actor::explicit()`). `brief --as NAME` keeps its own required arg under the same clap id; for `brief`, main skips `set_explicit`. Rejected: an `--as` field on every variant (that is the per-command copy [yaks-b2e9](/yaks/yaks/b2/yaks-b2e9.md) asked to remove).
 
 #### 2026-11-30T16:33:12Z
 
@@ -103,7 +103,7 @@ verify: `cargo test -p yaks` -> PASS (exit 0)
 Summary (worker `flags-1`).
 
 - **Grouped help:** the new `src/help.rs` prints `yaks --help` from a `GROUPS` table (Yaks, Find, Documents and links, Coordinate, Farm). The hidden commands are hidden. Tests check that every visible command is in exactly one group, that every flag of every command has a help line, and that a command's help shows `Options`, then `Write`/`Filter`/`Output`, then `Global options`.
-- **Global flags:** `-C`, `--as`, `--json` on `Cli`. Every per-command `as_actor` field is gone (except `brief`'s worker name); `dok new`, `source add`, `create` and the rest now take `--as`, which closes yaks-b2e9. `--json` is refused (exit 2) on a command with no JSON form.
+- **Global flags:** `-C`, `--as`, `--json` on `Cli`. Every per-command `as_actor` field is gone (except `brief`'s worker name); `dok new`, `source add`, `create` and the rest now take `--as`, which closes [yaks-b2e9](/yaks/yaks/b2/yaks-b2e9.md). `--json` is refused (exit 2) on a command with no JSON form.
 - **Shared sets** with headings: `FilterFlags` (now with `--path`), `PathFlags`, `BodyFlags`, `NoteFlags`.
 - **One body flag:** `--description[-file]` on `create`, `update`, `dok new`, `dok set`, `session note`, `source set`. Aliases: `--body`, `--body-file`, `source set --text`.
 - **`bulk --yes`** (alias `--commit`); `undo --yes` was already there.
@@ -134,7 +134,7 @@ No user-facing change.
 
 *herd-unify · kind: landed · commit: 68e5b3fd1c5bf8abaa16c4d541067edeb85df05e · source: 4b758c5bc6832f9711ca59974e4c65cf0487b1f3 · branch: main*
 
-landed: [68e5b3fd](https://github.com/joelgwebber/yaks/commit/68e5b3fd1c5bf8abaa16c4d541067edeb85df05e) yaks-671c: grouped yaks --help; global --as/--json; shared flag sets with headings; --description everywhere; bulk --yes; one --path filter (closes yaks-b2e9)
+landed: [68e5b3fd](https://github.com/joelgwebber/yaks/commit/68e5b3fd1c5bf8abaa16c4d541067edeb85df05e) [yaks-671c](/yaks/yaks/67/yaks-671c.md): grouped yaks --help; global --as/--json; shared flag sets with headings; --description everywhere; bulk --yes; one --path filter (closes [yaks-b2e9](/yaks/yaks/b2/yaks-b2e9.md))
 
 [help](yaks-671c/help.txt "Yakherd check: yaks --help after both slices landed")
 

@@ -12,7 +12,7 @@ tags:
 - delta
 ---
 
-Overlay part (a)+(b) of yaks-7204, after the Sheds tab (yaks-98f1): on the yak views, a row whose yak another shed has changed (outstanding, not landed) carries a small shed badge, and the yak's detail pane gains a Sheds section listing each such shed's change (the TUI form of `yaks show <id> --sheds`). Annotations only: the copy in this checkout's farm decides where a row is and what it shows; yaks that exist only in a shed (ghost rows) are NOT in scope here (design pending on yaks-7204).
+Overlay part (a)+(b) of [yaks-7204](/yaks/yaks/72/yaks-7204.md), after the Sheds tab ([yaks-98f1](/yaks/yaks/98/yaks-98f1.md)): on the yak views, a row whose yak another shed has changed (outstanding, not landed) carries a small shed badge, and the yak's detail pane gains a Sheds section listing each such shed's change (the TUI form of `yaks show <id> --sheds`). Annotations only: the copy in this checkout's farm decides where a row is and what it shows; yaks that exist only in a shed (ghost rows) are NOT in scope here (design pending on [yaks-7204](/yaks/yaks/72/yaks-7204.md)).
 
 #### 2026-10-13T01:29:43Z
 
@@ -24,7 +24,7 @@ moved: hairy -> shaving
 
 *delta-lead*
 
-Claim (delta-lead, yakherd): owner badge-1 (Sonnet worker). Parallel with inbox-1 (yaks-1ea3) and disco-1 (yaks-93fe).
+Claim (delta-lead, yakherd): owner badge-1 (Sonnet worker). Parallel with inbox-1 ([yaks-1ea3](/yaks/yaks/1e/yaks-1ea3.md)) and disco-1 ([yaks-93fe](/yaks/yaks/93/yaks-93fe.md)).
 
 Goal: two annotations on the yak views from the Sheds-tab snapshot (`App.sheds.snapshot`, refreshed every 10 s whatever view is shown since the prep commit).
 1. Row badge: in `render::list_item` (and its one caller `render_list`), a yak row with `snapshot.copies(id)` non-empty shows a dim badge `🛖N` (N = number of sheds), placed with the other right-hand badges (near ⏳/✅/star; pick the spot that keeps titles readable at 96 columns, and say where in a Decision note). When any copy is `needs: human`, the badge is the warning accent (yellow) so an ask elsewhere is visible from the tree.
@@ -36,7 +36,7 @@ Scope by symbol: src/tui/render.rs `list_item`, `render_list`; src/tui/detail.rs
 
 Out of scope: src/tui/sheds_tab.rs, src/tui/viewmodel.rs, src/tui/handlers.rs (inbox-1), Inbox membership, ghost rows for shed-only yaks, the fixture in sheds_tab.rs (build variants in your tests instead), regenerating docs/assets (the coordinator does it at landing: do NOT run the docshots generator).
 
-Evidence: insta snapshots (fail first) of (i) a tree view with a badged row, one of them yellow for an ask, using `App::new(tasks with ids yaks-8814 and yaks-07fe)` + `app.apply_sheds_snapshot(sheds_tab::fixture::snapshot())`, at 96 and 150 columns; (ii) the detail pane of yaks-8814 with its Sheds section. A test that a row with no copies is byte-identical to before (no badge, no layout shift). Real machine: `yaks tui --headless` on this repo shows badges on the yaks the running workers touch (paste the frame in a note). Full `cargo test --release`. Judge: delta-lead at landing (renders and LOOKS at the frames).
+Evidence: insta snapshots (fail first) of (i) a tree view with a badged row, one of them yellow for an ask, using `App::new(tasks with ids yaks-8814 and yaks-07fe)` + `app.apply_sheds_snapshot(sheds_tab::fixture::snapshot())`, at 96 and 150 columns; (ii) the detail pane of [yaks-8814](/yaks/yaks/88/yaks-8814.md) with its Sheds section. A test that a row with no copies is byte-identical to before (no badge, no layout shift). Real machine: `yaks tui --headless` on this repo shows badges on the yaks the running workers touch (paste the frame in a note). Full `cargo test --release`. Judge: delta-lead at landing (renders and LOOKS at the frames).
 
 #### 2026-10-13T01:33:35Z
 
@@ -84,7 +84,7 @@ Decision: row badges and the Sheds section both come only from `Snapshot::copies
 
 Decision: only the newest note is shown per shed line (the claim note says "the newest note's first line with its actor"); `+N notes` carries the count. Lines are not truncated; the detail's soft wrap handles the width.
 
-Snapshots (read by eye, accepted by hand): shed_badges_on_tree_rows_96 / _150 (badges `🛖 1` on yaks-07fe and yaks-8814; the emoji is width 2 in the snapshot text so a space shows after it, the span itself is `🛖1`), the_detail_pane_lists_the_sheds_that_changed_the_yak (Sheds: `needs-1-superseded  [shaving]  needs: human  +2 notes  needs-1: asked: needs human`, then the body). Colour is asserted by `an_ask_elsewhere_makes_the_badge_yellow_and_a_note_does_not` (buffer fg), no-layout-shift by `a_row_with_no_copies_is_byte_identical_to_before` (rows for yaks-0000 and a landed-only yaks-ed5e equal the no-snapshot render).
+Snapshots (read by eye, accepted by hand): shed_badges_on_tree_rows_96 / _150 (badges `🛖 1` on [yaks-07fe](/yaks/yaks/07/yaks-07fe.md) and [yaks-8814](/yaks/yaks/88/yaks-8814.md); the emoji is width 2 in the snapshot text so a space shows after it, the span itself is `🛖1`), the_detail_pane_lists_the_sheds_that_changed_the_yak (Sheds: `needs-1-superseded  [shaving]  needs: human  +2 notes  needs-1: asked: needs human`, then the body). Colour is asserted by `an_ask_elsewhere_makes_the_badge_yellow_and_a_note_does_not` (buffer fg), no-layout-shift by `a_row_with_no_copies_is_byte_identical_to_before` (rows for yaks-0000 and a landed-only [yaks-ed5e](/yaks/yaks/ed/yaks-ed5e.md) equal the no-snapshot render).
 
 Gate: full `cargo test --release`: all test binaries ok, 0 failed (557 unit + integration). One earlier run had `sheds_layouts::a_flat_shed_forked_before_the_migration...` fail while other workers were building; it passes alone and in the re-run (timing flake, unrelated to the TUI).
 
@@ -96,13 +96,13 @@ Real machine (`printf 'key Tab\nsnapshot\n' | yaks tui --headless --size 150x30`
    yaks-1ea3 p2 feature  🪒 TUI overlay: the Inbox includes other sheds' open asks, a answers them in place... [ui, delta] 🛖1
    yaks-93fe p3 bug      🪒 sheds: a plain git worktree of a Delta clone is taken for the primary...        [cli, delta] 🛖1
 ```
-(first frame right after start has no badges: the first scan has not landed yet; frames 1-3 after it do. Yellow not exercised on the real machine: no other shed holds an open ask besides the sheds-tab clone's yaks-7204 `needs: human`, which is on yaks-7204 above and shows 🛖1 from that shed's ask.)
+(first frame right after start has no badges: the first scan has not landed yet; frames 1-3 after it do. Yellow not exercised on the real machine: no other shed holds an open ask besides the sheds-tab clone's [yaks-7204](/yaks/yaks/72/yaks-7204.md) `needs: human`, which is on [yaks-7204](/yaks/yaks/72/yaks-7204.md) above and shows 🛖1 from that shed's ask.)
 
 #### 2026-10-13T01:52:08Z
 
 *badge-1*
 
-Correction to the previous note: a row with a badge loses 4 title columns (separator space + 🛖 at width 2 + one digit), not 3. And on the real machine yaks-7204's badge IS the yellow one in principle (the sheds-tab clone holds `needs: human` on yaks-7204), but headless text frames carry no colour, so yellow is evidenced only by the buffer-fg unit test, not by the pasted frame.
+Correction to the previous note: a row with a badge loses 4 title columns (separator space + 🛖 at width 2 + one digit), not 3. And on the real machine [yaks-7204](/yaks/yaks/72/yaks-7204.md)'s badge IS the yellow one in principle (the sheds-tab clone holds `needs: human` on [yaks-7204](/yaks/yaks/72/yaks-7204.md)), but headless text frames carry no colour, so yellow is evidenced only by the buffer-fg unit test, not by the pasted frame.
 
 #### 2026-10-13T01:54:06Z
 

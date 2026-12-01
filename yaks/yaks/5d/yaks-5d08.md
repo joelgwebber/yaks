@@ -13,7 +13,7 @@ tags:
 - tui
 ---
 
-Phase 3 of [the design](/doks/design/tui-model.md#1-rows-and-views) (yaks-f1e6): a row is a yak, a document or a shed. Wiki becomes a flat view of document rows and Sheds a tree view (actor roots, touched yaks as children, outstanding first). Their separate cursors and key handlers go.
+Phase 3 of [the design](/doks/design/tui-model.md#1-rows-and-views) ([yaks-f1e6](/yaks/yaks/f1/yaks-f1e6.md)): a row is a yak, a document or a shed. Wiki becomes a flat view of document rows and Sheds a tree view (actor roots, touched yaks as children, outstanding first). Their separate cursors and key handlers go.
 
 #### 2026-11-03T04:11:26Z
 
@@ -32,7 +32,7 @@ moved: hairy -> shaving
 
 *herd-tui*
 
-Both halves landed: yaks-be65 (`50af0a9a`) and yaks-c354 (`200d48fa`).
+Both halves landed: [yaks-be65](/yaks/yaks/be/yaks-be65.md) (`50af0a9a`) and [yaks-c354](/yaks/yaks/c3/yaks-c354.md) (`200d48fa`).
 
 #### 2026-11-03T04:46:15Z
 

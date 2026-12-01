@@ -13,7 +13,7 @@ sources:
 
 # Notion's "A New Shape for Work": context systems and factories
 
-Read on 2026-11-25 for yaks-822d. Joel asked for an overview of Notion's guide [A New Shape for Work](/sources/2026-11-25-100f7779-a-new-shape-for-work-notion-labs-guide-v10.md) (v1.0, published 2026-11-20, about 10,000 words), read skeptically because Notion sells what it recommends, and for what applies to yaks. The live page was taken down within days; the source is the Internet Archive copy of 2026-11-23.
+Read on 2026-11-25 for [yaks-822d](/yaks/yaks/82/yaks-822d.md). Joel asked for an overview of Notion's guide [A New Shape for Work](/sources/2026-11-25-100f7779-a-new-shape-for-work-notion-labs-guide-v10.md) (v1.0, published 2026-11-20, about 10,000 words), read skeptically because Notion sells what it recommends, and for what applies to yaks. The live page was taken down within days; the source is the Internet Archive copy of 2026-11-23.
 
 ## In one paragraph
 
@@ -59,8 +59,8 @@ The guide's answers to its four objections come back as: governance is git; agen
 
 | Idea | From the guide | Yak |
 |---|---|---|
-| An eval suite for the bundled skills, rerun on every skills change | Step 4, "Improve": versioned prompts backed by evals | yaks-a6c5 |
-| Run notes, so recurring and skill-driven jobs can be reviewed from the farm | "Scrutinized"; skills as proto-factories | yaks-ff8e |
+| An eval suite for the bundled skills, rerun on every skills change | Step 4, "Improve": versioned prompts backed by evals | [yaks-a6c5](/yaks/yaks/a6/yaks-a6c5.md) |
+| Run notes, so recurring and skill-driven jobs can be reviewed from the farm | "Scrutinized"; skills as proto-factories | [yaks-ff8e](/yaks/yaks/ff/yaks-ff8e.md) |
 
 Two smaller points, not filed:
 
@@ -71,7 +71,7 @@ Two smaller points, not filed:
 
 - **A grouping node for projects or initiatives**, the guide's Quarterly Plans example. Farms, herds, families and tags already give four ways to group; a fifth would mostly add choice (Joel, 2026-11-25).
 - **Sync everything in.** `yaks-tracker` is a one-way projection and sources are dated snapshots, on purpose.
-- **Refusing bad input.** Schemas advise, never refuse ([yaks-8e75](/yaks/yaks/yaks-8e75.md)): refusing agent writes breeds workarounds.
+- **Refusing bad input.** Schemas advise, never refuse ([yaks-8e75](/yaks/yaks/8e/yaks-8e75.md)): refusing agent writes breeds workarounds.
 - **Event triggers, hosted factory agents.** Need a clock and a process; a harness's job, as in [Haks](/doks/research/haks-orchestration-layer.md) and [Vercel Board](/doks/research/vercel-board.md#out-of-scope-or-a-poor-fit).
 - **Row and column permissions.** Repository access is the boundary; a separate farm is the answer.
 

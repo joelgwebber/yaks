@@ -13,7 +13,7 @@ stale_after: P6M
 
 # The No AI Slop manifesto, read against yaks
 
-Read on 2026-11-21 for [yaks-2c0d](/yaks/yaks/yaks-2c0d.md), at Joel's request: he agrees with the manifesto and asked how its principles show up in yaks, where they don't, and what yaks could change. Written by an agent (noslop-1); the numbers are from a script over the farm on that day, described under [Limits](#limits).
+Read on 2026-11-21 for [yaks-2c0d](/yaks/yaks/2c/yaks-2c0d.md), at Joel's request: he agrees with the manifesto and asked how its principles show up in yaks, where they don't, and what yaks could change. Written by an agent (noslop-1); the numbers are from a script over the farm on that day, described under [Limits](#limits).
 
 ## In one paragraph
 
@@ -46,7 +46,7 @@ The claims that bear on a tool like yaks:
 | Human judgement where it counts | `yaks ask` for a design fork, with the agent's lean, recorded on the yak; agents never answer their own ask; never migrate a farm; `yaks-tracker` never posts to an outside tracker without a yes |
 | Improving the system | The lessons dok has a budget, and a lesson that recurs "gets a yak for a mechanism, not more text" ([reflection design](/doks/design/session-reflection.md#budget-and-demotion)); `doctor` predicates; `cargo fmt --check` before landing |
 | Compounding | `yaks check`: stale doks, uncited sources, doks whose cited code moved since the pin |
-| Reader's time | Notes rules: short blocks, lists for parallel facts, a summary note that is neither "done" nor a design doc ([yaks-df02](/yaks/yaks/yaks-df02.md)); `--run-on` finds bodies that read as one paragraph |
+| Reader's time | Notes rules: short blocks, lists for parallel facts, a summary note that is neither "done" nor a design doc ([yaks-df02](/yaks/yaks/df/yaks-df02.md)); `--run-on` finds bodies that read as one paragraph |
 | Honest self-assessment | Session notes grade each turn `good`/`partial`/`failed`, and call a correction "the signal that matters most" |
 | Judgement outside the tool | "No model inside yaks": what can be decided from the files is a command, judgement is a skill ([knowledge store](/doks/design/knowledge-store.md#rules-that-hold-it-together)) |
 
@@ -58,7 +58,7 @@ The skills also shrink as well as grow: since 2026-10-21, 90 commits to `.agents
 
 Shorn means an agent decided it was done. Of 672 shorn yaks, 68 carry any note from Joel. That is a floor, not a measure: Joel reviews in chat and by reading in the TUI, and neither leaves a trace. So the farm cannot answer the manifesto's question "which subset did we review, and did it match the stakes?", and a later reader cannot tell a result a person checked from one only an agent vouched for.
 
-[yaks-f814](/yaks/yaks/yaks-f814.md) rejected a `judge:` field: the judge is derivable from `verify:` (a script) and `needs: human` (a person). That covers sign-off *before* shear, which blocks the work. It has nothing for review *after* the fact, the common case and the cheap one.
+[yaks-f814](/yaks/yaks/f8/yaks-f814.md) rejected a `judge:` field: the judge is derivable from `verify:` (a script) and `needs: human` (a person). That covers sign-off *before* shear, which blocks the work. It has nothing for review *after* the fact, the common case and the cheap one.
 
 The same gap repeats one level up. Session review (`yaks session promote`) and the weekly reflection are done by agents, so "reviewed" in `session list --unreviewed` means an agent read it. Agents reviewing agents is the case the manifesto calls useful but not sufficient.
 
@@ -85,18 +85,18 @@ Session-note titles read "13 yaks shorn with Sonnet workers" and "seven workers,
 
 ### 6. Intent arrives secondhand
 
-A yak an agent files from a conversation carries the agent's paraphrase of the request, not the request. This one does too: its description is mine, not Joel's message. Agents also file follow-ups freely (the skills tell them to), so the backlog fills with agents' ideas at the same weight as the human's. [yaks-02ac](/yaks/yaks/yaks-02ac.md) already notes that agents treat an `idea` yak as ready to implement.
+A yak an agent files from a conversation carries the agent's paraphrase of the request, not the request. This one does too: its description is mine, not Joel's message. Agents also file follow-ups freely (the skills tell them to), so the backlog fills with agents' ideas at the same weight as the human's. [yaks-02ac](/yaks/yaks/02/yaks-02ac.md) already notes that agents treat an `idea` yak as ready to implement.
 
 ## What yaks could do
 
-Each is meant to be small and to fit the patterns yaks already has: note kinds rather than new fields ([yaks-f814](/yaks/yaks/yaks-f814.md)'s freight rule), derived queries rather than stored state, skills for judgement.
+Each is meant to be small and to fit the patterns yaks already has: note kinds rather than new fields ([yaks-f814](/yaks/yaks/f8/yaks-f814.md)'s freight rule), derived queries rather than stored state, skills for judgement.
 
 1. **A review note kind** (finding 1). `yaks review <id> --note "..."` writes a `kind: review` note with a verdict (`ok`, `concerns`, `redo`). A human's review is what counts; an agent may write one but it is labelled as an agent's. `yaks tick` and `inbox --for human` gain a short "shorn, not reviewed" list, ordered by stakes (priority, a `design` or format tag, size of the change), capped to a handful. A `redo` verdict regrows the yak. This also gives reflection its missing input: rework the human asked for.
 2. **Authorship recorded, not inferred** (finding 2). `whoami --set <name>` records that the name is an agent's (a `--human` flag for the other case), and notes and the `Yaks-Actor` trailer carry it. Writes that fall through to git `user.name` from a known agent environment (Claude Code, Codex, Cursor and others each set a variable) are refused or marked. The TUI shows agent notes distinctly from human ones.
 3. **Heartbeats out of the reader's way** (finding 3). A `kind: heartbeat` note (or `yaks update <id> --alive`) that `sheds` counts for liveness and the TUI and `show` fold by default, like moves. The skills then ask for a note at a milestone, and a heartbeat on the clock.
 4. **A budget for the instructions** (finding 4). A test that fails when a bundled skill passes its word budget, set near today's size, so every addition argues for a subtraction. The lessons dok shows the pattern works.
 5. **Rework as the outcome measure** (finding 5). A derived query, no new state: shorn yaks later contradicted, by a bug that links them, a regrow, a `redo` review, or a `yaks land` revert. Reflection reports it beside the verdict counts, by model tier, and session titles stop leading with counts.
-6. **The human's words on the yak** (finding 6). A skill rule: a yak filed from a person's request quotes the request, then the agent's reading of it. Agent-filed follow-ups land as drafts ([yaks-02ac](/yaks/yaks/yaks-02ac.md)) that stay out of `yaks next` until a human accepts them.
+6. **The human's words on the yak** (finding 6). A skill rule: a yak filed from a person's request quotes the request, then the agent's reading of it. Agent-filed follow-ups land as drafts ([yaks-02ac](/yaks/yaks/02/yaks-02ac.md)) that stay out of `yaks next` until a human accepts them.
 
 What not to do: turn review into a gate on every yak. The manifesto says low-stakes unreviewed output is fine and that review should follow the stakes. A gate would also teach agents to ask for rubber stamps, which is slop of a different kind.
 

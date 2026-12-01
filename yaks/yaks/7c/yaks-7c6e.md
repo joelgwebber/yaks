@@ -17,13 +17,13 @@ tags:
 
 *Joel Webber*
 
-Quoth yaks-6919:
+Quoth [yaks-6919](/yaks/yaks/69/yaks-6919.md):
 
 > One wrinkle in lean 8 (which-key) before phase 7 runs. The lean said "a popup after a 600 ms pause on a prefix key". But the keymap has no prefix keys today (every command is one key or one chord), so there is nothing to pause after.
 > 
 > - **A (my lean):** `?` shows a compact popup at the bottom listing the current context's keys (generated from the table); a second `?` opens today's full help. No timers, testable headlessly.
-> - **B:** add a leader key now (`Space`, which collapse uses today, or `,`) with the rarer commands behind it, and the popup after a pause on the leader. That is the holistic rethink's call (yaks-7c6e), so I'd rather not start it here.
-> - **C:** skip which-key in phase 7 and leave it to yaks-7c6e.
+> - **B:** add a leader key now (`Space`, which collapse uses today, or `,`) with the rarer commands behind it, and the popup after a pause on the leader. That is the holistic rethink's call ([yaks-7c6e](/yaks/yaks/7c/yaks-7c6e.md)), so I'd rather not start it here.
+> - **C:** skip which-key in phase 7 and leave it to [yaks-7c6e](/yaks/yaks/7c/yaks-7c6e.md).
 
 #### 2026-11-03T20:43:15Z
 
@@ -42,7 +42,7 @@ I have a bunch of other ill-formed thoughts I'd like to address before committin
 - The `?` popup would be easier to parse if organized into groups. Open to ideas on good groupings.
 - J/K doesn't work in the wiki doc details, like it does in yaks.
 
-Probably lots more cases I'm not thinking of. Please explore the idea of organizing principles for the keyboard controls as a whole, so we can get a bit more consistency. We should probably think about yaks-000b in this context as well.
+Probably lots more cases I'm not thinking of. Please explore the idea of organizing principles for the keyboard controls as a whole, so we can get a bit more consistency. We should probably think about [yaks-000b](/yaks/yaks/00/yaks-000b.md) in this context as well.
 
 #### 2026-11-03T22:06:10Z
 
@@ -51,7 +51,7 @@ Probably lots more cases I'm not thinking of. Please explore the idea of organiz
 Design pass (delta:starred-batch): [TUI keys: organizing principles](/doks/design/tui-keys.md) states six rules, measures today's table against them, and proposes the changes. Built so far, as uncontroversial bug fixes from your list:
 
 - `J`/`K` in a Wiki page open the next / previous row's page (`2ba1622`).
-- Related, under yaks-000b: the list wheel scrolls like the detail; sideways wheel scrolls tables.
+- Related, under [yaks-000b](/yaks/yaks/00/yaks-000b.md): the list wheel scrolls like the detail; sideways wheel scrolls tables.
 
 The rest waits on the ask below.
 
@@ -103,7 +103,7 @@ herd-stars: implementing the six answered points plus the {/} tab idea, after th
 
 *herd-stars*
 
-Claim (yakherd herd-stars): worker `stars-keys`, to start once the starred TUI batch (yaks-a004, yaks-255d, yaks-000b, yaks-e5f9) has landed, since every one of them adds bindings. Spec from Joel's answers (2026-11-06) and [the keys page](/doks/design/tui-keys.md):
+Claim (yakherd herd-stars): worker `stars-keys`, to start once the starred TUI batch ([yaks-a004](/yaks/yaks/a0/yaks-a004.md), [yaks-255d](/yaks/yaks/25/yaks-255d.md), [yaks-000b](/yaks/yaks/00/yaks-000b.md), [yaks-e5f9](/yaks/yaks/e5/yaks-e5f9.md)) has landed, since every one of them adds bindings. Spec from Joel's answers (2026-11-06) and [the keys page](/doks/design/tui-keys.md):
 
 ## 1. `h`/`l` never move between list and pane
 
@@ -136,7 +136,7 @@ Lowercase looks and moves; Shift changes an existing yak; Ctrl is the app and fa
 
 - `AGENTS.md`: a short "Key bindings" paragraph under the docs rule: the rules above, and that the tests enforce two of them.
 - `docs/tui.md` (keys section, every key table, Customising keys), `README.md` (its `vim_mode` line), the `?` help.
-- Emacs/standard parity in the editor is yaks-4736, not this.
+- Emacs/standard parity in the editor is [yaks-4736](/yaks/yaks/47/yaks-4736.md), not this.
 
 **Evidence.** The rule tests (fail first where a binding breaks them), a test per numbered item, the gate, headless frames of the grouped popup in the list and in an editor (`F1`), attached. **Judge:** herd-stars at landing; Joel for the feel.
 
@@ -199,7 +199,7 @@ Decision: `view.next`/`view.prev` are now bound in the pane, the text viewer and
 
 Decision: the popup. A listed key in the list/pane popup runs and closes it, except `Esc`, which only closes it (it is bound to `view.revert`/`pane.peel`, and clearing a search because you dismissed a popup would surprise); `q` is listed, so it quits, as the spec reads. `?`/`F1` again opens the full reference. Over an editor, `F1` again only closes: the full reference is an `Overlay` and would replace the editor under it. The popup is the flag `App::keys_popup`, not an `Overlay` variant (`Overlay::Keys` is gone), so the editor stays in place and comes back untouched; it is shown in the headless state header as `popup=keys`.
 
-Decision: `F1` covers every overlay that has an edtui field or chip rows: the comment/in-place/dok editors, the create/edit form (text rows and chip rows), the drawer, the search and find boxes and the picker queries. Not the single-key prompts (`Pick`, `Confirm`), the view manager or the full reference: they name their keys on the bottom line and have no editor. The chip rows get a small `rows_groups` table. `?` opens it only in a vim editor's Normal mode (in Insert and in standard it is a character). The hand tables (`src/tui/keymap/editor.rs`) list edtui's common keys per family, mode and single-line-or-not, not every binding (emacs parity is yaks-4736); a test checks that every listed key parses.
+Decision: `F1` covers every overlay that has an edtui field or chip rows: the comment/in-place/dok editors, the create/edit form (text rows and chip rows), the drawer, the search and find boxes and the picker queries. Not the single-key prompts (`Pick`, `Confirm`), the view manager or the full reference: they name their keys on the bottom line and have no editor. The chip rows get a small `rows_groups` table. `?` opens it only in a vim editor's Normal mode (in Insert and in standard it is a character). The hand tables (`src/tui/keymap/editor.rs`) list edtui's common keys per family, mode and single-line-or-not, not every binding (emacs parity is [yaks-4736](/yaks/yaks/47/yaks-4736.md)); a test checks that every listed key parses.
 
 Decision: one source of truth for the family. `App.editor_vim: bool` is gone; `App::editor_vim()` reads `Keymap::family`, which `Keymap::load_user(farm_default)` resolves as user `keys` family > user `vim_mode` > farm `vim_mode` > vim. The modal overlays that are not in the table also follow the family where they used `hjkl`: the form's and drawer's chip rows, the view manager and the full reference. Rejected: keeping a second bool for the editors.
 
@@ -230,7 +230,7 @@ Tests that fail first (shown by mutating the table and running the test): puttin
 
 Frames attached (text, from the headless draw): the grouped popup on the list in vim and standard, `F1` over the in-place editor in vim Normal and in standard, the standard list hint, `}` with the pane open. Not run: the docshot SVGs (see the Decision), and no real terminal: F1 and Ctrl-↓ arrive as the crossterm events the tests send, and some terminals send Shift-F3 as F15 or swallow Ctrl-arrows; I did not check any.
 
-Follow-ups, not done: regenerate docs/assets in one commit; the emacs/standard editor parity audit is yaks-4736; `Ctrl-F`/`Ctrl-↓` may need a fallback on terminals that eat them; the single-key prompts (`Pick`, `Confirm`) have no `F1`.
+Follow-ups, not done: regenerate docs/assets in one commit; the emacs/standard editor parity audit is [yaks-4736](/yaks/yaks/47/yaks-4736.md); `Ctrl-F`/`Ctrl-↓` may need a fallback on terminals that eat them; the single-key prompts (`Pick`, `Confirm`) have no `F1`.
 
 #### 2026-11-07T18:18:38Z
 
@@ -248,13 +248,13 @@ moved: shaving -> shorn
 
 *herd-stars · kind: landed · commit: 61cda0583363e8aa9a2b5373bcbf077f59a2f657 · source: 4fc439e51d5ce31f9b67e1b35faa00f5b0cebf07 · branch: main*
 
-landed: 61cda058 yaks-7c6e: one key family, h/l never leave the pane, grouped ? popup and F1 editor keys, { } change views
+landed: 61cda058 [yaks-7c6e](/yaks/yaks/7c/yaks-7c6e.md): one key family, h/l never leave the pane, grouped ? popup and F1 editor keys, { } change views
 
 #### 2026-11-07T18:19:21Z
 
 *herd-stars · kind: landed · commit: a29187b1de3d733b778ddc7f9fcc55df29b01458 · source: 05a49af7657736cea498bb66f337061e4de36835 · branch: main*
 
-landed: a29187b1 yaks-7c6e: docs: key families and rules, the grouped ? popup and F1, AGENTS.md key bindings, README vim_mode line
+landed: a29187b1 [yaks-7c6e](/yaks/yaks/7c/yaks-7c6e.md): docs: key families and rules, the grouped ? popup and F1, AGENTS.md key bindings, README vim_mode line
 
 #### 2026-11-07T18:24:44Z
 
@@ -267,4 +267,4 @@ Reproduced headless with my build:
 - `?` on the list: the grouped popup (Move, Open and follow, Find, Change the yak, View and filter, Farm, App), `n/F3`, `?/F1`, `Tab/]/}`.
 - `keys: standard` in the user config: `j` does nothing, `Enter` opens the pane, `h` stays in it (focus still `detail`), `}` changes view; hints read `↑/↓:move`, `Enter:detail`, `Esc:list`.
 
-Not tried in a real terminal (`F1`, `Shift-F3`, `Ctrl-↓` depend on what the terminal sends). The `docs/assets` SVGs still show the old hints: filed yaks-1a5f to regenerate them in one commit. Editor parity is yaks-4736.
+Not tried in a real terminal (`F1`, `Shift-F3`, `Ctrl-↓` depend on what the terminal sends). The `docs/assets` SVGs still show the old hints: filed [yaks-1a5f](/yaks/yaks/1a/yaks-1a5f.md) to regenerate them in one commit. Editor parity is [yaks-4736](/yaks/yaks/47/yaks-4736.md).

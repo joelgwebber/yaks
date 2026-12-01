@@ -24,7 +24,7 @@ moved: hairy -> shaving
 
 *herd-stars*
 
-Claim (yakherd herd-stars): worker `stars-form`, who then takes yaks-000b in the same checkout (both touch the create/edit form).
+Claim (yakherd herd-stars): worker `stars-form`, who then takes [yaks-000b](/yaks/yaks/00/yaks-000b.md) in the same checkout (both touch the create/edit form).
 
 **Scope.** `E` on an existing yak opens the form with the same shape as create: the header rows plus the description editor, seeded with the yak's current description. Tab / Ctrl-N reach it as in create. Saving writes the header fields and the description together, through `Farm` under the farm lock; notes are untouched. An empty description is then editable.
 
@@ -105,4 +105,4 @@ moved: shaving -> shorn
 
 *herd-stars · kind: landed · commit: 108a5291559aa0244044bcd2cbbd37d37832f3a3 · source: 37965d2c0bfd5b666886b154c9df76afc6bd0f9f · branch: main*
 
-landed: 108a5291 yaks-255d: the edit form has the description editor, like create
+landed: 108a5291 [yaks-255d](/yaks/yaks/25/yaks-255d.md): the edit form has the description editor, like create

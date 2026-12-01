@@ -12,9 +12,9 @@ tags:
 - cli
 ---
 
-Split out of [yaks-acc0](/yaks/yaks/yaks-acc0.md) (the schema-9 migration), as Joel allowed on [yaks-6cf2](/yaks/yaks/yaks-6cf2.md) ("if we do need to handle that parsing case, defer it and leave a comment about unifying the resolution").
+Split out of [yaks-acc0](/yaks/yaks/ac/yaks-acc0.md) (the schema-9 migration), as Joel allowed on [yaks-6cf2](/yaks/yaks/6c/yaks-6cf2.md) ("if we do need to handle that parsing case, defer it and leave a comment about unifying the resolution").
 
-Decision 4 of yaks-1151 was: a pinned `code:path@sha#L12` is stored as the host URL `https://github.com/o/r/blob/<sha>/path#L12`, which yaks parses back into a code link. The first half is cheap (`hosting::Repo::file_url`, landed). The second half does not exist: `links::parse` is pure and does not know the code repo's remote, so a host URL parses as `Link::Url`. If the migration rewrote pinned code links before that exists, then:
+Decision 4 of [yaks-1151](/yaks/yaks/11/yaks-1151.md) was: a pinned `code:path@sha#L12` is stored as the host URL `https://github.com/o/r/blob/<sha>/path#L12`, which yaks parses back into a code link. The first half is cheap (`hosting::Repo::file_url`, landed). The second half does not exist: `links::parse` is pure and does not know the code repo's remote, so a host URL parses as `Link::Url`. If the migration rewrote pinned code links before that exists, then:
 
 - the TUI would open them in the browser, not in the read-only code viewer (`mdrender::link_target` maps `Link::Url` to the system opener);
 - `yaks check`'s `code-moved` finding (`check::code_refs`) would stop seeing them;
@@ -34,13 +34,13 @@ Until this lands, the migration leaves `code:` links, pinned or not, exactly as 
 
 *sources-triage*
 
-The URL-to-code-link reader is now built in yaks-274c (phase 1 of yaks-3515), together with commit links.
+The URL-to-code-link reader is now built in [yaks-274c](/yaks/yaks/27/yaks-274c.md) (phase 1 of [yaks-3515](/yaks/yaks/35/yaks-3515.md)), together with commit links.
 
 #### 2026-11-18T14:40:14Z
 
 *sources-triage*
 
-Done in b0a6d579b17168590399b8aad5193821946e6660 (yaks-274c): a GitHub/GitLab/Gitea file URL pinned to a commit on the code repo's host reads as a pinned code: link in peek, url and doctor's cited-code check.
+Done in b0a6d579b17168590399b8aad5193821946e6660 ([yaks-274c](/yaks/yaks/27/yaks-274c.md)): a GitHub/GitLab/Gitea file URL pinned to a commit on the code repo's host reads as a pinned code: link in peek, url and doctor's cited-code check.
 
 #### 2026-11-18T14:40:18Z
 

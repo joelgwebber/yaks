@@ -20,7 +20,7 @@ RELATION TO THE SCHEMA GATE: there is already a schema-version guard (SchemaStat
 
 FIX SKETCH (do not over-prescribe): capture unknown keys into a preserved bag on Task (e.g. an ordered Vec<(key, raw-value)>) and re-emit them on write. Hard parts: placement in canonical output (after known fields, original relative order), inline vs block-style values, and quoting/escaping fidelity (aim byte-stable). Even a conservative 'preserve scalar keys verbatim' pass beats silent loss.
 
-The user surfaced this from the TUI editing angle; it also underpins yaks-1edb (comment/actor round-trip) and the whole yaks-594b cluster -- the TUI is just where it is most likely to bite. Add a round-trip test: parse a body with an unknown key, save, assert the key survives.
+The user surfaced this from the TUI editing angle; it also underpins [yaks-1edb](/yaks/yaks/1e/yaks-1edb.md) (comment/actor round-trip) and the whole [yaks-594b](/yaks/yaks/59/yaks-594b.md) cluster -- the TUI is just where it is most likely to bite. Add a round-trip test: parse a body with an unknown key, save, assert the key survives.
 
 #### 2026-09-03T18:10:43Z
 

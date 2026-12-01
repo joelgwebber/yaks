@@ -17,4 +17,4 @@ assert_cmd smoke tests already landed via the snapshot harness (tests/cli.rs, 5e
 
 #### 2026-08-20T19:43:14Z
 
-Done. bench/startup.py: portable startup bench (prefers hyperfine, falls back to a perf_counter loop), Rust release vs Python yaks. Current dev-herd numbers: rust yaks list ~6ms median vs python ~45ms (~7x). README updated to point at it. The assert_cmd smoke-test half of this yak already shipped as the snapshot harness (tests/cli.rs) in yaks-5ef5.
+Done. bench/startup.py: portable startup bench (prefers hyperfine, falls back to a perf_counter loop), Rust release vs Python yaks. Current dev-herd numbers: rust yaks list ~6ms median vs python ~45ms (~7x). README updated to point at it. The assert_cmd smoke-test half of this yak already shipped as the snapshot harness (tests/cli.rs) in [yaks-5ef5](/yaks/yaks/5e/yaks-5ef5.md).

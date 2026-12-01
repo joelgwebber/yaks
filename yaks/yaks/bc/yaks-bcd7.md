@@ -11,7 +11,7 @@ tags:
 - cli
 ---
 
-From yaks-f04d ("agents make up labels"). Known tags with descriptions already exist: the `tags:` map in `schemas/yak.md` (parsed in `src/schemas.rs`, shown by `yaks dok types`). Nothing uses them when a tag is written. Advisory, never a refusal: `yaks create --tags` / `yaks update --add-tag` print a warning naming a tag the farm does not list, with the nearest known ones, when the farm has a `schemas/yak.md` with `tags:`; silent when it has none.
+From [yaks-f04d](/yaks/yaks/f0/yaks-f04d.md) ("agents make up labels"). Known tags with descriptions already exist: the `tags:` map in `schemas/yak.md` (parsed in `src/schemas.rs`, shown by `yaks dok types`). Nothing uses them when a tag is written. Advisory, never a refusal: `yaks create --tags` / `yaks update --add-tag` print a warning naming a tag the farm does not list, with the nearest known ones, when the farm has a `schemas/yak.md` with `tags:`; silent when it has none.
 
 #### 2026-11-10T21:11:52Z
 
@@ -83,4 +83,4 @@ moved: shaving -> shorn
 
 *herd-unlock · kind: landed · commit: de313d74c26780d69c44e7ae00c6daedd7c897f1 · source: f06f67c516bcea1ecec4e3e22035af2827675bc4 · branch: main*
 
-landed: de313d74 yaks-bcd7: warn when create/update/bulk write a tag not among the farm's known tags
+landed: de313d74 [yaks-bcd7](/yaks/yaks/bc/yaks-bcd7.md): warn when create/update/bulk write a tag not among the farm's known tags

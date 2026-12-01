@@ -13,13 +13,13 @@ tags:
 - agent
 ---
 
-Prose rules in the skills have not kept agents on the rails (yaks-df61 O5, O6, O9). Candidate commands that take the checklist out of prose: (1) yaks brief <id> --as <actor>: print a worker brief from the yak itself (id, how to get a binary, actor, scope from notes, evidence contract = verify command or required attachments, forbidden moves, commit and return format); (2) yaks preflight [<id>...]: before landing, check each shorn yak has its verify last PASS, no untracked or unstaged files under .yaks/ (evidence not staged), the yak file and code are in the same commit, and the commit message names the id; exit non-zero with one actionable line per failure. Design test (yaks-coordinating): both are expressible as queries over files plus git status, so they may live in the tool; anything that assumes Delta or worktrees stays in the skill. Open: whether these generalise beyond Delta, and whether brief should be a template skill instead. Decide with Joel before building.
+Prose rules in the skills have not kept agents on the rails ([yaks-df61](/yaks/yaks/df/yaks-df61.md) O5, O6, O9). Candidate commands that take the checklist out of prose: (1) yaks brief <id> --as <actor>: print a worker brief from the yak itself (id, how to get a binary, actor, scope from notes, evidence contract = verify command or required attachments, forbidden moves, commit and return format); (2) yaks preflight [<id>...]: before landing, check each shorn yak has its verify last PASS, no untracked or unstaged files under .yaks/ (evidence not staged), the yak file and code are in the same commit, and the commit message names the id; exit non-zero with one actionable line per failure. Design test (yaks-coordinating): both are expressible as queries over files plus git status, so they may live in the tool; anything that assumes Delta or worktrees stays in the skill. Open: whether these generalise beyond Delta, and whether brief should be a template skill instead. Decide with Joel before building.
 
 #### 2026-10-03T22:48:20Z
 
 *delta-lead*
 
-Design fork: build 'yaks brief <id>' and 'yaks preflight' in the tool, or keep the checklist in a skill? My lean: build 'preflight' first (pure file + git-status queries: verify last PASS, nothing untracked or unstaged under .yaks/, duplicate status dirs, yak move and code in one commit, id in the message), since trials 1-3 showed agents and coordinators miss exactly those checks and doctor already catches duplicate status dirs. Defer 'brief' until the skills restructure (yaks-5c9f) settles what a brief contains, because the template is still changing. Alternative: skill-only. Answer: preflight now / brief later / skill-only.
+Design fork: build 'yaks brief <id>' and 'yaks preflight' in the tool, or keep the checklist in a skill? My lean: build 'preflight' first (pure file + git-status queries: verify last PASS, nothing untracked or unstaged under .yaks/, duplicate status dirs, yak move and code in one commit, id in the message), since trials 1-3 showed agents and coordinators miss exactly those checks and doctor already catches duplicate status dirs. Defer 'brief' until the skills restructure ([yaks-5c9f](/yaks/yaks/5c/yaks-5c9f.md)) settles what a brief contains, because the template is still changing. Alternative: skill-only. Answer: preflight now / brief later / skill-only.
 
 #### 2026-10-03T23:19:12Z
 
@@ -66,7 +66,7 @@ Recording the answer (coordinator delta-lead, on Joel's note above, 2026-10-06T0
 
 I read that as option A: the binary owns the yak-derived core of the worker brief (`yaks brief <id> --as <name>`), the Delta skill keeps orchestration and shrinks to a pointer. The reason he gives is that a prose template filled in by hand gets clauses dropped. If that is not what you meant, say so and I will redo the brief before landing.
 
-Clearing `needs` because the reply was a plain note, which leaves the block set (this is exactly the gap in yaks-c061).
+Clearing `needs` because the reply was a plain note, which leaves the block set (this is exactly the gap in [yaks-c061](/yaks/yaks/c0/yaks-c061.md)).
 
 #### 2026-10-06T03:58:20Z
 
@@ -115,11 +115,11 @@ Claim: worker brf-2 takes over from brf-1 (stalled after a draft). Start `date -
 
 Decision: what I kept from brf-1's draft and what I changed (coordinator delta-lead, 2026-10-06).
 
-The two workers on this yak died when the thread changed machines (yaks-df61 O61), so I finished it from brf-1's untracked draft, committed first as a baseline (ff3d3d2) so my changes are a reviewable diff.
+The two workers on this yak died when the thread changed machines ([yaks-df61](/yaks/yaks/df/yaks-df61.md) O61), so I finished it from brf-1's untracked draft, committed first as a baseline (ff3d3d2) so my changes are a reviewable diff.
 
 Kept: the structure (one small function per section, `Mode` picks the finish steps, `yaks_dir` decides the `YAKS_DIR` prefix, `gate` mirrors `yaks verify`), mode detection by `git ls-files` in the cwd's repo, shell quoting of the binary path, the actor-name check, the claim warning on stderr.
 
-Changed: the blocked section now says what to do once an ask is answered (`inbox --for agent`, then `pickup`) and never to answer your own ask (both landed in yaks-c061 after brf-1 started); the finish section says `yaks verify` must have recorded a PASS when there is a gate (a cold reader could not tell whether to run it before `shorn`); tests (16) and docs added; rustfmt.
+Changed: the blocked section now says what to do once an ask is answered (`inbox --for agent`, then `pickup`) and never to answer your own ask (both landed in [yaks-c061](/yaks/yaks/c0/yaks-c061.md) after brf-1 started); the finish section says `yaks verify` must have recorded a PASS when there is a gate (a cold reader could not tell whether to run it before `shorn`); tests (16) and docs added; rustfmt.
 
 Alternatives rejected: a `--json` form (nobody consumes it; the text is the product; add it when a caller exists); embedding the template from the skill at build time (option B in the ask: ties the binary to the optional skills); printing scope by symbol (the yak cannot know it, the coordinator adds it).
 

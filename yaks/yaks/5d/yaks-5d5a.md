@@ -53,4 +53,4 @@ verify: `cargo test --workspace` -> PASS (exit 0)
 
 *delta:Land commit output capture fix*
 
-Landed on main as aec9c81 (local, not pushed). Gate: yaks verify yaks-5d5a PASS. Also added .agents/skills/land (Land Changes skill).
+Landed on main as aec9c81 (local, not pushed). Gate: yaks verify [yaks-5d5a](/yaks/yaks/5d/yaks-5d5a.md) PASS. Also added .agents/skills/land (Land Changes skill).

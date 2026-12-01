@@ -46,7 +46,7 @@ Cold read 4 (cold-read-4, claude-sonnet-5-5 scout; re-asked only the questions t
 - "Delta dir id" and "unique substring" are defined where first used in core.
 - The team skill's "commit answers" now says why when Delta copies the working tree; a design fork cannot be answered from a shared-only machine.
 
-Not changed: the yaks-df61 O61/O62 references (provenance; the rules stand on their own) and the "older briefs" sentence in yaks-working (the cold read rated it clear).
+Not changed: the [yaks-df61](/yaks/yaks/df/yaks-df61.md) O61/O62 references (provenance; the rules stand on their own) and the "older briefs" sentence in yaks-working (the cold read rated it clear).
 
 #### 2026-10-09T21:05:39Z
 

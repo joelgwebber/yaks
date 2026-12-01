@@ -17,7 +17,7 @@ This can be quite a weird foot-gun, because you end up falling back to `yak-`, a
 
 *delta-lead*
 
-TRIAL 1 (yaks-fe33), worker A 'trial1-haiku' (profile default model, Haiku 4.5). Claim committed on main before spawn. Scope: Farm::create in src/farm.rs and its tests; clap help for create in src/main.rs and docs/cli.md if behavior text changes. Gate: cargo test -p yaks. Also: a new test that fails before and passes after, and an attached transcript of the built binary in a throwaway farm with no herd configured (must error, non-zero) and with a default herd (must still work). Judge: coordinator re-runs the gate.
+TRIAL 1 ([yaks-fe33](/yaks/yaks/fe/yaks-fe33.md)), worker A 'trial1-haiku' (profile default model, Haiku 4.5). Claim committed on main before spawn. Scope: Farm::create in src/farm.rs and its tests; clap help for create in src/main.rs and docs/cli.md if behavior text changes. Gate: cargo test -p yaks. Also: a new test that fails before and passes after, and an attached transcript of the built binary in a throwaway farm with no herd configured (must error, non-zero) and with a default herd (must still work). Judge: coordinator re-runs the gate.
 
 #### 2026-10-03T21:15:48Z
 

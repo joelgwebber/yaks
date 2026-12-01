@@ -13,9 +13,9 @@ tags:
 - markdown
 ---
 
-Under yaks-e387 (TUI and GitHub resolve links the same way).
+Under [yaks-e387](/yaks/yaks/e3/yaks-e387.md) (TUI and GitHub resolve links the same way).
 
-GitHub draws every markdown image: in a paragraph, a list item, a quote, a table. The TUI draws one in place only when it is a local attachment or an unpinned farm file in a top-level paragraph ([image_slot](code:src/tui/detail.rs#L777-L780), [end_image](code:src/tui/mdrender.rs#L707-L717)); everything else is a `🖼 alt` link row. Found on [/doks/releases/v0.0.41.md](/doks/releases/v0.0.41.md): a pinned image under a bullet. yaks-0bf0 and yaks-0370 deferred "images inside list items and quotes (need the container gutter as a draw offset)".
+GitHub draws every markdown image: in a paragraph, a list item, a quote, a table. The TUI draws one in place only when it is a local attachment or an unpinned farm file in a top-level paragraph ([image_slot](code:src/tui/detail.rs#L777-L780), [end_image](code:src/tui/mdrender.rs#L707-L717)); everything else is a `🖼 alt` link row. Found on [/doks/releases/v0.0.41.md](/doks/releases/v0.0.41.md): a pinned image under a bullet. [yaks-0bf0](/yaks/yaks/0b/yaks-0bf0.md) and [yaks-0370](/yaks/yaks/03/yaks-0370.md) deferred "images inside list items and quotes (need the container gutter as a draw offset)".
 
 Want:
 
@@ -34,13 +34,13 @@ moved: hairy -> shaving
 
 *herd-files*
 
-Claim (herd-files): worker `inlineimg-1` (claude-sonnet-5-5), base `7c1452bd`, in parallel with `hostlinks-1` on yaks-ca59.
+Claim (herd-files): worker `inlineimg-1` (claude-sonnet-5-5), base `7c1452bd`, in parallel with `hostlinks-1` on [yaks-ca59](/yaks/yaks/ca/yaks-ca59.md).
 
 **Scope:** the description's four points: images in list items and quotes drawn in place; image targets resolved through the one resolver; pinned images drawn at their commit, with the cache keyed on the rev; a pinned document's own images drawn.
 
 **Files you own:** `src/tui/mdrender.rs`, `src/tui/detail.rs`, `src/tui/imageview.rs`, `src/tui/handlers.rs`, `src/tui/follow.rs` (you may call `App::resolve`; don't change its contract), `src/tui/render.rs`, `src/tui/tests.rs` + snapshots, `src/tui/docshots.rs`, `docs/tui.md`, `docs/assets/`.
 
-**Not yours:** `src/locate.rs`, `src/links.rs`, `src/hosting.rs`, `src/migrate.rs`. yaks-ca59 is adding a farm host URL form to `Space::read_url` there. Resolve images through `App::resolve` (which applies `read_url`) and you pick it up for free; don't parse URLs yourself.
+**Not yours:** `src/locate.rs`, `src/links.rs`, `src/hosting.rs`, `src/migrate.rs`. [yaks-ca59](/yaks/yaks/ca/yaks-ca59.md) is adding a farm host URL form to `Space::read_url` there. Resolve images through `App::resolve` (which applies `read_url`) and you pick it up for free; don't parse URLs yourself.
 
 **Judge:** the real dok `/doks/releases/v0.0.41.md` shows its screenshot drawn under the "Archives open in place" bullet. In a scratch farm, the following each draw in place:
 
@@ -93,7 +93,7 @@ Decision: the cache key is `(path, rev, mtime, cols, rows)`. A pinned image has 
 
 Decision: sizing a pinned image reads its bytes at layout time. A header read needs the bytes, so `pinned_dims` calls `links::read_bytes_at` and memoises the (farm, path, rev) -> pixel size in a thread-local, so a resize or a keypress that rebuilds the layout does not ask git again. Rejected: sizing from the working copy (wrong aspect when the pin differs).
 
-Decision: resolution goes through `App::resolve`. mdrender keeps the link's own `Target` (a URL stays `Target::Url` so `Space::read_url` can read a farm host URL back once yaks-ca59 lands); `ImageEnv.resolve` is a closure over a `LazySpace` (follow.rs) that makes the `Space` on the first image of a layout, since building one asks git where the code checkout is. Only `Place::Attachment` and `Place::FarmFile` draw; anything else (URL, code file, commit, directory, missing) stays the link row.
+Decision: resolution goes through `App::resolve`. mdrender keeps the link's own `Target` (a URL stays `Target::Url` so `Space::read_url` can read a farm host URL back once [yaks-ca59](/yaks/yaks/ca/yaks-ca59.md) lands); `ImageEnv.resolve` is a closure over a `LazySpace` (follow.rs) that makes the `Space` on the first image of a layout, since building one asks git where the code checkout is. Only `Place::Attachment` and `Place::FarmFile` draw; anything else (URL, code file, commit, directory, missing) stays the link row.
 
 Decision: a pinned document draws its images at its rev unless an image pins another (`ImageEnv.rev`). A code file with a rev is excluded: its rev is a commit of the code repo, not of the farm its links read.
 
@@ -124,7 +124,7 @@ Evidence:
 - Attached frames: the real v0.0.41 dok with its image under the bullet; a scratch farm with a list image, a pinned image (the pin is red/blue and the working copy green, and the pinned one is drawn), a nested-quote pinned image, a table-cell image that stays a link row, and a pinned dok's own image drawn at its commit.
 - New tests: `an_image_carries_its_containers_gutter`, `a_list_items_image_is_on_the_last_row_of_its_text`, `an_image_in_a_list_item_or_a_quote_is_drawn_in_the_containers_gutter`, `a_pinned_image_is_drawn_as_it_was_at_its_commit` and `a_pinned_document_draws_its_images_at_its_commit`.
 
-Not tested: the host-URL form (yaks-ca59 is unlanded). `Target::Url` is preserved for images, so it should work once `read_url` handles it.
+Not tested: the host-URL form ([yaks-ca59](/yaks/yaks/ca/yaks-ca59.md) is unlanded). `Target::Url` is preserved for images, so it should work once `read_url` handles it.
 
 #### 2026-11-23T01:17:17Z
 
@@ -142,7 +142,7 @@ The TUI draws a markdown image wherever GitHub does except a table cell: in list
 
 *herd-files · kind: landed · commit: fbbfdf7eda2e92618fd0d2629cd5215850aeb1e9 · source: 8b8c3e8f6e5389b1eb5ac13be3d8ae512abd1a1e · branch: main*
 
-landed: [fbbfdf7e](https://github.com/joelgwebber/yaks/commit/fbbfdf7eda2e92618fd0d2629cd5215850aeb1e9) yaks-bc4a: TUI draws images in list items, quotes, pinned images and pinned documents (resolver-based, gutter-indented)
+landed: [fbbfdf7e](https://github.com/joelgwebber/yaks/commit/fbbfdf7eda2e92618fd0d2629cd5215850aeb1e9) [yaks-bc4a](/yaks/yaks/bc/yaks-bc4a.md): TUI draws images in list items, quotes, pinned images and pinned documents (resolver-based, gutter-indented)
 
 #### 2026-11-23T01:22:56Z
 
@@ -154,4 +154,4 @@ Landed `fbbfdf7e` (herd-files). Checked with my own release build:
 - `cargo test -p yaks`: 1585 passed, 0 failed.
 - The real `/doks/releases/v0.0.41.md` draws its screenshot under the "Archives open in place" bullet, indented to the bullet's text: [the frame](yaks-bc4a/coord-bc4a-v0041-drawn.png).
 - I read the resolver path: `image_slot` goes through `LazySpace::resolve`, which is the same `resolve_in` that `App::resolve` uses. Only `Place::Attachment` and `Place::FarmFile` draw. The `Space` is built lazily, so a yak with no image never asks git.
-- The host-URL form is still to check end to end, after yaks-ca59 lands.
+- The host-URL form is still to check end to end, after [yaks-ca59](/yaks/yaks/ca/yaks-ca59.md) lands.

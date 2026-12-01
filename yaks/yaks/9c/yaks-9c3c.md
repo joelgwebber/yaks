@@ -13,11 +13,11 @@ tags:
 
 One design that unifies five TUI yaks, so they land as one coherent model rather than five separate mechanisms:
 
-- yaks-158d: global back/forward navigation.
-- yaks-953f: global search context (its design also covers yaks-1bbd).
-- yaks-c7ba: a global search affordance.
-- yaks-f1e6: the Sheds view made like the list and tree views.
-- yaks-0ac1: a rethink of the key bindings.
+- [yaks-158d](/yaks/yaks/15/yaks-158d.md): global back/forward navigation.
+- [yaks-953f](/yaks/yaks/95/yaks-953f.md): global search context (its design also covers [yaks-1bbd](/yaks/yaks/1b/yaks-1bbd.md)).
+- [yaks-c7ba](/yaks/yaks/c7/yaks-c7ba.md): a global search affordance.
+- [yaks-f1e6](/yaks/yaks/f1/yaks-f1e6.md): the Sheds view made like the list and tree views.
+- [yaks-0ac1](/yaks/yaks/0a/yaks-0ac1.md): a rethink of the key bindings.
 
 It also takes in what landed since the first two designs were written: the Wiki tab, the text viewer with link following, peek and its own history, image viewing, and Sheds rebuilt as one row per actor.
 
@@ -27,7 +27,7 @@ The design is the farm page [wiki/design/tui-model.md](/doks/design/tui-model.md
 
 *tui-design*
 
-Drafted [wiki/design/tui-model.md](/doks/design/tui-model.md) and added a note to each folded yak (yaks-158d, yaks-953f, yaks-1bbd, yaks-c7ba, yaks-f1e6, yaks-0ac1) pointing back to it.
+Drafted [wiki/design/tui-model.md](/doks/design/tui-model.md) and added a note to each folded yak ([yaks-158d](/yaks/yaks/15/yaks-158d.md), [yaks-953f](/yaks/yaks/95/yaks-953f.md), [yaks-1bbd](/yaks/yaks/1b/yaks-1bbd.md), [yaks-c7ba](/yaks/yaks/c7/yaks-c7ba.md), [yaks-f1e6](/yaks/yaks/f1/yaks-f1e6.md), [yaks-0ac1](/yaks/yaks/0a/yaks-0ac1.md)) pointing back to it.
 
 Facts checked before writing:
 
@@ -47,9 +47,9 @@ Open for Joel:
 
 *tui-design*
 
-Design agreed by Joel, 2026-11-02: every open question resolved as leaned (decisions 5 to 8 on the page). The page is [wiki/design/tui-model.md](/doks/design/tui-model.md). The questions on yaks-158d and yaks-953f are answered there and their `needs` cleared.
+Design agreed by Joel, 2026-11-02: every open question resolved as leaned (decisions 5 to 8 on the page). The page is [wiki/design/tui-model.md](/doks/design/tui-model.md). The questions on [yaks-158d](/yaks/yaks/15/yaks-158d.md) and [yaks-953f](/yaks/yaks/95/yaks-953f.md) are answered there and their `needs` cleared.
 
-Implementation is the page's seven phases, carried by the folded yaks (yaks-953f phase 1 first, then the command table under yaks-0ac1).
+Implementation is the page's seven phases, carried by the folded yaks ([yaks-953f](/yaks/yaks/95/yaks-953f.md) phase 1 first, then the command table under [yaks-0ac1](/yaks/yaks/0a/yaks-0ac1.md)).
 
 #### 2026-11-03T03:17:06Z
 

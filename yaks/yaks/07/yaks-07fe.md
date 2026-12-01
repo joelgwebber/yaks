@@ -12,7 +12,7 @@ tags:
 - delta
 ---
 
-`yaks sheds` takes ~1.2 s on this machine (4 live sheds plus 51 orphaned Delta pins, release build, measured 2026-10-12); `yaks inbox --sheds` about the same. Joel: worth finding out why before the TUI (yaks-38dc, approach B) builds on it with a background refresh.
+`yaks sheds` takes ~1.2 s on this machine (4 live sheds plus 51 orphaned Delta pins, release build, measured 2026-10-12); `yaks inbox --sheds` about the same. Joel: worth finding out why before the TUI ([yaks-38dc](/yaks/yaks/38/yaks-38dc.md), approach B) builds on it with a background refresh.
 
 Profile first, then fix. Suspects, not measured: one `git` process per question per shed (rev-parse, symbolic-ref, merge-base, two rev-list counts, status --porcelain, reflog read, ls-tree + cat-file for the base farm); resolving every pin group in the host, including the 51 gone ones, on every call; reading each shed's whole farm plus a base farm materialized into a temp dir; the reference farm read once more for `landed`.
 
@@ -30,7 +30,7 @@ moved: hairy -> shaving
 
 *delta-lead*
 
-Claim (delta-lead, yakherd): owner perf-1 (Sonnet worker, its own Delta thread). Runs in parallel with yaks-8814 (needs-1) and yaks-98f1 (the TUI Sheds tab, delta-lead).
+Claim (delta-lead, yakherd): owner perf-1 (Sonnet worker, its own Delta thread). Runs in parallel with [yaks-8814](/yaks/yaks/88/yaks-8814.md) (needs-1) and [yaks-98f1](/yaks/yaks/98/yaks-98f1.md) (the TUI Sheds tab, delta-lead).
 
 Goal: know where `yaks sheds` spends its time, then make the common path cheap without changing any output.
 
@@ -38,7 +38,7 @@ Measured by delta-lead, 2026-10-12, release build in the yakherd's clone (10 she
 
 Scope: src/sheds.rs (discover, inspect, host, pinned, orphaned_pins, base_farm, reference_tasks, load_farm, the git helpers), and src/main.rs `Command::Sheds` only if a combined call needs it. Keep the signatures of `sheds::discover`, `sheds::changes`, `sheds::orphaned_pins`, `sheds::farm_line`, `sheds::is_outstanding` and `sheds::label_line` (the TUI's Sheds tab calls them). Adding a function that returns the sheds and the orphaned pins from one pass is fine.
 
-Out of scope: `outstanding_ids` and the landed rules (yaks-8814 owns them), anything in src/tui/, any output change. A persistent cache (even a per-user, derived one, per AGENTS.md) is a design choice: `yaks ask` before adding one.
+Out of scope: `outstanding_ids` and the landed rules ([yaks-8814](/yaks/yaks/88/yaks-8814.md) owns them), anything in src/tui/, any output change. A persistent cache (even a per-user, derived one, per AGENTS.md) is a design choice: `yaks ask` before adding one.
 
 Evidence: per-step timings before/after (how you measured them, in a note); `yaks sheds` and `yaks sheds --json` output byte-identical before/after on this machine (diff them, `farm_activity`/`FARM ACTIVE` timestamps aside if they move); `yaks changes main` and `yaks inbox --sheds` likewise; full `cargo test --release` green. Judge: delta-lead at landing, re-timed on the real machine.
 
@@ -48,7 +48,7 @@ Evidence: per-step timings before/after (how you measured them, in a note); `yak
 
 Start: Tue Oct 13 00:12:57 UTC 2026
 
-yaks path yaks-07fe: /Users/joel/src/yaks/.delta/worktrees/53smxwrxenfm/yaks/.yaks/yaks-07fe.md
+yaks path [yaks-07fe](/yaks/yaks/07/yaks-07fe.md): /Users/joel/src/yaks/.delta/worktrees/53smxwrxenfm/yaks/.yaks/yaks-07fe.md
 
 #### 2026-10-13T00:26:33Z
 

@@ -22,7 +22,7 @@ Shorn: post-3901 follow-up triage complete. Delivered 213b (PR-driven integratio
 
 *delta:herd-pass*
 
-Shorn in the 2026-10-19 herd pass (its own 2026-09-09 note already called triage complete). yaks-70e5 slaughtered as obviated; yaks-eb5f is now top-level.
+Shorn in the 2026-10-19 herd pass (its own 2026-09-09 note already called triage complete). [yaks-70e5](/yaks/yaks/70/yaks-70e5.md) slaughtered as obviated; [yaks-eb5f](/yaks/yaks/eb/yaks-eb5f.md) is now top-level.
 
 #### 2026-10-19T04:27:08Z
 

@@ -18,4 +18,4 @@ We might consider a marker (tag, or text) signifying that it has just been copie
 
 *delta-lead*
 
-When this is built: create the yak, then queue `yaks request <id> --kind tidy` on it (kinds land in yaks-db07), so the user's agent tidies the imported text. No model calls in yaks (yaks-33c8).
+When this is built: create the yak, then queue `yaks request <id> --kind tidy` on it (kinds land in [yaks-db07](/yaks/yaks/db/yaks-db07.md)), so the user's agent tidies the imported text. No model calls in yaks ([yaks-33c8](/yaks/yaks/33/yaks-33c8.md)).

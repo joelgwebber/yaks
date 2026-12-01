@@ -11,7 +11,7 @@ tags:
 - agent
 ---
 
-The design test: CLI-expressible over files goes in yaks core; anything assuming subagents or worktrees goes in a skill or adapter. Optional attribution (--as actor on shave/update, stored on notes). Human-in-the-loop channel: a needs-human convention plus a comment agents reliably find. Always re-read a yak for new notes/feedback before starting it. Evidence before shorn. Fold yaks-b517, yaks-7cd1, yaks-2c16.
+The design test: CLI-expressible over files goes in yaks core; anything assuming subagents or worktrees goes in a skill or adapter. Optional attribution (--as actor on shave/update, stored on notes). Human-in-the-loop channel: a needs-human convention plus a comment agents reliably find. Always re-read a yak for new notes/feedback before starting it. Evidence before shorn. Fold [yaks-b517](/yaks/yaks/b5/yaks-b517.md), [yaks-7cd1](/yaks/yaks/7c/yaks-7cd1.md), [yaks-2c16](/yaks/yaks/2c/yaks-2c16.md).
 
 #### 2026-08-30T20:50:55Z
 

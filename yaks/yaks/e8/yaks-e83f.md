@@ -12,12 +12,12 @@ tags:
 - design
 ---
 
-Part of yaks-4cfe. A source keeps provenance in `source.md` and its text in `extracted.md`, and for a markdown or text original it also keeps the original, byte-identical to `extracted.md` (all 14 sources saved here on 2026-11-16). Doks cite `/sources/<id>/extracted.md#heading`, which has no frontmatter and no link back, so a reader who follows a citation can't see where the text came from.
+Part of [yaks-4cfe](/yaks/yaks/4c/yaks-4cfe.md). A source keeps provenance in `source.md` and its text in `extracted.md`, and for a markdown or text original it also keeps the original, byte-identical to `extracted.md` (all 14 sources saved here on 2026-11-16). Doks cite `/sources/<id>/extracted.md#heading`, which has no frontmatter and no link back, so a reader who follows a citation can't see where the text came from.
 
 ## Why it is this way
 
-- yaks-dedc's diagnosis kept the duplicate on purpose: search and the TUI read `extracted.md`, and the two-file layout is Hearth's format, so a Hearth `raw/sources/` migrates as is.
-- yaks-0df0 added `--text-only` (one file, `file: extracted.md`) but left it opt-in, and explicitly left "collapse existing pairs" as a separate format decision. Agents mostly don't pass it.
+- [yaks-dedc](/yaks/yaks/de/yaks-dedc.md)'s diagnosis kept the duplicate on purpose: search and the TUI read `extracted.md`, and the two-file layout is Hearth's format, so a Hearth `raw/sources/` migrates as is.
+- [yaks-0df0](/yaks/yaks/0d/yaks-0df0.md) added `--text-only` (one file, `file: extracted.md`) but left it opt-in, and explicitly left "collapse existing pairs" as a separate format decision. Agents mostly don't pass it.
 
 ## Options
 
@@ -45,7 +45,7 @@ Which layout for a source's text (options in the description)?
 - **B.** `source.md` holds the provenance (frontmatter) and the text (body). `extracted.md` is retired, and a migration rewrites links.
 - **C.** A TUI-only header.
 
-Lean: **B.** One file to cite, and the way back is the frontmatter itself. If B is too big a format change right now, A's back-link header alone is a cheap stopgap. The answer settles yaks-535c too.
+Lean: **B.** One file to cite, and the way back is the frontmatter itself. If B is too big a format change right now, A's back-link header alone is a cheap stopgap. The answer settles [yaks-535c](/yaks/yaks/53/yaks-535c.md) too.
 
 #### 2026-11-17T21:31:57Z
 
@@ -69,9 +69,9 @@ asked: needs human
 
 Following your answer (B, plus "a single attachment pattern throughout"). Four calls before I write the format change. Each one has a lean.
 
-1. **Layout: a source becomes a file plus a sibling directory, as yaks and doks already are.** `sources/<id>-<slug>.md` holds the provenance in its frontmatter and the text in its body. `sources/<id>-<slug>/` holds the original only when there is one worth keeping (a PDF, the fxtwitter JSON, screenshots). A markdown or text source is the one file. Links: `/sources/<id>` resolves to the `.md` as it does today. The migration rewrites `/sources/<id>/source.md` and `.../extracted.md` (28 doks and yaks here link `extracted.md`, and 84 links name `source.md`), and the resolver keeps accepting the old forms for text written elsewhere. Lean: yes. Doks and yaks already work this way, so it is one pattern everywhere, and the attach and browse work (yaks-a57c, yaks-3329) covers sources for free.
-2. **Directory sources:** `sources/<id>-<slug>.md` plus the tree directly in `sources/<id>-<slug>/`, with no `files/` level, no joined text (yaks-535c), and no `files:` list. A relative link inside the tree is then simply right, which closes yaks-289a. The body is empty or the saver's own `--text` summary. `find` and the Doks filter walk the tree. Lean: yes.
-3. **Size:** "one file unless it's out of hand." I'd rather not have a threshold that silently splits a source two ways. Lean: the text is always the body. The real cost of a big body is TUI rendering, which yaks-760a fixes for any big document. The 20 MiB per-file cap stays the guard.
+1. **Layout: a source becomes a file plus a sibling directory, as yaks and doks already are.** `sources/<id>-<slug>.md` holds the provenance in its frontmatter and the text in its body. `sources/<id>-<slug>/` holds the original only when there is one worth keeping (a PDF, the fxtwitter JSON, screenshots). A markdown or text source is the one file. Links: `/sources/<id>` resolves to the `.md` as it does today. The migration rewrites `/sources/<id>/source.md` and `.../extracted.md` (28 doks and yaks here link `extracted.md`, and 84 links name `source.md`), and the resolver keeps accepting the old forms for text written elsewhere. Lean: yes. Doks and yaks already work this way, so it is one pattern everywhere, and the attach and browse work ([yaks-a57c](/yaks/yaks/a5/yaks-a57c.md), [yaks-3329](/yaks/yaks/33/yaks-3329.md)) covers sources for free.
+2. **Directory sources:** `sources/<id>-<slug>.md` plus the tree directly in `sources/<id>-<slug>/`, with no `files/` level, no joined text ([yaks-535c](/yaks/yaks/53/yaks-535c.md)), and no `files:` list. A relative link inside the tree is then simply right, which closes [yaks-289a](/yaks/yaks/28/yaks-289a.md). The body is empty or the saver's own `--text` summary. `find` and the Doks filter walk the tree. Lean: yes.
+3. **Size:** "one file unless it's out of hand." I'd rather not have a threshold that silently splits a source two ways. Lean: the text is always the body. The real cost of a big body is TUI rendering, which [yaks-760a](/yaks/yaks/76/yaks-760a.md) fixes for any big document. The 20 MiB per-file cap stays the guard.
 4. **Schema 10.** This is an on-disk format change, so it means a schema bump and a `yaks migrate` step, which you run when you choose (schema 9 only just shipped in 0.0.37). Lean: one schema-10 step for 1 and 2. Until it is released, new sources keep the current layout, so no farm ends up half and half.
 
 #### 2026-11-17T22:52:12Z
@@ -96,7 +96,7 @@ Decision (Joel's answers to the layout ask, recorded by `sources-triage`):
 - **Size:** the text is always the body. A truly huge thing goes in as an attachment.
 - **Schema 10:** one migration step does both, and old link forms are rewritten by it. No permanent `source.md` redirect in the resolver once the farm is migrated. Joel: "scratch my comment about a semi-permanent redirect".
 
-Taking it on myself (design-heavy, many files). yaks-535c, yaks-289a and yaks-5f14 fold into it or follow it.
+Taking it on myself (design-heavy, many files). [yaks-535c](/yaks/yaks/53/yaks-535c.md), [yaks-289a](/yaks/yaks/28/yaks-289a.md) and [yaks-5f14](/yaks/yaks/5f/yaks-5f14.md) fold into it or follow it.
 
 #### 2026-11-17T22:54:05Z
 
@@ -173,7 +173,7 @@ source references: 69 edit(s) in 8 file(s)
 ```
 
 - The Thorsten source is one file: provenance on top, the article's text right under it, and the fxtwitter JSON kept beside it (`file:`).
-- The YASS source file is 18 lines (was 271, plus an 842 KiB joined copy). Its tree is directly in the sibling directory, so README's `[docs/monorepo.md](docs/monorepo.md)` now resolves. That closes yaks-289a by construction.
+- The YASS source file is 18 lines (was 271, plus an 842 KiB joined copy). Its tree is directly in the sibling directory, so README's `[docs/monorepo.md](docs/monorepo.md)` now resolves. That closes [yaks-289a](/yaks/yaks/28/yaks-289a.md) by construction.
 - `doctor`: only the two dependencies that were already dangling. `check`: one finding fewer than the real farm, with no new broken or uncited source.
 - No `.../source.md` or `.../extracted.md` link is left in doks, yaks or sessions, apart from prose and code spans that describe the old layout (historical text, correctly untouched).
 - `find monorepo --kind sources` finds hits in the YASS tree's own files.
@@ -183,7 +183,7 @@ source references: 69 edit(s) in 8 file(s)
 
 *sources-triage*
 
-Docs, help and skills for the new layout committed on `main` (`docs/cli.md` incl. the schema-10 migrate section, `docs/tui.md`, `README.md`, the `yaks` and `yaks-research` skills, clap help). `cargo test -p yaks skills` green. Waiting on `s10tests-1` (yaks-03c8) for the test updates, then full gate and the design dok.
+Docs, help and skills for the new layout committed on `main` (`docs/cli.md` incl. the schema-10 migrate section, `docs/tui.md`, `README.md`, the `yaks` and `yaks-research` skills, clap help). `cargo test -p yaks skills` green. Waiting on `s10tests-1` ([yaks-03c8](/yaks/yaks/03/yaks-03c8.md)) for the test updates, then full gate and the design dok.
 
 #### 2026-11-18T00:06:14Z
 
@@ -193,8 +193,8 @@ Done (`sources-triage`). Schema 10 is on `main`:
 
 - `14cf78d5`: code (the "wip" label is only the commit's message; it is complete);
 - `7d393e3a`: docs, help and skills;
-- `1091a53e`: tests, by `s10tests-1` (yaks-03c8);
-- `06e0ebe9`: a citation at the end of a sentence counts, a bug yaks-03c8 found.
+- `1091a53e`: tests, by `s10tests-1` ([yaks-03c8](/yaks/yaks/03/yaks-03c8.md));
+- `06e0ebe9`: a citation at the end of a sentence counts, a bug [yaks-03c8](/yaks/yaks/03/yaks-03c8.md) found.
 
 Evidence:
 

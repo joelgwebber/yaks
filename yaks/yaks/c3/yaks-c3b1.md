@@ -14,7 +14,7 @@ tags:
 verify: cargo test -p yaks config
 ---
 
-Ties yaks-7cd1 (per-repo agent context). The repo declares what 'verify' concretely MEANS for it — its levers and how to invoke them (e.g. 'TUI: drive toque and look + cargo test docshots'; 'web: sightmap/CDP'; 'stateful: this seed script'). Gives the agent the real-artifact definition so 'it was too hard' is not an excuse, and gives doctor/ask something concrete to point at. This is yaks' lightweight analog of pstack's Feature Map / verification-skill, but yaks supplies the escalation+tracking substrate rather than shipping a create-verification-skill.
+Ties [yaks-7cd1](/yaks/yaks/7c/yaks-7cd1.md) (per-repo agent context). The repo declares what 'verify' concretely MEANS for it — its levers and how to invoke them (e.g. 'TUI: drive toque and look + cargo test docshots'; 'web: sightmap/CDP'; 'stateful: this seed script'). Gives the agent the real-artifact definition so 'it was too hard' is not an excuse, and gives doctor/ask something concrete to point at. This is yaks' lightweight analog of pstack's Feature Map / verification-skill, but yaks supplies the escalation+tracking substrate rather than shipping a create-verification-skill.
 
 #### 2026-09-08T22:10:02Z
 

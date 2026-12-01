@@ -12,10 +12,10 @@ tags:
 - markdown
 ---
 
-Implements the design Joel approved on yaks-a893 (read its design note and mock frame first).
+Implements the design Joel approved on [yaks-a893](/yaks/yaks/a8/yaks-a893.md) (read its design note and mock frame first).
 
 - `E` on a body row (description or a comment) turns that content block into an edtui editor at the same position in the detail pane; the rest stays rendered and scrolls as usual. The editing block keeps its header, accented, with an `editing · Ctrl-S save · Ctrl-C cancel` hint and a left gutter bar. It shows raw source.
-- The editor's cursor lands on the source line behind the row the detail line cursor was on (`DLine.src` from yaks-649d). This delivers yaks-4fa6.
+- The editor's cursor lands on the source line behind the row the detail line cursor was on (`DLine.src` from [yaks-649d](/yaks/yaks/64/yaks-649d.md)). This delivers [yaks-4fa6](/yaks/yaks/4f/yaks-4fa6.md).
 - `M` opens an empty editor under a provisional `▸ <you> · now` header after the last comment.
 - Height: the block's source lines + 1 spare row, capped so ~4 rows of context stay visible; edtui scrolls inside beyond that. The detail scroll moves only as much as needed to show the whole editor.
 - `Ctrl-S` saves only that block, through `content::assemble` (other blocks round-trip byte-identical; `M` appends via the existing comment path, attributed as today). `Ctrl-C` / `Esc` cancel with the existing dirty-confirm. After saving, the block re-renders in place and the line cursor stays on the same source line.
@@ -45,7 +45,7 @@ Evidence: failing-first tests (E on a comment row opens the block editor at that
 
 inplace-1 start: Sat Oct 17 05:02:59 PM UTC 2026
 
-yaks path yaks-597d: /home/joel/src/yaks/.delta/worktrees/13wv27ckc2gj/yaks/.yaks/yaks-597d.md (my checkout, not 6fqb32r03p5m)
+yaks path [yaks-597d](/yaks/yaks/59/yaks-597d.md): /home/joel/src/yaks/.delta/worktrees/13wv27ckc2gj/yaks/.yaks/yaks-597d.md (my checkout, not 6fqb32r03p5m)
 
 ![tui-edit-inplace](yaks-597d/tui-edit-inplace.svg)
 
@@ -77,7 +77,7 @@ Decision: the key routing of `Overlay::Edit` is extracted into `handlers::editor
 - Commit/cancel/`:`/Tab-completion therefore cannot drift between the two editors. Existing behaviour of `Overlay::Edit` is unchanged (its tests pass untouched, apart from the ones that opened a comment with `M`).
 - Rejected: copying the 50-line block into a second branch.
 
-Decision: `E` on a body row always edits in place, `E` on a header row (Title/Type/Priority/Labels/Source/Herd) still opens the form, `Status:` still opens the picker. `E` from the LIST pane still opens the form with its content blocks: removing those is yaks-92e5, out of scope here.
+Decision: `E` on a body row always edits in place, `E` on a header row (Title/Type/Priority/Labels/Source/Herd) still opens the form, `Status:` still opens the picker. `E` from the LIST pane still opens the form with its content blocks: removing those is [yaks-92e5](/yaks/yaks/92/yaks-92e5.md), out of scope here.
 
 - `edit_target_at` already returned `EditTarget::Content(b)` for body rows; `open_edit_at_cursor` now routes that to `open_block_edit(Some(b))`.
 - Three old tests that did `M` then `E` to reach the form now press `E` from the list focus; `e_on_comment_line_opens_form_focused_on_that_comment` is deleted (its behaviour is replaced by the new in-place tests).

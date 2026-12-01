@@ -34,27 +34,27 @@ moved: shaving -> hairy
 
 *delta:Check for `.yaks` file repo redirect sup*
 
-Case study (2026-10-27, for yaks-a99f): Joel asked "do we still support an in-tree `.yaks/`, and did we lose the pointer file in the move to branch farms?" Getting the answer took about 8 tool calls. Notes for whoever builds this:
+Case study (2026-10-27, for [yaks-a99f](/yaks/yaks/a9/yaks-a99f.md)): Joel asked "do we still support an in-tree `.yaks/`, and did we lose the pointer file in the move to branch farms?" Getting the answer took about 8 tool calls. Notes for whoever builds this:
 
 **What worked**
 
 - Grepping the yak files directly (`grep -liE "farm.branch|retire|deprecat" $(yaks path)/yaks/yaks/*.md`), then printing `status:` and `title:` per hit. That gave a usable candidate list in one pass. `yaks search` would have needed a separate query per term, and it hides dead yaks.
-- Shorn umbrella yaks carry the narrative. yaks-6a34's verdict note and yaks-b048's "Done" note listed their children and landing SHAs, so one `cat` of each rebuilt the story.
+- Shorn umbrella yaks carry the narrative. [yaks-6a34](/yaks/yaks/6a/yaks-6a34.md)'s verdict note and [yaks-b048](/yaks/yaks/b0/yaks-b048.md)'s "Done" note listed their children and landing SHAs, so one `cat` of each rebuilt the story.
 - **The landing SHA in a note was the key that linked the yak to git.** `git show f615cfb --stat` showed that "drop the in-tree farm" changed skills and docs only, not code. That gap was the real answer, and no yak said it outright.
 
 **What was missing**
 
-- **What a design deferred.** yaks-73f4's design note deferred "named farms per team via a pointer `branch:` key", and no yak was ever filed for it. Only reading the full note surfaced it. A query that finds "Deferred to…" lines with no matching yak would catch this.
+- **What a design deferred.** [yaks-73f4](/yaks/yaks/73/yaks-73f4.md)'s design note deferred "named farms per team via a pointer `branch:` key", and no yak was ever filed for it. Only reading the full note surfaced it. A query that finds "Deferred to…" lines with no matching yak would catch this.
 - **Scope of a retirement.** Nothing records which surfaces a "retire X" change touched and which it left alone (here: skills yes; `init` defaults, discovery, README no). The SHA plus `--stat` reconstructs it, but only when someone thinks to look.
 - **Retirement vs code.** A "retired" concept that is still live in code (`Mode::Team` in `src/init.rs`, `brief.rs`, `preflight.rs`) can only be found by grepping the code against the yak's claim. A check like "this yak says retired; these symbols still exist" would be a useful archaeology primitive.
-- `cut -c1-N` on yak files was needed to keep descriptions readable. The one-paragraph body style of older yaks (yaks-64c4 itself) is hard to skim.
+- `cut -c1-N` on yak files was needed to keep descriptions readable. The one-paragraph body style of older yaks ([yaks-64c4](/yaks/yaks/64/yaks-64c4.md) itself) is hard to skim.
 
 #### 2026-11-22T00:15:09Z
 
 *herd-files*
 
-From the changelog backfill (yaks-3696, 2026-11-22): releases are now a chronological spine. `doks/releases/vX.md` exists for every tag, and `yaks release changes <tag>` computes any release's yaks from its commits. Lessons for archaeology:
+From the changelog backfill ([yaks-3696](/yaks/yaks/36/yaks-3696.md), 2026-11-22): releases are now a chronological spine. `doks/releases/vX.md` exists for every tag, and `yaks release changes <tag>` computes any release's yaks from its commits. Lessons for archaeology:
 
-- The release yaks were the only narrative for most old releases, and half of them (yaks-3479, yaks-7faf and others) hold nothing but the bump. Headlines lived in descriptions when they existed at all.
-- Membership from commit messages works back to v0.0.5 (about 87% of commits name a yak), so "which release shipped yak X" is answerable for almost the whole history. A yak→release lookup is the next primitive (yaks-bda5 wants it).
+- The release yaks were the only narrative for most old releases, and half of them ([yaks-3479](/yaks/yaks/34/yaks-3479.md), [yaks-7faf](/yaks/yaks/7f/yaks-7faf.md) and others) hold nothing but the bump. Headlines lived in descriptions when they existed at all.
+- Membership from commit messages works back to v0.0.5 (about 87% of commits name a yak), so "which release shipped yak X" is answerable for almost the whole history. A yak→release lookup is the next primitive ([yaks-bda5](/yaks/yaks/bd/yaks-bda5.md) wants it).
 - Yak titles alone make a skimmable changelog for old releases: 527 undescribed entries read fine as titles. The change line matters most for titles that drifted from what shipped.

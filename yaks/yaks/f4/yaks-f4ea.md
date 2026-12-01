@@ -14,7 +14,7 @@ tags:
 
 yaks records `thread:` metadata on moves (and a `thread` field on session notes) only from Delta's `DELTA_CURRENT_THREAD_ID` (`src/actor.rs`). A harness that is not Delta, such as Hearth (hearth-1ed0 in the Hearth farm), cannot point its writes back at its own conversation.
 
-Proposal: `YAKS_THREAD=<id>` wins over the Delta variable wherever yaks reads a thread id: move metadata, `session note`'s `thread:`, and the `whoami` report. Nothing else changes. Related: yaks-8003 (stable thread ids in actor stamps) and yaks-3fc6 (session note records the Delta thread under another `--harness`).
+Proposal: `YAKS_THREAD=<id>` wins over the Delta variable wherever yaks reads a thread id: move metadata, `session note`'s `thread:`, and the `whoami` report. Nothing else changes. Related: [yaks-8003](/yaks/yaks/80/yaks-8003.md) (stable thread ids in actor stamps) and [yaks-3fc6](/yaks/yaks/3f/yaks-3fc6.md) (session note records the Delta thread under another `--harness`).
 
 Small; one test per place it is read.
 
@@ -32,7 +32,7 @@ Claim (yakherd herd-stars): worker `stars-thread`.
 
 **Scope.** As the description says: `YAKS_THREAD=<id>` wins over `DELTA_CURRENT_THREAD_ID` everywhere yaks reads a thread id (move metadata, `session note`'s `thread:`, `whoami`). `src/actor.rs` and its callers; `docs/cli.md`, the clap help that names the Delta variable, and any skill line that says where `thread:` comes from.
 
-**Out of scope.** Actor names (yaks-8003), `--harness` (yaks-3fc6).
+**Out of scope.** Actor names ([yaks-8003](/yaks/yaks/80/yaks-8003.md)), `--harness` ([yaks-3fc6](/yaks/yaks/3f/yaks-3fc6.md)).
 
 **Evidence.** A test per place it is read (fails first). `yaks whoami` output from your own build with `YAKS_THREAD` set, pasted. Gate `cargo test -p yaks`.
 
@@ -44,7 +44,7 @@ Claim (yakherd herd-stars): worker `stars-thread`.
 
 Start: Sat Nov  7 17:06:26 UTC 2026
 
-- yaks path yaks-f4ea: /Users/joel/.local/share/yaks/farms/yaks-539d3edb/.yaks/yaks/yaks/yaks-f4ea.md
+- yaks path [yaks-f4ea](/yaks/yaks/f4/yaks-f4ea.md): /Users/joel/.local/share/yaks/farms/yaks-539d3edb/.yaks/yaks/yaks/yaks-f4ea.md
 - checkout: /Users/joel/src/yaks/.delta/worktrees/sf3w4x0cnprb/yaks
 
 #### 2026-11-07T17:09:10Z
@@ -107,4 +107,4 @@ moved: shaving -> shorn
 
 *herd-stars · kind: landed · commit: b7cebb1b4da01ef2c13afb4d5d1e504b552bd911*
 
-Landed by herd-stars as `b7cebb1b` (worker `797b367a`), by cherry-pick: a conflict in `tests/sessions.rs` with yaks-db66's new test, resolved by keeping both tests. Gate `cargo test --workspace` green on the merged tree.
+Landed by herd-stars as `b7cebb1b` (worker `797b367a`), by cherry-pick: a conflict in `tests/sessions.rs` with [yaks-db66](/yaks/yaks/db/yaks-db66.md)'s new test, resolved by keeping both tests. Gate `cargo test --workspace` green on the merged tree.

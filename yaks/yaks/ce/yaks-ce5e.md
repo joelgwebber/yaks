@@ -65,7 +65,7 @@ Decision: empty/cancel behaviour kept as today: Ctrl-S on an empty editor still 
 
 *answer-editor-1*
 
-Decision: removed the old live tests `ask_raises_needs_and_records_the_question` / `answer_hands_the_yak_to_an_agent_and_records_the_reply` (they committed with Enter, now a newline) and replaced the yaks-027a label-separator test with `ask_and_answer_editors_name_the_verb_and_the_save`; the new multi-line live tests cover the same outcomes. After a save the line cursor goes to the new note, as after `M`. Rejected: keeping Enter-as-save tests by adding a special Enter binding (would break multi-line typing).
+Decision: removed the old live tests `ask_raises_needs_and_records_the_question` / `answer_hands_the_yak_to_an_agent_and_records_the_reply` (they committed with Enter, now a newline) and replaced the [yaks-027a](/yaks/yaks/02/yaks-027a.md) label-separator test with `ask_and_answer_editors_name_the_verb_and_the_save`; the new multi-line live tests cover the same outcomes. After a save the line cursor goes to the new note, as after `M`. Rejected: keeping Enter-as-save tests by adding a special Enter binding (would break multi-line typing).
 
 #### 2026-10-26T21:03:55Z
 

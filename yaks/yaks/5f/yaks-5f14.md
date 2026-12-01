@@ -21,7 +21,7 @@ Want: a way to set or replace a source's `extracted.md` by id (for example `yaks
 
 *sources-triage*
 
-Unblocked by yaks-e83f (schema 10). The want is now simpler: set or replace a source's **body** (its text) by id, keeping its frontmatter. E.g. `yaks source text <id> FILE`, or `source add --text` on bytes already saved updating the body and saying so. Still to do.
+Unblocked by [yaks-e83f](/yaks/yaks/e8/yaks-e83f.md) (schema 10). The want is now simpler: set or replace a source's **body** (its text) by id, keeping its frontmatter. E.g. `yaks source text <id> FILE`, or `source add --text` on bytes already saved updating the body and saying so. Still to do.
 
 #### 2026-11-18T00:48:47Z
 

@@ -15,13 +15,13 @@ tags:
 - tui
 ---
 
-Uses the core's row source map: `E` on a body row opens the edit form on that content block with the editor cursor on the row's first source line (column best-effort). Also: after saving, the detail line cursor returns to the row for the edited line. Depends on the core; overlaps the view/edit unification design (yaks under yaks-faf5), so check that design first.
+Uses the core's row source map: `E` on a body row opens the edit form on that content block with the editor cursor on the row's first source line (column best-effort). Also: after saving, the detail line cursor returns to the row for the edited line. Depends on the core; overlaps the view/edit unification design (yaks under [yaks-faf5](/yaks/yaks/fa/yaks-faf5.md)), so check that design first.
 
 #### 2026-10-17T17:02:15Z
 
 *delta-lead*
 
-Delivered by yaks-597d (the in-place editor opens at the source line behind the cursor row); shear together.
+Delivered by [yaks-597d](/yaks/yaks/59/yaks-597d.md) (the in-place editor opens at the source line behind the cursor row); shear together.
 
 #### 2026-10-17T18:01:03Z
 
@@ -33,7 +33,7 @@ moved: hairy -> shaving
 
 *delta-lead*
 
-Delivered by yaks-597d (landed 41394a2): `E` on a body row opens the in-place editor with its cursor on the source line behind that row (via `DLine.src`); after Ctrl-S the line cursor returns to the same source line. Covered by the `block_edit` tests; checked on the real build.
+Delivered by [yaks-597d](/yaks/yaks/59/yaks-597d.md) (landed 41394a2): `E` on a body row opens the in-place editor with its cursor on the source line behind that row (via `DLine.src`); after Ctrl-S the line cursor returns to the same source line. Covered by the `block_edit` tests; checked on the real build.
 
 #### 2026-10-17T18:01:17Z
 

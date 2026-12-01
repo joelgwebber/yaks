@@ -66,7 +66,7 @@ Claim (yakherd). Owner: worker `sheds-1`, together with `yaks-d3ad` as a serial 
 Start (sheds-1).
 
 - date -u: Sat Oct 31 16:18:34 UTC 2026
-- yaks path yaks-da23: /Users/joel/.local/share/yaks/farms/yaks-539d3edb/.yaks/yaks/yaks/yaks-da23.md
+- yaks path [yaks-da23](/yaks/yaks/da/yaks-da23.md): /Users/joel/.local/share/yaks/farms/yaks-539d3edb/.yaks/yaks/yaks/yaks-da23.md
 
 #### 2026-10-31T16:38:39Z
 
@@ -161,7 +161,7 @@ Decision: the header uses `status::sync_state` as is, and is omitted unless the 
 Decision: the first commit renames `src/sheds.rs` to `src/gitrepo.rs` as a whole and a new `src/sheds.rs` is written beside it; pruning gitrepo.rs and the other deletions are the second commit.
 
 - Keeps the first commit buildable and gated (the old discovery code is still in `gitrepo.rs`, behind `#[allow(dead_code)]` on its `mod`, which the removal commit drops) without carrying the removal in the rebuild.
-- Rejected: pruning in commit one (then yaks-da23's commit would contain yaks-d3ad's work, against the brief's order).
+- Rejected: pruning in commit one (then [yaks-da23](/yaks/yaks/da/yaks-da23.md)'s commit would contain [yaks-d3ad](/yaks/yaks/d3/yaks-d3ad.md)'s work, against the brief's order).
 
 #### 2026-10-31T16:41:36Z
 
@@ -182,7 +182,7 @@ verify: `GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.fsmonitor GIT_CONFIG_VALUE_0=f
 Summary (sheds-1): `yaks sheds` is rebuilt from note attribution, one row per actor.
 
 - `src/sheds.rs` (new): `build` over `store::parse_notes` (claimant rule, recent, asking, liveness, ordering), `collect` (+ `status::sync_state` for the farm header), `render(--all)`, `to_json`, `ago`; 12 unit tests on fixture farms with interleaved actors, a coordinator claim then worker writes, `for:`, a re-claim, asks, ordering, cap, JSON.
-- `src/main.rs`: `Sheds { json, all }` and its `--help`; the old checkout-discovery module is `git mv`ed to `src/gitrepo.rs` (callers in `store`, `branchfarm`, `init`, `privatefarm`, `tui/source`, `discover` updated); pruning it is yaks-d3ad.
+- `src/main.rs`: `Sheds { json, all }` and its `--help`; the old checkout-discovery module is `git mv`ed to `src/gitrepo.rs` (callers in `store`, `branchfarm`, `init`, `privatefarm`, `tui/source`, `discover` updated); pruning it is [yaks-d3ad](/yaks/yaks/d3/yaks-d3ad.md).
 - TUI: `src/tui/sheds_tab.rs` reworked (list of actors, detail = shaving/asking/recent, Enter opens the yak, farm freshness footer); help overlay + hint text; 3 insta snapshots updated (sheds_tab_list/detail, help overlay), each reviewed.
 - Tests: `tests/sheds.rs` replaces `shed_activity.rs` and `shed_title.rs` (which tested the activity log and `yaks.shed.title`); `tests/dash_c.rs` sheds test now seeds a note.
 - Docs: `docs/cli.md`, `docs/tui.md`, `README.md`, the two `docs/assets/tui-sheds*.svg` regenerated (the other docshots SVGs were reverted: the renderer's output drifted, unrelated).
@@ -210,7 +210,7 @@ source: a60d67cf1ad2a15316b9202da8fff4c06966b25e
 branch: main
 ---
 
-landed: 7393e45 yaks-da23: rebuild yaks sheds from note attribution, one row per actor
+landed: 7393e45 [yaks-da23](/yaks/yaks/da/yaks-da23.md): rebuild yaks sheds from note attribution, one row per actor
 
 #### 2026-10-31T17:24:18Z
 
@@ -221,4 +221,4 @@ commit: 088275173b8a23948526668392647c629b1cfa66
 branch: main
 ---
 
-landed (rebased onto `c2b640f`, your checkout's `main`): 0882751 yaks-da23: rebuild yaks sheds from note attribution, one row per actor (was `7393e45`)
+landed (rebased onto `c2b640f`, your checkout's `main`): 0882751 [yaks-da23](/yaks/yaks/da/yaks-da23.md): rebuild yaks sheds from note attribution, one row per actor (was `7393e45`)

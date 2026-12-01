@@ -11,11 +11,11 @@ tags:
 
 # Files, directories and archives: one way to name, list and open them
 
-Status: agreed with Joel, 2026-11-19 (refactor first; link form `<id>/code.zip/src/main.rs`; archives after the refactor). For [yaks-93ee](/yaks/yaks/yaks-93ee.md) (archives) and [yaks-4381](/yaks/yaks/yaks-4381.md) (star anything). Read this before adding a new kind of thing a link can name, or a new way to list files.
+Status: agreed with Joel, 2026-11-19 (refactor first; link form `<id>/code.zip/src/main.rs`; archives after the refactor). For [yaks-93ee](/yaks/yaks/93/yaks-93ee.md) (archives) and [yaks-4381](/yaks/yaks/43/yaks-4381.md) (star anything). Read this before adding a new kind of thing a link can name, or a new way to list files.
 
 ## The finding in one paragraph
 
-The farm's files are now reached in three shapes: a single file (attachment, dok, source, code file), a directory (yaks-a57c's `yaks attach <dir>`, yaks-3329's directory view), and, wanted next, a member of an archive. Each shape was added at its call sites. The question "what does this link name, and how is it shown?" is now answered in about ten places, and they already disagree. Archives added the same way would touch every one of them again. This dok proposes one small seam first, so an archive becomes one more *kind of container* and not one more branch in every opener.
+The farm's files are now reached in three shapes: a single file (attachment, dok, source, code file), a directory ([yaks-a57c](/yaks/yaks/a5/yaks-a57c.md)'s `yaks attach <dir>`, [yaks-3329](/yaks/yaks/33/yaks-3329.md)'s directory view), and, wanted next, a member of an archive. Each shape was added at its call sites. The question "what does this link name, and how is it shown?" is now answered in about ten places, and they already disagree. Archives added the same way would touch every one of them again. This dok proposes one small seam first, so an archive becomes one more *kind of container* and not one more branch in every opener.
 
 ## Where the question is answered today
 
@@ -32,7 +32,7 @@ The farm's files are now reached in three shapes: a single file (attachment, dok
 | `tui/dirview.rs`: `list`, `count_files` | the TUI's lister (skips `.git` and symlinks, dirs first) |
 | `sources::walk_dir` | the write-side walk (skip list, limits; follows symlinks) |
 
-Two disagreements this already causes (the first filed as [yaks-1d2b](/yaks/yaks/yaks-1d2b.md); the second goes away with one lister). The write side has its own: [yaks-8218](/yaks/yaks/yaks-8218.md), `walk_dir` follows symlinks.
+Two disagreements this already causes (the first filed as [yaks-1d2b](/yaks/yaks/1d/yaks-1d2b.md); the second goes away with one lister). The write side has its own: [yaks-8218](/yaks/yaks/82/yaks-8218.md), `walk_dir` follows symlinks.
 
 - A dok's link to its sibling directory (`x/sketches/`, `/doks/x/sketches/`) opens in the TUI but `yaks doctor` calls it a `../` link and `yaks peek` refuses it.
 - `peek` and the directory view list a directory by different rules (`peek` shows symlinks and `.git`, sorts differently).
@@ -89,7 +89,7 @@ Recommended: **the path just goes through the archive**, `<id>/code.zip/src/main
 
 ## Stars, history and the pane: one name for a subject (yaks-4381)
 
-[yaks-4381](/yaks/yaks/yaks-4381.md) wants `*` to star anything the pane can show (an attachment, a file in an attached directory, later an archive member), and list it in Starred. It needs the same seam, and it adds one requirement: **a subject needs a stable, storable name.**
+[yaks-4381](/yaks/yaks/43/yaks-4381.md) wants `*` to star anything the pane can show (an attachment, a file in an attached directory, later an archive member), and list it in Starred. It needs the same seam, and it adds one requirement: **a subject needs a stable, storable name.**
 
 Today there are three ad-hoc names:
 
@@ -97,7 +97,7 @@ Today there are three ad-hoc names:
 - history's `PaneAt::Doc.path` is an encoded string: `<id>/<file>`, a farm path, `<dir>/` for a directory, `commit:<sha>`, `code:<rel>`, which `read_doc` takes apart again by prefix;
 - the viewers each keep a `target` string in their own form.
 
-Every one of these strings is already, or nearly, a link destination: `yaks-1a2b`, `doks/x.md`, `<id>/proj/src/a.rs`, `commit:3f2a9c1`, `code:src/a.rs`, and `doks/x/sketches/` once yaks-1d2b is fixed. So the rule is: **a subject's name is its canonical link destination.**
+Every one of these strings is already, or nearly, a link destination: `yaks-1a2b`, `doks/x.md`, `<id>/proj/src/a.rs`, `commit:3f2a9c1`, `code:src/a.rs`, and `doks/x/sketches/` once [yaks-1d2b](/yaks/yaks/1d/yaks-1d2b.md) is fixed. So the rule is: **a subject's name is its canonical link destination.**
 
 - `links::dest(&Link) -> String`, the inverse of `parse` (`From::Cli`, from the farm root). Not `label`, which is for display (`:L12`).
 - Each `DocView` reports its `Place`; history stores `dest(place)` and restores with `open_place(resolve(parse(dest)))`, so `read_doc`'s prefix sniffing goes away. `PaneAt::Doc.folds` and `line` stay as they are.
@@ -109,21 +109,21 @@ With this, an archive member is starrable and restorable by history for free onc
 
 ## The order
 
-1. **Refactor, [yaks-84fe](/yaks/yaks/yaks-84fe.md):** no user-visible change except fixing yaks-1d2b.
+1. **Refactor, [yaks-84fe](/yaks/yaks/84/yaks-84fe.md):** no user-visible change except fixing [yaks-1d2b](/yaks/yaks/1d/yaks-1d2b.md).
    - `src/entries.rs` with `Container::Dir` only; `DirView`, `peek` and the file count list through it.
    - The grammar allows a farm path ending in `/`; `Place` gains `FarmDir`; `links::dest` writes a place's canonical destination.
    - The TUI openers go through one `open_place` (and `read_place` for history); history stores destinations; `farm_dir_of`, `target_dir`, `farm_path_is_dir` and `read_doc`'s prefix dispatch go away.
    - Measured by: one place per question, fewer lines in `dirview.rs`, `follow.rs` and `handlers.rs`, and history round-tripping every kind of subject through its destination.
 2. **Then, independently:**
-   - **Archives ([yaks-93ee](/yaks/yaks/yaks-93ee.md)):** `Container::Zip`/`Tar`, from-bytes viewer constructors, `Place::Member`, take-out's temp copy, docs and help. Touches `entries.rs`, `locate.rs`, the viewers' constructors and the take-out menu, and no opener.
-   - **Star anything ([yaks-4381](/yaks/yaks/yaks-4381.md)):** `star_target` is the pane's place; `working_set_rows` resolves destinations; the generic `Item::Place` row.
+   - **Archives ([yaks-93ee](/yaks/yaks/93/yaks-93ee.md)):** `Container::Zip`/`Tar`, from-bytes viewer constructors, `Place::Member`, take-out's temp copy, docs and help. Touches `entries.rs`, `locate.rs`, the viewers' constructors and the take-out menu, and no opener.
+   - **Star anything ([yaks-4381](/yaks/yaks/43/yaks-4381.md)):** `star_target` is the pane's place; `working_set_rows` resolves destinations; the generic `Item::Place` row.
 
 Doing either part of 2 without 1 is possible, and is exactly the growth this dok is about.
 
 ## Bugs found while reading
 
-- **A link to a dok's or source's directory is broken for the CLI.** `links::clean` refuses a trailing `/`, so `doctor` reports `[sketches](x/sketches/)` and `/doks/x/sketches/` as climbing out with `../`, and `peek` refuses them. The TUI opens them (`farm_dir_of` asks the disk). Only attachment names were fixed in yaks-a57c.
+- **A link to a dok's or source's directory is broken for the CLI.** `links::clean` refuses a trailing `/`, so `doctor` reports `[sketches](x/sketches/)` and `/doks/x/sketches/` as climbing out with `../`, and `peek` refuses them. The TUI opens them (`farm_dir_of` asks the disk). Only attachment names were fixed in [yaks-a57c](/yaks/yaks/a5/yaks-a57c.md).
 - **`walk_dir` follows symlinks.** `p.is_dir()`/`p.is_file()` follow links, so `yaks attach <dir>` (and `yaks source add <dir>`) with a symlink inside walks its target: a link to `/etc` failed with `Permission denied`; one to a readable directory would copy files from outside the tree into the farm. The TUI's lister already refuses symlinks; the walk should too, and report them as skipped.
 
 > [!NOTE]
-> Being revisited by [the one document model](/doks/design/one-document-model.md) (yaks-7e32, 2026-11-26): a subject named by its link destination becomes the identity of every row and pane.
+> Being revisited by [the one document model](/doks/design/one-document-model.md) ([yaks-7e32](/yaks/yaks/7e/yaks-7e32.md), 2026-11-26): a subject named by its link destination becomes the identity of every row and pane.

@@ -15,7 +15,7 @@ tags:
 
 *delta:Delta :Yaks (cont'd)*
 
-Claim deferred: runs after yaks-886a lands (both edit the top of main). Decided by Joel (yaks-a3d2): --shed is full access, i.e. -C by name; tighten later if it proves problematic.
+Claim deferred: runs after [yaks-886a](/yaks/yaks/88/yaks-886a.md) lands (both edit the top of main). Decided by Joel ([yaks-a3d2](/yaks/yaks/a3/yaks-a3d2.md)): --shed is full access, i.e. -C by name; tighten later if it proves problematic.
 
 #### 2026-10-09T22:51:35Z
 
@@ -27,11 +27,11 @@ moved: hairy -> shaving
 
 *delta:Delta :Yaks (cont'd)*
 
-Claim (coordinator). Owner: shed-1. Decided by Joel (yaks-a3d2, 2026-10-09): `--shed` is FULL access, i.e. `-C` by name; tighten later if it proves problematic.
+Claim (coordinator). Owner: shed-1. Decided by Joel ([yaks-a3d2](/yaks/yaks/a3/yaks-a3d2.md), 2026-10-09): `--shed` is FULL access, i.e. `-C` by name; tighten later if it proves problematic.
 
 Goal: a global `--shed <name>` on `yaks` (accepted before or after the subcommand, like `-C`): resolve the name with `sheds::resolve` over the sheds visible from the current checkout (after any `-C` has been applied), then behave exactly as `-C <that shed's path>`. Print nothing extra on success (no banner; full access was chosen). On no or ambiguous match: print resolve's error (`error: ...`, it lists the sheds) and exit 1. `--shed` with `-C`: apply the -C chain first, then --shed relative to that checkout. Two `--shed` flags: an error (keep it simple).
 
-Interaction with title recording (yaks-886a): the recording call is gated on `cli.chdir.is_empty()`; `--shed` must ALSO skip recording (the caller's DELTA_THREAD_TITLE belongs to the caller, not the target shed). Record a Decision: for how you gate it.
+Interaction with title recording ([yaks-886a](/yaks/yaks/88/yaks-886a.md)): the recording call is gated on `cli.chdir.is_empty()`; `--shed` must ALSO skip recording (the caller's DELTA_THREAD_TITLE belongs to the caller, not the target shed). Record a Decision: for how you gate it.
 
 Scope: src/main.rs (`struct Cli` beside `chdir`, and the top of `main` right after the `-C` loop), a helper in src/sheds.rs only if needed (do not change discover/resolve semantics). Docs: docs/cli.md (the global-flags paragraph beside `-C`), README.md (beside the `-C` line), `.agents/skills/yaks/SKILL.md` (beside the `-C` sentence), `.agents/skills/yaks-coordinating/SKILL.md` §3 (the `-C` sentence: add `--shed <name>`, same caution), clap help.
 

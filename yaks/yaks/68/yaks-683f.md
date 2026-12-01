@@ -14,7 +14,7 @@ Preserve a draft when an edit form or comment is dismissed or interrupted, so in
 
 #### 2026-08-26T13:02:05Z
 
-Related: yaks-275f (confirm-on-cancel for dirty yaks). Both address losing work when an edit is dismissed; coordinate the designs.
+Related: [yaks-275f](/yaks/yaks/27/yaks-275f.md) (confirm-on-cancel for dirty yaks). Both address losing work when an edit is dismissed; coordinate the designs.
 
 [683f-design](yaks-683f/683f-design.md)
 
@@ -147,4 +147,4 @@ moved: shaving -> shorn
 
 *herd-unlock · kind: landed · commit: 686d328a0b281e8f6570ed738e7ea083e9a1037a · source: 61db35cd36c66c65155390004b4f3e04acbff7e4 · branch: main*
 
-landed: 686d328a yaks-683f: keep unfinished form and comment edits as drafts (keep/discard/back prompt, auto-restore, Ctrl-R revert)
+landed: 686d328a [yaks-683f](/yaks/yaks/68/yaks-683f.md): keep unfinished form and comment edits as drafts (keep/discard/back prompt, auto-restore, Ctrl-R revert)

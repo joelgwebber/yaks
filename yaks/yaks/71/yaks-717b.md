@@ -10,9 +10,9 @@ tags:
 - tests
 ---
 
-Found while landing yaks-bcd4. `farm_works_from_a_git_worktree_and_a_shared_clone_of_the_sharing_repo` (`tests/init_modes.rs`, ~line 417) makes `share2-web-wt` and `share2-web-clone` as siblings of its temp repo with fixed names and never removes them, so a second `cargo test --test init_modes` in the same temp dir fails with `fatal: '.../share2-web-wt' already exists`.
+Found while landing [yaks-bcd4](/yaks/yaks/bc/yaks-bcd4.md). `farm_works_from_a_git_worktree_and_a_shared_clone_of_the_sharing_repo` (`tests/init_modes.rs`, ~line 417) makes `share2-web-wt` and `share2-web-clone` as siblings of its temp repo with fixed names and never removes them, so a second `cargo test --test init_modes` in the same temp dir fails with `fatal: '.../share2-web-wt' already exists`.
 
-Reproduced on a clean tree (no yaks-bcd4 change): run it twice; the first passes, the second fails. The full `cargo test` passes on a fresh temp dir and fails on a rerun, which looks like a flaky gate.
+Reproduced on a clean tree (no [yaks-bcd4](/yaks/yaks/bc/yaks-bcd4.md) change): run it twice; the first passes, the second fails. The full `cargo test` passes on a fresh temp dir and fails on a rerun, which looks like a flaky gate.
 
 Fix: give the siblings the pid like `temp()` does and remove them at the end, or put them under the test's own temp dir.
 
@@ -26,7 +26,7 @@ moved: hairy -> shaving
 
 *herd-unlock*
 
-Claim (yakherd herd-unlock-2): worker `flaky-1`, Sonnet 5.5. Covers yaks-06cd's three cases too (record what you find there; the yakherd closes it).
+Claim (yakherd herd-unlock-2): worker `flaky-1`, Sonnet 5.5. Covers [yaks-06cd](/yaks/yaks/06/yaks-06cd.md)'s three cases too (record what you find there; the yakherd closes it).
 
 ## Scope
 
@@ -94,14 +94,14 @@ Decision: `tests/sync.rs` `origin_and_a` now sets `XDG_DATA_HOME` (and removes `
 
 Machine: 14 cores, load average 18–35 throughout (6 other workers building and testing, plus up to 40 busy-loop processes and 8–16 parallel copies of the test binaries I started). `cargo build --release` ran in parallel with each of the three full-gate runs.
 
-**1. init_modes worktree test (yaks-717b, yaks-06cd case 1).**
+**1. init_modes worktree test ([yaks-717b](/yaks/yaks/71/yaks-717b.md), [yaks-06cd](/yaks/yaks/06/yaks-06cd.md) case 1).**
 
 - Reproduced: ran `cargo test --test init_modes farm_works_from_a_git_worktree` twice; the second run failed with `fatal: '.../share2-web-wt' already exists`.
 - Cause: `share2-web-wt` and `share2-web-clone` were `web.with_file_name(..)` siblings with fixed names, never removed. `temp()` clears only its own pid-suffixed dirs.
 - Fix: siblings come from `temp()` (pid-suffixed, cleared) and the test removes them and its xdg dirs at the end.
 - Shown: `cargo test --test init_modes` twice in a row: 13 passed both times; no `yaks-init-share2*` dir left in the temp dir.
 
-**2. `tui::farmsync::tests` under load (yaks-06cd case 3).**
+**2. `tui::farmsync::tests` under load ([yaks-06cd](/yaks/yaks/06/yaks-06cd.md) case 3).**
 
 - Reproduced: 8 parallel copies of `cargo test --bin yaks farmsync` with a shared `TMPDIR`. All 8 failed. Two distinct failures:
   1. `published_farm` / the `other` clone used fixed names (`yaks-f0db-pull-origin.git`, ...), so concurrent runs collided: `git push` rejected ("fetch first", "reference already exists") and one `remove_dir_all(...).unwrap()` hit ENOENT.
@@ -110,7 +110,7 @@ Machine: 14 cores, load average 18–35 throughout (6 other workers building and
 - Shown: same 8-way stress after the fix: 8 of 8 runs, 8 passed each, nothing left in the shared `TMPDIR` except `yaksrs-tui-<pid>-<n>` (each test's own `temp_farm` dir, which `cleanup()` does not remove if a test fails first; on success it is removed).
 - Not fixed, outside scope: `temp_farm` itself never deletes its project dir, so other TUI tests leave `yaksrs-tui-*` dirs behind. Left alone, belongs to a different yak.
 
-**3. `tests/sync.rs` `a_private_farm_syncs_locally_but_never_pushes` (yaks-06cd case 2).**
+**3. `tests/sync.rs` `a_private_farm_syncs_locally_but_never_pushes` ([yaks-06cd](/yaks/yaks/06/yaks-06cd.md) case 2).**
 
 - NOT reproduced: 6 sequential runs of `cargo test --test sync` under 24 busy-loop processes; 16 parallel copies of the whole binary; 40 parallel copies of that one test with a shared `TMPDIR`; all passed (the slowest run took 4+ min, but none failed).
 - Reading the test: its paths are all unique (`tmp()` is pid-suffixed, and it removes `base`). It runs git hooks-free local pushes only. No fixed port, no shared path inside the temp root, no timeout in `sync::run`.
@@ -135,4 +135,4 @@ moved: shaving -> shorn
 
 *herd-unlock · kind: landed · commit: 709ec3c5aa6d5dd48f7100ef30fc8b284e19a741 · source: 669788f29fd83c6ffc350c83685bf0fa4852e31a · branch: main*
 
-landed: 709ec3c5 yaks-717b: unique, cleaned-up temp dirs in init_modes and farmsync tests; wall-clock wait for the interval sync
+landed: 709ec3c5 [yaks-717b](/yaks/yaks/71/yaks-717b.md): unique, cleaned-up temp dirs in init_modes and farmsync tests; wall-clock wait for the interval sync

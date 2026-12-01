@@ -10,7 +10,7 @@ tags:
 - ui
 ---
 
-The filter drawer STATUS_CHOICES includes Dead, but App.all is always loaded via herd.list(.., include_dead=false) (with_herd plus both reload paths), so filtering to Dead shows an empty pane and a dead ancestor silently breaks a child parent-chain. Decide: make Dead reachable via an explicit dead-aware load path, or drop Dead from the drawer and make it view-only. Related: the yaks-78dc herd-scope design wants the ancestor walk to see Dead even when the anchor scope excludes it, so the parent chain never breaks. Split out of yaks-78dc.
+The filter drawer STATUS_CHOICES includes Dead, but App.all is always loaded via herd.list(.., include_dead=false) (with_herd plus both reload paths), so filtering to Dead shows an empty pane and a dead ancestor silently breaks a child parent-chain. Decide: make Dead reachable via an explicit dead-aware load path, or drop Dead from the drawer and make it view-only. Related: the [yaks-78dc](/yaks/yaks/78/yaks-78dc.md) herd-scope design wants the ancestor walk to see Dead even when the anchor scope excludes it, so the parent chain never breaks. Split out of [yaks-78dc](/yaks/yaks/78/yaks-78dc.md).
 
 #### 2026-08-28T04:28:30Z
 

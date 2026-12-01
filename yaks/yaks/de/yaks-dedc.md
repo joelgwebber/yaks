@@ -49,7 +49,7 @@ Both the skill and the tool led to this; the skill is the direct cause.
 
 ## Plan
 
-Land before the doks rename (yaks-cc40): this is localized to `src/sources.rs`, the `source` help and docs, and the `yaks-research` skill, and cc40 then sweeps what this writes instead of conflicting with it.
+Land before the doks rename ([yaks-cc40](/yaks/yaks/cc/yaks-cc40.md)): this is localized to `src/sources.rs`, the `source` help and docs, and the `yaks-research` skill, and cc40 then sweeps what this writes instead of conflicting with it.
 
 Children:
 
@@ -76,7 +76,7 @@ moved: hairy -> shaving
 
 *source-fix*
 
-All three children shorn; code and skill changes are on `yaks-dedc-sources` in the yaks checkout (two commits), awaiting Joel's go to land. After landing: `cargo install --path .` (per AGENTS.md), then yaks-cc40 can proceed. Existing sources in `joel` that say "Snapshot of the local file /tmp/..." (about 30) are left as written: sources are write-once.
+All three children shorn; code and skill changes are on `yaks-dedc-sources` in the yaks checkout (two commits), awaiting Joel's go to land. After landing: `cargo install --path .` (per AGENTS.md), then [yaks-cc40](/yaks/yaks/cc/yaks-cc40.md) can proceed. Existing sources in `joel` that say "Snapshot of the local file /tmp/..." (about 30) are left as written: sources are write-once.
 
 #### 2026-11-04T17:29:25Z
 

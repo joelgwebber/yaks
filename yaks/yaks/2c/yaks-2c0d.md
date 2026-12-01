@@ -35,9 +35,9 @@ Shorn: the manifesto is saved and read against yaks.
 
 - Source: [No AI Slop: A Manifesto](/sources/2026-11-21-7a2e5a46-no-ai-slop-a-manifesto-aie-code-summit-2026.md) (page text, signatures left out).
 - Findings: [/doks/research/no-ai-slop-manifesto.md](/doks/research/no-ai-slop-manifesto.md). Strong on verification; weak on the reader's cost. Six gaps: no record of human review, authorship inferred from names (and can fall to the human's git name), heartbeat notes in the reader's way, unbudgeted instructions, throughput as the measure, intent paraphrased.
-- Follow-up: yaks-a1dc holds the six proposals, with an ask for which to do and in what order.
+- Follow-up: [yaks-a1dc](/yaks/yaks/a1/yaks-a1dc.md) holds the six proposals, with an ask for which to do and in what order.
 
-Evidence: `yaks doctor` and `yaks check` report nothing for the new dok or source (the one broken link doctor lists is yaks-5250's, older).
+Evidence: `yaks doctor` and `yaks check` report nothing for the new dok or source (the one broken link doctor lists is [yaks-5250](/yaks/yaks/52/yaks-5250.md)'s, older).
 
 #### 2026-11-21T16:25:24Z
 

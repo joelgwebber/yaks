@@ -13,7 +13,7 @@ tags:
 verify: 'cd /Users/joel/src/yaks/.delta/worktrees/g5vagmccz0gg/yaks && cargo test --workspace > /tmp/due1-verify.txt 2>&1; rc=$?; grep "test result" /tmp/due1-verify.txt | awk "{p+=\$4; f+=\$6} END {print \"passed\", p, \"failed\", f}"; echo "error/FAILED lines: $(grep -c "FAILED\|^error" /tmp/due1-verify.txt)"; exit $rc'
 ---
 
-Implements yaks-9cc1's proposal as Joel decided it; read that yak's proposal and decision notes.
+Implements [yaks-9cc1](/yaks/yaks/9c/yaks-9cc1.md)'s proposal as Joel decided it; read that yak's proposal and decision notes.
 
 #### 2026-11-02T00:36:10Z
 
@@ -33,7 +33,7 @@ moved: hairy -> shaving
 
 Claim (yakherd delta:farm-wiki): worker `due-1`, on branch `wiki` at f4c86b8.
 
-**Spec.** The proposal and Joel's answers are on yaks-9cc1.
+**Spec.** The proposal and Joel's answers are on [yaks-9cc1](/yaks/yaks/9c/yaks-9cc1.md).
 
 - **Fields** (extra yak fields, through `Fields`):
   - `due:` is a date (`2026-11-15`) or an RFC 3339 datetime.
@@ -152,7 +152,7 @@ source: eeb48f4e33d07cccd8d043cbced596218cce97b4
 branch: wiki
 ---
 
-landed: 7560285 yaks-2fc5: due dates and recurring yaks (due:/every:, list --due, overdue, regrow-due, TUI tick)
+landed: 7560285 [yaks-2fc5](/yaks/yaks/2f/yaks-2fc5.md): due dates and recurring yaks (due:/every:, list --due, overdue, regrow-due, TUI tick)
 
 #### 2026-11-02T01:29:27Z
 

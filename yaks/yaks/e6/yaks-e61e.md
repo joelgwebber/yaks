@@ -11,7 +11,7 @@ tags:
 - perf
 ---
 
-Found by scout scale-1 measuring yaks-b32e (flat layout at scale). TUI first frame (headless, `printf 'quit\n' | yaks tui --headless`), synthetic farms of realistic yak files: 1k 24 ms, 10k 2.1 s, 50k 17-57 s; fitted exponent climbs 1.21 -> 1.46 -> 1.80 -> 2.08. Almost all USER CPU (50k: 17.1 s user vs 0.33 s sys), so it is yaks' own algorithm, not the filesystem: `yaks list` is linear (51 ms / 202 ms / 770 ms) and so are ls, rg and git.
+Found by scout scale-1 measuring [yaks-b32e](/yaks/yaks/b3/yaks-b32e.md) (flat layout at scale). TUI first frame (headless, `printf 'quit\n' | yaks tui --headless`), synthetic farms of realistic yak files: 1k 24 ms, 10k 2.1 s, 50k 17-57 s; fitted exponent climbs 1.21 -> 1.46 -> 1.80 -> 2.08. Almost all USER CPU (50k: 17.1 s user vs 0.33 s sys), so it is yaks' own algorithm, not the filesystem: `yaks list` is linear (51 ms / 202 ms / 770 ms) and so are ls, rg and git.
 
 Reproduced by the yakherd with ~/go/bin/yaks on the scout's farms (this machine, warm): 10k 8.6 s; 20k 10.9 s; 20k with no id mentions in bodies 18.5 s (so mention scanning is not the cause, or not alone). The scout's farms are at /var/tmp/yakscale/{f1k,f10k,f50k,f20k_*} (variants: bare, noparent, nomention) until Joel releases them.
 
@@ -27,7 +27,7 @@ moved: hairy -> shaving
 
 *herd-unify*
 
-Claim (yakherd `herd-unify`). Owner: worker `startup-1` (claude-sonnet-5-5), base `4c91ebbf`. Scope: the description: profile the TUI first frame on a generated 10k farm (write a small generator; the scout's /var/tmp/yakscale farms are gone; keep the generator as a test helper or script so yaks-8fb0 can reuse it as its bench), find the super-linear work and fix it in `src/tui/` (viewmodel, tree, memo, sheds startup scan, whatever the profile shows). Avoid `src/store.rs`, `src/model.rs`, `src/farm.rs`, `src/mergedriver.rs` (subst-1 is reworking them); if the hot spot is there, `yaks ask`. Evidence: before/after first-frame times at 1k, 10k, 50k on this machine, a timing test or ignored bench, the gate. Judge: the yakherd re-running the 10k timing.
+Claim (yakherd `herd-unify`). Owner: worker `startup-1` (claude-sonnet-5-5), base `4c91ebbf`. Scope: the description: profile the TUI first frame on a generated 10k farm (write a small generator; the scout's /var/tmp/yakscale farms are gone; keep the generator as a test helper or script so [yaks-8fb0](/yaks/yaks/8f/yaks-8fb0.md) can reuse it as its bench), find the super-linear work and fix it in `src/tui/` (viewmodel, tree, memo, sheds startup scan, whatever the profile shows). Avoid `src/store.rs`, `src/model.rs`, `src/farm.rs`, `src/mergedriver.rs` (subst-1 is reworking them); if the hot spot is there, `yaks ask`. Evidence: before/after first-frame times at 1k, 10k, 50k on this machine, a timing test or ignored bench, the gate. Judge: the yakherd re-running the 10k timing.
 
 #### 2026-11-29T20:42:41Z
 
@@ -90,7 +90,7 @@ TUI startup reads each yak file once instead of three times: first frame of a 50
 
 *herd-unify · kind: landed · commit: 780792b9e0c6baa5bbb6dce29bfaa5ac95e699ce · source: 7600e32b249b54155cda897ca7547425aad0d94e · branch: main*
 
-landed: [780792b9](https://github.com/joelgwebber/yaks/commit/780792b9e0c6baa5bbb6dce29bfaa5ac95e699ce) yaks-e61e: TUI startup reads each yak file once, not three times; scripts/gen-farm.py and a first-frame bench
+landed: [780792b9](https://github.com/joelgwebber/yaks/commit/780792b9e0c6baa5bbb6dce29bfaa5ac95e699ce) [yaks-e61e](/yaks/yaks/e6/yaks-e61e.md): TUI startup reads each yak file once, not three times; scripts/gen-farm.py and a first-frame bench
 
 #### 2026-11-29T21:34:53Z
 
@@ -98,4 +98,4 @@ landed: [780792b9](https://github.com/joelgwebber/yaks/commit/780792b9e0c6baa5bb
 
 Landed as `780792b9` (herd-unify). Coordinator check with its own release builds of base `4c91ebbf` and the landing, on one `scripts/gen-farm.py` 10k farm, same session (machine busy, so noisy): first headless frame 1.01–1.79 s before, 0.56–1.04 s after. Full gate 1668 passed / 0 failed, fmt clean.
 
-The scout's quadratic (17–57 s of user CPU at 50k) did not reproduce on today's code: user CPU is linear, and the remaining cost is opening every file, which is the loader's (yaks-8fb0, and the index, yaks-9bcd).
+The scout's quadratic (17–57 s of user CPU at 50k) did not reproduce on today's code: user CPU is linear, and the remaining cost is opening every file, which is the loader's ([yaks-8fb0](/yaks/yaks/8f/yaks-8fb0.md), and the index, [yaks-9bcd](/yaks/yaks/9b/yaks-9bcd.md)).

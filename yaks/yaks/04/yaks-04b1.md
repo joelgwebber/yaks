@@ -10,7 +10,7 @@ tags:
 - release
 ---
 
-Bump Cargo.toml + npm/yaks/package.json to 0.0.5, commit, tag v0.0.5, push tag to trigger release.yml. Ships the new 'yaks init' command (yaks-7511).
+Bump Cargo.toml + npm/yaks/package.json to 0.0.5, commit, tag v0.0.5, push tag to trigger release.yml. Ships the new 'yaks init' command ([yaks-7511](/yaks/yaks/75/yaks-7511.md)).
 
 #### 2026-09-02T21:26:05Z
 

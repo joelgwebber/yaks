@@ -12,7 +12,7 @@ tags:
 - delta
 ---
 
-Seen 2026-10-13 by delta-lead while checking the Sheds tab (yaks-98f1) on the real machine: `git worktree add --detach <scratch> HEAD` inside this thread's Delta clone (`.delta/worktrees/gcmb7srbmkvv/yaks`) made a shed that `yaks sheds` lists as
+Seen 2026-10-13 by delta-lead while checking the Sheds tab ([yaks-98f1](/yaks/yaks/98/yaks-98f1.md)) on the real machine: `git worktree add --detach <scratch> HEAD` inside this thread's Delta clone (`.delta/worktrees/gcmb7srbmkvv/yaks`) made a shed that `yaks sheds` lists as
 
 ```
   worktree  (detached)  503fca3  +0 -0  1  ...  <scratch>/tabcheck
@@ -21,7 +21,7 @@ Seen 2026-10-13 by delta-lead while checking the Sheds tab (yaks-98f1) on the re
   farm: 1 new, 3 moved, 19 new notes, 1 needs (vs origin/main)
 ```
 
-so two rows are named `main`, and the worktree is measured from origin/main (crediting it with everything the clone did) instead of from its own fork point. The real primary (`/Users/joel/src/yaks`) is listed correctly too. Probably `checkout_paths` / `Found::primary` marks a worktree found through the CURRENT clone's `git worktree list` as primary. Expected: primary only for the host checkout; a worktree of a clone is a plain shed (named by its actor or branch, fork-point baseline). Rare in practice (workers do not make worktrees inside Delta clones), so P3. Fix after yaks-07fe lands, since it restructures discovery.
+so two rows are named `main`, and the worktree is measured from origin/main (crediting it with everything the clone did) instead of from its own fork point. The real primary (`/Users/joel/src/yaks`) is listed correctly too. Probably `checkout_paths` / `Found::primary` marks a worktree found through the CURRENT clone's `git worktree list` as primary. Expected: primary only for the host checkout; a worktree of a clone is a plain shed (named by its actor or branch, fork-point baseline). Rare in practice (workers do not make worktrees inside Delta clones), so P3. Fix after [yaks-07fe](/yaks/yaks/07/yaks-07fe.md) lands, since it restructures discovery.
 
 #### 2026-10-13T01:29:43Z
 
@@ -49,7 +49,7 @@ Evidence (fail first): a test with exactly that layout: the worktree is listed, 
 
 disco-1 start: 2026-10-13T01:31:21Z UTC (date -u).
 
-yaks path yaks-93fe: /Users/joel/src/yaks/.delta/worktrees/2fdsqr81jxvy/yaks/.yaks/yaks-93fe.md
+yaks path [yaks-93fe](/yaks/yaks/93/yaks-93fe.md): /Users/joel/src/yaks/.delta/worktrees/2fdsqr81jxvy/yaks/.yaks/yaks-93fe.md
 
 Before binary kept at target/yaks-before.
 

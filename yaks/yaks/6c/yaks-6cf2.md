@@ -14,7 +14,7 @@ tags:
 - doks
 ---
 
-From [the agent-memory research](/doks/research/agent-memory-dreaming.md#3-let-evidence-not-only-the-clock-say-what-to-re-check) (yaks-e4f5): `yaks check` only knows clock staleness (`stale_after:`). A dok that describes code goes wrong when the code moves, and the farm already holds the evidence: `code:` links name the files, `@sha` pins what was read.
+From [the agent-memory research](/doks/research/agent-memory-dreaming.md#3-let-evidence-not-only-the-clock-say-what-to-re-check) ([yaks-e4f5](/yaks/yaks/e4/yaks-e4f5.md)): `yaks check` only knows clock staleness (`stale_after:`). A dok that describes code goes wrong when the code moves, and the farm already holds the evidence: `code:` links name the files, `@sha` pins what was read.
 
 Add one model-free finding to `src/check.rs`: a dok that cites `code:<path>` where the path has commits in the code repo since the pinned sha (or, unpinned, since the dok's `verified:` or last commit). Report the dok, the path and the commit count. It never edits and decides nothing about whether the dok is wrong: an agent reads the dok against the code and sets `verified:` (the existing meaning of that field).
 
@@ -32,7 +32,7 @@ Three design points this yak lists; answers I would build with unless you say ot
 2. **Threshold:** none, report any count above zero, with the number, so the reader decides. A threshold is easy to add later.
 3. **No code checkout reachable:** skip the dok with one info line (as `peek` refuses), never a finding.
 
-One new interaction: yaks-1151 will store pinned code links as host URLs (`https://github.com/o/r/blob/<sha>/path#L12`) that yaks parses back into code links. `check` must read both forms, so it should go through the shared resolver (yaks-1151's resolver yak) rather than its own parse. Lean: build it after that yak lands, not before.
+One new interaction: [yaks-1151](/yaks/yaks/11/yaks-1151.md) will store pinned code links as host URLs (`https://github.com/o/r/blob/<sha>/path#L12`) that yaks parses back into code links. `check` must read both forms, so it should go through the shared resolver ([yaks-1151](/yaks/yaks/11/yaks-1151.md)'s resolver yak) rather than its own parse. Lean: build it after that yak lands, not before.
 
 Answer "go" to accept all three, or say what to change.
 
@@ -42,7 +42,7 @@ Answer "go" to accept all three, or say what to change.
 
 Ooh, that's a great idea I hadn't even considered for updating doks. Makes perfect sense for unpinned code links, as they can drift (pinned ones _shouldn't_ in all normal cases that don't involve deep git surgery, right?).
 
-I'm good with all those design choices. On the last bit with pinned code links, see my earlier comment. If we *do* need to handle that parsing case for some reason, then yes -- let's defer it and leave a comment on yaks-1151 or another appropriate yak about unifying the resolution.
+I'm good with all those design choices. On the last bit with pinned code links, see my earlier comment. If we *do* need to handle that parsing case for some reason, then yes -- let's defer it and leave a comment on [yaks-1151](/yaks/yaks/11/yaks-1151.md) or another appropriate yak about unifying the resolution.
 
 #### 2026-11-14T17:51:08Z
 
@@ -50,7 +50,7 @@ I'm good with all those design choices. On the last bit with pinned code links, 
 
 picked up
 
-Decision (Joel): accept all three (since `verified:` else the dok's last farm commit; no threshold; no code checkout means skip with an info line). Scope: `code:` links only. A pinned link should not drift in normal use, so only unpinned links count as findings (a pinned one still reports when its path has commits since the pin AND the dok has no `verified:` after them, per the original yak; keep it as the yak says). Host-URL code links are not read here: unifying their resolution is recorded on yaks-1151, and this is built through the resolver once that lands.
+Decision (Joel): accept all three (since `verified:` else the dok's last farm commit; no threshold; no code checkout means skip with an info line). Scope: `code:` links only. A pinned link should not drift in normal use, so only unpinned links count as findings (a pinned one still reports when its path has commits since the pin AND the dok has no `verified:` after them, per the original yak; keep it as the yak says). Host-URL code links are not read here: unifying their resolution is recorded on [yaks-1151](/yaks/yaks/11/yaks-1151.md), and this is built through the resolver once that lands.
 
 #### 2026-11-14T17:52:06Z
 
@@ -58,7 +58,7 @@ Decision (Joel): accept all three (since `verified:` else the dok's last farm co
 
 Scope, restated from the yak (my pickup note above was muddled): a finding is a dok that cites `code:<path>` where the path has commits in the code repo since the pinned sha, or for an unpinned link since the dok's `verified:` date else its last farm commit. Joel's remark that pinned links "shouldn't drift" is about the link still meaning what it meant; the dok's claim can still be stale against the code today, which is what this finding is for. If that is not the intent, reply here.
 
-Decisions, per Joel: no count threshold; with no code checkout, skip with one info line. Read links through the resolver (`locate.rs`, landed with yaks-f505) so a host-URL code link (coming with the schema-9 migration) is read by the same code later; do not parse host URLs here.
+Decisions, per Joel: no count threshold; with no code checkout, skip with one info line. Read links through the resolver (`locate.rs`, landed with [yaks-f505](/yaks/yaks/f5/yaks-f505.md)) so a host-URL code link (coming with the schema-9 migration) is read by the same code later; do not parse host URLs here.
 
 #### 2026-11-14T17:53:15Z
 
@@ -70,7 +70,7 @@ moved: hairy -> shaving
 
 *linkplan-lead*
 
-Claim: worker `check-1` (Sonnet tier). Owns `src/check.rs` (the new finding and its report/`--json` shape), its tests, the `yaks check` paragraph in `docs/cli.md` and in the `yaks-research` skill, and the clap help for `check` if it lists findings. Reads `code:` links through `locate.rs` / `links.rs` as landed (yaks-f505); do not edit those. Out of scope: host-URL code links, schemas, other check findings.
+Claim: worker `check-1` (Sonnet tier). Owns `src/check.rs` (the new finding and its report/`--json` shape), its tests, the `yaks check` paragraph in `docs/cli.md` and in the `yaks-research` skill, and the clap help for `check` if it lists findings. Reads `code:` links through `locate.rs` / `links.rs` as landed ([yaks-f505](/yaks/yaks/f5/yaks-f505.md)); do not edit those. Out of scope: host-URL code links, schemas, other check findings.
 
 #### 2026-11-14T17:54:27Z
 
@@ -145,4 +145,4 @@ moved: shaving -> shorn
 
 *linkplan-lead · kind: landed · commit: f048cf19c0e973d0955de9d895e5995daf2e15e1 · source: 4623468dbec65564a960c62f9a0cd52147abfecb · branch: main*
 
-landed: f048cf19 yaks-6cf2: check flags doks whose cited code: paths moved since the pin or verified date (code-moved, code-gone)
+landed: f048cf19 [yaks-6cf2](/yaks/yaks/6c/yaks-6cf2.md): check flags doks whose cited code: paths moved since the pin or verified date (code-moved, code-gone)

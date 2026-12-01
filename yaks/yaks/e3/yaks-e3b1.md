@@ -36,7 +36,7 @@ moved: hairy -> shaving
 
 Claim (yakherd `herd-unify`). Owner: worker `json-1` (claude-sonnet-5-5), base `d64fb598` (both CLI slices and v0.0.42 merged).
 
-Scope: answer 6 on yaks-da00 (one JSON shape per document kind, written down as a contract) plus this yak's own proposal.
+Scope: answer 6 on [yaks-da00](/yaks/yaks/da/yaks-da00.md) (one JSON shape per document kind, written down as a contract) plus this yak's own proposal.
 
 - **One document shape.** Every command that prints a document as JSON (`show`, `list`, `search`, `dok list`, `dok query`, `session list`, `source list`, `find` hits, `refs` rows, `attachment list`, `create`, `tick`, `inbox`) uses one shape for a document of a given kind: common keys for every kind (`kind` singular: `yak`, `dok`, `session`, `source`, `release`; `path` farm-relative; `title`; `tags`; `modified`; `fields` parsed), plus the kind's own keys (a yak's `id`, `status`, `priority`, `parent`, `depends_on`, `needs`, notes; a source's provenance; a dok's `hash` where the command reads the file). Keep the old keys a harness may read as additional keys for one release where they differ (`source list`'s `dir`, `find`'s plural `kind`: add the singular and note the old), and say so in `docs/cli.md`.
 - **Contract in docs:** a `docs/cli.md` section listing the contract shapes (fields are only added, never renamed or removed without a release note) and which outputs are diagnostic.
@@ -44,7 +44,7 @@ Scope: answer 6 on yaks-da00 (one JSON shape per document kind, written down as 
 - **Tests:** one per contract shape, asserting the required keys, so a removed field fails.
 - Writers that gained global `--json` acceptance but have no JSON form keep refusing; don't add JSON to every writer here, only where a document shape is the natural output (`update`, `mv` printing the changed documents is welcome if small, otherwise list it as a follow-up).
 
-Out of scope: the TUI, the docs reorganization (yaks-dd67). Evidence: the contract tests; a before/after of `show --json` on a yak and a dok and `source list --json` on a scratch farm (attach). Docs, skills (`--json` mentions), clap help. Gate, fmt. Judge: the yakherd.
+Out of scope: the TUI, the docs reorganization ([yaks-dd67](/yaks/yaks/dd/yaks-dd67.md)). Evidence: the contract tests; a before/after of `show --json` on a yak and a dok and `source list --json` on a scratch farm (attach). Docs, skills (`--json` mentions), clap help. Gate, fmt. Judge: the yakherd.
 
 #### 2026-11-30T17:09:25Z
 
@@ -115,10 +115,10 @@ Every --json document now has one shape per kind (kind, path, title, tags, field
 
 *herd-unify · kind: landed · commit: c5386d845f95b8aeb98f6f9b7dda68011c79ce3f · source: cb8156c8e6bd9b3afdc40318aa93ceaff8a11a07 · branch: main*
 
-landed: [c5386d84](https://github.com/joelgwebber/yaks/commit/c5386d845f95b8aeb98f6f9b7dda68011c79ce3f) yaks-e3b1: one --json shape per document kind, the JSON contract in docs/cli.md, yaks api
+landed: [c5386d84](https://github.com/joelgwebber/yaks/commit/c5386d845f95b8aeb98f6f9b7dda68011c79ce3f) [yaks-e3b1](/yaks/yaks/e3/yaks-e3b1.md): one --json shape per document kind, the JSON contract in docs/cli.md, yaks api
 
 #### 2026-11-30T18:08:21Z
 
 *herd-unify*
 
-Landed as `c5386d84` (herd-unify). Coordinator check with its own build: gate 1782 passed / 0 failed, fmt clean; on a real-farm clone `api --json` gives version and contract 1, and `show` (yak and dok), `dok list`, `session list`, `source list` all carry kind, path, title, tags, modified, fields; `find` hits kind, path, title, id plus the old `found_in`. Follow-ups listed by json-1 (update/mv JSON, outgoing `refs <dok> --json`, the two meanings of `description`) go to yaks-dd67's review or later. Installed.
+Landed as `c5386d84` (herd-unify). Coordinator check with its own build: gate 1782 passed / 0 failed, fmt clean; on a real-farm clone `api --json` gives version and contract 1, and `show` (yak and dok), `dok list`, `session list`, `source list` all carry kind, path, title, tags, modified, fields; `find` hits kind, path, title, id plus the old `found_in`. Follow-ups listed by json-1 (update/mv JSON, outgoing `refs <dok> --json`, the two meanings of `description`) go to [yaks-dd67](/yaks/yaks/dd/yaks-dd67.md)'s review or later. Installed.

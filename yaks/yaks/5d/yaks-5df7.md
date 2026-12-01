@@ -11,7 +11,7 @@ tags:
 - git
 ---
 
-Joel (2026-11-18): looking for the diff in the keyboard help, it reads as tree.toggle / tree.left / tree.right, obscure unless you know the unification. Enter on a file row should unfold its diff (as Enter folds a directory in the directory view); Enter on a diff line still opens the file at that line. Follow-up to yaks-bdab.
+Joel (2026-11-18): looking for the diff in the keyboard help, it reads as tree.toggle / tree.left / tree.right, obscure unless you know the unification. Enter on a file row should unfold its diff (as Enter folds a directory in the directory view); Enter on a diff line still opens the file at that line. Follow-up to [yaks-bdab](/yaks/yaks/bd/yaks-bdab.md).
 
 #### 2026-11-18T22:42:34Z
 

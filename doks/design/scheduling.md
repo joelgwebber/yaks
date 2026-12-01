@@ -9,11 +9,11 @@ tags:
 
 # Scheduling: ticks, recurring yaks and watchers
 
-Tracked in yaks-7fa6. Written after Joel's `review-watch` thread (2026-11-04), where a small skill that mirrors GitHub review requests into yaks kept reaching for launchd plists and `osascript`, because yaks gave it nowhere else to put "wake me" and "show me what is due".
+Tracked in [yaks-7fa6](/yaks/yaks/7f/yaks-7fa6.md). Written after Joel's `review-watch` thread (2026-11-04), where a small skill that mirrors GitHub review requests into yaks kept reaching for launchd plists and `osascript`, because yaks gave it nowhere else to put "wake me" and "show me what is due".
 
 ## What exists
 
-- `due:`, `every:` and `regrown:` fields, `list --due`, an `overdue` mark, and `yaks regrow-due` (yaks-2fc5, [the earlier design](/doks/design/knowledge-store.md) put the clock outside yaks).
+- `due:`, `every:` and `regrown:` fields, `list --due`, an `overdue` mark, and `yaks regrow-due` ([yaks-2fc5](/yaks/yaks/2f/yaks-2fc5.md), [the earlier design](/doks/design/knowledge-store.md) put the clock outside yaks).
 - The TUI runs `regrow-due` on load and on each sync tick, so recurring yaks reopen while a TUI is open. Nothing else does.
 - The inbox (`needs: human|agent`, `ask`, `answer`, `request`, `pickup`, `wait`) is the one queue for "someone must act".
 
@@ -38,14 +38,14 @@ Tracked in yaks-7fa6. Written after Joel's `review-watch` thread (2026-11-04), w
 
 | Piece | Yak |
 |---|---|
-| Relative `--due +2d`, and `yaks snooze` | yaks-0079 |
-| `create --key <source-url>`, `list --source` | yaks-bdae |
-| Regrow routes to the inbox | yaks-a041 (one open ask: how a yak remembers who to wake) |
-| `yaks tick` | yaks-5e8d |
-| TUI: set `due`/`every`, snooze key | yaks-2986 |
-| TUI: Due tab and overdue chip | yaks-f561 |
-| Skill `yaks-scheduling`, plus the edits to `yaks`, `yaks-working`, `yaks-coordinating`, docs | yaks-b569 |
-| Acceptance: shrink `review-watch` onto it | yaks-79a6 |
+| Relative `--due +2d`, and `yaks snooze` | [yaks-0079](/yaks/yaks/00/yaks-0079.md) |
+| `create --key <source-url>`, `list --source` | [yaks-bdae](/yaks/yaks/bd/yaks-bdae.md) |
+| Regrow routes to the inbox | [yaks-a041](/yaks/yaks/a0/yaks-a041.md) (one open ask: how a yak remembers who to wake) |
+| `yaks tick` | [yaks-5e8d](/yaks/yaks/5e/yaks-5e8d.md) |
+| TUI: set `due`/`every`, snooze key | [yaks-2986](/yaks/yaks/29/yaks-2986.md) |
+| TUI: Due tab and overdue chip | [yaks-f561](/yaks/yaks/f5/yaks-f561.md) |
+| Skill `yaks-scheduling`, plus the edits to `yaks`, `yaks-working`, `yaks-coordinating`, docs | [yaks-b569](/yaks/yaks/b5/yaks-b569.md) |
+| Acceptance: shrink `review-watch` onto it | [yaks-79a6](/yaks/yaks/79/yaks-79a6.md) |
 
 ## `yaks tick`
 
@@ -72,5 +72,5 @@ A custom skill that mirrors an outside queue into yaks must:
 
 ## Open
 
-- How a recurring yak remembers who to wake: see the ask on yaks-a041.
+- How a recurring yak remembers who to wake: see the ask on [yaks-a041](/yaks/yaks/a0/yaks-a041.md).
 - Persistent agents: later, outside yaks. They should need only `tick --json` on a clock and `wait --for agent`.

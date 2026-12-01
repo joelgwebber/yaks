@@ -14,7 +14,7 @@ tags:
 - git
 ---
 
-Phase 5 of yaks-3515; needs phase 2. In the commit view, a file's diff shown inline (coloured `+`/`-`, the hunks foldable), as well as opening the file at that commit. Later; plan it once phases 1 to 3 are in use.
+Phase 5 of [yaks-3515](/yaks/yaks/35/yaks-3515.md); needs phase 2. In the commit view, a file's diff shown inline (coloured `+`/`-`, the hunks foldable), as well as opening the file at that commit. Later; plan it once phases 1 to 3 are in use.
 
 #### 2026-11-18T16:16:18Z
 

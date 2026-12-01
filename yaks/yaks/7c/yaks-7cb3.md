@@ -61,7 +61,7 @@ Done. One normalizer: model::normalize_labels (split on commas+whitespace, trim,
 
 *coordinator*
 
-Merged. One decision: 13 yaks in this farm carry comma/space labels (e.g. yaks-1a96 'ui,docs', yaks-f433 'bug ui'), and the new 'malformed-label' doctor check runs without --strict, so plain 'yaks doctor' now exits non-zero here. Options: (a) I clean up the 13 in one commit (each is 'yaks update <id> --add-label <existing>'; re-splits in place) and keep the check always-on [my lean]; (b) move the check under --strict; (c) both.
+Merged. One decision: 13 yaks in this farm carry comma/space labels (e.g. [yaks-1a96](/yaks/yaks/1a/yaks-1a96.md) 'ui,docs', [yaks-f433](/yaks/yaks/f4/yaks-f433.md) 'bug ui'), and the new 'malformed-label' doctor check runs without --strict, so plain 'yaks doctor' now exits non-zero here. Options: (a) I clean up the 13 in one commit (each is 'yaks update <id> --add-label <existing>'; re-splits in place) and keep the check always-on [my lean]; (b) move the check under --strict; (c) both.
 
 #### 2026-09-24T01:04:48Z
 
@@ -73,4 +73,4 @@ Yes, please fix these manually. I'm not getting anything from `yaks doctor`, and
 
 *coordinator*
 
-Cleared on the human's behalf: they answered in the note above (2026-09-24T01:04Z) and confirmed in chat. Done: re-split all 13 malformed labels (yaks-139b 1a96 52eb 64c4 79a9 7d49 b716 c3b1 d4d2 d954 dce6 f433 f814) via update --add-label; the new 'yaks doctor' is all clear. Their 'nothing from doctor' was the installed v0.0.10 predating the check; the release fixes that.
+Cleared on the human's behalf: they answered in the note above (2026-09-24T01:04Z) and confirmed in chat. Done: re-split all 13 malformed labels ([yaks-139b](/yaks/yaks/13/yaks-139b.md) 1a96 52eb 64c4 79a9 7d49 b716 c3b1 d4d2 d954 dce6 f433 f814) via update --add-label; the new 'yaks doctor' is all clear. Their 'nothing from doctor' was the installed v0.0.10 predating the check; the release fixes that.

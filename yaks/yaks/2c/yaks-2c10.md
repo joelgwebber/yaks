@@ -13,7 +13,7 @@ tags:
 
 `yaks update <id> --description <text>` replaces the whole body, notes included. Reproduced: create, `--note n1`, `--description d2` leaves only `d2`; `show --json` goes from one note to none.
 
-The TUI already uses `store::with_description`, which replaces the description and keeps the note blocks byte for byte; the CLI passes the new text straight into `TaskEdit::description` ([main.rs](https://github.com/joelgwebber/yaks/blob/7c1452bd5712911a15ba5e244c9079af914a5c76/src/main.rs#L3137-L3155)). The help text "Replace the body (markdown)" is literally true, and yaks-139b's guidance warns about it, but nobody wants the notes gone.
+The TUI already uses `store::with_description`, which replaces the description and keeps the note blocks byte for byte; the CLI passes the new text straight into `TaskEdit::description` ([main.rs](https://github.com/joelgwebber/yaks/blob/7c1452bd5712911a15ba5e244c9079af914a5c76/src/main.rs#L3137-L3155)). The help text "Replace the body (markdown)" is literally true, and [yaks-139b](/yaks/yaks/13/yaks-139b.md)'s guidance warns about it, but nobody wants the notes gone.
 
 Fix: `update --description` replaces the description only (through `with_description`), and the help says so; a whole-body replace, if anyone needs one, is an explicit flag.
 
@@ -29,7 +29,7 @@ moved: hairy -> shaving
 
 Claim (yakherd `herd-unify`). Owner: worker `desc-1` (Sonnet 5.5), base `4f09d2d2`.
 
-Scope: `yaks update --description` / `--description-file` replace the description only and keep the note blocks byte for byte, via `store::with_description` (what the TUI already does). Code: `Command::Update` in `src/main.rs` (and `update_many` if the replacement must happen per yak, since each yak has its own notes); clap help for those flags; `docs/cli.md`; the `yaks` skill if it describes the flag; check yaks-139b's warning text in skills.
+Scope: `yaks update --description` / `--description-file` replace the description only and keep the note blocks byte for byte, via `store::with_description` (what the TUI already does). Code: `Command::Update` in `src/main.rs` (and `update_many` if the replacement must happen per yak, since each yak has its own notes); clap help for those flags; `docs/cli.md`; the `yaks` skill if it describes the flag; check [yaks-139b](/yaks/yaks/13/yaks-139b.md)'s warning text in skills.
 
 Out of scope: `create` (no notes yet), `bulk`, any new whole-body flag (note it as a follow-up idea instead), `dok set --body`.
 
@@ -47,7 +47,7 @@ Start: Fri Nov 27 02:37:59 UTC 2026; farm file /Users/joel/.local/share/yaks/far
 
 Decision: reuse `store::with_description` inside `update_many` (main.rs), per yak, rather than change `Farm::update` or `TaskEdit` semantics. Rejected: changing `TaskEdit::description` itself (the TUI's block editor and `release.rs` pass whole bodies on purpose), and a new whole-body flag (out of scope; follow-up idea).
 
-Decision: the CLI also sets `base: Some(old body)`, so a note appended between the read and the write is kept (yaks-9f5c rebase) and a concurrent rewrite is refused (exit 1) instead of overwritten. Rejected: no base, which would race a concurrent note.
+Decision: the CLI also sets `base: Some(old body)`, so a note appended between the read and the write is kept ([yaks-9f5c](/yaks/yaks/9f/yaks-9f5c.md) rebase) and a concurrent rewrite is refused (exit 1) instead of overwritten. Rejected: no base, which would race a concurrent note.
 
 Decision: `--description ""` clears the description and keeps the notes (`with_description` semantics). Rejected: treating it as "clear the whole body".
 
@@ -87,7 +87,7 @@ yaks update --description now replaces only the description and keeps the yak's 
 
 *herd-unify · kind: landed · commit: f1dc3b5ca66e5687e1584f944928ddf5dfb19e34 · source: e9c0af49438c2f4077bd85f47b1f554c5f00dfba · branch: main*
 
-landed: [f1dc3b5c](https://github.com/joelgwebber/yaks/commit/f1dc3b5ca66e5687e1584f944928ddf5dfb19e34) yaks-2c10: update --description keeps the notes
+landed: [f1dc3b5c](https://github.com/joelgwebber/yaks/commit/f1dc3b5ca66e5687e1584f944928ddf5dfb19e34) [yaks-2c10](/yaks/yaks/2c/yaks-2c10.md): update --description keeps the notes
 
 #### 2026-11-27T03:20:29Z
 

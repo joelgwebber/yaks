@@ -11,7 +11,7 @@ tags:
 - git
 ---
 
-From yaks-3f35, item 9. A machine holds one farm worktree per host git dir (`store::farm_home`), so a repo can have several on one machine: Joel's own checkout of schism (`schism-38838c3f`) and the Delta-managed repository its Delta threads clone from (`repository-c0e58d55`). The schism import ran in the second; the first, not fetched, was on an older schema and refused with "run `yaks migrate`" (`store::migration_refusal`) although `origin/yaks` was already migrated.
+From [yaks-3f35](/yaks/yaks/3f/yaks-3f35.md), item 9. A machine holds one farm worktree per host git dir (`store::farm_home`), so a repo can have several on one machine: Joel's own checkout of schism (`schism-38838c3f`) and the Delta-managed repository its Delta threads clone from (`repository-c0e58d55`). The schism import ran in the second; the first, not fetched, was on an older schema and refused with "run `yaks migrate`" (`store::migration_refusal`) although `origin/yaks` was already migrated.
 
 Following that advice would migrate a farm a second time against stale history. The skills tell agents never to migrate on their own, but a human gets the same advice.
 
@@ -21,13 +21,13 @@ Before telling anyone to migrate, look at the farm branch's upstream (`origin/ya
 
 ## Also worth recording
 
-The skills say the farm is "checked out once per machine", but a Delta-managed repository and the user's checkout are two hosts, so two worktrees whose writes meet only through `yaks sync`. Either say so in the `yaks` skill, or make the two share one worktree (keyed by the origin URL rather than the git dir); yaks-9a13 (`repository-…`) touches the same code.
+The skills say the farm is "checked out once per machine", but a Delta-managed repository and the user's checkout are two hosts, so two worktrees whose writes meet only through `yaks sync`. Either say so in the `yaks` skill, or make the two share one worktree (keyed by the origin URL rather than the git dir); [yaks-9a13](/yaks/yaks/9a/yaks-9a13.md) (`repository-…`) touches the same code.
 
 #### 2026-11-06T22:09:26Z
 
 *schism-feedback*
 
-The two-worktrees half is yaks-35b5 (built, not landed). This yak keeps the migrate-message half: suggest fetching when `origin/<branch>` is already on the current schema.
+The two-worktrees half is [yaks-35b5](/yaks/yaks/35/yaks-35b5.md) (built, not landed). This yak keeps the migrate-message half: suggest fetching when `origin/<branch>` is already on the current schema.
 
 #### 2026-11-06T22:18:25Z
 

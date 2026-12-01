@@ -45,9 +45,9 @@ Done on branch `upkeep` (505d2058): `yaks session note|touched|list|promote` ([s
 - `session note --title T --body -` checks the body (Summary, Turns with a verdict on every item, Lessons; optional Discussion and Saved; 12,000-character cap), writes `sessions/YYYY/MM/<actor>-<day>-<hhmm>-<slug>.md` with Hearth's `session-review` frontmatter plus `actor`, `harness` and the Delta `thread`, and commits it.
 - Without `## Saved`, yaks writes it from `session touched`: each yak the actor created, moved or noted with a link to each note, then the doks, sources and schemas its commits wrote. The default window is since the actor's last session note, at most 12 hours.
 - `doctor` now checks links in `sessions/`, and the farm commit subject names session notes.
-- Follow-ups: yaks-2e00 (`refs --incoming` over doks and sessions), yaks-525b (hand edits committed with `yaks commit` carry no actor, so `touched` misses them).
+- Follow-ups: [yaks-2e00](/yaks/yaks/2e/yaks-2e00.md) (`refs --incoming` over doks and sessions), [yaks-525b](/yaks/yaks/52/yaks-525b.md) (hand edits committed with `yaks commit` carry no actor, so `touched` misses them).
 
-Evidence: `yaks verify` PASS; the first real note is this session's own, written with the installed build (linked from yaks-1c89).
+Evidence: `yaks verify` PASS; the first real note is this session's own, written with the installed build (linked from [yaks-1c89](/yaks/yaks/1c/yaks-1c89.md)).
 
 #### 2026-11-06T04:58:08Z
 

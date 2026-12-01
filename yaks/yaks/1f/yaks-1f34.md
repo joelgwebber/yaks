@@ -13,7 +13,7 @@ tags:
 verify: cargo test --workspace
 ---
 
-Implements yaks-8384. A `Doc { fields, body }` with an ordered key->Value map parsed from a YAML subset, byte-exact round-trip of untouched keys, one-key edits that rewrite only that key. `Task` keeps typed accessors and gains `fields`; the list fast path stays. Failing-first tests: round-trip of every yak in this farm and the `joel` farm, nested maps (`generated: {by, at}`, `sources:` list of maps), comments, quoting.
+Implements [yaks-8384](/yaks/yaks/83/yaks-8384.md). A `Doc { fields, body }` with an ordered key->Value map parsed from a YAML subset, byte-exact round-trip of untouched keys, one-key edits that rewrite only that key. `Task` keeps typed accessors and gains `fields`; the list fast path stays. Failing-first tests: round-trip of every yak in this farm and the `joel` farm, nested maps (`generated: {by, at}`, `sources:` list of maps), comments, quoting.
 
 #### 2026-11-01T18:54:20Z
 
@@ -43,7 +43,7 @@ Done on the `wiki` branch (`8d3dd73`). `Task.extra` is now a `Fields` value: fro
 - [`src/fields.rs`](../src/fields.rs): `Fields` (ordered entries, raw lines, `get`/`set`/`remove`/`to_json`) and `Value` (`Null`, `Plain`, `Str`, `List`, `Map`). The parser is hand-written: quoted and plain scalars, flow and block lists and maps, nested, block scalars and comments. Anchors and tags still round-trip, but have no parsed value.
 - `parse_task` treats every indented line as a continuation. That fixes a latent bug: a nested `title:` under an unknown key (Hearth's `sources:` list of maps) used to overwrite the yak's title.
 - `show --json` lists the other fields parsed under `extra` (before this it was a list of raw lines). The merge driver merges them per key through `Fields`.
-- I didn't build a separate `Doc` type: `Fields` plus a body is the document, and pages reuse it (yaks-9af0).
+- I didn't build a separate `Doc` type: `Fields` plus a body is the document, and pages reuse it ([yaks-9af0](/yaks/yaks/9a/yaks-9af0.md)).
 
 ## Evidence
 
@@ -52,7 +52,7 @@ Done on the `wiki` branch (`8d3dd73`). `Task.extra` is now a `Fields` value: fro
 - `cargo test --workspace` green. `yaks list --all` on this farm takes 0.17-0.21 s against `main`'s 0.19-0.23 s (no regression).
 - Docs: `docs/cli.md` (`update` row and section), the `yaks` skill (command table, task format), `--help` on `--set`/`--unset`.
 
-Not done here: field specs and merge rules per key (yaks-8e75 for schemas, yaks-4c8c for the merge driver).
+Not done here: field specs and merge rules per key ([yaks-8e75](/yaks/yaks/8e/yaks-8e75.md) for schemas, [yaks-4c8c](/yaks/yaks/4c/yaks-4c8c.md) for the merge driver).
 
 #### 2026-11-01T19:10:48Z
 

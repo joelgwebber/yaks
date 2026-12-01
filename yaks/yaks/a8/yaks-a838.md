@@ -13,7 +13,7 @@ tags:
 verify: cargo test --workspace
 ---
 
-Implements yaks-63c3 (commit half). Every mutating command commits exactly its own paths under the farm lock through a temporary index; `Yaks-Actor` trailer; hand edits committed first and separately; `yaks undo`.
+Implements [yaks-63c3](/yaks/yaks/63/yaks-63c3.md) (commit half). Every mutating command commits exactly its own paths under the farm lock through a temporary index; `Yaks-Actor` trailer; hand edits committed first and separately; `yaks undo`.
 
 #### 2026-11-01T20:51:43Z
 
@@ -61,7 +61,7 @@ Done on the `wiki` branch.
 ## Notes for later
 
 - `yaks status` and the TUI's uncommitted chip and `W` now matter only for hand edits; I left them.
-- Auto-sync on an interval is yaks-f0db.
+- Auto-sync on an interval is [yaks-f0db](/yaks/yaks/f0/yaks-f0db.md).
 - The shared `yaks` farm (this farm) isn't converted until the branch lands, as with schema 7.
 
 #### 2026-11-01T21:19:00Z

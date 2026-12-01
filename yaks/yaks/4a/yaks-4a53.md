@@ -12,7 +12,7 @@ tags:
 - cli
 ---
 
-Needed once teammates push one farm branch (yaks-73f4). Observed: `merge=union` merges two concurrent notes on one yak without a conflict but leaves two `updated:` lines in the frontmatter (an invalid file). Revive yaks-74f5's design as `yaks merge-driver %O %A %B %P` registered via `.gitattributes` on the farm branch + `git config merge.yaks.driver` (yaks init sets it): union the note entries (dedupe by header, order by timestamp), max(`updated`), union labels/depends_on; a scalar both sides changed differently (status, priority, title, parent) never fails the merge: keep one value and record the other in a `conflict:` frontmatter field / an attributed note that `yaks doctor` flags and the TUI shows, so the farm is always valid and the human resolves at leisure (Joel's idea, cf. yaks-9f5c). A `yaks sync` (pull --rebase with the driver, push, retry) wraps it.
+Needed once teammates push one farm branch ([yaks-73f4](/yaks/yaks/73/yaks-73f4.md)). Observed: `merge=union` merges two concurrent notes on one yak without a conflict but leaves two `updated:` lines in the frontmatter (an invalid file). Revive [yaks-74f5](/yaks/yaks/74/yaks-74f5.md)'s design as `yaks merge-driver %O %A %B %P` registered via `.gitattributes` on the farm branch + `git config merge.yaks.driver` (yaks init sets it): union the note entries (dedupe by header, order by timestamp), max(`updated`), union labels/depends_on; a scalar both sides changed differently (status, priority, title, parent) never fails the merge: keep one value and record the other in a `conflict:` frontmatter field / an attributed note that `yaks doctor` flags and the TUI shows, so the farm is always valid and the human resolves at leisure (Joel's idea, cf. [yaks-9f5c](/yaks/yaks/9f/yaks-9f5c.md)). A `yaks sync` (pull --rebase with the driver, push, retry) wraps it.
 
 #### 2026-10-18T23:24:43Z
 
@@ -24,13 +24,13 @@ Scope note (Joel, 2026-10-18): `yaks sync` should also cover the FIRST publish o
 
 *delta:herd-pass*
 
-Carried over from yaks-78ff (Joel, 2026-10-17): should yaks commit yak changes by itself? Under the farm branch the answer is cheap to give: the farm worktree is the only writer of .yaks, so an automatic `yaks commit` (on a timer, at TUI exit, or as part of `yaks sync`) cannot collide with code commits. Decide here with sync.
+Carried over from [yaks-78ff](/yaks/yaks/78/yaks-78ff.md) (Joel, 2026-10-17): should yaks commit yak changes by itself? Under the farm branch the answer is cheap to give: the farm worktree is the only writer of .yaks, so an automatic `yaks commit` (on a timer, at TUI exit, or as part of `yaks sync`) cannot collide with code commits. Decide here with sync.
 
 #### 2026-10-21T19:54:35Z
 
 *delta:herd-dirs*
 
-Herd pass 2026-10-21: the sync lifecycle (`yaks sync`, first publish, auto-commit, pull timing) moved to its own yak, yaks-472e. This yak is now just the merge driver; yaks-472e decides whether sync ships before it.
+Herd pass 2026-10-21: the sync lifecycle (`yaks sync`, first publish, auto-commit, pull timing) moved to its own yak, [yaks-472e](/yaks/yaks/47/yaks-472e.md). This yak is now just the merge driver; [yaks-472e](/yaks/yaks/47/yaks-472e.md) decides whether sync ships before it.
 
 #### 2026-10-21T20:33:01Z
 
@@ -58,7 +58,7 @@ Claim (delta:herd-dirs, yakherd). Owner: `driver-1`.
 - A conflict never fails the merge: append one attributed note to the merged yak, actor `merge-driver`, text `merge conflict: <field> was <ours> here, <theirs> on the other side; kept <ours>` (one line per field), using the existing note writer shape (`store::append_note` or equivalent, current schema: blank line after header). `yaks doctor` needs nothing new; a human sees the note.
 - If ANY of the three does not parse as a yak (no frontmatter), fall back: write ours unchanged, print a one-line warning to stderr, exit 1 so git reports a conflict for that path (non-yak files under `.yaks/` like config.yaml get this).
 
-**Registration (`ensure_registered(worktree)`):** idempotent. (1) `<worktree>/.gitattributes` contains `.yaks/**/*.md merge=yaks` (create or append the one line; leave other lines). (2) `git -C <worktree> config merge.yaks.name "yaks yak-file merge"` and `merge.yaks.driver "<abs path of current exe> merge-driver %O %A %B %P"` (repo-level config; the farm worktree shares the repo config, which is fine). Do NOT call it from anywhere yet; `yaks sync` (yaks-e3b2) will.
+**Registration (`ensure_registered(worktree)`):** idempotent. (1) `<worktree>/.gitattributes` contains `.yaks/**/*.md merge=yaks` (create or append the one line; leave other lines). (2) `git -C <worktree> config merge.yaks.name "yaks yak-file merge"` and `merge.yaks.driver "<abs path of current exe> merge-driver %O %A %B %P"` (repo-level config; the farm worktree shares the repo config, which is fine). Do NOT call it from anywhere yet; `yaks sync` ([yaks-e3b2](/yaks/yaks/e3/yaks-e3b2.md)) will.
 
 **Out of scope:** `yaks sync`, any push/pull, TUI, docs beyond `docs/cli.md` one row for `merge-driver` (mark it internal) and the clap help.
 
@@ -162,4 +162,4 @@ Landed (delta:herd-dirs): 0b114a4 (single-parent, tree equal to the merge; Squas
 - without the driver: `pull --rebase` conflicts ("Could not apply ... # B")
 - with the driver: rebase succeeds, stderr `both sides changed status; kept this side, the other recorded in a note`; both notes kept, ONE `updated:` line, `doctor` clean, a `[merge-driver]` note `merge conflict: status was shaving here, dead on the other side; kept shaving`.
 
-Follow-up for yaks-e3b2: `ensure_registered` writes `.gitattributes` uncommitted; sync must commit it on the farm branch (and the rule must be on the branch so every clone gets it).
+Follow-up for [yaks-e3b2](/yaks/yaks/e3/yaks-e3b2.md): `ensure_registered` writes `.gitattributes` uncommitted; sync must commit it on the farm branch (and the rule must be on the branch so every clone gets it).

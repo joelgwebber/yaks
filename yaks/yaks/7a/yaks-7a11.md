@@ -101,7 +101,7 @@ commit: c4bde339f2ad7cda9531ca9d8c1d3cee8a13655b
 branch: main
 ---
 
-landed: c4bde33 yaks-7a11: yaks commits greps the code repository (all branches), labels farm history (recorded by hand: landed with a yaks binary from before `yaks-735a`)
+landed: c4bde33 [yaks-7a11](/yaks/yaks/7a/yaks-7a11.md): yaks commits greps the code repository (all branches), labels farm history (recorded by hand: landed with a yaks binary from before `yaks-735a`)
 
 #### 2026-10-31T17:24:18Z
 
@@ -112,4 +112,4 @@ commit: ffe8a66146a81c4bbc01133788d3f15ba540b4b0
 branch: main
 ---
 
-landed (rebased onto `c2b640f`, your checkout's `main`): ffe8a66 yaks-7a11: yaks commits greps the code repository (all branches), labels farm history (was `c4bde33`)
+landed (rebased onto `c2b640f`, your checkout's `main`): ffe8a66 [yaks-7a11](/yaks/yaks/7a/yaks-7a11.md): yaks commits greps the code repository (all branches), labels farm history (was `c4bde33`)

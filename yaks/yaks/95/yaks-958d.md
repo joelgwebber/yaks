@@ -100,7 +100,7 @@ One picker over yaks, doks, sources and sessions: # opens any of them and Tab co
 
 *herd-unify · kind: landed · commit: 501ff03b417423b671010b4f13c322795fba3c93 · source: 31fa07aa0470ebcae1a8119fbb479c8c2274ad1e · branch: main*
 
-landed: [501ff03b](https://github.com/joelgwebber/yaks/commit/501ff03b417423b671010b4f13c322795fba3c93) yaks-958d: one picker to open or link any yak, dok, source or session
+landed: [501ff03b](https://github.com/joelgwebber/yaks/commit/501ff03b417423b671010b4f13c322795fba3c93) [yaks-958d](/yaks/yaks/95/yaks-958d.md): one picker to open or link any yak, dok, source or session
 
 ![pick](yaks-958d/pick.png "Yakherd check: # then 'design' on a copy of the real farm: doks, a session, a source and yaks in one list, each with its kind")
 
@@ -108,4 +108,4 @@ landed: [501ff03b](https://github.com/joelgwebber/yaks/commit/501ff03b417423b671
 
 *herd-unify*
 
-Landed as `501ff03b` (herd-unify). Coordinator check with its own release build: full gate green, `cargo fmt --check` clean. On a copy of the real farm, `#` then `design` lists doks, a session, a source and yaks with their kinds (frame above); `#`, `one-document`, Enter opens the dok in the pane, and `o` returns to the list. Follow-up from pick-1: the yak path `/<herd>/yaks/<id>.md` is now built in three places; fold into the link engine once yaks-3b08 lands.
+Landed as `501ff03b` (herd-unify). Coordinator check with its own release build: full gate green, `cargo fmt --check` clean. On a copy of the real farm, `#` then `design` lists doks, a session, a source and yaks with their kinds (frame above); `#`, `one-document`, Enter opens the dok in the pane, and `o` returns to the list. Follow-up from pick-1: the yak path `/<herd>/yaks/<id>.md` is now built in three places; fold into the link engine once [yaks-3b08](/yaks/yaks/3b/yaks-3b08.md) lands.

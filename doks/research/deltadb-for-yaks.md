@@ -29,7 +29,7 @@ description: What DeltaDB (the CRDT version control under Zed's Delta) is, what 
 
 # DeltaDB: what it is, what is open, and whether yaks can use it
 
-Research for yaks-d741. Question: could DeltaDB, the version-control layer under Zed Industries' Delta, store or sync a farm better than commits on the `yaks` branch, or run beside them? What wiring and server infrastructure would it take, and is any of it open source?
+Research for [yaks-d741](/yaks/yaks/d7/yaks-d741.md). Question: could DeltaDB, the version-control layer under Zed Industries' Delta, store or sync a farm better than commits on the `yaks` branch, or run beside them? What wiring and server infrastructure would it take, and is any of it open source?
 
 **Short answer.** Not today, and nothing to build against yet. DeltaDB is closed source, runs only on Zed's hosted service (Cloudflare), and is reachable outside the Delta app only through the beta `delta` CLI, which is the Delta app run headless and signed in to a Zed account. Zed has said it *plans* to open-source DeltaDB, but has published no code, crate or date. Its data model is a good fit for a farm (a last-writer-wins register for `status:`, an add-wins map for notes, a text CRDT for the body), which supports the direction the merge-driver yaks already take. Revisit when a public crate or a self-hostable server appears.
 
@@ -82,16 +82,16 @@ The farm is a Git worktree of the `yaks` branch of a repository with a remote, s
 
 Against it:
 
-- **A text CRDT is not a field merge.** Two concurrent changes to `status:` in the same yak file merge character by character and keep both insertions, which can leave a value that is neither (`status: shornshaving`). That is exactly what the frontmatter-aware merge driver (yaks-4a53, yaks-4c8c) exists to prevent. A Delta-mounted farm loses it and gains nothing that catches it, except `yaks doctor` after the fact.
+- **A text CRDT is not a field merge.** Two concurrent changes to `status:` in the same yak file merge character by character and keep both insertions, which can leave a value that is neither (`status: shornshaving`). That is exactly what the frontmatter-aware merge driver ([yaks-4a53](/yaks/yaks/4a/yaks-4a53.md), [yaks-4c8c](/yaks/yaks/4c/yaks-4c8c.md)) exists to prevent. A Delta-mounted farm loses it and gains nothing that catches it, except `yaks doctor` after the fact.
 - **The farm lock doesn't span machines.** `.lock` is ignored, so it stays local, and it was only ever per machine anyway; DeltaDB has no lock to take.
 - Everyone who writes needs Delta and a Zed account, and the farm's contents sit on a third party's servers.
-- Commits are still needed for history outside Delta, and per-change commits (yaks-a838) would race with live sync from other machines.
+- Commits are still needed for history outside Delta, and per-change commits ([yaks-a838](/yaks/yaks/a8/yaks-a838.md)) would race with live sync from other machines.
 
 Worth a one-afternoon experiment at most, as a Delta-only convenience, not a storage choice.
 
 ### 2. A farm as DeltaDB primitives (not possible: no public API)
 
-A farm modeled as `Map<YakId, Yak { status: Register<Status>, title: Register<String>, body: Buffer, notes: Map<NoteId, Note> }>` would get the right merge per field by construction: status and fields last-writer-wins, notes add-wins (never lost), body merged as text. That is the op-log design yaks-4fe6 explored with git-bug, with someone else's engine, and it fails the same invariant: files stop being authoritative and become a cache. With no published client API, it is moot until DeltaDB is open.
+A farm modeled as `Map<YakId, Yak { status: Register<Status>, title: Register<String>, body: Buffer, notes: Map<NoteId, Note> }>` would get the right merge per field by construction: status and fields last-writer-wins, notes add-wins (never lost), body merged as text. That is the op-log design [yaks-4fe6](/yaks/yaks/4f/yaks-4fe6.md) explored with git-bug, with someone else's engine, and it fails the same invariant: files stop being authoritative and become a cache. With no published client API, it is moot until DeltaDB is open.
 
 ### 3. Take the ideas, not the product (available)
 

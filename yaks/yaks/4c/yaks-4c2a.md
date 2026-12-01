@@ -58,7 +58,7 @@ commit: 45bfc8b32107b8dd51485d6a3872e483f0b909cb
 branch: main
 ---
 
-landed: 45bfc8b yaks-4c2a, yaks-0071: skills put design Q&A on yak asks; note metadata (--meta, reserved keys, checkpo (recorded by hand: landed with a yaks binary from before `yaks-735a`)
+landed: 45bfc8b [yaks-4c2a](/yaks/yaks/4c/yaks-4c2a.md), [yaks-0071](/yaks/yaks/00/yaks-0071.md): skills put design Q&A on yak asks; note metadata (--meta, reserved keys, checkpo (recorded by hand: landed with a yaks binary from before `yaks-735a`)
 
 #### 2026-10-31T17:24:15Z
 
@@ -69,7 +69,7 @@ commit: 931d4e4af524e4e2ca47ca160ec8916e8b2763ec
 branch: main
 ---
 
-landed (rebased onto `c2b640f`, your checkout's `main`): 931d4e4 yaks-0071, yaks-4c2a, yaks-4728: re-apply this family's skills changes on top of the yaks-
+landed (rebased onto `c2b640f`, your checkout's `main`): 931d4e4 [yaks-0071](/yaks/yaks/00/yaks-0071.md), [yaks-4c2a](/yaks/yaks/4c/yaks-4c2a.md), [yaks-4728](/yaks/yaks/47/yaks-4728.md): re-apply this family's skills changes on top of the yaks-
 
 #### 2026-10-31T17:24:19Z
 
@@ -80,4 +80,4 @@ commit: ceb6d57c5e0c8ee7028111f4a19ab17abc194fca
 branch: main
 ---
 
-landed (rebased onto `c2b640f`, your checkout's `main`): ceb6d57 yaks-4c2a, yaks-0071: skills put design Q&A on yak asks; note metadata (--meta, reserved k (was `45bfc8b`)
+landed (rebased onto `c2b640f`, your checkout's `main`): ceb6d57 [yaks-4c2a](/yaks/yaks/4c/yaks-4c2a.md), [yaks-0071](/yaks/yaks/00/yaks-0071.md): skills put design Q&A on yak asks; note metadata (--meta, reserved k (was `45bfc8b`)

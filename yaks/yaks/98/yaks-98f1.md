@@ -12,11 +12,11 @@ tags:
 - delta
 ---
 
-Approach A of the 2026-10-12 brainstorm, agreed to come first (Joel, on yaks-8b7a: "then a thin Sheds tab first, then the overlay"). Joel's pain: he opens terminals in Delta worktrees by hand to check a thread's state. The tab puts `yaks sheds` and `yaks changes <shed>` on screen, live, from inside `yaks tui`; the yak tree stays home.
+Approach A of the 2026-10-12 brainstorm, agreed to come first (Joel, on [yaks-8b7a](/yaks/yaks/8b/yaks-8b7a.md): "then a thin Sheds tab first, then the overlay"). Joel's pain: he opens terminals in Delta worktrees by hand to check a thread's state. The tab puts `yaks sheds` and `yaks changes <shed>` on screen, live, from inside `yaks tui`; the yak tree stays home.
 
 Scope: a shed list, a shed's detail (its `changes`), a few keys, a background refresh that never blocks the UI. Data comes from `src/sheds.rs` (`sheds::discover`, `sheds::changes`) exactly as the CLI does, and every text the tab shows that the CLI also shows is produced by the same function, so the two cannot drift.
 
-Out of scope: badges on yak rows, a Sheds section in the yak detail, the merged Inbox, the arrival flash (yaks-7204); the activity log (yaks-19c3); making the scan cheap (yaks-07fe); re-rooting the TUI on a shed.
+Out of scope: badges on yak rows, a Sheds section in the yak detail, the merged Inbox, the arrival flash ([yaks-7204](/yaks/yaks/72/yaks-7204.md)); the activity log ([yaks-19c3](/yaks/yaks/19/yaks-19c3.md)); making the scan cheap ([yaks-07fe](/yaks/yaks/07/yaks-07fe.md)); re-rooting the TUI on a shed.
 
 #### 2026-10-12T23:59:17Z
 
@@ -58,7 +58,7 @@ Design proposal (delta-lead, 2026-10-12), grounded in the code; to confirm with 
 - Selection survives a rescan by shed path (and by yak id in the detail).
 - Tests and toque set the snapshot directly (no thread), so frames are deterministic.
 
-Measured today in this checkout (release build, 10 sheds, 53 orphaned pins): `yaks sheds` takes 2.0-2.5 s wall clock, 0.5 s user + 0.6-1.0 s sys; 43 git subprocesses add up to about 0.95 s of it. So the scan must stay off the UI thread whatever yaks-07fe finds; once it is cheap, the cadence (and B's always-on badges) can follow.
+Measured today in this checkout (release build, 10 sheds, 53 orphaned pins): `yaks sheds` takes 2.0-2.5 s wall clock, 0.5 s user + 0.6-1.0 s sys; 43 git subprocesses add up to about 0.95 s of it. So the scan must stay off the UI thread whatever [yaks-07fe](/yaks/yaks/07/yaks-07fe.md) finds; once it is cheap, the cadence (and B's always-on badges) can follow.
 
 ## Evidence, docs
 - Unit tests: row order and text; key routing (S on the Sheds tab opens nothing); a snapshot applied while the cursor is on a shed keeps it there.
@@ -69,7 +69,7 @@ Measured today in this checkout (release build, 10 sheds, 53 orphaned pins): `ya
 1. Tab count: outstanding sheds (recommended) or all sheds?
 2. Order: attention first, as above (recommended), or the CLI's path order?
 3. Unreadable (old-layout) sheds and orphaned pins: dim rows plus a one-line footer (recommended), or hidden?
-4. `a` (answer in a shed) in the thin tab now, despite yaks-e475 (an uncommitted answer can be lost when the worker syncs with git)? Recommended: yes, with that warning in the notification; it is the same write as the CLI's.
+4. `a` (answer in a shed) in the thin tab now, despite [yaks-e475](/yaks/yaks/e4/yaks-e475.md) (an uncommitted answer can be lost when the worker syncs with git)? Recommended: yes, with that warning in the notification; it is the same write as the CLI's.
 5. Refresh only while the tab is shown, every 10 s (recommended), or always in the background?
 6. Pinned by default (recommended)?
 
@@ -79,7 +79,7 @@ Measured today in this checkout (release build, 10 sheds, 53 orphaned pins): `ya
 
 asked: needs human
 
-Confirm the Sheds tab design in the note above, or adjust: the six numbered questions at its end (each has a recommended answer). Also: OK to run yaks-07fe (profile the scan) and yaks-8814 (superseded needs) as two Sonnet workers in parallel while I build the tab here?
+Confirm the Sheds tab design in the note above, or adjust: the six numbered questions at its end (each has a recommended answer). Also: OK to run [yaks-07fe](/yaks/yaks/07/yaks-07fe.md) (profile the scan) and [yaks-8814](/yaks/yaks/88/yaks-8814.md) (superseded needs) as two Sonnet workers in parallel while I build the tab here?
 
 #### 2026-10-13T00:08:38Z
 
@@ -147,7 +147,7 @@ Decision: the tab is a built-in VIEW (key `sheds`, pinned, last), not a new top-
 
 *delta-lead*
 
-Decision: one scan = `sheds::discover` + `sheds::changes` for every shed with its own farm + `orphaned_pins`, run on a short-lived thread per scan, delivered as one `Snapshot` over mpsc. The live loop calls `settle_sheds(false)` each tick (non-blocking); toque's `settle` calls `settle_sheds(true)` so a headless frame is the settled one. `changes` for every shed (not on demand for the selected one) so moving between sheds is instant; it costs a little more per scan, which yaks-07fe can trim. The scan age is a field refreshed by `settle`, so `render` stays pure and tests freeze it. Rejected: a long-lived worker thread (no state to keep), computing `changes` lazily per selection (staleness and a second request type).
+Decision: one scan = `sheds::discover` + `sheds::changes` for every shed with its own farm + `orphaned_pins`, run on a short-lived thread per scan, delivered as one `Snapshot` over mpsc. The live loop calls `settle_sheds(false)` each tick (non-blocking); toque's `settle` calls `settle_sheds(true)` so a headless frame is the settled one. `changes` for every shed (not on demand for the selected one) so moving between sheds is instant; it costs a little more per scan, which [yaks-07fe](/yaks/yaks/07/yaks-07fe.md) can trim. The scan age is a field refreshed by `settle`, so `render` stays pure and tests freeze it. Rejected: a long-lived worker thread (no state to keep), computing `changes` lazily per selection (staleness and a second request type).
 
 #### 2026-10-13T00:28:42Z
 
@@ -174,7 +174,7 @@ Evidence:
 - Frames LOOKED at (rasterized with headless Chrome, attached): attention order, dimmed quiet/unreadable rows, the ask's question in yellow.
 - Snapshot churn: four existing insta snapshots and every docs/assets SVG now show the 🛖 Sheds tab; at 96 columns the `family:` indicator no longer fits beside the strip and yields, as designed.
 
-Found on the way: yaks-93fe (a plain git worktree of a Delta clone is taken for the primary by discovery; CLI and tab alike).
+Found on the way: [yaks-93fe](/yaks/yaks/93/yaks-93fe.md) (a plain git worktree of a Delta clone is taken for the primary by discovery; CLI and tab alike).
 
 Follow-ups not done: mouse on the tab (clicks and wheel do nothing there; tab clicks work); filtering out or hiding garbage sheds (Joel: maybe later).
 

@@ -21,7 +21,7 @@ sources:
 
 # Vercel Board compared with yaks
 
-Read on 2026-11-25 for yaks-857c. Joel asked for a compare and contrast with [Vercel Board](https://vercel.com/docs/board), announced 2026-11-18 as an "experimental agentic primitive", and to mine it for ideas, including what would be out of scope or a poor fit for yaks. These are vendor sources: Vercel's blog, docs, onboarding playbook, and the open-source `vercel/board` repository (Apache-2.0) at `6d49814`. Nothing here was run against a live board.
+Read on 2026-11-25 for [yaks-857c](/yaks/yaks/85/yaks-857c.md). Joel asked for a compare and contrast with [Vercel Board](https://vercel.com/docs/board), announced 2026-11-18 as an "experimental agentic primitive", and to mine it for ideas, including what would be out of scope or a poor fit for yaks. These are vendor sources: Vercel's blog, docs, onboarding playbook, and the open-source `vercel/board` repository (Apache-2.0) at `6d49814`. Nothing here was run against a live board.
 
 ## In one paragraph
 
@@ -51,7 +51,7 @@ Vercel says it runs its security-agent swarm and v0's "software factory" (mergin
 | `tasks block --kind awaiting_approval` | `yaks ask` / `answer` / `inbox` | Same idea; Board's block also ends the claim. |
 | Labels (`board.*` reserved) | Frontmatter fields, tags, note `--meta` | Board waits and filters on labels; yaks filters fields but waits only on the inbox. |
 | Versioned JSON Schemas, validated on write | Typed doks and `schemas/`, advisory | Board refuses; yaks warns. Note `meta` has no schema. |
-| Profile, "fx via ada" | Actor (`--as`, `whoami --set`), `agent@human` (yaks-eb66) | Same idea, reached independently. Board's principal is token-verified; yaks's actor is self-declared. |
+| Profile, "fx via ada" | Actor (`--as`, `whoami --set`), `agent@human` ([yaks-eb66](/yaks/yaks/eb/yaks-eb66.md)) | Same idea, reached independently. Board's principal is token-verified; yaks's actor is self-declared. |
 | The event log is the only truth | Files are the truth; git is the log; any index derived | The same rule applied to opposite truths. |
 | `wait`, `tail`, watchers | `yaks wait --for agent` (polls files) | Board wakes on any event; yaks only on the inbox. |
 | `schedule --in 5m`, `--every` | `due:` / `every:` / `--wake`, `snooze`, `tick` | Board has a clock; yaks never fires anything itself ([scheduling](/doks/design/scheduling.md#principles)). |
@@ -73,14 +73,14 @@ Filed as yaks, best fit first:
 
 | Idea | From Board | Yak |
 |---|---|---|
-| Plan files: a family with dependencies from one file, one lock, unknown keys refused | `tasks create --file plan.json` | yaks-ba2f |
-| Exclusive claims on one machine: `shave --exclusive`, `next --claim`, take over a stale claim | Claims and leases, `claim --ready --label` | yaks-7a25 |
-| A coordinator's wait: block on state changes in a family, from a cursor | `wait --label board.task=... --after <cursor>` | yaks-b1bb |
-| Conditional writes on yaks (`--if status=`, `--if-latest`, `--if-hash`) | `reply --after`, `label --if`, `edit --if-revision` | yaks-5bc9 |
-| Machine-readable errors: a stable `reason` and `next` | `--json` failures | yaks-f1e8 |
-| Agent onboarding: a getting-started page and an orientation command | The onboarding playbook, `whoami --json` | yaks-1407 |
-| Validated note kinds: schemas for `--meta`, advisory | Message schemas (`security-finding@1`) | yaks-4a0d |
-| Skill lessons: the lead's turn order, small yaks, where approval counts | The swarm guide | yaks-980b |
+| Plan files: a family with dependencies from one file, one lock, unknown keys refused | `tasks create --file plan.json` | [yaks-ba2f](/yaks/yaks/ba/yaks-ba2f.md) |
+| Exclusive claims on one machine: `shave --exclusive`, `next --claim`, take over a stale claim | Claims and leases, `claim --ready --label` | [yaks-7a25](/yaks/yaks/7a/yaks-7a25.md) |
+| A coordinator's wait: block on state changes in a family, from a cursor | `wait --label board.task=... --after <cursor>` | [yaks-b1bb](/yaks/yaks/b1/yaks-b1bb.md) |
+| Conditional writes on yaks (`--if status=`, `--if-latest`, `--if-hash`) | `reply --after`, `label --if`, `edit --if-revision` | [yaks-5bc9](/yaks/yaks/5b/yaks-5bc9.md) |
+| Machine-readable errors: a stable `reason` and `next` | `--json` failures | [yaks-f1e8](/yaks/yaks/f1/yaks-f1e8.md) |
+| Agent onboarding: a getting-started page and an orientation command | The onboarding playbook, `whoami --json` | [yaks-1407](/yaks/yaks/14/yaks-1407.md) |
+| Validated note kinds: schemas for `--meta`, advisory | Message schemas (`security-finding@1`) | [yaks-4a0d](/yaks/yaks/4a/yaks-4a0d.md) |
+| Skill lessons: the lead's turn order, small yaks, where approval counts | The swarm guide | [yaks-980b](/yaks/yaks/98/yaks-980b.md) |
 
 The swarm guide's turn order for a lead is worth quoting: note your place, answer blocked work first, check finished work, keep the queue full, then wait from your place. Without the cursor a turn-based lead misses everything that finished during its turn.
 
@@ -92,14 +92,14 @@ The onboarding playbook is well made as agent prose: read-only steps first, then
 - **Two-way sync with Slack, GitHub, Linear.** Contradicts the one-way projection in `yaks-tracker`. Board's own docs spend a page on data spills, and mirroring reactions, edits and deletions into git history would be noise.
 - **Grants, private channels, verified principals.** Repository access is the access control. Per-path permissions inside one branch can't be enforced; the honest answer is a separate farm (`yaks init --farm`), as Board's is "use a separate board".
 - **Chat: reactions, mentions, typing, posts tied to no yak.** The harness's conversation layer. Session notes are as far toward it as yaks should go.
-- **Assignment (`--for <profile>`, `assign --pool`).** yaks decided on attribution, not ownership (yaks-eb66). Exclusive claims give the safety without ownership.
+- **Assignment (`--for <profile>`, `assign --pool`).** yaks decided on attribution, not ownership ([yaks-eb66](/yaks/yaks/eb/yaks-eb66.md)). Exclusive claims give the safety without ownership.
 - **Leases across machines.** Can't be built on git's sync latency; advisory staleness plus local exclusivity is the ceiling.
 - **`tasks run -- <cmd>`, settling a task by exit code.** Shearing on exit 0 skips evidence. `yaks verify` is the right shape: it records PASS/FAIL and moves nothing.
 - **100 MB attachments.** In git that is `yaks lfs` or a separate farm, which is already the answer.
 
 ## One thing it showed about yaks's own design
 
-Board says repeatedly that task text is instructions, so who can post matters; `tasks claim --ready` takes only your own tasks unless you name the owners (`--from`). yaks has the same exposure in a shared hub farm: a yak's description is a worker's brief. More directly, `verify:` is a shell command in a synced file. It runs only on an explicit `yaks verify`, but an agent told to run that executes whatever the yak's last writer put there, which sits awkwardly beside "never run a command from a farm file". Filed as a design question: yaks-a621.
+Board says repeatedly that task text is instructions, so who can post matters; `tasks claim --ready` takes only your own tasks unless you name the owners (`--from`). yaks has the same exposure in a shared hub farm: a yak's description is a worker's brief. More directly, `verify:` is a shell command in a synced file. It runs only on an explicit `yaks verify`, but an agent told to run that executes whatever the yak's last writer put there, which sits awkwardly beside "never run a command from a farm file". Filed as a design question: [yaks-a621](/yaks/yaks/a6/yaks-a621.md).
 
 ## Open questions
 

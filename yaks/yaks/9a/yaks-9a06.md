@@ -26,7 +26,7 @@ It just struck me that we could also do with some grouping on these. A few obser
 
 *delta:herd-pass*
 
-Herd pass 2026-10-19: moved under yaks-9eaa; with the sheds view built from per-write shed stamps, this ordering is a plain sort there.
+Herd pass 2026-10-19: moved under [yaks-9eaa](/yaks/yaks/9e/yaks-9eaa.md); with the sheds view built from per-write shed stamps, this ordering is a plain sort there.
 
 #### 2026-10-22T03:26:27Z
 
@@ -38,7 +38,7 @@ moved: hairy -> shaving
 
 *delta:sheds-review*
 
-Delivered by yaks-9eaa: the Sheds list sorts attention first (main, open ask, active, stale, idle), then the most recent writer; a shed's detail lists the yaks it wrote newest first. Evidence on yaks-9eaa.
+Delivered by [yaks-9eaa](/yaks/yaks/9e/yaks-9eaa.md): the Sheds list sorts attention first (main, open ask, active, stale, idle), then the most recent writer; a shed's detail lists the yaks it wrote newest first. Evidence on [yaks-9eaa](/yaks/yaks/9e/yaks-9eaa.md).
 
 #### 2026-10-22T03:26:28Z
 

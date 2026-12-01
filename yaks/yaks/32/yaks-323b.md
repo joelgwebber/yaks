@@ -13,7 +13,7 @@ tags:
 - cli
 ---
 
-For the reflection round (yaks-7168, /doks/design/session-reflection.md): `yaks session list --since <date>` lists the session notes whose `day` is on or after the date, reviewed or not. Today an agent filters `session list --json` by `day` itself; the skill says so until this lands. Waits on yaks-3f35, whose children change `src/sessions.rs`.
+For the reflection round ([yaks-7168](/yaks/yaks/71/yaks-7168.md), /doks/design/session-reflection.md): `yaks session list --since <date>` lists the session notes whose `day` is on or after the date, reviewed or not. Today an agent filters `session list --json` by `day` itself; the skill says so until this lands. Waits on [yaks-3f35](/yaks/yaks/3f/yaks-3f35.md), whose children change `src/sessions.rs`.
 
 #### 2026-11-30T04:10:23Z
 

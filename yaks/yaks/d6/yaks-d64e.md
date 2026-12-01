@@ -20,7 +20,7 @@ moved: hairy -> shaving
 
 *delta-lead*
 
-Version 0.0.18 (Cargo.toml, Cargo.lock, npm/yaks/package.json). 37 commits since v0.0.17: the TUI Sheds tab (yaks-98f1) with shed badges, the detail pane's Sheds section and shed-only yaks as dim rows (yaks-ed6d, yaks-9631, yaks-2883, yaks-c1f8); the Inbox includes other sheds' open asks and answers them in place (yaks-1ea3); yaks sheds about 4x faster (yaks-07fe); yaks changes folds landed yaks, plus --outstanding/--status (yaks-7422); needs: fixes (yaks-8814, yaks-29e9); a worktree of a Delta clone is a plain shed (yaks-93fe). Gate: cargo test --workspace --release: 773 passed, 0 failed (3 ignored); node npm/yaks/test-mapping.mjs ok.
+Version 0.0.18 (Cargo.toml, Cargo.lock, npm/yaks/package.json). 37 commits since v0.0.17: the TUI Sheds tab ([yaks-98f1](/yaks/yaks/98/yaks-98f1.md)) with shed badges, the detail pane's Sheds section and shed-only yaks as dim rows ([yaks-ed6d](/yaks/yaks/ed/yaks-ed6d.md), [yaks-9631](/yaks/yaks/96/yaks-9631.md), [yaks-2883](/yaks/yaks/28/yaks-2883.md), [yaks-c1f8](/yaks/yaks/c1/yaks-c1f8.md)); the Inbox includes other sheds' open asks and answers them in place ([yaks-1ea3](/yaks/yaks/1e/yaks-1ea3.md)); yaks sheds about 4x faster ([yaks-07fe](/yaks/yaks/07/yaks-07fe.md)); yaks changes folds landed yaks, plus --outstanding/--status ([yaks-7422](/yaks/yaks/74/yaks-7422.md)); needs: fixes ([yaks-8814](/yaks/yaks/88/yaks-8814.md), [yaks-29e9](/yaks/yaks/29/yaks-29e9.md)); a worktree of a Delta clone is a plain shed ([yaks-93fe](/yaks/yaks/93/yaks-93fe.md)). Gate: cargo test --workspace --release: 773 passed, 0 failed (3 ignored); node npm/yaks/test-mapping.mjs ok.
 
 #### 2026-10-14T03:08:12Z
 

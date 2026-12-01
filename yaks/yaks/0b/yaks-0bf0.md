@@ -15,7 +15,7 @@ tags:
 verify: cargo test --workspace
 ---
 
-Follow-up to yaks-4305, which only shows an image in a pane of its own after Enter. An image link in a yak body (`![name](<id>/<file>)`) renders today as a `🖼 name` link row; it should draw the picture in place, in the detail pane, as GitHub does.
+Follow-up to [yaks-4305](/yaks/yaks/43/yaks-4305.md), which only shows an image in a pane of its own after Enter. An image link in a yak body (`![name](<id>/<file>)`) renders today as a `🖼 name` link row; it should draw the picture in place, in the detail pane, as GitHub does.
 
 Things to work out (this is mostly a layout problem, not a decoding one):
 
@@ -26,7 +26,7 @@ Things to work out (this is mostly a layout problem, not a decoding one):
 - Image size and fit: see the sizing yak (it decides how many rows an image takes).
 - Remote (`http://`) images stay links.
 
-Depends on the viewer from yaks-4305 (`src/tui/imageview.rs`, the shared picker on `App`). Acceptance: scroll a yak body past an image in Ghostty with no artifacts and no flicker, plus a toque frame with the half-block image in the pane.
+Depends on the viewer from [yaks-4305](/yaks/yaks/43/yaks-4305.md) (`src/tui/imageview.rs`, the shared picker on `App`). Acceptance: scroll a yak body past an image in Ghostty with no artifacts and no flicker, plus a toque frame with the half-block image in the pane.
 
 #### 2026-10-22T20:47:07Z
 
@@ -38,11 +38,11 @@ moved: hairy -> shaving
 
 *delta:Add basic image attachment rendering*
 
-Claim (yakherd, thread of yaks-4305). Order: after yaks-89fc (size syntax: `imagesize::cells`, `MdRow.images`) lands, because this yak uses both. I do this one myself (it changes the detail pane's row model), not a worker.
+Claim (yakherd, thread of [yaks-4305](/yaks/yaks/43/yaks-4305.md)). Order: after [yaks-89fc](/yaks/yaks/89/yaks-89fc.md) (size syntax: `imagesize::cells`, `MdRow.images`) lands, because this yak uses both. I do this one myself (it changes the detail pane's row model), not a worker.
 
 Plan, recorded before the code so a reviewer can argue with it:
 
-- `mdrender` already marks an image with a `🖼 alt` link row and now (yaks-89fc) reports `MdRow.images`. The detail builder (`detail::body_rows`) turns an image-only paragraph row into a block of N reserved rows, `Kind::Image`, carrying the image's farm-relative target, so every row index (cursor, scroll, find, jumps, yank) stays valid. N comes from `imagesize::cells` using the image header's pixel size (read with `image::ImageReader::into_dimensions`, no decode) and the picker's cell size, so the layout never waits on a decode. The first reserved row keeps the `🖼 alt` text (and its link, so Enter still opens the viewer); the other N-1 are blank.
+- `mdrender` already marks an image with a `🖼 alt` link row and now ([yaks-89fc](/yaks/yaks/89/yaks-89fc.md)) reports `MdRow.images`. The detail builder (`detail::body_rows`) turns an image-only paragraph row into a block of N reserved rows, `Kind::Image`, carrying the image's farm-relative target, so every row index (cursor, scroll, find, jumps, yank) stays valid. N comes from `imagesize::cells` using the image header's pixel size (read with `image::ImageReader::into_dimensions`, no decode) and the picker's cell size, so the layout never waits on a decode. The first reserved row keeps the `🖼 alt` text (and its link, so Enter still opens the viewer); the other N-1 are blank.
 - An image that shares a paragraph with text stays the `🖼 alt` link (no inline-in-a-sentence image). Only an image alone in its paragraph expands. Remote (`http://`) images and non-decodable ones (svg, missing file) stay link rows.
 - `render_detail` draws the visible part of each image over its reserved rows after the text paragraph, as the in-place editor does over `Kind::Editor` rows. An image only partly scrolled into view is drawn only if it fits fully in the content area; otherwise its visible rows are left as the `🖼 alt` placeholder text. That sidesteps cropping, which protocol images (kitty, sixel) handle badly. Rows are bounded by a max height (about 2/3 of the pane) when no explicit size is given.
 - Decoded images live in a cache on `App` keyed by (path, mtime, cols, rows) holding the `StatefulProtocol`; decode and resize-encode happen at first draw (blocking). Decision to measure rather than assume: time a large PNG; if a frame blocks noticeably, move decoding to a background thread (`ThreadProtocol`).
@@ -189,4 +189,4 @@ moved: shaving -> shorn
 
 *delta:Add basic image attachment rendering*
 
-Landed (yakherd): the thread's five commits fast-forwarded onto the user's checkout main (2b1f3ba..c4b0b9f: yaks-89fc 7462a6f, yaks-0bf0 ea538c8 and c4b0b9f, yaks-4e9c 67122a0 and e4e378d). Verified there: git log shows c4b0b9f, status clean, no MERGE_HEAD. The first push attempt printed nothing and did not land; the second did. origin not pushed. toque origin/main 240eb5f. Release build installed to ~/.cargo/bin/yaks and ~/go/bin/yaks from c4b0b9f.
+Landed (yakherd): the thread's five commits fast-forwarded onto the user's checkout main (2b1f3ba..c4b0b9f: [yaks-89fc](/yaks/yaks/89/yaks-89fc.md) 7462a6f, [yaks-0bf0](/yaks/yaks/0b/yaks-0bf0.md) ea538c8 and c4b0b9f, [yaks-4e9c](/yaks/yaks/4e/yaks-4e9c.md) 67122a0 and e4e378d). Verified there: git log shows c4b0b9f, status clean, no MERGE_HEAD. The first push attempt printed nothing and did not land; the second did. origin not pushed. toque origin/main 240eb5f. Release build installed to ~/.cargo/bin/yaks and ~/go/bin/yaks from c4b0b9f.

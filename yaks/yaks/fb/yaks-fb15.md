@@ -12,7 +12,7 @@ tags:
 - doks
 ---
 
-Found while ingesting sources in yaks-3610 (0.0.33).
+Found while ingesting sources in [yaks-3610](/yaks/yaks/36/yaks-3610.md) (0.0.33).
 
 `yaks source list` prints one flat row per source (id, media type, title, url). A source saved with `--part-of` looks the same as a top-level one, so I had to read each `source.md` to confirm my three manifesto screenshots hung under the tweet. `yaks check` knows about parts and about uncited sources, but `list` shows neither.
 
@@ -81,7 +81,7 @@ moved: shaving -> shorn
 
 *sources-triage · kind: landed · commit: 887d7795969849ab3ede8a5cf21c795b6f17c983 · source: 8c0ec5d3d0fddc77e37a76e3f6fd0fa6e3d2f129 · branch: main*
 
-landed: 887d7795 yaks-fb15: source list nests parts and marks uncited, kept-uncited and superseded sources (check's citation rule, shared)
+landed: 887d7795 [yaks-fb15](/yaks/yaks/fb/yaks-fb15.md): source list nests parts and marks uncited, kept-uncited and superseded sources (check's citation rule, shared)
 
 #### 2026-11-17T22:28:08Z
 

@@ -12,7 +12,7 @@ tags:
 verify: cargo test --workspace
 ---
 
-Follow-up to yaks-4305. The image viewer decodes with the `image` crate (png, jpeg, gif, webp), which cannot read svg, so an `.svg` attachment still goes to the OS opener. That is the format most yak evidence uses: toque frames and `docshots` write SVG.
+Follow-up to [yaks-4305](/yaks/yaks/43/yaks-4305.md). The image viewer decodes with the `image` crate (png, jpeg, gif, webp), which cannot read svg, so an `.svg` attachment still goes to the OS opener. That is the format most yak evidence uses: toque frames and `docshots` write SVG.
 
 Options to weigh:
 
@@ -34,7 +34,7 @@ moved: hairy -> shaving
 
 *delta:Add basic image attachment rendering*
 
-Claim (yakherd, thread of yaks-4305). Owner: `svg-1`. This is a SPIKE, not a landing: the dependency decision is the human's, so the output is evidence.
+Claim (yakherd, thread of [yaks-4305](/yaks/yaks/43/yaks-4305.md)). Owner: `svg-1`. This is a SPIKE, not a landing: the dependency decision is the human's, so the output is evidence.
 
 Goal: find out what `resvg` (pure Rust) would cost and give us. Rasterize an svg into an `image::DynamicImage` and feed it to the existing `ImageView::open` path (`src/tui/imageview.rs`) so an `.svg` attachment shows in the pane. Build it on a branch behind the question; do not land.
 
@@ -212,7 +212,7 @@ Open for the human (asked on this yak): the home (toque vs yaks), the cache, and
 
 *delta:Add basic image attachment rendering*
 
-Recorded by the yakherd from the human's comments in the Delta thread (not typed into this yak). Direction: "Groovy!" (render to PNG, cache, embed a font). toque attached ("Got it, just mapped that in for you"). Binary cost: "Oh yeah, that's fine. Binaries are getting huge these days anyway." Cache in `$XDG_CACHE_HOME/yaks/` keyed by content hash and render size: "Yup, that sounds perfect." Wider font subset: "Maybe a follow-up yak for this?" (filed as yaks-4f4d).
+Recorded by the yakherd from the human's comments in the Delta thread (not typed into this yak). Direction: "Groovy!" (render to PNG, cache, embed a font). toque attached ("Got it, just mapped that in for you"). Binary cost: "Oh yeah, that's fine. Binaries are getting huge these days anyway." Cache in `$XDG_CACHE_HOME/yaks/` keyed by content hash and render size: "Yup, that sounds perfect." Wider font subset: "Maybe a follow-up yak for this?" (filed as [yaks-4f4d](/yaks/yaks/4f/yaks-4f4d.md)).
 
 #### 2026-10-22T22:12:53Z
 
@@ -226,11 +226,11 @@ Home is toque behind a cargo feature; yaks consumes it. Briefing a worker for th
 
 *delta:Add basic image attachment rendering*
 
-Claim (yakherd, thread of yaks-4305), reshaped by the human's answers: Owner of the toque half: `toque-1`. The yak is two pieces in two repos; this claim is piece 1.
+Claim (yakherd, thread of [yaks-4305](/yaks/yaks/43/yaks-4305.md)), reshaped by the human's answers: Owner of the toque half: `toque-1`. The yak is two pieces in two repos; this claim is piece 1.
 
 **Piece 1 (toque, worktree `toque`, branch main):** a rasterizer with embedded fonts, behind a cargo feature `png` (default OFF so toque stays light for users who only want text and svg snapshots).
 - `toque::rasterize_svg(svg: &[u8]) -> Option<Raster>` with `Raster { width: u32, height: u32, rgba: Vec<u8> }` (straight RGBA8), and `toque::svg_to_png(svg: &[u8]) -> Option<Vec<u8>>`, and `toque::render_to_png(app, w, h) -> Option<Vec<u8>>` (render_to_svg then svg_to_png). No `image` crate dependency in toque: yaks wraps `Raster` itself.
-- Fonts are embedded (no system fonts at all, so a frame renders the same on every machine): the five files already committed under `assets/fonts/` (DejaVu Sans Mono regular + bold, Noto Color Emoji COLRv1, subset to today's glyphs; licenses beside them). The wider subset is a separate yak (yaks-4f4d); structure the code so swapping the font files needs no code change.
+- Fonts are embedded (no system fonts at all, so a frame renders the same on every machine): the five files already committed under `assets/fonts/` (DejaVu Sans Mono regular + bold, Noto Color Emoji COLRv1, subset to today's glyphs; licenses beside them). The wider subset is a separate yak ([yaks-4f4d](/yaks/yaks/4f/yaks-4f4d.md)); structure the code so swapping the font files needs no code change.
 - The two svg writer fixes svg-1 found, ALWAYS on (not feature-gated; they make Chrome and resvg agree): `xml:space="preserve"` on each `<text>` (resvg ignores `white-space:pre` from CSS; keep the CSS rule too, Chrome needs it), and `fill-opacity:.6` instead of `opacity:.6` for DIM (resvg ignores `opacity` on `<tspan>`; Chrome honours both).
 - Proof the writer fix does not regress Chrome: rasterize one frame with headless Chrome before and after (recipe in the yaks repo's docs/tui.md) and say that they match.
 - Source for the resvg usage and the font loading: the spike commit `22b384949066a86781841ed0d49780c080cc4b36` in the `yaks` worktree (`git -C <yaks worktree> show 22b3849:src/tui/imageview.rs`: `embedded_fonts`, `rasterize_svg`), resvg 0.48 with `text` only (the spike measured that COLRv1 emoji need no `raster-images`).
@@ -259,7 +259,7 @@ Decision: PNG encoding via resvg's re-exported `tiny_skia::Pixmap::encode_png` (
 
 Decision: the color-emoji test draws 🐑 and ⭐ and asserts a non-gray pixel. Noto's 🐑 is white/gray (max channel spread 4 over the glyph), so 🐑 alone cannot prove color; ⭐ (in the subset) does. The test also asserts the db holds exactly the 3 embedded faces.
 
-Decision: the test frame uses ─│─ not ┌┐: the subset has U+2500/2502/2503/253c only, no corners, so toque frames with box corners (┌ └ ┐ ┘, rounded) render those blank today (visible as missing corners in resvg-after-writer-fix.png). This is for yaks-4f4d (wider subset) and is the one surprising thing: the claim said the subset covers the docs' glyphs, but Chrome-vs-resvg of my frame shows missing corners; the docs/assets svgs use only lines. 
+Decision: the test frame uses ─│─ not ┌┐: the subset has U+2500/2502/2503/253c only, no corners, so toque frames with box corners (┌ └ ┐ ┘, rounded) render those blank today (visible as missing corners in resvg-after-writer-fix.png). This is for [yaks-4f4d](/yaks/yaks/4f/yaks-4f4d.md) (wider subset) and is the one surprising thing: the claim said the subset covers the docs' glyphs, but Chrome-vs-resvg of my frame shows missing corners; the docs/assets svgs use only lines. 
 
 Decision: `rasterize_svg` returns `Raster` with `take_demultiplied` straight RGBA; `render_pixmap` is shared by it and `svg_to_png`, fontdb built once in a `OnceLock`.
 
@@ -273,7 +273,7 @@ Decision: `rasterize_svg` returns `Raster` with `take_demultiplied` straight RGB
 
 *toque-1*
 
-Correction (toque-1): my last note said the docs/assets svgs use only lines. Wrong for toque's own `docs/assets/yaks-session-{1,2,3}.svg`: they contain box corners/joins (┌ ┐ └ ┘ ├ ┤ etc.; grep counts 1-33 per glyph). The embedded subset (spiked against yaks's 22 docs/assets, not toque's 3) has no corners or joins, so `render_to_png` of those frames draws them blank. Attachments are not affected by this commit, but yaks-4f4d (wider subset) should be treated as needed, not optional, before the viewer shows toque frames: include all of Box Drawing U+2500-257F.
+Correction (toque-1): my last note said the docs/assets svgs use only lines. Wrong for toque's own `docs/assets/yaks-session-{1,2,3}.svg`: they contain box corners/joins (┌ ┐ └ ┘ ├ ┤ etc.; grep counts 1-33 per glyph). The embedded subset (spiked against yaks's 22 docs/assets, not toque's 3) has no corners or joins, so `render_to_png` of those frames draws them blank. Attachments are not affected by this commit, but [yaks-4f4d](/yaks/yaks/4f/yaks-4f4d.md) (wider subset) should be treated as needed, not optional, before the viewer shows toque frames: include all of Box Drawing U+2500-257F.
 
 #### 2026-10-22T22:19:01Z
 
@@ -281,7 +281,7 @@ Correction (toque-1): my last note said the docs/assets svgs use only lines. Wro
 
 Piece 1 done (yakherd, verified): toque `main` in the thread's toque worktree is at 240eb5f (fonts 4108e52, then toque-1's rasterizer, a clean fast-forward). NOT pushed to origin. I re-ran both gates myself: `cargo test` 13 lib + 1 doc, and `cargo test --features png` 16 lib + 1 doc, all pass. Read src/raster.rs and the src/svg.rs diff: matches the claim (`xml:space="preserve"` on each `<text>`; `fill-opacity:.6` for DIM; CSS rule kept for Chrome). toque-1 compared Chrome before and after the writer change: 383 of 45,568 px differ, all in the DIM row, max 2/255 per channel, 0 with `-fuzz 2%`.
 
-Correction to a worker finding: toque-1 wrote that toque's own docs/assets use box corners. I counted U+2500-257F in toque's `docs/assets/*.svg` and found only U+2502; the yaks repo's docs use U+2500, 2502, 2503 and 253c. The gap is real regardless: the embedded subset has only those four box glyphs, so `┌ ┐ └ ┘ ├ ┤ ┬ ┴` and the rounded corners (every ratatui `Block` border) render blank in a toque PNG. yaks-4f4d (wider subset) must land before toque is published or yaks shows any app's frames.
+Correction to a worker finding: toque-1 wrote that toque's own docs/assets use box corners. I counted U+2500-257F in toque's `docs/assets/*.svg` and found only U+2502; the yaks repo's docs use U+2500, 2502, 2503 and 253c. The gap is real regardless: the embedded subset has only those four box glyphs, so `┌ ┐ └ ┘ ├ ┤ ┬ ┴` and the rounded corners (every ratatui `Block` border) render blank in a toque PNG. [yaks-4f4d](/yaks/yaks/4f/yaks-4f4d.md) (wider subset) must land before toque is published or yaks shows any app's frames.
 
 Piece 2 (yaks: `ImageView` through `toque::rasterize_svg`, the XDG PNG cache, drop the spike's resvg) cannot be committed until toque is on origin: yaks pins it as a git dependency and a path dependency must never be committed. That push is the human's call (asked).
 
@@ -293,7 +293,7 @@ asked: needs human
 
 Piece 1 (toque) is done and verified in the toque worktree (240eb5f, not pushed). Two things for you:
 
-1. Order. yaks consumes toque as a git dependency, so piece 2 (the svg viewer in yaks) is blocked until toque is pushed. Before that, the font subset needs widening (yaks-4f4d): right now every box-drawing corner and join renders blank, which any ratatui `Block` border uses. My lean: do yaks-4f4d first (it is mostly regenerating the font files plus a script, small), push toque once, then do piece 2. Alternative: push toque now and widen later, accepting blank corners in the viewer until then.
+1. Order. yaks consumes toque as a git dependency, so piece 2 (the svg viewer in yaks) is blocked until toque is pushed. Before that, the font subset needs widening ([yaks-4f4d](/yaks/yaks/4f/yaks-4f4d.md)): right now every box-drawing corner and join renders blank, which any ratatui `Block` border uses. My lean: do [yaks-4f4d](/yaks/yaks/4f/yaks-4f4d.md) first (it is mostly regenerating the font files plus a script, small), push toque once, then do piece 2. Alternative: push toque now and widen later, accepting blank corners in the viewer until then.
 2. Pushing toque to `origin/main` is yours: say "push toque" and I will (or push it yourself).
 
 #### 2026-10-23T01:45:26Z
@@ -308,7 +308,7 @@ verify: `cargo test --workspace` -> PASS (exit 0)
 
 Piece 2 done (yakherd): committed in the thread clone as 67122a0 (on ea538c8); not pushed to the user's `main`. toque was pushed to origin by the human's go-ahead ("push the toque changes, main is fine"): origin/main is 240eb5f; yaks pins it (Cargo.lock) with `features = ["png"]`.
 
-`yaks verify yaks-4e9c`: PASS (`cargo test --workspace`, 732 in the bin). With my own release build: an attached `tui-detail.svg` opens in the viewer as `image 826x632`, written to `$XDG_CACHE_HOME/yaks/svg/1-<hash>.png`, and the second open reads the cache. Viewed the cached PNG next to Chrome's render of the same svg: text, color emoji, dimming and the `Needs:` column all match; differences are only the font (DejaVu vs Menlo) and Noto vs Apple emoji art. The box-drawing rule under the title is missing in the resvg render and the separators in the comment headers are short: the embedded subset has no U+2500-ish coverage beyond four glyphs (yaks-4f4d).
+`yaks verify yaks-4e9c`: PASS (`cargo test --workspace`, 732 in the bin). With my own release build: an attached `tui-detail.svg` opens in the viewer as `image 826x632`, written to `$XDG_CACHE_HOME/yaks/svg/1-<hash>.png`, and the second open reads the cache. Viewed the cached PNG next to Chrome's render of the same svg: text, color emoji, dimming and the `Needs:` column all match; differences are only the font (DejaVu vs Menlo) and Noto vs Apple emoji art. The box-drawing rule under the title is missing in the resvg render and the separators in the comment headers are short: the embedded subset has no U+2500-ish coverage beyond four glyphs ([yaks-4f4d](/yaks/yaks/4f/yaks-4f4d.md)).
 
 What changed: `ImageView` and `build_inline` decode through `decode_attachment`, which sends `.svg` (up to 4 MiB) through `toque::svg_to_png` and a content-addressed PNG cache (`cache::svg_png_path_in`, `SVG_RENDER_GEN` bumped when toque's output changes); a malformed svg falls back to the OS opener. The cache is off under `cargo test`. Docs: `docs/tui.md` (a new "Svg attachments" paragraph; the Chrome recipe is now "the faithful lever, not the only one"), `AGENTS.md`, the `?` help line (snapshot unchanged).
 
@@ -316,7 +316,7 @@ Decision (yakherd): the cache key is a hash of the svg's CONTENT only, plus a re
 
 Decision: no size limit on the cache directory (a PNG per distinct svg ever opened; a frame is ~70 KB). If it grows noticeably, prune by age: a follow-up, not now.
 
-Decision: svg inside an inline-image paragraph also works (same decoder), since `image_slot` reads dimensions with `image::ImageReader`, which cannot read an svg: so an svg stays a link row inline even though the viewer opens it. Not fixed here; noted for yaks-0bf0 follow-up.
+Decision: svg inside an inline-image paragraph also works (same decoder), since `image_slot` reads dimensions with `image::ImageReader`, which cannot read an svg: so an svg stays a link row inline even though the viewer opens it. Not fixed here; noted for [yaks-0bf0](/yaks/yaks/0b/yaks-0bf0.md) follow-up.
 
 Not verified: that the shared cache behaves with two yaks processes writing the same file at once (a plain write: a torn file would fail decode and re-render next time; not exercised).
 

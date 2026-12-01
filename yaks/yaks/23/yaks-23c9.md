@@ -14,7 +14,7 @@ tags:
 - search
 ---
 
-Section 8 of [the design](/doks/design/one-document-model.md#8-queries-and-search): one query tree (text terms, phrases, `-word`, field scopes, `--where` operators, relations ready/tangled/parent-of) and one matcher (NFC, case folding, accent folding with offset maps via `unicode-normalization` / `unicode-segmentation`; identifier-aware tokens). Behind `--search`, `find`, `list --kind/--where`, `bulk` on any kind, `dok query`, the TUI `/`, pickers and completion. A dotted `--where` path is an error (from yaks-dca5). Absorbs yaks-71c2. Runs by scanning until the index lands.
+Section 8 of [the design](/doks/design/one-document-model.md#8-queries-and-search): one query tree (text terms, phrases, `-word`, field scopes, `--where` operators, relations ready/tangled/parent-of) and one matcher (NFC, case folding, accent folding with offset maps via `unicode-normalization` / `unicode-segmentation`; identifier-aware tokens). Behind `--search`, `find`, `list --kind/--where`, `bulk` on any kind, `dok query`, the TUI `/`, pickers and completion. A dotted `--where` path is an error (from [yaks-dca5](/yaks/yaks/dc/yaks-dca5.md)). Absorbs [yaks-71c2](/yaks/yaks/71/yaks-71c2.md). Runs by scanning until the index lands.
 
 #### 2026-11-27T02:43:26Z
 
@@ -28,13 +28,13 @@ moved: hairy -> shaving
 
 Claim (yakherd `herd-unify`). Owner: worker `qtree-1` (claude-opus-5-5: the shared query engine), base `1a1bed82`.
 
-Scope: [design section 8](/doks/design/one-document-model.md#8-queries-and-search) over the landed pieces: the matcher core (`src/matcher/`, yaks-7d41) and the substrate (`Document`, `Task` over `Fields`, yaks-8fb0).
+Scope: [design section 8](/doks/design/one-document-model.md#8-queries-and-search) over the landed pieces: the matcher core (`src/matcher/`, [yaks-7d41](/yaks/yaks/7d/yaks-7d41.md)) and the substrate (`Document`, `Task` over `Fields`, [yaks-8fb0](/yaks/yaks/8f/yaks-8fb0.md)).
 
-- One query tree over documents of every kind: text terms through the matcher; field predicates with the `--where` operators (`=`, `~`, `<` `<=` `>` `>=`, `!`, empty = missing) for any frontmatter key; the yak relations (ready, tangled, parent-of, needs) and status/type/priority/tag/herd/source as shorthand for field predicates. A dotted `--where` path is an error (from yaks-dca5).
-- Wire it into: `--search` and the shared filter flags (`FilterSpec` becomes a builder of the tree), `yaks search`, `yaks find` (word/phrase matching through the matcher, `--regex` stays line-based), `dok query`, `list --kind <k>` and `list --where` (any kind), `bulk` on any kind's fields, the TUI `/` (`tree::query_matches`) and the pickers' ranking (`tui/fuzzy.rs`). Runs by scanning; the index (yaks-9bcd, worker `index-1`) plugs in later behind the same API.
+- One query tree over documents of every kind: text terms through the matcher; field predicates with the `--where` operators (`=`, `~`, `<` `<=` `>` `>=`, `!`, empty = missing) for any frontmatter key; the yak relations (ready, tangled, parent-of, needs) and status/type/priority/tag/herd/source as shorthand for field predicates. A dotted `--where` path is an error (from [yaks-dca5](/yaks/yaks/dc/yaks-dca5.md)).
+- Wire it into: `--search` and the shared filter flags (`FilterSpec` becomes a builder of the tree), `yaks search`, `yaks find` (word/phrase matching through the matcher, `--regex` stays line-based), `dok query`, `list --kind <k>` and `list --where` (any kind), `bulk` on any kind's fields, the TUI `/` (`tree::query_matches`) and the pickers' ranking (`tui/fuzzy.rs`). Runs by scanning; the index ([yaks-9bcd](/yaks/yaks/9b/yaks-9bcd.md), worker `index-1`) plugs in later behind the same API.
 - Search covers frontmatter too, and `search` stops hiding dead yaks only where the design says (keep `--all` semantics for list-like commands; say what you chose in a `Decision:` note).
 
-You own: `src/filter.rs`, `src/find.rs`, a new query module, the `--where` matcher in `src/doks.rs` (`matches`/`value_matches`), the `FilterFlags`, `List`, `Search`, `Find`, `Bulk` and `dok query` regions of `src/main.rs`, `tui/tree.rs::query_matches`, `tui/fuzzy.rs` ranking. Not: tags normalization, schemas, rendering (worker `kindreg-1`), the index (`index-1`). Absorbs yaks-71c2 and yaks-323b (`session list --since` as a query): shear those with yours if done.
+You own: `src/filter.rs`, `src/find.rs`, a new query module, the `--where` matcher in `src/doks.rs` (`matches`/`value_matches`), the `FilterFlags`, `List`, `Search`, `Find`, `Bulk` and `dok query` regions of `src/main.rs`, `tui/tree.rs::query_matches`, `tui/fuzzy.rs` ranking. Not: tags normalization, schemas, rendering (worker `kindreg-1`), the index (`index-1`). Absorbs [yaks-71c2](/yaks/yaks/71/yaks-71c2.md) and [yaks-323b](/yaks/yaks/32/yaks-323b.md) (`session list --since` as a query): shear those with yours if done.
 
 Evidence: tests per operator, relation and kind; the search inconsistencies from the design pass fixed and shown (`find cafe` finds `café`; `--tag TUI` vs `tui` per the tag rules kinds-1 sets, or a note; a phrase across a line break; `search` sees frontmatter); docs (`docs/cli.md`, clap help, the `yaks` and `yaks-research` skills' query text, `docs/tui.md` for `/`). Gate `cargo test -p yaks`, fmt. Judge: the yakherd.
 
@@ -83,7 +83,7 @@ Rejected: all scopes as word matches (then `tag:ui` would match `ui-design` but 
 
 *qtree-1*
 
-Decision: `--where key=x` equality and `!x` fold case and accents (NFC, case and accent folding, the matcher's normalize); before, `dok query --where` was byte-exact while `~` ignored case. `--tag TUI` now finds `tui` through the same rule; tag normalization on write stays kindreg-1's (yaks-362d). Comparisons (`<` `<=` `>` `>=`) are unchanged: numeric when both sides parse, else plain text order.
+Decision: `--where key=x` equality and `!x` fold case and accents (NFC, case and accent folding, the matcher's normalize); before, `dok query --where` was byte-exact while `~` ignored case. `--tag TUI` now finds `tui` through the same rule; tag normalization on write stays kindreg-1's ([yaks-362d](/yaks/yaks/36/yaks-362d.md)). Comparisons (`<` `<=` `>` `>=`) are unchanged: numeric when both sides parse, else plain text order.
 
 Rejected: keep equality exact (then `--tag TUI` finds nothing, the bug in the design pass); fold comparisons too (dates and numbers do not need it, and folding would change ordering of mixed-case text in surprising ways).
 
@@ -93,7 +93,7 @@ Rejected: keep equality exact (then `--tag TUI` finds nothing, the bug in the de
 
 Decision: `--where` keys are canonical: lowercased, and aliases folded (`tag`/`label`/`labels` are `tags`, `depends`/`deps` are `depends_on`, `pr` is `prs`), and `kind`, `type`, `herd`, `path` resolve per kind (a yak's `type` is its type; a dok's `type` defaults to `note`; `kind` is yak/dok/session/source, singular or plural). A dotted key (`a.b=x`) is an error ("fields are flat"), as is a key that is not a field name; a map-valued field has no values (`key=` matches it, `key=~x` does not).
 
-Rejected: silently matching nothing for a dotted key (yaks-dca5's complaint).
+Rejected: silently matching nothing for a dotted key ([yaks-dca5](/yaks/yaks/dc/yaks-dca5.md)'s complaint).
 
 #### 2026-11-30T03:05:48Z
 
@@ -115,7 +115,7 @@ Rejected: a separate `dok bulk` (one more verb per kind is what the design remov
 
 *qtree-1*
 
-Decision: `session list --since <date>` (absorbs yaks-323b) is `--where day=>=<date>` on the one tree, reviewed or not (combine with `--unreviewed`); it also takes `--where`. A duration (`7d`) counts back from now.
+Decision: `session list --since <date>` (absorbs [yaks-323b](/yaks/yaks/32/yaks-323b.md)) is `--where day=>=<date>` on the one tree, reviewed or not (combine with `--unreviewed`); it also takes `--where`. A duration (`7d`) counts back from now.
 
 #### 2026-11-30T03:59:08Z
 
@@ -145,14 +145,14 @@ Summary (qtree-1): one query tree behind every search and filter.
 
 - `src/query.rs` (new): `Node` (text through the matcher, `Where` field predicates with the `--where` operators, relations ready/tangled/needs/due/run-on/parent-of/live, `Not`/`And`/`Or`), `Subject` for yaks, doks, sessions, sources and TUI rows, `text()` compiling a query string (shorthand scopes become `Where` equalities), `Rank`, `load_docs`.
 - `FilterSpec` (`src/filter.rs`) is a builder of the tree (`content`, `scope`, `node`; new `wheres`); `mask`/`matches` evaluate it.
-- CLI: `--where` on the shared filter flags; `list --kind`, `search --kind` (matcher, ranked, dead included); `find` through the matcher (`--regex`/`--case-sensitive` stay line-based); `dok query` on the tree (the old `doks::matches`/`value_matches` removed); `bulk --kind dok`, `bulk --set/--unset`; `session list --since/--where` (closes yaks-323b).
+- CLI: `--where` on the shared filter flags; `list --kind`, `search --kind` (matcher, ranked, dead included); `find` through the matcher (`--regex`/`--case-sensitive` stay line-based); `dok query` on the tree (the old `doks::matches`/`value_matches` removed); `bulk --kind dok`, `bulk --set/--unset`; `session list --since/--where` (closes [yaks-323b](/yaks/yaks/32/yaks-323b.md)).
 - TUI: `tree::query_matches` and the picker ranking (`tui/fuzzy.rs`) use the same query, as-you-type. Matcher gains a lazy `Query::is_match` and a rough-fold prefilter so the TUI stays as fast as before (numbers in the performance note).
 - Tests: `query.rs` unit tests per operator, key, relation and kind; `tree.rs` and `matcher/search.rs` tests; `tests/query.rs` end to end; `tests/find.rs` updated for whole words.
 - Docs: `docs/cli.md` (new Queries section, filter flags, list, search, find, dok query, bulk, session list), `docs/tui.md` (`/`, `#` picker), `README.md`, the `yaks`, `yaks-research`, `yaks-upkeep` skills, clap help.
 
 Evidence: [query-evidence.md](yaks-23c9/query-evidence.md) (the design pass's cases, run on a scratch farm: `find cafe` finds `café`, a phrase across a line break, `search` sees `source:`, `--tag tui` finds `TUI`, `tag:ui` is equality, dotted `--where` errors), the TUI frame above, `yaks verify` PASS, `cargo fmt --check` clean.
 
-Not done here: yaks-71c2's "a field may specialise its tokenizer" (the identifier tokens already cover `issues/123` → `123`; `source:123` works). Tag normalization on write is kindreg-1's (yaks-362d); this change only folds case and accents when comparing.
+Not done here: [yaks-71c2](/yaks/yaks/71/yaks-71c2.md)'s "a field may specialise its tokenizer" (the identifier tokens already cover `issues/123` → `123`; `source:123` works). Tag normalization on write is kindreg-1's ([yaks-362d](/yaks/yaks/36/yaks-362d.md)); this change only folds case and accents when comparing.
 
 #### 2026-11-30T04:10:32Z
 
@@ -170,14 +170,14 @@ One query language everywhere: --search, yaks search, yaks find, the TUI / and p
 
 *herd-unify · kind: landed · commit: 6f71fda4f49b06892b8c0f3bdc7a12847e225b06 · source: 449983efdb071162cf60eb1e9950161f149edf98 · branch: main*
 
-landed: [6f71fda4](https://github.com/joelgwebber/yaks/commit/6f71fda4f49b06892b8c0f3bdc7a12847e225b06) yaks-23c9: one query tree and one matcher behind --search, --where, search, find, dok query, list/search --kind, bulk --kind dok, session list --since, the TUI / and the pickers
+landed: [6f71fda4](https://github.com/joelgwebber/yaks/commit/6f71fda4f49b06892b8c0f3bdc7a12847e225b06) [yaks-23c9](/yaks/yaks/23/yaks-23c9.md): one query tree and one matcher behind --search, --where, search, find, dok query, list/search --kind, bulk --kind dok, session list --since, the TUI / and the pickers
 
 #### 2026-11-30T04:19:59Z
 
 *herd-unify*
 
-Landed as `6f71fda4` (herd-unify), merged cleanly with yaks-362d and the index slice. The one-line additions to `tui/drawer.rs` and `tui/views_store.rs` (the new `wheres` field) are accepted.
+Landed as `6f71fda4` (herd-unify), merged cleanly with [yaks-362d](/yaks/yaks/36/yaks-362d.md) and the index slice. The one-line additions to `tui/drawer.rs` and `tui/views_store.rs` (the new `wheres` field) are accepted.
 
-Coordinator check with its own build: full gate 1737 passed / 0 failed, fmt clean. On a copy of the real farm: `find cafe` finds `café`; a quoted phrase matches across a line break; `search edtui/pull/71` finds yaks-37be through `source:`; `--tag TUI` finds 191; `list --kind dok --where tags=design` lists the design doks; a dotted `--where` errors with a clear message; `bulk --kind dok` dry-runs over 13 doks. `search` x3 in 0.2 s, TUI `/` typing within normal startup time. Installed.
+Coordinator check with its own build: full gate 1737 passed / 0 failed, fmt clean. On a copy of the real farm: `find cafe` finds `café`; a quoted phrase matches across a line break; `search edtui/pull/71` finds [yaks-37be](/yaks/yaks/37/yaks-37be.md) through `source:`; `--tag TUI` finds 191; `list --kind dok --where tags=design` lists the design doks; a dotted `--where` errors with a clear message; `bulk --kind dok` dry-runs over 13 doks. `search` x3 in 0.2 s, TUI `/` typing within normal startup time. Installed.
 
 Behaviour changes to call out in the release: `find`/`search` match whole words (and identifier parts), not substrings; `--where` equality ignores case and accents.

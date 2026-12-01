@@ -12,7 +12,7 @@ tags:
 - doks
 ---
 
-Part of yaks-1151. Establish, with evidence, which link forms render and navigate correctly when a farm branch is browsed on GitHub, GitLab, Gitea/Forgejo, Bitbucket and Azure DevOps, so the link-form decision rests on facts.
+Part of [yaks-1151](/yaks/yaks/11/yaks-1151.md). Establish, with evidence, which link forms render and navigate correctly when a farm branch is browsed on GitHub, GitLab, Gitea/Forgejo, Bitbucket and Azure DevOps, so the link-form decision rests on facts.
 
 [linkhost-evidence](yaks-7d13/linkhost-evidence.md)
 
@@ -45,7 +45,7 @@ Raw output: [linkhost-evidence.md](yaks-7d13/linkhost-evidence.md). GitHub resul
 ### Specific answers
 
 - **The note heading slug.** `## ▸ 2026-11-04T22:13:03Z [actor]` gives `-2026-11-04t221303z-actor`. Today notes are paragraphs, not headings, so they have **no anchor on any host**. A stable target would be `<a id="n-20261104t221303z"></a>` (lowercase, no colons). It works on GitHub and Gitea, but GitLab strips it. A heading such as `#### 2026-11-04T22:13:03Z` slugs to `20261104t221303z` on GitHub, GitLab and Gitea, but ADO gives a different slug, and it changes the on-disk format.
-- **Ref preservation.** On GitHub, a `/x` link viewed at `blob/<sha>/...` stays at that sha (verified on yaks-0079). Root-absolute links therefore pin correctly when someone reads a pinned farm commit.
+- **Ref preservation.** On GitHub, a `/x` link viewed at `blob/<sha>/...` stays at that sha (verified on [yaks-0079](/yaks/yaks/00/yaks-0079.md)). Root-absolute links therefore pin correctly when someone reads a pinned farm commit.
 - **A README at the farm root.** GitHub renders `README.md` in any directory listing (verified: `tree/main/docs` carries a `readme` payload). Today `tree/yaks` shows only `.gitattributes` and `.yaks/`, so nothing useful appears. A `README.md` at the branch root would be the landing page for `tree/yaks`.
 - **Large directories.** This farm has 881 files, which is fine. A farm with about 10k yaks gets a truncated listing, though each file still opens by URL. With no code search on that branch, readers can only find yaks through an index page. A committed generated index conflicts with the "any index is derived" invariant, so it needs a decision. Fanning out by status breaks the one-stable-path rule. An id-prefix fan-out (`yaks/1a/…`) keeps paths stable but changes the link form.
 

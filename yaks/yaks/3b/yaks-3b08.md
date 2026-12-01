@@ -16,7 +16,7 @@ Found in the design pass for the one document model (the parent). Reproduced in 
 
 ## The regression
 
-Schema 9 stores a yak link as `/<herd>/yaks/<id>.md`, and yaks-ca59 (`fd35a6e4`, `4f09d2d2`, on local `main`, **not pushed**) makes every writer canonicalise to it. `refs::scan` tokenizes `[a-z0-9.-]`, so `zz-a8f6.md` is one token and never equals the id. With that build, `create --description "see [x](zz-95ad)"` stores the path, and then `refs <target> --incoming` and `refs <src>` both print nothing. The TUI backrefs (`backrefs_in`) and `rename` read the same way. Don't push `main` before this is fixed.
+Schema 9 stores a yak link as `/<herd>/yaks/<id>.md`, and [yaks-ca59](/yaks/yaks/ca/yaks-ca59.md) (`fd35a6e4`, `4f09d2d2`, on local `main`, **not pushed**) makes every writer canonicalise to it. `refs::scan` tokenizes `[a-z0-9.-]`, so `zz-a8f6.md` is one token and never equals the id. With that build, `create --description "see [x](zz-95ad)"` stores the path, and then `refs <target> --incoming` and `refs <src>` both print nothing. The TUI backrefs (`backrefs_in`) and `rename` read the same way. Don't push `main` before this is fixed.
 
 ## Rewriter coverage today
 
@@ -148,9 +148,9 @@ Shape of the fix:
 
 Evidence:
 
-- `tests/relocate.rs`, 6 tests, one per rewriter plus refs, each across every link form and file kind. All 6 fail on base `4f09d2d2` ([matrix-on-base-4f09d2d2.txt](/yaks/yaks/yaks-3b08/matrix-on-base-4f09d2d2.txt)) and pass now. There are also 5 engine unit tests in `relocate::tests`.
-- Farm copy ([farm-copy-check.txt](/yaks/yaks/yaks-3b08/farm-copy-check.txt)): `rename yaks-38dc yaks-f0f0` rewrote 31 files, then renamed back. `doctor` shows the same 3 pre-existing issues before, after and after-back. The only leftover `yaks-38dc` text is GitHub blob URLs in a CHANGELOG attachment, which are not farm links.
-- TUI `B` frame: ![backrefs](/yaks/yaks/yaks-3b08/backrefs-path-link.png). Yaks 0.0.41 shows 1 match on the same farm; this build shows 2.
+- `tests/relocate.rs`, 6 tests, one per rewriter plus refs, each across every link form and file kind. All 6 fail on base `4f09d2d2` ([matrix-on-base-4f09d2d2.txt](/yaks/yaks/3b/yaks-3b08/matrix-on-base-4f09d2d2.txt)) and pass now. There are also 5 engine unit tests in `relocate::tests`.
+- Farm copy ([farm-copy-check.txt](/yaks/yaks/3b/yaks-3b08/farm-copy-check.txt)): `rename yaks-38dc yaks-f0f0` rewrote 31 files, then renamed back. `doctor` shows the same 3 pre-existing issues before, after and after-back. The only leftover `yaks-38dc` text is GitHub blob URLs in a CHANGELOG attachment, which are not farm links.
+- TUI `B` frame: ![backrefs](/yaks/yaks/3b/yaks-3b08/backrefs-path-link.png). Yaks 0.0.41 shows 1 match on the same farm; this build shows 2.
 - Gate: `cargo test -p yaks` passed (1605 passed, 0 failed), recorded by `yaks verify`. `cargo fmt --check` is clean.
 - Docs: `docs/cli.md` gains a "Moving things keeps links right" section and updated `refs`/`rename`/`rename-herd`/`mv`/`promote`/`rename-attachment` text. Also updated: README `refs` row, `yaks` skill Links paragraph, clap `--help` for `refs`, `rename`, `rename-herd`, `mv`.
 
@@ -187,7 +187,7 @@ refs, refs --incoming and the TUI backrefs see path-form yak links; rename, rena
 
 *herd-unify · kind: landed · commit: 4c91ebbf4a8fa814ed358000e7f541658d861c2f · source: fb8b0cffbf1109c7ab9777852d9e45775153084d · branch: main*
 
-landed: [4c91ebbf](https://github.com/joelgwebber/yaks/commit/4c91ebbf4a8fa814ed358000e7f541658d861c2f) yaks-3b08: one rewrite engine (src/relocate.rs) for rename, rename-herd, mv, promote and rename-attachment; refs and backrefs read yak links in every form
+landed: [4c91ebbf](https://github.com/joelgwebber/yaks/commit/4c91ebbf4a8fa814ed358000e7f541658d861c2f) [yaks-3b08](/yaks/yaks/3b/yaks-3b08.md): one rewrite engine (src/relocate.rs) for rename, rename-herd, mv, promote and rename-attachment; refs and backrefs read yak links in every form
 
 #### 2026-11-29T20:41:16Z
 

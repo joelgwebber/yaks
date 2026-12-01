@@ -43,15 +43,15 @@ moved: shaving -> shorn
 
 Core layer complete on `wiki`. Every child is shorn:
 
-- fields (yaks-1f34)
-- schema 7 (yaks-37da)
-- pages (yaks-9af0)
-- links and peek (yaks-101d)
-- per-change commits (yaks-a838)
-- sources (yaks-2c42)
-- schemas (yaks-8e75)
-- merge driver and `yaks conflicts` (yaks-4c8c)
-- attach encoding (yaks-fd7a)
-- `yaks weight`/`yaks lfs` (yaks-2b68)
+- fields ([yaks-1f34](/yaks/yaks/1f/yaks-1f34.md))
+- schema 7 ([yaks-37da](/yaks/yaks/37/yaks-37da.md))
+- pages ([yaks-9af0](/yaks/yaks/9a/yaks-9af0.md))
+- links and peek ([yaks-101d](/yaks/yaks/10/yaks-101d.md))
+- per-change commits ([yaks-a838](/yaks/yaks/a8/yaks-a838.md))
+- sources ([yaks-2c42](/yaks/yaks/2c/yaks-2c42.md))
+- schemas ([yaks-8e75](/yaks/yaks/8e/yaks-8e75.md))
+- merge driver and `yaks conflicts` ([yaks-4c8c](/yaks/yaks/4c/yaks-4c8c.md))
+- attach encoding ([yaks-fd7a](/yaks/yaks/fd/yaks-fd7a.md))
+- `yaks weight`/`yaks lfs` ([yaks-2b68](/yaks/yaks/2b/yaks-2b68.md))
 
 Each was verified with `cargo test --workspace`; the last run had 926 passing.

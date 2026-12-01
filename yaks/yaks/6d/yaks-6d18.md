@@ -73,7 +73,7 @@ No user-facing change.
 
 *herd-unify · kind: landed · commit: ac9523cc6d0248fe173f24f11ba708d4663d8013 · source: 109dc9aa8b6e72de67c817cc450db1161b268142 · branch: main*
 
-landed: [ac9523cc](https://github.com/joelgwebber/yaks/commit/ac9523cc6d0248fe173f24f11ba708d4663d8013) yaks-6d18: tests set XDG_CACHE_HOME on every yaks run so the index cache stays out of the real cache dir
+landed: [ac9523cc](https://github.com/joelgwebber/yaks/commit/ac9523cc6d0248fe173f24f11ba708d4663d8013) [yaks-6d18](/yaks/yaks/6d/yaks-6d18.md): tests set XDG_CACHE_HOME on every yaks run so the index cache stays out of the real cache dir
 
 #### 2026-11-30T20:58:10Z
 

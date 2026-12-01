@@ -21,11 +21,11 @@ moved: hairy -> shaving
 
 *delta-lead*
 
-Claim (delta-lead, yakherd). Owner: `kinds-1`. Plan: the latest note on yaks-db07.
+Claim (delta-lead, yakherd). Owner: `kinds-1`. Plan: the latest note on [yaks-db07](/yaks/yaks/db/yaks-db07.md).
 
 **Goal:** canned request kinds, and queueing requests in bulk.
 
-- `yaks request <id> --kind tidy|summarize [--note extra]`: the note recorded under the `requested: needs agent` marker becomes the kind's instruction text, then the extra note (if any) after a blank line. `--kind` or `--note` (or both) are required; a kind is a clap `ValueEnum`. The instruction texts live in one place (e.g. `store::RequestKind::instruction()`), and the plan note on yaks-db07 has the wording intent:
+- `yaks request <id> --kind tidy|summarize [--note extra]`: the note recorded under the `requested: needs agent` marker becomes the kind's instruction text, then the extra note (if any) after a blank line. `--kind` or `--note` (or both) are required; a kind is a clap `ValueEnum`. The instruction texts live in one place (e.g. `store::RequestKind::instruction()`), and the plan note on [yaks-db07](/yaks/yaks/db/yaks-db07.md) has the wording intent:
   - **tidy:** change only the line structure of the body (description and every note) so it renders as intended under CommonMark: blank lines between blocks, lists for run-on facts, fences for pasted output. Never change words, note headers or frontmatter. Edit the yak's file (`yaks path <id>`) directly, since `update --description` replaces the whole body, notes included. Then `pickup` with a one-line note.
   - **summarize:** append one summary note (current state, decisions made, what is left); change nothing else; then `pickup`.
   - Keep each to a few sentences; they show up in the inbox and in the yak.

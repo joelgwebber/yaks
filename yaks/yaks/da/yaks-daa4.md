@@ -11,12 +11,12 @@ tags:
 - tui
 ---
 
-Found while landing yaks-85a6: `cargo test -p yaks docshots -- --ignored` rewrites every SVG in `docs/assets/`, not just the frames a change touches. The checked-in frames predate two changes:
+Found while landing [yaks-85a6](/yaks/yaks/85/yaks-85a6.md): `cargo test -p yaks docshots -- --ignored` rewrites every SVG in `docs/assets/`, not just the frames a change touches. The checked-in frames predate two changes:
 
 - toque's SVG output now writes `fill-opacity` for dim text and `xml:space="preserve"` on each `<text>`, with a different selection background.
 - The tab row: frames still show `🛖 Sheds (2)` where the current TUI shows `📖 Doks (0)` (the Doks tab came in after they were drawn).
 
-yaks-85a6 committed only the four `tui-doks*.svg` it changed. Regenerate the rest in one commit, look at a few rasterized (the `docs/tui.md` recipe), and check each still shows what its `docs/` caption says. Worth doing before the next release, so its docs don't show an older TUI.
+[yaks-85a6](/yaks/yaks/85/yaks-85a6.md) committed only the four `tui-doks*.svg` it changed. Regenerate the rest in one commit, look at a few rasterized (the `docs/tui.md` recipe), and check each still shows what its `docs/` caption says. Worth doing before the next release, so its docs don't show an older TUI.
 
 #### 2026-11-22T16:40:41Z
 
@@ -87,13 +87,13 @@ Correction to the embeds Decision above: all three new frames ARE embedded in do
 
 *herd-files · kind: landed · commit: c763a3939b7198053084cd7928a07d734f70b585 · source: 563697854e4289d562525af87761ed82c9b832e8 · branch: main*
 
-landed: [c763a393](https://github.com/joelgwebber/yaks/commit/c763a3939b7198053084cd7928a07d734f70b585) yaks-daa4: refresh every docshot; add archive-browsing and line-range scenes
+landed: [c763a393](https://github.com/joelgwebber/yaks/commit/c763a3939b7198053084cd7928a07d734f70b585) [yaks-daa4](/yaks/yaks/da/yaks-daa4.md): refresh every docshot; add archive-browsing and line-range scenes
 
 #### 2026-11-22T17:34:00Z
 
 *herd-files*
 
-Landed c763a393 (herd-files). Rasterized and read tui-archive-tree, tui-archive-member, tui-line-range: they show what docs/tui.md says. Filed yaks-7ed9: archive member and directory headers name the farm path (yak/yaks/yak-1a2b/...) where an attachment reads yak-1a2b/file.
+Landed c763a393 (herd-files). Rasterized and read tui-archive-tree, tui-archive-member, tui-line-range: they show what docs/tui.md says. Filed [yaks-7ed9](/yaks/yaks/7e/yaks-7ed9.md): archive member and directory headers name the farm path (yak/yaks/yak-1a2b/...) where an attachment reads yak-1a2b/file.
 
 #### 2026-11-22T17:34:09Z
 

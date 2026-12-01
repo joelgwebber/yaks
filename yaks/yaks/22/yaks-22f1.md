@@ -12,10 +12,10 @@ tags:
 - delta
 ---
 
-Found by Joel (2026-10-06) reading `yaks sheds` from ~/src/yaks after yaks-37fa: the yakherd's own shed (xp49gyb9fg59) shows `who:` with eighteen actors and a farm delta of 21 new and 16 moved yaks, though the shed is only ONE commit ahead of his checkout (`+1 -0`). He asked whether that is a misfire.
+Found by Joel (2026-10-06) reading `yaks sheds` from ~/src/yaks after [yaks-37fa](/yaks/yaks/37/yaks-37fa.md): the yakherd's own shed (xp49gyb9fg59) shows `who:` with eighteen actors and a farm delta of 21 new and 16 moved yaks, though the shed is only ONE commit ahead of his checkout (`+1 -0`). He asked whether that is a misfire.
 
 ## Cause
-yaks-37fa measures a shed from the OLDEST entry of its HEAD reflog (its fork point) whenever that is an ancestor of the shed's HEAD. That is right for a short-lived worker shed (everything since the spawn is the worker's own work) and wrong for a long-lived shed that has been synced with the viewer since it forked. Measured on the real data: the fork point is 23 commits back, the merge-base with the viewer is the viewer's own HEAD, 1 commit back. Everything in between is already in the viewer's history, so it is not "what this shed has that the viewer lacks".
+[yaks-37fa](/yaks/yaks/37/yaks-37fa.md) measures a shed from the OLDEST entry of its HEAD reflog (its fork point) whenever that is an ancestor of the shed's HEAD. That is right for a short-lived worker shed (everything since the spawn is the worker's own work) and wrong for a long-lived shed that has been synced with the viewer since it forked. Measured on the real data: the fork point is 23 commits back, the merge-base with the viewer is the viewer's own HEAD, 1 commit back. Everything in between is already in the viewer's history, so it is not "what this shed has that the viewer lacks".
 
 ## Fix
 The baseline is the NEARER of the two candidates: the validated fork point F and the merge-base M with the viewer. If F is an ancestor of M (M descends from F, i.e. the shed was synced after it forked) use M; otherwise use F (a worker forked from a coordinator whose commits are not ancestors of the viewer's, for instance after a squash landing, has an older or unrelated M, so F wins). If neither can be read, fall back as today.
@@ -23,7 +23,7 @@ The baseline is the NEARER of the two candidates: the validated fork point F and
 - The label (who, shaving) and the farm delta both use the chosen baseline.
 
 ## Evidence
-Tests with temp repos: a shed forked, then merged/synced with the viewer: it shows only what came after the sync (one commit, one note, no old actors); a worker forked from a coordinator while the viewer is unrelated by squash: F still wins and shows only the worker; a shed with no sync behaves exactly as yaks-37fa tests expect; missing/unusable reflog unchanged. A real run from ~/src/yaks: the yakherd's shed shows one new note and the actors who wrote since the sync, not eighteen; every worker shed is unchanged from the 37fa output. Docs parity (docs/cli.md sheds row, README, `.agents/skills/yaks/SKILL.md`, the `Sheds` help).
+Tests with temp repos: a shed forked, then merged/synced with the viewer: it shows only what came after the sync (one commit, one note, no old actors); a worker forked from a coordinator while the viewer is unrelated by squash: F still wins and shows only the worker; a shed with no sync behaves exactly as [yaks-37fa](/yaks/yaks/37/yaks-37fa.md) tests expect; missing/unusable reflog unchanged. A real run from ~/src/yaks: the yakherd's shed shows one new note and the actors who wrote since the sync, not eighteen; every worker shed is unchanged from the 37fa output. Docs parity (docs/cli.md sheds row, README, `.agents/skills/yaks/SKILL.md`, the `Sheds` help).
 
 #### 2026-10-06T22:19:09Z
 
@@ -78,7 +78,7 @@ Decision: a test-setup point worth recording: "sync" means only commits that are
 *nbr-1*
 
 Evidence: real `yaks sheds` from /Users/joel/src/yaks, before (copy of the coordinator's binary) and after (this change's release binary), attached in full as sheds-before.txt / sheds-after.txt. `diff before after` shows only two changes:
-- the yakherd's shed xp49gyb9fg59 (HEAD 93b3fb9, +3 -0): before `who:` 18 actors, `farm: 22 new, 16 moved, 94 new notes`; after `who: delta-lead · shaving: yaks-22f1, yaks-b5a0`, `farm: 1 new, 1 new notes` (yaks-b5a0 +1 notes). Baseline is the merge-base with the viewer.
+- the yakherd's shed xp49gyb9fg59 (HEAD 93b3fb9, +3 -0): before `who:` 18 actors, `farm: 22 new, 16 moved, 94 new notes`; after `who: delta-lead · shaving: yaks-22f1, yaks-b5a0`, `farm: 1 new, 1 new notes` ([yaks-b5a0](/yaks/yaks/b5/yaks-b5a0.md) +1 notes). Baseline is the merge-base with the viewer.
 - my own shed's DIRTY count (1 -> 6, because I was editing).
 
 Every other shed's lines are byte-identical (worker sheds unchanged).

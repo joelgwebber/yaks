@@ -12,7 +12,7 @@ tags:
 - doks
 ---
 
-Part of yaks-1151. Count the link forms actually present in the farms on this machine, find anomalies (like the `/doks/sessions/...` links in yaks-bede), and size a rewrite.
+Part of [yaks-1151](/yaks/yaks/11/yaks-1151.md). Count the link forms actually present in the farms on this machine, find anomalies (like the `/doks/sessions/...` links in [yaks-bede](/yaks/yaks/be/yaks-bede.md)), and size a rewrite.
 
 #### 2026-11-11T22:07:11Z
 
@@ -37,7 +37,7 @@ Census done (read-only). Full per-farm report: [report.md](yaks-0a4d/report.md);
 | `code:` / legacy `../src` | 107 / 39 | – |
 | fragment-only | 100 | 0 |
 | `../` that climbs out | 59 | 59 |
-| `/doks/sessions\|sources` (yaks-bede) | **3** (yaks 2, joel 1) | 1 |
+| `/doks/sessions\|sources` ([yaks-bede](/yaks/yaks/be/yaks-bede.md)) | **3** (yaks 2, joel 1) | 1 |
 
 `@sha` pins: 207 (176 of them in haks). `#L` anchors: 170.
 

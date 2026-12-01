@@ -14,7 +14,7 @@ description: What Anthropic's agent-memory article ("dreaming", the transcripts-
 
 # Agent memory and "dreaming": what to take for doks and lessons
 
-Read on 2026-11-08 for [yaks-e4f5](/yaks/yaks/yaks-e4f5.md). Joel asked what Anthropic's article says about keeping an agent's memory consolidated and current, and what that teaches us about keeping doks and lessons salient. This is a first read of one vendor article; what was and wasn't read is under [Limits](#limits).
+Read on 2026-11-08 for [yaks-e4f5](/yaks/yaks/e4/yaks-e4f5.md). Joel asked what Anthropic's article says about keeping an agent's memory consolidated and current, and what that teaches us about keeping doks and lessons salient. This is a first read of one vendor article; what was and wasn't read is under [Limits](#limits).
 
 ## In one paragraph
 
@@ -47,10 +47,10 @@ Two things the farm does that match the article without having read it: the sess
 
 ## Where the farm stands
 
-The upkeep loop is built ([yaks-1c89](/yaks/yaks/yaks-1c89.md)) but has barely run, so most of what follows is about what it should do once it does:
+The upkeep loop is built ([yaks-1c89](/yaks/yaks/1c/yaks-1c89.md)) but has barely run, so most of what follows is about what it should do once it does:
 
 - There are **three** session notes, all unpromoted lessons. There is **no** `/doks/lessons.md`.
-- None of the three recurring yaks the skill describes (review, reflect, tidy) exists. The only recurring yak, "Sweep the review queue" ([yaks-3979](/yaks/yaks/yaks-3979.md)), is dead.
+- None of the three recurring yaks the skill describes (review, reflect, tidy) exists. The only recurring yak, "Sweep the review queue" ([yaks-3979](/yaks/yaks/39/yaks-3979.md)), is dead.
 - So the stack stops at the notes layer. Nothing dreams, and nothing reaches context except by hand.
 - The notes already contain exactly what the article says only a cross-session pass can see. `cargo fmt` reformatting files nobody touched is a lesson in all three notes. Parallel workers colliding on one shared doc section is in two. A flaky `tests/init_modes.rs` is in two.
 

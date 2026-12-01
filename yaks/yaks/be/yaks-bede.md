@@ -33,7 +33,7 @@ I can't recall whether we decided to embed docs, et al optionally inside a herd,
 
 *triage-1*
 
-Traced under yaks-1151 ([plan](/doks/design/farm-layout-and-links.md#5-sessions-and-sources-the-doksessions-bug-yaks-bede)): the premise is wrong, sessions and sources are siblings of `doks/`, so `/sessions/...` already works and `/doks/sessions/...` is a wrong path. The real bugs:
+Traced under [yaks-1151](/yaks/yaks/11/yaks-1151.md) ([plan](/doks/design/farm-layout-and-links.md#5-sessions-and-sources-the-doksessions-bug-yaks-bede)): the premise is wrong, sessions and sources are siblings of `doks/`, so `/sessions/...` already works and `/doks/sessions/...` is a wrong path. The real bugs:
 
 - `/sources/<id>` names a directory and neither `yaks peek` nor the TUI viewer opens its `source.md`.
 - `yaks doctor` skips extensionless links (`links::exists`), so a broken `/sources/<id>` is never reported.
@@ -44,7 +44,7 @@ Fix those two (small, independent of the layout work) and correct the one link h
 
 *linkplan-lead*
 
-The two real bugs are fixed by [yaks-f505](/yaks/yaks/yaks-f505.md) (landed `298b91ac`): `/sources/<id>` opens that source's `source.md` in `yaks peek`, `doctor` and the TUI viewer, and `doctor` now reports a broken extensionless `/sources/...` or `/doks/sessions/...` link (it reported the session link only, before). I re-ran `yaks doctor` here: it listed both wrong links in this yak's description, which I then corrected to the real paths. `doctor` is clean now. Layout questions stay with [yaks-1151](/yaks/yaks/yaks-1151.md).
+The two real bugs are fixed by [yaks-f505](/yaks/yaks/f5/yaks-f505.md) (landed `298b91ac`): `/sources/<id>` opens that source's `source.md` in `yaks peek`, `doctor` and the TUI viewer, and `doctor` now reports a broken extensionless `/sources/...` or `/doks/sessions/...` link (it reported the session link only, before). I re-ran `yaks doctor` here: it listed both wrong links in this yak's description, which I then corrected to the real paths. `doctor` is clean now. Layout questions stay with [yaks-1151](/yaks/yaks/11/yaks-1151.md).
 
 #### 2026-11-14T12:01:05Z
 

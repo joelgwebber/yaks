@@ -12,7 +12,7 @@ tags:
 - delta
 ---
 
-Follow-up to yaks-e545 (landed ddb5a83). `yaks lanes` compares each lane's `.yaks` with THIS checkout's, so a lane that is merely behind shows spurious moves ("yaks-7149 shorn -> hairy" for a lane that never touched 7149; the direction reads backwards). Seen on the real thread: of four lanes, every one showed 2 phantom moves. What a coordinator wants: what did this lane CHANGE, and how far is it behind.
+Follow-up to [yaks-e545](/yaks/yaks/e5/yaks-e545.md) (landed ddb5a83). `yaks lanes` compares each lane's `.yaks` with THIS checkout's, so a lane that is merely behind shows spurious moves ("[yaks-7149](/yaks/yaks/71/yaks-7149.md) shorn -> hairy" for a lane that never touched 7149; the direction reads backwards). Seen on the real thread: of four lanes, every one showed 2 phantom moves. What a coordinator wants: what did this lane CHANGE, and how far is it behind.
 
 Change: compute the farm delta against the lane's MERGE-BASE with this checkout, not against this checkout.
 - base = `git merge-base HEAD <lane HEAD>` run in OUR repo (a Delta clone shares objects with ours via alternates; the base is an ancestor of our HEAD so the object exists here). Materialize base's `.yaks` read-only into a temp dir (`git archive <base> .yaks | tar -x -C <tmp>`, or ls-tree + show) and run the existing `compare_farms(base, lane_working_tree)`: that is exactly the lane's own change, committed and uncommitted. Clean the temp dir. If the base cannot be found (unknown object, no common history) fall back to today's comparison and say `vs this checkout` in the output so nothing is silently wrong.

@@ -16,7 +16,7 @@ They very often start as just "pasted ..." when created through the TUI. But the
 
 *coordinator*
 
-Lightning-round lane 'attach' (worktree wt/attach, branch lane-attach). Scope: TUI rename attachment (with yaks-fe19). Evidence contract: gate = cargo test -p yaks green (re-accept + eyeball any snapshot ripple); PLUS drive the headless TUI (toque) to the relevant state and yaks attach the frame (text, or docshot SVG when color matters). Judge: coordinator at merge review; subjective forks -> yaks ask and hand back.
+Lightning-round lane 'attach' (worktree wt/attach, branch lane-attach). Scope: TUI rename attachment (with [yaks-fe19](/yaks/yaks/fe/yaks-fe19.md)). Evidence contract: gate = cargo test -p yaks green (re-accept + eyeball any snapshot ripple); PLUS drive the headless TUI (toque) to the relevant state and yaks attach the frame (text, or docshot SVG when color matters). Judge: coordinator at merge review; subjective forks -> yaks ask and hand back.
 
 [rename-attachment-tui-frames](yaks-a09b/rename-attachment-tui-frames.txt)
 

@@ -22,7 +22,7 @@ moved: hairy -> shaving
 
 *delta-farm*
 
-Claim (delta-farm, yakherd; trial round 1 of yaks-6a34). Owner: `shear-1`.
+Claim (delta-farm, yakherd; trial round 1 of [yaks-6a34](/yaks/yaks/6a/yaks-6a34.md)). Owner: `shear-1`.
 
 Goal: when a yak is moved to shorn in the TUI, offer an optional comment in the same action, so a TUI shear can satisfy `yaks doctor --strict` ("shorn yak with no recorded note"). Empty input = shear with no note (never block the shear). The note is written BEFORE the move (one `Farm::update` with the note, then `Farm::transition`), attributed like other TUI notes (`crate::actor::resolve(None)`).
 
@@ -36,7 +36,7 @@ Evidence: a TUI test in src/tui/tests.rs that fails before (shear via the picker
 
 *shear-1*
 
-Started Sun Oct 18 05:54:03 AM UTC 2026. yaks path yaks-27c6: /home/joel/src/yaks-farm/.yaks/yaks-27c6.md
+Started Sun Oct 18 05:54:03 AM UTC 2026. yaks path [yaks-27c6](/yaks/yaks/27/yaks-27c6.md): /home/joel/src/yaks-farm/.yaks/yaks-27c6.md
 
 [shear-comment-prompt](yaks-27c6/shear-comment-prompt.txt)
 

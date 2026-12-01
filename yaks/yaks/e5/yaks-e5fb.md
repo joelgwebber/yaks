@@ -18,17 +18,17 @@ Joel (2026-10-18): shell scripts for landing are stinky, especially across platf
 
 *delta:herd-dirs*
 
-Claim (delta:herd-dirs, yakherd). Owner: `land-1`. Also covers yaks-3bcd (same code).
+Claim (delta:herd-dirs, yakherd). Owner: `land-1`. Also covers [yaks-3bcd](/yaks/yaks/3b/yaks-3bcd.md) (same code).
 
 **Goal:** `yaks land <sha> [--dry-run] [--force-discard]` does exactly what `.agents/skills/yaks-coordinating-delta/land.sh` does today, in Rust, and the script goes away.
 
 **Scope:**
 - New `src/land.rs` + ONE `Command::Land { sha, dry_run, force_discard }` variant and dispatch arm in `src/main.rs` (runs in the cwd's git checkout, the code checkout; needs no farm: handle it before the farm opens, like `discover`).
 - Port every behaviour of land.sh (read it end to end, including `--selftest`): the pending-state report (MERGE_HEAD, applied files), the shallow-aware ancestry check, `git merge-tree --write-tree HEAD <sha>`, the refusal when the working tree holds changes the worker commit does not explain (unless `--force-discard`), clearing Delta's applied state, landing as ONE single-parent squash commit on HEAD with the worker's message + author + a `Squashed-from: <full sha>` trailer, the cherry-pick fallback (base rewritten or the merge would conflict), and the final check that HEAD's tree equals the computed tree. Never pushes. Same output lines where sensible (`landed: <sha>` etc.).
-- yaks-3bcd: when `<sha>` is ALREADY an ancestor of HEAD, verify `git merge-tree --write-tree HEAD <sha>` equals HEAD's tree; otherwise refuse ("its commit is an ancestor but its change is missing from HEAD"). Add a unit test reproducing the evil merge (a merge commit that has the worker as a parent but dropped its change).
-- From yaks-7bfd: when the worker commit touches `.yaks/` and HEAD has no tracked `.yaks/` (the farm lives on its own branch), refuse naming the paths (a worker must never stage yak files under a branch farm).
+- [yaks-3bcd](/yaks/yaks/3b/yaks-3bcd.md): when `<sha>` is ALREADY an ancestor of HEAD, verify `git merge-tree --write-tree HEAD <sha>` equals HEAD's tree; otherwise refuse ("its commit is an ancestor but its change is missing from HEAD"). Add a unit test reproducing the evil merge (a merge commit that has the worker as a parent but dropped its change).
+- From [yaks-7bfd](/yaks/yaks/7b/yaks-7bfd.md): when the worker commit touches `.yaks/` and HEAD has no tracked `.yaks/` (the farm lives on its own branch), refuse naming the paths (a worker must never stage yak files under a branch farm).
 - Remove land.sh: delete the file, its `BUNDLED` entry in `src/skills.rs`, and the tests that exercise it (`delta_land_script_selftest_passes`, the land.sh executable-bit and stale-script install tests: replace any that test generic "a skill's extra file" behaviour with an equivalent on another fixture only if the behaviour is still needed; if no bundled skill has extra files left, say so in a Decision note). Port the selftest scenarios to Rust tests in `src/land.rs`.
-- Minimal skill edits: every `sh .agents/skills/yaks-coordinating-delta/land.sh <sha>` / `land.sh` mention in `.agents/skills/` and `.agents/skills/README.md` becomes `yaks land <sha>` (the full skills rewrite is yaks-b048; do not restructure). `docs/cli.md` row + clap help.
+- Minimal skill edits: every `sh .agents/skills/yaks-coordinating-delta/land.sh <sha>` / `land.sh` mention in `.agents/skills/` and `.agents/skills/README.md` becomes `yaks land <sha>` (the full skills rewrite is [yaks-b048](/yaks/yaks/b0/yaks-b048.md); do not restructure). `docs/cli.md` row + clap help.
 
 **Out of scope:** `yaks sync`, init, discovery, skills restructuring.
 
@@ -47,13 +47,13 @@ moved: hairy -> shaving
 *land-1*
 
 Start (land-1): date -u = Wed Oct 21 22:10:34 UTC 2026
-- yaks path yaks-e5fb = /Users/joel/.local/share/yaks/farms/yaks-539d3edb/.yaks/yaks/yaks/yaks-e5fb.md
+- yaks path [yaks-e5fb](/yaks/yaks/e5/yaks-e5fb.md) = /Users/joel/.local/share/yaks/farms/yaks-539d3edb/.yaks/yaks/yaks/yaks-e5fb.md
 
 #### 2026-10-21T22:13:11Z
 
 *land-1*
 
-Decision: yaks-3bcd's check as written (`git merge-tree --write-tree HEAD <sha>` equals HEAD's tree) is VACUOUS when <sha> is an ancestor of HEAD: the merge base is then <sha> itself, so the result is always HEAD's tree. Observed in a scratch repo with a real evil merge (merge commit with the worker as a parent, changes dropped): `merge-tree --write-tree HEAD $W` printed exactly HEAD^{tree}.
+Decision: [yaks-3bcd](/yaks/yaks/3b/yaks-3bcd.md)'s check as written (`git merge-tree --write-tree HEAD <sha>` equals HEAD's tree) is VACUOUS when <sha> is an ancestor of HEAD: the merge base is then <sha> itself, so the result is always HEAD's tree. Observed in a scratch repo with a real evil merge (merge commit with the worker as a parent, changes dropped): `merge-tree --write-tree HEAD $W` printed exactly HEAD^{tree}.
 - Used `git merge-tree --write-tree --merge-base=<worker parent> HEAD <sha>` instead: same scratch repo gives a different tree (HEAD plus the dropped change); a worker commit that really is in HEAD gives HEAD's tree.
 - Cost: `--merge-base` needs git 2.40 (the rest needs 2.38). Only the already-an-ancestor path needs it; on an older git that path refuses with a message saying so. Rejected: reverse-applying the diff with `git apply -R --check` against a temp index (works on any git but needs temp-index plumbing and fuzz).
 - If later commits edited the same lines the merge conflicts; that is also a refusal (cannot confirm), naming the conflicts.
@@ -87,7 +87,7 @@ Decision: everything runs from the checkout top-level (`rev-parse --show-topleve
 
 Decision: `git status` is read with `--porcelain=v1 -z` (renames count both names; no quoting problems), and the squash message trailer is added with `git interpret-trailers` (joins an existing trailer block), falling back to a plain appended paragraph.
 
-Decision: exit codes: land.sh's 3 (unexplained), 4 (untracked differs), 5 (commit/cherry-pick failed) kept; new 6 (ancestor but change missing/unconfirmable, yaks-3bcd), 7 (`.yaks/` files with no tracked `.yaks/` in HEAD, yaks-7bfd). Usage errors are clap's.
+Decision: exit codes: land.sh's 3 (unexplained), 4 (untracked differs), 5 (commit/cherry-pick failed) kept; new 6 (ancestor but change missing/unconfirmable, [yaks-3bcd](/yaks/yaks/3b/yaks-3bcd.md)), 7 (`.yaks/` files with no tracked `.yaks/` in HEAD, [yaks-7bfd](/yaks/yaks/7b/yaks-7bfd.md)). Usage errors are clap's.
 
 Decision: skills.rs — no bundled skill has extra files after land.sh goes. The generic machinery (SkillFile, per-file stamp digests, executable bit, edited/stale extras) is still live code, so I kept its three tests, ported onto a test-only `FIXTURE_NEW` static skill with a `run.sh` (plus a new install/executable-bit test) instead of deleting them. Only `delta_land_script_selftest_passes` was deleted (its scenarios are in src/land.rs). `the_file_list_matches_the_source_directories` still guards BUNDLED.
 
@@ -121,7 +121,7 @@ $ yaks land <sha>        (evil merge)  -> land: worker commit daa7b62 is an ance
                                           the first commit after it that lacks the change: 733ba85 evil merge        rc=6
 $ yaks land <sha>        (.yaks/h/yaks/yaks-1.md in the worker commit, HEAD tracks none) -> land: the worker commit touches yak files, but HEAD tracks no `.yaks/` ...: .yaks/h/yaks/yaks-1.md   rc=7
 ```
-Failing-before: with `--merge-base={parent}` swapped for `--merge-base={full}` (= the literal, vacuous yaks-3bcd check) and the `.yaks/` refusal disabled, `cargo test --release land::tests` fails 3: the_evil_merge_that_dropped_the_workers_change_is_refused, an_ancestor_whose_change_was_edited_over_later_cannot_be_confirmed, a_worker_commit_with_yak_files_is_refused_when_head_tracks_none. Restored afterwards.
+Failing-before: with `--merge-base={parent}` swapped for `--merge-base={full}` (= the literal, vacuous [yaks-3bcd](/yaks/yaks/3b/yaks-3bcd.md) check) and the `.yaks/` refusal disabled, `cargo test --release land::tests` fails 3: the_evil_merge_that_dropped_the_workers_change_is_refused, an_ancestor_whose_change_was_edited_over_later_cannot_be_confirmed, a_worker_commit_with_yak_files_is_refused_when_head_tracks_none. Restored afterwards.
 
 #### 2026-10-21T22:25:34Z
 
@@ -133,7 +133,7 @@ verify: `cargo test -p yaks` -> PASS (exit 0)
 
 *land-1*
 
-Summary (land-1): `yaks land <sha> [--dry-run] [--force-discard]` is in the binary (`src/land.rs`, one `Command::Land` variant + arm in main.rs, handled before the farm opens). It ports every land.sh behaviour and adds the yaks-3bcd ancestor check (with `--merge-base`, see the Decision note) and the yaks-7bfd `.yaks/` refusal. land.sh, its BUNDLED entry and its selftest test are gone; its scenarios are 18 Rust tests in src/land.rs against real temp repos. `land.sh` mentions replaced in .agents/skills/ (README, delta, team), docs/cli.md (row + skills install), docs/skills.md. Gate: `cargo test --release` green (803 unit + all integration suites, 0 failed). Not run: the TUI/`?` help (no TUI change); a real Delta-applied state (scratch repos only); git older than 2.54.
+Summary (land-1): `yaks land <sha> [--dry-run] [--force-discard]` is in the binary (`src/land.rs`, one `Command::Land` variant + arm in main.rs, handled before the farm opens). It ports every land.sh behaviour and adds the [yaks-3bcd](/yaks/yaks/3b/yaks-3bcd.md) ancestor check (with `--merge-base`, see the Decision note) and the [yaks-7bfd](/yaks/yaks/7b/yaks-7bfd.md) `.yaks/` refusal. land.sh, its BUNDLED entry and its selftest test are gone; its scenarios are 18 Rust tests in src/land.rs against real temp repos. `land.sh` mentions replaced in .agents/skills/ (README, delta, team), docs/cli.md (row + skills install), docs/skills.md. Gate: `cargo test --release` green (803 unit + all integration suites, 0 failed). Not run: the TUI/`?` help (no TUI change); a real Delta-applied state (scratch repos only); git older than 2.54.
 
 #### 2026-10-21T22:31:01Z
 

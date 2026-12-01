@@ -14,7 +14,7 @@ tags:
 - ui
 ---
 
-Make needs actionable in the TUI: (1) a list-row badge/indicator for needs-blocked yaks (parallels the CLI row marker); (2) a filter/saved-view for the inbox (yaks awaiting a human); (3) keybindings to ask (block + prompt for a question) and answer (clear + prompt for a reply) from the detail/list, reusing the CLI verbs. Builds on detail rendering (yaks-4e8a) and the comment-actor work (yaks-1edb).
+Make needs actionable in the TUI: (1) a list-row badge/indicator for needs-blocked yaks (parallels the CLI row marker); (2) a filter/saved-view for the inbox (yaks awaiting a human); (3) keybindings to ask (block + prompt for a question) and answer (clear + prompt for a reply) from the detail/list, reusing the CLI verbs. Builds on detail rendering ([yaks-4e8a](/yaks/yaks/4e/yaks-4e8a.md)) and the comment-actor work ([yaks-1edb](/yaks/yaks/1e/yaks-1edb.md)).
 
 #### 2026-09-03T20:10:42Z
 

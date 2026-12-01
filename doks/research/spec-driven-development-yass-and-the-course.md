@@ -15,7 +15,7 @@ sources:
 
 # Spec-driven development: YASS and the DeepLearning.AI course
 
-Read on 2026-11-07 for yaks-3610. Joel's friend Jaime Yap built YASS and recommended the course for background, and Joel thought there was inspiration for yaks here. This page says what each one is, how it differs from a farm, and which ideas are worth borrowing. It is a first read, not a decision; the open questions at the end are for Joel.
+Read on 2026-11-07 for [yaks-3610](/yaks/yaks/36/yaks-3610.md). Joel's friend Jaime Yap built YASS and recommended the course for background, and Joel thought there was inspiration for yaks here. This page says what each one is, how it differs from a farm, and which ideas are worth borrowing. It is a first read, not a decision; the open questions at the end are for Joel.
 
 ## In one paragraph
 
@@ -66,7 +66,7 @@ Six agent skills, about 5,000 words: `yass-shape` (a conversation that ends in a
 - **A "next" line closes every Log entry,** so any agent can resume from the files alone.
 - **Ceremony scales inside one unit,** rather than a separate roadmap or epic layer.
 - **`yass-work` unattended:** "if nobody is watching, don't ask questions; do one change and stop when you need a human."
-- **Self-upgrade:** version stamps on every installed file, `yass upgrade`, and a playbook that updates YASS. The farm's own skills-staleness problem (yaks-ec00) is the same one.
+- **Self-upgrade:** version stamps on every installed file, `yass upgrade`, and a playbook that updates YASS. The farm's own skills-staleness problem ([yaks-ec00](/yaks/yaks/ec/yaks-ec00.md)) is the same one.
 
 ## How each differs from a farm
 
@@ -92,7 +92,7 @@ Ordered by how little they cost.
 2. **Intent versus progress as a stated rule.** YASS's rule 4 names a real failure: an acceptance criterion quietly reworded next to the code that "meets" it. Yaks has `verify:` and evidence-before-shear but no rule about editing the yak's description after work starts. A skills line, not a feature.
 3. **A closing `Next:` in every note** an agent leaves when it stops. The yaks skill already asks for a note saying where you stopped; the convention would make it findable.
 4. **A constitution.** The course's project-level document (mission, stack, roadmap) is what `AGENTS.md` plus the farm's design doks are for. The reverse-engineering step for legacy code is `yaks-a096`'s territory (importing a repo's docs and history).
-5. **A playbook that updates the tool.** Already filed as yaks-ec00.
+5. **A playbook that updates the tool.** Already filed as [yaks-ec00](/yaks/yaks/ec/yaks-ec00.md).
 
 What yaks should not take: the folder-per-change layout, and the archive. Both are answers to living in the code repo.
 
@@ -105,7 +105,7 @@ What yaks should not take: the folder-per-change layout, and the archive. Both a
 ## Limits
 
 - The course: summary only, no transcript, not watched.
-- YASS: read the README, the comparison, the changelog, one archived change, and the `yass-work`, `yass-shape`, `yass-plan` and `yass-log` playbooks. I did not run the binary, read its Go code, or read `yass-status`, `yass-update`, the monorepo or separate-plans docs. The snapshot also left out dot-directories until I added the playbooks separately (yaks-3da7).
+- YASS: read the README, the comparison, the changelog, one archived change, and the `yass-work`, `yass-shape`, `yass-plan` and `yass-log` playbooks. I did not run the binary, read its Go code, or read `yass-status`, `yass-update`, the monorepo or separate-plans docs. The snapshot also left out dot-directories until I added the playbooks separately ([yaks-3da7](/yaks/yaks/3d/yaks-3da7.md)).
 
 ## Open questions
 

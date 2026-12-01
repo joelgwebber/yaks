@@ -35,7 +35,7 @@ moved: hairy -> shaving
 Investigated (delta:starred-batch), not fixed.
 
 - In code, `:wq`/`:w`/`:x` and Ctrl-S end in the same `commit_edit` ([fn run_command](code:src/tui/handlers.rs#L1682), [fn editor_key](code:src/tui/handlers.rs#L305)); there is no delay or timer on the `:` path.
-- Timed headlessly on a clone of this farm (adding a comment): Ctrl-S frame-to-frame 553 ms, `:wq` 587 ms. Both are the per-change farm commit plus reload after the save, i.e. yaks-7058 (49 git calls per write), not anything `:wq`-specific.
+- Timed headlessly on a clone of this farm (adding a comment): Ctrl-S frame-to-frame 553 ms, `:wq` 587 ms. Both are the per-change farm commit plus reload after the save, i.e. [yaks-7058](/yaks/yaks/70/yaks-7058.md) (49 git calls per write), not anything `:wq`-specific.
 
 So headless shows no difference; whatever Joel sees may be terminal-side.
 
@@ -49,9 +49,9 @@ needs: human
 
 asked: needs human
 
-I can't reproduce a `:wq`-only pause: headlessly both `:wq` and Ctrl-S take ~0.55-0.6 s, all of it the per-change farm commit after the save (yaks-7058). Two questions:
+I can't reproduce a `:wq`-only pause: headlessly both `:wq` and Ctrl-S take ~0.55-0.6 s, all of it the per-change farm commit after the save ([yaks-7058](/yaks/yaks/70/yaks-7058.md)). Two questions:
 
-1. In your terminal, does Ctrl-S really feel instant on the *same* kind of edit (a comment or description, not a single-line field)? If both pause, I'd fold this into yaks-7058 (make the commit cheaper, or run it after the frame is drawn).
+1. In your terminal, does Ctrl-S really feel instant on the *same* kind of edit (a comment or description, not a single-line field)? If both pause, I'd fold this into [yaks-7058](/yaks/yaks/70/yaks-7058.md) (make the commit cheaper, or run it after the frame is drawn).
 2. If only `:wq` pauses: which terminal, and is it inside tmux/zellij? An escape-time delay on the `Esc` you press before `:` is my next suspect.
 
 #### 2026-11-03T21:53:17Z
@@ -87,9 +87,9 @@ Measured (release build, clone of this farm, `yaks update --note` from the CLI, 
 - the same farm as a plain directory (no git): 47 / 44 / 46 ms
 - `yaks list` on the git farm: 35 ms
 
-So the yak write and the TUI's refresh are cheap; ~450 ms of every *changing* write is the per-change farm commit (yaks-a838), whose ~49 git calls are mostly repeated discovery. That is yaks-7058. A no-op save skips the commit, which is why it is instant.
+So the yak write and the TUI's refresh are cheap; ~450 ms of every *changing* write is the per-change farm commit ([yaks-a838](/yaks/yaks/a8/yaks-a838.md)), whose ~49 git calls are mostly repeated discovery. That is [yaks-7058](/yaks/yaks/70/yaks-7058.md). A no-op save skips the commit, which is why it is instant.
 
-Decision: fold this into yaks-7058 (now a dependency) rather than fix it twice. Two parts there would remove the pause: cache discovery for the process and build the commit from one `status` (yaks-7058's plan), and in the TUI, run the commit after the frame that shows the saved text is drawn, so even a slow git never blocks the redraw.
+Decision: fold this into [yaks-7058](/yaks/yaks/70/yaks-7058.md) (now a dependency) rather than fix it twice. Two parts there would remove the pause: cache discovery for the process and build the commit from one `status` ([yaks-7058](/yaks/yaks/70/yaks-7058.md)'s plan), and in the TUI, run the commit after the frame that shows the saved text is drawn, so even a slow git never blocks the redraw.
 
 #### 2026-11-03T22:10:05Z
 
@@ -130,9 +130,9 @@ Why every git call hurts: one spawn is 11-30 ms on this Mac (a bare `git rev-par
 
 Filed from this:
 
-- yaks-bcd4: the chip refresh costs ~130 ms of git per reload.
-- yaks-1ebf: our own save triggers a second reload via the watcher.
-- yaks-7058 (existing): the per-write git calls in the commit itself. Its numbers hold.
+- [yaks-bcd4](/yaks/yaks/bc/yaks-bcd4.md): the chip refresh costs ~130 ms of git per reload.
+- [yaks-1ebf](/yaks/yaks/1e/yaks-1ebf.md): our own save triggers a second reload via the watcher.
+- [yaks-7058](/yaks/yaks/70/yaks-7058.md) (existing): the per-write git calls in the commit itself. Its numbers hold.
 
 Not caused by git config: `core.fsmonitor=true` is set in `~/.gitconfig` and makes `status` ~2x slower than without it here (31 vs 16 ms), but that is the machine, not yaks.
 
@@ -146,14 +146,14 @@ asked: needs human
 
 Three fixes would together take a changing save from ~0.7 s to about the no-git ~0.05-0.1 s. One is a judgment call, so I'm asking before building.
 
-1. Cache git discovery for the process (branch, toplevel, `yaks.branch`, identity) and build the commit and snapshot from one `status` call. This is yaks-7058. No behavior change. Lean: do it.
-2. Fold the chip refresh into one `git status --porcelain=v2 --branch -z` (yaks-bcd4) and stop the double reload (yaks-1ebf). No behavior change. Lean: do it.
+1. Cache git discovery for the process (branch, toplevel, `yaks.branch`, identity) and build the commit and snapshot from one `status` call. This is [yaks-7058](/yaks/yaks/70/yaks-7058.md). No behavior change. Lean: do it.
+2. Fold the chip refresh into one `git status --porcelain=v2 --branch -z` ([yaks-bcd4](/yaks/yaks/bc/yaks-bcd4.md)) and stop the double reload ([yaks-1ebf](/yaks/yaks/1e/yaks-1ebf.md)). No behavior change. Lean: do it.
 3. Run the per-change commit after the frame that shows the saved text is drawn (the TUI only). This changes behavior: for a moment the file is written but not yet committed, so quitting right then, a crash, a `yaks sync` from another process, or the watcher seeing a dirty farm could catch it. The CLI path is unaffected.
    - (a) Don't: do 1 and 2 first and re-measure; I expect ~200-250 ms with a cold-cache save, likely fine.
    - (b) Deferred commit, flushed on quit and before any `W`/`U`.
    Lean: (a), and only do (b) if the measurement after 1 and 2 still feels slow.
 
-Question: OK to do 1 and 2 now, with 3(a)? Should yaks-7058 be done first, as it carries most of the weight?
+Question: OK to do 1 and 2 now, with 3(a)? Should [yaks-7058](/yaks/yaks/70/yaks-7058.md) be done first, as it carries most of the weight?
 
 #### 2026-11-04T22:25:22Z
 
@@ -166,7 +166,7 @@ Question: OK to do 1 and 2 now, with 3(a)? Should yaks-7058 be done first, as it
 
 *perf-907a*
 
-Decision (Joel, 2026-11-04): do yaks-7058, yaks-bcd4 and yaks-1ebf, with a cache for the git discovery. The deferred commit is filed as its own yak and waits for a re-measure after those three.
+Decision (Joel, 2026-11-04): do [yaks-7058](/yaks/yaks/70/yaks-7058.md), [yaks-bcd4](/yaks/yaks/bc/yaks-bcd4.md) and [yaks-1ebf](/yaks/yaks/1e/yaks-1ebf.md), with a cache for the git discovery. The deferred commit is filed as its own yak and waits for a re-measure after those three.
 
 #### 2026-11-04T22:31:41Z
 
@@ -180,16 +180,16 @@ Decision recorded; checking open questions before starting
 
 *perf-907a*
 
-Status after yaks-7058 (dd61f317) and yaks-bcd4 (f62e889c), local `main`, installed with `cargo install --path .` (restart a running `yaks tui`).
+Status after [yaks-7058](/yaks/yaks/70/yaks-7058.md) (dd61f317) and [yaks-bcd4](/yaks/yaks/bc/yaks-bcd4.md) (f62e889c), local `main`, installed with `cargo install --path .` (restart a running `yaks tui`).
 
 Changing save in the TUI, time to first output, clone of this farm, real pty:
 
 - before: 700-760 ms
 - after: ~290-400 ms (typically ~330)
 
-What is left of it is the per-change commit itself, ~280 ms: 13 git spawns at 25-35 ms each on this Mac, two of them `status` (before and after the write, to find what the command changed). That is the floor for building the commit with git plumbing; going lower means the commit moves off the critical path (yaks-d262, which you deferred pending this re-measure) or fewer spawns (for example one `status` and `git commit-tree` fed from it).
+What is left of it is the per-change commit itself, ~280 ms: 13 git spawns at 25-35 ms each on this Mac, two of them `status` (before and after the write, to find what the command changed). That is the floor for building the commit with git plumbing; going lower means the commit moves off the critical path ([yaks-d262](/yaks/yaks/d2/yaks-d262.md), which you deferred pending this re-measure) or fewer spawns (for example one `status` and `git commit-tree` fed from it).
 
-yaks-1ebf no longer matters (its reload is 44 ms, after the saved frame): recommending it is shorn as not needed.
+[yaks-1ebf](/yaks/yaks/1e/yaks-1ebf.md) no longer matters (its reload is 44 ms, after the saved frame): recommending it is shorn as not needed.
 
 #### 2026-11-04T23:24:32Z
 
@@ -199,25 +199,25 @@ asked: needs human
 
 Re-measured: a changing save is ~330 ms now (was ~730 ms); ~280 ms of that is the per-change commit's 13 git spawns, which a TUI cannot shorten without a different mechanism. Two questions:
 
-1. yaks-1ebf (second reload after our own save): it is now 44 ms and happens after the saved frame is drawn, so it no longer causes the pause. Lean: shear it as not needed rather than build the own-write skip. OK?
-2. Is ~330 ms good enough to shear this yak, or do you want the last step? Options: (a) shear yaks-907a now and leave yaks-d262 (commit after the saved frame) open; (b) do yaks-d262 now; (c) try to cut the commit to fewer spawns first (drop the second `status` by diffing the paths the command wrote against the snapshot; lean: only if you still feel it, since it would save ~60 ms). Lean: (a), after you try the installed build and say whether it still feels slow.
+1. [yaks-1ebf](/yaks/yaks/1e/yaks-1ebf.md) (second reload after our own save): it is now 44 ms and happens after the saved frame is drawn, so it no longer causes the pause. Lean: shear it as not needed rather than build the own-write skip. OK?
+2. Is ~330 ms good enough to shear this yak, or do you want the last step? Options: (a) shear [yaks-907a](/yaks/yaks/90/yaks-907a.md) now and leave [yaks-d262](/yaks/yaks/d2/yaks-d262.md) (commit after the saved frame) open; (b) do [yaks-d262](/yaks/yaks/d2/yaks-d262.md) now; (c) try to cut the commit to fewer spawns first (drop the second `status` by diffing the paths the command wrote against the snapshot; lean: only if you still feel it, since it would save ~60 ms). Lean: (a), after you try the installed build and say whether it still feels slow.
 
 #### 2026-11-05T04:36:31Z
 
 *sched-1 · kind: answer · needs: agent*
 
 1. SGTM
-2. Let's land what we have, then I'll test manually before doing yaks-d262.
+2. Let's land what we have, then I'll test manually before doing [yaks-d262](/yaks/yaks/d2/yaks-d262.md).
 
 #### 2026-11-05T05:33:23Z
 
 *perf-907a*
 
-Decision (Joel, 2026-11-04, in the thread): close yaks-1ebf as not needed; close this yak with the changes on local `main` and keep yaks-d262 open; Joel will try the installed build for a while.
+Decision (Joel, 2026-11-04, in the thread): close [yaks-1ebf](/yaks/yaks/1e/yaks-1ebf.md) as not needed; close this yak with the changes on local `main` and keep [yaks-d262](/yaks/yaks/d2/yaks-d262.md) open; Joel will try the installed build for a while.
 
-Code: yaks-7058 (`dd61f317`) and yaks-bcd4 (`f62e889c`), on local `main`, not pushed. A changing save in the TUI went from ~700-760 ms to ~330 ms to first output; ~280 ms of that is the per-change commit's 13 git spawns.
+Code: [yaks-7058](/yaks/yaks/70/yaks-7058.md) (`dd61f317`) and [yaks-bcd4](/yaks/yaks/bc/yaks-bcd4.md) (`f62e889c`), on local `main`, not pushed. A changing save in the TUI went from ~700-760 ms to ~330 ms to first output; ~280 ms of that is the per-change commit's 13 git spawns.
 
-Follow-ups: yaks-d262 (commit after the saved frame is drawn; reopen the question if the build still feels slow), yaks-717b (a test that fails on a rerun).
+Follow-ups: [yaks-d262](/yaks/yaks/d2/yaks-d262.md) (commit after the saved frame is drawn; reopen the question if the build still feels slow), [yaks-717b](/yaks/yaks/71/yaks-717b.md) (a test that fails on a rerun).
 
 #### 2026-11-05T05:33:26Z
 

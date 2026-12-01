@@ -18,7 +18,7 @@ Any reasonable yak operation, including significant moving and refactoring, shou
 
 *herd-unify*
 
-Closing (herd-unify): every child is shorn, and the rest of what it asked (bulk on any kind, verbs on any address, one body flag, `--yes`, `--json` everywhere a document is printed) landed under yaks-da00 (yaks-671c, yaks-f30c, yaks-e3b1). yaks-54e9 (export/import) graduated to the top level.
+Closing (herd-unify): every child is shorn, and the rest of what it asked (bulk on any kind, verbs on any address, one body flag, `--yes`, `--json` everywhere a document is printed) landed under [yaks-da00](/yaks/yaks/da/yaks-da00.md) ([yaks-671c](/yaks/yaks/67/yaks-671c.md), [yaks-f30c](/yaks/yaks/f3/yaks-f30c.md), [yaks-e3b1](/yaks/yaks/e3/yaks-e3b1.md)). [yaks-54e9](/yaks/yaks/54/yaks-54e9.md) (export/import) graduated to the top level.
 
 #### 2026-11-30T18:22:13Z
 

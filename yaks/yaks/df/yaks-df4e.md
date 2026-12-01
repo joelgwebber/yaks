@@ -14,7 +14,7 @@ tags:
 - skills
 ---
 
-Last of yaks-1151: update every surface that mentions `.yaks/`, a link form or the note format, once the migration is in (AGENTS.md "Keeping docs current"): `docs/cli.md`, `docs/tui.md`, `README.md`, `AGENTS.md`, the bundled skills (`yaks`, `yaks-research`, `yaks-upkeep`, `yaks-coordinating`, `yaks-working`), the clap help in `src/main.rs`, and the farm doks `knowledge-store.md` and `migrate-a-farm.md`. Includes the yaks-5f70 session-citation example if its ask has been answered.
+Last of [yaks-1151](/yaks/yaks/11/yaks-1151.md): update every surface that mentions `.yaks/`, a link form or the note format, once the migration is in (AGENTS.md "Keeping docs current"): `docs/cli.md`, `docs/tui.md`, `README.md`, `AGENTS.md`, the bundled skills (`yaks`, `yaks-research`, `yaks-upkeep`, `yaks-coordinating`, `yaks-working`), the clap help in `src/main.rs`, and the farm doks `knowledge-store.md` and `migrate-a-farm.md`. Includes the [yaks-5f70](/yaks/yaks/5f/yaks-5f70.md) session-citation example if its ask has been answered.
 
 Evidence: a grep for `.yaks/` and the old link forms across `docs/`, `.agents/skills/`, `README.md` and `src/`, showing only the intended hits.
 

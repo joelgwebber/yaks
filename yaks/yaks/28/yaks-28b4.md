@@ -12,7 +12,7 @@ tags:
 
 When navigating forward and backward through yak detail links, we lose the cursor/scroll position. We should preserve this as part of the stack.
 
-Relates to yaks-158d; consider implementing together.
+Relates to [yaks-158d](/yaks/yaks/15/yaks-158d.md); consider implementing together.
 
 #### 2026-09-23T21:35:38Z
 
@@ -32,4 +32,4 @@ Headless 80x16 text frames from nav_history_restores_cursor_and_scroll: a0 scrol
 
 *lane-navpos*
 
-Done. o/i history entries are now a small NavEntry {id, line, scroll} (src/tui.rs) instead of a bare id; follow_link/nav_back/nav_forward snapshot the current detail cursor+scroll before pushing, and restore_nav_entry reopens the target and puts cursor/scroll back (clamped to the task's current line count). Local precursor to yaks-158d (global cross-view history) — NavEntry is the natural seed for that entry type. Test nav_history_restores_cursor_and_scroll; docs/tui.md updated. cargo test -p yaks --bins: 282 passed. Observation (not fixed): detail_page = h-3 counts the sticky title row, so a Tab-to-link at the bottom can land one row below the visible viewport (visible in the attached a0 frame: link line just off-screen).
+Done. o/i history entries are now a small NavEntry {id, line, scroll} (src/tui.rs) instead of a bare id; follow_link/nav_back/nav_forward snapshot the current detail cursor+scroll before pushing, and restore_nav_entry reopens the target and puts cursor/scroll back (clamped to the task's current line count). Local precursor to [yaks-158d](/yaks/yaks/15/yaks-158d.md) (global cross-view history) — NavEntry is the natural seed for that entry type. Test nav_history_restores_cursor_and_scroll; docs/tui.md updated. cargo test -p yaks --bins: 282 passed. Observation (not fixed): detail_page = h-3 counts the sticky title row, so a Tab-to-link at the bottom can land one row below the visible viewport (visible in the attached a0 frame: link line just off-screen).

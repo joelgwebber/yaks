@@ -32,7 +32,7 @@ moved: hairy -> shaving
 
 Claim (yakherd delta:farm-wiki): worker `nav-1`, on branch `wiki`, base a150387.
 
-This is the prerequisite for the farm-wiki TUI layer (yaks-200f): the wiki tab (yaks-ebb2) and link following (yaks-7395) open pages in this viewer.
+This is the prerequisite for the farm-wiki TUI layer ([yaks-200f](/yaks/yaks/20/yaks-200f.md)): the wiki tab ([yaks-ebb2](/yaks/yaks/eb/yaks-ebb2.md)) and link following ([yaks-7395](/yaks/yaks/73/yaks-7395.md)) open pages in this viewer.
 
 **Task.** The TUI's text/markdown viewer (the one that opens a text attachment) gets the yak detail pane's navigation, by sharing its code rather than copying it:
 
@@ -74,7 +74,7 @@ Decision: the shared navigation is a new module `src/tui/linenav.rs`, a cursor/s
 - pure functions over the rows: cursor stops/step/top-bottom, next link, link at cursor, find scan, yank text (source markdown for rendered rows), sideways scroll of no-wrap blocks, link destination for the status bar;
 - `Viewport { page, pinned }`: the scroll geometry (rows shown, max scroll, scroll-into-view); the detail pane has a 2-row pinned header, the viewer none;
 - `LineNavMut<'a>`: borrowed cursor state (line, scroll, anchor, find, match) with the stateful ops (step, Tab links, visual select, n/N, the find box's key routing). The detail pane borrows App's existing `detail_*` fields; the viewer borrows its own;
-- `LineNav`: owned state (plus sideways scroll and an in-page back/forward stack) for hosts that own one page: the text viewer now, the wiki tab next (yaks-200f).
+- `LineNav`: owned state (plus sideways scroll and an in-page back/forward stack) for hosts that own one page: the text viewer now, the wiki tab next ([yaks-200f](/yaks/yaks/20/yaks-200f.md)).
 Why borrowed rather than moving App's `detail_*` fields into a `LineNav`: ~100 test lines read/write `app.detail_line` etc. and the claim requires existing detail tests unchanged. Folding App's fields into a `LineNav` is a mechanical follow-up.
 
 ![yaks-84e0-viewer-link](yaks-84e0/yaks-84e0-viewer-link.png)
@@ -136,10 +136,10 @@ source: cef47ea2ee7021d97e38336b93210d9bccbbe5a0
 branch: wiki
 ---
 
-landed: 268a0c5 yaks-84e0: text viewer shares the detail pane's line navigation (linenav)
+landed: 268a0c5 [yaks-84e0](/yaks/yaks/84/yaks-84e0.md): text viewer shares the detail pane's line navigation (linenav)
 
 #### 2026-11-01T23:04:29Z
 
 *delta:farm-wiki*
 
-Landed as 268a0c5 (yakherd), plus 20f6bc6, which merges the help-overlay snapshot with yaks-f0db's new row. Gate: 950 passed. I looked at the attached PNG: the cursor line, the selected link, and the destination in the status bar are all right.
+Landed as 268a0c5 (yakherd), plus 20f6bc6, which merges the help-overlay snapshot with [yaks-f0db](/yaks/yaks/f0/yaks-f0db.md)'s new row. Gate: 950 passed. I looked at the attached PNG: the cursor line, the selected link, and the destination in the status bar are all right.

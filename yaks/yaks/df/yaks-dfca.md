@@ -30,7 +30,7 @@ The observation log `.yaks/artifacts/yaks-df61/**`, every other yak file under `
 
 ## Rules
 - Mechanical and word-bounded: match `\blanes?\b`, `\bLanes?\b`, `Lane`/`lane` inside identifiers (`LaneFarm`, `lane_state`), never inside other words (plane, planet, Elane). Review every hit by eye in prose; do not run a blind global replace over prose.
-- The behaviour of the command must not change at all in this yak: the same output text apart from the word, the same JSON shape. The baseline defect (yaks-37fa) is a separate yak that lands after this one.
+- The behaviour of the command must not change at all in this yak: the same output text apart from the word, the same JSON shape. The baseline defect ([yaks-37fa](/yaks/yaks/37/yaks-37fa.md)) is a separate yak that lands after this one.
 
 ## Evidence
 - `cargo test -p yaks` green; the existing lanes tests, renamed, still pass unchanged otherwise.

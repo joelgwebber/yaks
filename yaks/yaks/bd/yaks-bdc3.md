@@ -18,4 +18,4 @@ Proposal: the merge driver keeps one `kind: regrow` note per `occurrence:` value
 
 *herd-unify*
 
-Graduated from yaks-44b3 (knowledge layer, shipped in 0.0.30) to the top level by `herd-unify`, 2026-11-27: yaks-44b3 closes as the predecessor of the one document model (yaks-7e32). This work is independent of it.
+Graduated from [yaks-44b3](/yaks/yaks/44/yaks-44b3.md) (knowledge layer, shipped in 0.0.30) to the top level by `herd-unify`, 2026-11-27: [yaks-44b3](/yaks/yaks/44/yaks-44b3.md) closes as the predecessor of the one document model ([yaks-7e32](/yaks/yaks/7e/yaks-7e32.md)). This work is independent of it.

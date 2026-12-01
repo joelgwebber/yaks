@@ -14,10 +14,10 @@ tags:
 - git
 ---
 
-Phase 4 of yaks-3515; needs phase 1 (yaks-274c).
+Phase 4 of [yaks-3515](/yaks/yaks/35/yaks-3515.md); needs phase 1 ([yaks-274c](/yaks/yaks/27/yaks-274c.md)).
 
 - **`yaks land`:** the landed note's body names the commit as a host commit URL link (`[230f026e](https://github.com/o/r/commit/<sha>)`) when the code repo has a known host, else as `commit:<sha>`.
-- **`yaks update <id> --commit [<rev>]`:** default `HEAD` in the code checkout. It records `commit: <full sha>` in the note's metadata, refuses a rev that does not resolve, and, as yaks-ab81 asks, warns or refuses when the commit is not on any remote branch. It needs `--note`, like `--meta`.
+- **`yaks update <id> --commit [<rev>]`:** default `HEAD` in the code checkout. It records `commit: <full sha>` in the note's metadata, refuses a rev that does not resolve, and, as [yaks-ab81](/yaks/yaks/ab/yaks-ab81.md) asks, warns or refuses when the commit is not on any remote branch. It needs `--note`, like `--meta`.
 - **Docs and skills:** the checkpoint convention in `yaks-working` and `yaks-coordinating` uses `--commit` instead of `--meta commit=$(git rev-parse HEAD)`.
 
 #### 2026-11-18T14:40:33Z
@@ -36,7 +36,7 @@ Start 2026-11-18T14:41:37Z. Farm file: /Users/joel/.local/share/yaks/farms/yaks-
 
 *commits-cli*
 
-Decision: unpushed commit with a remote that lacks it is REFUSED (nothing written), naming `git push <remote> <branch>` and `git fetch <remote>`; a checkout with NO remote only WARNS and records. Rejected: always warn (agents ignore warnings: yaks-ab81's whole complaint); always refuse (a local-only repo could never use `--commit`; and there is nothing to push to). Offline is not special-cased: the check reads the remote-tracking refs as last fetched/pushed and never touches the network, so offline works, and "pushed from elsewhere" needs a `git fetch` first (said in the error). Rejected: a fresh `git fetch` before checking (network in a writer, slow/hangs offline).
+Decision: unpushed commit with a remote that lacks it is REFUSED (nothing written), naming `git push <remote> <branch>` and `git fetch <remote>`; a checkout with NO remote only WARNS and records. Rejected: always warn (agents ignore warnings: [yaks-ab81](/yaks/yaks/ab/yaks-ab81.md)'s whole complaint); always refuse (a local-only repo could never use `--commit`; and there is nothing to push to). Offline is not special-cased: the check reads the remote-tracking refs as last fetched/pushed and never touches the network, so offline works, and "pushed from elsewhere" needs a `git fetch` first (said in the error). Rejected: a fresh `git fetch` before checking (network in a writer, slow/hangs offline).
 
 #### 2026-11-18T14:47:42Z
 
@@ -91,7 +91,7 @@ moved: shaving -> shorn
 
 *sources-triage · kind: landed · commit: 65fa57e4ab9db0590d17167ea13e8db902d5bca4 · source: a82a78a14f08c244967d4ace8e85cadf4c7ec776 · branch: main*
 
-landed: 65fa57e4 yaks-f009: land writes host commit links; update --commit records a pushed commit (also yaks-ab81)
+landed: 65fa57e4 [yaks-f009](/yaks/yaks/f0/yaks-f009.md): land writes host commit links; update --commit records a pushed commit (also [yaks-ab81](/yaks/yaks/ab/yaks-ab81.md))
 
 #### 2026-11-18T15:00:28Z
 

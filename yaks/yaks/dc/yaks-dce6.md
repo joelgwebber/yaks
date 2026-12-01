@@ -12,7 +12,7 @@ tags:
 - docs
 ---
 
-Spike under yaks-1a96 side-quest. Refactor svg_of in src/tui/docshots.rs to cut bloat: (1) <style> class block for palette+modifiers, (2) hoist font-family/size/lengthAdjust/xml:space to root via inheritance, (3) coalesce contiguous same-bg cells into one <rect> per run, (4) one <text> per row with <tspan> only on style change + explicit per-run x (keep column pinning; avoid risky row-level textLength given mid-row emoji). Goal: feel out byte savings + whether the SVG source reads row-by-row for direct LLM parsing. Verify by driving docshots and eyeballing rendered frame + diffing bytes/element counts.
+Spike under [yaks-1a96](/yaks/yaks/1a/yaks-1a96.md) side-quest. Refactor svg_of in src/tui/docshots.rs to cut bloat: (1) <style> class block for palette+modifiers, (2) hoist font-family/size/lengthAdjust/xml:space to root via inheritance, (3) coalesce contiguous same-bg cells into one <rect> per run, (4) one <text> per row with <tspan> only on style change + explicit per-run x (keep column pinning; avoid risky row-level textLength given mid-row emoji). Goal: feel out byte savings + whether the SVG source reads row-by-row for direct LLM parsing. Verify by driving docshots and eyeballing rendered frame + diffing bytes/element counts.
 
 #### 2026-09-09T02:45:15Z
 
@@ -27,7 +27,7 @@ Key SVG findings (static, no scripting):
 2. A single row-level textLength stretches each row independently -> DESTROYS vertical column alignment (Option B, dead). Emoji also visibly distort under spacingAndGlyphs stretch.
 3. Chrome does NOT inherit xml:space='preserve' from the root -> multi-space gaps collapse while textLength still stretches -> drift. Fix: CSS 'white-space:pre' (inherits). This was the hidden ~5% error in early attempts.
 
-Alt = Option C (row <text> + per-run <tspan x>, runs split after wide glyphs via unicode-width, no textLength): smallest + most LLM-parseable (one source line per row), columns hold, BUT ~4% cosmetic intra-run drift (no textLength stretch; white-space:pre doesn't fix it). Good if we ever want the SVG itself agent-parseable and accept minor drift; A chosen as default since (per yaks-1a96) the agent should read toque TEXT, so the SVG's job is human fidelity.
+Alt = Option C (row <text> + per-run <tspan x>, runs split after wide glyphs via unicode-width, no textLength): smallest + most LLM-parseable (one source line per row), columns hold, BUT ~4% cosmetic intra-run drift (no textLength stretch; white-space:pre doesn't fix it). Good if we ever want the SVG itself agent-parseable and accept minor drift; A chosen as default since (per [yaks-1a96](/yaks/yaks/1a/yaks-1a96.md)) the agent should read toque TEXT, so the SVG's job is human fidelity.
 
 Not landed: needs A-vs-C decision + docs/skills note if the format change ships (docs/tui.md regen guidance unchanged; format is internal). Evidence imgs in target/svgcmp/ (gitignored).
 
@@ -59,7 +59,7 @@ Posterity: structural example of 'font-pinned flow' SVG (Q3 endgame we decided N
 
 *agent*
 
-Reparented under umbrella yaks-89b9 as the RENDERER child. Scope extends from prototype -> landing: promote the Option C buffer->SVG generator out of src/tui/docshots.rs into TOQUE as a public render_to_svg (or SvgEncoder), parameterized by the color palette (currently hardcoded Tomorrow-Night in docshots.rs); rewire yaks docshots to be a thin caller. The C impl + regenerated docs/assets/*.svg currently sit UNCOMMITTED in the working tree from the spike — land them via this promotion. Keep the wide-glyph split (unicode-width) + white-space:pre + coalesced rects + class block. Shear once it's in toque and committed.
+Reparented under umbrella [yaks-89b9](/yaks/yaks/89/yaks-89b9.md) as the RENDERER child. Scope extends from prototype -> landing: promote the Option C buffer->SVG generator out of src/tui/docshots.rs into TOQUE as a public render_to_svg (or SvgEncoder), parameterized by the color palette (currently hardcoded Tomorrow-Night in docshots.rs); rewire yaks docshots to be a thin caller. The C impl + regenerated docs/assets/*.svg currently sit UNCOMMITTED in the working tree from the spike — land them via this promotion. Keep the wide-glyph split (unicode-width) + white-space:pre + coalesced rects + class block. Shear once it's in toque and committed.
 
 #### 2026-09-09T04:54:54Z
 

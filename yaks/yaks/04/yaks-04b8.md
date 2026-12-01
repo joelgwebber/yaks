@@ -10,7 +10,7 @@ tags:
 - release
 ---
 
-Joel (2026-11-01): land the families arc (yaks-9b41) and cut 0.0.28. Carries yaks-5d1c (whoami), yaks-de7a (glibc 2.35), yaks-b46b (bare host), yaks-6344, yaks-aad3, and the yaks-9b41 arc.
+Joel (2026-11-01): land the families arc ([yaks-9b41](/yaks/yaks/9b/yaks-9b41.md)) and cut 0.0.28. Carries [yaks-5d1c](/yaks/yaks/5d/yaks-5d1c.md) (whoami), [yaks-de7a](/yaks/yaks/de/yaks-de7a.md) (glibc 2.35), [yaks-b46b](/yaks/yaks/b4/yaks-b46b.md) (bare host), [yaks-6344](/yaks/yaks/63/yaks-6344.md), [yaks-aad3](/yaks/yaks/aa/yaks-aad3.md), and the [yaks-9b41](/yaks/yaks/9b/yaks-9b41.md) arc.
 
 #### 2026-11-01T17:32:03Z
 

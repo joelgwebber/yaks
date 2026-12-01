@@ -103,4 +103,4 @@ moved: shaving -> shorn
 
 *herd-stars · kind: landed · commit: e08cfa4f62b3f01007a7cb8a761db06c75926243*
 
-Landed by herd-stars as `e08cfa4f` (worker `9c9b9362`), by cherry-pick: `run_cmd`'s no-op arm in `keymap.rs` conflicted with yaks-e5f9's image commands; merged. Gate `cargo test --workspace` green.
+Landed by herd-stars as `e08cfa4f` (worker `9c9b9362`), by cherry-pick: `run_cmd`'s no-op arm in `keymap.rs` conflicted with [yaks-e5f9](/yaks/yaks/e5/yaks-e5f9.md)'s image commands; merged. Gate `cargo test --workspace` green.

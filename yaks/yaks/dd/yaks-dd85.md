@@ -11,7 +11,7 @@ tags:
 - docs
 ---
 
-Motivated by yaks-71d1 shipping half-done (H key: no help entry, wrong edit surface) despite 'tests pass'. The rich evidence contract lives only in skills/dev/yaks-working (repo-internal, NOT shipped), so agents in any yaks project reading the bundled skills/yaks/SKILL.md get only a weak 'note + shorn' step. Bake evidence-before-shear into the shipped skill: verify against the real artifact (not 'it compiles'), record a verify PASS when scriptable, and for user-facing/UI changes attach a screenshot OR a text serialization of the affected state + check every surface the change touches (in-app help, --help, docs). Also sharpen yaks-working's UI clause and cross-check AGENTS.md. Guarded by cargo test -p yaks skills (embedded==on-disk).
+Motivated by [yaks-71d1](/yaks/yaks/71/yaks-71d1.md) shipping half-done (H key: no help entry, wrong edit surface) despite 'tests pass'. The rich evidence contract lives only in skills/dev/yaks-working (repo-internal, NOT shipped), so agents in any yaks project reading the bundled skills/yaks/SKILL.md get only a weak 'note + shorn' step. Bake evidence-before-shear into the shipped skill: verify against the real artifact (not 'it compiles'), record a verify PASS when scriptable, and for user-facing/UI changes attach a screenshot OR a text serialization of the affected state + check every surface the change touches (in-app help, --help, docs). Also sharpen yaks-working's UI clause and cross-check AGENTS.md. Guarded by cargo test -p yaks skills (embedded==on-disk).
 
 #### 2026-09-22T00:42:41Z
 

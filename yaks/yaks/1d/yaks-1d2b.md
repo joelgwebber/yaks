@@ -11,7 +11,7 @@ tags:
 - doks
 ---
 
-Found while designing yaks-93ee ([design dok](/doks/design/files-directories-archives.md)). `links::clean` refuses a trailing `/`, so a dok link to its sibling directory, `[sketches](x/sketches/)` or `/doks/x/sketches/`, parses as `Link::Upward`: `yaks doctor` reports it as climbing out with `../`, and `yaks peek` refuses it. The TUI opens it, because `tui/dirview.rs::farm_dir_of` asks the disk instead of the grammar. yaks-a57c fixed this only for attachment names.
+Found while designing [yaks-93ee](/yaks/yaks/93/yaks-93ee.md) ([design dok](/doks/design/files-directories-archives.md)). `links::clean` refuses a trailing `/`, so a dok link to its sibling directory, `[sketches](x/sketches/)` or `/doks/x/sketches/`, parses as `Link::Upward`: `yaks doctor` reports it as climbing out with `../`, and `yaks peek` refuses it. The TUI opens it, because `tui/dirview.rs::farm_dir_of` asks the disk instead of the grammar. [yaks-a57c](/yaks/yaks/a5/yaks-a57c.md) fixed this only for attachment names.
 
 Repro (scratch farm): `yaks dok new doks/x.md --body "[s](x/sketches/)"`, make `doks/x/sketches/a.txt`, then `yaks doctor` and `yaks peek /doks/x/sketches/`.
 
@@ -21,13 +21,13 @@ Fix: the grammar allows a farm path ending in `/` (a directory), as `clean_attac
 
 *delta:Review yaks-93ee for file and yak handli*
 
-Folded into yaks-84fe (the refactor makes the grammar accept a farm directory path); shear when it lands.
+Folded into [yaks-84fe](/yaks/yaks/84/yaks-84fe.md) (the refactor makes the grammar accept a farm directory path); shear when it lands.
 
 #### 2026-11-19T02:33:14Z
 
 *herd-files*
 
-Fixed by yaks-84fe (herd-files): `links::parse` keeps a trailing `/` on a farm path, and `exists`/`peek` resolve it through `locate::dir_of`. On the repro farm: `yaks doctor` All clear, `yaks peek /doks/x/sketches/` lists the directory. Tests: `a_farm_path_may_name_a_directory`, `exists_and_peek_accept_a_farm_directory`.
+Fixed by [yaks-84fe](/yaks/yaks/84/yaks-84fe.md) (herd-files): `links::parse` keeps a trailing `/` on a farm path, and `exists`/`peek` resolve it through `locate::dir_of`. On the repro farm: `yaks doctor` All clear, `yaks peek /doks/x/sketches/` lists the directory. Tests: `a_farm_path_may_name_a_directory`, `exists_and_peek_accept_a_farm_directory`.
 
 #### 2026-11-19T02:33:15Z
 

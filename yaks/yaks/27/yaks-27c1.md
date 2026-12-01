@@ -11,11 +11,11 @@ tags:
 - cli
 ---
 
-Part of yaks-9b41.
+Part of [yaks-9b41](/yaks/yaks/9b/yaks-9b41.md).
 
 ## Doctor
 
-`unfinished-children` covers shorn parents only (yaks-62f2). A dead yak over a hairy or shaving child is the same broken state (an abandoned umbrella still holding live work), and older farms or hand edits can hold it. Extend the check to dead parents, same code.
+`unfinished-children` covers shorn parents only ([yaks-62f2](/yaks/yaks/62/yaks-62f2.md)). A dead yak over a hairy or shaving child is the same broken state (an abandoned umbrella still holding live work), and older farms or hand edits can hold it. Extend the check to dead parents, same code.
 
 ## slaughter
 
@@ -25,7 +25,7 @@ Today `slaughter` refuses a yak with any non-dead descendant, *shorn included*, 
 - `--family` kills the open descendants and `id`, and leaves shorn ones shorn.
 - The TUI's slaughter confirm and bulk skip use the same rule (`live_child_count`).
 
-Design fork (behavior change): see the ask on yaks-9b41.
+Design fork (behavior change): see the ask on [yaks-9b41](/yaks/yaks/9b/yaks-9b41.md).
 
 #### 2026-11-01T17:16:54Z
 

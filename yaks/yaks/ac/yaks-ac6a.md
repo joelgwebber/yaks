@@ -158,7 +158,7 @@ moved: shaving -> shorn
 
 *herd-stars · kind: landed · commit: 913e4f4a8e9f28e0d5eae5aea363545604bdf633 · source: cd5faac7e788d9d9190bb5a4d1121466cbe00097 · branch: main*
 
-landed: 913e4f4a yaks-ac6a: farm time zone (timezone: + chrono-tz); recurring datetimes keep wall-clock time across DST
+landed: 913e4f4a [yaks-ac6a](/yaks/yaks/ac/yaks-ac6a.md): farm time zone (timezone: + chrono-tz); recurring datetimes keep wall-clock time across DST
 
 #### 2026-11-08T01:16:19Z
 

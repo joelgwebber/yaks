@@ -13,7 +13,7 @@ tags:
 - skills
 ---
 
-Finish the scheduling story that `due:`/`every:`/`regrow-due` (yaks-2fc5) started, so a person can kick off a scheduling round by hand, trust that it updates everything, and be shown what needs them, and so a custom skill such as `review-watch` stays small and on the rails.
+Finish the scheduling story that `due:`/`every:`/`regrow-due` ([yaks-2fc5](/yaks/yaks/2f/yaks-2fc5.md)) started, so a person can kick off a scheduling round by hand, trust that it updates everything, and be shown what needs them, and so a custom skill such as `review-watch` stays small and on the rails.
 
 Origin: Joel's review-watch thread (2026-11-04). The skill ended up reaching for launchd plists and `osascript` notifications because yaks gave it no way to wake an agent, no way to see "what is due" in one place, and no TUI way to set `due:`/`every:`. Design: [Scheduling: ticks, recurring yaks and watchers](/doks/design/scheduling.md).
 

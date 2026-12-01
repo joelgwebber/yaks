@@ -12,7 +12,7 @@ tags:
 - design
 ---
 
-From yaks-3f35, item 4. Yaks have attachments (`yaks attach`, stored in `<herd>/yaks/<id>/`); doks and session notes have nothing. The schism import put each image in a directory named after its document, beside it:
+From [yaks-3f35](/yaks/yaks/3f/yaks-3f35.md), item 4. Yaks have attachments (`yaks attach`, stored in `<herd>/yaks/<id>/`); doks and session notes have nothing. The schism import put each image in a directory named after its document, beside it:
 
 - `doks/screenshots/2026-03-08-composite-objects.md` embeds `2026-03-08-composite-objects/composite_objects.png`
 - `sessions/2025/03/<note>.md` has `<note>/screenshot.png`
@@ -168,7 +168,7 @@ moved: shaving -> shorn
 
 *herd-stars · kind: landed · commit: 4def079b70fe06dc9f5cd67c7f3408080c20bb22 · source: e4c2dd0d4e14a09acbda6fc579f5147eeb645015 · branch: main*
 
-landed: 4def079b yaks-db66: attach to doks and session notes via a sibling directory; mv takes it along
+landed: 4def079b [yaks-db66](/yaks/yaks/db/yaks-db66.md): attach to doks and session notes via a sibling directory; mv takes it along
 
 #### 2026-11-07T17:38:38Z
 

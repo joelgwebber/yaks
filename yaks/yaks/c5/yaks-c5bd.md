@@ -14,7 +14,7 @@ tags:
 verify: cargo test --test links && cargo test --bin yaks a_note_link
 ---
 
-There is no way to link one note of a yak: a link names the yak (`yak-0af1`), a dok section, an attachment or code lines. Session notes (yaks-1c89) want to cite the specific notes a session wrote, and other notes would use it too ("as I said in ...").
+There is no way to link one note of a yak: a link names the yak (`yak-0af1`), a dok section, an attachment or code lines. Session notes ([yaks-1c89](/yaks/yaks/1c/yaks-1c89.md)) want to cite the specific notes a session wrote, and other notes would use it too ("as I said in ...").
 
 Needs: a link form for one note, resolved by `yaks peek` (prints that note), `yaks refs`, `doctor` (reports a note link that leads nowhere) and the TUI (jumps to the note).
 
@@ -42,7 +42,7 @@ Done on branch `upkeep` (505d2058): a link can name one note of a yak by its tim
 
 - The form is `yaks-1a2b#2026-11-04T22:13:03Z`; later notes of the same second take `-1`, `-2` ([note_anchor](code:src/links.rs@505d2058#L211-L245)). `Link::Yak` now carries the note.
 - `yaks peek` prints just that note, `doctor` reports a note link that leads nowhere, and `yaks update --note` prints the new note's link (`Updated <id>: note <id>#<ts>`).
-- The TUI follows one to its yak but not yet to the note: yaks-b6a7.
+- The TUI follows one to its yak but not yet to the note: [yaks-b6a7](/yaks/yaks/b6/yaks-b6a7.md).
 - Docs: `docs/cli.md` (Links), the `yaks` skill's Links, `peek` and `update --note` help.
 
 Evidence: `yaks verify` PASS (unit and CLI tests), and a run on this farm: [note-links](yaks-c5bd/note-links.txt).

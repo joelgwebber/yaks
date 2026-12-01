@@ -15,9 +15,9 @@ tags:
 - links
 ---
 
-Part of yaks-4cfe. A directory source's joined `extracted.md` copies each file's text under `## <path>`, and leaves its relative links as written for the file's own location. In YASS (`sources/2026-11-05-04642f1f-...`), README's `[docs/monorepo.md](docs/monorepo.md)` sits in `extracted.md` at the source root, where `docs/monorepo.md` does not exist. The file is `files/docs/monorepo.md`. A link from a nested file (`docs/x.md` linking `../README.md`) is wrong in the same way.
+Part of [yaks-4cfe](/yaks/yaks/4c/yaks-4cfe.md). A directory source's joined `extracted.md` copies each file's text under `## <path>`, and leaves its relative links as written for the file's own location. In YASS (`sources/2026-11-05-04642f1f-...`), README's `[docs/monorepo.md](docs/monorepo.md)` sits in `extracted.md` at the source root, where `docs/monorepo.md` does not exist. The file is `files/docs/monorepo.md`. A link from a nested file (`docs/x.md` linking `../README.md`) is wrong in the same way.
 
-**Moot if yaks-535c drops the joined copy** (its lean). If it stays, `source add` rewrites each relative link in a joined file to its real path, `files/<dir of that file>/<link>`, normalised. It leaves absolute, `#anchor` and scheme links alone. `yaks doctor` should then report none of these.
+**Moot if [yaks-535c](/yaks/yaks/53/yaks-535c.md) drops the joined copy** (its lean). If it stays, `source add` rewrites each relative link in a joined file to its real path, `files/<dir of that file>/<link>`, normalised. It leaves absolute, `#anchor` and scheme links alone. `yaks doctor` should then report none of these.
 
 #### 2026-11-17T22:54:06Z
 
@@ -29,7 +29,7 @@ moved: hairy -> shaving
 
 *sources-triage*
 
-Closed by yaks-e83f (`sources-triage`). A directory source's tree now sits directly in `sources/<name>/`, with no `files/` level and no joined copy, so the tree's own relative links are simply right.
+Closed by [yaks-e83f](/yaks/yaks/e8/yaks-e83f.md) (`sources-triage`). A directory source's tree now sits directly in `sources/<name>/`, with no `files/` level and no joined copy, so the tree's own relative links are simply right.
 
 Shown on a migrated copy of this farm: YASS's `README.md` links `[docs/monorepo.md](docs/monorepo.md)`, and `docs/monorepo.md` is beside it. A link from a dok to a joined-text heading (`extracted.md#docs-monorepomd`) is rewritten by the migration to that file of the tree.
 

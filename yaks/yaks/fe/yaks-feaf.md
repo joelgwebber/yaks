@@ -16,7 +16,7 @@ wake: agent
 regrown: 2026-11-25T05:05:24Z
 ---
 
-Collect other farms' friction with yaks (design: yaks-20fe; acknowledgement: yaks-24be; the convention: the `yaks-upkeep` skill, "Yaks feedback"). **Read only: never write to another farm.** Every entry triaged is recorded once, whatever came of it, in this farm's ledger [/doks/feedback-triage.md](/doks/feedback-triage.md) (its body says the columns and outcomes).
+Collect other farms' friction with yaks (design: [yaks-20fe](/yaks/yaks/20/yaks-20fe.md); acknowledgement: [yaks-24be](/yaks/yaks/24/yaks-24be.md); the convention: the `yaks-upkeep` skill, "Yaks feedback"). **Read only: never write to another farm.** Every entry triaged is recorded once, whatever came of it, in this farm's ledger [/doks/feedback-triage.md](/doks/feedback-triage.md) (its body says the columns and outcomes).
 
 1. **Find the docs.** Every farm on this machine except this one: `ls ~/.local/share/yaks/farms/*/doks/feedback-to-yaks.md` (schema 9 and later) and `.../farms/*/.yaks/doks/feedback-to-yaks.md` (older). Skip `tmp.*` and other scratch farms.
 2. **Key each entry** `<owner/repo>#<heading>`: `owner/repo` from that farm's `git -C <farm> config remote.origin.url` (not the farm dir name, which changes per clone), the heading after `## ` exactly.
@@ -32,7 +32,7 @@ Collect other farms' friction with yaks (design: yaks-20fe; acknowledgement: yak
 
 *feedback-triage*
 
-Round 2026-11-25 (with yaks-24be's ledger): cowpaths/joel 9 entries: 1 new (yaks-6a2c), 1 re-triaged for its Update (yaks-837d, linked), 7 skipped as acknowledged. fullstorydev/surveyor 4 entries, all new: yaks-e0cd, yaks-b2e9, yaks-dc7c, yaks-3c55. Ledger: /doks/feedback-triage.md, 14 rows. Second pass: nothing pending.
+Round 2026-11-25 (with [yaks-24be](/yaks/yaks/24/yaks-24be.md)'s ledger): cowpaths/joel 9 entries: 1 new ([yaks-6a2c](/yaks/yaks/6a/yaks-6a2c.md)), 1 re-triaged for its Update ([yaks-837d](/yaks/yaks/83/yaks-837d.md), linked), 7 skipped as acknowledged. fullstorydev/surveyor 4 entries, all new: [yaks-e0cd](/yaks/yaks/e0/yaks-e0cd.md), [yaks-b2e9](/yaks/yaks/b2/yaks-b2e9.md), [yaks-dc7c](/yaks/yaks/dc/yaks-dc7c.md), [yaks-3c55](/yaks/yaks/3c/yaks-3c55.md). Ledger: /doks/feedback-triage.md, 14 rows. Second pass: nothing pending.
 
 #### 2026-11-25T04:24:21Z
 

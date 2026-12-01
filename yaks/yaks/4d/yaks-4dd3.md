@@ -23,7 +23,7 @@ moved: hairy -> shaving
 
 *sources-triage*
 
-Claim (yakherd `sources-triage`). Owner: `srccli-1` (see yaks-3da7's claim). Scope: `source.md` never records an absolute path or the `host:` of the machine. A local file's resource is its file name, and `--url` or `--origin` win as now. Say the 20 MiB per-file cap in `source add --help` and the `yaks-research` skill. Out of scope: rewriting existing sources. Evidence: a unit test on the written fields, and the gate.
+Claim (yakherd `sources-triage`). Owner: `srccli-1` (see [yaks-3da7](/yaks/yaks/3d/yaks-3da7.md)'s claim). Scope: `source.md` never records an absolute path or the `host:` of the machine. A local file's resource is its file name, and `--url` or `--origin` win as now. Say the 20 MiB per-file cap in `source add --help` and the `yaks-research` skill. Out of scope: rewriting existing sources. Evidence: a unit test on the written fields, and the gate.
 
 #### 2026-11-17T22:03:00Z
 
@@ -65,7 +65,7 @@ moved: shaving -> shorn
 
 *sources-triage · kind: landed · commit: e15c8e8d82ee2ad8faf32e1a6a632ba9b0d08499 · source: 6ea78fd099cd5d749dc450e4669743157c7bdef3 · branch: main*
 
-landed: e15c8e8d yaks-4dd3: source add records a local file by name only, no absolute path or host; say the 20 MiB cap
+landed: e15c8e8d [yaks-4dd3](/yaks/yaks/4d/yaks-4dd3.md): source add records a local file by name only, no absolute path or host; say the 20 MiB cap
 
 #### 2026-11-17T22:28:07Z
 

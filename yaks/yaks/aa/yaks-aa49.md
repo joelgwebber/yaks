@@ -18,7 +18,7 @@ yaks path ID prints the current on-disk file path for a yak (and yaks path [filt
 
 *delta-lead*
 
-TRIAL 4 (yaks-5c9f): worker 't4-path', SHORT brief, must load yaks-working itself. Claim committed. Scope: new 'yaks path' command (src/main.rs Command + dispatch, a lookup in src/farm.rs), docs/cli.md, --help; add a one-line pointer in the yaks-working pathspec bullet if natural. Evidence: gate cargo test -p yaks; tests incl. a yak in each status dir, several ids, a filter form, an unknown id (non-zero exit); transcript of the built binary. Judge: coordinator re-runs the gate and the scenario.
+TRIAL 4 ([yaks-5c9f](/yaks/yaks/5c/yaks-5c9f.md)): worker 't4-path', SHORT brief, must load yaks-working itself. Claim committed. Scope: new 'yaks path' command (src/main.rs Command + dispatch, a lookup in src/farm.rs), docs/cli.md, --help; add a one-line pointer in the yaks-working pathspec bullet if natural. Evidence: gate cargo test -p yaks; tests incl. a yak in each status dir, several ids, a filter form, an unknown id (non-zero exit); transcript of the built binary. Judge: coordinator re-runs the gate and the scenario.
 
 [t4-path-transcript](yaks-aa49/t4-path-transcript.txt)
 

@@ -61,7 +61,7 @@ There are two kinds of dependency, and each kind needs its own fix:
 | `src/mergedriver.rs:37` `ATTR_LINE = ".yaks/**/*.md merge=yaks"`, `:622-640` `ensure_registered` | The merge-driver rule | It becomes `*.md merge=yaks` (or `**/*.md`). `ensure_registered` only *appends* when the exact line is missing, so a migrated farm would carry both lines. The migration should replace the line. `is_yak_path` (`:500`) is suffix-based and already agnostic. |
 | `src/sync.rs:251-255` | `git status --porcelain -- .yaks .gitattributes` is the "dirty" test before a rebase | With no `.yaks` the pathspec matches nothing, so the farm reads as clean, the rebase is attempted on a dirty tree, and git refuses (**hard failure** in `yaks sync`). Use `-- .` from the top. |
 | `src/sync.rs:307-329` `commit_gitattributes` | Commits `/.gitattributes` | Unchanged (it is already at the branch root). |
-| `src/land.rs:606-622` | Guard (yaks-7bfd): the worker commit touches `.yaks/…` while HEAD tracks no `.yaks` | Without `.yaks` it can never fire. A worker staging `yaks/yaks/x.md` would land. Needs a new rule: a path matching `store::path_owner` (`<herd>/yaks/<id>.md`) **and** the code repo has a farm branch. Watch for false positives on a code repo that legitimately has a `*/yaks/*.md`. |
+| `src/land.rs:606-622` | Guard ([yaks-7bfd](/yaks/yaks/7b/yaks-7bfd.md)): the worker commit touches `.yaks/…` while HEAD tracks no `.yaks` | Without `.yaks` it can never fire. A worker staging `yaks/yaks/x.md` would land. Needs a new rule: a path matching `store::path_owner` (`<herd>/yaks/<id>.md`) **and** the code repo has a farm branch. Watch for false positives on a code repo that legitimately has a `*/yaks/*.md`. |
 | `src/sessions.rs:533-561` `yak_file_id`, `changed_paths` | `git show --relative` from root, exactly `<herd>/yaks/<id>.md` | Works in both layouts for new commits. For **pre-move commits** `--relative` from top yields `.yaks/h/yaks/x.md`, so `yaks session touched` misses them. Soft. |
 | `src/check.rs:162-180` `last_change` | `git log -1 -- rel` with cwd root | Works for both layouts, but the dok's history stops at the move commit unless `--follow` is added, so `yaks check` staleness resets for every dok on migration day. |
 | `src/links.rs:664-693` `read_at`, `:698` `pre_doks_path` | `git show {rev}:./{path}` with cwd root | **Every `@sha` pinned farm link to a pre-move commit breaks** (the file was at `.yaks/{path}`). Add a fallback next to `pre_doks_path`: try `{rev}:.yaks/{path}` (and `.yaks/wiki/...`). |
@@ -91,7 +91,7 @@ There are two kinds of dependency, and each kind needs its own fix:
   stay a `.yaks/` dir (tests use `<tmp>/.yaks`, and `tests/fixtures/farm/.yaks` via
   `YAKS_DIR`, `tests/cli.rs:11-17`). For a `YAKS_DIR` farm inside a code checkout,
   `links::code_base` keeps the `parent()` rule. In-tree farm discovery from a checkout
-  is already gone (yaks-a99f).
+  is already gone ([yaks-a99f](/yaks/yaks/a9/yaks-a99f.md)).
 
 ## 2. Link parsing, generation, rewriting and resolution
 
@@ -106,7 +106,7 @@ There are two kinds of dependency, and each kind needs its own fix:
 - `exists` (`:600-625`): checks `root.join(path).exists()`. `looks_like_file` (`:604`)
   skips any path whose last segment has no `.`, so `/doks/sources/2026-11-03-81364278`
   and `/sources/<id>` are **never reported** by `doctor` (confirmed: `yaks doctor`
-  reports only the yaks-bede session link).
+  reports only the [yaks-bede](/yaks/yaks/be/yaks-bede.md) session link).
 - `edges` (`:539-595`): yak bodies (From::Yak), markdown attachments (From::Attachment),
   doks and sessions (From::Dok). Sources are not scanned.
 - `read_at`, `peek`, `code_base` (`:664-876`). There is **no `Resolved` type**, even though
@@ -178,7 +178,7 @@ schema-9 fixup could also rewrite these.
     (`:201-221`) for history restore.
   - `Source` → `open_source` (`tui/source.rs:162-202`) → `resolve_source_file` (`:90-144`,
     a temp read-only copy for a pinned file) → `$VISUAL`/`$EDITOR`, else `os_open`.
-    **This is what yaks-c3d0 wants to replace with a viewer first.**
+    **This is what [yaks-c3d0](/yaks/yaks/c3/yaks-c3d0.md) wants to replace with a viewer first.**
   - `FileOpenExternal` (`O` in viewer and image: `handlers.rs:1398-1402`,
     `imageview.rs:430`).
   - Peek: `follow.rs:311-349`.
@@ -221,13 +221,13 @@ hosting.rs (new) enum Forge { GitHub, GitLab, Gitea/Forgejo, Bitbucket, SourceHu
   `Space`, or move into it. `peek` = `content` + `span`.
 - The TUI's `Target::{Farm,Source,Artifact}` collapse into `Target::Link(Link)` (keeping
   `Task/Note/Footnote/Local/Url` for render-only cases), and the three dispatch matches
-  become one `App::follow(Place)`. The yaks-c3d0 "view first" behaviour is then one rule:
+  become one `App::follow(Place)`. The [yaks-c3d0](/yaks/yaks/c3/yaks-c3d0.md) "view first" behaviour is then one rule:
   `CodeFile` opens in the text viewer via `content` (syntax highlighting from
   `tui/syntax.rs`, already used by `mdrender`); `O` opens it in the editor; a new
   `link.copy_path` / `file.copy_path` uses `local_path`; a new `link.open_web` /
   `file.open_web` uses `web_url`. The same verbs apply to a yak row (`Place::Yak` →
   `task_path`), a Doks row, or the open viewer.
-- Pinned hashes (yaks-c3d0's question): `local_path` gives the read-only temp copy (as
+- Pinned hashes ([yaks-c3d0](/yaks/yaks/c3/yaks-c3d0.md)'s question): `local_path` gives the read-only temp copy (as
   today), and `web_url` gives `…/blob/<sha>/<prefix><path>#L12-L40`. That is
   exact on every forge with no local work, so it is the natural fallback when the local
   copy can't be produced. For a farm file at branch tip, use `…/blob/<branch>/…` (a
@@ -340,7 +340,7 @@ of 1000 for `diff`, but **over it** for some operations:
 ## 6. How today's stored link forms would behave on GitHub once (A) lands
 
 This section is reasoned from GitHub's documented relative-link rules, not tested on
-GitHub (that is yaks-7d13's job). A yak file is at `<herd>/yaks/<id>.md`.
+GitHub (that is [yaks-7d13](/yaks/yaks/7d/yaks-7d13.md)'s job). A yak file is at `<herd>/yaks/<id>.md`.
 
 | Form (writer) | From a yak | From a dok / session |
 |---|---|---|
@@ -355,7 +355,7 @@ GitHub (that is yaks-7d13's job). A yak file is at `<herd>/yaks/<id>.md`.
 So (A) alone fixes the farm-root form, which is the most common one. (B) is then about
 the yak-id, `code:` and cross-document attachment forms. A document-relative rewrite
 (`../../yaks/yaks-1a2b.md`) collides with the grammar's no-`../` rule (`links.rs:126-138`,
-`doctor`'s Upward), so going that way reverses design decision yaks-ccb1 ("Rejected:
+`doctor`'s Upward), so going that way reverses design decision [yaks-ccb1](/yaks/yaks/cc/yaks-ccb1.md) ("Rejected:
 keeping `../`"). The alternative keeps the stored forms and adds a render or export
 step. Either way, the resolver in §3 is where the mapping lives.
 
@@ -367,8 +367,8 @@ step. Either way, the resolver in §3 is where the mapping lives.
 | W2 | git-top users: `status.rs`, `sync.rs`, `sheds.rs`, `tui/farmsync.rs`, `farm.rs::code_repo`, `links::code_base` | S | Mechanical, after W1. |
 | W3 | Repo-relative classifiers: `changes.rs`, `preflight.rs::yak_id_of`, `commit.rs::generate_message`, `land.rs` guard, `sessions.rs::changed_paths` | M | The land guard needs a design decision. |
 | W4 | `.gitattributes` writers + migration: `mergedriver.rs` (ATTR_LINE), `weight.rs` (LFS rules, `farm_top`, `kind_of`), `migrate.rs` (schema 9 layout step + stub + attr rewrite + stray sweep), `store::SCHEMA`, `links::read_at` pre-move fallback | L | Rehearse on a clone of this farm (2011 commits) and `joel`. |
-| W5 | Resolver seam: new `locate.rs` / `hosting.rs`, `links.rs` wrappers, alias rule (yaks-bede) | M | Independent of W1-W4 if it reads `FarmGit.prefix` through an `Option`. |
-| W6 | TUI on top of W5: `tui/detail.rs` `Target`, `mdrender.rs::link_target`, the three dispatch matches (`detail_nav.rs`, `handlers.rs`), `follow.rs`, `source.rs` view-first (yaks-c3d0), new keymap verbs, history | L | `handlers.rs` and `keymap.rs` are contended: one worker. |
+| W5 | Resolver seam: new `locate.rs` / `hosting.rs`, `links.rs` wrappers, alias rule ([yaks-bede](/yaks/yaks/be/yaks-bede.md)) | M | Independent of W1-W4 if it reads `FarmGit.prefix` through an `Option`. |
+| W6 | TUI on top of W5: `tui/detail.rs` `Target`, `mdrender.rs::link_target`, the three dispatch matches (`detail_nav.rs`, `handlers.rs`), `follow.rs`, `source.rs` view-first ([yaks-c3d0](/yaks/yaks/c3/yaks-c3d0.md)), new keymap verbs, history | L | `handlers.rs` and `keymap.rs` are contended: one worker. |
 | W7 | Tests and fixtures: `tui/test_support.rs`, `tests/common`, `.yaks` expectations across about 220 unit and about 45 integration lines | M | Split per file alongside W1-W4. Each worker fixes its own module's tests. |
 | W8 | Docs, skills and clap help (§4) | M | After behaviour settles. One worker owns `main.rs` doc comments. |
 | W9 | Cache-slug migration for views and drafts (`tui/cache.rs`, `views_store.rs`, `drafts.rs`) | S | Independent. |

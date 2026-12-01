@@ -34,4 +34,4 @@ verify: `cargo test --workspace` -> PASS (exit 0)
 
 *agent*
 
-Follow-up: re-applied the merge-row doc line in skills/yaks/SKILL.md. It had been sitting uncommitted on top of an unrelated silent revert of that file (the yaks-dd85 Evidence section), which I diagnosed as a 'yaks skills install --force' clobber from a stale binary and restored; see yaks-d8e9 for the footgun itself.
+Follow-up: re-applied the merge-row doc line in skills/yaks/SKILL.md. It had been sitting uncommitted on top of an unrelated silent revert of that file (the [yaks-dd85](/yaks/yaks/dd/yaks-dd85.md) Evidence section), which I diagnosed as a 'yaks skills install --force' clobber from a stale binary and restored; see [yaks-d8e9](/yaks/yaks/d8/yaks-d8e9.md) for the footgun itself.

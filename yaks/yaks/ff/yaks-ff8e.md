@@ -18,7 +18,7 @@ A rough idea, not a design. Notion's guide says a shared agent ("factory") beats
 A recurring yak (`every:`, `--wake agent`) already holds the instruction in its description and the history in its notes ([scheduling](/doks/design/scheduling.md#principles), principle 3). The idea is to make each round's note regular enough to review across rounds and yaks:
 
 - one note per run, `kind: run`, with a few fields: which skill (and its version or commit), the outcome (`ok`, `partial`, `failed`, `skipped`), and a link to the evidence;
-- a query over them: the last N runs of one recurring yak, or every failed run this week (it overlaps yaks-4a0d, schemas for note kinds, and the `--meta` query it wants);
+- a query over them: the last N runs of one recurring yak, or every failed run this week (it overlaps [yaks-4a0d](/yaks/yaks/4a/yaks-4a0d.md), schemas for note kinds, and the `--meta` query it wants);
 - the job's owner reads that list in the weekly upkeep and fixes the skill or the yak's description.
 
 ## Open

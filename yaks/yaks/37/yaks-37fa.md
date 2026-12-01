@@ -12,7 +12,7 @@ tags:
 - delta
 ---
 
-Found by Joel running `yaks lanes` from ~/src/yaks (2026-10-06): twelve lanes, every one labelled `who: delta-lead` plus a mixture of the others (one lane lists six actors), the same `shaving:` yaks and the same `farm:` changes repeated across lanes. He asked whether threads share worktrees. They do not: it is a defect in how "a lane's own changes" is defined (yaks-d738 / yaks-c29a).
+Found by Joel running `yaks lanes` from ~/src/yaks (2026-10-06): twelve lanes, every one labelled `who: delta-lead` plus a mixture of the others (one lane lists six actors), the same `shaving:` yaks and the same `farm:` changes repeated across lanes. He asked whether threads share worktrees. They do not: it is a defect in how "a lane's own changes" is defined ([yaks-d738](/yaks/yaks/d7/yaks-d738.md) / [yaks-c29a](/yaks/yaks/c2/yaks-c29a.md)).
 
 ## Cause
 A lane's own changes are measured from the merge-base with the VIEWER's HEAD. A worker forks from the coordinator's thread, not from the viewer, so its history contains everything the coordinator committed before the fork; relative to the viewer all of that becomes "this lane's" work. Measured on the real lanes (commits since the lane's actual fork vs commits attributed to it):
@@ -31,7 +31,7 @@ Tests with temp repos: a worker forked from a coordinator that already has its o
 
 *delta-lead*
 
-Terminology decision (Joel, 2026-10-06, via the naming subthread): a "lane" is now a SHED, everywhere, no aliases; `yaks lanes` becomes `yaks sheds`. Text above this note, and all history, keeps the word "lane": read it as "shed". Not decided: "clip" (what a shed has produced) and "barn" (the primary checkout). The rename itself is yaks-dfca; it lands before the baseline fix (yaks-37fa) because both edit the same file.
+Terminology decision (Joel, 2026-10-06, via the naming subthread): a "lane" is now a SHED, everywhere, no aliases; `yaks lanes` becomes `yaks sheds`. Text above this note, and all history, keeps the word "lane": read it as "shed". Not decided: "clip" (what a shed has produced) and "barn" (the primary checkout). The rename itself is [yaks-dfca](/yaks/yaks/df/yaks-dfca.md); it lands before the baseline fix ([yaks-37fa](/yaks/yaks/37/yaks-37fa.md)) because both edit the same file.
 
 #### 2026-10-06T21:36:27Z
 
@@ -43,7 +43,7 @@ moved: hairy -> shaving
 
 *delta-lead*
 
-Claim (coordinator delta-lead), after the rename landed (yaks-dfca, 7f49fe2). Read "lane" in the description as "shed"; the file is now `src/sheds.rs`, the command `yaks sheds`, the types `Shed`, `ShedKind`, `ShedFarm`, the Farm method `Farm::sheds`. Owner: worker bas-1.
+Claim (coordinator delta-lead), after the rename landed ([yaks-dfca](/yaks/yaks/df/yaks-dfca.md), 7f49fe2). Read "lane" in the description as "shed"; the file is now `src/sheds.rs`, the command `yaks sheds`, the types `Shed`, `ShedKind`, `ShedFarm`, the Farm method `Farm::sheds`. Owner: worker bas-1.
 
 ## Hints for the fix
 - The fork point of a shed is the OLDEST entry of its HEAD reflog: the first line of `<git-dir>/logs/HEAD` (`git -C <shed> rev-parse --git-dir`), whose second field is the commit the shed started from. For a Delta clone that is the coordinator's HEAD at spawn time; for a `git worktree add -b` shed it is the branch creation. I checked it on the real checkouts: each worker shed's first reflog entry is its spawn base, and commits since it are exactly the worker's own (inp-1's shed: 1 commit since its fork against 3x attributed by the viewer's merge-base).
@@ -106,9 +106,9 @@ Evidence: real `yaks sheds` from /Users/joel/src/yaks, before (/tmp/bas1/yaks-be
 | 8jspjv836gbr 5e5a1e9 | who: delta-lead, inp-1 · farm: 1 new, 1 moved, 12 new notes | who: inp-1 · farm: 1 moved, 10 new notes |
 | ccae3bj40fr0 b750092 | who: delta-lead, ntf-1 · farm: 1 new, 1 moved, 2 new notes | who: ntf-1 · farm: 1 moved, 4 new notes |
 | 486hnt20begb bf0a090 | who: delta-lead, inp-1, ntf-1, Joel Webber, agt-1 · 48 new notes | who: agt-1 · 1 moved, 11 new notes |
-| 3kkcfcww892t db7cc43 | who: delta-lead, inp-1, ntf-1, Joel Webber, agt-1, brf-2 · 52 new notes | who: brf-2 · shaving: yaks-2c22 · 1 new notes |
+| 3kkcfcww892t db7cc43 | who: delta-lead, inp-1, ntf-1, Joel Webber, agt-1, brf-2 · 52 new notes | who: brf-2 · shaving: [yaks-2c22](/yaks/yaks/2c/yaks-2c22.md) · 1 new notes |
 | vk8z2vjzgdqh d90e8a1 | who: 7 actors | who: shd-1 · 1 moved, 4 new notes |
-| 0725169 shed (xw51kfjdpqy5) | who: delta-lead, inp-1, ntf-1, Joel Webber, brf-1 | who: brf-1 · shaving: yaks-2c22 |
+| 0725169 shed (xw51kfjdpqy5) | who: delta-lead, inp-1, ntf-1, Joel Webber, brf-1 | who: brf-1 · shaving: [yaks-2c22](/yaks/yaks/2c/yaks-2c22.md) |
 
 No `(vs ...)` marker appears: every real shed has a usable reflog. Tests added in src/sheds.rs (all pass): a_worker_forked_from_a_coordinator_with_notes_shows_only_the_workers_entries, a_freshly_spawned_worker_has_no_changes_and_no_label, two_sheds_forked_from_the_same_coordinator_share_no_labels, a_landed_squashed_shed_shows_its_own_commit_not_the_history_before_it, a_missing_reflog_falls_back_to_the_merge_base_and_says_so, an_unusable_reflog_falls_back_to_the_merge_base (unknown commit / not a sha / empty / garbage), a_fork_point_that_is_not_an_ancestor_of_the_shed_falls_back; a_shed_that_is_only_behind... now asserts JSON vs "fork" and no marker.
 

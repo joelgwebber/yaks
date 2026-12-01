@@ -20,7 +20,7 @@ Reproduced on 0.0.41: `yaks --as bob dok new`, `yaks dok new ... --as bob` and `
 
 ## Lean
 
-Make `--as` a global flag like `-C` (one resolution through `actor::resolve`), and drop the per-command copies: every write then takes it, which is what the skill already promises and what yaks-5250's agents need when `whoami --set` hasn't reached their checkout. Otherwise, narrow the skill text to the commands that take it.
+Make `--as` a global flag like `-C` (one resolution through `actor::resolve`), and drop the per-command copies: every write then takes it, which is what the skill already promises and what [yaks-5250](/yaks/yaks/52/yaks-5250.md)'s agents need when `whoami --set` hasn't reached their checkout. Otherwise, narrow the skill text to the commands that take it.
 
 #### 2026-11-30T16:37:27Z
 
@@ -38,4 +38,4 @@ No user-facing change.
 
 *herd-unify · kind: landed · commit: 68e5b3fd1c5bf8abaa16c4d541067edeb85df05e · source: 4b758c5bc6832f9711ca59974e4c65cf0487b1f3 · branch: main*
 
-landed: [68e5b3fd](https://github.com/joelgwebber/yaks/commit/68e5b3fd1c5bf8abaa16c4d541067edeb85df05e) yaks-671c: grouped yaks --help; global --as/--json; shared flag sets with headings; --description everywhere; bulk --yes; one --path filter (closes yaks-b2e9)
+landed: [68e5b3fd](https://github.com/joelgwebber/yaks/commit/68e5b3fd1c5bf8abaa16c4d541067edeb85df05e) [yaks-671c](/yaks/yaks/67/yaks-671c.md): grouped yaks --help; global --as/--json; shared flag sets with headings; --description everywhere; bulk --yes; one --path filter (closes [yaks-b2e9](/yaks/yaks/b2/yaks-b2e9.md))

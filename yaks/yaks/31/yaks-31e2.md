@@ -20,7 +20,7 @@ When opening an attachment from the TUI, for a yak that exists on a different sh
 
 Let's ensure that there's an equivalent CLI affordance so we make this easy for agents as well.
 
-Related: yaks-991c
+Related: [yaks-991c](/yaks/yaks/99/yaks-991c.md)
 
 #### 2026-10-17T13:34:45Z
 
@@ -69,7 +69,7 @@ Evidence:
 - `cargo test --release` green (18 suites).
 - Attached `cross-shed-attachments.txt`: the real binary on a real repo + worktree. `yaks attachment` finds the worker's file from the primary, and the headless TUI opens a shed-only yak's 📎 attachment from the worker's farm (xdg-open stubbed to record its argument).
 
-Answering open questions across sheds was already covered by `yaks answer <id>@<shed>`, `inbox --sheds` and the TUI's `a`; nothing changed there. yaks-991c (route every agent interaction through the CLI so it sees the whole farm) is the larger follow-up this touches.
+Answering open questions across sheds was already covered by `yaks answer <id>@<shed>`, `inbox --sheds` and the TUI's `a`; nothing changed there. [yaks-991c](/yaks/yaks/99/yaks-991c.md) (route every agent interaction through the CLI so it sees the whole farm) is the larger follow-up this touches.
 
 #### 2026-10-17T13:43:14Z
 

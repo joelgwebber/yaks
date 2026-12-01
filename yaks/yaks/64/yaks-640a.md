@@ -18,7 +18,7 @@ More importantly, if we can find a good way to get context into the calling agen
 
 *agent*
 
-Multi-herd angle: with the farm config herds: map + one-level global->herd cascade (yaks-98d5), label definitions should be per-herd-overridable (project A's labels differ from B's in a consolidated farm). Resolve label defs through that cascade rather than a single global list.
+Multi-herd angle: with the farm config herds: map + one-level global->herd cascade ([yaks-98d5](/yaks/yaks/98/yaks-98d5.md)), label definitions should be per-herd-overridable (project A's labels differ from B's in a consolidated farm). Resolve label defs through that cascade rather than a single global list.
 
 #### 2026-11-14T18:03:46Z
 
@@ -32,11 +32,11 @@ moved: hairy -> shaving
 
 Shearing as superseded. This asked for predefined tag definitions with descriptions so the UI can complete them and an agent can be steered. The design settled differently from `config.yaml`, and the work is done:
 
-- **Where the definitions live:** the `tags:` map of `schemas/yak.md` ([yaks-f04d](/yaks/yaks/yaks-f04d.md), shorn 2026-11-10), not `config.yaml`. This farm has 22, with retired ones named. `yaks dok types` shows them and the `yaks` skill's Tags section tells agents to pick from them.
-- **UI use:** Tab completes known tags first ([yaks-8d6a](/yaks/yaks/yaks-8d6a.md), then [yaks-bf1b](/yaks/yaks/yaks-bf1b.md) and [yaks-1a16](/yaks/yaks/yaks-1a16.md), landed `dc8aaa92`, for the `L` editor and the filter drawer).
-- **Agent use:** `unknown_tag_warnings` in `src/schemas.rs` ([yaks-bcd7](/yaks/yaks/yaks-bcd7.md)) warns on `create`, `update` and `bulk` when a tag is not known and names the five nearest, which is the nudge this yak wanted.
+- **Where the definitions live:** the `tags:` map of `schemas/yak.md` ([yaks-f04d](/yaks/yaks/f0/yaks-f04d.md), shorn 2026-11-10), not `config.yaml`. This farm has 22, with retired ones named. `yaks dok types` shows them and the `yaks` skill's Tags section tells agents to pick from them.
+- **UI use:** Tab completes known tags first ([yaks-8d6a](/yaks/yaks/8d/yaks-8d6a.md), then [yaks-bf1b](/yaks/yaks/bf/yaks-bf1b.md) and [yaks-1a16](/yaks/yaks/1a/yaks-1a16.md), landed `dc8aaa92`, for the `L` editor and the filter drawer).
+- **Agent use:** `unknown_tag_warnings` in `src/schemas.rs` ([yaks-bcd7](/yaks/yaks/bc/yaks-bcd7.md)) warns on `create`, `update` and `bulk` when a tag is not known and names the five nearest, which is the nudge this yak wanted.
 
-**One piece is not covered:** the 2026-09-21 note asked that definitions be overridable per herd, through the cascade from [yaks-98d5](/yaks/yaks/yaks-98d5.md). `schemas::load` reads one farm-wide `schemas/yak.md`, so a consolidated farm with several herds shares one tag list. Filed as its own idea rather than left buried here.
+**One piece is not covered:** the 2026-09-21 note asked that definitions be overridable per herd, through the cascade from [yaks-98d5](/yaks/yaks/98/yaks-98d5.md). `schemas::load` reads one farm-wide `schemas/yak.md`, so a consolidated farm with several herds shares one tag list. Filed as its own idea rather than left buried here.
 
 #### 2026-11-14T18:04:34Z
 

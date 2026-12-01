@@ -21,7 +21,7 @@ Let's try and unify search handling in such a way that the filter: header and ac
 
 *design-scout*
 
-Design proposal (covers yaks-1bbd too)
+Design proposal (covers [yaks-1bbd](/yaks/yaks/1b/yaks-1bbd.md) too)
 
 #### 2026-09-23T21:40:08Z
 
@@ -37,7 +37,7 @@ Root cause found + reproduced headlessly: the persisting 'filter: q' is a toast 
 
 *tui-design*
 
-Folded into the unified TUI design, [wiki/design/tui-model.md](/doks/design/tui-model.md), tracked by yaks-9c3c. This yak's part is §4, "Search": phase 1 (notifications clear on the next key) and phase 6 (the query and the register).
+Folded into the unified TUI design, [wiki/design/tui-model.md](/doks/design/tui-model.md), tracked by [yaks-9c3c](/yaks/yaks/9c/yaks-9c3c.md). This yak's part is §4, "Search": phase 1 (notifications clear on the next key) and phase 6 (the query and the register).
 
 Changes from the design attached here:
 
@@ -72,7 +72,7 @@ Nothing to do now: the answers live in the design page; this yak's work is a pha
 
 *herd-tui*
 
-Done by herd-tui through phases 1 (yaks-cc16, notifications clear on the next key) and 6a (yaks-a25c, the `/` query is global with its own chip, persists across views and is part of each history location).
+Done by herd-tui through phases 1 ([yaks-cc16](/yaks/yaks/cc/yaks-cc16.md), notifications clear on the next key) and 6a ([yaks-a25c](/yaks/yaks/a2/yaks-a25c.md), the `/` query is global with its own chip, persists across views and is part of each history location).
 
 #### 2026-11-03T05:52:28Z
 

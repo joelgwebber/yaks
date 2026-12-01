@@ -11,11 +11,11 @@ tags:
 - ui
 ---
 
-Coming back to a farm (a fresh agent context, or a human after a break), there's no reliable way to find **questions the human has answered that an agent now needs to pick up**. Found by accident on 2026-09-24 during the lightning-round wrap-up (yaks-77a5).
+Coming back to a farm (a fresh agent context, or a human after a break), there's no reliable way to find **questions the human has answered that an agent now needs to pick up**. Found by accident on 2026-09-24 during the lightning-round wrap-up ([yaks-77a5](/yaks/yaks/77/yaks-77a5.md)).
 
 ## What happened
 
-- The coordinator raised `yaks ask` on yaks-7cb3 and yaks-97a2, both **shorn**: they were post-merge follow-up questions.
+- The coordinator raised `yaks ask` on [yaks-7cb3](/yaks/yaks/7c/yaks-7cb3.md) and [yaks-97a2](/yaks/yaks/97/yaks-97a2.md), both **shorn**: they were post-merge follow-up questions.
 - The human replied (2026-09-24T01:04Z / 01:06Z) as **plain notes**, probably via a comment rather than the TUI `a` key. `needs: human` stayed set on both (committed that way in 47c8ef4).
 - The coordinator only noticed because it happened to dump `yaks log --since … --json` for an unrelated timeline, and the human's notes were at the end. Nothing pointed at them.
 
@@ -40,7 +40,7 @@ The `needs: agent` flip is attractive: it keeps one field, gives `inbox` a symme
 
 *Joel Webber*
 
-Possibly the same as yaks-f313?
+Possibly the same as [yaks-f313](/yaks/yaks/f3/yaks-f313.md)?
 
 #### 2026-10-06T03:58:04Z
 
@@ -59,7 +59,7 @@ Joel also noted it is interesting that this, of all cases, did not arrive as a q
 6. Slice 1 (no format change): in `inbox`, a `needs: human` yak whose latest note after the ask is from a DIFFERENT actor than the asker is flagged `replied` (a plain-note reply that did not use `answer`), derived from the notes. This is the failure that started the yak.
 7. The TUI must not show `needs: agent` as awaiting a human (check where `needs` is read; keep TUI changes minimal and verify with a headless frame); a distinct badge is welcome but not required.
 
-Out of scope: cross-checkout visibility (yaks-7204), a waiting command (yaks-f313), coordination skills' prose (the coordinator updates them; the shipped `yaks` skill sections on asking/answering are yours).
+Out of scope: cross-checkout visibility ([yaks-7204](/yaks/yaks/72/yaks-7204.md)), a waiting command ([yaks-f313](/yaks/yaks/f3/yaks-f313.md)), coordination skills' prose (the coordinator updates them; the shipped `yaks` skill sections on asking/answering are yours).
 
 #### 2026-10-06T03:58:04Z
 

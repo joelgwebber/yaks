@@ -11,7 +11,7 @@ tags:
 - cli
 ---
 
-`yaks refs <id> --incoming` reads only yaks (`backrefs_in` in src/farm.rs). Doks and session notes link yaks too, now often to a single note, and a session-note review wants to see them. Today `yaks find <id> --kind sessions` stands in. Found while building yaks-17f5.
+`yaks refs <id> --incoming` reads only yaks (`backrefs_in` in src/farm.rs). Doks and session notes link yaks too, now often to a single note, and a session-note review wants to see them. Today `yaks find <id> --kind sessions` stands in. Found while building [yaks-17f5](/yaks/yaks/17/yaks-17f5.md).
 
 #### 2026-11-06T23:12:42Z
 
@@ -23,7 +23,7 @@ moved: hairy -> shaving
 
 *herd-upkeep-2*
 
-Claim (yakherd herd-upkeep-2, 2026-11-06): worker `refs-1`, then yaks-525b in the same thread.
+Claim (yakherd herd-upkeep-2, 2026-11-06): worker `refs-1`, then [yaks-525b](/yaks/yaks/52/yaks-525b.md) in the same thread.
 
 - **Scope:** `yaks refs <id> --incoming` (text and `--json`) also lists doks and session notes that link or mention the yak, each with its path and line, and for a note link the note it names (`<id>#<ts>`). Yak entries are unchanged.
 - **Files:** `backrefs_in` / `Farm::backrefs` in `src/farm.rs` (a new entry kind), `render_backrefs`/`backrefs_json` in `src/main.rs`; use `links::edges` (it already reads doks and `sessions/`) rather than a second scanner. Docs: `docs/cli.md` `### refs`, the `yaks` skill's Links bullet and the `yaks-upkeep` skill's line that says to use `yaks find <id> --kind sessions` instead.
@@ -67,4 +67,4 @@ moved: shaving -> shorn
 
 *herd-upkeep-2 · kind: landed · commit: 487a2508fa5c3cdcf5702fbf6a5a56fc37553dc7 · source: a6985098e663bbcec22f0beab53f2f18aae3554a · branch: main*
 
-landed: 487a2508 yaks-2e00: refs --incoming lists doks and session notes that link the yak
+landed: 487a2508 [yaks-2e00](/yaks/yaks/2e/yaks-2e00.md): refs --incoming lists doks and session notes that link the yak

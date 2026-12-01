@@ -10,7 +10,7 @@ tags:
 - cli
 ---
 
-Found while ingesting sources in yaks-3610 (0.0.33).
+Found while ingesting sources in [yaks-3610](/yaks/yaks/36/yaks-3610.md) (0.0.33).
 
 Agents download into a scratch directory outside any git repo, then run `yaks source add` there. The error is accurate but only offers one of the two ways out:
 

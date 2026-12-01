@@ -1,8 +1,8 @@
 # Coordination skills x environment x farm mode (yaks-80d5)
 
 Sources: `skills/yaks`, `skills/dev/yaks-coordinating` (386 lines), `skills/dev/yaks-working`
-(114 lines), the 3901 capstone, yaks-213b (PR-driven validation), yaks-77a5 (11-lane run),
-yaks-5fe9 (first Delta run), and the Delta observation log (yaks-df61, O-numbers below).
+(114 lines), the 3901 capstone, [yaks-213b](/yaks/yaks/21/yaks-213b.md) (PR-driven validation), [yaks-77a5](/yaks/yaks/77/yaks-77a5.md) (11-lane run),
+[yaks-5fe9](/yaks/yaks/5f/yaks-5fe9.md) (first Delta run), and the Delta observation log ([yaks-df61](/yaks/yaks/df/yaks-df61.md), O-numbers below).
 Written 2026-10-03 by delta-lead.
 
 Legend. Doc: Y documented, P partial/scattered, N absent. Run: R ran for real (evidence on a
@@ -12,9 +12,9 @@ yak), V validated narrowly, P predicted from code/observation only, - nothing.
 
 | Environment | Team (public, `.yaks/` committed) | Private (gitignored/stealth) | Out-of-tree (pointer/symlink) |
 |---|---|---|---|
-| **1. Single agent** | Doc Y (yaks). Run R (this repo, daily). | Doc Y (yaks). Run V: the only private-mode evidence I found is yaks-213b (a real stealth repo, but a PR-landing check, not a day-to-day single-agent run). | Doc Y (yaks, AGENTS.md). Run - not evidenced by anything I read. |
+| **1. Single agent** | Doc Y (yaks). Run R (this repo, daily). | Doc Y (yaks). Run V: the only private-mode evidence I found is [yaks-213b](/yaks/yaks/21/yaks-213b.md) (a real stealth repo, but a PR-landing check, not a day-to-day single-agent run). | Doc Y (yaks, AGENTS.md). Run - not evidenced by anything I read. |
 | **2. Git worktrees + coordinator** (Zed/Claude Code) | Doc Y (coordinating: "Worktrees are per-branch farms", claim/fan-out/merge). Run R: 10 runs in 3901 with zero corruption; 11 lanes + 3 scouts in 77a5. | Doc P: mode content is split across "Worktrees are per-branch farms" (one parenthesis), "Human-driven interactive lane" and "PR-driven integration". Run V: 213b, one worktree in a real stealth repo, walk-up resolves the shared farm. No multi-lane run. | Doc N: coordinating never mentions pointers. Prediction (code): an in-tree `wt/` finds the pointer by walk-up like private; an out-of-tree worktree needs the symlink or a copy of the pointer. Run -. |
-| **3. Delta subagents** (`spawn_subagent`, auto-merge on finish) | Doc N. Run R x1 (7fa0): landed, but only after a fix-up; see yaks-5fe9, O2-O6. | Doc N. Run P: O11 shows walk-up from the nested checkout reaches the user's LIVE farm, so all subagents would share one farm, nothing to merge. Not run. | Doc N. Run P: same as private (pointer at repo root found by walk-up, resolved relative to the pointer). Not run. |
+| **3. Delta subagents** (`spawn_subagent`, auto-merge on finish) | Doc N. Run R x1 (7fa0): landed, but only after a fix-up; see [yaks-5fe9](/yaks/yaks/5f/yaks-5fe9.md), O2-O6. | Doc N. Run P: O11 shows walk-up from the nested checkout reaches the user's LIVE farm, so all subagents would share one farm, nothing to merge. Not run. | Doc N. Run P: same as private (pointer at repo root found by walk-up, resolved relative to the pointer). Not run. |
 | **4. Delta human subthread** (human creates a thread to work a lane) | Doc N. Run R x1 (7fa0 fix-up): worked; landing left the parent stale (5fe9 #5, O8). | Doc N. Run -. Same walk-up prediction as row 3. | Doc N. Run -. |
 | **5. PR-driven landing** (coordinator opens id-free PRs) | Doc Y (coordinating "PR-driven integration", team fork). Run V: 213b team-mode cycle, local squash standing in for GitHub. | Doc Y (private fork + `scan-ids`, SHA stamp-back). Run V: 213b in a real stealth repo, no real `gh pr create`. | Doc N. Run -. |
 
@@ -38,7 +38,7 @@ how a push into the user's checked-out `main` behaves.
    "Worktrees are per-branch farms", then the opposite in a parenthesis, then again in the
    Human-driven lane (split "Farm behavior splits by mode") and again in PR-driven
    integration (bold fork headings). Four places, four phrasings; a reader must assemble
-   their mode from fragments. Supports yaks-5c9f (split by mode).
+   their mode from fragments. Supports [yaks-5c9f](/yaks/yaks/5c/yaks-5c9f.md) (split by mode).
 2. **Out-of-tree farms are invisible to the coordination layer.** The `yaks` skill and
    AGENTS.md document pointer files; coordinating never says what a worker's worktree sees.
    Row 2 and 3 cells are predictions.
@@ -60,7 +60,7 @@ how a push into the user's checked-out `main` behaves.
    durability.
 6. **HITL "hand back, don't wait" assumes no messaging.** Written for harnesses where a
    worker cannot be resumed. Delta has `send_agent_message` and may allow resuming a
-   finished subagent; that is yaks-e87e and changes the Human-in-the-loop section for Delta.
+   finished subagent; that is [yaks-e87e](/yaks/yaks/e8/yaks-e87e.md) and changes the Human-in-the-loop section for Delta.
 7. **The file-tool SOP is Zed-specific and inapplicable.** It exists because Zed's tools
    root at the main checkout and refuse gitignored paths. Delta addresses files by worktree
    id and fails loudly with several worktrees attached (O13). The SOP is noise for a Delta
@@ -83,10 +83,10 @@ how a push into the user's checked-out `main` behaves.
 ## What it means for the restructure
 
 - Environment-specific content (file-tool SOP, `wt/` paths, `git worktree add/remove`,
-  Zed gotchas) is a git-worktree skill; Delta gets its own (yaks-2f9b). That matches
+  Zed gotchas) is a git-worktree skill; Delta gets its own ([yaks-2f9b](/yaks/yaks/2f/yaks-2f9b.md)). That matches
   Joel's direction: split by farm mode, layer environment on top.
 - The shared core (claim, lanes, evidence, ask/answer, attribution) should hold the rules
   both environments obey, which today are scattered across coordinating and working.
-- Untested cells are the work list for yaks-fe33. Highest value first: row 3 x team with a
+- Untested cells are the work list for [yaks-fe33](/yaks/yaks/fe/yaks-fe33.md). Highest value first: row 3 x team with a
   proper brief (the repeat of the first run), row 3 x private (O11, risk), then O3 and O9
   as direct tests.

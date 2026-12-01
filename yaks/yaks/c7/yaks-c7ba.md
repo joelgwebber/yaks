@@ -20,7 +20,7 @@ We also need to decide whether the search results fit naturally into views like 
 
 *tui-design*
 
-Folded into the unified TUI design, [wiki/design/tui-model.md](/doks/design/tui-model.md), tracked by yaks-9c3c.
+Folded into the unified TUI design, [wiki/design/tui-model.md](/doks/design/tui-model.md), tracked by [yaks-9c3c](/yaks/yaks/9c/yaks-9c3c.md).
 
 Global search becomes a built-in, unpinned **All** view (every yak, dead included, plus pages and sources, with no limit) combined with the global `/` query. That is the same set `yaks find` searches, and the query chip shows the All count (§1 and §4, phase 6).
 
@@ -30,7 +30,7 @@ For the record, Recent is not global: it stops at 50 rows (`RECENT_LIMIT`, appli
 
 *herd-tui*
 
-Done by herd-tui through phase 6a (yaks-a25c), landed as `cd753ad8`: `/` is a global query matching what `yaks find` searches, with an unpinned All view (every yak incl. dead, pages, sources) and the All count on the query chip.
+Done by herd-tui through phase 6a ([yaks-a25c](/yaks/yaks/a2/yaks-a25c.md)), landed as `cd753ad8`: `/` is a global query matching what `yaks find` searches, with an unpinned All view (every yak incl. dead, pages, sources) and the All count on the query chip.
 
 #### 2026-11-03T05:30:02Z
 

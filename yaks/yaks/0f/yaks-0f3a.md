@@ -12,7 +12,7 @@ tags:
 - git
 ---
 
-Deferred from yaks-1151 (Joel, 2026-11-14): reconsider later.
+Deferred from [yaks-1151](/yaks/yaks/11/yaks-1151.md) (Joel, 2026-11-14): reconsider later.
 
 GitHub's web listing truncates a directory at 1,000 entries ("4,185 entries were omitted" on nodejs/node). Direct links to files still work, and the farm branch has no code search to lose. This farm's `yaks/yaks/` holds 881 files.
 

@@ -24,7 +24,7 @@ moved: hairy -> shaving
 
 *delta:herd-dirs*
 
-Claimed with yaks-bd1d by `status-1` (same files); spec is on yaks-bd1d.
+Claimed with [yaks-bd1d](/yaks/yaks/bd/yaks-bd1d.md) by `status-1` (same files); spec is on [yaks-bd1d](/yaks/yaks/bd/yaks-bd1d.md).
 
 #### 2026-10-21T20:46:53Z
 

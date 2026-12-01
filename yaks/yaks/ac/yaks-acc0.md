@@ -18,7 +18,7 @@ tags:
 - links
 ---
 
-The migration half of yaks-1151 (audit W4): one `yaks migrate` step from schema 8 to 9. A human runs it, never an agent; the order is the `yaks-coordinating` skill's schema-bump order.
+The migration half of [yaks-1151](/yaks/yaks/11/yaks-1151.md) (audit W4): one `yaks migrate` step from schema 8 to 9. A human runs it, never an agent; the order is the `yaks-coordinating` skill's schema-bump order.
 
 ## Does
 
@@ -37,19 +37,19 @@ The layout yak, the resolver yak and the note-format design. Do not start before
 
 ## Evidence
 
-A rehearsal on this farm: `yaks doctor` clean before and after; the census's "resolves on GitHub" share before and after (script: `linkcensus.py` on yaks-0a4d); one real file checked on GitHub's rendering of a rehearsal branch pushed to a place the human names.
+A rehearsal on this farm: `yaks doctor` clean before and after; the census's "resolves on GitHub" share before and after (script: `linkcensus.py` on [yaks-0a4d](/yaks/yaks/0a/yaks-0a4d.md)); one real file checked on GitHub's rendering of a rehearsal branch pushed to a place the human names.
 
 #### 2026-11-14T11:21:18Z
 
 *linkplan-lead*
 
-Dependencies: layout [yaks-6ffd](/yaks/yaks/yaks-6ffd.md), resolver [yaks-f505](/yaks/yaks/yaks-f505.md), note format [yaks-6c65](/yaks/yaks/yaks-6c65.md). Docs follow in [yaks-df4e](/yaks/yaks/yaks-df4e.md).
+Dependencies: layout [yaks-6ffd](/yaks/yaks/6f/yaks-6ffd.md), resolver [yaks-f505](/yaks/yaks/f5/yaks-f505.md), note format [yaks-6c65](/yaks/yaks/6c/yaks-6c65.md). Docs follow in [yaks-df4e](/yaks/yaks/df/yaks-df4e.md).
 
 #### 2026-11-14T22:38:06Z
 
 *linkplan-lead*
 
-New dependency: [yaks-7729](/yaks/yaks/yaks-7729.md) (source directory slugs, decided on [yaks-49c5](/yaks/yaks/yaks-49c5.md)). The migration also renames each `sources/<date>-<sha8>/` to the slugged name with `git mv` and rewrites links and `sources:` entries to it, using `sources::plan_slugs` and the link-rewrite function that yak ships. Source files are snapshots: link text inside a source's own `extracted.md` is never rewritten.
+New dependency: [yaks-7729](/yaks/yaks/77/yaks-7729.md) (source directory slugs, decided on [yaks-49c5](/yaks/yaks/49/yaks-49c5.md)). The migration also renames each `sources/<date>-<sha8>/` to the slugged name with `git mv` and rewrites links and `sources:` entries to it, using `sources::plan_slugs` and the link-rewrite function that yak ships. Source files are snapshots: link text inside a source's own `extracted.md` is never rewritten.
 
 #### 2026-11-14T23:35:38Z
 
@@ -68,7 +68,7 @@ Every parse was identical before and after conversion, the conversion was idempo
 
 **The joel farm failed the worker's test, for a real reason.** 50 yaks (117 notes) there have hand-written note headers that are not timestamps (`▸ 2026-08-12 E2E VERIFIED (live headless Chrome...)`, `▸ 2026-08-13 SHORN — landed and released.`, in the `sightmap-*` yaks). The new heading is `#### <timestamp>` and cannot carry such a header, so `convert_notes` correctly returns those bodies unchanged. I fixed the test (commit after `7585597e`) to expect that and report the count; the other seven farms I scanned have none.
 
-**Consequence for the migration (yaks-acc0), a decision for Joel:** after a schema-9 migration those 50 yaks stay in the old shape, so their notes still have no anchor on GitHub and still render as before (the reader and the writer both keep a body in the shape it has). Options, for the migration yak to put to Joel:
+**Consequence for the migration ([yaks-acc0](/yaks/yaks/ac/yaks-acc0.md)), a decision for Joel:** after a schema-9 migration those 50 yaks stay in the old shape, so their notes still have no anchor on GitHub and still render as before (the reader and the writer both keep a body in the shape it has). Options, for the migration yak to put to Joel:
 
 - Leave them. They are one farm's hand-written entries; the cost is that this farm's 50 yaks render the old way on GitHub.
 - Rewrite each such header into a timestamp with the date as written at 00:00:00Z and the rest of the line moved into the note's first line, so no text is lost. A mechanical, reviewable change, but it edits what a person wrote.
@@ -123,7 +123,7 @@ So the order is fixed: (1) teach `links::parse` that `/<herd>/yaks/<id>.md[#note
 Also settled while reading the code, for the record:
 
 - **Do not run `cargo install` once `store::SCHEMA` is 9.** The installed `yaks` would refuse every schema-8 farm on this machine, Joel's included, until each is migrated. The installed build stays the pre-bump one until Joel picks the moment.
-- **Frontmatter references to sources** (`sources:` lists, `part_of:`, `superseded_by:`) are not rewritten: they are not clickable on GitHub and resolve through the `<date>-<sha8>` prefix lookup that landed with yaks-7729.
+- **Frontmatter references to sources** (`sources:` lists, `part_of:`, `superseded_by:`) are not rewritten: they are not clickable on GitHub and resolve through the `<date>-<sha8>` prefix lookup that landed with [yaks-7729](/yaks/yaks/77/yaks-7729.md).
 - **Attachment links:** an own-yak `<id>/<file>` link in a yak body already resolves on GitHub (the file sits beside the directory) and is left alone; the same link inside an attachment becomes the bare sibling name, and one from a dok or another yak becomes `/<herd>/yaks/<id>/<file>`.
 - **Unpinned `code:`** stays as it is; a pinned `code:` and a legacy `../blob/<sha>/...` become the host URL when the code repo is a recognised host; a legacy unpinned `../src/x` becomes `code:src/x`. If a farm has such links and no recognised host or no code checkout, the migration refuses and says why, rather than guess.
 
@@ -146,9 +146,9 @@ Bumping `SCHEMA` is the last change I make, after everything else is tested, bec
 
 *linkplan-lead*
 
-Decision (scope change, coordinator, within what Joel allowed on yaks-6cf2): **the migration does not rewrite `code:` links.** Pinned `code:` to a host URL needs yaks to parse its own host's URLs back into code links, which it cannot: `links::parse` is pure and does not know the remote, so a rewritten link would open in the browser instead of the new viewer, and `yaks check` would stop seeing it. Rewriting first would regress what just landed. Filed as its own yak under yaks-1151 (unify the resolution, then rewrite); until then `code:` and the legacy `../` forms stay as written, plain text on GitHub exactly as today. Everything else in the migration is unaffected: yak links, attachment links, `/doks/sessions|sources/` paths, sources, notes, layout.
+Decision (scope change, coordinator, within what Joel allowed on [yaks-6cf2](/yaks/yaks/6c/yaks-6cf2.md)): **the migration does not rewrite `code:` links.** Pinned `code:` to a host URL needs yaks to parse its own host's URLs back into code links, which it cannot: `links::parse` is pure and does not know the remote, so a rewritten link would open in the browser instead of the new viewer, and `yaks check` would stop seeing it. Rewriting first would regress what just landed. Filed as its own yak under [yaks-1151](/yaks/yaks/11/yaks-1151.md) (unify the resolution, then rewrite); until then `code:` and the legacy `../` forms stay as written, plain text on GitHub exactly as today. Everything else in the migration is unaffected: yak links, attachment links, `/doks/sessions|sources/` paths, sources, notes, layout.
 
-This is a reduction of decision 4, so Joel: say so on yaks-1151 if you would rather have the URLs now and the parse-back in the same change; I would not, it makes the migration depend on a resolver change it does not otherwise need.
+This is a reduction of decision 4, so Joel: say so on [yaks-1151](/yaks/yaks/11/yaks-1151.md) if you would rather have the URLs now and the parse-back in the same change; I would not, it makes the migration depend on a resolver change it does not otherwise need.
 
 #### 2026-11-15T06:12:47Z
 

@@ -11,7 +11,7 @@ tags:
 - git
 ---
 
-From the first reflection round (yaks-2b40): when `yaks land` falls back to a cherry-pick that stops on conflicts, the coordinator resolves and runs `git cherry-pick --continue`, and nothing records the `kind: landed` notes; herd-upkeep-2 added them by hand ([session](/sessions/2026/11/herd-upkeep-2-2026-11-06-1904-wrapping-up-yaks-1c89-tools-refs.md)).
+From the first reflection round ([yaks-2b40](/yaks/yaks/2b/yaks-2b40.md)): when `yaks land` falls back to a cherry-pick that stops on conflicts, the coordinator resolves and runs `git cherry-pick --continue`, and nothing records the `kind: landed` notes; herd-upkeep-2 added them by hand ([session](/sessions/2026/11/herd-upkeep-2-2026-11-06-1904-wrapping-up-yaks-1c89-tools-refs.md)).
 
 Options: `yaks land --continue` (runs the continue and records), or `yaks land <sha>` on an already-applied pick recognises it and records only. Lean: `--continue`, mirroring git.
 
@@ -78,4 +78,4 @@ moved: shaving -> shorn
 
 *herd-unlock · kind: landed · commit: f67e29fd81cb80bb110f00a89c13620ba64f1e5b · source: b035f37bfa376fca9615657fd8b44cbc48dbe4b0 · branch: main*
 
-landed: f67e29fd yaks-760d: yaks land --continue and --abort finish or give up a conflicting cherry-pick landing and record it
+landed: f67e29fd [yaks-760d](/yaks/yaks/76/yaks-760d.md): yaks land --continue and --abort finish or give up a conflicting cherry-pick landing and record it

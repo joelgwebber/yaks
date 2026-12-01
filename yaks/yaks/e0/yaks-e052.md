@@ -13,7 +13,7 @@ tags:
 
 Let a dok (and later other kinds) carry a note log like a yak's: `#### <timestamp>` headings with the italic metadata line ([note-format](/doks/design/note-format.md)), appended with `yaks update <path> --note`, unioned by the merge driver, shown in the TUI pane. A design dok could then hold its own review thread instead of keeping it on a yak.
 
-Joel, 2026-11-26: clearly useful, not necessarily day one, unless it falls out of the substrate work for free. Note-kind schemas (yaks-4a0d) become a `notes:` section of a kind schema. Design: section 7 of [the dok](/doks/design/one-document-model.md).
+Joel, 2026-11-26: clearly useful, not necessarily day one, unless it falls out of the substrate work for free. Note-kind schemas ([yaks-4a0d](/yaks/yaks/4a/yaks-4a0d.md)) become a `notes:` section of a kind schema. Design: section 7 of [the dok](/doks/design/one-document-model.md).
 
 #### 2026-11-30T18:22:50Z
 
@@ -30,12 +30,12 @@ Claim (yakherd `herd-unify`). Owner: worker `doknotes-1` (claude-sonnet-5-5), ba
 Scope ([design section 7](/doks/design/one-document-model.md#7-notes)):
 
 - **Capability:** add `Cap::Notes` in `src/kinds.rs`, on for yak (as today), dok and release dok; off for session notes and sources (written by yaks). One note parser and writer for every kind (`store`'s `parse_notes`, `append_note_meta`, `#### <ts>` heading plus italic metadata line, [note-format](/doks/design/note-format.md)); a dok's "description" is the text before its first note, as a yak's is.
-- **CLI:** `yaks update <dok-path> --note ... [--meta k=v]` appends a note (today refused); `update <dok> --description` replaces only the text before the notes (as for yaks, yaks-2c10); `show <dok> --json` lists `notes` like a yak's. `kinds`'s doctor capability warning stops flagging notes on a dok.
+- **CLI:** `yaks update <dok-path> --note ... [--meta k=v]` appends a note (today refused); `update <dok> --description` replaces only the text before the notes (as for yaks, [yaks-2c10](/yaks/yaks/2c/yaks-2c10.md)); `show <dok> --json` lists `notes` like a yak's. `kinds`'s doctor capability warning stops flagging notes on a dok.
 - **Merge driver:** notes on a dok are unioned by timestamp as on a yak (today a dok body merges as text, so two appended notes conflict); keep `merge_conflicts:` for the dok's fields.
 - **Links:** a note anchor on a dok (`/doks/x.md#2026-…t…z`) resolves in `peek`, `doctor` and the TUI, and `relocate` keeps it when the dok moves.
-- **TUI:** a dok in the pane shows its notes as a yak's are shown (the pane shell from yaks-fe9b: header, body, then notes), and adding a note from the pane uses the same key as on a yak if the binding is kind-generic; if it needs a new binding, follow the key rules in AGENTS.md and `docs/tui.md`.
+- **TUI:** a dok in the pane shows its notes as a yak's are shown (the pane shell from [yaks-fe9b](/yaks/yaks/fe/yaks-fe9b.md): header, body, then notes), and adding a note from the pane uses the same key as on a yak if the binding is kind-generic; if it needs a new binding, follow the key rules in AGENTS.md and `docs/tui.md`.
 
-Out of scope: asks/needs on doks (yaks-190e), note-kind schemas (yaks-4a0d).
+Out of scope: asks/needs on doks ([yaks-190e](/yaks/yaks/19/yaks-190e.md)), note-kind schemas ([yaks-4a0d](/yaks/yaks/4a/yaks-4a0d.md)).
 
 Evidence: tests (append, `--description` keeping notes, merge union on a dok, anchor resolution, `mv` keeping anchors); a TUI frame of a dok with two notes (attach); docs (`docs/cli.md` update and show, `docs/tui.md`, the `yaks` and `yaks-research` skills: a design dok can hold its review thread). Gate, fmt. Judge: the yakherd.
 
@@ -114,13 +114,13 @@ Summary. A dok and a release dok now have the note log (`Cap::Notes`); a session
 - Docs: `docs/cli.md`, `docs/tui.md`, clap `update --help`, the `yaks` and `yaks-research` skills.
 - Tests: `tests/dok_notes.rs` (append, `--description`, JSON, merge union, anchor + `mv`), a TUI test, and `tests/addresses.rs` adjusted. Gate: `yaks verify yaks-e052` PASS (`cargo test --workspace`), `cargo fmt --check` clean.
 
-Not done: asks/needs on doks (yaks-190e) and note-kind schemas (yaks-4a0d), as the claim put them out of scope. The TUI's `M` writes a plain note (no `--meta`), as a yak's `M` does.
+Not done: asks/needs on doks ([yaks-190e](/yaks/yaks/19/yaks-190e.md)) and note-kind schemas ([yaks-4a0d](/yaks/yaks/4a/yaks-4a0d.md)), as the claim put them out of scope. The TUI's `M` writes a plain note (no `--meta`), as a yak's `M` does.
 
 #### 2026-11-30T19:05:26Z
 
 *herd-unify · kind: landed · commit: b2b9c256679d84623559232029a240257b7cc263 · source: c2a6497917b1b03fec46ac46433cd4042e0f5af3 · branch: main*
 
-landed: [b2b9c256](https://github.com/joelgwebber/yaks/commit/b2b9c256679d84623559232029a240257b7cc263) yaks-e052: notes on doks: Cap::Notes on dok and release dok; update <dok> --note/--meta/--commit, --description keeps notes; show --json notes (contract 2); merge driver unions dok notes; note anchors on doks resolve in peek/doctor/TUI; TUI viewer shows notes, M adds one
+landed: [b2b9c256](https://github.com/joelgwebber/yaks/commit/b2b9c256679d84623559232029a240257b7cc263) [yaks-e052](/yaks/yaks/e0/yaks-e052.md): notes on doks: Cap::Notes on dok and release dok; update <dok> --note/--meta/--commit, --description keeps notes; show --json notes (contract 2); merge driver unions dok notes; note anchors on doks resolve in peek/doctor/TUI; TUI viewer shows notes, M adds one
 
 ![dn-verify](yaks-e052/dn-verify.png "Yakherd check: a design dok on a copy of the real farm with two notes (one with kind: review), after update --description kept them")
 
@@ -128,7 +128,7 @@ landed: [b2b9c256](https://github.com/joelgwebber/yaks/commit/b2b9c256679d846235
 
 *herd-unify*
 
-Landed as `b2b9c256` (herd-unify). Coordinator check with its own build: gate 1789 passed / 0 failed, fmt clean. On a clone of the real farm: `update doks/design/tui-keys.md --note` twice (one with `--meta kind=review`), `--description` kept both notes, `show --json` lists them with their meta, `mv` left doctor at its 3 pre-existing issues, and the TUI shows them under the body (frame attached). JSON contract is now 2. Installed. yaks-4a0d graduated to the umbrella.
+Landed as `b2b9c256` (herd-unify). Coordinator check with its own build: gate 1789 passed / 0 failed, fmt clean. On a clone of the real farm: `update doks/design/tui-keys.md --note` twice (one with `--meta kind=review`), `--description` kept both notes, `show --json` lists them with their meta, `mv` left doctor at its 3 pre-existing issues, and the TUI shows them under the body (frame attached). JSON contract is now 2. Installed. [yaks-4a0d](/yaks/yaks/4a/yaks-4a0d.md) graduated to the umbrella.
 
 #### 2026-11-30T19:16:25Z
 

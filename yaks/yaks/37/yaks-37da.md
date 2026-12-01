@@ -13,7 +13,7 @@ tags:
 verify: cargo test --workspace
 ---
 
-Implements the schema-7 format change decided on yaks-aae6 and yaks-8384, in one migration so farms migrate once:
+Implements the schema-7 format change decided on [yaks-aae6](/yaks/yaks/aa/yaks-aae6.md) and [yaks-8384](/yaks/yaks/83/yaks-8384.md), in one migration so farms migrate once:
 
 - `labels:` becomes `tags:` in every yak; `Task.labels` becomes `tags`; CLI `--tags`/`--tag`/`--add-tag`/`--remove-tag` with the `--label*` forms as hidden aliases; JSON key `tags`; TUI and docs say tags.
 - `wiki`, `sources` and `schemas` become reserved herd names.
@@ -55,7 +55,7 @@ Done on the `wiki` branch (`ba4245d`, rebased onto `main` v0.0.28 first).
 - `cargo test --workspace`: 883 passed, 0 failed. 12 TUI insta snapshots changed, and only in wording (`Labels:` became `Tags:`, `labels` became `tags`).
 - Real migration on copies of all three farms with the release build:
   - this farm: 557 keys in 557 yaks, plus 117 old-shape comment headers fixed; doctor clean.
-  - the `joel` farm: 486 keys; doctor's findings are the same as `main`'s, plus one new "finished over unfinished children" finding that comes from `main`'s yaks-35a4 check, not this change.
+  - the `joel` farm: 486 keys; doctor's findings are the same as `main`'s, plus one new "finished over unfinished children" finding that comes from `main`'s [yaks-35a4](/yaks/yaks/35/yaks-35a4.md) check, not this change.
   - the Hearth farm: 91 keys; doctor clean.
   - After migrating, no `labels:` key is left in any of them.
 

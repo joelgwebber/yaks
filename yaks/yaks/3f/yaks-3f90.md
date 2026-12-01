@@ -14,7 +14,7 @@ tags:
 - git
 ---
 
-Phase 2 of yaks-3515; needs phase 1 (yaks-274c).
+Phase 2 of [yaks-3515](/yaks/yaks/35/yaks-3515.md); needs phase 1 ([yaks-274c](/yaks/yaks/27/yaks-274c.md)).
 
 - **Note fields as links:** a note's `commit:` and `source:` values render as short-hash links in its header, with the full hash kept in the link.
 - **Commit view:** Enter on a commit link opens a new pane view (beside the text, image and directory views) showing the subject, body, author, date and changed files with `+/-` counts. Enter on a file opens it in the code viewer at that commit. `O` takes the commit out: `g` the host URL, `p` the hash. History works.
@@ -98,7 +98,7 @@ Summary (`commits-tui`): commit links and the commit view are in the TUI.
 - Keys: `Ctx::Commit` section in `BINDINGS` (`?` help, hint bar generated). Docs: `docs/tui.md` "Commits" section + take-out and peek lines; 4 docshot SVGs from `docshots_commit`.
 - Gate: `cargo fmt --check` clean; `cargo test -p yaks --no-fail-fast` all green (1272 unit tests + integration); `yaks verify yaks-3f90` PASS.
 - Looked at: real-farm headless frames (commit b0a6d57 from a landed note header, file at commit, take-out menu) and the rendered SVG PNGs; attached.
-- Not done / follow-ups: `--fetch` is named, not run from the TUI (no async job path); the Code: row is phase 3 (yaks-ccb9); the diff is phase 5. Not installed (coordinator's job).
+- Not done / follow-ups: `--fetch` is named, not run from the TUI (no async job path); the Code: row is phase 3 ([yaks-ccb9](/yaks/yaks/cc/yaks-ccb9.md)); the diff is phase 5. Not installed (coordinator's job).
 
 #### 2026-11-18T15:22:25Z
 
@@ -110,7 +110,7 @@ moved: shaving -> shorn
 
 *sources-triage · kind: landed · commit: 7687ed7deb988f14492407846f063d93e7850bb0 · source: 6a1c6d418fdb341de5e9e24ae68ef5ff264cba4a · branch: main*
 
-landed: 7687ed7d yaks-3f90: commit links in the TUI and a commit view in the pane (note commit:/source: fields as short links, Landed as, missing-commit view, O take-out)
+landed: 7687ed7d [yaks-3f90](/yaks/yaks/3f/yaks-3f90.md): commit links in the TUI and a commit view in the pane (note commit:/source: fields as short links, Landed as, missing-commit view, O take-out)
 
 [commit-view-real-farm](yaks-3f90/commit-view-real-farm.txt)
 
@@ -118,4 +118,4 @@ landed: 7687ed7d yaks-3f90: commit links in the TUI and a commit view in the pan
 
 *sources-triage*
 
-Coordinator check after landing (7687ed7d): headless 130x34 against the real farm; yaks-274c's landed header link opened the commit view for b0a6d57 (9 files); Enter on src/check.rs opened it @b0a6d57; o came back. Gate green on main.
+Coordinator check after landing (7687ed7d): headless 130x34 against the real farm; [yaks-274c](/yaks/yaks/27/yaks-274c.md)'s landed header link opened the commit view for b0a6d57 (9 files); Enter on src/check.rs opened it @b0a6d57; o came back. Gate green on main.

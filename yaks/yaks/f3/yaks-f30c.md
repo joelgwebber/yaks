@@ -11,7 +11,7 @@ tags:
 - cli
 ---
 
-Slice B of yaks-da00: answers 2 and 7 on yaks-da00 (read the ask and the answer there).
+Slice B of [yaks-da00](/yaks/yaks/da/yaks-da00.md): answers 2 and 7 on [yaks-da00](/yaks/yaks/da/yaks-da00.md) (read the ask and the answer there).
 
 - **Verbs take any address:** `show`, `update`, `mv`, `refs`, `path`, `attach` accept a yak id or a farm path (`doks/x.md`, `/doks/x.md`, `sessions/…`, `sources/<id>`); one resolver for the argument (reuse `locate`/`links`). `update <path>` does what `dok set` does (`--set`/`--unset`, body replace, `--old`/`--new`, `--if-hash`) and refuses yak-only flags on a document with a clear message (and the reverse). `show <path>` prints what `dok show` prints (with `--json`). `mv <yak-id> <new-id>` does what `rename` does; `rename` stays as an alias. `dok show` / `dok set` stay as aliases for a release. `create`, `dok new`, `source add`, `session note` unchanged.
 - **Attachments as one group:** `yaks attachment list|rename|promote <owner> ...` for any owner kind (yak, dok, session, source where the kind allows: use `src/kinds.rs` capabilities), sharing the existing `store_attachments`/`relocate` code. `rename-attachment` and `promote` stay as aliases; `session promote` is unaffected (now unambiguous). `attachment list` on a dok lists `doks/x/` (today it says "no attachments").
@@ -89,7 +89,7 @@ Decision: a dok's attachment promotes to a source only (`--dok` is refused): att
 
 *addr-1*
 
-Decision: the old spellings keep working but are hidden from `--help`: `dok show`, `dok set`, `rename-attachment`, `promote` (hidden commands) and `rename` (a clap alias of `mv`); `attachment <owner> [<file>]` still lists (`args_conflicts_with_subcommands`). Rejected: leaving them listed in help for the release (two spellings of each verb is the synonym sprawl yaks-da00 is removing, and help would teach the old form); and removing them now (the ask approved aliases for a release). `dok show` on a non-dok path keeps its old refusal, so the old spelling does not widen.
+Decision: the old spellings keep working but are hidden from `--help`: `dok show`, `dok set`, `rename-attachment`, `promote` (hidden commands) and `rename` (a clap alias of `mv`); `attachment <owner> [<file>]` still lists (`args_conflicts_with_subcommands`). Rejected: leaving them listed in help for the release (two spellings of each verb is the synonym sprawl [yaks-da00](/yaks/yaks/da/yaks-da00.md) is removing, and help would teach the old form); and removing them now (the ask approved aliases for a release). `dok show` on a non-dok path keeps its old refusal, so the old spelling does not widen.
 
 #### 2026-11-30T16:11:28Z
 
@@ -134,7 +134,7 @@ show, update, mv, refs, path and attach take any farm document's path as well as
 
 *herd-unify · kind: landed · commit: 12917ed7784eacd552ae2824d46f81529255d9d7 · source: 54353d0210fa3511ee4640f5beaf51d01516d54d · branch: main*
 
-landed: [12917ed7](https://github.com/joelgwebber/yaks/commit/12917ed7784eacd552ae2824d46f81529255d9d7) yaks-f30c: verbs take any address; attachment list|rename|promote for every kind
+landed: [12917ed7](https://github.com/joelgwebber/yaks/commit/12917ed7784eacd552ae2824d46f81529255d9d7) [yaks-f30c](/yaks/yaks/f3/yaks-f30c.md): verbs take any address; attachment list|rename|promote for every kind
 
 #### 2026-11-30T16:20:07Z
 

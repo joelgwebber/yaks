@@ -11,25 +11,25 @@ tags:
 - cli
 ---
 
-Tooling for the setup yaks-6a34 does by hand: `yaks init --mode live [--branch farm] [--path ~/src/<repo>-farm]` creates the branch and the sparse worktree (idempotent, like the other modes), writes `live_branch:` into config and prints the result; `yaks farm status` says where the live farm is, whether `farm` is pushed/behind `origin/farm`, and the uncommitted drift count (the two facts needed before a machine switch). Consider a per-user registry (`~/.config/yaks/farms`, keyed by `remote.origin.url`) only if `~/`-relative `YAKS_DIR` proves insufficient on a machine whose host is Delta's bare repo.
+Tooling for the setup [yaks-6a34](/yaks/yaks/6a/yaks-6a34.md) does by hand: `yaks init --mode live [--branch farm] [--path ~/src/<repo>-farm]` creates the branch and the sparse worktree (idempotent, like the other modes), writes `live_branch:` into config and prints the result; `yaks farm status` says where the live farm is, whether `farm` is pushed/behind `origin/farm`, and the uncommitted drift count (the two facts needed before a machine switch). Consider a per-user registry (`~/.config/yaks/farms`, keyed by `remote.origin.url`) only if `~/`-relative `YAKS_DIR` proves insufficient on a machine whose host is Delta's bare repo.
 
 #### 2026-10-19T04:28:53Z
 
 *delta:herd-pass*
 
-Rescoped in the 2026-10-19 herd pass: 'live' and the sparse worktree are gone (yaks-73f4). Today a new farm needs `git worktree add --orphan -b yaks <path>` by hand; `yaks init --mode branch` should do it at store::farm_home (the same place migrate and the first-use bootstrap, yaks-a260, use), idempotently. `yaks farm status`: the farm worktree, its branch, ahead/behind origin, uncommitted yak count. Probably the default `yaks init` mode once the skills recommend it (yaks-b048).
+Rescoped in the 2026-10-19 herd pass: 'live' and the sparse worktree are gone ([yaks-73f4](/yaks/yaks/73/yaks-73f4.md)). Today a new farm needs `git worktree add --orphan -b yaks <path>` by hand; `yaks init --mode branch` should do it at store::farm_home (the same place migrate and the first-use bootstrap, [yaks-a260](/yaks/yaks/a2/yaks-a260.md), use), idempotently. `yaks farm status`: the farm worktree, its branch, ahead/behind origin, uncommitted yak count. Probably the default `yaks init` mode once the skills recommend it ([yaks-b048](/yaks/yaks/b0/yaks-b048.md)).
 
 #### 2026-10-21T19:54:36Z
 
 *delta:herd-dirs*
 
-2026-10-21: the 'pushed / behind origin' half of `yaks farm status` is part of the sync design, yaks-472e (question 8).
+2026-10-21: the 'pushed / behind origin' half of `yaks farm status` is part of the sync design, [yaks-472e](/yaks/yaks/47/yaks-472e.md) (question 8).
 
 #### 2026-10-21T22:10:10Z
 
 *delta:herd-dirs*
 
-Claim (delta:herd-dirs, yakherd). Owner: `init-1`. Rescoped: `yaks farm status` is dropped (covered by `yaks status`'s sync line + `yaks path`); Joel (yaks-472e, answer 5): a farm's branch name is chosen at creation.
+Claim (delta:herd-dirs, yakherd). Owner: `init-1`. Rescoped: `yaks farm status` is dropped (covered by `yaks status`'s sync line + `yaks path`); Joel ([yaks-472e](/yaks/yaks/47/yaks-472e.md), answer 5): a farm's branch name is chosen at creation.
 
 **Goal:** `yaks init --mode branch [--branch <name>] [--herd <h>] [--skills ...]` in a code checkout creates the farm on an orphan branch in its own worktree at `store::farm_home`, so a new repo never needs hand git.
 
@@ -42,7 +42,7 @@ Claim (delta:herd-dirs, yakherd). Owner: `init-1`. Rescoped: `yaks farm status` 
   5. `--skills`: as the other modes (project-local in the code checkout).
 - `yaks init` with no mode keeps its current behaviour (do not change the default).
 - `--path` stays pointer-only; `--mode branch` with `--path` is an error (the worktree location is farm_home; say so).
-- Docs: `docs/cli.md` init row, clap help for `--mode`/`--branch`, the yaks skill's init paragraph (one clause; the skills rewrite is yaks-b048).
+- Docs: `docs/cli.md` init row, clap help for `--mode`/`--branch`, the yaks skill's init paragraph (one clause; the skills rewrite is [yaks-b048](/yaks/yaks/b0/yaks-b048.md)).
 
 **Out of scope:** sync, private, migrate, discovery.
 
@@ -82,7 +82,7 @@ Decision: a Delta/`--shared` clone is refused only when init would have to CREAT
 - Decision: reuse `branchfarm::bootstrap` for an existing branch (passing the already computed farm_home), and `ensure_farm` for the config clash check (`--herd other` on an existing farm errors, like the other modes). Made `branchfarm::git`/`ref_exists` `pub(crate)` rather than duplicating them.
 - Decision: `--branch` without `--mode branch` is an error (not silently ignored), and `--branch` alone no longer counts as plain init. `--mode branch --path` errors naming farm_home.
 - Decision: `yaks.branch` is written only when it differs from `configured_farm_branch` (same rule as migrate), after the worktree exists. Skills in branch mode are ordinary project files in the code checkout (no exclude lines), like team mode. A `.yaks/` holding only leftovers (.lock/.gitignore) is not an in-tree farm.
-- Decision: docs: cli.md row + init section paragraph, README/docs/README mode lists, clap help, yaks skill init sentence + command-table row (kept to the init clause; yaks-b048 owns the rewrite).
+- Decision: docs: cli.md row + init section paragraph, README/docs/README mode lists, clap help, yaks skill init sentence + command-table row (kept to the init clause; [yaks-b048](/yaks/yaks/b0/yaks-b048.md) owns the rewrite).
 
 #### 2026-10-21T22:24:22Z
 

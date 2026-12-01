@@ -9,7 +9,7 @@ updated: '2026-10-27T01:19:38Z'
 parent: yaks-73f4
 ---
 
-Given that we've recently merged all yaks into a single directory, and that we're also in the process of reconsidering the way we handle branches and worktrees (ie, yaks-6a34), it seems like a good time to consider whether this is the right final directory structure state.
+Given that we've recently merged all yaks into a single directory, and that we're also in the process of reconsidering the way we handle branches and worktrees (ie, [yaks-6a34](/yaks/yaks/6a/yaks-6a34.md)), it seems like a good time to consider whether this is the right final directory structure state.
 
 A lot of systems (git included, IIRC) go to some lengths to put large numbers of files into a predictably nested directory hierarchy. For yaks, this might look like (just to throw out an idea:
 ```
@@ -64,7 +64,7 @@ moved: hairy -> shaving
 
 *delta-farm*
 
-Claim (delta-farm, yakherd). Owner: `scale-1` (scout: measures, recommends, does not decide or shear). Decision belongs to Joel, before the orphan-farm migration (yaks-73f4).
+Claim (delta-farm, yakherd). Owner: `scale-1` (scout: measures, recommends, does not decide or shear). Decision belongs to Joel, before the orphan-farm migration ([yaks-73f4](/yaks/yaks/73/yaks-73f4.md)).
 
 Question: does a flat `.yaks/` stay fine at O(1000s-10000s) yaks, or does a nested layout earn its keep? Measure on synthetic farms of 1k, 10k, 50k yaks (realistic files: copy the shape of real yak files, a few % with attachment dirs), in /tmp, with the real binary: yaks `list`, `show`, `next`, `search`, the TUI startup (headless, first frame), `yaks sheds`; plain `ls`, `ls -l`, `find`, `grep -r`, shell globbing (`ls .yaks/*.md` arg limits); git `status`, `add -A`, `commit`, `log -- .yaks`; and a web IDE file tree: if openvscode-server/code-server can run headless here (a release tarball unpacked in /tmp is fine; no system install, no sudo), open each farm and time the explorer listing `.yaks/` (headless Chrome is on this machine; see docs/tui.md for the recipe). Compare against a nested layout only if flat shows a real problem. Report numbers in a table, attach the scripts and raw output, and give a recommendation with the threshold where flat stops being fine, if any.
 
@@ -377,7 +377,7 @@ section), `genfarm.py`, `gennest.py`, `watchcount.py`, `bench.py`,
 
 *delta-farm*
 
-Decision (Joel, recorded by delta-farm, 2026-10-18): keep the flat `.yaks/` layout, per scale-1's measurements and Joel's own rounds with it (VS Code tree confirmed by hand). The real scaling defect is the quadratic TUI startup (yaks-e61e). Follow-ups: the xargs/argv guidance yak (filed beside this), revisit only past ~25-30k yaks on a real farm. Nothing in the orphan-farm migration (yaks-73f4) changes paths.
+Decision (Joel, recorded by delta-farm, 2026-10-18): keep the flat `.yaks/` layout, per scale-1's measurements and Joel's own rounds with it (VS Code tree confirmed by hand). The real scaling defect is the quadratic TUI startup ([yaks-e61e](/yaks/yaks/e6/yaks-e61e.md)). Follow-ups: the xargs/argv guidance yak (filed beside this), revisit only past ~25-30k yaks on a real farm. Nothing in the orphan-farm migration ([yaks-73f4](/yaks/yaks/73/yaks-73f4.md)) changes paths.
 
 #### 2026-10-18T21:15:00Z
 

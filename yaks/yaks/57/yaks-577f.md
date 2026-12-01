@@ -64,7 +64,7 @@ It is ported from `hearth-knowledge` where that applies. Hearth's MCP tools map 
 
 Not fixed: range queries ("renews next month") need comparisons in `page query --where`, as Hearth's `page_query` has. That is a follow-up candidate.
 
-`yaks check` is referenced but is being built by check-1 (yaks-c0ac) in this batch; this yak shears once that lands.
+`yaks check` is referenced but is being built by check-1 ([yaks-c0ac](/yaks/yaks/c0/yaks-c0ac.md)) in this batch; this yak shears once that lands.
 
 #### 2026-11-01T22:51:30Z
 

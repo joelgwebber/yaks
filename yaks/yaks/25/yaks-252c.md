@@ -30,7 +30,7 @@ Claim (yakherd herd-upkeep-2, 2026-11-06): worker `doks-1`.
 
 - **Scope:** `dok show` reports the file's hash (text: a `hash:` line on stderr or a header; `--json`: a `hash` field), and `dok set` takes `--if-hash <h>`, refusing (exit 1, nothing written) with the current hash when the file differs. Also an exact-text edit: `dok set <path> --old <text> --new <text>` (`-` reads stdin for one of them, or `--old-file`/`--new-file`), which must match exactly once in the body, else refused saying how many matched. It prints the new hash so a second edit can chain. Hash: sha256 of the file bytes, first 12 hex (say so in help).
 - **Files:** `src/doks.rs`, `Farm::dok_set` in `src/farm.rs`, `DokAction::Show`/`Set` in `src/main.rs`, `json::dok_value`; docs: `docs/cli.md` `### dok`, the `yaks` skill's Doks section and the `yaks-research` skill's "Edit an existing dok" line.
-- **Out of scope:** yak bodies (`update --description` already has its own base check), table rows (yaks-6cdd), query (yaks-39f9).
+- **Out of scope:** yak bodies (`update --description` already has its own base check), table rows ([yaks-6cdd](/yaks/yaks/6c/yaks-6cdd.md)), query ([yaks-39f9](/yaks/yaks/39/yaks-39f9.md)).
 - **Judge:** `cargo test -p yaks`, plus a CLI test in `tests/doks.rs` showing a stale `--if-hash` refused and an `--old/--new` edit chained by the printed hash. The yakherd re-runs it at landing.
 
 #### 2026-11-06T23:14:41Z
@@ -39,7 +39,7 @@ Claim (yakherd herd-upkeep-2, 2026-11-06): worker `doks-1`.
 
 Start: 2026-11-06T23:14:38Z
 
-- yaks path yaks-252c: /Users/joel/.local/share/yaks/farms/yaks-539d3edb/.yaks/yaks/yaks/yaks-252c.md
+- yaks path [yaks-252c](/yaks/yaks/25/yaks-252c.md): /Users/joel/.local/share/yaks/farms/yaks-539d3edb/.yaks/yaks/yaks/yaks-252c.md
 - checkout: /Users/joel/src/yaks/.delta/worktrees/sr37a33ha7db/yaks
 
 #### 2026-11-06T23:27:34Z
@@ -90,7 +90,7 @@ Decision: `dok set` always prints `hash: <h>` on stdout after `Updated`/`No chan
 
 Decision: `--old`/`--new` take `-`/`--old-file`/`--new-file` through the existing `resolve_text`, so trailing newlines are dropped and an empty file or stdin is refused; an empty inline `--new ''` deletes. They match the body only (not frontmatter), conflict with `--body/--body-file`, must be given together, and combine with `--set/--unset/--if-hash`. Rejected: a separate edit command.
 
-Decision: `json::dok_value` is unchanged; a new `dok_value_hashed` adds `hash`, so `list`/`query` JSON is unchanged (the hash would cost a file read per row, and yaks-39f9 owns query). `dok new` does not print a hash (not in scope).
+Decision: `json::dok_value` is unchanged; a new `dok_value_hashed` adds `hash`, so `list`/`query` JSON is unchanged (the hash would cost a file read per row, and [yaks-39f9](/yaks/yaks/39/yaks-39f9.md) owns query). `dok new` does not print a hash (not in scope).
 
 Summary: `doks::text_hash`/`load_hashed`, `Farm::dok_hashed`, `Farm::dok_set` (+`DokEdit`, `DokSet`) refuse a stale `--if-hash` or an `--old` matching 0 or n times, writing nothing. CLI test `stale_if_hash_is_refused_and_old_new_edits_chain_by_hash` in tests/doks.rs. Docs: docs/cli.md `### dok`, `yaks` skill Doks section, `yaks-research` skill edit line, clap help. README has no dok rows (nothing to change).
 

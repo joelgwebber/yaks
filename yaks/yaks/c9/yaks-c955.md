@@ -13,7 +13,7 @@ tags:
 - git
 ---
 
-Decision 6 of [the changelog design](/doks/design/changelog.md#6-images-following-vs-pinned). `links::read_at` runs `git show <rev>:<path>`, which for an LFS-tracked file returns the 131-byte pointer. Detect a pointer and pass it through `git lfs smudge -- <path>` (probe: [lfs-probe.md](/yaks/yaks/yaks-a4d8/lfs-probe.md)). Through the one opener; check the TUI image viewer and `yaks peek` on a pinned image.
+Decision 6 of [the changelog design](/doks/design/changelog.md#6-images-following-vs-pinned). `links::read_at` runs `git show <rev>:<path>`, which for an LFS-tracked file returns the 131-byte pointer. Detect a pointer and pass it through `git lfs smudge -- <path>` (probe: [lfs-probe.md](/yaks/yaks/a4/yaks-a4d8/lfs-probe.md)). Through the one opener; check the TUI image viewer and `yaks peek` on a pinned image.
 
 #### 2026-11-21T21:35:47Z
 
@@ -71,7 +71,7 @@ moved: shaving -> shorn
 
 *herd-files · kind: landed · commit: d2a9936c79920d735d9201aabcc9598bab622afa · source: 7290b8bf47cfed4029b9df6b38129a84ce524aa4 · branch: main*
 
-landed: [d2a9936c](https://github.com/joelgwebber/yaks/commit/d2a9936c79920d735d9201aabcc9598bab622afa) yaks-c955: @rev reads smudge Git LFS pointers; pinned farm images open in the image viewer
+landed: [d2a9936c](https://github.com/joelgwebber/yaks/commit/d2a9936c79920d735d9201aabcc9598bab622afa) [yaks-c955](/yaks/yaks/c9/yaks-c955.md): @rev reads smudge Git LFS pointers; pinned farm images open in the image viewer
 
 [herd-pinned](yaks-c955/herd-pinned.txt "Coordinator's reproduction at d2a9936c: the @33f5db7f link in yaks-c955 opens the real LFS image")
 

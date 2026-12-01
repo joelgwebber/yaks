@@ -37,4 +37,4 @@ Agreed on dry-run by default. This could be a pretty big foot-gun otherwise!
 
 *coordinator*
 
-RESOLVED + IMPLEMENTED. Decision (dry-run-default) made by Joel; implemented as 'yaks bulk' (yaks-a11b): filter selects, dry-run by default, --commit to apply, refuses unfiltered/no-mutation, field-edits+reparent only (filter-slaughter still deferred as the scariest case). Verified the gates on the merged binary.
+RESOLVED + IMPLEMENTED. Decision (dry-run-default) made by Joel; implemented as 'yaks bulk' ([yaks-a11b](/yaks/yaks/a1/yaks-a11b.md)): filter selects, dry-run by default, --commit to apply, refuses unfiltered/no-mutation, field-edits+reparent only (filter-slaughter still deferred as the scariest case). Verified the gates on the merged binary.

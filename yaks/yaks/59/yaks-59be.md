@@ -35,4 +35,4 @@ TUI: F cycles three family scopes (lone, remaining, all); the default shows as ~
 
 *herd-unify · kind: landed · commit: d37633cab2fe0bcd1510567f37c9696866c8b0d7 · source: 0aa6d72759bf8133c5d6e7d2b05944d4e0e9b31e · branch: main*
 
-landed: [d37633ca](https://github.com/joelgwebber/yaks/commit/d37633cab2fe0bcd1510567f37c9696866c8b0d7) yaks-fe9b: one row identity keyed by link destination, one pane shell and field renderer; All replaces Recent (yaks-7350); F cycles three scopes (yaks-59be)
+landed: [d37633ca](https://github.com/joelgwebber/yaks/commit/d37633cab2fe0bcd1510567f37c9696866c8b0d7) [yaks-fe9b](/yaks/yaks/fe/yaks-fe9b.md): one row identity keyed by link destination, one pane shell and field renderer; All replaces Recent ([yaks-7350](/yaks/yaks/73/yaks-7350.md)); F cycles three scopes ([yaks-59be](/yaks/yaks/59/yaks-59be.md))

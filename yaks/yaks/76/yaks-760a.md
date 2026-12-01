@@ -13,7 +13,7 @@ tags:
 - doks
 ---
 
-Part of yaks-4cfe. In the Doks tab, opening `sources/2026-11-05-04642f1f-yass-...` (YASS) and holding `j` costs about **150 ms per key** (headless, 120x40, 30 × `j`: 5.7 s against 1.1 s for 0).
+Part of [yaks-4cfe](/yaks/yaks/4c/yaks-4cfe.md). In the Doks tab, opening `sources/2026-11-05-04642f1f-yass-...` (YASS) and holding `j` costs about **150 ms per key** (headless, 120x40, 30 × `j`: 5.7 s against 1.1 s for 0).
 
 ## Measured cause
 
@@ -26,8 +26,8 @@ I built two copies of it in a scratch farm:
 
 ## Fix
 
-- Re-render only on change. Cache the rendered rows per width, as yaks-bc30 did for the detail pane, so a cursor move doesn't rebuild 11k lines.
-- Then cap or page what is shown. Even after yaks-4cfe's layout decision a big PDF text will be this size.
+- Re-render only on change. Cache the rendered rows per width, as [yaks-bc30](/yaks/yaks/bc/yaks-bc30.md) did for the detail pane, so a cursor move doesn't rebuild 11k lines.
+- Then cap or page what is shown. Even after [yaks-4cfe](/yaks/yaks/4c/yaks-4cfe.md)'s layout decision a big PDF text will be this size.
 
 Evidence: the same headless timing before and after, and a test that pins how many renders a keypress causes.
 
@@ -41,9 +41,9 @@ moved: hairy -> shaving
 
 *sources-triage*
 
-Claim (yakherd `sources-triage`). Owner: worker `srcperf-1`. Scope: the text viewer's per-keypress cost on a big document (`AttachView` in `src/tui/handlers.rs`, its rendering in `src/tui/render.rs`, `read_farm_doc` in `src/tui/follow.rs`). Render and wrap once per (text, width) and reuse it across cursor moves, as yaks-bc30 did for the detail pane.
+Claim (yakherd `sources-triage`). Owner: worker `srcperf-1`. Scope: the text viewer's per-keypress cost on a big document (`AttachView` in `src/tui/handlers.rs`, its rendering in `src/tui/render.rs`, `read_farm_doc` in `src/tui/follow.rs`). Render and wrap once per (text, width) and reuse it across cursor moves, as [yaks-bc30](/yaks/yaks/bc/yaks-bc30.md) did for the detail pane.
 
-- Out of scope: the source layout, and the new directory view (yaks-3329, worker `browse-1`, which adds a `DocView` variant). Don't restructure `DocView`.
+- Out of scope: the source layout, and the new directory view ([yaks-3329](/yaks/yaks/33/yaks-3329.md), worker `browse-1`, which adds a `DocView` variant). Don't restructure `DocView`.
 - Evidence: the headless timing in the description, before and after, on a scratch farm holding the YASS text (copy `sources/2026-11-05-04642f1f-*/extracted.md` from the real farm read-only), plus a test that pins the renders per keypress.
 
 #### 2026-11-17T21:44:51Z
@@ -64,11 +64,11 @@ verify: `cargo test --workspace` -> PASS (exit 0)
 
 Decision: cache the viewer's wrapped rows on the `AttachView` itself (`rows_cache`, filled by `App::viewer_rows` in `src/tui/memo.rs`), keyed on (`data_gen`, width, inline-image layout); the text is not in the key because every text change goes through the new `AttachView::set_text`, which drops the cache. Rejected: a cache on `App` keyed on a hash or copy of the text (hashing 842 KiB per call is a cost of its own, and one cache would serve only one viewer); a key holding the text length (a same-length edit would go stale).
 
-Decision: `attachment_rows()` now returns `Rc<Vec<DLine>>` (derefs like the Vec, as `detail_dlines` did in yaks-bc30), so its 20-odd callers did not change. The one test helper that named the type changed.
+Decision: `attachment_rows()` now returns `Rc<Vec<DLine>>` (derefs like the Vec, as `detail_dlines` did in [yaks-bc30](/yaks/yaks/bc/yaks-bc30.md)), so its 20-odd callers did not change. The one test helper that named the type changed.
 
-Decision: under `cfg(test)` every cache hit is asserted equal to a fresh build ("stale viewer rows cache"), as yaks-bc30 did, so all 1200+ existing viewer tests double as an invalidation check.
+Decision: under `cfg(test)` every cache hit is asserted equal to a fresh build ("stale viewer rows cache"), as [yaks-bc30](/yaks/yaks/bc/yaks-bc30.md) did, so all 1200+ existing viewer tests double as an invalidation check.
 
-Decision: no cap or paging of the extracted text. After the cache, the remaining cost per key is the ~6 ms `render_nav_rows` pass over all rows. Capping would change what a user sees (docs/tui.md); the description says "then cap or page", a layout call that belongs to yaks-4cfe. Left as a follow-up: paint only the visible window in `render_nav_rows` (find_matches scans every row too).
+Decision: no cap or paging of the extracted text. After the cache, the remaining cost per key is the ~6 ms `render_nav_rows` pass over all rows. Capping would change what a user sees (docs/tui.md); the description says "then cap or page", a layout call that belongs to [yaks-4cfe](/yaks/yaks/4c/yaks-4cfe.md). Left as a follow-up: paint only the visible window in `render_nav_rows` (find_matches scans every row too).
 
 #### 2026-11-17T22:06:12Z
 
@@ -97,7 +97,7 @@ moved: shaving -> shorn
 
 *sources-triage · kind: landed · commit: b5525ac1b89ada13378be9d6f103d065e5da7211 · source: d2bc31b55ceefd9ef855da6236aa93831ea2ab11 · branch: main*
 
-landed: b5525ac1 yaks-760a: memoize the text viewer's rows per width and text
+landed: b5525ac1 [yaks-760a](/yaks/yaks/76/yaks-760a.md): memoize the text viewer's rows per width and text
 
 #### 2026-11-17T22:08:20Z
 

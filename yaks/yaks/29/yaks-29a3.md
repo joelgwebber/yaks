@@ -11,7 +11,7 @@ tags:
 - cli
 ---
 
-yaks-031d preserves unmodeled frontmatter (Task.extra) on round-trip but nothing renders it, so a hand-added key (Joel added 'wat: foo' to yaks-b517) is invisible. Surface Task.extra read-only in 'yaks show' (a small section, e.g. 'Other fields:' listing the raw lines) and include it in json show_value. Read-only: do NOT let show become an editor. Scope: src/main.rs (render_show) + src/json.rs. Pairs with the TUI-detail counterpart on the other lane.
+[yaks-031d](/yaks/yaks/03/yaks-031d.md) preserves unmodeled frontmatter (Task.extra) on round-trip but nothing renders it, so a hand-added key (Joel added 'wat: foo' to [yaks-b517](/yaks/yaks/b5/yaks-b517.md)) is invisible. Surface Task.extra read-only in 'yaks show' (a small section, e.g. 'Other fields:' listing the raw lines) and include it in json show_value. Read-only: do NOT let show become an editor. Scope: src/main.rs (render_show) + src/json.rs. Pairs with the TUI-detail counterpart on the other lane.
 
 #### 2026-09-03T20:06:12Z
 

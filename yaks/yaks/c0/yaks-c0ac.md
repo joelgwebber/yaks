@@ -131,10 +131,10 @@ source: 47954199f5a8d471abb24888a1902ab56d589340
 branch: wiki
 ---
 
-landed: 206f23d yaks-c0ac: yaks check (stale pages, uncited sources, similar kinds, doctor's page findings)
+landed: 206f23d [yaks-c0ac](/yaks/yaks/c0/yaks-c0ac.md): yaks check (stale pages, uncited sources, similar kinds, doctor's page findings)
 
 #### 2026-11-01T22:51:31Z
 
 *delta:farm-wiki*
 
-Landed as 206f23d (yakherd). Re-ran the gate: 941 passed with yaks-f0db landed too. Reproduced on a fresh scratch farm: one page with a past `stale_after` date and a broken link, a `project`/`projects` pair, and an uncited source gave all four findings, exit 1.
+Landed as 206f23d (yakherd). Re-ran the gate: 941 passed with [yaks-f0db](/yaks/yaks/f0/yaks-f0db.md) landed too. Reproduced on a fresh scratch farm: one page with a past `stale_after` date and a broken link, a `project`/`projects` pair, and an uncited source gave all four findings, exit 1.

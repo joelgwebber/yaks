@@ -18,7 +18,7 @@ sources:
 
 # Agent harnesses: Amp, T3 Code, and two views of how people work with agents
 
-Read on 2026-11-07 for yaks-3610. Joel asked what is worth taking from two harnesses he keeps hearing about, and from two tweets. This page is a first read, not a verdict. What was read, and what was not, is under [Limits](#limits).
+Read on 2026-11-07 for [yaks-3610](/yaks/yaks/36/yaks-3610.md). Joel asked what is worth taking from two harnesses he keeps hearing about, and from two tweets. This page is a first read, not a verdict. What was read, and what was not, is under [Limits](#limits).
 
 ## In one paragraph
 
@@ -85,9 +85,9 @@ Read it as one company's mandate, not evidence about productivity. [404 Media's 
 | Agents wake on a schedule or event | Amp automations; Thorsten | [Scheduling](/doks/design/scheduling.md): `due:`, `every:`, `yaks tick`; the human kicks it off, by design |
 | Proof, not claims | Thorsten; Amp "ask for proof" | Evidence before shear; `verify:` and `yaks verify` |
 | Threads tied to commits | Amp | `yaks land` records shas, `yaks commits` reads them; a farm, not a thread, is the memory |
-| Measure whether agents can use the repo's instructions | Thorsten; Amp "agent friendliness" evals | Trials filed but not run: yaks-fe33, yaks-7d57; AGENTS.md's cold-read scout |
+| Measure whether agents can use the repo's instructions | Thorsten; Amp "agent friendliness" evals | Trials filed but not run: [yaks-fe33](/yaks/yaks/fe/yaks-fe33.md), [yaks-7d57](/yaks/yaks/7d/yaks-7d57.md); AGENTS.md's cold-read scout |
 | A repeated failure becomes a shared fix | Proton manifesto | `yaks-upkeep` session notes and reflection ([design](/doks/design/session-reflection.md)) |
-| One surface over many harnesses | T3 Code | [Haks](/doks/research/haks-orchestration-layer.md); yaks' own "portable across harnesses" tenet (yaks-3901) |
+| One surface over many harnesses | T3 Code | [Haks](/doks/research/haks-orchestration-layer.md); yaks' own "portable across harnesses" tenet ([yaks-3901](/yaks/yaks/39/yaks-3901.md)) |
 | Grant access per agent, revoke it | Amp, orbs with OIDC | Nothing. yaks has no notion of what an agent may touch |
 
 ## What does not line up
@@ -106,5 +106,5 @@ Read it as one company's mandate, not evidence about productivity. [404 Media's 
 ## Open questions
 
 - [ ] Is "what an agent may touch" (access grants, per-agent scope) something a farm should model, or does it belong to the harness?
-- [ ] Should the unrun trials (yaks-fe33, yaks-7d57) be run now, given two independent sources here treat "blind agents, control against treatment" as the way to test a repo's instructions?
+- [ ] Should the unrun trials ([yaks-fe33](/yaks/yaks/fe/yaks-fe33.md), [yaks-7d57](/yaks/yaks/7d/yaks-7d57.md)) be run now, given two independent sources here treat "blind agents, control against treatment" as the way to test a repo's instructions?
 - [ ] Would a human-readable thread of an agent's work, linked from a yak's notes, be worth saving as a source when a harness offers one?

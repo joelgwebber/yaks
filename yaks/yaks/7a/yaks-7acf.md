@@ -22,7 +22,7 @@ moved: hairy -> shaving
 
 *delta-lead*
 
-Claim (coordinator delta-lead): part of the skills pass under yaks-5c9f. Plan: the role is the yakherd in the prose of the coordination skills and AGENTS.md/docs where they say coordinator; the skill names stay (yaks-coordinating*); the core skill says once that the yakherd is the coordinator. A herd is already the group of yaks sharing an id prefix, so the term reads naturally (the yakherd tends the herd).
+Claim (coordinator delta-lead): part of the skills pass under [yaks-5c9f](/yaks/yaks/5c/yaks-5c9f.md). Plan: the role is the yakherd in the prose of the coordination skills and AGENTS.md/docs where they say coordinator; the skill names stay (yaks-coordinating*); the core skill says once that the yakherd is the coordinator. A herd is already the group of yaks sharing an id prefix, so the term reads naturally (the yakherd tends the herd).
 
 #### 2026-10-05T22:43:08Z
 
@@ -32,7 +32,7 @@ Done (903b26e). The role is the yakherd in the prose of the coordination skills,
 
 Skill names are unchanged, as are historical notes and actor names in the farm. A herd is already a group of yaks sharing an id prefix, so the term reads as intended: the yakherd tends the herd.
 
-Guard: `cargo test -p yaks skills` green; the changed descriptions load through the skill tool in the cold-read pass (yaks-5c9f).
+Guard: `cargo test -p yaks skills` green; the changed descriptions load through the skill tool in the cold-read pass ([yaks-5c9f](/yaks/yaks/5c/yaks-5c9f.md)).
 
 #### 2026-10-05T22:43:08Z
 

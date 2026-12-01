@@ -44,7 +44,7 @@ Evidence (fail first): tests that (i) outstanding blocks come first and one `▸
 
 Start: Tue Oct 13 19:47:53 UTC 2026 (worker fold-1)
 
-yaks path yaks-c1f8: /Users/joel/src/yaks/.delta/worktrees/p76ng8mfcj6a/yaks/.yaks/yaks-c1f8.md
+yaks path [yaks-c1f8](/yaks/yaks/c1/yaks-c1f8.md): /Users/joel/src/yaks/.delta/worktrees/p76ng8mfcj6a/yaks/.yaks/yaks-c1f8.md
 
 Plan: `ShedsTab.line` becomes an index into the detail's *stops*: outstanding yaks, then one fold stop (if any landed), then the landed yaks when `landed_open`. Tests first (frames of a perf-1 variant with landed yaks), seen failing, then the implementation.
 

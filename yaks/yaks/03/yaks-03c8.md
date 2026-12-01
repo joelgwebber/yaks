@@ -12,7 +12,7 @@ tags:
 - cli
 ---
 
-Part of yaks-e83f. The schema-10 code is on `main` in the commit marked "wip": a source is `sources/<name>.md` (frontmatter is the provenance, body is the text), with its original or a directory's tree in the sibling `sources/<name>/`. `cargo test -p yaks` has 36 failures. All of them are existing tests that build or assert the old layout (`source.md`, `extracted.md`, `files/`, the `files:` list), plus the schema-gate test (now 10).
+Part of [yaks-e83f](/yaks/yaks/e8/yaks-e83f.md). The schema-10 code is on `main` in the commit marked "wip": a source is `sources/<name>.md` (frontmatter is the provenance, body is the text), with its original or a directory's tree in the sibling `sources/<name>/`. `cargo test -p yaks` has 36 failures. All of them are existing tests that build or assert the old layout (`source.md`, `extracted.md`, `files/`, the `files:` list), plus the schema-gate test (now 10).
 
 Update each test to the new layout. Keep what it was testing, not its old assertions. Where a test's purpose no longer exists (the joined directory text), replace it with the new behaviour's test:
 
@@ -83,4 +83,4 @@ moved: shaving -> shorn
 
 *sources-triage · kind: landed · commit: 1091a53e642aacfe13b3be09e3e19311611525d1 · source: 43cafca509cc207c6d09df0dba7b79a0c9f709c1 · branch: main*
 
-landed: 1091a53e yaks-03c8: tests for the one-file source layout
+landed: 1091a53e [yaks-03c8](/yaks/yaks/03/yaks-03c8.md): tests for the one-file source layout

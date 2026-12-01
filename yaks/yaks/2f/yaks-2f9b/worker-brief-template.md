@@ -1,6 +1,6 @@
 # Worker brief template (Delta, team-mode farm) — draft for yaks-2f9b
 
-Status: DRAFT, first used in trial 1 (yaks-fe33). Fill every <placeholder>. Each
+Status: DRAFT, first used in trial 1 ([yaks-fe33](/yaks/yaks/fe/yaks-fe33.md)). Fill every <placeholder>. Each
 section exists because a first-run failure needed it (log entry in parentheses).
 Paste the filled brief as the `spawn_subagent` task.
 
@@ -103,4 +103,4 @@ Used for a repo whose `.yaks/` is gitignored (the checkout has no `.yaks/`; ever
 - Ask / answer is live: the coordinator may answer directly in the farm while the
   worker is idle (single writer at a time), then `send_agent_message` to wake it;
   the note is the record, the message is the nudge (O34).
-- Same-yak contention loses notes (yaks-800d): keep one writer per yak.
+- Same-yak contention loses notes ([yaks-800d](/yaks/yaks/80/yaks-800d.md)): keep one writer per yak.

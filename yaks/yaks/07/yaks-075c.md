@@ -15,7 +15,7 @@ tags:
 
 *delta:Check yaks-6beb comment list formatting*
 
-From the yaks-6beb review: its Decision note is valid CommonMark, but it packs about six points into one paragraph, including an inline "X (option D), or Y (option A)" enumeration.
+From the [yaks-6beb](/yaks/yaks/6b/yaks-6beb.md) review: its Decision note is valid CommonMark, but it packs about six points into one paragraph, including an inline "X (option D), or Y (option A)" enumeration.
 
 Two fixes:
 
@@ -40,7 +40,7 @@ Evidence:
 - With the built binary in a scratch farm, `yaks request <id> --kind tidy` writes the new instruction, and `yaks brief` prints the new notes line.
 - Surfaces updated together: `.agents/skills/yaks/SKILL.md`, `src/brief.rs`, `src/store.rs` (instruction text), `src/main.rs` (`--kind` help), `docs/cli.md`.
 
-Existing queued tidy requests (yaks-8dbb's batch) still carry the old "never change a word" text; only new requests get the new one.
+Existing queued tidy requests ([yaks-8dbb](/yaks/yaks/8d/yaks-8dbb.md)'s batch) still carry the old "never change a word" text; only new requests get the new one.
 
 #### 2026-10-27T19:04:50Z
 

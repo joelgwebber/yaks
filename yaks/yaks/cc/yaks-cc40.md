@@ -66,7 +66,7 @@ Run it on a **copy** of this farm first (`YAKS_DIR=<copy> yaks migrate --dry-run
 
 *source-fix*
 
-Ordering (source-fix, with yaks-dedc): land yaks-dedc's tool and skill yaks before this one. They touch only `src/sources.rs`, the `source` help, `docs/cli.md`'s source section and the `yaks-research` skill, and this rename will sweep whatever they write (new help and skill prose say "pages"/"wiki" where they must). Doing it the other way round would make the dedc diff conflict with a ~78-file mechanical change.
+Ordering (source-fix, with [yaks-dedc](/yaks/yaks/de/yaks-dedc.md)): land [yaks-dedc](/yaks/yaks/de/yaks-dedc.md)'s tool and skill yaks before this one. They touch only `src/sources.rs`, the `source` help, `docs/cli.md`'s source section and the `yaks-research` skill, and this rename will sweep whatever they write (new help and skill prose say "pages"/"wiki" where they must). Doing it the other way round would make the dedc diff conflict with a ~78-file mechanical change.
 
 #### 2026-11-04T20:04:07Z
 

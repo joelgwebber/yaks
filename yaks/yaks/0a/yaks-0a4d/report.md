@@ -66,8 +66,8 @@ Captured sources (`sources/*/source.md|extracted.md`): yaks-539d3edb 54 internal
 | relative-root | 4 | 0 | 3 |
 | url:gh-other-blob | 3 | 0 | 0 |
 | farm-abs:schemas | 1 | 0 | 0 |
-| farm-abs:doks/sessions (yaks-bede) | 1 | 1 | 0 |
-| farm-abs:doks/sources (yaks-bede) | 1 | 0 | 1 |
+| farm-abs:doks/sessions ([yaks-bede](/yaks/yaks/be/yaks-bede.md)) | 1 | 1 | 0 |
+| farm-abs:doks/sources ([yaks-bede](/yaks/yaks/be/yaks-bede.md)) | 1 | 0 | 1 |
 
 forms by source document kind: **dok** attachment=2, code=1, farm-abs=33, fragment=9, yak-id=19; **session** farm-abs=6, yak-id=5, yak-note=97; **source** fragment=19, relative-down=36, upward=18, url=14; **yak** attachment=266, code=39, farm-abs=82, legacy-code=7, relative-root=4, url=24, yak-id=5
 
@@ -84,7 +84,7 @@ broken by source doc kind: {'yak': 1, 'source': 34}
 | yak-note | 97 | 0 | 0 | 97 |
 
 broken examples:
-- [farm-abs:doks/sessions (yaks-bede)] yaks/yaks/yaks-bede.md: `/doks/sessions/2026/11/herd-stars-2026-11-07-2025-starred-batch-13-yaks-shorn-with-sonnet.md`
+- [farm-abs:doks/sessions ([yaks-bede](/yaks/yaks/be/yaks-bede.md))] yaks/yaks/yaks-bede.md: `/doks/sessions/2026/11/herd-stars-2026-11-07-2025-starred-batch-13-yaks-shorn-with-sonnet.md`
 - [relative-down] sources/2026-11-05-04642f1f/extracted.md: `docs/separate-plans.md`
 - [relative-down] sources/2026-11-05-04642f1f/extracted.md: `docs/monorepo.md`
 - [relative-down] sources/2026-11-05-04642f1f/extracted.md: `docs/monorepo.md#keeping-the-working-tree-small`
@@ -143,7 +143,7 @@ migration: internal=573, (i) rewrite=253, unresolvable=35, GitHub-resolves today
 | farm-abs:OTHER:/topics | 4 | 0 | 4 |
 | farm-abs:OTHER:/kit | 3 | 2 | 1 |
 | farm-abs:OTHER:/inspect | 2 | 0 | 2 |
-| farm-abs:doks/sources (yaks-bede) | 1 | 0 | 1 |
+| farm-abs:doks/sources ([yaks-bede](/yaks/yaks/be/yaks-bede.md)) | 1 | 0 | 1 |
 | farm-abs:OTHER:/license | 1 | 0 | 1 |
 | farm-abs:OTHER:/section | 1 | 0 | 1 |
 | farm-abs:OTHER:/tag | 1 | 0 | 1 |

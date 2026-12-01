@@ -72,4 +72,4 @@ moved: shaving -> shorn
 
 *linkplan-lead · kind: landed · commit: d448058992b3bf53da51f8c425cc98582446715e · source: b236717a143f9a007b7ebff55ac326133dd65edf · branch: main*
 
-landed: d4480589 yaks-e853: Tab/Shift-Tab onto a link in a wide no-wrap block scrolls it into view
+landed: d4480589 [yaks-e853](/yaks/yaks/e8/yaks-e853.md): Tab/Shift-Tab onto a link in a wide no-wrap block scrolls it into view

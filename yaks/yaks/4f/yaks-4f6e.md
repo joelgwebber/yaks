@@ -20,7 +20,7 @@ moved: hairy -> shaving
 
 *delta-lead*
 
-Version 0.0.17 (Cargo.toml, Cargo.lock, npm/yaks/package.json): phase 4 of the flat farm (yaks-bbda: no more yaks migrate or old-layout reading; a pre-0.0.16 farm refuses to open and names 0.0.16's migrate). Gate: see the commit note.
+Version 0.0.17 (Cargo.toml, Cargo.lock, npm/yaks/package.json): phase 4 of the flat farm ([yaks-bbda](/yaks/yaks/bb/yaks-bbda.md): no more yaks migrate or old-layout reading; a pre-0.0.16 farm refuses to open and names 0.0.16's migrate). Gate: see the commit note.
 
 #### 2026-10-12T23:13:00Z
 

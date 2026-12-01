@@ -15,7 +15,7 @@ tags:
 verify: cargo test --workspace
 ---
 
-Implements yaks-ccb1. A shared resolver used by refs, doctor, peek and the TUI; old `../src` and `../blob/<sha>` forms stay valid; `yaks refs` accepts a page path; `yaks peek <link>` prints the span; `yaks mv` moves a page and rewrites links to it.
+Implements [yaks-ccb1](/yaks/yaks/cc/yaks-ccb1.md). A shared resolver used by refs, doctor, peek and the TUI; old `../src` and `../blob/<sha>` forms stay valid; `yaks refs` accepts a page path; `yaks peek <link>` prints the span; `yaks mv` moves a page and rewrites links to it.
 
 #### 2026-11-01T20:35:16Z
 
@@ -43,7 +43,7 @@ Done on the `wiki` branch (`99416ed`).
 ## What it does
 
 - [`src/links.rs`](code:src/links.rs) is the one link grammar:
-  - `/path` from the farm root; relative links go downward only (Joel's answer on yaks-ccb1).
+  - `/path` from the farm root; relative links go downward only (Joel's answer on [yaks-ccb1](/yaks/yaks/cc/yaks-ccb1.md)).
   - `<id>/<file>` attachments resolve from anywhere.
   - `code:path` for the code repo, and `@<sha>` pins any path.
   - Anchors are `#L12-L40` lines or a `#heading` slug (GitHub's rule, with `-1` for repeats).
@@ -66,7 +66,7 @@ Done on the `wiki` branch (`99416ed`).
 - `doctor` on migrated copies of the real farms finds only genuine problems: this farm, `yaks-8222`'s missing pasted PNG; Hearth, `hearth-c858`'s missing test log; `joel`, `fullstory-14dd`'s `../../sightmap/...` link out of the repo.
 - `tests/links.rs` covers peek/refs/mv and doctor's broken and upward links through the binary; `links::tests` cover grammar, slugs, sections, extraction and peek. `cargo test --workspace`: 896 passed.
 
-Not here: the TUI following page links and a peek preview (yaks-7395), link checks over sources (yaks-2c42/yaks-c0ac).
+Not here: the TUI following page links and a peek preview ([yaks-7395](/yaks/yaks/73/yaks-7395.md)), link checks over sources (yaks-2c42/yaks-c0ac).
 
 #### 2026-11-01T20:51:28Z
 

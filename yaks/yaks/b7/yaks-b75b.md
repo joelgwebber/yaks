@@ -22,7 +22,7 @@ moved: hairy -> shaving
 
 *delta-lead*
 
-Claim (delta-lead, yakherd). Owner: `request-1`. Design: the latest design note on yaks-33c8.
+Claim (delta-lead, yakherd). Owner: `request-1`. Design: the latest design note on [yaks-33c8](/yaks/yaks/33/yaks-33c8.md).
 
 **Goal:** a `request` verb that sets `needs: agent` on a yak with no prior ask, recording a `requested: needs agent` marker note (plus the text), shaped like `ask`.
 
@@ -33,7 +33,7 @@ Claim (delta-lead, yakherd). Owner: `request-1`. Design: the latest design note 
 - Inbox: the agent section is retitled "Awaiting an agent (`yaks pickup <id>`):" and each row is marked `answered` or `requested`, derived from the latest ask/request marker note (`store::needs_why` or similar; derived, never stored). `json::inbox_array` gets `"why"`. You own `render_inbox`'s body and `Audience`'s doc comments.
 - TUI: `a` on a yak not awaiting a human now opens a **Request** editor (the multi-line editor, like Answer). Asking moves to a new `Q` key. Update `open_ask_or_answer` (and rename it to fit), `EditAction` (add `Request`), `needs_edit`, the blockedit hints, `help_content` and `help_hint` if `a` is there, and the TUI detail line for `needs: agent` (say requested vs answered).
 
-**Out of scope:** `yaks wait` (another worker, `wait-1`, adds a `Wait` variant after `Inbox` in `src/main.rs` and calls `render_inbox` unchanged by signature: keep `render_inbox(rows, audience, json)` as it is). The skills (delta-lead does them). Canned requests (yaks-db07).
+**Out of scope:** `yaks wait` (another worker, `wait-1`, adds a `Wait` variant after `Inbox` in `src/main.rs` and calls `render_inbox` unchanged by signature: keep `render_inbox(rows, audience, json)` as it is). The skills (delta-lead does them). Canned requests ([yaks-db07](/yaks/yaks/db/yaks-db07.md)).
 
 **Docs:** `docs/cli.md` "Human-in-the-loop" (a new `### request` and the inbox text), `docs/tui.md` (`a`, `Q`, inbox), `README.md` command table if ask/answer are there. `--help` doc comments.
 

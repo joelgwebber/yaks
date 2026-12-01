@@ -14,7 +14,7 @@ Umbrella for the source-layout problems Joel hit in this farm (2026-11-17). They
 
 ## What is wrong today (measured in this farm)
 
-- **Identical text twice.** All 14 sources saved on 2026-11-16 hold a markdown original *and* a byte-identical `extracted.md` (`cmp` says so for every one). `--text-only` (yaks-0df0) avoids it, but only when asked for, and the decision to collapse existing pairs was left open there.
+- **Identical text twice.** All 14 sources saved on 2026-11-16 hold a markdown original *and* a byte-identical `extracted.md` (`cmp` says so for every one). `--text-only` ([yaks-0df0](/yaks/yaks/0d/yaks-0df0.md)) avoids it, but only when asked for, and the decision to collapse existing pairs was left open there.
 - **No way back from the text.** Doks link `/sources/<id>/extracted.md#...`. That file has no frontmatter and no link to `source.md`, so the URL, title and retrieval date can't be reached from the text, on GitHub or in the TUI.
 - **Directory sources store everything twice and break their own links.** YASS (`sources/2026-11-05-04642f1f-...`) is 170 files under `files/` plus an 842 KiB joined `extracted.md`. Relative links inside the joined copy (`[docs/monorepo.md](docs/monorepo.md)`) were written for `files/README.md`, so from the source root they lead nowhere.
 - **`source.md` lists every file.** About 250 frontmatter lines for YASS, repeating what the `files/` tree already says.
@@ -35,14 +35,14 @@ moved: hairy -> shaving
 
 *sources-triage*
 
-Batch 1 (yakherd `sources-triage`, 2026-11-17). Base `52d80dd3` (v0.0.37). Model `claude-sonnet-5-5` for every worker (AGENTS.md's standing rule). The format work (yaks-e83f, then yaks-535c, yaks-289a, yaks-5f14) waits on [the layout ask](/yaks/yaks/yaks-e83f.md).
+Batch 1 (yakherd `sources-triage`, 2026-11-17). Base `52d80dd3` (v0.0.37). Model `claude-sonnet-5-5` for every worker (AGENTS.md's standing rule). The format work ([yaks-e83f](/yaks/yaks/e8/yaks-e83f.md), then [yaks-535c](/yaks/yaks/53/yaks-535c.md), [yaks-289a](/yaks/yaks/28/yaks-289a.md), [yaks-5f14](/yaks/yaks/5f/yaks-5f14.md)) waits on [the layout ask](/yaks/yaks/e8/yaks-e83f.md).
 
 | Worker | Yaks | Files |
 |---|---|---|
-| `srccli-1` | yaks-3da7, yaks-4dd3, yaks-06aa, yaks-fb15 | `src/sources.rs`, `source` arms of `src/main.rs` |
-| `attach-2` | yaks-a57c | `src/farm.rs` attach, `Attach` arm of `src/main.rs` |
-| `srcperf-1` | yaks-760a | TUI text viewer render |
-| `browse-1` | yaks-3329 | new TUI directory view |
+| `srccli-1` | [yaks-3da7](/yaks/yaks/3d/yaks-3da7.md), [yaks-4dd3](/yaks/yaks/4d/yaks-4dd3.md), [yaks-06aa](/yaks/yaks/06/yaks-06aa.md), [yaks-fb15](/yaks/yaks/fb/yaks-fb15.md) | `src/sources.rs`, `source` arms of `src/main.rs` |
+| `attach-2` | [yaks-a57c](/yaks/yaks/a5/yaks-a57c.md) | `src/farm.rs` attach, `Attach` arm of `src/main.rs` |
+| `srcperf-1` | [yaks-760a](/yaks/yaks/76/yaks-760a.md) | TUI text viewer render |
+| `browse-1` | [yaks-3329](/yaks/yaks/33/yaks-3329.md) | new TUI directory view |
 
 Expected overlaps, landed in this order: `srccli-1` before `attach-2` (the shared walk), and `srcperf-1` before `browse-1` (handlers and render).
 
@@ -57,7 +57,7 @@ Batch 1 spawned (Delta subthreads, `claude-sonnet-5-5`, base `52d80dd3`):
 - `srcperf-1`: thread `ksQQgIRwKupoSJu4WL5a-Y3Ss5LOAGzOWZIBxBCA0aLJyrhJPreUvVwLftHG`
 - `browse-1`: thread `ksQQgIRwKupoSJu4WL5a-Y3Ss5LOAGzP4JIBxBCA0aLJyrhJPreUvVwLftHG`
 
-Held for the human: yaks-e83f's second ask (layout, schema 10). yaks-535c, yaks-289a and yaks-5f14 wait on it. yaks-93ee (archive browsing) is filed top-level for later.
+Held for the human: [yaks-e83f](/yaks/yaks/e8/yaks-e83f.md)'s second ask (layout, schema 10). [yaks-535c](/yaks/yaks/53/yaks-535c.md), [yaks-289a](/yaks/yaks/28/yaks-289a.md) and [yaks-5f14](/yaks/yaks/5f/yaks-5f14.md) wait on it. [yaks-93ee](/yaks/yaks/93/yaks-93ee.md) (archive browsing) is filed top-level for later.
 
 #### 2026-11-18T00:06:32Z
 
@@ -66,7 +66,7 @@ Held for the human: yaks-e83f's second ask (layout, schema 10). yaks-535c, yaks-
 Batch 2 (`sources-triage`): schema 10.
 
 - I wrote the code, docs and migration myself.
-- `s10tests-1` (`claude-sonnet-5-5`, base `14cf78d5`) updated the tests (yaks-03c8): it landed cleanly, and it found one real bug (prose citations at the end of a sentence), fixed in `06e0ebe9`.
+- `s10tests-1` (`claude-sonnet-5-5`, base `14cf78d5`) updated the tests ([yaks-03c8](/yaks/yaks/03/yaks-03c8.md)): it landed cleanly, and it found one real bug (prose citations at the end of a sentence), fixed in `06e0ebe9`.
 
 Results so far, by model:
 
@@ -75,13 +75,13 @@ Results so far, by model:
   - `srccli-1` ↔ `attach-2`: a merge over the shared walk.
 - **Opus (coordinator):** design, landings, schema 10.
 
-Left under this umbrella: yaks-5f14 (set a source's text later), now simpler and unblocked, but not part of this pass. The real farm's `yaks migrate` waits for Joel.
+Left under this umbrella: [yaks-5f14](/yaks/yaks/5f/yaks-5f14.md) (set a source's text later), now simpler and unblocked, but not part of this pass. The real farm's `yaks migrate` waits for Joel.
 
 #### 2026-11-18T00:54:24Z
 
 *sources-triage*
 
-Every child is shorn (`sources-triage`): yaks-5f14 closed with `source set --text`. Joel migrated his farms to schema 10 without a hitch. Closing the umbrella.
+Every child is shorn (`sources-triage`): [yaks-5f14](/yaks/yaks/5f/yaks-5f14.md) closed with `source set --text`. Joel migrated his farms to schema 10 without a hitch. Closing the umbrella.
 
 #### 2026-11-18T00:54:25Z
 

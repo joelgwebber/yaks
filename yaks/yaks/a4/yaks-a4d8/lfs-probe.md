@@ -1,6 +1,6 @@
 # Probe: reading a Git LFS image at a commit, locally and on GitHub (2026-11-21)
 
-Run for yaks-a4d8 against this farm (`origin` = github.com/joelgwebber/yaks, branch `yaks`), on the LFS-tracked file `sources/2026-11-05-0272f64e-proton-engineering-manifesto-page-2-of-3/manifesto-2.png` at farm commit `33f5db7f3e26ce5fba47e99218ed8438812e3916`.
+Run for [yaks-a4d8](/yaks/yaks/a4/yaks-a4d8.md) against this farm (`origin` = github.com/joelgwebber/yaks, branch `yaks`), on the LFS-tracked file `sources/2026-11-05-0272f64e-proton-engineering-manifesto-page-2-of-3/manifesto-2.png` at farm commit `33f5db7f3e26ce5fba47e99218ed8438812e3916`.
 
 ## Locally
 

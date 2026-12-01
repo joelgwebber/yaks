@@ -12,7 +12,7 @@ tags:
 - delta
 ---
 
-Found 2026-10-10 on Joel's machine with ~/src/j15r. `yaks sheds` there prints `No other checkouts found.`, and `yaks discover` shows 0 pinned dirs. The same command run from inside one of its Delta clones finds the other four (and reports one gone). Nothing is broken: this is a layout the git-only chain (yaks-c635) cannot see, and the evidence the earlier "no discovery from outside" decision asked for.
+Found 2026-10-10 on Joel's machine with ~/src/j15r. `yaks sheds` there prints `No other checkouts found.`, and `yaks discover` shows 0 pinned dirs. The same command run from inside one of its Delta clones finds the other four (and reports one gone). Nothing is broken: this is a layout the git-only chain ([yaks-c635](/yaks/yaks/c6/yaks-c635.md)) cannot see, and the evidence the earlier "no discovery from outside" decision asked for.
 
 ## What the machine has
 - ~/src/j15r is a plain primary checkout: no `.delta/`, no `refs/delta/*` in its `.git`, no alternates, only `origin`.
@@ -38,7 +38,7 @@ Check first: whether Delta can adopt ~/src/j15r as the project folder (then it b
 
 *delta-lead*
 
-Decision (Joel, 2026-10-10): promote to a top-level, low-priority yak ("make this better in Delta"), out from under yaks-7eea. Today it may be unfixable from yaks alone: nothing in git links a plain primary checkout to Delta's managed bare host, and the Delta CLI has no thread-to-path map. What is workable now: `yaks -C <any clone> sheds` (option D), or naming the host once (option A, `yaks.host`), neither built. Joel is first finding out why ~/src/j15r came up managed at all (the thread was created on one machine, in the Delta UI, so a linked host was expected); if that is a Delta setup issue, this yak shrinks to documentation or disappears. Do not investigate further until he reports. A Delta-side request ("the folder is the host", or a way to ask Delta for a thread's checkout paths) belongs here.
+Decision (Joel, 2026-10-10): promote to a top-level, low-priority yak ("make this better in Delta"), out from under [yaks-7eea](/yaks/yaks/7e/yaks-7eea.md). Today it may be unfixable from yaks alone: nothing in git links a plain primary checkout to Delta's managed bare host, and the Delta CLI has no thread-to-path map. What is workable now: `yaks -C <any clone> sheds` (option D), or naming the host once (option A, `yaks.host`), neither built. Joel is first finding out why ~/src/j15r came up managed at all (the thread was created on one machine, in the Delta UI, so a linked host was expected); if that is a Delta setup issue, this yak shrinks to documentation or disappears. Do not investigate further until he reports. A Delta-side request ("the folder is the host", or a way to ask Delta for a thread's checkout paths) belongs here.
 
 #### 2026-10-31T15:56:25Z
 
@@ -50,7 +50,7 @@ Adopted into `yaks-039b` under `yaks-d3ad` (2026-10-31): the git/Delta shed disc
 
 *sheds-1*
 
-Obsolete (sheds-1): yaks-d3ad removed git/Delta shed discovery (`yaks discover`, the pin walk), so `yaks sheds` no longer finds checkouts at all; it reads actors from the farm. Nothing is left to fix here. For the yakherd to slaughter.
+Obsolete (sheds-1): [yaks-d3ad](/yaks/yaks/d3/yaks-d3ad.md) removed git/Delta shed discovery (`yaks discover`, the pin walk), so `yaks sheds` no longer finds checkouts at all; it reads actors from the farm. Nothing is left to fix here. For the yakherd to slaughter.
 
 #### 2026-10-31T16:52:21Z
 

@@ -28,7 +28,7 @@ A few basic QoL improvements for markdown editing:
 
 *delta-lead*
 
-Restructured 2026-10-17 under yaks-e9de. Children: yaks-5408 (black background), yaks-9425 (dimmed/hidden markers, quieter links, shared highlights), yaks-1f84 (auto-continue lists/quotes in the edtui fork). "Bring the styling into line with rendering" is yaks-bc53 (shared palette) plus yaks-9425. Out of scope by decision: anything that changes display width in the editor (collapsed links, wrap hanging indents, rendered tables).
+Restructured 2026-10-17 under [yaks-e9de](/yaks/yaks/e9/yaks-e9de.md). Children: [yaks-5408](/yaks/yaks/54/yaks-5408.md) (black background), [yaks-9425](/yaks/yaks/94/yaks-9425.md) (dimmed/hidden markers, quieter links, shared highlights), [yaks-1f84](/yaks/yaks/1f/yaks-1f84.md) (auto-continue lists/quotes in the edtui fork). "Bring the styling into line with rendering" is [yaks-bc53](/yaks/yaks/bc/yaks-bc53.md) (shared palette) plus [yaks-9425](/yaks/yaks/94/yaks-9425.md). Out of scope by decision: anything that changes display width in the editor (collapsed links, wrap hanging indents, rendered tables).
 
 #### 2026-10-17T04:31:30Z
 
@@ -40,7 +40,7 @@ moved: hairy -> shaving
 
 *delta-lead*
 
-Arc complete: every child shorn (or moved out / slaughtered), released in 0.0.20 (yaks-ade2).
+Arc complete: every child shorn (or moved out / slaughtered), released in 0.0.20 ([yaks-ade2](/yaks/yaks/ad/yaks-ade2.md)).
 
 #### 2026-10-17T19:55:57Z
 

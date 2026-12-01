@@ -12,9 +12,9 @@ tags:
 - skills
 ---
 
-From [the agent-memory research](/doks/research/agent-memory-dreaming.md) (yaks-e4f5), sections 2, 4, 5, 8 and 9: changes to the `yaks-upkeep` reflection procedure and how doks are indexed. It edits a skill, so the proposals are one ask for Joel before anything is written.
+From [the agent-memory research](/doks/research/agent-memory-dreaming.md) ([yaks-e4f5](/yaks/yaks/e4/yaks-e4f5.md)), sections 2, 4, 5, 8 and 9: changes to the `yaks-upkeep` reflection procedure and how doks are indexed. It edits a skill, so the proposals are one ask for Joel before anything is written.
 
-Related and not duplicated: [yaks-323b](/yaks/yaks/yaks-323b.md) (`session list --since`) and the accepted design in [/doks/design/session-reflection.md](/doks/design/session-reflection.md).
+Related and not duplicated: [yaks-323b](/yaks/yaks/32/yaks-323b.md) (`session list --since`) and the accepted design in [/doks/design/session-reflection.md](/doks/design/session-reflection.md).
 
 #### 2026-11-08T16:24:17Z
 
@@ -64,7 +64,7 @@ moved: hairy -> shaving
 
 *herd-unlock*
 
-Done (herd-unlock), points 1–5 in `yaks-upkeep`, commit on `main` (see `yaks commits yaks-2b40`); point 6 is the child yaks-2755 (worker `dokdesc-1`, running).
+Done (herd-unlock), points 1–5 in `yaks-upkeep`, commit on `main` (see `yaks commits yaks-2b40`); point 6 is the child [yaks-2755](/yaks/yaks/27/yaks-2755.md) (worker `dokdesc-1`, running).
 
 ## What changed in "Reflecting on sessions"
 
@@ -77,10 +77,10 @@ Done (herd-unlock), points 1–5 in `yaks-upkeep`, commit on `main` (see `yaks c
 
 ## Loop started
 
-- First round by hand: [yaks-20ff](/yaks/yaks/yaks-20ff.md) (shorn, recurs weekly), wrote [/doks/lessons.md](/doks/lessons.md) (27 lines).
-- Point 4's first instance: yaks-b89d (shorn): `main` formatted once, the `cargo fmt` caveat gone from `AGENTS.md` and the land skill.
-- Recurring: yaks-dad8 (review, due tomorrow), yaks-20ff (reflect), yaks-0686 (tidy), weekly, `--wake agent`.
-- Filed: yaks-760d (`land` after a resolved cherry-pick), yaks-2788 (cheaper-model guidance in `yaks-coordinating`), yaks-20fe (cross-farm feedback, asked).
+- First round by hand: [yaks-20ff](/yaks/yaks/20/yaks-20ff.md) (shorn, recurs weekly), wrote [/doks/lessons.md](/doks/lessons.md) (27 lines).
+- Point 4's first instance: [yaks-b89d](/yaks/yaks/b8/yaks-b89d.md) (shorn): `main` formatted once, the `cargo fmt` caveat gone from `AGENTS.md` and the land skill.
+- Recurring: [yaks-dad8](/yaks/yaks/da/yaks-dad8.md) (review, due tomorrow), [yaks-20ff](/yaks/yaks/20/yaks-20ff.md) (reflect), [yaks-0686](/yaks/yaks/06/yaks-0686.md) (tidy), weekly, `--wake agent`.
+- Filed: [yaks-760d](/yaks/yaks/76/yaks-760d.md) (`land` after a resolved cherry-pick), [yaks-2788](/yaks/yaks/27/yaks-2788.md) (cheaper-model guidance in `yaks-coordinating`), [yaks-20fe](/yaks/yaks/20/yaks-20fe.md) (cross-farm feedback, asked).
 
 `cargo test skills` passes (37).
 

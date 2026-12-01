@@ -16,7 +16,7 @@ Not much to it -- just formalize and document a `change:` or similar sibling to 
 
 *delta:herd-pass*
 
-Duplicate of yaks-d695 (a PR/branch field beside source:). Slaughtered in the 2026-10-19 herd pass; carry anything here into yaks-d695.
+Duplicate of [yaks-d695](/yaks/yaks/d6/yaks-d695.md) (a PR/branch field beside source:). Slaughtered in the 2026-10-19 herd pass; carry anything here into [yaks-d695](/yaks/yaks/d6/yaks-d695.md).
 
 #### 2026-10-19T04:26:23Z
 

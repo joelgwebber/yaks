@@ -41,7 +41,7 @@ Scope:
 - Keys in the detail pane (`handlers.rs`, the detail match): on a no-wrap row `l`/`→` scroll right and `h`/`←` scroll left; `h`/`←` at offset 0 keeps today's meaning (back to list); `Esc` unchanged. Update `help_content` and `help_hint` if it fits, and docs/tui.md.
 - Yank of these rows already copies source (core); keep it.
 
-Out of scope: syntax colouring (yaks-3020), the editor, footnotes/links. Evidence: failing-first tests (clip + markers at an offset; `l` moves the offset only on a no-wrap row; `h` at 0 returns to the list), a docshots-style SVG or headless frames of a scrolled code block and table (add to `docshots_md_render` as `tui-md-render-scrolled`, generating only your SVG), PNG via `firefox --headless --profile $(mktemp -d) --screenshot out.png --window-size=W,H file://...svg` (Chrome is not installed). Judge: coordinator at landing.
+Out of scope: syntax colouring ([yaks-3020](/yaks/yaks/30/yaks-3020.md)), the editor, footnotes/links. Evidence: failing-first tests (clip + markers at an offset; `l` moves the offset only on a no-wrap row; `h` at 0 returns to the list), a docshots-style SVG or headless frames of a scrolled code block and table (add to `docshots_md_render` as `tui-md-render-scrolled`, generating only your SVG), PNG via `firefox --headless --profile $(mktemp -d) --screenshot out.png --window-size=W,H file://...svg` (Chrome is not installed). Judge: coordinator at landing.
 
 #### 2026-10-17T05:02:36Z
 
@@ -55,7 +55,7 @@ Started 2026-10-17T04:59Z by hscroll-1. Farm path: /home/joel/src/yaks/.delta/wo
 
 *hscroll-1*
 
-Decision: language label is its own dim row above a fenced block (the info string, `java`), not a right-aligned tag on the first code row. Rejected: a tag on the first code row (it would scroll with the code, or need a second clipping rule on row 0). The label row is not part of the no-wrap block, so it never scrolls. Indented code has no label; mermaid is just ```mermaid → label `mermaid`. Rejected: the optional code background (palette says foreground only, owned by yaks-bc53).
+Decision: language label is its own dim row above a fenced block (the info string, `java`), not a right-aligned tag on the first code row. Rejected: a tag on the first code row (it would scroll with the code, or need a second clipping rule on row 0). The label row is not part of the no-wrap block, so it never scrolls. Indented code has no label; mermaid is just ```mermaid → label `mermaid`. Rejected: the optional code background (palette says foreground only, owned by [yaks-bc53](/yaks/yaks/bc/yaks-bc53.md)).
 
 #### 2026-10-17T05:13:27Z
 

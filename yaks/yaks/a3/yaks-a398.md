@@ -12,7 +12,7 @@ tags:
 - skills
 ---
 
-From yaks-df61 O58: Delta marks imported thread commits as shallow boundaries, so a coordinator clone can be shallow. In a shallow repo 'git merge-base --is-ancestor' and 'git merge-tree --write-tree' can answer wrongly (a missing parent looks like 'not an ancestor', so land.sh picks cherry-pick, or the computed merge differs). It has not bitten yet. Add to .agents/skills/yaks-coordinating-delta/land.sh: when 'git rev-parse --is-shallow-repository' is true, print once at the top 'note: this repository is shallow (Delta marks imported commits so); ancestry and merge results below are lower bounds; git fetch --unshallow local fixes it' and keep going; selftest scenario for it (depth-1 clone). One line in the Delta skill. Cheap; do with the next skills pass.
+From [yaks-df61](/yaks/yaks/df/yaks-df61.md) O58: Delta marks imported thread commits as shallow boundaries, so a coordinator clone can be shallow. In a shallow repo 'git merge-base --is-ancestor' and 'git merge-tree --write-tree' can answer wrongly (a missing parent looks like 'not an ancestor', so land.sh picks cherry-pick, or the computed merge differs). It has not bitten yet. Add to .agents/skills/yaks-coordinating-delta/land.sh: when 'git rev-parse --is-shallow-repository' is true, print once at the top 'note: this repository is shallow (Delta marks imported commits so); ancestry and merge results below are lower bounds; git fetch --unshallow local fixes it' and keep going; selftest scenario for it (depth-1 clone). One line in the Delta skill. Cheap; do with the next skills pass.
 
 #### 2026-10-05T22:40:25Z
 
@@ -24,7 +24,7 @@ moved: hairy -> shaving
 
 *delta-lead*
 
-Claim (coordinator delta-lead): part of the skills pass under yaks-5c9f; I do it myself (land.sh plus its selftest).
+Claim (coordinator delta-lead): part of the skills pass under [yaks-5c9f](/yaks/yaks/5c/yaks-5c9f.md); I do it myself (land.sh plus its selftest).
 
 #### 2026-10-05T22:43:08Z
 

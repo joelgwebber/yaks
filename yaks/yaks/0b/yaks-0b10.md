@@ -27,7 +27,7 @@ moved: hairy -> shaving
 
 *herd-unify*
 
-Claim (yakherd `herd-unify`). Owner: worker `collide-1` (claude-sonnet-5-5), base `4c91ebbf`. Scope: the description. Sync side in `src/sync.rs` (after fetch, before the rebase): find yak files added on both sides since the merge base whose `created:` differ, rename the local one with `relocate::run` (the engine from yaks-3b08) in its own commit, report it, then rebase. Safety net in `src/mergedriver.rs`: at the top of `try_merge`, an empty base with two different `created:` refuses (conflict, exit non-zero) instead of merging; keep it a small separate function, since `subst-1` is reworking `try_merge`. Out of scope: id length growth (schema 11). Evidence: an integration test with two clones minting the same id (force it, e.g. an env var or test hook for the generator, or by writing the file directly) that fails before (one merged yak) and passes after (two yaks, the local one renamed, its references updated); docs for `sync` (docs/cli.md, clap help, the yaks skill's sync paragraph). Judge: the yakherd.
+Claim (yakherd `herd-unify`). Owner: worker `collide-1` (claude-sonnet-5-5), base `4c91ebbf`. Scope: the description. Sync side in `src/sync.rs` (after fetch, before the rebase): find yak files added on both sides since the merge base whose `created:` differ, rename the local one with `relocate::run` (the engine from [yaks-3b08](/yaks/yaks/3b/yaks-3b08.md)) in its own commit, report it, then rebase. Safety net in `src/mergedriver.rs`: at the top of `try_merge`, an empty base with two different `created:` refuses (conflict, exit non-zero) instead of merging; keep it a small separate function, since `subst-1` is reworking `try_merge`. Out of scope: id length growth (schema 11). Evidence: an integration test with two clones minting the same id (force it, e.g. an env var or test hook for the generator, or by writing the file directly) that fails before (one merged yak) and passes after (two yaks, the local one renamed, its references updated); docs for `sync` (docs/cli.md, clap help, the yaks skill's sync paragraph). Judge: the yakherd.
 
 #### 2026-11-29T21:18:45Z
 
@@ -89,7 +89,7 @@ yaks sync renames your yak when another machine minted the same id for a differe
 
 *herd-unify · kind: landed · commit: 86b25e6db454dfbb6134b57df499d01ec952a2fd · source: b2a149d26ead43052ba8d16699f4b634a7d31dd2 · branch: main*
 
-landed: [86b25e6d](https://github.com/joelgwebber/yaks/commit/86b25e6db454dfbb6134b57df499d01ec952a2fd) yaks-0b10: sync renames a local yak whose id another machine minted too; the merge driver refuses two different yaks added under one id
+landed: [86b25e6d](https://github.com/joelgwebber/yaks/commit/86b25e6db454dfbb6134b57df499d01ec952a2fd) [yaks-0b10](/yaks/yaks/0b/yaks-0b10.md): sync renames a local yak whose id another machine minted too; the merge driver refuses two different yaks added under one id
 
 #### 2026-11-29T21:44:05Z
 

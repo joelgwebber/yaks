@@ -104,6 +104,6 @@ Observed memcraft across a cloud → local → cloud runner switch (farm synced 
 
 ## Gaps
 
-1. **Checkpoints never pushed:** paint-2 and menu-1 left no `wip/` branch on origin, so their work was redone from scratch. paint-3 ("Checkpoint commit local") and menu-2 (`6762cae`, on no remote branch) repeat it. Filed yaks-ab81.
+1. **Checkpoints never pushed:** paint-2 and menu-1 left no `wip/` branch on origin, so their work was redone from scratch. paint-3 ("Checkpoint commit local") and menu-2 (`6762cae`, on no remote branch) repeat it. Filed [yaks-ab81](/yaks/yaks/ab/yaks-ab81.md).
 2. **Stale claims not reconciled:** mem-dc6b (`delta:herd`, "worker not started yet", 6h), mem-4fcd and mem-c910 (old `herd`, 7h, "treating as dead pending Joel's go-ahead") are still `shaving`; mem-f5cf is a hairy parent over shaving mem-dc6b (pre-0.0.28; `shave` would now lift it). The old `herd` / `delta:herd` rows stay in `sheds` because of them.
-3. **No version reports:** no note records `yaks --version` or `skills status`, so the runners' binary version is still unconfirmed (yaks-ec00).
+3. **No version reports:** no note records `yaks --version` or `skills status`, so the runners' binary version is still unconfirmed ([yaks-ec00](/yaks/yaks/ec/yaks-ec00.md)).

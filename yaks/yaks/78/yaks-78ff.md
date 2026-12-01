@@ -45,7 +45,7 @@ Similarly, we might consider doing something similar for merging (of the .yaks o
 
 *delta:herd-pass*
 
-Obviated in its main question (the cross-shed state taxonomy) by one farm per machine (yaks-6a34, yaks-73f4). Joel's auto-commit question (2026-10-17 note) survives in a new form, auto-committing the farm branch, and is carried on yaks-4a53 (yaks sync). Slaughtered in the 2026-10-19 herd pass.
+Obviated in its main question (the cross-shed state taxonomy) by one farm per machine ([yaks-6a34](/yaks/yaks/6a/yaks-6a34.md), [yaks-73f4](/yaks/yaks/73/yaks-73f4.md)). Joel's auto-commit question (2026-10-17 note) survives in a new form, auto-committing the farm branch, and is carried on [yaks-4a53](/yaks/yaks/4a/yaks-4a53.md) (yaks sync). Slaughtered in the 2026-10-19 herd pass.
 
 #### 2026-10-19T04:26:23Z
 

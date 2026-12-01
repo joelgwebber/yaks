@@ -12,7 +12,7 @@ tags:
 - doks
 ---
 
-The tool half of yaks-dedc (diagnosis in its notes). In `src/sources.rs` (`add`, `is_text_name`, `Request`) and the `source add` arm of `src/main.rs`.
+The tool half of [yaks-dedc](/yaks/yaks/de/yaks-dedc.md) (diagnosis in its notes). In `src/sources.rs` (`add`, `is_text_name`, `Request`) and the `source add` arm of `src/main.rs`.
 
 ## Changes
 

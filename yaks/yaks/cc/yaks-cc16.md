@@ -11,7 +11,7 @@ tags:
 - tui
 ---
 
-Phase 1 of [the design](/doks/design/tui-model.md#phases) (yaks-953f, its phase 1): a notification lasts until the next key, and the search commit stops writing a `filter: q` toast. Today `App.notification` is never cleared, so a stale `filter: widget` toast outlives the search it describes.
+Phase 1 of [the design](/doks/design/tui-model.md#phases) ([yaks-953f](/yaks/yaks/95/yaks-953f.md), its phase 1): a notification lasts until the next key, and the search commit stops writing a `filter: q` toast. Today `App.notification` is never cleared, so a stale `filter: widget` toast outlives the search it describes.
 
 #### 2026-11-03T03:47:40Z
 
@@ -40,7 +40,7 @@ Claim (yakherd herd-tui): worker `notify-1` (Sonnet 5.5), from main at `9a8c7b4`
 - `src/tui/tests.rs`: a regression test plus an insta snapshot.
 - `docs/tui.md`: one sentence where notifications are described (a notification lasts until the next key).
 
-**Out of scope.** `handle_key_inner` and every per-surface key handler: worker `keys-1` is restructuring them in parallel (yaks-fbb0). Anything else: `yaks ask yaks-cc16`.
+**Out of scope.** `handle_key_inner` and every per-surface key handler: worker `keys-1` is restructuring them in parallel ([yaks-fbb0](/yaks/yaks/fb/yaks-fbb0.md)). Anything else: `yaks ask yaks-cc16`.
 
 **Evidence.**
 
@@ -139,7 +139,7 @@ source: c51051199ce08daf9e1181a75352169730ccd1d5
 branch: main
 ---
 
-landed: f18b13db yaks-cc16: notifications clear on the next key or mouse event; a kept search no longer toasts filter: q
+landed: f18b13db [yaks-cc16](/yaks/yaks/cc/yaks-cc16.md): notifications clear on the next key or mouse event; a kept search no longer toasts filter: q
 
 #### 2026-11-03T04:04:13Z
 

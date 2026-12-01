@@ -11,7 +11,7 @@ tags:
 
 # One document model: yaks, doks, sessions and sources on one set of constructs
 
-Status: **agreed** with Joel, 2026-11-27 (started 2026-11-26). Tracked by [yaks-7e32](/yaks/yaks/yaks-7e32.md). This dok records the decisions as they settle; the open ones are at the end and asked on the umbrella yak.
+Status: **agreed** with Joel, 2026-11-27 (started 2026-11-26). Tracked by [yaks-7e32](/yaks/yaks/7e/yaks-7e32.md). This dok records the decisions as they settle; the open ones are at the end and asked on the umbrella yak.
 
 Read this before changing how any farm document is parsed, written, linked, queried, searched, shown or laid out on disk.
 
@@ -59,10 +59,10 @@ Already shared, and the base to build on: `Fields`, the link grammar (`links::Li
 
 ### Bugs the duplication caused (all reproduced)
 
-- **The canonical yak link is invisible to references.** Schema 9 stores a yak link as `/<herd>/yaks/<id>.md`, and yaks-ca59 made every writer canonicalise to it. `refs::scan` reads `zz-a8f6.md` as one token, so `refs`, `refs --incoming`, the TUI backrefs and `rename` lose every such link. Filed as [yaks-3b08](/yaks/yaks/yaks-3b08.md); `main` must not be pushed before it is fixed.
-- **`rename` and `rename-herd`** rewrite only yak titles and bodies, miss path links, and `rename-herd` leaves the `/<herd>/` segment and the herd's doks behind. `rename-attachment` turns a root path into a relative one. `mv` and `promote` skip sessions. All in [yaks-3b08](/yaks/yaks/yaks-3b08.md).
-- **`update --description` deletes the notes** (the CLI passes the whole body; the TUI uses `store::with_description`, which keeps them): [yaks-2c10](/yaks/yaks/yaks-2c10.md).
-- **Two machines can mint the same id**, and the merge driver then merges two different yaks into one file (empty base, [mergedriver.rs](https://github.com/joelgwebber/yaks/blob/7c1452bd5712911a15ba5e244c9079af914a5c76/src/mergedriver.rs#L263-L285)): [yaks-0b10](/yaks/yaks/yaks-0b10.md).
+- **The canonical yak link is invisible to references.** Schema 9 stores a yak link as `/<herd>/yaks/<id>.md`, and [yaks-ca59](/yaks/yaks/ca/yaks-ca59.md) made every writer canonicalise to it. `refs::scan` reads `zz-a8f6.md` as one token, so `refs`, `refs --incoming`, the TUI backrefs and `rename` lose every such link. Filed as [yaks-3b08](/yaks/yaks/3b/yaks-3b08.md); `main` must not be pushed before it is fixed.
+- **`rename` and `rename-herd`** rewrite only yak titles and bodies, miss path links, and `rename-herd` leaves the `/<herd>/` segment and the herd's doks behind. `rename-attachment` turns a root path into a relative one. `mv` and `promote` skip sessions. All in [yaks-3b08](/yaks/yaks/3b/yaks-3b08.md).
+- **`update --description` deletes the notes** (the CLI passes the whole body; the TUI uses `store::with_description`, which keeps them): [yaks-2c10](/yaks/yaks/2c/yaks-2c10.md).
+- **Two machines can mint the same id**, and the merge driver then merges two different yaks into one file (empty base, [mergedriver.rs](https://github.com/joelgwebber/yaks/blob/7c1452bd5712911a15ba5e244c9079af914a5c76/src/mergedriver.rs#L263-L285)): [yaks-0b10](/yaks/yaks/0b/yaks-0b10.md).
 - Smaller ones: special fields on a dok are silently inert; `--set due=garbage` gets past validation; dok tags are not split (`tags=cli,bar` is one scalar); `similar-kinds` and `dok types` disagree; `/sources/<id>` without `.md` is not counted as a citation.
 
 ## 2. Principles
@@ -77,7 +77,7 @@ Already shared, and the base to build on: `Fields`, the link grammar (`links::Li
 
 Decided 2026-11-26.
 
-- **A yak keeps a stable flat id and a path that never moves.** Nesting yak files under their parent (`yaks-abcd/1/2/3.md`) was considered and rejected. Every reason dotted ids were dropped returns with it: a reparent cascades over the subtree's files, attachments and links, non-atomically (yaklib `reparent.py`, `yak-3fd4.6`); and yaks-8b7a's rule, *no frequent operation moves a file*, which kept modify/delete conflicts, `git add -u` misses and `--follow` gaps out. Reparents also happen at the worst moment, while workers are still noting the children. And a yak's parent is a work breakdown that changes with understanding, while a dok's folder is a classification: one layout would force one meaning on the other.
+- **A yak keeps a stable flat id and a path that never moves.** Nesting yak files under their parent (`yaks-abcd/1/2/3.md`) was considered and rejected. Every reason dotted ids were dropped returns with it: a reparent cascades over the subtree's files, attachments and links, non-atomically (yaklib `reparent.py`, `yak-3fd4.6`); and [yaks-8b7a](/yaks/yaks/8b/yaks-8b7a.md)'s rule, *no frequent operation moves a file*, which kept modify/delete conflicts, `git add -u` misses and `--follow` gaps out. Reparents also happen at the worst moment, while workers are still noting the children. And a yak's parent is a work breakdown that changes with understanding, while a dok's folder is a classification: one layout would force one meaning on the other.
 - **A document's address is its farm path.** A yak id is a short alias that resolves to its path; `Place::Yak` folds into `Place::FarmFile`.
 - **One abstract parent relation.** A yak's parent is its `parent:` field; a dok's is its directory. The tree, the family scope and "move under X" are written once; for a yak the move edits a field, for a dok it moves a file and rewrites links through the one rewrite engine (section 5).
 
@@ -95,7 +95,7 @@ Decided 2026-11-26 (growth rule, sharding, collision repair); details settled in
 - Shard directories exist only when they hold files (git stores no empty directory): about 247 of 256 at today's 844 yaks.
 - Every listing stays under GitHub's 1,000-entry cap at every size the growth rule allows: a first-level shard holds at most about 256 four- and five-digit yaks with their attachment directories, plus at most 256 subdirectories.
 - Cost: a small herd gets one directory per yak or so; a herd mixing lengths has files and subdirectories side by side in a shard.
-- It is due now: `yaks/yaks/` holds 1,022 entries ([yaks-0f3a](/yaks/yaks/yaks-0f3a.md)).
+- It is due now: `yaks/yaks/` holds 1,022 entries ([yaks-0f3a](/yaks/yaks/0f/yaks-0f3a.md)).
 
 Rejected: one hex digit (16 shards pass the cap near 13k yaks and would need a second link migration); no sharding (the web listing truncates today); nesting by parent (section 3).
 
@@ -116,14 +116,14 @@ Rejected: reference-style links (`[yaks-1a2b]` plus a definition at the end) kep
 
 ## 6. Fields, schemas and tags
 
-- **One document substrate.** A `Document` is a path, a kind, `Fields` and a body. `Task` becomes a typed view over its `Fields` (as yaks-8384 began), so there is one parser, one writer, one quoting policy and one key order. The fast path for listing a large farm stays (yaks-e61e).
+- **One document substrate.** A `Document` is a path, a kind, `Fields` and a body. `Task` becomes a typed view over its `Fields` (as [yaks-8384](/yaks/yaks/83/yaks-8384.md) began), so there is one parser, one writer, one quoting policy and one key order. The fast path for listing a large farm stays ([yaks-e61e](/yaks/yaks/e6/yaks-e61e.md)).
 - **Schemas for every kind**, including the built-in yak fields, as documentation and advisory checks; Rust stays the source of truth for fields with behaviour. Session and source schemas are applied to their files.
-- **One tag vocabulary for the whole farm**: its own schema file (not part of `yak.md`), each tag with a description agents read, applied to every kind with the same normalization and warnings, and printed by `yaks tags`. One display style everywhere. No per-herd or per-kind tags until a real use needs them ([yaks-5bc2](/yaks/yaks/yaks-5bc2.md) waits).
-- **Fields stay flat.** No map type ([yaks-dca5](/yaks/yaks/yaks-dca5.md) retired); a dotted path in a query is an error, not a silent empty result.
+- **One tag vocabulary for the whole farm**: its own schema file (not part of `yak.md`), each tag with a description agents read, applied to every kind with the same normalization and warnings, and printed by `yaks tags`. One display style everywhere. No per-herd or per-kind tags until a real use needs them ([yaks-5bc2](/yaks/yaks/5b/yaks-5bc2.md) waits).
+- **Fields stay flat.** No map type ([yaks-dca5](/yaks/yaks/dc/yaks-dca5.md) retired); a dotted path in a query is an error, not a silent empty result.
 
 ## 7. Notes
 
-The note log becomes a capability any kind can switch on, with one parser (`#### <timestamp>` and the italic metadata line, [note-format](/doks/design/note-format.md)) and one merge rule (notes unioned). A design dok can then carry its own review thread. Filed as [yaks-e052](/yaks/yaks/yaks-e052.md); it may fall out of the substrate work nearly free. Note-kind schemas ([yaks-4a0d](/yaks/yaks/yaks-4a0d.md)) become a `notes:` section of a kind's schema. `needs` and asks on doks: an idea collecting evidence, [yaks-190e](/yaks/yaks/yaks-190e.md).
+The note log becomes a capability any kind can switch on, with one parser (`#### <timestamp>` and the italic metadata line, [note-format](/doks/design/note-format.md)) and one merge rule (notes unioned). A design dok can then carry its own review thread. Filed as [yaks-e052](/yaks/yaks/e0/yaks-e052.md); it may fall out of the substrate work nearly free. Note-kind schemas ([yaks-4a0d](/yaks/yaks/4a/yaks-4a0d.md)) become a `notes:` section of a kind's schema. `needs` and asks on doks: an idea collecting evidence, [yaks-190e](/yaks/yaks/19/yaks-190e.md).
 
 ## 8. Queries and search
 
@@ -139,10 +139,10 @@ Decided 2026-11-27:
 
 ## 9. The index and modified time
 
-- **One derived per-user cache** ([yaks-8f50](/yaks/yaks/yaks-8f50.md)) serving four needs: positional text postings (phrases), every link edge (backlinks, rewrites, [yaks-bda5](/yaks/yaks/yaks-bda5.md)), parsed field values (queries) and modified times (sorting, staleness). Rebuildable, never committed. Archaeology ([yaks-64c4](/yaks/yaks/yaks-64c4.md)) builds on it afterwards.
-- **Modified time comes from git for every kind** (decided 2026-11-27): the last commit touching the file, or the file's mtime while it is uncommitted. Commits marked mechanical by a trailer (migrations, rewrites, bulk renames) are skipped, which also fixes `yaks check` staleness resetting at every layout move. **The yak `updated:` field retires** in the schema bump. This reverses yaks-8384's "updated stays on yaks" and agrees with yaks-c316's reason ("updated goes stale under hand edits"). Filesystem mtime alone is ruled out: a clone resets it.
+- **One derived per-user cache** ([yaks-8f50](/yaks/yaks/8f/yaks-8f50.md)) serving four needs: positional text postings (phrases), every link edge (backlinks, rewrites, [yaks-bda5](/yaks/yaks/bd/yaks-bda5.md)), parsed field values (queries) and modified times (sorting, staleness). Rebuildable, never committed. Archaeology ([yaks-64c4](/yaks/yaks/64/yaks-64c4.md)) builds on it afterwards.
+- **Modified time comes from git for every kind** (decided 2026-11-27): the last commit touching the file, or the file's mtime while it is uncommitted. Commits marked mechanical by a trailer (migrations, rewrites, bulk renames) are skipped, which also fixes `yaks check` staleness resetting at every layout move. **The yak `updated:` field retires** in the schema bump. This reverses [yaks-8384](/yaks/yaks/83/yaks-8384.md)'s "updated stays on yaks" and agrees with [yaks-c316](/yaks/yaks/c3/yaks-c316.md)'s reason ("updated goes stale under hand edits"). Filesystem mtime alone is ruled out: a clone resets it.
 - Brute-force `find` (no index) takes 0.16–0.2 s on this farm's 3 MB; the index is justified more by backlinks, sorting and as-you-type search than by text search itself. No trigram index: positional postings give phrases.
-- **Storage: tantivy** (Joel, 2026-11-27), with `default-features = false` so release builds stay pure Rust. The prototype (yaks-2704) found it does the whole job with no second store (edges as a multi-valued field, modified times as a fast field), every query under 1 ms median at 10k files, an index 5x smaller than SQLite FTS5's. Single-file updates cost about 100 ms per commit, so writes batch; cold builds are dominated by the `git log` pass, which must be incremental.
+- **Storage: tantivy** (Joel, 2026-11-27), with `default-features = false` so release builds stay pure Rust. The prototype ([yaks-2704](/yaks/yaks/27/yaks-2704.md)) found it does the whole job with no second store (edges as a multi-valued field, modified times as a fast field), every query under 1 ms median at 10k files, an index 5x smaller than SQLite FTS5's. Single-file updates cost about 100 ms per commit, so writes batch; cold builds are dominated by the `git log` pass, which must be incremental.
 
 ## 10. TUI
 
@@ -150,8 +150,8 @@ Keep the opinionated views and the yak detail pane; share what is under them.
 
 - One row type, keyed by the subject's link destination ([files-directories-archives](/doks/design/files-directories-archives.md)), with shared columns and sort keys.
 - One pane shell: a header the kind supplies, the body, then notes when the kind has them. One field-row renderer, one tag style.
-- **One picker for opening and linking anything** (Joel, 2026-11-27). Today `#` (`NavGoto`) and yak-ref completion share a yak-only picker (`fuzzy_candidates`), and dok-link completion is a second one (`dok_candidates`) whose prefix tier never matches. One picker over every kind, ranked by the shared matcher (section 8): `#` opens the pick in the pane through the one opener, completion inserts its link (section 5), and add-dependency and reparent use it filtered to yaks. Each row shows its kind. Filed as [yaks-958d](/yaks/yaks/yaks-958d.md).
-- The All list mixes every kind by modified time ([yaks-7183](/yaks/yaks/yaks-7183.md)). Recent and All merge into one list ([yaks-7350](/yaks/yaks/yaks-7350.md), decided 2026-11-27), overriding decisions 3 and 7 of [tui-model](/doks/design/tui-model.md); the rest of the view rules settle in [yaks-6905](/yaks/yaks/yaks-6905.md) (a design pass with one table of rules per view is the ask there, 2026-11-30), and tab switching with the pane open in [yaks-abdc](/yaks/yaks/yaks-abdc.md) (lean: the pane keeps its subject and tabs move to the views that hold it).
+- **One picker for opening and linking anything** (Joel, 2026-11-27). Today `#` (`NavGoto`) and yak-ref completion share a yak-only picker (`fuzzy_candidates`), and dok-link completion is a second one (`dok_candidates`) whose prefix tier never matches. One picker over every kind, ranked by the shared matcher (section 8): `#` opens the pick in the pane through the one opener, completion inserts its link (section 5), and add-dependency and reparent use it filtered to yaks. Each row shows its kind. Filed as [yaks-958d](/yaks/yaks/95/yaks-958d.md).
+- The All list mixes every kind by modified time ([yaks-7183](/yaks/yaks/71/yaks-7183.md)). Recent and All merge into one list ([yaks-7350](/yaks/yaks/73/yaks-7350.md), decided 2026-11-27), overriding decisions 3 and 7 of [tui-model](/doks/design/tui-model.md); the rest of the view rules settle in [yaks-6905](/yaks/yaks/69/yaks-6905.md) (a design pass with one table of rules per view is the ask there, 2026-11-30), and tab switching with the pane open in [yaks-abdc](/yaks/yaks/ab/yaks-abdc.md) (lean: the pane keeps its subject and tabs move to the views that hold it).
 
 ## 11. CLI
 
@@ -165,16 +165,16 @@ Verbs that make sense for any document take any address; `dok` keeps only dok-on
 - **Farm:** init, sync, commit, status, undo, conflicts, doctor, weight, lfs, private, migrate, merge, rename-herd, bulk
 - **Hidden:** merge-driver, render, scan-ids
 
-Synonyms to collapse (from the audit): `--description` / `--body` / `--text`; `bulk --commit` (apply) against `update --commit` (a sha) against `--dry-run` / `--yes` elsewhere; `--herd` / `--scope` / `--prefix`; `--json` missing on most writers; `session promote` against `promote`. The `--json` shapes become one contract per document ([yaks-e3b1](/yaks/yaks/yaks-e3b1.md)).
+Synonyms to collapse (from the audit): `--description` / `--body` / `--text`; `bulk --commit` (apply) against `update --commit` (a sha) against `--dry-run` / `--yes` elsewhere; `--herd` / `--scope` / `--prefix`; `--json` missing on most writers; `session promote` against `promote`. The `--json` shapes become one contract per document ([yaks-e3b1](/yaks/yaks/e3/yaks-e3b1.md)).
 
 ## 12. Migration and order of work
 
 Code refactors land first and change no bytes; everything that changes the format is **one schema bump (11)**, rehearsed on a clone of this farm, applied here in place, and released to other farms later.
 
-- Gate for every refactor step: load and save every file of a copy of this farm, **zero diff**; and a startup bench at 10k yaks (yaks-e61e).
+- Gate for every refactor step: load and save every file of a copy of this farm, **zero diff**; and a startup bench at 10k yaks ([yaks-e61e](/yaks/yaks/e6/yaks-e61e.md)).
 - Schema 11 holds: sharding, `sources:` as links, prose mentions converted to links, the converged writer (quoting, key order), `updated:` retired, the mechanical-commit trailer.
 
-Filed 2026-11-27 as children of yaks-7e32 (the umbrella's tree is the live plan): link engine yaks-3b08, notes keep yaks-2c10, id collisions yaks-0b10, the picker yaks-958d, substrate yaks-8fb0, query and matcher yaks-23c9, kind registry and tags yaks-362d, index yaks-9bcd, TUI yaks-fe9b, CLI yaks-da00, schema 11 yaks-48b6, notes on doks yaks-e052. The order:
+Filed 2026-11-27 as children of [yaks-7e32](/yaks/yaks/7e/yaks-7e32.md) (the umbrella's tree is the live plan): link engine [yaks-3b08](/yaks/yaks/3b/yaks-3b08.md), notes keep [yaks-2c10](/yaks/yaks/2c/yaks-2c10.md), id collisions [yaks-0b10](/yaks/yaks/0b/yaks-0b10.md), the picker [yaks-958d](/yaks/yaks/95/yaks-958d.md), substrate [yaks-8fb0](/yaks/yaks/8f/yaks-8fb0.md), query and matcher [yaks-23c9](/yaks/yaks/23/yaks-23c9.md), kind registry and tags [yaks-362d](/yaks/yaks/36/yaks-362d.md), index [yaks-9bcd](/yaks/yaks/9b/yaks-9bcd.md), TUI [yaks-fe9b](/yaks/yaks/fe/yaks-fe9b.md), CLI [yaks-da00](/yaks/yaks/da/yaks-da00.md), schema 11 [yaks-48b6](/yaks/yaks/48/yaks-48b6.md), notes on doks [yaks-e052](/yaks/yaks/e0/yaks-e052.md). The order:
 
 1. Link fixes and the one rewrite engine; `refs` through `links.rs`; `--description` keeps notes; the id-collision safety net.
 2. The document substrate (`Task` as a view over `Fields`).
@@ -186,13 +186,13 @@ Filed 2026-11-27 as children of yaks-7e32 (the umbrella's tree is the live plan)
 8. Schema 11.
 9. Later: notes on doks, asks on doks, archaeology.
 
-Existing yaks to pull in (triage, 2026-11-27): [yaks-0f3a](/yaks/yaks/yaks-0f3a.md), [yaks-8f50](/yaks/yaks/yaks-8f50.md), [yaks-71c2](/yaks/yaks/yaks-71c2.md), [yaks-6905](/yaks/yaks/yaks-6905.md) with [yaks-59be](/yaks/yaks/yaks-59be.md), [yaks-7350](/yaks/yaks/yaks-7350.md), [yaks-abdc](/yaks/yaks/yaks-abdc.md), [yaks-e3b1](/yaks/yaks/yaks-e3b1.md), [yaks-5bc9](/yaks/yaks/yaks-5bc9.md), [yaks-0fa7](/yaks/yaks/yaks-0fa7.md), [yaks-0ef9](/yaks/yaks/yaks-0ef9.md), [yaks-64c4](/yaks/yaks/yaks-64c4.md), [yaks-bda5](/yaks/yaks/yaks-bda5.md), [yaks-e61e](/yaks/yaks/yaks-e61e.md) as a gate, [yaks-4a0d](/yaks/yaks/yaks-4a0d.md). Closed by the work: [yaks-7183](/yaks/yaks/yaks-7183.md), [yaks-bd59](/yaks/yaks/yaks-bd59.md), [yaks-323b](/yaks/yaks/yaks-323b.md), [yaks-b2e9](/yaks/yaks/yaks-b2e9.md), [yaks-8d53](/yaks/yaks/yaks-8d53.md). Predecessor: [yaks-44b3](/yaks/yaks/yaks-44b3.md), whose open children are rehomed before it is shorn.
+Existing yaks to pull in (triage, 2026-11-27): [yaks-0f3a](/yaks/yaks/0f/yaks-0f3a.md), [yaks-8f50](/yaks/yaks/8f/yaks-8f50.md), [yaks-71c2](/yaks/yaks/71/yaks-71c2.md), [yaks-6905](/yaks/yaks/69/yaks-6905.md) with [yaks-59be](/yaks/yaks/59/yaks-59be.md), [yaks-7350](/yaks/yaks/73/yaks-7350.md), [yaks-abdc](/yaks/yaks/ab/yaks-abdc.md), [yaks-e3b1](/yaks/yaks/e3/yaks-e3b1.md), [yaks-5bc9](/yaks/yaks/5b/yaks-5bc9.md), [yaks-0fa7](/yaks/yaks/0f/yaks-0fa7.md), [yaks-0ef9](/yaks/yaks/0e/yaks-0ef9.md), [yaks-64c4](/yaks/yaks/64/yaks-64c4.md), [yaks-bda5](/yaks/yaks/bd/yaks-bda5.md), [yaks-e61e](/yaks/yaks/e6/yaks-e61e.md) as a gate, [yaks-4a0d](/yaks/yaks/4a/yaks-4a0d.md). Closed by the work: [yaks-7183](/yaks/yaks/71/yaks-7183.md), [yaks-bd59](/yaks/yaks/bd/yaks-bd59.md), [yaks-323b](/yaks/yaks/32/yaks-323b.md), [yaks-b2e9](/yaks/yaks/b2/yaks-b2e9.md), [yaks-8d53](/yaks/yaks/8d/yaks-8d53.md). Predecessor: [yaks-44b3](/yaks/yaks/44/yaks-44b3.md), whose open children are rehomed before it is shorn.
 
 ## 13. Open questions
 
-- [x] Prose mentions: section 5 as written (completion inserts inline links; schema 11 converts existing mentions; the TUI stops autolinking). Joel, 2026-11-27, on yaks-7e32.
+- [x] Prose mentions: section 5 as written (completion inserts inline links; schema 11 converts existing mentions; the TUI stops autolinking). Joel, 2026-11-27, on [yaks-7e32](/yaks/yaks/7e/yaks-7e32.md).
 - [x] Index storage: prototype first. tantivy only if it solves the whole problem (postings, link edges, times) with no second store; otherwise SQLite with FTS5 (`rusqlite`, bundled), accepting the C dependency. The prototype measures a cold-cache build of the whole index. Joel, 2026-11-27.
-- [x] Recent and All: merge them ([yaks-7350](/yaks/yaks/yaks-7350.md)), overriding tui-model decisions 3 and 7 ("both just weren't useful"). Joel, 2026-11-27.
+- [x] Recent and All: merge them ([yaks-7350](/yaks/yaks/73/yaks-7350.md)), overriding tui-model decisions 3 and 7 ("both just weren't useful"). Joel, 2026-11-27.
 
 ## Rejected
 

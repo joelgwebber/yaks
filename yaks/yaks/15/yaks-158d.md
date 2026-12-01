@@ -48,7 +48,7 @@ Design attached (158d-design.md). Root cause: every jump goes through select_tas
 
 *tui-design*
 
-Folded into the unified TUI design, [wiki/design/tui-model.md](/doks/design/tui-model.md), tracked by yaks-9c3c. This yak's part is §3, "One history" (phase 5).
+Folded into the unified TUI design, [wiki/design/tui-model.md](/doks/design/tui-model.md), tracked by [yaks-9c3c](/yaks/yaks/9c/yaks-9c3c.md). This yak's part is §3, "One history" (phase 5).
 
 Changes from the design attached here:
 
@@ -83,7 +83,7 @@ Nothing to do now: the answers live in the design page; this yak's work is a pha
 
 *herd-tui*
 
-Done by herd-tui through phase 5 (yaks-a2c5), landed as `270ec677`.
+Done by herd-tui through phase 5 ([yaks-a2c5](/yaks/yaks/a2/yaks-a2c5.md)), landed as `270ec677`.
 
 - One history of locations (view, filter, query, cursor, offset, focus, pane subject) replaces the three back stacks.
 - `o`/`i` work in every view and focus.

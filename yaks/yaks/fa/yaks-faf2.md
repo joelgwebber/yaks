@@ -22,9 +22,9 @@ Shorn: resolved as a documented RECIPE, not a 'yaks render' subcommand. Rational
 
 *indent-links*
 
-Not reopened: the shear rationale was right when written, but two of its premises have since changed, so its deferred half is now its own yak, yaks-8fd1 (`yaks render`).
+Not reopened: the shear rationale was right when written, but two of its premises have since changed, so its deferred half is now its own yak, [yaks-8fd1](/yaks/yaks/8f/yaks-8fd1.md) (`yaks render`).
 
-- "A single self-contained binary": the rasterizer and its fonts are now embedded in it (yaks-4e9c), so there is nothing to shell out to.
-- "resvg draws our color emoji as tofu": the embedded subset draws the emoji in our frames and blanks the rest (yaks-4f4d widens it).
+- "A single self-contained binary": the rasterizer and its fonts are now embedded in it ([yaks-4e9c](/yaks/yaks/4e/yaks-4e9c.md)), so there is nothing to shell out to.
+- "resvg draws our color emoji as tofu": the embedded subset draws the emoji in our frames and blanks the rest ([yaks-4f4d](/yaks/yaks/4f/yaks-4f4d.md) widens it).
 
 The documented Chrome recipe in `docs/tui.md` is still the faithful browser view and stays.

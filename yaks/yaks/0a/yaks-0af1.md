@@ -27,4 +27,4 @@ CLI: `yaks rename <old> <new> [--dry-run]`. Outcomes: NotFound/Invalid/Collision
 
 Tests: 3 refs (rewrite whole-token/brackets, no-op, has_ref_shape) + 4 herd (all surfaces + validation gate, collision, dry-run no-write, multi-pair batch across statuses). 186 lib + 20 CLI, warning-free. Dry-run verified on real data: `rename yaks-688d yaks-688d --dry-run` -> subject + 6 parent referrers.
 
-HANDOFF to yaks-7a92: build pairs from the old-prefix id set and call rename_many; also flip config.yaml prefix.
+HANDOFF to [yaks-7a92](/yaks/yaks/7a/yaks-7a92.md): build pairs from the old-prefix id set and call rename_many; also flip config.yaml prefix.

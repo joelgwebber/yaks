@@ -106,7 +106,7 @@ commit: 71ca61e943004f270ffdad04850e685f7a706e41
 branch: main
 ---
 
-landed: 71ca61e yaks-b8cd: note metadata surface: kinds from commands, update --meta, JSON notes/meta, TUI header, doc (recorded by hand: landed with a yaks binary from before `yaks-735a`)
+landed: 71ca61e [yaks-b8cd](/yaks/yaks/b8/yaks-b8cd.md): note metadata surface: kinds from commands, update --meta, JSON notes/meta, TUI header, doc (recorded by hand: landed with a yaks binary from before `yaks-735a`)
 
 #### 2026-10-31T17:24:16Z
 
@@ -117,7 +117,7 @@ commit: a7bc9534cefc000f38f42cf9d8a6e0a35aae7bbc
 branch: main
 ---
 
-landed (rebased onto `c2b640f`, your checkout's `main`): a7bc953 yaks-4728, yaks-b8cd: clippy tidy in the new tests (was `4dda0fa`)
+landed (rebased onto `c2b640f`, your checkout's `main`): a7bc953 [yaks-4728](/yaks/yaks/47/yaks-4728.md), [yaks-b8cd](/yaks/yaks/b8/yaks-b8cd.md): clippy tidy in the new tests (was `4dda0fa`)
 
 #### 2026-10-31T17:24:19Z
 
@@ -128,4 +128,4 @@ commit: 920c436af1f6130790f9d82ddaf0039cdcc49a15
 branch: main
 ---
 
-landed (rebased onto `c2b640f`, your checkout's `main`): 920c436 yaks-b8cd: note metadata surface: kinds from commands, update --meta, JSON notes/meta, TUI (was `71ca61e`)
+landed (rebased onto `c2b640f`, your checkout's `main`): 920c436 [yaks-b8cd](/yaks/yaks/b8/yaks-b8cd.md): note metadata surface: kinds from commands, update --meta, JSON notes/meta, TUI (was `71ca61e`)

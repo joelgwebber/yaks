@@ -16,7 +16,7 @@ tags:
 verify: cargo test --workspace
 ---
 
-Implements yaks-aae6 on yaks-1f34. Reserved names `wiki`, `sources`, `schemas`; `wiki/**.md` and `<herd>/wiki/**.md` are pages; `yaks page list|show|new|set|query` with `--json`; doctor checks page frontmatter. Docs, help and skills in the same change.
+Implements [yaks-aae6](/yaks/yaks/aa/yaks-aae6.md) on [yaks-1f34](/yaks/yaks/1f/yaks-1f34.md). Reserved names `wiki`, `sources`, `schemas`; `wiki/**.md` and `<herd>/wiki/**.md` are pages; `yaks page list|show|new|set|query` with `--json`; doctor checks page frontmatter. Docs, help and skills in the same change.
 
 #### 2026-11-01T20:26:23Z
 
@@ -55,7 +55,7 @@ Done on the `wiki` branch.
 - `tests/pages.rs` runs the real binary: new/set/show/list/query, refusals (bad name, outside a wiki root, missing page), and doctor's JSON for a page without frontmatter.
 - `cargo test --workspace`: 889 passed.
 
-Not here: schema checks for typed kinds (yaks-8e75), links and refs over pages (yaks-101d), the TUI (yaks-ebb2).
+Not here: schema checks for typed kinds ([yaks-8e75](/yaks/yaks/8e/yaks-8e75.md)), links and refs over pages ([yaks-101d](/yaks/yaks/10/yaks-101d.md)), the TUI ([yaks-ebb2](/yaks/yaks/eb/yaks-ebb2.md)).
 
 #### 2026-11-01T20:35:11Z
 

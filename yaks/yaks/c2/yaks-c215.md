@@ -13,13 +13,13 @@ tags:
 - tui
 ---
 
-Phase 6, the pane half, of [the design](/doks/design/tui-model.md#4-search) (yaks-1bbd): `/` in the pane sets one search register (replacing `detail_find` and the viewer's find), highlighted in every text subject, kept across `J`/`K` and `o`/`i`; `n` past the last match moves to the next matching row; `n`/`N` in a list re-apply it as the query.
+Phase 6, the pane half, of [the design](/doks/design/tui-model.md#4-search) ([yaks-1bbd](/yaks/yaks/1b/yaks-1bbd.md)): `/` in the pane sets one search register (replacing `detail_find` and the viewer's find), highlighted in every text subject, kept across `J`/`K` and `o`/`i`; `n` past the last match moves to the next matching row; `n`/`N` in a list re-apply it as the query.
 
 #### 2026-11-03T05:08:29Z
 
 *herd-tui*
 
-Claim draft (yakherd herd-tui), to start after phase 4b (yaks-9dec) lands: worker `find-1`.
+Claim draft (yakherd herd-tui), to start after phase 4b ([yaks-9dec](/yaks/yaks/9d/yaks-9dec.md)) lands: worker `find-1`.
 
 **Task.** One search register for every text subject ([design §4](/doks/design/tui-model.md#4-search)).
 
@@ -118,7 +118,7 @@ source: 57d4dfa8f740b4b1a5d3673154f7bdc04960c481
 branch: main
 ---
 
-landed: acabcb7f yaks-c215: one search register for every text subject (pane / sets App.register; n/N hop between matching yaks; list n/N re-apply it)
+landed: acabcb7f [yaks-c215](/yaks/yaks/c2/yaks-c215.md): one search register for every text subject (pane / sets App.register; n/N hop between matching yaks; list n/N re-apply it)
 
 #### 2026-11-03T05:30:02Z
 

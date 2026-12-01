@@ -47,7 +47,7 @@ Done in ac5c6e2 (main, local only, not pushed).
 - `Farm::transition` refuses Shorn when the yak has hairy/shaving children (typed `farm::UnfinishedChildren`, names them and the fix: shear them too, or `yaks reparent <child> --parent <other>` / `--unparent`). Dead and shorn children don't count; re-shearing an already-shorn yak is untouched.
 - Batches take children before parents (`Farm::children_first`, deepest first, stable): `yaks shorn <parent> <child>` works in any order, and the TUI's bulk shear of a marked family shears it whole (it walked marks in id order, so a parent sorting first would have been refused).
 - `yaks doctor`: new `unfinished-children` issue (rank 9) for farms from before or hand edits.
-- Docs/help: `shorn --help`, `doctor --help`, docs/cli.md (state transitions + doctor), the hard rule in the yaks skill Done step, yaks-working Finish, yaks-coordinating Reconcile. Also fixed the stale `--as` help on update/shave/shorn/regrow/slaughter/revive (missed in yaks-5d1c: now names `git config yaks.actor`).
+- Docs/help: `shorn --help`, `doctor --help`, docs/cli.md (state transitions + doctor), the hard rule in the yaks skill Done step, yaks-working Finish, yaks-coordinating Reconcile. Also fixed the stale `--as` help on update/shave/shorn/regrow/slaughter/revive (missed in [yaks-5d1c](/yaks/yaks/5d/yaks-5d1c.md): now names `git config yaks.actor`).
 
 Evidence:
 - Unit `farm::tests::shorn_refuses_a_parent_over_unfinished_children` (refusal, dead child ignored, children_first order with a grandchild, doctor flags a hand edit).

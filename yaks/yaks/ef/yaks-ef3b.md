@@ -22,7 +22,7 @@ moved: hairy -> shaving
 
 *delta-lead*
 
-Claim (delta-lead, yakherd). Owner: `runon-1`. Plan: the latest note on yaks-db07.
+Claim (delta-lead, yakherd). Owner: `runon-1`. Plan: the latest note on [yaks-db07](/yaks/yaks/db/yaks-db07.md).
 
 **Goal:** a shared filter flag `--run-on` that keeps yaks whose description or any note contains a paragraph with a soft line break, i.e. adjacent lines that CommonMark joins into one paragraph.
 

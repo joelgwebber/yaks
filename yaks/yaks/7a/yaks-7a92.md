@@ -17,7 +17,7 @@ We'll have to be careful about explicit and implicit cross-yak references, paren
 
 #### 2026-08-29T17:27:56Z
 
-This relates to the informal yak-linking affordances described in yaks-688d. We should consider these changes as a whole during implementation.
+This relates to the informal yak-linking affordances described in [yaks-688d](/yaks/yaks/68/yaks-688d.md). We should consider these changes as a whole during implementation.
 
 #### 2026-08-29T18:37:53Z
 
@@ -29,4 +29,4 @@ DIRECTION SET: target prefix = yaks (migrate the 160 yaksrs- ids to yaks-). This
 
 #### 2026-08-29T19:19:13Z
 
-SHORN. Built `yaks rename-prefix <old> <new> [--dry-run]` over the shared rename engine (rename_many) + store::set_config_prefix (idempotent prefix-line rewrite). DOGFOODED the real migration: 160 yaksrs- -> yaks- ids, 164 files touched, config flipped to yaks, zero collisions. De-risked first in a temp copy (diff showed only id/ref lines change — no reformatting churn), then ran for real. The dogfood surfaced a tokenizer trailing-dot bug (fixed as yaks-9531) that had missed 6 sentence-ending refs. Post-migration: 0 yaksrs- files, 165 yaks-, dangling sweep across the herd clean. 2 herd tests (prefix migrate + config flip; dry-run safety).
+SHORN. Built `yaks rename-prefix <old> <new> [--dry-run]` over the shared rename engine (rename_many) + store::set_config_prefix (idempotent prefix-line rewrite). DOGFOODED the real migration: 160 yaksrs- -> yaks- ids, 164 files touched, config flipped to yaks, zero collisions. De-risked first in a temp copy (diff showed only id/ref lines change — no reformatting churn), then ran for real. The dogfood surfaced a tokenizer trailing-dot bug (fixed as [yaks-9531](/yaks/yaks/95/yaks-9531.md)) that had missed 6 sentence-ending refs. Post-migration: 0 yaksrs- files, 165 yaks-, dangling sweep across the herd clean. 2 herd tests (prefix migrate + config flip; dry-run safety).

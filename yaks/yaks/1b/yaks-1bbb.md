@@ -30,7 +30,7 @@ moved: hairy -> shaving
 
 *delta-lead*
 
-Claim (yakherd delta-lead, 2026-10-17): owner **links-2** (with yaks-3b8d). Task lists (☐/☑) and alerts (coloured bar + `▲ WARNING` title) already render via the core (yaks-649d). Remaining: footnotes.
+Claim (yakherd delta-lead, 2026-10-17): owner **links-2** (with [yaks-3b8d](/yaks/yaks/3b/yaks-3b8d.md)). Task lists (☐/☑) and alerts (coloured bar + `▲ WARNING` title) already render via the core ([yaks-649d](/yaks/yaks/64/yaks-649d.md)). Remaining: footnotes.
 
 - `src/tui/mdrender.rs` (`Event::FootnoteReference`, `Tag::FootnoteDefinition` only): a reference renders as a dim `[n]` (numbered in order of first reference) that is a link; following it (Enter) jumps the line cursor to the definition. Definitions move to the end of their content block under a short dim rule, labelled `[n]`.
 - That needs a new link target: add `Target::Footnote(String)` (or similar) in src/tui/detail.rs's `Target` enum and handle it in `follow_link` (src/tui/detail_nav.rs) by moving the line cursor to the row of that definition within the same block (and back with `o`, like other jumps, if cheap).
@@ -62,7 +62,7 @@ Done:
 - src/tui/mdrender.rs: `footnote_numbers`, `Event::FootnoteReference` -> linked dim `[n]`, `Tag::FootnoteDefinition` parked/collected, `footer`.
 - src/tui/detail.rs `Target::Footnote` + `footnote_line`; detail_nav.rs `goto_footnote`; handlers.rs `O` arm.
 - Tests (mdrender): reference numbering and link spans, definitions moved to the end under the rule, wrapped definition hangs and maps to its source line, unreferenced definition. (tests.rs): Enter on a reference jumps to `[1] Because.` and `o` returns. Task lists/alerts already had `task_list_and_alert`.
-- Tests were written together with the code and did not run red for the footnote ones (the first assertion failed on my own off-by-one column in the expected value, fixed); the attachment tests of yaks-3b8d were checked red by disabling the prefix.
+- Tests were written together with the code and did not run red for the footnote ones (the first assertion failed on my own off-by-one column in the expected value, fixed); the attachment tests of [yaks-3b8d](/yaks/yaks/3b/yaks-3b8d.md) were checked red by disabling the prefix.
 - Docs: docs/tui.md (rendered markdown paragraph), `?` help line for Enter, yaks skill "What the TUI renders" line (footnote jumps moved from "does not" to "renders").
 - Frame attached: frame-links.txt (headless 90x34; the last frames of the Tab sequence). Footnote jump frame shows `→ [1] (o to go back)` after Enter on the first Tab stop.
 

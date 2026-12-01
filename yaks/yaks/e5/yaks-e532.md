@@ -25,7 +25,7 @@ moved: hairy -> shaving
 
 *delta:ksQQhJ4mOC_KTlKDZQwbRNBUD5LOADjEEpIBxBCA*
 
-Claimed. Plan (yaks-a99f's commit `3bb5937` is the base; it removed the farm modes, so the tree I started from was stale):
+Claimed. Plan ([yaks-a99f](/yaks/yaks/a9/yaks-a99f.md)'s commit `3bb5937` is the base; it removed the farm modes, so the tree I started from was stale):
 
 - Drop `--with`/`GROUPS`/`Skill.group`/`select`/`select_for_status`, `init --skills <set>` (`SkillSet`) and the `Stale.with` advice. Every install and every status covers all of `BUNDLED`.
 - `init` keeps one opt-out for scratch repos and tests: `--no-skills`.
@@ -35,7 +35,7 @@ Claimed. Plan (yaks-a99f's commit `3bb5937` is the base; it removed the farm mod
 
 *delta:ksQQhJ4mOC_KTlKDZQwbRNBUD5LOADjEEpIBxBCA*
 
-Done, uncommitted in this worktree on top of `3bb5937` (yaks-a99f).
+Done, uncommitted in this worktree on top of `3bb5937` ([yaks-a99f](/yaks/yaks/a9/yaks-a99f.md)).
 
 - **One install.** `yaks skills install` and `yaks skills status` always cover all four bundled skills. Gone: `--with`, `GROUPS`, `Skill.group`, `select`, `select_for_status`, `Stale.with` (the stale advice is always plain `yaks skills install`), and the auto-sync's default-set-only rule. `install(base, force)` and `status(base)` take no skill list; `install_one` stays for the script-fixture tests.
 - **`init`.** `--skills none|default|coordination` is replaced by `--no-skills` (`SkillSet` deleted); with no flag it installs everything. The old flag now errors with a `--no-skills` hint.
@@ -61,7 +61,7 @@ moved: shaving -> shorn
 
 *delta:Clean up skills install and mode remnant*
 
-Landed on `main` as `c2b640f`, on top of `3bb5937` (yaks-a99f), via `git push local main:main`.
+Landed on `main` as `c2b640f`, on top of `3bb5937` ([yaks-a99f](/yaks/yaks/a9/yaks-a99f.md)), via `git push local main:main`.
 
 - `cargo test --no-fail-fast` on that exact commit: all targets green, 734 unit tests. That run set `core.fsmonitor=false` for the process, because `sheds::tests::inspecting_a_shed_changes_nothing_in_it` fails under the macOS fsmonitor daemon (it moves a `cookies` mtime). It fails identically on the base without these changes. A follow-up yak tracks it.
 - `yaks preflight --push-main`: ok.

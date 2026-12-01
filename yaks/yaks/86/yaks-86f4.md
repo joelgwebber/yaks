@@ -13,7 +13,7 @@ tags:
 - cli
 ---
 
-Phase 2 of yaks-8b7a (plan note: D5, D8; runs after phase 1, yaks-95be). Sonnet worker.
+Phase 2 of [yaks-8b7a](/yaks/yaks/8b/yaks-8b7a.md) (plan note: D5, D8; runs after phase 1, [yaks-95be](/yaks/yaks/95/yaks-95be.md)). Sonnet worker.
 
 Scope:
 
@@ -46,7 +46,7 @@ Evidence (fail first):
 
 *delta-lead*
 
-Amended by D10 (see yaks-8b7a): migrate also moves `.yaks/artifacts/<id>/` to `.yaks/<id>/` and rewrites every `](<id>/` link in every body to `](<id>/`, then removes the emptied `artifacts/`.
+Amended by D10 (see [yaks-8b7a](/yaks/yaks/8b/yaks-8b7a.md)): migrate also moves `.yaks/artifacts/<id>/` to `.yaks/<id>/` and rewrites every `](<id>/` link in every body to `](<id>/`, then removes the emptied `artifacts/`.
 
 This worker also owns converting the artifact code paths to phase 1's helper:
 
@@ -67,7 +67,7 @@ moved: hairy -> shaving
 
 *delta-lead*
 
-Claim (coordinator). Owner: mig-1. Spec: the description, the amendment note on this yak, and yaks-8b7a's plan (D5, D8, D10) and amendments.
+Claim (coordinator). Owner: mig-1. Spec: the description, the amendment note on this yak, and [yaks-8b7a](/yaks/yaks/8b/yaks-8b7a.md)'s plan (D5, D8, D10) and amendments.
 
 You own:
 
@@ -116,7 +116,7 @@ Judge: coordinator.
 
 ## Rules for every phase-2 worker (read before starting)
 
-- Phase 1 (yaks-95be, landed 79f00e9) is the base. Read its shorn notes first: `store::task_path`, `store::artifact_dir`, `store::attachment_owner`, `store::path_owner`, `store::legacy` (ALL old-layout reading lives there; add any new old-layout reading there too, so yaks-bbda deletes it in one place), `store::lock` (refuses writes on an old-layout farm) and `store::lock_for_migration`.
+- Phase 1 ([yaks-95be](/yaks/yaks/95/yaks-95be.md), landed 79f00e9) is the base. Read its shorn notes first: `store::task_path`, `store::artifact_dir`, `store::attachment_owner`, `store::path_owner`, `store::legacy` (ALL old-layout reading lives there; add any new old-layout reading there too, so [yaks-bbda](/yaks/yaks/bb/yaks-bbda.md) deletes it in one place), `store::lock` (refuses writes on an old-layout farm) and `store::lock_for_migration`.
 - THIS REPO'S OWN FARM STAYS ON THE OLD LAYOUT until phase 3. Your built binary therefore refuses to write here, by design. Use the `yaks` on PATH (0.0.15) for every command on your yak; use your own `./target/release/yaks` only on temp fixtures. Never run `migrate`, or any write of the new binary, against this repo's `.yaks`.
 - Finish staging is the old layout's: `git add -A -- .yaks/shaving/<id>.md .yaks/shorn/<id>.md` plus `.yaks/artifacts/<id>` if you attached something, and NEVER name a path that does not exist (git then stages nothing at all). Check `git status --short` is empty after your commit.
 - File ownership is strict (three workers run at once): touch only the files your claim names. If you must touch another, `yaks ask` instead.
@@ -127,7 +127,7 @@ Judge: coordinator.
 
 mig-2 started (replaces mig-1). date -u: Mon Oct 12 20:23:48 UTC 2026
 
-yaks path yaks-86f4: `/Users/joel/src/yaks/.delta/worktrees/n5p2egqfm27v/yaks/.yaks/shaving/yaks-86f4.md`
+yaks path [yaks-86f4](/yaks/yaks/86/yaks-86f4.md): `/Users/joel/src/yaks/.delta/worktrees/n5p2egqfm27v/yaks/.yaks/shaving/yaks-86f4.md`
 
 #### 2026-10-12T20:51:40Z
 
@@ -139,7 +139,7 @@ verify: `cargo test -p yaks` -> PASS (exit 0)
 
 *mig-2*
 
-Decision: `Farm::migrate` and its helpers (`rewrite_artifact_links`, `MigratePlan`, `MigrateOutcome`, `tracked_by_git`) live in one marked section of `src/farm.rs` ("yaks migrate (transitional: yaks-bbda deletes this section)"). Rejected: a new `src/migrate.rs` (not in my file scope; the claim names `farm.rs`).
+Decision: `Farm::migrate` and its helpers (`rewrite_artifact_links`, `MigratePlan`, `MigrateOutcome`, `tracked_by_git`) live in one marked section of `src/farm.rs` ("yaks migrate (transitional: [yaks-bbda](/yaks/yaks/bb/yaks-bbda.md) deletes this section)"). Rejected: a new `src/migrate.rs` (not in my file scope; the claim names `farm.rs`).
 
 Decision: link rewrite only touches `](<seg>/` where `<seg>` is followed by `/` (a link into a yak dir). Prose such as "artifacts/ in general", `[x](artifacts/)` and bare `artifacts/yak-1/a.png` mentions outside a markdown link are left alone. Rejected:
 
@@ -207,7 +207,7 @@ Real machine: ran `./target/release/yaks` on a COPY of this repo's `.yaks` (in a
 - no `](artifacts/` links left in any yak
 - `yaks-95be/phase1-real-machine.txt` present beside its yak
 
-Gate: `cargo test --release`: 16 suites, 662 passed, 0 failed, 4 ignored (the same 4 as phase 1; the yaks-9f91 one is that worker's).
+Gate: `cargo test --release`: 16 suites, 662 passed, 0 failed, 4 ignored (the same 4 as phase 1; the [yaks-9f91](/yaks/yaks/9f/yaks-9f91.md) one is that worker's).
 
 Not touched/known: `src/brief.rs`, `commit.rs`, `status.rs`, `changes.rs`, `sheds.rs` still carry `artifacts/` strings (other owners / coordinator).
 

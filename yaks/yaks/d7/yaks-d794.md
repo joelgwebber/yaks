@@ -11,4 +11,4 @@ tags:
 - bug
 ---
 
-Found by cold-read-1 (yaks-b048): `yaks path --all` prints the farm root, because `--all` alone is not counted as a filter, so it falls into the no-arguments case. Expected: every yak's path, dead included. `yaks path --status shorn` works.
+Found by cold-read-1 ([yaks-b048](/yaks/yaks/b0/yaks-b048.md)): `yaks path --all` prints the farm root, because `--all` alone is not counted as a filter, so it falls into the no-arguments case. Expected: every yak's path, dead included. `yaks path --status shorn` works.

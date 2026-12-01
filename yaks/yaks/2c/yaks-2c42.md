@@ -15,7 +15,7 @@ tags:
 verify: cargo test --workspace
 ---
 
-Implements the sources half of yaks-aae6. Port of Hearth's local-file and directory snapshots (`internal/sources`), minus fetching and extraction. `yaks promote <id>/<file> --source|--page PATH` moves an attachment and rewrites the yak's link.
+Implements the sources half of [yaks-aae6](/yaks/yaks/aa/yaks-aae6.md). Port of Hearth's local-file and directory snapshots (`internal/sources`), minus fetching and extraction. `yaks promote <id>/<file> --source|--page PATH` moves an attachment and rewrites the yak's link.
 
 #### 2026-11-01T21:19:21Z
 
@@ -42,7 +42,7 @@ Done on the `wiki` branch.
 
 ## What it does
 
-- `yaks source add <path> [--title] [--url] [--part-of]` snapshots a file or small directory into `sources/<date>-<sha8>/`: the original, `extracted.md` for text files, and a `source.md` in Hearth's format, so the `joel` repo's `raw/sources/` can move over as is. Content already saved (same sha256, any day) is reported, not copied, and a path inside the farm is refused. Nothing is fetched or converted (the decision on yaks-aae6); `--url` names the page a local copy came from.
+- `yaks source add <path> [--title] [--url] [--part-of]` snapshots a file or small directory into `sources/<date>-<sha8>/`: the original, `extracted.md` for text files, and a `source.md` in Hearth's format, so the `joel` repo's `raw/sources/` can move over as is. Content already saved (same sha256, any day) is reported, not copied, and a path inside the farm is refused. Nothing is fetched or converted (the decision on [yaks-aae6](/yaks/yaks/aa/yaks-aae6.md)); `--url` names the page a local copy came from.
 - `yaks source list [--json]`.
 - `yaks promote <id>/<file> [--page wiki/<path>.md]` moves an attachment into a source (resource `<id>/<file>`) or a page (frontmatter added if missing), removes it, and rewrites every link to it. That includes `](<id>/my shot.png)`: `yaks attach` writes file names unencoded, so CommonMark never parsed those as links. Worth fixing in `attach` itself; noted as a follow-up below.
 - `Fields` now writes a list of maps indented under its key (`sources:\n  - id: file`), the way OKF and Hearth do; scalar lists stay flush, yaks' style.

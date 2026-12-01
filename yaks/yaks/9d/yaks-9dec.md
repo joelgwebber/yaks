@@ -103,7 +103,7 @@ source: 1d552b3edb969bae161092abfabffd1525706061
 branch: main
 ---
 
-landed: e9e3c6c2 yaks-9dec: the detail pane's state is one LineNav (App.detail)
+landed: e9e3c6c2 [yaks-9dec](/yaks/yaks/9d/yaks-9dec.md): the detail pane's state is one LineNav (App.detail)
 
 #### 2026-11-03T05:14:49Z
 

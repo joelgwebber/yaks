@@ -11,7 +11,7 @@ tags:
 - docs
 ---
 
-After yaks-7c6e the docshot SVGs in `docs/assets/` show stale hints (`l:detail`, `h:list`, `Esc/h close`), and a full `cargo test -p yaks docshots -- --ignored` rewrites about 30 SVGs, much of it older renderer drift every worker since has reverted. Run it once, look at the rasterized frames (the Chrome recipe in `docs/tui.md`), and commit them all together.
+After [yaks-7c6e](/yaks/yaks/7c/yaks-7c6e.md) the docshot SVGs in `docs/assets/` show stale hints (`l:detail`, `h:list`, `Esc/h close`), and a full `cargo test -p yaks docshots -- --ignored` rewrites about 30 SVGs, much of it older renderer drift every worker since has reverted. Run it once, look at the rasterized frames (the Chrome recipe in `docs/tui.md`), and commit them all together.
 
 #### 2026-11-08T00:52:58Z
 
@@ -25,7 +25,7 @@ moved: hairy -> shaving
 
 *herd-stars*
 
-Done by herd-stars in `5f923cb8`: all 32 docshots regenerated in one commit. Four scenes still pressed `l` to open the pane, which after yaks-7c6e is `tree.right`, so they shot an empty list (`tui-image-viewer` showed `No tasks.`); they now press `Enter`. Every frame rasterized with headless Chrome and looked at (montage of all 32); hints read `Enter:detail`, `Esc:list`, `Esc close`.
+Done by herd-stars in `5f923cb8`: all 32 docshots regenerated in one commit. Four scenes still pressed `l` to open the pane, which after [yaks-7c6e](/yaks/yaks/7c/yaks-7c6e.md) is `tree.right`, so they shot an empty list (`tui-image-viewer` showed `No tasks.`); they now press `Enter`. Every frame rasterized with headless Chrome and looked at (montage of all 32); hints read `Enter:detail`, `Esc:list`, `Esc close`.
 
 #### 2026-11-08T00:55:26Z
 

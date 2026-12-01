@@ -92,7 +92,7 @@ Landed on yaks main as a5461648 (herd-reshape); gate re-run by the coordinator: 
 
 *herd-reshape*
 
-Rebased onto yaks main cddd0bc (which gained the farm time zone, yaks-ac6a) as dc70dcbb in the coordinator's yaks clone: one conflict in the create arm of src/main.rs (due_every_fields gained a zone argument), resolved by keeping both. Gate on dc70dcbb: cargo test -p yaks --no-fail-fast, 1285 passed, 0 failed. Not yet on Joel's yaks main: pushing there waits for Joel. ~/.cargo/bin/yaks is currently a build of cddd0bc without create --set; Hearth's dev instance points yaks_bin at the clone's target/release/yaks meanwhile.
+Rebased onto yaks main cddd0bc (which gained the farm time zone, [yaks-ac6a](/yaks/yaks/ac/yaks-ac6a.md)) as dc70dcbb in the coordinator's yaks clone: one conflict in the create arm of src/main.rs (due_every_fields gained a zone argument), resolved by keeping both. Gate on dc70dcbb: cargo test -p yaks --no-fail-fast, 1285 passed, 0 failed. Not yet on Joel's yaks main: pushing there waits for Joel. ~/.cargo/bin/yaks is currently a build of cddd0bc without create --set; Hearth's dev instance points yaks_bin at the clone's target/release/yaks meanwhile.
 
 #### 2026-11-08T01:45:26Z
 

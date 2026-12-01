@@ -12,7 +12,7 @@ tags:
 - design
 ---
 
-From yaks-3f35, item 2. A session note's `reviewed:` field holds the time the note was written (`sessions::build` in the `upkeep` work sets it to now), not when anyone reviewed it; the review stamps `promoted:`. And the note's path and `day:` use local time while `reviewed:` is UTC, so a note written at 23:30 in California sits under one day and claims another.
+From [yaks-3f35](/yaks/yaks/3f/yaks-3f35.md), item 2. A session note's `reviewed:` field holds the time the note was written (`sessions::build` in the `upkeep` work sets it to now), not when anyone reviewed it; the review stamps `promoted:`. And the note's path and `day:` use local time while `reviewed:` is UTC, so a note written at 23:30 in California sits under one day and claims another.
 
 The name came from Hearth's `session-review` files, where a server reviews a conversation after the fact; for a note an agent writes about its own session, it reads as the review time. `default_since` (the start of the next `touched` window) reads it.
 
@@ -40,7 +40,7 @@ Two details of the session note's time field, my lean on each.
 
 *sched-1 · kind: answer · needs: agent*
 
-1. Let's keep it simple, dropping anything hearth-import related (that was a very short-lived need). Cf yaks-ff4c.
+1. Let's keep it simple, dropping anything hearth-import related (that was a very short-lived need). Cf [yaks-ff4c](/yaks/yaks/ff/yaks-ff4c.md).
 2. Let's do UTC everywhere -- we have a presentation layer to reflect local timezones.
 
 #### 2026-11-06T21:49:23Z
@@ -131,4 +131,4 @@ moved: shaving -> shorn
 
 *herd-unlock · kind: landed · commit: d9c59b543208e9612c49409eb10b9cd7aa9362bc · source: f56257bbde3f457f459e1f92f40c2b3e95b814e2 · branch: main*
 
-landed: d9c59b54 yaks-3b52: session notes write written: (UTC), path and day in UTC, reviewed: read as fallback
+landed: d9c59b54 [yaks-3b52](/yaks/yaks/3b/yaks-3b52.md): session notes write written: (UTC), path and day in UTC, reviewed: read as fallback

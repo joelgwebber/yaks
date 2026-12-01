@@ -90,7 +90,7 @@ commit: 7e4a0147b919a5f23e743cfbee7c77f087aefdb3
 branch: main
 ---
 
-landed: 7e4a014 yaks-735a: yaks land records landed shas on the yak; yaks commits reads them first (--yak, --json) (recorded by hand: landed with a yaks binary from before `yaks-735a`)
+landed: 7e4a014 [yaks-735a](/yaks/yaks/73/yaks-735a.md): yaks land records landed shas on the yak; yaks commits reads them first (--yak, --json) (recorded by hand: landed with a yaks binary from before `yaks-735a`)
 
 #### 2026-10-31T17:24:18Z
 
@@ -101,4 +101,4 @@ commit: b5abcb7acdbf03265dd0bea50bd91fcfcd460281
 branch: main
 ---
 
-landed (rebased onto `c2b640f`, your checkout's `main`): b5abcb7 yaks-735a: yaks land records landed shas on the yak; yaks commits reads them first (--yak, (was `7e4a014`)
+landed (rebased onto `c2b640f`, your checkout's `main`): b5abcb7 [yaks-735a](/yaks/yaks/73/yaks-735a.md): yaks land records landed shas on the yak; yaks commits reads them first (--yak, (was `7e4a014`)

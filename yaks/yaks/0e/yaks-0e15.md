@@ -32,7 +32,7 @@ moved: hairy -> shaving
 
 *delta:starred-batch*
 
-Fixed (with yaks-d0b0, the same bug): the link grammar now reads a destination that is a known yak id as `Link::Yak`, from anywhere, before any page-relative resolution. A page's `[yaks-44b3](yaks-44b3)` was being joined to the page's directory (`wiki/design/yaks-44b3`).
+Fixed (with [yaks-d0b0](/yaks/yaks/d0/yaks-d0b0.md), the same bug): the link grammar now reads a destination that is a known yak id as `Link::Yak`, from anywhere, before any page-relative resolution. A page's `[yaks-44b3](yaks-44b3)` was being joined to the page's directory (`wiki/design/yaks-44b3`).
 
 - [fn parse](code:src/links.rs#L85) checks `is_yak` on a bare, unpinned, slash-free destination first; `exists`, `label` and `peek` know the new variant (`yaks peek yaks-44b3` prints the yak's head).
 - The TUI maps it to `Target::Task`, so Enter opens the yak.

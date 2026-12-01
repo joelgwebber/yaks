@@ -125,7 +125,7 @@ Shed notes-1 (~/src/yaks/.delta/worktrees/2wqa4188f15r/yaks):
 
 ### 11. Wake the same worker (send_agent_message to its agent id). It resumes with yaks inbox --for agent and yaks pickup.
 
-Observation: from `~/src/yaks`, `inbox --sheds` listed the ask twice: once from notes-1's own clone, and once from the yakherd's clone, which carries it only because Delta applied notes-1's state there (step 5). The yakherd's clone is named `Joel Webber` because Joel is the first actor on its notes (he answered yaks-a3d2 there). title-1's thread-title names (yaks-886a) fix that name. The duplicate goes away when the yakherd lands notes-1 by SHA.
+Observation: from `~/src/yaks`, `inbox --sheds` listed the ask twice: once from notes-1's own clone, and once from the yakherd's clone, which carries it only because Delta applied notes-1's state there (step 5). The yakherd's clone is named `Joel Webber` because Joel is the first actor on its notes (he answered [yaks-a3d2](/yaks/yaks/a3/yaks-a3d2.md) there). title-1's thread-title names ([yaks-886a](/yaks/yaks/88/yaks-886a.md)) fix that name. The duplicate goes away when the yakherd lands notes-1 by SHA.
 
 ### 12. notes-1 finished. Delta fast-forwarded the yakherd's HEAD to its commit (one of the landing shapes the Delta skill lists)
 ```

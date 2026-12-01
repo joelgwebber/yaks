@@ -31,4 +31,4 @@ Every checkout on one machine shares the one farm worktree and its lock, so this
 - [ ] What decides "whose claim": the actor on the latest `moved: hairy -> shaving` note?
 - [ ] How does the merge driver surface two claims on one yak after a sync (a `doctor` finding)?
 
-Related: Haks built 5-minute expiring claims out of notes ([haks](/doks/research/haks-orchestration-layer.md#patterns-worth-keeping)); claim hygiene in yaks-0071.
+Related: Haks built 5-minute expiring claims out of notes ([haks](/doks/research/haks-orchestration-layer.md#patterns-worth-keeping)); claim hygiene in [yaks-0071](/yaks/yaks/00/yaks-0071.md).

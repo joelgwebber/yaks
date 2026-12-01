@@ -11,7 +11,7 @@ tags:
 - git
 ---
 
-Follow-up to yaks-ce5d (Joel, 2026-10-21). The tab-row chip says `● N uncommitted` but not WHICH yaks; today you have to drop to `yaks status` to see them.
+Follow-up to [yaks-ce5d](/yaks/yaks/ce/yaks-ce5d.md) (Joel, 2026-10-21). The tab-row chip says `● N uncommitted` but not WHICH yaks; today you have to drop to `yaks status` to see them.
 
 Simple affordance: a small dirty marker on each list row whose yak `yaks status` would list (created, moved, notes, edited, artifacts), plus a `Dirty:` line in the detail pane naming the change kinds (`moved hairy -> shaving, notes +2`, the same tokens as `yaks status`). Optionally a filter or view for "uncommitted" so `W` can be checked first.
 

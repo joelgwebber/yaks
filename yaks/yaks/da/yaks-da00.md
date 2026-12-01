@@ -14,7 +14,7 @@ tags:
 - cli
 ---
 
-Section 11 of [the design](/doks/design/one-document-model.md#11-cli): verbs take any document address; `dok` keeps `types`, `define`, `row`. `yaks --help` grouped by function (a help template), with flag sections: global, shared sets (filter, output, write) declared once with `#[command(flatten)]`, then the command's own. Collapse the synonyms (`--description`/`--body`/`--text`, the three `--commit`s, `--herd`/`--scope`/`--prefix`), old names as aliases for a release. One `--json` contract per document (yaks-e3b1). Then the skills and docs rewrite.
+Section 11 of [the design](/doks/design/one-document-model.md#11-cli): verbs take any document address; `dok` keeps `types`, `define`, `row`. `yaks --help` grouped by function (a help template), with flag sections: global, shared sets (filter, output, write) declared once with `#[command(flatten)]`, then the command's own. Collapse the synonyms (`--description`/`--body`/`--text`, the three `--commit`s, `--herd`/`--scope`/`--prefix`), old names as aliases for a release. One `--json` contract per document ([yaks-e3b1](/yaks/yaks/e3/yaks-e3b1.md)). Then the skills and docs rewrite.
 
 #### 2026-11-30T04:23:53Z
 
@@ -36,7 +36,7 @@ CLI design pass (yakherd `herd-unify`), before delegating. Today `yaks --help` i
 3. **One body flag.** `--description` / `--description-file` everywhere means "the text before the notes" (for a dok today that's the whole body); `--body` and `--body-file` stay as aliases. Lean: yes.
 4. **One "really do it" flag.** `bulk --commit` (apply) clashes with `update --commit` (a code sha). Writers that preview by default (`bulk`, `undo`) take `--yes`; `bulk --commit` stays as an alias for a release. Lean: yes.
 5. **One path filter.** `find --scope` and `dok query --prefix` become a shared `--path <prefix>` filter (whole segments, matching `path:` in queries). Lean: yes.
-6. **Global flags** in their own help section: `-C`, `--as` (every write, closes yaks-b2e9), `--json` (every command, closes the gaps on writers), with one JSON shape per document kind written down as a contract (yaks-e3b1). Lean: yes; the shapes go in `docs/cli.md`.
+6. **Global flags** in their own help section: `-C`, `--as` (every write, closes [yaks-b2e9](/yaks/yaks/b2/yaks-b2e9.md)), `--json` (every command, closes the gaps on writers), with one JSON shape per document kind written down as a contract ([yaks-e3b1](/yaks/yaks/e3/yaks-e3b1.md)). Lean: yes; the shapes go in `docs/cli.md`.
 7. **Attachments as one group:** `attachment list|rename|promote` (`rename-attachment`, `promote` stay as aliases), which also ends the clash between `promote` and `session promote`. Lean: yes.
 
 Then the skills and docs rewrite against the new help, in the same change.
@@ -59,7 +59,7 @@ Then the skills and docs rewrite against the new help, in the same change.
 
 picked up
 
-All seven approved (Joel). Splitting into two parallel slices (flags and help; addresses and attachments), then the JSON contract (yaks-e3b1); docs taxonomy filed as a follow-up.
+All seven approved (Joel). Splitting into two parallel slices (flags and help; addresses and attachments), then the JSON contract ([yaks-e3b1](/yaks/yaks/e3/yaks-e3b1.md)); docs taxonomy filed as a follow-up.
 
 #### 2026-11-30T14:37:11Z
 
@@ -77,7 +77,7 @@ moved: hairy -> shaving
 
 *herd-unify*
 
-Done (herd-unify). Landed: slice B yaks-f30c `12917ed7` (verbs on any address, `attachment list|rename|promote`), slice A yaks-671c `68e5b3fd` (grouped help, global `-C`/`--as`/`--json`, shared flag sets, `--description`, `--yes`, `--path`; closes yaks-b2e9), the JSON contract yaks-e3b1 `c5386d84` (`yaks api`), and the docs taxonomy yaks-dd67 (`f3e4635b`, `55e98010`). v0.0.42 merged in between (`d64fb598`). Installed. yaks-54e9 graduated to the top level; yaks-8d53 shorn.
+Done (herd-unify). Landed: slice B [yaks-f30c](/yaks/yaks/f3/yaks-f30c.md) `12917ed7` (verbs on any address, `attachment list|rename|promote`), slice A [yaks-671c](/yaks/yaks/67/yaks-671c.md) `68e5b3fd` (grouped help, global `-C`/`--as`/`--json`, shared flag sets, `--description`, `--yes`, `--path`; closes [yaks-b2e9](/yaks/yaks/b2/yaks-b2e9.md)), the JSON contract [yaks-e3b1](/yaks/yaks/e3/yaks-e3b1.md) `c5386d84` (`yaks api`), and the docs taxonomy [yaks-dd67](/yaks/yaks/dd/yaks-dd67.md) (`f3e4635b`, `55e98010`). v0.0.42 merged in between (`d64fb598`). Installed. [yaks-54e9](/yaks/yaks/54/yaks-54e9.md) graduated to the top level; [yaks-8d53](/yaks/yaks/8d/yaks-8d53.md) shorn.
 
 #### 2026-11-30T18:22:14Z
 

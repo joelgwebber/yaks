@@ -18,7 +18,7 @@ Measured at 6ae40a60 with every release dok backfilled: `yaks release changelog 
 
 *herd-files*
 
-Graduated from yaks-a4d8 (the changelog umbrella) when it was shorn: a performance follow-up, not part of the feature.
+Graduated from [yaks-a4d8](/yaks/yaks/a4/yaks-a4d8.md) (the changelog umbrella) when it was shorn: a performance follow-up, not part of the feature.
 
 #### 2026-11-22T23:12:42Z
 

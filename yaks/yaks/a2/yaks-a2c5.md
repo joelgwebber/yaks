@@ -14,13 +14,13 @@ tags:
 - tui
 ---
 
-Phase 5 of [the design](/doks/design/tui-model.md#3-one-history) (yaks-158d): one stack of locations replaces the three back stacks; jumps push, movement doesn't; `o`/`i` work everywhere; restore clamps.
+Phase 5 of [the design](/doks/design/tui-model.md#3-one-history) ([yaks-158d](/yaks/yaks/15/yaks-158d.md)): one stack of locations replaces the three back stacks; jumps push, movement doesn't; `o`/`i` work everywhere; restore clamps.
 
 #### 2026-11-03T05:09:17Z
 
 *herd-tui*
 
-Claim draft (yakherd herd-tui), to start after phase 6b (yaks-c215) lands: worker `hist-1`.
+Claim draft (yakherd herd-tui), to start after phase 6b ([yaks-c215](/yaks/yaks/c2/yaks-c215.md)) lands: worker `hist-1`.
 
 **Task.** One history of locations replaces the three back stacks ([design §3](/doks/design/tui-model.md#3-one-history); decision 1 puts the query in a location).
 
@@ -111,7 +111,7 @@ Anything else: `yaks ask yaks-a2c5`.
 
 *hist-1*
 
-Start 2026-11-03T05:38:23Z. Setup: farm file /home/user/.local/share/yaks/farms/yaks-b0f8dcf9/.yaks/yaks/yaks/yaks-a2c5.md; checkout /home/user/yaks-10 (top-level); base `acabcb7f` (git log --oneline -1: "yaks-c215: one search register..."). Worker hist-1.
+Start 2026-11-03T05:38:23Z. Setup: farm file /home/user/.local/share/yaks/farms/yaks-b0f8dcf9/.yaks/yaks/yaks/yaks-a2c5.md; checkout /home/user/yaks-10 (top-level); base `acabcb7f` (git log --oneline -1: "[yaks-c215](/yaks/yaks/c2/yaks-c215.md): one search register..."). Worker hist-1.
 
 Progress: core is implemented and `cargo build` passes: new `src/tui/history.rs` (Location/RowKey/PaneAt/History, `App::jump`, `history_back/forward`, `restore`), `App.pane_yak` with `selected()`/`detail_dlines` following it, `goto_task` rewritten, the viewer/nav stacks and `LineNav.back/fwd` removed, `o`/`i` bound in the List, Image and Shed pane. Next: fix the existing tests, write the new ones, docs, headless frame.
 
@@ -214,7 +214,7 @@ source: 5bff181953b418466aebf7ad172d993d36fd202e
 branch: main
 ---
 
-landed: 270ec677 yaks-a2c5: one history of locations (o/i everywhere; a link keeps the list, the pane shows yaks outside it)
+landed: 270ec677 [yaks-a2c5](/yaks/yaks/a2/yaks-a2c5.md): one history of locations (o/i everywhere; a link keeps the list, the pane shows yaks outside it)
 
 #### 2026-11-03T05:48:16Z
 

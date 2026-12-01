@@ -11,9 +11,9 @@ tags:
 - init
 ---
 
-Found while checking yaks-3515 (2026-11-18). In a brand-new repo, `yaks init --no-skills` (0.0.38 and main) creates the orphan `yaks` branch with `.yaks/.gitignore`, `.yaks/config.yaml`, `.yaks/schema` (= 10); `yaks path` prints `<worktree>/.yaks` and yaks/attachments go under `.yaks/<herd>/yaks/`.
+Found while checking [yaks-3515](/yaks/yaks/35/yaks-3515.md) (2026-11-18). In a brand-new repo, `yaks init --no-skills` (0.0.38 and main) creates the orphan `yaks` branch with `.yaks/.gitignore`, `.yaks/config.yaml`, `.yaks/schema` (= 10); `yaks path` prints `<worktree>/.yaks` and yaks/attachments go under `.yaks/<herd>/yaks/`.
 
-Schema 9 moved the farm to the branch root (yaks-6ffd, yaks-acc0), and yaks-6ffd says "`yaks init` keeps writing `.yaks/` until the migration yak flips the default". The flip never happened: [init.rs](code:src/init.rs#L388-L390) still defaults to `worktree.join(".yaks")`.
+Schema 9 moved the farm to the branch root ([yaks-6ffd](/yaks/yaks/6f/yaks-6ffd.md), [yaks-acc0](/yaks/yaks/ac/yaks-acc0.md)), and [yaks-6ffd](/yaks/yaks/6f/yaks-6ffd.md) says "`yaks init` keeps writing `.yaks/` until the migration yak flips the default". The flip never happened: [init.rs](code:src/init.rs#L388-L390) still defaults to `worktree.join(".yaks")`.
 
 Fix: a fresh farm is written at the worktree root; an existing branch keeps its layout. Check `store::init`'s `legacy_dir` test and the init tests, and that `doctor` / `stray-layout` stay quiet on a fresh farm.
 
@@ -85,7 +85,7 @@ yaks init now writes a fresh farm at the branch root (config.yaml, schema, <herd
 
 *herd-files · kind: landed · commit: fe2b473d5a3afa6be57acab9fbbc0d4dedf28dcb · source: 91c5f6f92c29a8dfcdf292fddf86d4f36c8a773e · branch: main*
 
-landed: [fe2b473d](https://github.com/joelgwebber/yaks/commit/fe2b473d5a3afa6be57acab9fbbc0d4dedf28dcb) yaks-cae0: yaks init writes a fresh farm at the branch root, not under .yaks/
+landed: [fe2b473d](https://github.com/joelgwebber/yaks/commit/fe2b473d5a3afa6be57acab9fbbc0d4dedf28dcb) [yaks-cae0](/yaks/yaks/ca/yaks-cae0.md): yaks init writes a fresh farm at the branch root, not under .yaks/
 
 #### 2026-11-22T17:33:59Z
 

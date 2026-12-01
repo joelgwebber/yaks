@@ -28,11 +28,11 @@ Claim (yakherd herd-stars): worker `stars-zoom`.
 
 - `+` (and `=`) zoom in, `-` zoom out, by steps; `0` actual size (one image pixel per pixel of the cell grid's resolution, as near as the backend allows); `w` fit width; `f` fit the pane (today's default, shrink to fit).
 - When the image is larger than the pane, `h`/`j`/`k`/`l` and the arrows pan it.
-- `h`/`←` no longer close the image viewer: `Esc` does. This follows Joel's answer on yaks-7c6e (Enter goes in, Esc comes out; `h`/`l` are movement only).
+- `h`/`←` no longer close the image viewer: `Esc` does. This follows Joel's answer on [yaks-7c6e](/yaks/yaks/7c/yaks-7c6e.md) (Enter goes in, Esc comes out; `h`/`l` are movement only).
 - Both drawing paths: the terminal graphics protocol and half-block cells.
 - The status line shows the zoom (`fit`, `100%`, `200%`).
 
-**Out of scope.** The text viewer and yak pane keys (yaks-7c6e does those), toque.
+**Out of scope.** The text viewer and yak pane keys ([yaks-7c6e](/yaks/yaks/7c/yaks-7c6e.md) does those), toque.
 
 **Evidence.** Tests on the zoom state and the viewport offset (fit, zoom in, pan, `0`, `w`). Half-block headless frames at fit and zoomed, attached. Gate `cargo test -p yaks`.
 
@@ -44,7 +44,7 @@ Claim (yakherd herd-stars): worker `stars-zoom`.
 
 Start: Sat Nov  7 17:07:08 UTC 2026
 
-- yaks path yaks-e5f9: /Users/joel/.local/share/yaks/farms/yaks-539d3edb/.yaks/yaks/yaks/yaks-e5f9.md
+- yaks path [yaks-e5f9](/yaks/yaks/e5/yaks-e5f9.md): /Users/joel/.local/share/yaks/farms/yaks-539d3edb/.yaks/yaks/yaks/yaks-e5f9.md
 - checkout: /Users/joel/src/yaks/.delta/worktrees/kt9f4mff96hd/yaks
 
 #### 2026-11-07T17:21:23Z
@@ -128,4 +128,4 @@ moved: shaving -> shorn
 
 *herd-stars · kind: landed · commit: 0490703606fd1fcbb2a34b844d639de96fc38d01*
 
-Landed by herd-stars as `04907036` (worker `c46e089a`), by cherry-pick: `docs/tui.md`'s `A`/`O` row conflicted with yaks-a036; kept both. Gate `cargo test --workspace` green. Not seen on a graphics-protocol terminal yet.
+Landed by herd-stars as `04907036` (worker `c46e089a`), by cherry-pick: `docs/tui.md`'s `A`/`O` row conflicted with [yaks-a036](/yaks/yaks/a0/yaks-a036.md); kept both. Gate `cargo test --workspace` green. Not seen on a graphics-protocol terminal yet.

@@ -11,7 +11,7 @@ tags:
 - doks
 ---
 
-It was really only needed once. This should obviate yaks-9f5e.
+It was really only needed once. This should obviate [yaks-9f5e](/yaks/yaks/9f/yaks-9f5e.md).
 
 #### 2026-11-06T04:28:55Z
 

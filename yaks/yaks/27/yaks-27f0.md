@@ -17,4 +17,4 @@ Establish + document (in yaks-working AND yaks-coordinating) the practice of run
 
 *coordinator*
 
-Shorn: documented the provenance-asking practice in yaks-working ('Ask to record a judgment call, not only when you're stuck') + a HITL cross-ref in yaks-coordinating. First enacted live on yaks-2301 (phase-5) and yaks-b1cc (cadence) -- those answer threads ARE the provenance.
+Shorn: documented the provenance-asking practice in yaks-working ('Ask to record a judgment call, not only when you're stuck') + a HITL cross-ref in yaks-coordinating. First enacted live on [yaks-2301](/yaks/yaks/23/yaks-2301.md) (phase-5) and [yaks-b1cc](/yaks/yaks/b1/yaks-b1cc.md) (cadence) -- those answer threads ARE the provenance.

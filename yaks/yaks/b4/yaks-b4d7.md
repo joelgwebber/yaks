@@ -28,7 +28,7 @@ A dok opened by following a link has never been drawn, so its viewer's `width` i
 
 Repro in a scratch farm (headless, before the fix): a yak links `[mid](/doks/anch.md#middle)`; Enter opens the dok on blank rows with nothing on screen. Links with no anchor were fine in my runs; the "no anchor" in the report may be the status bar hiding the fragment of a collapsed link, or a link that had one.
 
-Fix: `App::show_doc` gives any viewer not drawn yet the pane's width as last drawn (`App::doc_width`: the right pane's inner width, recorded in `render`; else the detail pane's; else 80). The member viewer's own width hack (yaks-93ee) goes, since it is now the general rule.
+Fix: `App::show_doc` gives any viewer not drawn yet the pane's width as last drawn (`App::doc_width`: the right pane's inner width, recorded in `render`; else the detail pane's; else 80). The member viewer's own width hack ([yaks-93ee](/yaks/yaks/93/yaks-93ee.md)) goes, since it is now the general rule.
 
 Test: `a_link_from_a_yak_lands_on_its_heading_in_the_first_frame` (fails without the fix: the viewer's width is 0). Headless after: `#middle` lands with "Middle" as the top row.
 

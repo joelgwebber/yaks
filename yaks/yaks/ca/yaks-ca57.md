@@ -108,4 +108,4 @@ moved: shaving -> shorn
 
 *herd-unlock · kind: landed · commit: 7b06f81674b897edf6f7109d1be2d1673b56a4cf · source: fe2cec01e0be580d1571f451e1a8c2b64da963a2 · branch: main*
 
-landed: 7b06f816 yaks-ca57: Tab completes dok links (/doks/…, /<herd>/doks/…) in editors
+landed: 7b06f816 [yaks-ca57](/yaks/yaks/ca/yaks-ca57.md): Tab completes dok links (/doks/…, /<herd>/doks/…) in editors

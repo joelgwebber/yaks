@@ -34,4 +34,4 @@ cowpaths/joel's entry has an **Update 2026-11-24**: since its review-watch skill
 
 *feedback-triage*
 
-Hit again here on 2026-11-25: yaks-feaf (P1W, never regrown, due 2026-11-17) sheared a week late; `regrow-due --dry-run` then said it would regrow for 2026-11-24 at once. Workaround: `--due 2026-11-24` (the occurrence the round covered), after which it waits for 12-01. The fix should let a late shear say which occurrence it covered.
+Hit again here on 2026-11-25: [yaks-feaf](/yaks/yaks/fe/yaks-feaf.md) (P1W, never regrown, due 2026-11-17) sheared a week late; `regrow-due --dry-run` then said it would regrow for 2026-11-24 at once. Workaround: `--due 2026-11-24` (the occurrence the round covered), after which it waits for 12-01. The fix should let a late shear say which occurrence it covered.

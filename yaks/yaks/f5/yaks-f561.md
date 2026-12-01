@@ -40,7 +40,7 @@ Done on branch `scheduling`.
 
 Decision: unpinned (above). Decision: the chip counts the whole farm, not the active view, so it does not change under you when you switch tabs.
 
-Not done: the notice that a woken recurring yak is in the Inbox was already added with yaks-a041 (`regrew X (awaiting agent)`), so there is nothing more to do for that bullet.
+Not done: the notice that a woken recurring yak is in the Inbox was already added with [yaks-a041](/yaks/yaks/a0/yaks-a041.md) (`regrew X (awaiting agent)`), so there is nothing more to do for that bullet.
 
 #### 2026-11-04T23:41:33Z
 

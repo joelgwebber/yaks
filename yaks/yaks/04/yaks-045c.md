@@ -75,7 +75,7 @@ Decision: version-bump exclusion is the named const `VERSION_BUMP = "Bump versio
 
 Decision: the land warning is emitted per yak right after that yak's `recorded the landing` line, only for `LandedOutcome::Recorded` (so also in a dry run, which reports `Recorded`), and only for shorn yaks with no `kind: change` note at all (a `--no-change` note counts as a line). It never changes the exit status. Rejected: warning for AlreadyRecorded (the earlier landing already said it).
 
-Observation (not a defect): the brief expected the default `yaks release changes` on this repo to show just yaks-c955 and yaks-bcb8. v0.0.40..HEAD at base c20ad225 has 13 commits naming 11 yaks: only yaks-bcb8 has a change line, the other 10 (including yaks-c955) are shorn with none, so they are listed as gaps and `--check` exits 1 there. That is the check working: those yaks predate the change-line convention.
+Observation (not a defect): the brief expected the default `yaks release changes` on this repo to show just [yaks-c955](/yaks/yaks/c9/yaks-c955.md) and [yaks-bcb8](/yaks/yaks/bc/yaks-bcb8.md). v0.0.40..HEAD at base c20ad225 has 13 commits naming 11 yaks: only [yaks-bcb8](/yaks/yaks/bc/yaks-bcb8.md) has a change line, the other 10 (including [yaks-c955](/yaks/yaks/c9/yaks-c955.md)) are shorn with none, so they are listed as gaps and `--check` exits 1 there. That is the check working: those yaks predate the change-line convention.
 
 #### 2026-11-21T22:26:24Z
 
@@ -99,7 +99,7 @@ moved: shaving -> shorn
 
 *herd-files · kind: landed · commit: 5d8a524c4fc530ff50546570768bfc79b7d9b00a · source: e1dad561f3b78f23b0ab9c5c8a2e19357c845457 · branch: main*
 
-landed: [5d8a524c](https://github.com/joelgwebber/yaks/commit/5d8a524c4fc530ff50546570768bfc79b7d9b00a) yaks-045c: yaks release changes (range membership from commits, --check), land warns on a shorn yak with no change line
+landed: [5d8a524c](https://github.com/joelgwebber/yaks/commit/5d8a524c4fc530ff50546570768bfc79b7d9b00a) [yaks-045c](/yaks/yaks/04/yaks-045c.md): yaks release changes (range membership from commits, --check), land warns on a shorn yak with no change line
 
 [unreleased](yaks-045c/unreleased.txt "Coordinator's run at 5d8a524c after back-filling change lines for this session's yaks: --check passes")
 

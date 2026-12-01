@@ -29,7 +29,7 @@ Claim (delta:herd-dirs, yakherd). Owner: `private-1`.
 **Scope:**
 - New `src/privatefarm.rs`: `pub fn is_private(repo: &Path) -> bool` (`git config --bool yaks.private` in the host repo, as `store::configured_farm_branch` reads `yaks.branch`), and `pub fn install_guard(repo: &Path) -> Result<GuardOutcome>`: writes a `pre-push` hook into the repository's hooks dir (`git rev-parse --git-path hooks`, respecting `core.hooksPath`) that reads git's stdin ref lines and exits 1 with a message naming the farm branch when any pushed local ref is `refs/heads/<farm branch>` and `yaks.private` is true. If a pre-push hook already exists and is not ours (no `# yaks-private-guard` marker), do not overwrite: return `GuardOutcome::Foreign(path)` and print how to chain it. Ours: rewrite idempotently. POSIX sh, no bash-isms.
 - `src/main.rs`: ONE new `Command::Private { off: bool }` variant (`yaks private` marks the farm private: sets `yaks.private true` and installs the guard; `yaks private --off` unsets it and removes OUR hook only). Prints what it did.
-- Expose `is_private` for `yaks sync` (yaks-e3b2) to refuse pushing; do not build sync.
+- Expose `is_private` for `yaks sync` ([yaks-e3b2](/yaks/yaks/e3/yaks-e3b2.md)) to refuse pushing; do not build sync.
 - Docs: `docs/cli.md` row, clap help, one line in the yaks skill's farm-on-a-branch section.
 
 **Out of scope:** sync, TUI, init integration.
@@ -44,7 +44,7 @@ Claim (delta:herd-dirs, yakherd). Owner: `private-1`.
 
 Start: Wed Oct 21 20:33:58 UTC 2026 (date -u)
 
-yaks path yaks-85bb: /Users/joel/.local/share/yaks/farms/yaks-539d3edb/.yaks/yaks/yaks/yaks-85bb.md
+yaks path [yaks-85bb](/yaks/yaks/85/yaks-85bb.md): /Users/joel/.local/share/yaks/farms/yaks-539d3edb/.yaks/yaks/yaks/yaks-85bb.md
 
 #### 2026-10-21T20:38:17Z
 

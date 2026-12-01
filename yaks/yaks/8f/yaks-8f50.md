@@ -17,7 +17,7 @@ tags:
 
 *herd-unify*
 
-Superseded by yaks-9bcd (herd-unify, 2026-11-30): the derived index is tantivy, not rkyv, decided by Joel on 2026-11-27 after the yaks-2704 prototype; its first slice landed as `c06fde67`.
+Superseded by [yaks-9bcd](/yaks/yaks/9b/yaks-9bcd.md) (herd-unify, 2026-11-30): the derived index is tantivy, not rkyv, decided by Joel on 2026-11-27 after the [yaks-2704](/yaks/yaks/27/yaks-2704.md) prototype; its first slice landed as `c06fde67`.
 
 #### 2026-11-30T04:20:33Z
 

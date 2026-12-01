@@ -11,7 +11,7 @@ tags:
 - ui
 ---
 
-Safety follow-up flagged in yaks-de85: single-yak slaughter (open_slaughter_confirm) refuses a yak with children ('slaughter them first'), but the multi-select bulk path (PickAction::BulkState 'x') loops herd.transition to Dead WITHOUT that guard. Apply the same per-child guard to the bulk slaughter path (skip + report ids that have children).
+Safety follow-up flagged in [yaks-de85](/yaks/yaks/de/yaks-de85.md): single-yak slaughter (open_slaughter_confirm) refuses a yak with children ('slaughter them first'), but the multi-select bulk path (PickAction::BulkState 'x') loops herd.transition to Dead WITHOUT that guard. Apply the same per-child guard to the bulk slaughter path (skip + report ids that have children).
 
 #### 2026-09-05T03:23:19Z
 

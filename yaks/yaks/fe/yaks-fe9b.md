@@ -14,7 +14,7 @@ tags:
 - tui
 ---
 
-Section 10 of [the design](/doks/design/one-document-model.md#10-tui): one row type keyed by link destination (replacing the Yak/Doc splits in `Item`, `RowKind`, `RowKey`, `Star`, `PaneAt`, `DocKind`), one pane shell, one field-row renderer (`detail::build_at` vs `frontmatter_rows`), one tag style. The All list mixes every kind by modified time (yaks-7183) and Recent merges into it (yaks-7350, decided 2026-11-27); the remaining view rules settle in yaks-6905.
+Section 10 of [the design](/doks/design/one-document-model.md#10-tui): one row type keyed by link destination (replacing the Yak/Doc splits in `Item`, `RowKind`, `RowKey`, `Star`, `PaneAt`, `DocKind`), one pane shell, one field-row renderer (`detail::build_at` vs `frontmatter_rows`), one tag style. The All list mixes every kind by modified time ([yaks-7183](/yaks/yaks/71/yaks-7183.md)) and Recent merges into it ([yaks-7350](/yaks/yaks/73/yaks-7350.md), decided 2026-11-27); the remaining view rules settle in [yaks-6905](/yaks/yaks/69/yaks-6905.md).
 
 #### 2026-11-30T04:23:54Z
 
@@ -30,12 +30,12 @@ Claim, first slice (yakherd `herd-unify`). Owner: worker `onerow-1` (claude-opus
 
 Scope ([design section 10](/doks/design/one-document-model.md#10-tui), [tui-model](/doks/design/tui-model.md), [files-directories-archives](/doks/design/files-directories-archives.md)):
 
-- **One row identity.** Replace the Yak/Doc splits in `tree::Item`, `RowKind`, `history::RowKey`, `actions::Star`, `PaneAt` and `handlers::DocKind` with one subject keyed by its link destination (`links::dest`), plus the kind from `src/kinds.rs` (yaks-362d). Keys that belong to one kind stay bound to that kind (`keymap` `Binding::kind`), but the row and history machinery is one path.
+- **One row identity.** Replace the Yak/Doc splits in `tree::Item`, `RowKind`, `history::RowKey`, `actions::Star`, `PaneAt` and `handlers::DocKind` with one subject keyed by its link destination (`links::dest`), plus the kind from `src/kinds.rs` ([yaks-362d](/yaks/yaks/36/yaks-362d.md)). Keys that belong to one kind stay bound to that kind (`keymap` `Binding::kind`), but the row and history machinery is one path.
 - **One pane shell and one field renderer.** A header the kind supplies, the body, then notes when the kind has them; `detail::build_at`'s field rows and `handlers::frontmatter_rows` become one renderer (tags already share `model::tags_display`).
-- **Recent merges into All** (yaks-7350, decided by Joel 2026-11-27, overriding tui-model decisions 3 and 7): one All view, no 50-row cap, newest first. Sort it by yak `updated:` for now and doks after yaks as today; mixing every kind by modified time (yaks-7183) is the next slice, after the index is wired (worker `index-2`).
-- **yaks-59be:** drop the fourth state of the remaining/lone/all cycle.
+- **Recent merges into All** ([yaks-7350](/yaks/yaks/73/yaks-7350.md), decided by Joel 2026-11-27, overriding tui-model decisions 3 and 7): one All view, no 50-row cap, newest first. Sort it by yak `updated:` for now and doks after yaks as today; mixing every kind by modified time ([yaks-7183](/yaks/yaks/71/yaks-7183.md)) is the next slice, after the index is wired (worker `index-2`).
+- **[yaks-59be](/yaks/yaks/59/yaks-59be.md):** drop the fourth state of the remaining/lone/all cycle.
 
-Out of scope: yaks-6905 and yaks-abdc (open design questions for Joel), the index, CLI. Note the design rule in AGENTS.md: keys live in `keymap.rs` `BINDINGS`; docs and in-app help change in the same commit.
+Out of scope: [yaks-6905](/yaks/yaks/69/yaks-6905.md) and [yaks-abdc](/yaks/yaks/ab/yaks-abdc.md) (open design questions for Joel), the index, CLI. Note the design rule in AGENTS.md: keys live in `keymap.rs` `BINDINGS`; docs and in-app help change in the same commit.
 
 Evidence: insta snapshots (update only where the change is intended, and say which), a headless frame of All with yaks and doks, a dok open in the pane and a yak open in the pane (attach PNGs); `o`/`i` history across a yak and a dok; the docshots (`cargo test -p yaks docshots -- --ignored`) still render. Gate, fmt. Judge: the yakherd, by the frames.
 
@@ -104,11 +104,11 @@ Rejected: keeping `PaneAt::Yak/Doc/Shed` with a shared key field, because then t
 
 *onerow-1*
 
-Decision: one pane shell is `render::pane_shell` + `PaneHeader`: a fixed header row the kind supplies, at every scroll, for a yak, text file, image, directory, commit and shed. It replaces the yak's `Task: <id>` row and the pinned-only-when-scrolled header plus rule (yaks-66a3), so the yak viewport rule is the viewer's (page less one header row) and `Viewport::pinned` is gone.
+Decision: one pane shell is `render::pane_shell` + `PaneHeader`: a fixed header row the kind supplies, at every scroll, for a yak, text file, image, directory, commit and shed. It replaces the yak's `Task: <id>` row and the pinned-only-when-scrolled header plus rule ([yaks-66a3](/yaks/yaks/66/yaks-66a3.md)), so the yak viewport rule is the viewer's (page less one header row) and `Viewport::pinned` is gone.
 
 Rejected: keeping the pin-when-scrolled header. It is a second header that exists only for yaks, with its own scroll arithmetic.
 
-This changes what yaks-66a3 settled; the judge may disagree.
+This changes what [yaks-66a3](/yaks/yaks/66/yaks-66a3.md) settled; the judge may disagree.
 
 #### 2026-11-30T05:17:32Z
 
@@ -124,7 +124,7 @@ Rejected: rendering a yak's built-in fields through `field_rows`, because it wou
 
 *onerow-1*
 
-Decision (yaks-7350): All takes Recent's place: pinned, 4th tab, no cap, yaks by `updated:` desc then doks (the mixed sort is the next slice, yaks-7183). A saved views file naming `recent` reconciles to All in that place, keeping its rename and pin; there is no separate Recent view and no `RECENT_LIMIT`.
+Decision ([yaks-7350](/yaks/yaks/73/yaks-7350.md)): All takes Recent's place: pinned, 4th tab, no cap, yaks by `updated:` desc then doks (the mixed sort is the next slice, [yaks-7183](/yaks/yaks/71/yaks-7183.md)). A saved views file naming `recent` reconciles to All in that place, keeping its rename and pin; there is no separate Recent view and no `RECENT_LIMIT`.
 
 Rejected: keeping Recent as an alias view, which would be two views with one list.
 
@@ -132,7 +132,7 @@ Rejected: keeping Recent as an alias view, which would be two views with one lis
 
 *onerow-1*
 
-Decision (yaks-59be): `F` cycles lone → remaining → all from the scope in effect. Landing on the default clears the override (shown `~remaining`), so there is no separate `auto` state beside `remaining`.
+Decision ([yaks-59be](/yaks/yaks/59/yaks-59be.md)): `F` cycles lone → remaining → all from the scope in effect. Landing on the default clears the override (shown `~remaining`), so there is no separate `auto` state beside `remaining`.
 
 Rejected: storing an explicit `remaining`, which would bring back two indistinguishable states.
 
@@ -152,15 +152,15 @@ verify: `cargo test --workspace` -> PASS (exit 0)
 
 *onerow-1*
 
-Slice 1 done (onerow-1); yaks-fe9b stays open for the next slices.
+Slice 1 done (onerow-1); [yaks-fe9b](/yaks/yaks/fe/yaks-fe9b.md) stays open for the next slices.
 
 Shape:
 
 - **One row identity:** `tree::Key` (a farm document's `links::dest`, a yak's id; a shed's name) via `Item::key()`, with `Item::doc_kind()` from `kinds.rs` deciding `RowKind`. `history::RowKey` and `actions::Star` are gone, and `PaneAt` is one struct keyed by `Key`. `DocKind`'s Dok, Source and File cases become `Farm(kinds::of_path)`.
 - **One pane shell:** `render::pane_shell` + `PaneHeader`, a fixed header row per kind for a yak, text file, image, directory, commit and shed. It replaces the yak's `Task:` row and the scrolled-only pinned header; `Viewport::pinned` is gone.
 - **One field renderer:** `detail::field_rows` draws dok, source and session frontmatter and a yak's unmodeled fields.
-- **yaks-7350:** All replaces Recent (pinned, 4th, no cap); a saved `recent` reconciles to All.
-- **yaks-59be:** `F` cycles lone, remaining and all, with the default kept as no override (`~remaining`).
+- **[yaks-7350](/yaks/yaks/73/yaks-7350.md):** All replaces Recent (pinned, 4th, no cap); a saved `recent` reconciles to All.
+- **[yaks-59be](/yaks/yaks/59/yaks-59be.md):** `F` cycles lone, remaining and all, with the default kept as no override (`~remaining`).
 
 Evidence:
 
@@ -176,7 +176,7 @@ Docs: `docs/tui.md` (views, the pane shell, the `F` cycle, the scrolled header, 
 
 *herd-unify · kind: landed · commit: d37633cab2fe0bcd1510567f37c9696866c8b0d7 · source: 0aa6d72759bf8133c5d6e7d2b05944d4e0e9b31e · branch: main*
 
-landed: [d37633ca](https://github.com/joelgwebber/yaks/commit/d37633cab2fe0bcd1510567f37c9696866c8b0d7) yaks-fe9b: one row identity keyed by link destination, one pane shell and field renderer; All replaces Recent (yaks-7350); F cycles three scopes (yaks-59be)
+landed: [d37633ca](https://github.com/joelgwebber/yaks/commit/d37633cab2fe0bcd1510567f37c9696866c8b0d7) [yaks-fe9b](/yaks/yaks/fe/yaks-fe9b.md): one row identity keyed by link destination, one pane shell and field renderer; All replaces Recent ([yaks-7350](/yaks/yaks/73/yaks-7350.md)); F cycles three scopes ([yaks-59be](/yaks/yaks/59/yaks-59be.md))
 
 ![all](yaks-fe9b/all.png "Yakherd check: All (pinned, 4th tab) on a copy of the real farm")
 
@@ -188,11 +188,11 @@ landed: [d37633ca](https://github.com/joelgwebber/yaks/commit/d37633cab2fe0bcd15
 
 Slice 1 landed as `d37633ca` (herd-unify). Coordinator check with its own build: full gate 1741 passed / 0 failed, fmt clean; on a copy of the real farm All is the pinned 4th tab with 987 rows, and a scrolled yak keeps its one header row (frames attached).
 
-On decision 3 (one fixed header row replacing yaks-66a3's pinned summary that appeared on scroll): accepted. It is the same information, always in the same place, which is what the pane shell is for.
+On decision 3 (one fixed header row replacing [yaks-66a3](/yaks/yaks/66/yaks-66a3.md)'s pinned summary that appeared on scroll): accepted. It is the same information, always in the same place, which is what the pane shell is for.
 
 Noticed, not caused by this slice: the All tab's 🧺 icon and the dead-yak glyph draw as missing-glyph boxes in the SVG/PNG renderer (toque's embedded font); a real terminal draws them. Filed separately.
 
-Next slice: the All list mixes every kind by modified time (yaks-7183), after index-2 lands `--sort modified`.
+Next slice: the All list mixes every kind by modified time ([yaks-7183](/yaks/yaks/71/yaks-7183.md)), after index-2 lands `--sort modified`.
 
 #### 2026-11-30T06:37:44Z
 
@@ -202,11 +202,11 @@ Claim, second slice (yakherd `herd-unify`). Owner: worker `mixall-1` (claude-son
 
 Scope:
 
-- **yaks-7183:** the All list mixes every kind, newest first, by the index's modified time (`src/index/`, `Index::modified` or the lookup index-2 added; `list --sort modified` is the CLI twin, use the same source of truth). Yaks no longer come first and doks after. Fallback when the index can't open: today's order (yak `updated:` then doks), silently.
+- **[yaks-7183](/yaks/yaks/71/yaks-7183.md):** the All list mixes every kind, newest first, by the index's modified time (`src/index/`, `Index::modified` or the lookup index-2 added; `list --sort modified` is the CLI twin, use the same source of truth). Yaks no longer come first and doks after. Fallback when the index can't open: today's order (yak `updated:` then doks), silently.
 - **TUI `/` through the index:** the query narrows candidates through the index as `search` does (`src/query.rs`, `index/lookup.rs`), with the same "narrow only, evaluate yourself" rule, so as-you-type stays fast on a big farm. Measure on a `scripts/gen-farm.py` 10k farm: keystroke-to-frame before and after.
 - The TUI must not block on a cold index build at startup: build or refresh it off the UI thread (the existing background scan pattern, as the Sheds scan does) and redraw when it arrives; until then All uses the fallback order.
 
-Out of scope: yaks-6905, yaks-abdc (design questions for Joel), the CLI.
+Out of scope: [yaks-6905](/yaks/yaks/69/yaks-6905.md), [yaks-abdc](/yaks/yaks/ab/yaks-abdc.md) (design questions for Joel), the CLI.
 
 Evidence: a headless frame of All on a copy of the real farm with doks and yaks interleaved by time (attach); a test that All's order matches `yaks list --sort modified --kind all` (or the equivalent) on a scratch farm; the 10k timings; snapshots updated only where intended. Gate, fmt. Judge: the yakherd, by the frame.
 
@@ -220,7 +220,7 @@ Evidence: a headless frame of All on a copy of the real farm with doks and yaks 
 
 Started 2026-11-30T06:38Z (mixall-1). Farm file: `/Users/joel/.local/share/yaks/farms/yaks-539d3edb/yaks/yaks/yaks-fe9b.md`. Checkout: `/Users/joel/src/yaks/.delta/worktrees/m34h5z64kc3v/yaks`, base `f31857f1`.
 
-Slice 2 shape (yaks-7183 and the `/` through the index):
+Slice 2 shape ([yaks-7183](/yaks/yaks/71/yaks-7183.md) and the `/` through the index):
 
 - New `src/tui/indexed.rs`: `IndexTab` on `App`, `request_index_refresh` (a thread calling `index::lookup::refreshed`), `settle_index` (collected on the event loop tick, and blocking in headless `settle`), `modified_at`, `index_skips`, `matches_query`.
 - All (`flat_rows`) sorts every kind by `modified_at` once an index has answered; before that, and when it cannot be used, today's order (yaks by `updated:`, then doks), silently.
@@ -266,12 +266,12 @@ Where the time went: the index alone saved about 50 ms of ~230; the rest was the
 
 *herd-unify · kind: landed · commit: ee96dfa006d3e75b200b252cb1cfd4411ecbd846 · source: f6510a28c66ebf2d20f8cd9c1064dd7de4d96123 · branch: main*
 
-landed: [ee96dfa0](https://github.com/joelgwebber/yaks/commit/ee96dfa006d3e75b200b252cb1cfd4411ecbd846) yaks-fe9b: All mixes every kind newest first by the index's modified time; / narrows through the index; the index is built off the UI thread (yaks-7183)
+landed: [ee96dfa0](https://github.com/joelgwebber/yaks/commit/ee96dfa006d3e75b200b252cb1cfd4411ecbd846) [yaks-fe9b](/yaks/yaks/fe/yaks-fe9b.md): All mixes every kind newest first by the index's modified time; / narrows through the index; the index is built off the UI thread ([yaks-7183](/yaks/yaks/71/yaks-7183.md))
 
 #### 2026-11-30T08:06:02Z
 
 *herd-unify*
 
-Slice 2 landed as `ee96dfa0` (herd-unify), with yaks-7183. Coordinator check with its own build: full gate 1754 passed / 0 failed, fmt clean, no cache dirs written. On a fresh clone of the real farm with an index, All (988 rows) puts the first dok ("One document model") at row 24 between yaks, then "Farm layout and links" at 43; with `YAKS_NO_INDEX=1` the old order (doks from row 866) as designed. Installed. (yaks-7183's change line was mangled by shell backticks; re-recorded.)
+Slice 2 landed as `ee96dfa0` (herd-unify), with [yaks-7183](/yaks/yaks/71/yaks-7183.md). Coordinator check with its own build: full gate 1754 passed / 0 failed, fmt clean, no cache dirs written. On a fresh clone of the real farm with an index, All (988 rows) puts the first dok ("One document model") at row 24 between yaks, then "Farm layout and links" at 43; with `YAKS_NO_INDEX=1` the old order (doks from row 866) as designed. Installed. ([yaks-7183](/yaks/yaks/71/yaks-7183.md)'s change line was mangled by shell backticks; re-recorded.)
 
-Left on this yak: nothing from the design's section 10 except what waits on Joel (yaks-6905 view rules, yaks-abdc tab switching in detail mode). It stays open for those.
+Left on this yak: nothing from the design's section 10 except what waits on Joel ([yaks-6905](/yaks/yaks/69/yaks-6905.md) view rules, [yaks-abdc](/yaks/yaks/ab/yaks-abdc.md) tab switching in detail mode). It stays open for those.

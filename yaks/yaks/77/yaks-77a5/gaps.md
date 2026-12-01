@@ -1,6 +1,6 @@
 # Archaeology gaps: the 2026-09-23 UI lightning round
 
-Part of yaks-77a5, under yaks-64c4. Question: after a large parallel run (11
+Part of [yaks-77a5](/yaks/yaks/77/yaks-77a5.md), under [yaks-64c4](/yaks/yaks/64/yaks-64c4.md). Question: after a large parallel run (11
 worktree lanes, 3 design scouts, 1 coordinator, ~10.5 min wall clock),
 how much of *what happened* can be rebuilt from durable sources?
 

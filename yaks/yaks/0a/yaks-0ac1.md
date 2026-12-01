@@ -27,7 +27,7 @@ I don't want to go _crazy_ with configurable key bindings, but I'm pretty sure o
 
 *tui-design*
 
-Partly folded into the unified TUI design, [wiki/design/tui-model.md](/doks/design/tui-model.md), tracked by yaks-9c3c: §5 "Keys".
+Partly folded into the unified TUI design, [wiki/design/tui-model.md](/doks/design/tui-model.md), tracked by [yaks-9c3c](/yaks/yaks/9c/yaks-9c3c.md): §5 "Keys".
 
 - **Command table (phase 2).** A pure refactor that the other phases need: named commands with a context, default keys and a help line. The `?` overlay and the bottom hint are generated from it.
 - **The key pass (phase 7).** Settling the collisions the design tabulates, then which-key, user overrides, and mouse bindings through the same table.
@@ -38,7 +38,7 @@ Configurability, leader keys and which-key are still open here.
 
 *herd-tui*
 
-The command table (phase 2, `642be42e`) and the key pass (phase 7, `c98d7e3c`: one meaning per key for h/v/N/r/q, a `?` keys popup, user `keys:` overrides by command name) landed under yaks-947a. Configurability depth, leader keys and a real which-key move to the holistic rethink, yaks-7c6e.
+The command table (phase 2, `642be42e`) and the key pass (phase 7, `c98d7e3c`: one meaning per key for h/v/N/r/q, a `?` keys popup, user `keys:` overrides by command name) landed under [yaks-947a](/yaks/yaks/94/yaks-947a.md). Configurability depth, leader keys and a real which-key move to the holistic rethink, [yaks-7c6e](/yaks/yaks/7c/yaks-7c6e.md).
 
 #### 2026-11-03T06:11:22Z
 

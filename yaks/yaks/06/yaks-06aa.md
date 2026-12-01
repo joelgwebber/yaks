@@ -12,7 +12,7 @@ tags:
 - doks
 ---
 
-Found while ingesting sources in yaks-3610 (0.0.33).
+Found while ingesting sources in [yaks-3610](/yaks/yaks/36/yaks-3610.md) (0.0.33).
 
 I saved a directory source with a title that contained a name I had guessed, and there was no command to correct it. The only fix was hand-editing `source.md`, which the research skill says never to do for marks and which then needs a `yaks commit`.
 
@@ -24,7 +24,7 @@ yaks source add a.md --title "Right title" --url https://example.com/a --refresh
 yaks source list
 ```
 
-The second command prints `Already saved: sources/<id>/source.md` and the title stays "Wrong title". `--refresh`'s own spec (yaks-87d3) says "same content: reports unchanged and writes nothing", so a corrected `--title` is dropped silently.
+The second command prints `Already saved: sources/<id>/source.md` and the title stays "Wrong title". `--refresh`'s own spec ([yaks-87d3](/yaks/yaks/87/yaks-87d3.md)) says "same content: reports unchanged and writes nothing", so a corrected `--title` is dropped silently.
 
 Without `--refresh` the same bytes also return the existing source and ignore the new title.
 
@@ -56,11 +56,11 @@ Docs, help and skills in the same change. Evidence: tests for both, and the gate
 
 *srccli-1*
 
-Decision: both halves of the lean: `source add` of the same bytes (plain or `--refresh`, unchanged content) with a `--title` that differs from the saved one prints `Already saved: <dir>/source.md (kept the title "Old"; --title "New" ignored: `yaks source set <id> --title ...` changes it)`; no `--title`, or the same title, prints as before. Rejected: letting `--refresh` retitle (its spec, yaks-87d3, is "same content writes nothing"; one explicit command is clearer).
+Decision: both halves of the lean: `source add` of the same bytes (plain or `--refresh`, unchanged content) with a `--title` that differs from the saved one prints `Already saved: <dir>/source.md (kept the title "Old"; --title "New" ignored: `yaks source set <id> --title ...` changes it)`; no `--title`, or the same title, prints as before. Rejected: letting `--refresh` retitle (its spec, [yaks-87d3](/yaks/yaks/87/yaks-87d3.md), is "same content writes nothing"; one explicit command is clearer).
 
 Decision: `yaks source set <id> --title T` (new `SourceAction::Set`, `sources::set_title`, `Farm::source_set_title`), not an `--set key=value`: title is the one field to fix, and a generic setter would let people edit `sha256`. The directory and slug are NOT renamed (a rename breaks every link, the same reason `--refresh` keeps them); `source list` reads the title from `source.md`. Empty or multi-line titles are refused. Same title: `No changes`.
 
-Decision: the note is a `Report::kept_title` field filled by `add_reporting` (not a new `Saved` variant), same plumbing as yaks-3da7. The CLI commits the farm change itself after the command (as it does for `source mark`): the scratch run's `git log` shows `yaks: doks sources/.../source.md` after `source set`.
+Decision: the note is a `Report::kept_title` field filled by `add_reporting` (not a new `Saved` variant), same plumbing as [yaks-3da7](/yaks/yaks/3d/yaks-3da7.md). The CLI commits the farm change itself after the command (as it does for `source mark`): the scratch run's `git log` shows `yaks: doks sources/.../source.md` after `source set`.
 
 Evidence, scratch farm, my release build:
 
@@ -99,7 +99,7 @@ moved: shaving -> shorn
 
 *sources-triage · kind: landed · commit: 2ea5597ca2f68ff88e77c1f92e8ed1c25f053ec1 · source: b3764c5680fbd78f062bd1b0bb58c3b97ce41a17 · branch: main*
 
-landed: 2ea5597c yaks-06aa: source add says when it kept a different title; add source set --title
+landed: 2ea5597c [yaks-06aa](/yaks/yaks/06/yaks-06aa.md): source add says when it kept a different title; add source set --title
 
 #### 2026-11-17T22:28:08Z
 

@@ -23,7 +23,7 @@ moved: hairy -> shaving
 
 *delta-lead*
 
-Claim (coordinator delta-lead), scoped by Joel's yaks-382b. Agents cram multi-line markdown into one-line --description/--note arguments, and the TUI's markdown renderer is a line-at-a-time highlighter, so a one-line blob renders as one wrapped paragraph.
+Claim (coordinator delta-lead), scoped by Joel's [yaks-382b](/yaks/yaks/38/yaks-382b.md). Agents cram multi-line markdown into one-line --description/--note arguments, and the TUI's markdown renderer is a line-at-a-time highlighter, so a one-line blob renders as one wrapped paragraph.
 
 Owner: worker inp-1.
 
@@ -101,8 +101,8 @@ moved: shaving -> shorn
 
 *delta-lead*
 
-Failure mode seen 2026-10-10 (worker here-1 on yaks-ad6d, Delta, macOS): the input flags this yak shipped were not used. The worker wrote its note as `yaks update <id> --note "$(cat <<'EOF' ... EOF)"` and the body held backticked words and a `(...)`. The terminal call hung for 10+ minutes: the backticked words ran as commands (one was `top`, which opened a full-screen viewer on the tty and blocked; another was `yaks discover`, whose whole output was pasted into the note), so the note was both stuck and corrupted. A quoted heredoc delimiter was there and did not protect it; I did not pin down whether that is a shell quirk of the macOS `sh` or of how the tool wraps the command, so do not rely on `$( )` with a heredoc body at all.
+Failure mode seen 2026-10-10 (worker here-1 on [yaks-ad6d](/yaks/yaks/ad/yaks-ad6d.md), Delta, macOS): the input flags this yak shipped were not used. The worker wrote its note as `yaks update <id> --note "$(cat <<'EOF' ... EOF)"` and the body held backticked words and a `(...)`. The terminal call hung for 10+ minutes: the backticked words ran as commands (one was `top`, which opened a full-screen viewer on the tty and blocked; another was `yaks discover`, whose whole output was pasted into the note), so the note was both stuck and corrupted. A quoted heredoc delimiter was there and did not protect it; I did not pin down whether that is a shell quirk of the macOS `sh` or of how the tool wraps the command, so do not rely on `$( )` with a heredoc body at all.
 
 Safe forms, both already supported here: `yaks update <id> --note - <<'EOF' ... EOF` (heredoc straight to stdin, no `$( )`), or write the text to a file and pass `--note-file PATH`.
 
-Cost: a worker's final result was delayed by the hang until the coordinator found and killed the child; the corrupt text stays in the thread's transcript. See yaks-382b for the guidance side. Possible yaks-side mitigation, not decided: none that detects it (the text is already substituted before yaks runs).
+Cost: a worker's final result was delayed by the hang until the coordinator found and killed the child; the corrupt text stays in the thread's transcript. See [yaks-382b](/yaks/yaks/38/yaks-382b.md) for the guidance side. Possible yaks-side mitigation, not decided: none that detects it (the text is already substituted before yaks runs).

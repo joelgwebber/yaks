@@ -90,4 +90,4 @@ moved: shaving -> shorn
 
 *linkplan-lead · kind: landed · commit: 6445a2d4acf8920556154a48510a8863569f7a57 · source: 52e8a9190c059b88824b0aa57af7a1443c3fff70 · branch: main*
 
-landed: 6445a2d4 yaks-df01: Ctrl-N shows the whole next comment; Ctrl-P goes to the current comment's header first
+landed: 6445a2d4 [yaks-df01](/yaks/yaks/df/yaks-df01.md): Ctrl-N shows the whole next comment; Ctrl-P goes to the current comment's header first

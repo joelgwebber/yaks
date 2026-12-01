@@ -14,7 +14,7 @@ tags:
 - delta
 ---
 
-Phase 2 of yaks-8b7a (plan note: D4's permanent dual read; runs after phase 1, yaks-95be). Sonnet worker.
+Phase 2 of [yaks-8b7a](/yaks/yaks/8b/yaks-8b7a.md) (plan note: D4's permanent dual read; runs after phase 1, [yaks-95be](/yaks/yaks/95/yaks-95be.md)). Sonnet worker.
 
 Scope: src/sheds.rs `base_farm` (it parses `git ls-tree` paths per status dir today) so a base commit in EITHER layout materializes correctly; every cross-shed comparison between a migrated and an unmigrated checkout (`sheds`, `changes`, `show --sheds`, `inbox --sheds`, `landed`): a yak whose only difference is the layout is NOT a change; scripts/discover-fixture.sh; tests.
 
@@ -26,7 +26,7 @@ Evidence (fail first): a shed whose fork point is a v3 commit and whose working 
 
 *delta-lead*
 
-Amended by the transitional D4 (see yaks-8b7a): reading the FLAT layout from a git tree is the required part (after this farm migrates, every fork point is flat). Reading the old layout from a tree is transitional (phase 4 deletes it): keep it in one function. Permanent: a shed whose own farm is schema 3 reads as an old-layout clone, never as having deleted every yak.
+Amended by the transitional D4 (see [yaks-8b7a](/yaks/yaks/8b/yaks-8b7a.md)): reading the FLAT layout from a git tree is the required part (after this farm migrates, every fork point is flat). Reading the old layout from a tree is transitional (phase 4 deletes it): keep it in one function. Permanent: a shed whose own farm is schema 3 reads as an old-layout clone, never as having deleted every yak.
 
 #### 2026-10-12T20:20:37Z
 
@@ -38,15 +38,15 @@ moved: hairy -> shaving
 
 *delta-lead*
 
-Claim (coordinator). Owner: shed-1. Spec: the description, the amendment note on this yak, and yaks-8b7a's plan.
+Claim (coordinator). Owner: shed-1. Spec: the description, the amendment note on this yak, and [yaks-8b7a](/yaks/yaks/8b/yaks-8b7a.md)'s plan.
 
 You own: src/sheds.rs, scripts/discover-fixture.sh, and the sheds tests (in src/sheds.rs and tests/ files about sheds/changes/inbox --sheds/show --sheds/answer @shed). Docs only if a sheds row describes the layout.
 
-Phase 1 already taught `base_farm` to keep `<rel>/<id>.md` from a git tree (minimal). Your part: mixed-layout correctness and its tests: a shed whose fork point is an old-layout commit and whose working tree is flat (it migrated) shows only its real changes (a migration alone reads "no changes of its own"); a flat viewer and an unmigrated shed compare correctly both ways, through `sheds`, `changes`, `show --sheds`, `inbox --sheds` and `landed`; `answer <id>@<shed>` into an unmigrated shed refuses with phase 1's message (the shed's farm lock refuses), and says which shed. Also: mark an unmigrated shed on its farm line, e.g. `farm: … (old layout)` and JSON `farm.layout: "old"|"flat"`, so yaks-bbda only has to turn it into "old-layout clone, not read". Keep every old-layout read in `store::legacy` or one function in sheds.rs that yaks-bbda can delete.
+Phase 1 already taught `base_farm` to keep `<rel>/<id>.md` from a git tree (minimal). Your part: mixed-layout correctness and its tests: a shed whose fork point is an old-layout commit and whose working tree is flat (it migrated) shows only its real changes (a migration alone reads "no changes of its own"); a flat viewer and an unmigrated shed compare correctly both ways, through `sheds`, `changes`, `show --sheds`, `inbox --sheds` and `landed`; `answer <id>@<shed>` into an unmigrated shed refuses with phase 1's message (the shed's farm lock refuses), and says which shed. Also: mark an unmigrated shed on its farm line, e.g. `farm: … (old layout)` and JSON `farm.layout: "old"|"flat"`, so [yaks-bbda](/yaks/yaks/bb/yaks-bbda.md) only has to turn it into "old-layout clone, not read". Keep every old-layout read in `store::legacy` or one function in sheds.rs that [yaks-bbda](/yaks/yaks/bb/yaks-bbda.md) can delete.
 
 Evidence (fail first): fixtures for each case above, built with the new binary's own writer plus hand-made old-layout trees committed in git. Judge: coordinator.
 ## Rules for every phase-2 worker (read before starting)
-- Phase 1 (yaks-95be, landed 79f00e9) is the base. Read its shorn notes first: `store::task_path`, `store::artifact_dir`, `store::attachment_owner`, `store::path_owner`, `store::legacy` (ALL old-layout reading lives there; add any new old-layout reading there too, so yaks-bbda deletes it in one place), `store::lock` (refuses writes on an old-layout farm) and `store::lock_for_migration`.
+- Phase 1 ([yaks-95be](/yaks/yaks/95/yaks-95be.md), landed 79f00e9) is the base. Read its shorn notes first: `store::task_path`, `store::artifact_dir`, `store::attachment_owner`, `store::path_owner`, `store::legacy` (ALL old-layout reading lives there; add any new old-layout reading there too, so [yaks-bbda](/yaks/yaks/bb/yaks-bbda.md) deletes it in one place), `store::lock` (refuses writes on an old-layout farm) and `store::lock_for_migration`.
 - THIS REPO'S OWN FARM STAYS ON THE OLD LAYOUT until phase 3. Your built binary therefore refuses to write here, by design. Use the `yaks` on PATH (0.0.15) for every command on your yak; use your own `./target/release/yaks` only on temp fixtures. Never run `migrate`, or any write of the new binary, against this repo's `.yaks`.
 - Finish staging is the old layout's: `git add -A -- .yaks/shaving/<id>.md .yaks/shorn/<id>.md` plus `.yaks/artifacts/<id>` if you attached something, and NEVER name a path that does not exist (git then stages nothing at all). Check `git status --short` is empty after your commit.
 - File ownership is strict (three workers run at once): touch only the files your claim names. If you must touch another, `yaks ask` instead.
@@ -57,7 +57,7 @@ Evidence (fail first): fixtures for each case above, built with the new binary's
 
 shed-2 starting (replaces shed-1). date -u: Mon Oct 12 20:23:49 UTC 2026
 
-yaks path yaks-ca28: /Users/joel/src/yaks/.delta/worktrees/bm7tfggpbs0m/yaks/.yaks/shaving/yaks-ca28.md
+yaks path [yaks-ca28](/yaks/yaks/ca/yaks-ca28.md): /Users/joel/src/yaks/.delta/worktrees/bm7tfggpbs0m/yaks/.yaks/shaving/yaks-ca28.md
 
 #### 2026-10-12T20:55:55Z
 
@@ -67,11 +67,11 @@ Decision: no layout-specific comparison code. Every farm read in src/sheds.rs go
 
 Decision: `load_farm` also rewrites `](<id>/` to `](<id>/` in the compared bodies (what `yaks migrate` does to bodies). Without it every migrated yak with an attachment reads as `edited` (the description differs), so a migration alone would not read "no changes of its own". Checked fail-first: with the line commented out, the three migration tests fail. A link into `artifacts/` that is not inside an id dir is left alone, as migrate leaves it.
 
-Decision: all old-layout knowledge stays in one section of src/sheds.rs headed "old layout (transitional: yaks-bbda deletes this section)": `is_old_layout`, `old_tree_task`, `load_farm`/`flat_attachment_links`, plus the `layout_marker`/`layout_str` renderers. Everything old reads through `store::legacy` (files, is_status_dir). Rejected: adding to store::legacy (store.rs is out of scope).
+Decision: all old-layout knowledge stays in one section of src/sheds.rs headed "old layout (transitional: [yaks-bbda](/yaks/yaks/bb/yaks-bbda.md) deletes this section)": `is_old_layout`, `old_tree_task`, `load_farm`/`flat_attachment_links`, plus the `layout_marker`/`layout_str` renderers. Everything old reads through `store::legacy` (files, is_status_dir). Rejected: adding to store::legacy (store.rs is out of scope).
 
 Decision: a shed is "old layout" when its farm is schema < 4 OR a yak file still sits in a status dir (same test as store::lock's write refusal, via `legacy::files`). Rejected: schema alone (misses an old binary writing into a v4 farm).
 
-Decision: surface is `farm: ... (old layout)` at the end of the farm line (also on the `yaks changes` header, e.g. `changes (old layout):`) and JSON `farm.layout` ("old"|"flat") in `sheds --json`, plus a per-yak `layout` key in `changes --json`. Rejected: a new ShedFarm variant (every match in farm.rs/main.rs would change; farm.rs is not mine). The flag is a plain `Shed.old_layout` / `Changes.old_layout` bool yaks-bbda can turn into "old-layout clone, not read".
+Decision: surface is `farm: ... (old layout)` at the end of the farm line (also on the `yaks changes` header, e.g. `changes (old layout):`) and JSON `farm.layout` ("old"|"flat") in `sheds --json`, plus a per-yak `layout` key in `changes --json`. Rejected: a new ShedFarm variant (every match in farm.rs/main.rs would change; farm.rs is not mine). The flag is a plain `Shed.old_layout` / `Changes.old_layout` bool [yaks-bbda](/yaks/yaks/bb/yaks-bbda.md) can turn into "old-layout clone, not read".
 
 Decision: `answer <id>@<shed>` into an unmigrated shed needed no code: Farm::answer takes the shed farm's `store::lock`, which refuses with phase 1's message (names the shed farm's path, schema v3, `yaks migrate`). The message names the shed's farm path, not the shed's slug; making it say the slug would be an edit in src/farm.rs (answer_in_shed), which is not in my files. Test asserts the path and that nothing was written. If you want the slug, that is a one-line follow-up in farm.rs.
 

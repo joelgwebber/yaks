@@ -18,7 +18,7 @@ One link grammar for yaks and pages, covering farm documents, the code repo, com
 
 - Another yak: its bare full id (`yaks-1a2b`), resolved by `refs::resolve`.
 - An attachment: `<id>/<file>`, relative to the yak file.
-- Code: `../src/foo.rs#L12-L40`, meaning "from the repo root". Pinned: `../blob/<sha>/src/foo.rs#L12` (yaks-da5e; resolved in the code checkout since yaks-6c4f). Existing farms use these: 14 such links in this farm, 18 in the `joel` farm.
+- Code: `../src/foo.rs#L12-L40`, meaning "from the repo root". Pinned: `../blob/<sha>/src/foo.rs#L12` ([yaks-da5e](/yaks/yaks/da/yaks-da5e.md); resolved in the code checkout since [yaks-6c4f](/yaks/yaks/6c/yaks-6c4f.md)). Existing farms use these: 14 such links in this farm, 18 in the `joel` farm.
 - None of the code links work on GitHub while viewing the farm branch, so GitHub compatibility is already gone for them.
 
 ## Proposal: `<target>[@<rev>][#<anchor>]`

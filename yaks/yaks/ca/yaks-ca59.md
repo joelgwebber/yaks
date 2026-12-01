@@ -13,11 +13,11 @@ tags:
 verify: cargo test -p yaks
 ---
 
-Under yaks-e387 (TUI and GitHub resolve links the same way).
+Under [yaks-e387](/yaks/yaks/e3/yaks-e387.md) (TUI and GitHub resolve links the same way).
 
 Two gaps between what yaks reads and what GitHub can follow, both in text written today:
 
-1. **Bare yak ids are not canonicalised on save.** Decision 2 of [yaks-1151](/yaks/yaks/yaks-1151.md) (Joel, 2026-11-14): "Stored yak links become `/<herd>/yaks/<id>.md`; bare ids stay accepted and are canonicalised on save." [yaks-acc0](/yaks/yaks/yaks-acc0.md) did the one-time migration (`migrate::canonical_dest`) but no writer calls it: 17 `](yaks-1a2b)` / `](yaks-1a2b#note)` links have been written since, and every one 404s on GitHub.
+1. **Bare yak ids are not canonicalised on save.** Decision 2 of [yaks-1151](/yaks/yaks/11/yaks-1151.md) (Joel, 2026-11-14): "Stored yak links become `/<herd>/yaks/<id>.md`; bare ids stay accepted and are canonicalised on save." [yaks-acc0](/yaks/yaks/ac/yaks-acc0.md) did the one-time migration (`migrate::canonical_dest`) but no writer calls it: 17 `](yaks-1a2b)` / `](yaks-1a2b#note)` links have been written since, and every one 404s on GitHub.
 2. **A pinned farm link (`path@<sha>`) is a yaks-only form.** GitHub reads `@f4211aaa` as part of the filename: the v0.0.41 release dok's hero image `<img src>` is `raw/yaks/doks/releases/v0.0.41/archive-browser.png@f4211aaa`, a 404 (curl; the unpinned URL is 200 image/png). Decision 4 of the same plan already settled this for pinned `code:` links: stored as the host URL, read back by `locate::Space::read_url`.
 
 Want:
@@ -38,13 +38,13 @@ moved: hairy -> shaving
 
 *herd-files*
 
-Claim (herd-files): worker `hostlinks-1` (claude-sonnet-5-5), base `7c1452bd`, in parallel with `inlineimg-1` on yaks-bc4a.
+Claim (herd-files): worker `hostlinks-1` (claude-sonnet-5-5), base `7c1452bd`, in parallel with `inlineimg-1` on [yaks-bc4a](/yaks/yaks/bc/yaks-bc4a.md).
 
 **Scope:** the description's four points: one shared canonicaliser that every farm writer applies on save; pinned farm links stored as host URLs; `Space::read_url` reads the farm's own host URLs back; docs.
 
 **Files you own:** `src/migrate.rs` (move the rules out), `src/links.rs`, `src/locate.rs` (`read_url` and its helpers), `src/hosting.rs`, the writer paths in `src/farm.rs` / `src/main.rs` / `src/session*.rs`, `docs/cli.md`, `docs/README.md`, the `yaks` skill's link sections, `src/brief.rs`'s notes line.
 
-**Not yours:** anything under `src/tui/` (the TUI goes through `Farm` methods, so it gets canonicalisation for free) and `docs/tui.md`. Those belong to yaks-bc4a.
+**Not yours:** anything under `src/tui/` (the TUI goes through `Farm` methods, so it gets canonicalisation for free) and `docs/tui.md`. Those belong to [yaks-bc4a](/yaks/yaks/bc/yaks-bc4a.md).
 
 **Judge:** a reviewer can write `[b](yaks-1a2b)` and `![s](doks/x/s.png@<sha>)` through `yaks update --note`, `yaks dok set` and `yaks create`, then:
 
@@ -83,13 +83,13 @@ Decision: writers covered, all through one `Farm::stored` call (`locate::stored_
 - `create` description, `update` description and note, `ask`/`answer`/`request`/`pickup` text, the `shorn --change` note;
 - `dok new` body, `dok set` body and `--new`, `dok row set` cells, `session note` body.
 
-Not covered, said so here: `attach --caption` (a markdown title, not a destination, so no link to canonicalise); the TUI's direct file editor (`tui/handlers.rs` `commit_attachment_edit`, inside yaks-bc4a's files; it writes through `doks::save`/`atomic_write`, not a `Farm` method), `release_dok_save`, `source_set`, `promote`, `rename_attachment`, which rewrite generated or existing text.
+Not covered, said so here: `attach --caption` (a markdown title, not a destination, so no link to canonicalise); the TUI's direct file editor (`tui/handlers.rs` `commit_attachment_edit`, inside [yaks-bc4a](/yaks/yaks/bc/yaks-bc4a.md)'s files; it writes through `doks::save`/`atomic_write`, not a `Farm` method), `release_dok_save`, `source_set`, `promote`, `rename_attachment`, which rewrite generated or existing text.
 
 #### 2026-11-23T01:25:54Z
 
 *hostlinks-1*
 
-Decision: a pinned `code:` link is stored as a host URL too (decision 4 of yaks-1151; its write side had not shipped, only the reader). Same `host_form` path, on the code checkout's remote. Rejected: leaving `code:` pins as written, since they 404 on GitHub the same way and `read_url` already reads them.
+Decision: a pinned `code:` link is stored as a host URL too (decision 4 of [yaks-1151](/yaks/yaks/11/yaks-1151.md); its write side had not shipped, only the reader). Same `host_form` path, on the code checkout's remote. Rejected: leaving `code:` pins as written, since they 404 on GitHub the same way and `read_url` already reads them.
 
 #### 2026-11-23T01:25:55Z
 
@@ -146,7 +146,7 @@ Writers now store links a markdown host can follow: bare yak ids become `/<herd>
 
 *herd-files · kind: landed · commit: fd35a6e48514a7db0b66143332b1d3998899ee11 · source: 9c9cfc6037fc141a926e832ed513c3d00e70d794 · branch: main*
 
-landed: [fd35a6e4](https://github.com/joelgwebber/yaks/commit/fd35a6e48514a7db0b66143332b1d3998899ee11) yaks-ca59: writers store links the host can follow (canonicalise on save, pinned farm links as host URLs)
+landed: [fd35a6e4](https://github.com/joelgwebber/yaks/commit/fd35a6e48514a7db0b66143332b1d3998899ee11) [yaks-ca59](/yaks/yaks/ca/yaks-ca59.md): writers store links the host can follow (canonicalise on save, pinned farm links as host URLs)
 
 #### 2026-11-23T01:40:26Z
 

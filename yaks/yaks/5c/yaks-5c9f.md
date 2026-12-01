@@ -13,13 +13,13 @@ tags:
 - skills
 ---
 
-Replace today's mixed public/private, harness-agnostic prose with a small shared core (claim, lanes, evidence, ask/answer) plus one coordinator + worker pair per environment (git worktrees; Delta), each followable without reading the others. Fold in pending guidance from yaks-0a87 and yaks-75cc. Embed and test-guard them like the yaks skill.
+Replace today's mixed public/private, harness-agnostic prose with a small shared core (claim, lanes, evidence, ask/answer) plus one coordinator + worker pair per environment (git worktrees; Delta), each followable without reading the others. Fold in pending guidance from [yaks-0a87](/yaks/yaks/0a/yaks-0a87.md) and [yaks-75cc](/yaks/yaks/75/yaks-75cc.md). Embed and test-guard them like the yaks skill.
 
 #### 2026-10-03T20:27:55Z
 
 *delta-agent*
 
-Retitled per b5a0 direction: split by farm mode, not environment; Delta is a separate layered skill (yaks-2f9b).
+Retitled per b5a0 direction: split by farm mode, not environment; Delta is a separate layered skill ([yaks-2f9b](/yaks/yaks/2f/yaks-2f9b.md)).
 
 [restructure-plan](yaks-5c9f/restructure-plan.md)
 
@@ -51,7 +51,7 @@ Progress: plan attached; drafts of core (111 lines), team (64) and private (57) 
 
 *delta-lead*
 
-Cold-read of the three drafts (fresh Haiku scout, drafts only, 8 scenarios): 6 right, 1 partly, 1 NOT COVERED, 3 ambiguities. Fixed: an append is a write (shared parent yak trap), the boundary between scope/mechanics and design forks with examples, and the pointer wording with what is planned vs true today. Logged as yaks-df61 O37. Remaining: worktrees and delta environment skills, yaks-working fold-in, guards, second cold-read on the full set, trial 4.
+Cold-read of the three drafts (fresh Haiku scout, drafts only, 8 scenarios): 6 right, 1 partly, 1 NOT COVERED, 3 ambiguities. Fixed: an append is a write (shared parent yak trap), the boundary between scope/mechanics and design forks with examples, and the pointer wording with what is planned vs true today. Logged as [yaks-df61](/yaks/yaks/df/yaks-df61.md) O37. Remaining: worktrees and delta environment skills, yaks-working fold-in, guards, second cold-read on the full set, trial 4.
 
 [draft-yaks-coordinating-worktrees](yaks-5c9f/draft-yaks-coordinating-worktrees.md)
 
@@ -67,7 +67,7 @@ Agreed on A for the skill layering. I'm fine waiting on pushing them into the bi
 
 *delta-lead*
 
-Trial 4 done (log O38-O41): two short-brief workers followed the new skills on every point the brief omitted; a YAML flaw in my descriptions kept five skills from loading through the skill tool, fixed and guarded (O39). Landed as three squash commits (yaks-aa49, yaks-5c9f, yaks-800d claim) on the human's main. Remaining: yaks-2f9b is now largely superseded by yaks-coordinating-delta (review and close or trim), the second guard idea (a cold-read gate per skill change), and the follow-ups in yaks-3859/814a for install/init. Not shipped in the binary, per Joel.
+Trial 4 done (log O38-O41): two short-brief workers followed the new skills on every point the brief omitted; a YAML flaw in my descriptions kept five skills from loading through the skill tool, fixed and guarded (O39). Landed as three squash commits ([yaks-aa49](/yaks/yaks/aa/yaks-aa49.md), [yaks-5c9f](/yaks/yaks/5c/yaks-5c9f.md), [yaks-800d](/yaks/yaks/80/yaks-800d.md) claim) on the human's main. Remaining: [yaks-2f9b](/yaks/yaks/2f/yaks-2f9b.md) is now largely superseded by yaks-coordinating-delta (review and close or trim), the second guard idea (a cold-read gate per skill change), and the follow-ups in yaks-3859/814a for install/init. Not shipped in the binary, per Joel.
 
 [cold-read-brief](yaks-5c9f/cold-read-brief.md)
 
@@ -77,8 +77,8 @@ Trial 4 done (log O38-O41): two short-brief workers followed the new skills on e
 
 Done (coordinator delta-lead, 2026-10-05). What was left on this yak is closed:
 
-- **yaks-2f9b** is shorn (the Delta skill is `yaks-coordinating-delta`).
-- **Install/init follow-ups** landed: yaks-3859 (project-local install, opt-in `--with coordination` group, per-skill file lists) and yaks-814a (`yaks init --mode`, skills rolled in, idempotent), plus yaks-5c83 (a stale project-local install is announced once per release, never rewritten).
+- **[yaks-2f9b](/yaks/yaks/2f/yaks-2f9b.md)** is shorn (the Delta skill is `yaks-coordinating-delta`).
+- **Install/init follow-ups** landed: [yaks-3859](/yaks/yaks/38/yaks-3859.md) (project-local install, opt-in `--with coordination` group, per-skill file lists) and [yaks-814a](/yaks/yaks/81/yaks-814a.md) (`yaks init --mode`, skills rolled in, idempotent), plus [yaks-5c83](/yaks/yaks/5c/yaks-5c83.md) (a stale project-local install is announced once per release, never rewritten).
 - **The cold-read gate per skill change** now has a form: the reusable scout brief is attached (`cold-read-brief.md`) and the rule is written in `.agents/skills/README.md` ("Changing these skills": guard tests, load through the real `skill` tool, cold-read, re-run only the missed questions).
 
 Evidence for this round's skills pass (log O60): cold-read-1 (a Haiku scout, only the skill files, 8 scenario questions) loaded all skills and answered lanes, private farm, landing, the push check, the spawn title and the yakherd correctly; it missed the styled-markdown constructs (they sat deep in the long `yaks` skill), the `Decision:`-versus-`ask` line, and what "the model" to record means. Those were fixed (the constructs and the rule now also in `yaks-working`, Delta and the model id defined in the Delta skill, commit 203cf35); cold-read-2 re-ran exactly those questions and answered all three correctly from the text alone. One suggestion I rejected: a here-doc example that escapes backticks inside a quoted `'EOF'`, which would put backslashes into the note.

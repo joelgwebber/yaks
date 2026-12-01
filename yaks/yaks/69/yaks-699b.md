@@ -24,7 +24,7 @@ moved: hairy -> shaving
 
 *delta-farm*
 
-Claim (delta-farm, yakherd; trial round 1 of yaks-6a34). Owner: `attach-view-1`.
+Claim (delta-farm, yakherd; trial round 1 of [yaks-6a34](/yaks/yaks/6a/yaks-6a34.md)). Owner: `attach-view-1`.
 
 Goal: open a text attachment (`.txt`, `.md`, `.log`, any file that is valid UTF-8 and not an image) INSIDE the TUI instead of handing it to `xdg-open`/`$EDITOR`. Read-only view first: a full-pane overlay, scrollable, `.md` rendered with the existing markdown renderer (src/tui/mdrender.rs) and everything else verbatim; Esc closes. Then editing if it fits: a key in the viewer opens the text in the existing edtui editor glue (src/tui/editor.rs) and saving writes the file back (under the farm lock: `store::lock` on the farm root, as every mutation must). Images and binary files keep today's external open. If editing does not fit cleanly, land view-only and say so in a note; editing becomes a follow-up yak.
 

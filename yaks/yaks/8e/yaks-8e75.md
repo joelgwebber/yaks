@@ -15,13 +15,13 @@ tags:
 verify: cargo test --workspace
 ---
 
-Implements yaks-8384: `schemas/<type>.md` (Hearth's format: `fields: {name: {type, description, default}}`), warnings from `page set`/`doctor`, defaults on `page new`, and `schemas/yak.md` extending the yak's built-in fields.
+Implements [yaks-8384](/yaks/yaks/83/yaks-8384.md): `schemas/<type>.md` (Hearth's format: `fields: {name: {type, description, default}}`), warnings from `page set`/`doctor`, defaults on `page new`, and `schemas/yak.md` extending the yak's built-in fields.
 
 #### 2026-11-01T20:09:16Z
 
 *delta:farm-wiki*
 
-Joel (yaks-8384): `schemas/yak.md` should also carry known tags with descriptions, covering yaks-640a and yaks-f04d (explicit label definitions in config).
+Joel ([yaks-8384](/yaks/yaks/83/yaks-8384.md)): `schemas/yak.md` should also carry known tags with descriptions, covering [yaks-640a](/yaks/yaks/64/yaks-640a.md) and [yaks-f04d](/yaks/yaks/f0/yaks-f04d.md) (explicit label definitions in config).
 
 #### 2026-11-01T21:29:02Z
 
@@ -53,7 +53,7 @@ Done on the `wiki` branch.
   - `page new` fills in defaults.
   - `page new` and `page set` print warnings: a usually-set field missing, a value of the wrong kind, a field the schema doesn't list. OKF bookkeeping keys are exempt.
   - `doctor` reports `schema-mismatch`.
-- `schemas/yak.md` extends yaks: its fields describe extra yak fields (the built-ins are never reported), and its `tags:` map lists the farm's known tags with descriptions. That covers yaks-640a and yaks-f04d at the data level; autocompletion is still theirs to do.
+- `schemas/yak.md` extends yaks: its fields describe extra yak fields (the built-ins are never reported), and its `tags:` map lists the farm's known tags with descriptions. That covers [yaks-640a](/yaks/yaks/64/yaks-640a.md) and [yaks-f04d](/yaks/yaks/f0/yaks-f04d.md) at the data level; autocompletion is still theirs to do.
 - `yaks page types` lists the untyped kinds plus every schema with its fields and tags.
 - `yaks page query --rows [--type] [--where col=value]` lists table-page rows (Hearth's table pages).
 - Docs: typed pages in `docs/cli.md`, plus doctor. Skill: typed pages under Pages, and the Tags section points at `page types`.

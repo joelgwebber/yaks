@@ -12,7 +12,7 @@ tags:
 - doks
 ---
 
-From Joel's answer on yaks-5f70: while the farms are small, should paths carry a readable slug as well as the date and hash? Session notes already do (`sessions/YYYY/MM/<actor>-<day>-<hhmm>-<slug>.md`). Sources do not: `sources/<date>-<sha8>/` names a snapshot by date and content hash only, so a source link in prose or a GitHub tree listing says nothing about it.
+From Joel's answer on [yaks-5f70](/yaks/yaks/5f/yaks-5f70.md): while the farms are small, should paths carry a readable slug as well as the date and hash? Session notes already do (`sessions/YYYY/MM/<actor>-<day>-<hhmm>-<slug>.md`). Sources do not: `sources/<date>-<sha8>/` names a snapshot by date and content hash only, so a source link in prose or a GitHub tree listing says nothing about it.
 
 ## Options
 
@@ -28,7 +28,7 @@ Lean: decide with the schema-9 migration, since it rewrites links anyway; if yes
 
 asked: needs human
 
-Needs deciding before the schema-9 migration (yaks-acc0) starts, because it rewrites every link anyway. Sessions already carry a slug in their path; sources (`sources/<date>-<sha8>/`, 214 here) do not.
+Needs deciding before the schema-9 migration ([yaks-acc0](/yaks/yaks/ac/yaks-acc0.md)) starts, because it rewrites every link anyway. Sessions already carry a slug in their path; sources (`sources/<date>-<sha8>/`, 214 here) do not.
 
 1. **Leave as is.** The id stays stable and content-derived; `source.md` carries the title. Lean: this. A source is cited from a dok's `sources:` list and a link, both written by yaks, so a reader on GitHub follows the link rather than reading the directory name.
 2. **Add the slug**, `sources/<date>-<sha8>-<slug>/`, slug from `--title`. Readable in a GitHub tree listing. Costs: the same bytes saved under another title is a rename; `source add` dedup has to match on the `<date>-<sha8>` prefix; `--refresh` keeps the id so a retitled source's slug goes stale; every source link changes in the migration.
@@ -47,7 +47,7 @@ Whoops, my mistake. As long as we can implement the de-duping stuff reliably, le
 
 picked up
 
-Decision (Joel, 2026-11-14): add the slug, `sources/<date>-<sha8>-<slug>/`, "as long as we can implement the de-duping stuff reliably": Joel finds sources hard to scan without it. It joins the schema-9 migration (yaks-acc0). The condition is the work: `source add` must still return the existing source for the same bytes whatever title is given (match on the `<date>-<sha8>` prefix, never on the slug), and `--refresh` must keep one id for a source whose title changes. Both get tests before the migration renames anything. Filed as its own implementation yak below.
+Decision (Joel, 2026-11-14): add the slug, `sources/<date>-<sha8>-<slug>/`, "as long as we can implement the de-duping stuff reliably": Joel finds sources hard to scan without it. It joins the schema-9 migration ([yaks-acc0](/yaks/yaks/ac/yaks-acc0.md)). The condition is the work: `source add` must still return the existing source for the same bytes whatever title is given (match on the `<date>-<sha8>` prefix, never on the slug), and `--refresh` must keep one id for a source whose title changes. Both get tests before the migration renames anything. Filed as its own implementation yak below.
 
 #### 2026-11-14T22:37:50Z
 

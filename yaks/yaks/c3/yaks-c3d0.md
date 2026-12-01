@@ -34,7 +34,7 @@ Related to the git-hash linking problem -- we should ensure that we can also lin
 
 asked: needs human
 
-Design for viewing and taking a link out (plan: [/doks/design/farm-layout-and-links.md](/doks/design/farm-layout-and-links.md#the-seam-one-resolver-one-host-layer); it builds on the resolver yak under yaks-1151). Today Enter on a `code:` link opens `$EDITOR`, or the system opener when none is set; dok, session and source links open in the TUI viewer. `O` does the same as Enter on a pane link and system-opens the file in the viewer.
+Design for viewing and taking a link out (plan: [/doks/design/farm-layout-and-links.md](/doks/design/farm-layout-and-links.md#the-seam-one-resolver-one-host-layer); it builds on the resolver yak under [yaks-1151](/yaks/yaks/11/yaks-1151.md)). Today Enter on a `code:` link opens `$EDITOR`, or the system opener when none is set; dok, session and source links open in the TUI viewer. `O` does the same as Enter on a pane link and system-opens the file in the viewer.
 
 1. **Enter on a `code:` link opens it in the read-only viewer** (syntax-coloured by extension, landing on `#L` lines), like a dok. Lean: yes.
 2. **`O` becomes "take it out", everywhere** (viewer, a pane link, a Doks row, a yak row), opening a small menu: `e` editor at the line, `o` system open, `p` absolute path, `r` farm or repo path, `g` host link (GitHub, GitLab, Gitea). Lean: yes; none of them changes a yak, so no Shift tier is needed. Today `O` on a pane link is a duplicate of Enter, so it loses nothing.
@@ -160,4 +160,4 @@ moved: shaving -> shorn
 
 *linkplan-lead · kind: landed · commit: 2e2185f1f624d8fe255bc1e7e95257028ceddfd9 · source: 6f3a9b85dcfe78aad83b5175de3d07dcbf5887b5 · branch: main*
 
-landed: 2e2185f1 yaks-c3d0: code: links open in a read-only coloured viewer; O is the take-it-out menu (editor, system, paths, host link) everywhere; a missing commit degrades to one line
+landed: 2e2185f1 [yaks-c3d0](/yaks/yaks/c3/yaks-c3d0.md): code: links open in a read-only coloured viewer; O is the take-it-out menu (editor, system, paths, host link) everywhere; a missing commit degrades to one line

@@ -12,7 +12,7 @@ tags:
 - doks
 ---
 
-Part of yaks-0229 (scope agreed by Joel). `yaks attach <id> <dir>` fails with `error reading d: Is a directory`, so an agent that wants to attach a small code directory attaches a `.tgz` instead.
+Part of [yaks-0229](/yaks/yaks/02/yaks-0229.md) (scope agreed by Joel). `yaks attach <id> <dir>` fails with `error reading d: Is a directory`, so an agent that wants to attach a small code directory attaches a `.tgz` instead.
 
 ## Want
 
@@ -38,7 +38,7 @@ moved: hairy -> shaving
 
 Claim (yakherd `sources-triage`). Owner: worker `attach-2`. Scope: `yaks attach` of a directory, for yaks and for doks and session notes (`Farm::attach_many`, `attach_doc_many`, the `Attach` arm in `src/main.rs`), reusing the directory walk and limits from `src/sources.rs`. Expose that walk as a function; don't copy it.
 
-- Out of scope: the TUI (yaks-3329), the source layout, and the skip rules themselves, which `srccli-1` is changing in yaks-3da7. Call the walk; don't edit its skip list.
+- Out of scope: the TUI ([yaks-3329](/yaks/yaks/33/yaks-3329.md)), the source layout, and the skip rules themselves, which `srccli-1` is changing in [yaks-3da7](/yaks/yaks/3d/yaks-3da7.md). Call the walk; don't edit its skip list.
 - Evidence: the tests in the description, the gate, and a real run.
 
 #### 2026-11-17T21:44:32Z
@@ -57,7 +57,7 @@ verify: `cargo test -p yaks` -> PASS (exit 0)
 
 *attach-2*
 
-Decision: reuse the walk by making `sources::dir_files` `pub(crate)` (was private `fn dir_files`). One-word visibility change; body, skip list, dot-file rule and limits untouched, so `srccli-1`'s yaks-3da7 edits to that function merge cleanly (keep their body, keep the `pub(crate)`). Rejected: copying the walk (a second skip list), or splitting it out of `add_on` (it already is a function).
+Decision: reuse the walk by making `sources::dir_files` `pub(crate)` (was private `fn dir_files`). One-word visibility change; body, skip list, dot-file rule and limits untouched, so `srccli-1`'s [yaks-3da7](/yaks/yaks/3d/yaks-3da7.md) edits to that function merge cleanly (keep their body, keep the `pub(crate)`). Rejected: copying the walk (a second skip list), or splitting it out of `add_on` (it already is a function).
 
 Decision: a directory is passed to `Farm::attach_many`/`attach_doc_many` as files named `<dir>/<rel>` (no signature change); `store_attachments` makes the parent directories and writes one link per top-level directory (`store::attachment_dir_link`: `[proj/](<id>/proj/)`). Rejected: a new `attach_dir` method on Farm (duplicates lock, link and doc paths) and linking every file.
 
@@ -83,7 +83,7 @@ moved: shaving -> shorn
 
 *sources-triage · kind: landed · commit: 230f026eb568292ee9bae623baa16c4de599c20f · source: c1010b1c47fd06c98306590e9533ca3fa5882467 · branch: main*
 
-landed: 230f026e yaks-a57c: yaks attach <dir> stores a directory with its layout
+landed: 230f026e [yaks-a57c](/yaks/yaks/a5/yaks-a57c.md): yaks attach <dir> stores a directory with its layout
 
 #### 2026-11-17T22:20:48Z
 

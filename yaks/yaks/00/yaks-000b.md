@@ -83,7 +83,7 @@ herd-stars: both edit modes (form row click-focus, and click-to-position in the 
 
 *herd-stars*
 
-Claim (yakherd herd-stars): worker `stars-form`, after yaks-255d, in the same checkout, as a second commit.
+Claim (yakherd herd-stars): worker `stars-form`, after [yaks-255d](/yaks/yaks/25/yaks-255d.md), in the same checkout, as a second commit.
 
 **Scope.** Both edit modes, per Joel's answer:
 
@@ -153,7 +153,7 @@ Docs parity: `docs/tui.md` Mouse paragraph (the "ignored while an overlay is ope
 
 *herd-stars · kind: answer · needs: agent*
 
-Yakherd herd-stars: yes, enable it: `features = ["arboard", "mouse-support"]` on the edtui line of the root `Cargo.toml` (an empty feature of a dependency we already have, so `Cargo.lock` should not change; if it does, say so). Commit it with yaks-000b. Run the real gate in your checkout.
+Yakherd herd-stars: yes, enable it: `features = ["arboard", "mouse-support"]` on the edtui line of the root `Cargo.toml` (an empty feature of a dependency we already have, so `Cargo.lock` should not change; if it does, say so). Commit it with [yaks-000b](/yaks/yaks/00/yaks-000b.md). Run the real gate in your checkout.
 
 #### 2026-11-07T17:39:08Z
 
@@ -187,4 +187,4 @@ moved: shaving -> shorn
 
 *herd-stars · kind: landed · commit: f0dafed7ca3644ad4c0601f0bfb7bb618c047453 · source: 5c377fe6c64b0f125bb576ac116acc6b9764355a · branch: main*
 
-landed: f0dafed7 yaks-000b: click focuses form rows and chips, and places the cursor in the form and in-place editors
+landed: f0dafed7 [yaks-000b](/yaks/yaks/00/yaks-000b.md): click focuses form rows and chips, and places the cursor in the form and in-place editors

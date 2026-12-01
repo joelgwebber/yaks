@@ -17,11 +17,11 @@ Maybe it's just a skill thing, but it would be nice if there were a way for an a
 
 *delta-lead*
 
-Relationship to yaks-c061, and when to do it (coordinator delta-lead, 2026-10-05; Joel asked whether they are redundant and whether to do them sooner).
+Relationship to [yaks-c061](/yaks/yaks/c0/yaks-c061.md), and when to do it (coordinator delta-lead, 2026-10-05; Joel asked whether they are redundant and whether to do them sooner).
 
 ## Not redundant, but ordered: c061 first
-- yaks-c061 is about STATE: after a human answers, there is no findable "answered, pending agent pickup" state (a plain-note reply leaves `needs: human` set; an `answer` on a shorn yak drops out of both `inbox` and `next`). It is what lets anyone, human or agent, find an answer.
-- yaks-f313 is about WAITING: a command an agent can run in the background that returns when something is ready. It needs the state c061 defines to wait FOR. Without c061 it would wait on an inbox that does not contain what we need.
+- [yaks-c061](/yaks/yaks/c0/yaks-c061.md) is about STATE: after a human answers, there is no findable "answered, pending agent pickup" state (a plain-note reply leaves `needs: human` set; an `answer` on a shorn yak drops out of both `inbox` and `next`). It is what lets anyone, human or agent, find an answer.
+- [yaks-f313](/yaks/yaks/f3/yaks-f313.md) is about WAITING: a command an agent can run in the background that returns when something is ready. It needs the state c061 defines to wait FOR. Without c061 it would wait on an inbox that does not contain what we need.
 
 ## Why f313 is weak in Delta today
 - A worker does not block: it runs `yaks ask`, returns, and the coordinator wakes it with a message. The coordinator is the one that needs to notice an answer, and it notices by reading the yaks (this very round: Joel's answers sat uncommitted in his checkout; I found them by looking).
@@ -30,7 +30,7 @@ Relationship to yaks-c061, and when to do it (coordinator delta-lead, 2026-10-05
 
 ## Recommendation
 - Do c061 soon, in two slices. (1) No format change: `yaks inbox` marks a blocked yak whose latest note after the ask is from a different actor ("replied") and lists answered-but-untouched yaks since a time (`--answered --since`). Derived from notes, cheap. (2) The `needs: agent` flip is a design fork for Joel.
-- It pairs with the lanes work (yaks-7204): asks and answers that sit in another checkout need the same cross-checkout visibility.
+- It pairs with the lanes work ([yaks-7204](/yaks/yaks/72/yaks-7204.md)): asks and answers that sit in another checkout need the same cross-checkout visibility.
 - Leave f313 open and lower priority until c061 exists; when it does, `yaks wait [--for answers]` is a small command for harnesses that can run background tasks. In Delta the coordinator loop (check lanes and inbox, wake the worker) is the supported path.
 
 #### 2026-10-26T21:51:27Z
@@ -43,7 +43,7 @@ moved: hairy -> shaving
 
 *delta-lead*
 
-Claim (delta-lead, yakherd). Owner: `wait-1`. Design: the latest design note on yaks-33c8.
+Claim (delta-lead, yakherd). Owner: `wait-1`. Design: the latest design note on [yaks-33c8](/yaks/yaks/33/yaks-33c8.md).
 
 **Goal:** `yaks wait` blocks until the inbox has something for the given audience, then prints it and exits 0.
 
@@ -156,7 +156,7 @@ moved: shaving -> shorn
 
 *delta-lead*
 
-Landed (delta-lead, yakherd): `655dacf` fast-forwarded onto `main` (the base matched). Not pushed yet; it goes out with yaks-b75b.
+Landed (delta-lead, yakherd): `655dacf` fast-forwarded onto `main` (the base matched). Not pushed yet; it goes out with [yaks-b75b](/yaks/yaks/b7/yaks-b75b.md).
 
 - Gate re-run: 860 passed, 0 failed.
 - Reproduced with my own debug build on a throwaway farm: on an empty agent inbox, `wait --for agent --timeout 3s` exits 2 with the stderr line. With a background `answer` 2s later, the wait printed the inbox and exited 0 about 4s after it started. `--new` then timed out (exit 2), as expected.

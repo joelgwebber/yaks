@@ -11,7 +11,7 @@ tags:
 - tui
 ---
 
-Trying to follow a link like yaks-37da from within a doc gives `wiki/howto/yaks-37da: not in this farm`.
+Trying to follow a link like [yaks-37da](/yaks/yaks/37/yaks-37da.md) from within a doc gives `wiki/howto/yaks-37da: not in this farm`.
 Looks like it's trying to follow them as though they're relative resources, when yaks are absolute by definition.
 
 #### 2026-11-03T21:13:56Z
@@ -30,7 +30,7 @@ moved: hairy -> shaving
 
 *delta:starred-batch*
 
-Same bug as yaks-0e15, fixed there (yak ids in links are absolute; `Link::Yak`).
+Same bug as [yaks-0e15](/yaks/yaks/0e/yaks-0e15.md), fixed there (yak ids in links are absolute; `Link::Yak`).
 
 #### 2026-11-03T21:20:56Z
 

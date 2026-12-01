@@ -13,7 +13,7 @@ tags:
 - tui
 ---
 
-Phase 3, second half, of [the design](/doks/design/tui-model.md#1-rows-and-views); implements yaks-f1e6: the Sheds tab becomes an ordinary tree view. Each actor is a collapsible root row; its children are the yaks it touched (working, asking, then recent, as `Shed::rows` orders them). The tab's own cursors, key handlers and list renderer go.
+Phase 3, second half, of [the design](/doks/design/tui-model.md#1-rows-and-views); implements [yaks-f1e6](/yaks/yaks/f1/yaks-f1e6.md): the Sheds tab becomes an ordinary tree view. Each actor is a collapsible root row; its children are the yaks it touched (working, asking, then recent, as `Shed::rows` orders them). The tab's own cursors, key handlers and list renderer go.
 
 #### 2026-11-03T04:24:11Z
 
@@ -41,7 +41,7 @@ Roots are collapsible with the existing `collapsed` set and `Space`, keyed by a 
   - `l`/`Enter` open the pane;
   - `y` copies the shed name;
   - `r` rescans.
-- Yak rows get every yak key, `U`/`W` included (yaks-f1e6's complaint).
+- Yak rows get every yak key, `U`/`W` included ([yaks-f1e6](/yaks/yaks/f1/yaks-f1e6.md)'s complaint).
 
 **Delete.** `ShedsTab.cursor`, `.line`, `.list_offset`, `.offset`; `move_shed`, `move_shed_yak`, `selected_shed_yak`, `open_shed_yak`, `render_sheds_list`; the shed-detail yak cursor. Keep the snapshot, the scan plumbing, `busy()` and the count.
 
@@ -66,7 +66,7 @@ Roots are collapsible with the existing `collapsed` set and `Space`, keyed by a 
 
 *sheds-2*
 
-Start: Tue Nov  3 04:27:48 UTC 2026; yaks path: /home/user/.local/share/yaks/farms/yaks-b0f8dcf9/.yaks/yaks/yaks/yaks-c354.md; top-level /home/user/yaks-5; 50af0a9 yaks-be65: row kinds (yak, document); the Wiki becomes a flat view of document rows
+Start: Tue Nov  3 04:27:48 UTC 2026; yaks path: /home/user/.local/share/yaks/farms/yaks-b0f8dcf9/.yaks/yaks/yaks/yaks-c354.md; top-level /home/user/yaks-5; 50af0a9 [yaks-be65](/yaks/yaks/be/yaks-be65.md): row kinds (yak, document); the Wiki becomes a flat view of document rows
 
 [sheds-tree-headless](yaks-c354/sheds-tree-headless.txt)
 
@@ -177,7 +177,7 @@ source: 074f09c250c63bd45a730848b1224712c03fd635
 branch: main
 ---
 
-landed: 200d48fa yaks-c354: Sheds becomes a tree view (actor roots, touched yaks as yak rows)
+landed: 200d48fa [yaks-c354](/yaks/yaks/c3/yaks-c354.md): Sheds becomes a tree view (actor roots, touched yaks as yak rows)
 
 #### 2026-11-03T04:46:15Z
 

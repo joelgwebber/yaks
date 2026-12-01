@@ -14,7 +14,7 @@ tags:
 - doks
 ---
 
-Layer 5. Joel (2026-11-01): reminders often want extra data (a link to the plumber's page), and recurring yaks are useful beyond Hearth: maintenance, weekly metric checks. Starting idea: a yak that regrows on a schedule. Needs the field model (yaks-8384).
+Layer 5. Joel (2026-11-01): reminders often want extra data (a link to the plumber's page), and recurring yaks are useful beyond Hearth: maintenance, weekly metric checks. Starting idea: a yak that regrows on a schedule. Needs the field model ([yaks-8384](/yaks/yaks/83/yaks-8384.md)).
 
 #### 2026-11-01T22:26:46Z
 
@@ -34,7 +34,7 @@ moved: hairy -> shaving
 
 ## Proposal: due dates and recurring yaks (layer 5)
 
-Both use the field model (yaks-1f34), so neither needs a new file format: they are two schema-described yak fields plus one command. Nothing runs on a clock inside yaks. A harness (Hearth, cron, a TUI tick) calls `yaks regrow-due` when it likes; yaks only answers "what is due" and "regrow what is due".
+Both use the field model ([yaks-1f34](/yaks/yaks/1f/yaks-1f34.md)), so neither needs a new file format: they are two schema-described yak fields plus one command. Nothing runs on a clock inside yaks. A harness (Hearth, cron, a TUI tick) calls `yaks regrow-due` when it likes; yaks only answers "what is due" and "regrow what is due".
 
 ### Fields (declared in `schemas/yak.md`, checked by doctor)
 
@@ -56,7 +56,7 @@ Both use the field model (yaks-1f34), so neither needs a new file format: they a
 ### Rejected
 
 - **A new yak per occurrence (copying the template):** it multiplies yaks and scatters the history.
-- **A daemon inside yaks:** the clock belongs to the harness, as decided on yaks-44b3.
+- **A daemon inside yaks:** the clock belongs to the harness, as decided on [yaks-44b3](/yaks/yaks/44/yaks-44b3.md).
 
 Implementation would be one worker-sized yak once the ask below is answered: fields in `schemas/yak.md`, `list --due`, overdue rendering, `regrow-due`, and docs.
 
@@ -95,13 +95,13 @@ kind: pickup
 
 picked up
 
-Decision (Joel, 2026-11-01): all three leans. One yak regrows (its history accumulates); the clock lives outside yaks (`yaks regrow-due` is idempotent and called by a harness, cron, or the TUI on load and each sync tick); schedules are ISO 8601 durations only. Implementation is yaks-9cc1's child, below.
+Decision (Joel, 2026-11-01): all three leans. One yak regrows (its history accumulates); the clock lives outside yaks (`yaks regrow-due` is idempotent and called by a harness, cron, or the TUI on load and each sync tick); schedules are ISO 8601 durations only. Implementation is [yaks-9cc1](/yaks/yaks/9c/yaks-9cc1.md)'s child, below.
 
 #### 2026-11-02T01:29:27Z
 
 *delta:farm-wiki*
 
-Implemented by yaks-2fc5 (landed 7560285).
+Implemented by [yaks-2fc5](/yaks/yaks/2f/yaks-2fc5.md) (landed 7560285).
 
 #### 2026-11-02T01:29:28Z
 

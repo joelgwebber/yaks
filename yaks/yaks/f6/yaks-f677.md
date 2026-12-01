@@ -12,12 +12,12 @@ tags:
 
 Joel starred 13 yaks on 2026-11-03 to address together. This yak groups them; each child ships on its own.
 
-- Doc links and images: yaks-0e15, yaks-d0b0 (same bug), yaks-c5d7, yaks-91d9
-- Detail cursor and navigation: yaks-fc9e, yaks-aec7
-- Filtering: yaks-b608
-- Sheds tab: yaks-58f0, yaks-efc0, yaks-cc2a
-- Editor: yaks-907a
-- Design first: yaks-7c6e (key bindings), yaks-000b (mouse)
+- Doc links and images: [yaks-0e15](/yaks/yaks/0e/yaks-0e15.md), [yaks-d0b0](/yaks/yaks/d0/yaks-d0b0.md) (same bug), [yaks-c5d7](/yaks/yaks/c5/yaks-c5d7.md), [yaks-91d9](/yaks/yaks/91/yaks-91d9.md)
+- Detail cursor and navigation: [yaks-fc9e](/yaks/yaks/fc/yaks-fc9e.md), [yaks-aec7](/yaks/yaks/ae/yaks-aec7.md)
+- Filtering: [yaks-b608](/yaks/yaks/b6/yaks-b608.md)
+- Sheds tab: [yaks-58f0](/yaks/yaks/58/yaks-58f0.md), [yaks-efc0](/yaks/yaks/ef/yaks-efc0.md), [yaks-cc2a](/yaks/yaks/cc/yaks-cc2a.md)
+- Editor: [yaks-907a](/yaks/yaks/90/yaks-907a.md)
+- Design first: [yaks-7c6e](/yaks/yaks/7c/yaks-7c6e.md) (key bindings), [yaks-000b](/yaks/yaks/00/yaks-000b.md) (mouse)
 
 #### 2026-11-03T21:13:55Z
 
@@ -38,12 +38,12 @@ moved: hairy -> shaving
 
 Progress (delta:starred-batch), on local `main`, not pushed:
 
-- Shorn, with evidence on each: yaks-0e15, yaks-d0b0, yaks-91d9, yaks-c5d7, yaks-b608, yaks-58f0, yaks-efc0, yaks-cc2a, yaks-aec7, yaks-fc9e.
-- yaks-000b: wheel and sideways-wheel done; one question asked (click in edit mode).
-- yaks-7c6e: design page [TUI keys](/doks/design/tui-keys.md) and a six-part ask; `J`/`K` in Wiki pages fixed.
-- yaks-907a: the pause is the per-change commit; now waits on yaks-7058.
+- Shorn, with evidence on each: [yaks-0e15](/yaks/yaks/0e/yaks-0e15.md), [yaks-d0b0](/yaks/yaks/d0/yaks-d0b0.md), [yaks-91d9](/yaks/yaks/91/yaks-91d9.md), [yaks-c5d7](/yaks/yaks/c5/yaks-c5d7.md), [yaks-b608](/yaks/yaks/b6/yaks-b608.md), [yaks-58f0](/yaks/yaks/58/yaks-58f0.md), [yaks-efc0](/yaks/yaks/ef/yaks-efc0.md), [yaks-cc2a](/yaks/yaks/cc/yaks-cc2a.md), [yaks-aec7](/yaks/yaks/ae/yaks-aec7.md), [yaks-fc9e](/yaks/yaks/fc/yaks-fc9e.md).
+- [yaks-000b](/yaks/yaks/00/yaks-000b.md): wheel and sideways-wheel done; one question asked (click in edit mode).
+- [yaks-7c6e](/yaks/yaks/7c/yaks-7c6e.md): design page [TUI keys](/doks/design/tui-keys.md) and a six-part ask; `J`/`K` in Wiki pages fixed.
+- [yaks-907a](/yaks/yaks/90/yaks-907a.md): the pause is the per-change commit; now waits on [yaks-7058](/yaks/yaks/70/yaks-7058.md).
 
-Commits: 7e67170, d3aa34a, c83fdab, f9ea808, 2ba1622, dab80e4, on top of upstream `c98d7e3` (rebased; the earlier yaks-ec00 work is 2075608). Gate: 1098 tests pass. Installed with `cargo install --path .`.
+Commits: 7e67170, d3aa34a, c83fdab, f9ea808, 2ba1622, dab80e4, on top of upstream `c98d7e3` (rebased; the earlier [yaks-ec00](/yaks/yaks/ec/yaks-ec00.md) work is 2075608). Gate: 1098 tests pass. Installed with `cargo install --path .`.
 
 #### 2026-11-06T22:49:16Z
 

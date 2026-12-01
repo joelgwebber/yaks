@@ -32,7 +32,7 @@ Adopted into `yaks-039b` under `yaks-d3ad` (2026-10-31): the git/Delta shed disc
 
 *sheds-1*
 
-Obsolete (sheds-1): yaks-d3ad deleted the flaky test (`inspecting_a_shed_changes_nothing_in_it`) with the git-discovery code it tested. For the yakherd to slaughter.
+Obsolete (sheds-1): [yaks-d3ad](/yaks/yaks/d3/yaks-d3ad.md) deleted the flaky test (`inspecting_a_shed_changes_nothing_in_it`) with the git-discovery code it tested. For the yakherd to slaughter.
 
 #### 2026-10-31T16:52:21Z
 

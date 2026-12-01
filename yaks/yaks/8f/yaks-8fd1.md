@@ -13,11 +13,11 @@ tags:
 - cli
 ---
 
-The deferred half of yaks-faf2. That yak was shorn as a documented headless-Chrome recipe, on two grounds: yaks is one self-contained binary, and a pure-Rust rasterizer drew our color emoji as tofu. Neither holds now: yaks already embeds the rasterizer (toque's `png` feature, `resvg`) and its own fonts (yaks-4e9c), and yaks-4f4d widens the glyph coverage. faf2's note deferred "a pure-Rust `yaks render` if emoji-capable rasterization ever lands"; this is that.
+The deferred half of [yaks-faf2](/yaks/yaks/fa/yaks-faf2.md). That yak was shorn as a documented headless-Chrome recipe, on two grounds: yaks is one self-contained binary, and a pure-Rust rasterizer drew our color emoji as tofu. Neither holds now: yaks already embeds the rasterizer (toque's `png` feature, `resvg`) and its own fonts ([yaks-4e9c](/yaks/yaks/4e/yaks-4e9c.md)), and [yaks-4f4d](/yaks/yaks/4f/yaks-4f4d.md) widens the glyph coverage. faf2's note deferred "a pure-Rust `yaks render` if emoji-capable rasterization ever lands"; this is that.
 
 ## The gap
 
-An agent whose file tools only read in-project paths cannot look at a docshot or an attached SVG without leaving the binary: run headless Chrome into a gitignored dir, then copy the PNG somewhere readable. The rasterizer is already in the binary, but only the TUI's image viewer reaches it. Seen while landing yaks-0370: the render was checked by writing a throwaway example binary that called `toque::svg_to_png`.
+An agent whose file tools only read in-project paths cannot look at a docshot or an attached SVG without leaving the binary: run headless Chrome into a gitignored dir, then copy the PNG somewhere readable. The rasterizer is already in the binary, but only the TUI's image viewer reaches it. Seen while landing [yaks-0370](/yaks/yaks/03/yaks-0370.md): the render was checked by writing a throwaway example binary that called `toque::svg_to_png`.
 
 ## Proposal
 
@@ -31,7 +31,7 @@ The Chrome recipe in `docs/tui.md` stays for the one thing it does better: a pix
 
 ## Depends on
 
-yaks-4f4d: until the subset covers the emoji and box-drawing corners our frames use, a rendered frame has holes (a blank tab icon, no italic) and the helper would mislead more than the browser does.
+[yaks-4f4d](/yaks/yaks/4f/yaks-4f4d.md): until the subset covers the emoji and box-drawing corners our frames use, a rendered frame has holes (a blank tab icon, no italic) and the helper would mislead more than the browser does.
 
 ## Done when
 
@@ -47,7 +47,7 @@ moved: hairy -> shaving
 
 *herd-stars*
 
-Claim (yakherd herd-stars): worker after yaks-4f4d lands in toque. Open points decided by the yakherd (reversible; Joel can overrule):
+Claim (yakherd herd-stars): worker after [yaks-4f4d](/yaks/yaks/4f/yaks-4f4d.md) lands in toque. Open points decided by the yakherd (reversible; Joel can overrule):
 
 - **Default output:** `<stem>.png` in the current directory (where an agent's file tools can read it), printed on stdout; `-o <png>` overrides; `-o -` writes to stdout. Rejected: beside the input (would write into the farm for an attachment) and a gitignored dir (needs a project to know about it).
 - **`--scale <n>`** (default 2, as the Chrome recipe uses, since a 1x frame is small for a vision model), via toque's new scaled rasterizer.
@@ -58,7 +58,7 @@ Claim (yakherd herd-stars): worker after yaks-4f4d lands in toque. Open points d
 
 *herd-stars*
 
-Done by herd-stars in `cddd0bcd`: `yaks render <svg> [-o <png>] [--scale N]` ([src/render.rs](code:src/render.rs@cddd0bcd)), on toque `4fdb374` (yaks-4f4d's fonts).
+Done by herd-stars in `cddd0bcd`: `yaks render <svg> [-o <png>] [--scale N]` ([src/render.rs](code:src/render.rs@cddd0bcd)), on toque `4fdb374` ([yaks-4f4d](/yaks/yaks/4f/yaks-4f4d.md)'s fonts).
 
 - `<svg>` is a file path, else a farm path or an attachment link; no farm needed for a plain file. Default output `<stem>.png` in the current directory, `-o -` stdout, `--scale` 2 by default (decisions in the claim note above).
 - The TUI's svg cache generation is bumped (`SVG_RENDER_GEN` 2), so PNGs cached with the old fonts are not served.

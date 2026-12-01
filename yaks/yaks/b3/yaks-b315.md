@@ -15,7 +15,7 @@ tags:
 
 #### 2026-08-20T18:47:43Z
 
-Starting. Porting the shared filter surface + query commands to match Python (yaklib/filter.py FilterSpec + yaklib/deps.py ready/tangled). Plan: a FilterSpec applied to a loaded task set (status/type/priority/label/search/ready/tangled/parent-of, AND across dimensions / OR within), wired into list; plus tangled, search, stats commands. --json deferred to the parity yak (yaks-5ef5).
+Starting. Porting the shared filter surface + query commands to match Python (yaklib/filter.py FilterSpec + yaklib/deps.py ready/tangled). Plan: a FilterSpec applied to a loaded task set (status/type/priority/label/search/ready/tangled/parent-of, AND across dimensions / OR within), wired into list; plus tangled, search, stats commands. --json deferred to the parity yak ([yaks-5ef5](/yaks/yaks/5e/yaks-5ef5.md)).
 
 #### 2026-08-20T18:54:20Z
 

@@ -27,7 +27,7 @@ moved: hairy -> shaving
 
 *herd-files*
 
-Claim (herd-files): worker rdok-1 (Sonnet), base 5d8a524c. Scope: src/release.rs (a renderer for the changes block reusing the report), `ReleaseCmd::Dok` in src/main.rs, a `release` dok schema written on first use (or via `dok define` machinery), `yaks check` flagging a stale block (src/check.rs), docs + the yaks-coordinating skill's release step + RELEASING.md. Out of scope: CHANGELOG.md (yaks-7278). Evidence: tests; a real `yaks release dok v0.0.40` and an unreleased one on this farm, rendered in the TUI headless. Judge: herd-files.
+Claim (herd-files): worker rdok-1 (Sonnet), base 5d8a524c. Scope: src/release.rs (a renderer for the changes block reusing the report), `ReleaseCmd::Dok` in src/main.rs, a `release` dok schema written on first use (or via `dok define` machinery), `yaks check` flagging a stale block (src/check.rs), docs + the yaks-coordinating skill's release step + RELEASING.md. Out of scope: CHANGELOG.md ([yaks-7278](/yaks/yaks/72/yaks-7278.md)). Evidence: tests; a real `yaks release dok v0.0.40` and an unreleased one on this farm, rendered in the TUI headless. Judge: herd-files.
 
 [rdok-dryrun-v0.0.40](yaks-c708/rdok-dryrun-v0.0.40.txt "yaks release dok v0.0.40 --dry-run on this farm")
 
@@ -99,7 +99,7 @@ moved: shaving -> shorn
 
 *herd-files · kind: landed · commit: e1cf16c17b95e0ef6eca65075b70f6ce672be931 · source: ee9788ffdaeb5d09c73a2892a5a356dfebfe922f · branch: main*
 
-landed: [e1cf16c1](https://github.com/joelgwebber/yaks/commit/e1cf16c17b95e0ef6eca65075b70f6ce672be931) yaks-c708: yaks release dok writes doks/releases/<version>.md with a generated changes block; check flags a stale block
+landed: [e1cf16c1](https://github.com/joelgwebber/yaks/commit/e1cf16c17b95e0ef6eca65075b70f6ce672be931) [yaks-c708](/yaks/yaks/c7/yaks-c708.md): yaks release dok writes doks/releases/<version>.md with a generated changes block; check flags a stale block
 
 [release-dok-frame](yaks-c708/release-dok-frame.txt "Coordinator's run: the real doks/releases/v0.0.41.md in the TUI (headlines kept across a rerun; the block's HTML comment markers show literally, filed as a follow-up)")
 
@@ -107,4 +107,4 @@ landed: [e1cf16c1](https://github.com/joelgwebber/yaks/commit/e1cf16c17b95e0ef6e
 
 *herd-files*
 
-Landed e1cf16c1 (herd-files) + f6494008 (docs/tui.md: dok names may hold a dot). Reproduced: `yaks release dok v0.0.41` wrote the real [/doks/releases/v0.0.41.md](/doks/releases/v0.0.41.md); I replaced the placeholder with headlines; a rerun said 'Already up to date' and kept them; `yaks check` reports no stale release. Gate on the landed tree: fmt clean, 1565 passed, 0 failed. Follow-up filed: yaks-6554 (TUI shows the block's HTML comment markers).
+Landed e1cf16c1 (herd-files) + f6494008 (docs/tui.md: dok names may hold a dot). Reproduced: `yaks release dok v0.0.41` wrote the real [/doks/releases/v0.0.41.md](/doks/releases/v0.0.41.md); I replaced the placeholder with headlines; a rerun said 'Already up to date' and kept them; `yaks check` reports no stale release. Gate on the landed tree: fmt clean, 1565 passed, 0 failed. Follow-up filed: [yaks-6554](/yaks/yaks/65/yaks-6554.md) (TUI shows the block's HTML comment markers).

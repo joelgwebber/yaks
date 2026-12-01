@@ -21,9 +21,9 @@ moved: hairy -> shaving
 
 *delta:Delta :Yaks (cont'd)*
 
-Claim (coordinator). Owner: notes-1. Decided by Joel (2026-10-09, "SGTM" on dedupe-1's recommendation in yaks-5138): `yaks sheds` counts a created yak's notes as new notes, so its `farm:` line agrees with `yaks changes`.
+Claim (coordinator). Owner: notes-1. Decided by Joel (2026-10-09, "SGTM" on dedupe-1's recommendation in [yaks-5138](/yaks/yaks/51/yaks-5138.md)): `yaks sheds` counts a created yak's notes as new notes, so its `farm:` line agrees with `yaks changes`.
 
-Change: in `sheds::compare_farms`, drop the `else` that skips a created yak's notes (count `c.notes.len()` for added yaks too), update the doc comment, update every test assertion that encoded the old rule (yaks-5138's report names `changes_lists_one_shed_per_yak_with_actors`), and the docs that describe `sheds`' notes count (docs/cli.md sheds row says "yaks with new notes (count)"; check README.md and the yaks skill row for any wording that the change makes wrong).
+Change: in `sheds::compare_farms`, drop the `else` that skips a created yak's notes (count `c.notes.len()` for added yaks too), update the doc comment, update every test assertion that encoded the old rule ([yaks-5138](/yaks/yaks/51/yaks-5138.md)'s report names `changes_lists_one_shed_per_yak_with_actors`), and the docs that describe `sheds`' notes count (docs/cli.md sheds row says "yaks with new notes (count)"; check README.md and the yaks skill row for any wording that the change makes wrong).
 
 Scope: src/sheds.rs (compare_farms and tests only), tests/changes.rs if it asserts the old count, docs. Out of scope: everything else; another worker is editing Shed/name/resolve in src/sheds.rs right now, so touch only compare_farms and the test assertions.
 

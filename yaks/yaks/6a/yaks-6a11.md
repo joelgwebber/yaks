@@ -185,7 +185,7 @@ commit: 7f78a28c82f9f04486208814cdbfacaf3d08d937
 branch: main
 ---
 
-landed: 7f78a28 yaks-4cd7, yaks-6a11: fence-aware note boundaries; note metadata (key: value lines under the marker, c (recorded by hand: landed with a yaks binary from before `yaks-735a`)
+landed: 7f78a28 [yaks-4cd7](/yaks/yaks/4c/yaks-4cd7.md), [yaks-6a11](/yaks/yaks/6a/yaks-6a11.md): fence-aware note boundaries; note metadata (key: value lines under the marker, c (recorded by hand: landed with a yaks binary from before `yaks-735a`)
 
 #### 2026-10-31T17:24:20Z
 
@@ -196,4 +196,4 @@ commit: 1dfb324a06776fee6fa2aac4210e2da3a57d9f9c
 branch: main
 ---
 
-landed (rebased onto `c2b640f`, your checkout's `main`): 1dfb324 yaks-4cd7, yaks-6a11: fence-aware note boundaries; note metadata (key: value lines under t (was `7f78a28`)
+landed (rebased onto `c2b640f`, your checkout's `main`): 1dfb324 [yaks-4cd7](/yaks/yaks/4c/yaks-4cd7.md), [yaks-6a11](/yaks/yaks/6a/yaks-6a11.md): fence-aware note boundaries; note metadata (key: value lines under t (was `7f78a28`)

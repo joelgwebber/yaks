@@ -1,6 +1,6 @@
 # yaks-683f design: draft preservation for edit surfaces
 
-Scout: design-scout, 2026-09-23. Builds on yaks-275f (shorn), which added a
+Scout: design-scout, 2026-09-23. Builds on [yaks-275f](/yaks/yaks/27/yaks-275f.md) (shorn), which added a
 `Discard changes? (y/N)` confirm on dirty cancel (`App::request_cancel`,
 `App.dirty_cancel`, `ConfirmAction::DiscardEdit`, `form_is_dirty`, in
 `src/tui/handlers.rs`). 275f protects against a *mis-keyed* cancel. It does not
@@ -28,7 +28,7 @@ features then share one definition of "work worth protecting".
   is keyed by where it would land. `c` under yak X offers X's pending create
   draft. `c` at root offers the root one. Only one create draft per parent
   (no list of drafts in P1).
-- **Id renames** (herd move, yaks-71d1) orphan a draft. That's acceptable: the
+- **Id renames** (herd move, [yaks-71d1](/yaks/yaks/71/yaks-71d1.md)) orphan a draft. That's acceptable: the
   orphan is still listed in the P3 drafts picker, and the GC below removes it.
 
 ## 3. Storage

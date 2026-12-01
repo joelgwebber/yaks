@@ -89,4 +89,4 @@ moved: shaving -> shorn
 
 *herd-unlock · kind: landed · commit: e000502520e7002c2656f594a5e03be37714690a · source: 173c48833ea6f0c8fcadcbc4e09666d620256138 · branch: main*
 
-landed: e0005025 yaks-6a05: hoist is_multi_herd out of the per-row list render loop; add keystroke bench
+landed: e0005025 [yaks-6a05](/yaks/yaks/6a/yaks-6a05.md): hoist is_multi_herd out of the per-row list render loop; add keystroke bench

@@ -224,9 +224,9 @@ Every yak reference before is there after; the doks that only mentioned the id i
 
 ## TUI on the migrated clone
 
-- `tui-yak.svg`: yaks-7e32 detail; `Modified: 3h ago` from the index (the mechanical commits did not move it).
-- `tui-yak-links.svg`: yaks-1c89; `yaks-44b3`, a bare mention before, is a link.
-- `tui-dok.svg`: `doks/design/one-document-model.md`; "Tracked by yaks-7e32", a bare mention before, is a link.
+- `tui-yak.svg`: [yaks-7e32](/yaks/yaks/7e/yaks-7e32.md) detail; `Modified: 3h ago` from the index (the mechanical commits did not move it).
+- `tui-yak-links.svg`: [yaks-1c89](/yaks/yaks/1c/yaks-1c89.md); `yaks-44b3`, a bare mention before, is a link.
+- `tui-dok.svg`: `doks/design/one-document-model.md`; "Tracked by [yaks-7e32](/yaks/yaks/7e/yaks-7e32.md)", a bare mention before, is a link.
 - `tui-all.svg`: All, newest first: the same order as `list --sort modified`.
 
 ![yak with converted links](tui-yak-links.png)

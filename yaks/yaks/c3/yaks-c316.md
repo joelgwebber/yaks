@@ -12,7 +12,7 @@ tags:
 - design
 ---
 
-From yaks-3f35, items 6 and 7.
+From [yaks-3f35](/yaks/yaks/3f/yaks-3f35.md), items 6 and 7.
 
 ## Dates (item 6)
 

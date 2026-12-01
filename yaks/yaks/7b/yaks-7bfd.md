@@ -24,7 +24,7 @@ moved: hairy -> shaving
 
 *delta:herd-dirs*
 
-Done by the yakherd: d138472. A top-level committed in-tree `.yaks/` in a repository whose farm branch has a worktree elsewhere resolves to that worktree, with one stderr warning naming the stale copy; `YAKS_DIR`, the farm worktree itself and nested farms (fixtures) are untouched. The preflight/land half (a worker commit touching `.yaks/` under a branch farm) is in `yaks land` (exit 7, yaks-e5fb).
+Done by the yakherd: d138472. A top-level committed in-tree `.yaks/` in a repository whose farm branch has a worktree elsewhere resolves to that worktree, with one stderr warning naming the stale copy; `YAKS_DIR`, the farm worktree itself and nested farms (fixtures) are untouched. The preflight/land half (a worker commit touching `.yaks/` under a branch farm) is in `yaks land` (exit 7, [yaks-e5fb](/yaks/yaks/e5/yaks-e5fb.md)).
 
 Evidence: unit test `a_committed_in_tree_copy_beside_a_farm_branch_worktree_is_stale` (old worktree + its .yaks/ subdir redirect; farm worktree, YAKS_DIR and a repo with no farm-branch worktree are not). Real run: a worktree of this repo at 98d3f48~1 (pre-migration, `live_branch:` line removed so only the new rule applies) -> `yaks path` printed the warning and resolved to ~/.local/share/yaks/farms/yaks-539d3edb/.yaks. Full gate green (20 suites).
 

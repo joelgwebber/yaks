@@ -19,7 +19,7 @@ description: Survey of changelog tools (Keep a Changelog, Changesets, towncrier,
 
 # Changelogs: how existing tools do it, and what yaks can take
 
-Read on 2026-11-21 for [yaks-a4d8](/yaks/yaks/yaks-a4d8.md). Joel asked whether yaks should adopt an existing changelog tool, fed from yak history, or build one in, and how a changelog could lead a reader into the farm's deeper context. The decision this research led to is in [the changelog design](/doks/design/changelog.md); this dok keeps the survey and the evidence.
+Read on 2026-11-21 for [yaks-a4d8](/yaks/yaks/a4/yaks-a4d8.md). Joel asked whether yaks should adopt an existing changelog tool, fed from yak history, or build one in, and how a changelog could lead a reader into the farm's deeper context. The decision this research led to is in [the changelog design](/doks/design/changelog.md); this dok keeps the survey and the evidence.
 
 ## In one paragraph
 
@@ -71,7 +71,7 @@ What none of them has, and yaks does: each entry links a yak, and the yak links 
 
 ## This repository's own history
 
-Counted on 2026-11-21 over the code branch's tags (`v0.0.1` 2026-08-23 to `v0.0.40`): no tag message says anything ("Bump version to 0.0.N"), and there is no `CHANGELOG.md`. What each release contained was written by hand into its release yak (yaks-bdec: "Contents since v0.0.30: yaks-be20, yaks-0370, …"). A scheduled "Write the release notes" yak, yaks-0d7c, was slaughtered undone.
+Counted on 2026-11-21 over the code branch's tags (`v0.0.1` 2026-08-23 to `v0.0.40`): no tag message says anything ("Bump version to 0.0.N"), and there is no `CHANGELOG.md`. What each release contained was written by hand into its release yak ([yaks-bdec](/yaks/yaks/bd/yaks-bdec.md): "Contents since v0.0.30: [yaks-be20](/yaks/yaks/be/yaks-be20.md), [yaks-0370](/yaks/yaks/03/yaks-0370.md), …"). A scheduled "Write the release notes" yak, [yaks-0d7c](/yaks/yaks/0d/yaks-0d7c.md), was slaughtered undone.
 
 Commits naming a yak in their subject, per release range:
 
@@ -83,7 +83,7 @@ So computing membership from commit messages works for almost all of the history
 
 ## Images at a commit, through LFS
 
-Joel asked whether a changelog or dok can show an image as it was at a commit when the farm stores images in Git LFS. It can, locally and on GitHub. The probe is attached to yaks-a4d8 as [lfs-probe.md](/yaks/yaks/yaks-a4d8/lfs-probe.md):
+Joel asked whether a changelog or dok can show an image as it was at a commit when the farm stores images in Git LFS. It can, locally and on GitHub. The probe is attached to [yaks-a4d8](/yaks/yaks/a4/yaks-a4d8.md) as [lfs-probe.md](/yaks/yaks/a4/yaks-a4d8/lfs-probe.md):
 
 - Locally, `git show <rev>:<path>` returns the 131-byte LFS pointer; `git cat-file -p <rev>:<path> | git lfs smudge -- <path>` returns the image. yaks' `@rev` reader runs `git show`, so it needs the smudge step.
 - On GitHub, `github.com/<owner>/<repo>/raw/<sha>/<path>` and `media.githubusercontent.com/media/<owner>/<repo>/<sha>/<path>` serve the image at that commit (200, `image/png`, full size); `raw.githubusercontent.com/<owner>/<repo>/<sha>/<path>` serves the pointer.

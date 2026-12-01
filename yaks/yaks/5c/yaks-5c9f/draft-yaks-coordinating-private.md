@@ -17,7 +17,7 @@ farm itself, `l` a symlink, `-` a pointer file). It is
 kept out of git with `.git/info/exclude`; a worktree OUTSIDE the repo tree needs the pointer or
 `ln -s <repo>/.yaks <worktree>/.yaks`. `yaks merge` consolidates separate farms.
 **Hazard:** the walk-up has no stop at the git top-level, so a checkout that lacks the farm
-for any reason reads and WRITES whatever farm sits above it. This is being changed (yaks-b4dc):
+for any reason reads and WRITES whatever farm sits above it. This is being changed ([yaks-b4dc](/yaks/yaks/b4/yaks-b4dc.md)):
 discovery will stop at the git top-level unless a `.yaks` pointer file or `YAKS_DIR` names the
 farm, and `yaks init --mode private` will write that pointer. Until then the walk-up applies, so
 check which farm you are in before the first write.
@@ -35,7 +35,7 @@ only the nudge. Do not chase the worker with edits to its yak while it is runnin
 ## One writer per yak
 Writes to DIFFERENT yaks are safe at any concurrency. Concurrent updates to the SAME yak can
 silently drop a note, because the update is a read-modify-write with no lock (32 parallel
-writers lost 4 of 800 notes; yaks-800d). **An append is a write**: `yaks update --note`
+writers lost 4 of 800 notes; [yaks-800d](/yaks/yaks/80/yaks-800d.md)). **An append is a write**: `yaks update --note`
 rewrites the whole file: two writers read the same version, the second rename replaces the first
 writer's note, nothing reports an error and the file stays valid. "It only appends" does not make
 two writers safe. So no yak has two writers, and the coordinator does not write a yak a worker is actively using.

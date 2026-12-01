@@ -16,4 +16,4 @@ yaks export [filters] --json emits full yaks (frontmatter + body + status); yaks
 
 *herd-unify*
 
-Graduated from yaks-da00 (CLI restructure, done) to the top level by `herd-unify`: it's a feature of its own. With the document substrate and the JSON contract (yaks-e3b1, `yaks api` contract 1), an export can be the contract shapes of any kind, and an import can rename colliding ids through `relocate::run` as the sync clash repair does.
+Graduated from [yaks-da00](/yaks/yaks/da/yaks-da00.md) (CLI restructure, done) to the top level by `herd-unify`: it's a feature of its own. With the document substrate and the JSON contract ([yaks-e3b1](/yaks/yaks/e3/yaks-e3b1.md), `yaks api` contract 1), an export can be the contract shapes of any kind, and an import can rename colliding ids through `relocate::run` as the sync clash repair does.

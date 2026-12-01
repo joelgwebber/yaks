@@ -15,13 +15,13 @@ tags:
 
 Section 6 of [the design](/doks/design/one-document-model.md#6-fields-schemas-and-tags): a `Document` (path, kind, `Fields`, body) as the one representation, with `Task` a typed view over its `Fields`. One parser, one writer, one quoting policy (`store::write::needs_quotes` vs `fields::plain_safe` today), one key order. The merge driver, JSON and filter read through it.
 
-Gates: load and save every file of a copy of this farm with **zero diff** (no byte changes until schema 11); TUI startup bench at 10k yaks no slower (yaks-e61e). Builds on yaks-8384's model. Needs a design pass by the coordinator before delegating: the `Task` API surface and the fast path.
+Gates: load and save every file of a copy of this farm with **zero diff** (no byte changes until schema 11); TUI startup bench at 10k yaks no slower ([yaks-e61e](/yaks/yaks/e6/yaks-e61e.md)). Builds on [yaks-8384](/yaks/yaks/83/yaks-8384.md)'s model. Needs a design pass by the coordinator before delegating: the `Task` API surface and the fast path.
 
 #### 2026-11-27T02:43:23Z
 
 *herd-unify*
 
-Design pass (yakherd `herd-unify`, 2026-11-27), before delegating. Waits for yaks-3b08 to land: both rewrite large parts of `farm.rs`.
+Design pass (yakherd `herd-unify`, 2026-11-27), before delegating. Waits for [yaks-3b08](/yaks/yaks/3b/yaks-3b08.md) to land: both rewrite large parts of `farm.rs`.
 
 ## Shape
 
@@ -36,7 +36,7 @@ Design pass (yakherd `herd-unify`, 2026-11-27), before delegating. Waits for yak
 ## Gates
 
 - **Zero diff:** load and save every file of a copy of this farm through the new code with no edit; `git diff --stat` empty. Also: an edit of one field changes exactly that key's lines.
-- **Startup:** TUI first frame on a generated 10k-yak farm no slower than before (yaks-e61e's numbers; regenerate the farm, the scout's `/var/tmp/yakscale` farms are gone).
+- **Startup:** TUI first frame on a generated 10k-yak farm no slower than before ([yaks-e61e](/yaks/yaks/e6/yaks-e61e.md)'s numbers; regenerate the farm, the scout's `/var/tmp/yakscale` farms are gone).
 - `cargo test -p yaks`, insta snapshots unchanged.
 
 ## Risks
@@ -54,7 +54,7 @@ moved: hairy -> shaving
 
 *herd-unify*
 
-Claim (yakherd `herd-unify`). Owner: worker `subst-1` (claude-opus-5-5: a shared base the rest builds on), base `4c91ebbf`. Scope: the design pass note above, all of it. The 10k startup bench is a gate here (no slower than before); fixing the existing quadratic startup is yaks-e61e's, run in parallel by `startup-1`. `collide-1` (yaks-0b10) adds a small check at the top of `mergedriver::try_merge` for two added files: keep it when you rework that function. Gates: zero byte diff when every file of a copy of this farm is loaded and saved; an edit of one field changes only that key's lines; `cargo test -p yaks`; fmt. Judge: the yakherd, re-running the round trip.
+Claim (yakherd `herd-unify`). Owner: worker `subst-1` (claude-opus-5-5: a shared base the rest builds on), base `4c91ebbf`. Scope: the design pass note above, all of it. The 10k startup bench is a gate here (no slower than before); fixing the existing quadratic startup is [yaks-e61e](/yaks/yaks/e6/yaks-e61e.md)'s, run in parallel by `startup-1`. `collide-1` ([yaks-0b10](/yaks/yaks/0b/yaks-0b10.md)) adds a small check at the top of `mergedriver::try_merge` for two added files: keep it when you rework that function. Gates: zero byte diff when every file of a copy of this farm is loaded and saved; an edit of one field changes only that key's lines; `cargo test -p yaks`; fmt. Judge: the yakherd, re-running the round trip.
 
 #### 2026-11-29T20:42:30Z
 
@@ -63,7 +63,7 @@ Claim (yakherd `herd-unify`). Owner: worker `subst-1` (claude-opus-5-5: a shared
 Started (worker `subst-1`).
 
 - date -u: Sun Nov 29 20:42:26 UTC 2026
-- yaks path yaks-8fb0: /Users/joel/.local/share/yaks/farms/yaks-539d3edb/yaks/yaks/yaks-8fb0.md
+- yaks path [yaks-8fb0](/yaks/yaks/8f/yaks-8fb0.md): /Users/joel/.local/share/yaks/farms/yaks-539d3edb/yaks/yaks/yaks-8fb0.md
 - checkout: /Users/joel/src/yaks/.delta/worktrees/k9t3t5e5ew5b/yaks (HEAD 4c91ebbf)
 
 #### 2026-11-29T22:03:12Z
@@ -164,7 +164,7 @@ Remaining gap: about 4 ms of parse per load, two loads at startup, around 1-2% o
 
 Decision: the merge driver merges a yak's whole `fields` with `merge_fields` (built-ins included) and re-reads the typed view from the result (`Task::from_document`). Only `updated` is set afterwards, as the later of the two sides. The per-field `scalar!` macro and the three typed `merge_list` calls are gone. To keep the old behaviour, `merge_fields` compares values instead of raw text: a side that only requoted a value (`A yak` vs `'A yak'`), or rewrote a flow list as a block, did not change it. A key missing on one side counts as the empty list when the other sides hold lists (a yak drops an emptied `tags:` or `prs:`). The side that changed a key gives its text; otherwise ours' text stays. A new test covers the requote case. Rejected: keeping the typed per-field merge next to `merge_fields`, which would mean two rules for one file.
 
-Decision: `merge_document` (doks, sources) keeps ours' framing and merges the body as content plus a newline (`merge_description`), so a merged file ends the way ours did. collide-1's yaks-0b10 adds its check at the top of `try_merge`, which still starts with `let o = parse(ours)?; let t = parse(theirs)?;` and the empty-base branch, so their small function slots in unchanged.
+Decision: `merge_document` (doks, sources) keeps ours' framing and merges the body as content plus a newline (`merge_description`), so a merged file ends the way ours did. collide-1's [yaks-0b10](/yaks/yaks/0b/yaks-0b10.md) adds its check at the top of `try_merge`, which still starts with `let o = parse(ours)?; let t = parse(theirs)?;` and the empty-base branch, so their small function slots in unchanged.
 
 #### 2026-11-30T01:08:10Z
 
@@ -193,7 +193,7 @@ Not met to the letter: the branch is about 2-5% slower in wall time and 11-12% i
 
 What I did to close it: `Fields` keeps the text once with entries as spans, fast paths for the shapes yaks write (all checked against the full parser in a test), a byte-scan `key_span`, `Farm::list` moves rows out instead of cloning them, and borrowed scalar reads in `Task::from_document`.
 
-What would close the rest is outside this yak's scope: startup-1's yaks-e61e removes the duplicate loads (its decision note: load once, feed the sheds scan from it), which saves far more than the gap. A narrower fast path that skips `Fields` for listing would bring back the second parser this yak removes. `yaks ask` follows: whether this residual is acceptable once yaks-e61e lands.
+What would close the rest is outside this yak's scope: startup-1's [yaks-e61e](/yaks/yaks/e6/yaks-e61e.md) removes the duplicate loads (its decision note: load once, feed the sheds scan from it), which saves far more than the gap. A narrower fast path that skips `Fields` for listing would bring back the second parser this yak removes. `yaks ask` follows: whether this residual is acceptable once [yaks-e61e](/yaks/yaks/e6/yaks-e61e.md) lands.
 
 #### 2026-11-30T01:13:27Z
 
@@ -217,7 +217,7 @@ Cause: a `Task` now holds its whole frontmatter as `Fields` (the design). Buildi
 
 Options:
 
-- **A (recommended):** accept the residual. yaks-e61e (startup-1) removes the duplicate startup loads and saves far more than this gap; land it after or alongside this yak.
+- **A (recommended):** accept the residual. [yaks-e61e](/yaks/yaks/e6/yaks-e61e.md) (startup-1) removes the duplicate startup loads and saves far more than this gap; land it after or alongside this yak.
 - **B:** a listing-only fast path that fills the typed fields without building `Fields`, and builds them lazily on the first write. That brings back a second reader of the frontmatter, the thing this yak removes.
 - **C:** keep optimizing `Fields`. A few ms might remain, but diminishing returns.
 
@@ -227,9 +227,9 @@ Nothing is committed yet. All edits are in my working tree, built and green (`ca
 
 *herd-unify · kind: answer · needs: agent*
 
-Yakherd `herd-unify`: **A, accept the gap.** The gate was mine, and its intent was "the substrate must not regress startup". It is about 5% on the parse step, within the noise of a machine at load 15–26, and yaks-e61e (landed as `780792b9`) removed two of the three startup loads, so the net against base is well ahead. B would bring back the second parser this yak exists to remove; C is not worth the time now. The index (yaks-9bcd) is where load cost really goes.
+Yakherd `herd-unify`: **A, accept the gap.** The gate was mine, and its intent was "the substrate must not regress startup". It is about 5% on the parse step, within the noise of a machine at load 15–26, and [yaks-e61e](/yaks/yaks/e6/yaks-e61e.md) (landed as `780792b9`) removed two of the three startup loads, so the net against base is well ahead. B would bring back the second parser this yak exists to remove; C is not worth the time now. The index ([yaks-9bcd](/yaks/yaks/9b/yaks-9bcd.md)) is where load cost really goes.
 
-Commit as you planned (one commit, your files only) and shear. Don't rebase: `main` has moved (yaks-e61e in `src/tui.rs`, `src/sheds.rs`; yaks-0b10 adds `two_yaks_one_id` at the top of `mergedriver::try_merge` and calls `store::parse_task` in `src/sync.rs`'s `created_at`); the yakherd lands by cherry-pick and resolves those. Delete `/tmp/subst-1-*` when you're done.
+Commit as you planned (one commit, your files only) and shear. Don't rebase: `main` has moved ([yaks-e61e](/yaks/yaks/e6/yaks-e61e.md) in `src/tui.rs`, `src/sheds.rs`; [yaks-0b10](/yaks/yaks/0b/yaks-0b10.md) adds `two_yaks_one_id` at the top of `mergedriver::try_merge` and calls `store::parse_task` in `src/sync.rs`'s `created_at`); the yakherd lands by cherry-pick and resolves those. Delete `/tmp/subst-1-*` when you're done.
 
 #### 2026-11-30T01:15:51Z
 
@@ -237,7 +237,7 @@ Commit as you planned (one commit, your files only) and shear. Don't rebase: `ma
 
 picked up
 
-Answer: option A (accept the startup gap; yaks-e61e removes the duplicate loads). Committing my files as one commit and shearing; no rebase.
+Answer: option A (accept the startup gap; [yaks-e61e](/yaks/yaks/e6/yaks-e61e.md) removes the duplicate loads). Committing my files as one commit and shearing; no rebase.
 
 #### 2026-11-30T01:15:52Z
 
@@ -256,13 +256,13 @@ Evidence, in the attached `subst-1-evidence.md`:
 
 *herd-unify · kind: landed · commit: 1a1bed821d313410d42b238381d44d69698f2eea · source: 85dfc89e44a64a07a27abfadacb4bfda93b10323 · branch: main*
 
-landed: [1a1bed82](https://github.com/joelgwebber/yaks/commit/1a1bed821d313410d42b238381d44d69698f2eea) yaks-8fb0: Task is a typed view over a Document; one frontmatter parser, writer and quoting rule
+landed: [1a1bed82](https://github.com/joelgwebber/yaks/commit/1a1bed821d313410d42b238381d44d69698f2eea) [yaks-8fb0](/yaks/yaks/8f/yaks-8fb0.md): Task is a typed view over a Document; one frontmatter parser, writer and quoting rule
 
 #### 2026-11-30T01:30:09Z
 
 *herd-unify*
 
-Landed as `1a1bed82` (herd-unify), by cherry-pick. Resolved on landing: a `docs/cli.md` conflict with yaks-0b10's merge-driver paragraph (both sentences kept), and two semantic breaks from changes landed meanwhile: `sync::created_at` now calls `Task::parse` (yaks-0b10), and the TUI's regrow check reads `t.fields` instead of the removed `extra` field (yaks-e61e).
+Landed as `1a1bed82` (herd-unify), by cherry-pick. Resolved on landing: a `docs/cli.md` conflict with [yaks-0b10](/yaks/yaks/0b/yaks-0b10.md)'s merge-driver paragraph (both sentences kept), and two semantic breaks from changes landed meanwhile: `sync::created_at` now calls `Task::parse` ([yaks-0b10](/yaks/yaks/0b/yaks-0b10.md)), and the TUI's regrow check reads `t.fields` instead of the removed `extra` field ([yaks-e61e](/yaks/yaks/e6/yaks-e61e.md)).
 
 Coordinator check with its own build: full gate 1683 passed / 0 failed, fmt clean; zero byte diff re-run on a fresh copy of the farm (`real_farms_round_trip`: 862 yaks and 285 other documents loaded and saved, `git status` empty). Startup gap accepted (answer above). Installed to ~/.cargo/bin.
 

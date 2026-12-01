@@ -12,7 +12,7 @@ tags:
 - markdown
 ---
 
-Implement the note format decided in [yaks-6c65](/yaks/yaks/yaks-6c65.md) ([/doks/design/note-format.md](/doks/design/note-format.md), Joel's decision recorded there). Does not migrate any farm; [yaks-acc0](/yaks/yaks/yaks-acc0.md) uses the converter this yak ships.
+Implement the note format decided in [yaks-6c65](/yaks/yaks/6c/yaks-6c65.md) ([/doks/design/note-format.md](/doks/design/note-format.md), Joel's decision recorded there). Does not migrate any farm; [yaks-acc0](/yaks/yaks/ac/yaks-acc0.md) uses the converter this yak ships.
 
 ## The new shape
 
@@ -55,7 +55,7 @@ moved: hairy -> shaving
 
 *linkplan-lead*
 
-Claim: worker `notefmt-1` (Sonnet tier, per AGENTS.md; the format is fully specified in the yak and the design dok, so this is implementation, with my review as the cost). Owns: `store.rs` note functions (`parse_notes`, `note_starts`, `append_note_meta`, `append_entry`, `note_head`, `meta_block`, `parse_meta`), a new `convert_notes`, `links.rs` note-anchor functions only, `mergedriver.rs` note merge, `tui/content.rs`, `sheds.rs`, `recur.rs`, `markdown_lint.rs`. Not `migrate.rs`: yaks-acc0 registers the converter. Other workers in flight: `keys-1` (`keymap.rs`, `docs/tui.md`), `check-1` (`check.rs`); `yaks-c3d0` follows and works in `handlers.rs`, `follow.rs`, `source.rs`, `detail_nav.rs`'s `follow_link`: if you must touch `detail_nav.rs`, keep to note-anchor lines. Judge: the coordinator re-runs the evidence and the round trip over this farm's real yaks.
+Claim: worker `notefmt-1` (Sonnet tier, per AGENTS.md; the format is fully specified in the yak and the design dok, so this is implementation, with my review as the cost). Owns: `store.rs` note functions (`parse_notes`, `note_starts`, `append_note_meta`, `append_entry`, `note_head`, `meta_block`, `parse_meta`), a new `convert_notes`, `links.rs` note-anchor functions only, `mergedriver.rs` note merge, `tui/content.rs`, `sheds.rs`, `recur.rs`, `markdown_lint.rs`. Not `migrate.rs`: [yaks-acc0](/yaks/yaks/ac/yaks-acc0.md) registers the converter. Other workers in flight: `keys-1` (`keymap.rs`, `docs/tui.md`), `check-1` (`check.rs`); `yaks-c3d0` follows and works in `handlers.rs`, `follow.rs`, `source.rs`, `detail_nav.rs`'s `follow_link`: if you must touch `detail_nav.rs`, keep to note-anchor lines. Judge: the coordinator re-runs the evidence and the round trip over this farm's real yaks.
 
 #### 2026-11-14T22:37:53Z
 
@@ -123,7 +123,7 @@ Evidence so far (before `verify`).
 - Round trip: `cargo test -p yaks --bins real_yak_bodies_convert_to_the_same_notes -- --nocapture` over the first 200 yak files of `yaks path`: `round trip: 200 yaks, 185 converted, 766 notes`, identical `NoteEntry` lists (meta, actor, text, order), same description, idempotent, and each note's anchor in both forms resolves to the same index in both bodies. With `YAKS_NOTES_LIMIT=5000`: `761 yaks, 702 converted, 3307 notes`. The test only reads the farm files.
 - Merge driver: `the_new_note_shape_merges_like_the_old`, `metadata_and_mixed_sides_merge_to_one_shape` beside the unchanged old-shape tests.
 - Schema gate: `store::note_shape_tests::a_farm_writes_the_shape_its_schema_says` (marker none/8 write the old shape, 9/10 the new, through `move_task`) and `farm::tests::a_farm_writes_the_note_shape_of_its_schema`. This build refuses a schema-9 farm as newer than `SCHEMA`, so the `Farm::update`/`ask` writers are exercised at schema 8 and the schema-9 half goes through `Farm::shape` and `move_task`; the other `Farm` writers share the same `self.shape()` argument. No schema-9 CLI run is possible until the migration yak bumps `SCHEMA`.
-- GitHub render: `converted.md` (yaks-6c65, 6 notes) and `rendered.html` are attached. `gh api markdown -f mode=gfm` returns `<h4 dir="auto">2026-11-14T11:22:51Z</h4>` and `<em>` lines, six `<h4>` and no `id=`: the API returns a fragment, and GitHub adds `user-content-` ids when it renders the page itself (the design dok's own evidence shows the same fragment form). So the `<h4 id="user-content-2026-11-04t221303z">` ids are NOT shown by this check; they remain assumed from GitHub's slug rule until a converted file is viewed on a pushed branch.
+- GitHub render: `converted.md` ([yaks-6c65](/yaks/yaks/6c/yaks-6c65.md), 6 notes) and `rendered.html` are attached. `gh api markdown -f mode=gfm` returns `<h4 dir="auto">2026-11-14T11:22:51Z</h4>` and `<em>` lines, six `<h4>` and no `id=`: the API returns a fragment, and GitHub adds `user-content-` ids when it renders the page itself (the design dok's own evidence shows the same fragment form). So the `<h4 id="user-content-2026-11-04t221303z">` ids are NOT shown by this check; they remain assumed from GitHub's slug rule until a converted file is viewed on a pushed branch.
 - The on-disk shape changes only at schema 9: `store::SCHEMA` is untouched and nothing in this farm changes until the migration yak.
 
 #### 2026-11-14T23:30:20Z
@@ -153,12 +153,12 @@ moved: shaving -> shorn
 
 *linkplan-lead · kind: landed · commit: 7585597eb78ba8f0b77214e793e968f0beb3da48 · source: 2ab64a7ceddf62a6dda9d4a655b7459c35d8afce · branch: main*
 
-landed: 7585597e yaks-9f00: new note format (#### heading, italic actor/meta line): reader, schema-gated writer, convert_notes, slug anchors
+landed: 7585597e [yaks-9f00](/yaks/yaks/9f/yaks-9f00.md): new note format (#### heading, italic actor/meta line): reader, schema-gated writer, convert_notes, slug anchors
 
 #### 2026-11-14T23:35:40Z
 
 *linkplan-lead*
 
-Reviewed and landed (`7585597e`). Gate 1215 passed, `cargo fmt --check` clean. Full round trip over four farms is in the note on yaks-acc0 (762, 113, 145 and 682 yaks, all identical); it found 50 hand-headed yaks in the joel farm that the converter rightly leaves alone, which the worker's test did not allow for (fixed in a follow-up commit).
+Reviewed and landed (`7585597e`). Gate 1215 passed, `cargo fmt --check` clean. Full round trip over four farms is in the note on [yaks-acc0](/yaks/yaks/ac/yaks-acc0.md) (762, 113, 145 and 682 yaks, all identical); it found 50 hand-headed yaks in the joel farm that the converter rightly leaves alone, which the worker's test did not allow for (fixed in a follow-up commit).
 
 Not verified by the worker, and not by me: the rendered `<h4 id="user-content-...">` ids. The markdown API returns a fragment without ids, so they are assumed from GitHub's slug rule. They will be seen on a real pushed branch during the migration rehearsal.

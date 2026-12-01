@@ -1,6 +1,6 @@
 # UI lightning round, 2026-09-23 — coordinator context capture
 
-Captured post facto (yaks-77a5) from the coordinator's conversation context:
+Captured post facto ([yaks-77a5](/yaks/yaks/77/yaks-77a5.md)) from the coordinator's conversation context:
 facts that existed **only** in the session transcript and would otherwise be
 lost. Times are local (-0400) unless marked Z. Everything that *is* in git or
 the farm is referenced, not duplicated.
@@ -22,7 +22,7 @@ the farm is referenced, not duplicated.
 |---|---|---|
 | 11 implementation lanes | see lane table | concrete, scoped |
 | 3 read-only design scouts | 158d; 953f+1bbd; 683f | "break into research + design" / cross-cutting; scout writes proposal + `yaks ask` |
-| coordinator ask, no lane | b2ed | human's own note suspected it was done; partly covered by yaks-5656 |
+| coordinator ask, no lane | b2ed | human's own note suspected it was done; partly covered by [yaks-5656](/yaks/yaks/56/yaks-5656.md) |
 
 Groupings: 4da6+b0b4 (both the create/edit form), 027a+2d17 (render polish),
 fe19+a09b (a09b is the TUI half of fe19). 28b4 split off from 158d as a local
@@ -80,7 +80,7 @@ Design scouts (no worktree, no code; wrote to main's farm directly):
 | Scout | Yaks | Dur | Tools | Tokens | Output |
 |---|---|---|---|---|---|
 | drafts | 683f | 74s | 9 | 44.1k | 683f-design.md + ask |
-| global nav | 158d | 122s | 12 | 67.3k | 158d-design.md + ask; found the follow_link dead-yak bug → yaks-cc52 |
+| global nav | 158d | 122s | 12 | 67.3k | 158d-design.md + ask; found the follow_link dead-yak bug → [yaks-cc52](/yaks/yaks/cc/yaks-cc52.md) |
 | global search | 953f, 1bbd | 135s | 21 | 54.5k | search-design.md + ask; root cause: sticky toast, not the filter header |
 
 Totals: 14 agents, ≈1.03M sub-agent tokens, 511 tool uses; longest agent 505s.
@@ -142,7 +142,7 @@ worktree + branch. Merge order = completion order.
 ## Outputs recorded elsewhere
 
 - Asks raised: b2ed, 97a2, 7cb3 (coordinator); 158d, 683f, 953f (scouts).
-- Follow-up bugs filed: yaks-cc52 (follow_link to an unviewed yak), yaks-a211
+- Follow-up bugs filed: [yaks-cc52](/yaks/yaks/cc/yaks-cc52.md) (follow_link to an unviewed yak), [yaks-a211](/yaks/yaks/a2/yaks-a211.md)
   (detail_page counts the sticky title row).
 - Behavior changes flagged to the human: CLI slaughter guard (`--family`),
   `update --source ""` clears, `doctor` malformed-label check.

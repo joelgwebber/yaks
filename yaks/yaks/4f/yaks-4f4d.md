@@ -14,7 +14,7 @@ tags:
 - tui
 ---
 
-Follow-up to yaks-4e9c. The svg spike embedded DejaVu Sans Mono (regular + bold) and Noto Color Emoji (COLRv1), each subset by `pyftsubset` to exactly the 38 non-ASCII codepoints in today's `docs/assets/*.svg`, about 10 KB, 10 KB and 14.5 KB. Any other codepoint renders blank, and toque draws arbitrary apps, so the subset must grow.
+Follow-up to [yaks-4e9c](/yaks/yaks/4e/yaks-4e9c.md). The svg spike embedded DejaVu Sans Mono (regular + bold) and Noto Color Emoji (COLRv1), each subset by `pyftsubset` to exactly the 38 non-ASCII codepoints in today's `docs/assets/*.svg`, about 10 KB, 10 KB and 14.5 KB. Any other codepoint renders blank, and toque draws arbitrary apps, so the subset must grow.
 
 Decide and do:
 
@@ -25,13 +25,13 @@ Decide and do:
 - Licenses stay beside the fonts (DejaVu: Bitstream Vera plus public-domain changes; Noto Color Emoji: OFL).
 - A fallback story for an unsubsetted codepoint: blank is silent; consider drawing U+FFFD or a visible box so a missing glyph is noticeable in a frame.
 
-Lives in toque with the rasterizer (see the toque yak under yaks-4e9c); yaks only consumes it.
+Lives in toque with the rasterizer (see the toque yak under [yaks-4e9c](/yaks/yaks/4e/yaks-4e9c.md)); yaks only consumes it.
 
 #### 2026-11-04T01:14:32Z
 
 *indent-links*
 
-Findings from rasterizing a real docshot with the embedded fonts (`docs/assets/tui-image-caption.svg`, landed with yaks-0370), next to the same SVG in headless Chrome:
+Findings from rasterizing a real docshot with the embedded fonts (`docs/assets/tui-image-caption.svg`, landed with [yaks-0370](/yaks/yaks/03/yaks-0370.md)), next to the same SVG in headless Chrome:
 
 - **Layout matches Chrome**: text, column widths, the half-block picture and the captions all land in the same places.
 - **A missing emoji is blank, not tofu**: the `📖` in the `Wiki (0)` tab is not in the 38-codepoint subset, so that tab shows no icon. Silent, as this yak already predicts. The fallback-glyph bullet below is the fix for it.
@@ -40,7 +40,7 @@ Findings from rasterizing a real docshot with the embedded fonts (`docs/assets/t
   - say plainly that the rasterizer drops italic, so a frame is not trusted for it.
 - **Box-drawing corners** still render blank (already in the list above; `docs/tui.md` names it as the known follow-up).
 
-Why it matters beyond looks: yaks-8fd1 (a `yaks render` command) depends on this. Until the subset and a visible fallback land, a rendered frame has holes the browser version does not, so it cannot yet stand in for the Chrome recipe.
+Why it matters beyond looks: [yaks-8fd1](/yaks/yaks/8f/yaks-8fd1.md) (a `yaks render` command) depends on this. Until the subset and a visible fallback land, a rendered frame has holes the browser version does not, so it cannot yet stand in for the Chrome recipe.
 
 Not started; lives in toque with the rasterizer.
 
@@ -54,7 +54,7 @@ moved: hairy -> shaving
 
 *herd-stars*
 
-Claim (yakherd herd-stars): worker `stars-fonts`, in the toque repo (attached by Joel 2026-11-08), with the `--scale` addition yaks-8fd1 needs.
+Claim (yakherd herd-stars): worker `stars-fonts`, in the toque repo (attached by Joel 2026-11-08), with the `--scale` addition [yaks-8fd1](/yaks/yaks/8f/yaks-8fd1.md) needs.
 
 **Scope (toque only).**
 
@@ -68,7 +68,7 @@ Claim (yakherd herd-stars): worker `stars-fonts`, in the toque repo (attached by
 
 **Evidence.** Tests in `src/raster.rs`: box-drawing corners draw, italic differs from upright, a missing glyph draws something, scale 2 doubles the size. Rasterized PNG of a yaks docshot attached (before/after). Gate `cargo test --all-features` in toque.
 
-**Judge.** herd-stars at landing, which pushes toque `main` (Joel authorized landing, 2026-11-08) before yaks-8fd1 bumps the dependency.
+**Judge.** herd-stars at landing, which pushes toque `main` (Joel authorized landing, 2026-11-08) before [yaks-8fd1](/yaks/yaks/8f/yaks-8fd1.md) bumps the dependency.
 
 #### 2026-11-08T00:53:00Z
 
@@ -156,4 +156,4 @@ Correction to the summary's first "Known limits" bullet (garbled): the box-drawi
 
 *herd-stars*
 
-herd-stars: landed in toque as `f2100c5` + `4fdb374`, pushed to toque's `origin/main` (Joel authorized landing, 2026-11-08). Gate in toque: `cargo test --all-features` 21 passed, `cargo test` 13 passed. Looked at the showcase PNG: box corners, italic and bold italic, braille, Latin accents and emoji draw; Powerline and CJK draw as visible boxes. yaks picks it up with yaks-8fd1's `cargo update -p toque`.
+herd-stars: landed in toque as `f2100c5` + `4fdb374`, pushed to toque's `origin/main` (Joel authorized landing, 2026-11-08). Gate in toque: `cargo test --all-features` 21 passed, `cargo test` 13 passed. Looked at the showcase PNG: box corners, italic and bold italic, braille, Latin accents and emoji draw; Powerline and CJK draw as visible boxes. yaks picks it up with [yaks-8fd1](/yaks/yaks/8f/yaks-8fd1.md)'s `cargo update -p toque`.

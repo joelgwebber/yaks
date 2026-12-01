@@ -22,10 +22,10 @@ Vercel Board registers versioned JSON Schemas (`security-finding@1`) and validat
 - `update --meta` warns on a missing required field or a wrong type; `doctor` reports drift.
 - A query over note metadata (`yaks find --meta kind=review --meta verdict=approve`), which Haks also wanted.
 
-Lower priority than the coordination ideas; builds on the note metadata design (yaks-6a11).
+Lower priority than the coordination ideas; builds on the note metadata design ([yaks-6a11](/yaks/yaks/6a/yaks-6a11.md)).
 
 #### 2026-11-30T19:16:23Z
 
 *herd-unify*
 
-Graduated from yaks-e052 (notes on doks, landed) to directly under the umbrella yaks-7e32 by `herd-unify`: note-kind schemas build on it but weren't part of it.
+Graduated from [yaks-e052](/yaks/yaks/e0/yaks-e052.md) (notes on doks, landed) to directly under the umbrella [yaks-7e32](/yaks/yaks/7e/yaks-7e32.md) by `herd-unify`: note-kind schemas build on it but weren't part of it.

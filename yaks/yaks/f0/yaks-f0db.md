@@ -12,7 +12,7 @@ tags:
 - doks
 ---
 
-Decided on yaks-63c3: the TUI syncs the farm on a regular interval (fetch, merge with the driver, push) so upstream changes appear even with no local edits. Interval in config; off for a private farm (it never pushes, but still pulls when it has an upstream).
+Decided on [yaks-63c3](/yaks/yaks/63/yaks-63c3.md): the TUI syncs the farm on a regular interval (fetch, merge with the driver, push) so upstream changes appear even with no local edits. Interval in config; off for a private farm (it never pushes, but still pulls when it has an upstream).
 
 #### 2026-11-01T22:25:16Z
 
@@ -32,7 +32,7 @@ moved: hairy -> shaving
 
 Claim (yakherd delta:farm-wiki): worker `sync-1`, on branch `wiki`, base a150387.
 
-**Task.** Joel decided on yaks-63c3 that the TUI syncs the farm on an interval, so upstream changes appear even with no local edits.
+**Task.** Joel decided on [yaks-63c3](/yaks/yaks/63/yaks-63c3.md) that the TUI syncs the farm on an interval, so upstream changes appear even with no local edits.
 
 - A new config key `sync_interval` in `.yaks/config.yaml` takes a duration in seconds or `5m`/`30s` form. Default `5m`; `0` or `off` disables it.
 - On each tick the TUI runs the same thing as `U` (`sync::run`), off the UI thread so the UI never blocks. Skip the tick when:
@@ -108,7 +108,7 @@ source: 44728a02d51491902a6144f740358a92fdcfadf9
 branch: wiki
 ---
 
-landed: 6a22550 yaks-f0db: TUI syncs the farm on a sync_interval (default 5m, off with 0/off, YAKS_NO_AUTOSYNC)
+landed: 6a22550 [yaks-f0db](/yaks/yaks/f0/yaks-f0db.md): TUI syncs the farm on a sync_interval (default 5m, off with 0/off, YAKS_NO_AUTOSYNC)
 
 #### 2026-11-01T22:51:31Z
 

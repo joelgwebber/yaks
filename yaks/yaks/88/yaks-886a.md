@@ -22,7 +22,7 @@ moved: hairy -> shaving
 
 *delta:Delta :Yaks (cont'd)*
 
-Claim (coordinator). Owner: title-1. Decided by Joel on yaks-a3d2 (2026-10-09): yes to thread titles as shed names, "slugged closer to normal git worktree names".
+Claim (coordinator). Owner: title-1. Decided by Joel on [yaks-a3d2](/yaks/yaks/a3/yaks-a3d2.md) (2026-10-09): yes to thread titles as shed names, "slugged closer to normal git worktree names".
 
 Goal:
 1. RECORD: any yaks command run inside a Delta clone, with `DELTA_THREAD_TITLE` set, records the title in that clone's OWN git config (`git config --file <absolute-git-dir>/config yaks.shed.title "<title>"`), plus `yaks.shed.thread` = `DELTA_CURRENT_THREAD_ID` when set. Best effort and silent on any failure; write only when the stored value differs (no write on every command). Never derived state that is committed (git config is per-clone, never committed: the AGENTS.md "derived, rebuildable" rule).

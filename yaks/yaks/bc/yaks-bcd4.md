@@ -12,7 +12,7 @@ tags:
 - perf
 ---
 
-Found while pinning down yaks-907a. Every TUI reload (`reload`, `reload_preserving_selection`) calls `refresh_farm_sync`, which runs `FarmSync::read`: `changes::read` (`ls-files` + `status`) plus `status::sync_state`. Timed with a `git` shim on a clone of this farm (880 yaks), release build:
+Found while pinning down [yaks-907a](/yaks/yaks/90/yaks-907a.md). Every TUI reload (`reload`, `reload_preserving_selection`) calls `refresh_farm_sync`, which runs `FarmSync::read`: `changes::read` (`ls-files` + `status`) plus `status::sync_state`. Timed with a `git` shim on a clone of this farm (880 yaks), release build:
 
 - `refresh_farm_sync`: 126-138 ms per reload
 - `h.list` (the yak files): 13-15 ms
@@ -38,13 +38,13 @@ moved: hairy -> shaving
 
 *perf-907a*
 
-Landed on local `main` as the commit after dd61f317 (not pushed). `FarmSync::read` (the TUI chip, run on every reload) now uses `changes::read_with_sync`: one `git status --porcelain -z --branch --ahead-behind` gives the dirty files and the branch standing, so a reload is 1 git spawn where it was 4 (the two `status`-ish calls plus `rev-parse @{upstream}` and `rev-list --count`); the discovery calls were already cached by yaks-7058.
+Landed on local `main` as the commit after dd61f317 (not pushed). `FarmSync::read` (the TUI chip, run on every reload) now uses `changes::read_with_sync`: one `git status --porcelain -z --branch --ahead-behind` gives the dirty files and the branch standing, so a reload is 1 git spawn where it was 4 (the two `status`-ish calls plus `rev-parse @{upstream}` and `rev-list --count`); the discovery calls were already cached by [yaks-7058](/yaks/yaks/70/yaks-7058.md).
 
 Parity: `the_one_call_standing_matches_sync_state` compares it with `status::sync_state` in each state (never published, up to date, ahead, ahead and behind, dirty, upstream deleted on the remote); `a_branch_header_is_read_as_a_standing` covers the header forms (`[ahead 1, behind 12]`, `[gone]`, `No commits yet on x`, a detached HEAD, a branch with a slash).
 
 `yaks status`, `sync` and `sheds` still call `sync_state` (the same answer, a few more calls): they are per-command, not per-keystroke.
 
-Measured, TUI `:wq` save on a clone of this farm, first output: ~312 ms (700-760 ms before yaks-7058). The tail of the git log still shows two reloads back to back: that is yaks-1ebf.
+Measured, TUI `:wq` save on a clone of this farm, first output: ~312 ms (700-760 ms before [yaks-7058](/yaks/yaks/70/yaks-7058.md)). The tail of the git log still shows two reloads back to back: that is [yaks-1ebf](/yaks/yaks/1e/yaks-1ebf.md).
 
 #### 2026-11-04T23:14:42Z
 

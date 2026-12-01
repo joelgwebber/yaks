@@ -11,7 +11,7 @@ description: How yaks records change lines, computes release membership and gene
 
 # Changelog: release notes that read breadth-first into the farm
 
-Design for [yaks-a4d8](/yaks/yaks/yaks-a4d8.md), agreed with Joel on 2026-11-21. The survey of existing tools behind it is [the changelog research](/doks/research/changelogs.md).
+Design for [yaks-a4d8](/yaks/yaks/a4/yaks-a4d8.md), agreed with Joel on 2026-11-21. The survey of existing tools behind it is [the changelog research](/doks/research/changelogs.md).
 
 ## The idea
 
@@ -82,7 +82,7 @@ For pinned images to work in yaks, the `@rev` reader (`links::read_at`) must tur
 
 ### 7. History is backfilled, best effort
 
-Generate release doks for `v0.0.1`–`v0.0.40`, with headlines written from the release yaks (yaks-bdec and the others) and the commit ranges. Releases before `v0.0.5` have no yak-naming commits and get commit subjects only. Yaks without change lines show as `(no change line)`, and the backfill adds lines only where they are worth it. Thin and odd entries stay as they are. The backfill doubles as the first test of the farm for archaeology.
+Generate release doks for `v0.0.1`–`v0.0.40`, with headlines written from the release yaks ([yaks-bdec](/yaks/yaks/bd/yaks-bdec.md) and the others) and the commit ranges. Releases before `v0.0.5` have no yak-naming commits and get commit subjects only. Yaks without change lines show as `(no change line)`, and the backfill adds lines only where they are worth it. Thin and odd entries stay as they are. The backfill doubles as the first test of the farm for archaeology.
 
 ## The workflow, end to end
 
@@ -97,7 +97,7 @@ flowchart TD
 
 ## Archaeology, later
 
-Decision 2 gives yaks-64c4 its chronological spine: a yak's release, and a release's yaks, are each one lookup. Two follow-ups build on it there, not here:
+Decision 2 gives [yaks-64c4](/yaks/yaks/64/yaks-64c4.md) its chronological spine: a yak's release, and a release's yaks, are each one lookup. Two follow-ups build on it there, not here:
 
 - **What came of a dok.** `yaks refs <dok> --incoming` already lists the yaks that link a dok. Adding each yak's status, closing note (verdict or reason for slaughter) and release answers "what, if anything, came of this idea".
 - **Deferred with no yak.** List lines in design doks that defer something ("deferred", "later", "not now") and link no yak.
@@ -105,4 +105,4 @@ Decision 2 gives yaks-64c4 its chronological spine: a yak's release, and a relea
 ## Open questions
 
 - [ ] Does a relative LFS image inside a markdown file viewed on GitHub at `blob/<sha>/…` render, or only `raw/<sha>` URLs? (decides whether the projection may keep relative image links)
-- [x] The command name: `yaks release changes|dok|changelog` (Joel, 2026-11-21; built as yaks-045c, yaks-c708, yaks-7278).
+- [x] The command name: `yaks release changes|dok|changelog` (Joel, 2026-11-21; built as [yaks-045c](/yaks/yaks/04/yaks-045c.md), [yaks-c708](/yaks/yaks/c7/yaks-c708.md), [yaks-7278](/yaks/yaks/72/yaks-7278.md)).

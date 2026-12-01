@@ -14,7 +14,7 @@ tags:
 - tui
 ---
 
-Phase 6, the list half, of [the design](/doks/design/tui-model.md#4-search) (yaks-953f, yaks-c7ba): the `/` query leaves the view's filter, survives view switches, matches what `yaks find` searches, and has its own chip with the All count; tab counts apply it; Esc clears it first. A built-in unpinned All view holds every yak (dead included), page and source.
+Phase 6, the list half, of [the design](/doks/design/tui-model.md#4-search) ([yaks-953f](/yaks/yaks/95/yaks-953f.md), [yaks-c7ba](/yaks/yaks/c7/yaks-c7ba.md)): the `/` query leaves the view's filter, survives view switches, matches what `yaks find` searches, and has its own chip with the All count; tab counts apply it; Esc clears it first. A built-in unpinned All view holds every yak (dead included), page and source.
 
 #### 2026-11-03T04:28:36Z
 
@@ -174,7 +174,7 @@ source: 5239e6a7c6fea9d6ffd82fd08cadc3c8b1f21464
 branch: main
 ---
 
-landed: cd753ad8 yaks-a25c: global query with its own chip, and the All view
+landed: cd753ad8 [yaks-a25c](/yaks/yaks/a2/yaks-a25c.md): global query with its own chip, and the All view
 
 #### 2026-11-03T05:08:08Z
 

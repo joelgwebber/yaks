@@ -16,7 +16,7 @@ tags:
 verify: cargo test --workspace
 ---
 
-Implements yaks-63c3 (merge half) on yaks-1f34: per-field merge rules, `git merge-file` for bodies leaving markers in place, `merge_conflicts:` for pages, `yaks conflicts` and a doctor check.
+Implements [yaks-63c3](/yaks/yaks/63/yaks-63c3.md) (merge half) on [yaks-1f34](/yaks/yaks/1f/yaks-1f34.md): per-field merge rules, `git merge-file` for bodies leaving markers in place, `merge_conflicts:` for pages, `yaks conflicts` and a doctor check.
 
 #### 2026-11-01T21:40:37Z
 
@@ -43,7 +43,7 @@ Done on the `wiki` branch.
 
 ## What it does
 
-Joel's rule from yaks-63c3: fields merge by rule and never get conflict markers; prose may keep them for a person or agent to resolve.
+Joel's rule from [yaks-63c3](/yaks/yaks/63/yaks-63c3.md): fields merge by rule and never get conflict markers; prose may keep them for a person or agent to resolve.
 
 - **Yaks:** the description now merges line by line (`git merge-file`), so edits to different paragraphs both land. Same-line edits keep both versions between `<<<<<<< here` and `>>>>>>> other side`, and a `merge-driver` note says so. Any list field both sides changed merges as a set.
 - **Pages and any other farm markdown:** frontmatter merges by the same field rule (one `merge_fields` for both). A value both sides set differently keeps ours, and `{field, theirs}` goes under `merge_conflicts:`. The body merges as text.

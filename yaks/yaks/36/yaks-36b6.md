@@ -12,7 +12,7 @@ tags:
 - cli
 ---
 
-From Joel (2026-10-05): it would be nice if installed skills auto-updated when there is a new yaks version. TODAY: user-level skills in ~/.agents/skills already do (docs/skills.md: ordinary yaks commands install what is absent and upgrade what is cleanly stale; never modified/unmanaged/held/source; YAKS_SKILLS_AUTOSYNC=0 disables). yaks-3859 (landed c568e09) deliberately left PROJECT-LOCAL installs (./.agents/skills, now the default) out, because they are tracked files in a working tree. This yak decides whether and how to extend it.
+From Joel (2026-10-05): it would be nice if installed skills auto-updated when there is a new yaks version. TODAY: user-level skills in ~/.agents/skills already do (docs/skills.md: ordinary yaks commands install what is absent and upgrade what is cleanly stale; never modified/unmanaged/held/source; YAKS_SKILLS_AUTOSYNC=0 disables). [yaks-3859](/yaks/yaks/38/yaks-3859.md) (landed c568e09) deliberately left PROJECT-LOCAL installs (./.agents/skills, now the default) out, because they are tracked files in a working tree. This yak decides whether and how to extend it.
 
 #### 2026-10-05T21:08:13Z
 
@@ -38,7 +38,7 @@ I'm good with (C) as long as notification is automatic, and a `yaks skills` re-r
 
 *delta:Delta :Yaks (cont'd)*
 
-Closing: decided (C), notify rather than write (Joel, 2026-10-05). Shipped as yaks-5c83.
+Closing: decided (C), notify rather than write (Joel, 2026-10-05). Shipped as [yaks-5c83](/yaks/yaks/5c/yaks-5c83.md).
 
 #### 2026-10-09T20:12:18Z
 

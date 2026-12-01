@@ -21,4 +21,4 @@ Checked against the current `yaks` skill: "Hard rules" 2 ("Shear as soon as the 
 - "Links": an external link is a markdown link with the full URL; a bare `#564` is neither clickable nor unambiguous in a farm over several repos.
 - Maybe: `yaks shorn` warns when `prs:` lists an open PR (needs a host lookup; a separate yak if wanted).
 
-Related: yaks-213b (coordinator-owned PRs), `yaks-tracker` step 2.
+Related: [yaks-213b](/yaks/yaks/21/yaks-213b.md) (coordinator-owned PRs), `yaks-tracker` step 2.

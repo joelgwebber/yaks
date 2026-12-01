@@ -53,9 +53,9 @@ Decision: `src/gitrepo.rs` is the small farm-discovery module, pruned to what di
 
 *sheds-1*
 
-Decision: tests `shed_activity.rs` and `shed_title.rs` removed; `tests/sheds.rs` (added in yaks-da23's commit) asserts the farm has no `.activity` directory after writes.
+Decision: tests `shed_activity.rs` and `shed_title.rs` removed; `tests/sheds.rs` (added in [yaks-da23](/yaks/yaks/da/yaks-da23.md)'s commit) asserts the farm has no `.activity` directory after writes.
 
-- `inspecting_a_shed_changes_nothing_in_it` (the yaks-9b9f fsmonitor flake) went with the old `sheds.rs` tests, as the brief said.
+- `inspecting_a_shed_changes_nothing_in_it` (the [yaks-9b9f](/yaks/yaks/9b/yaks-9b9f.md) fsmonitor flake) went with the old `sheds.rs` tests, as the brief said.
 - `tests/dash_c.rs`: `init_and_discover_honor_c` is now `init_honors_c` (the `discover` half is gone).
 
 #### 2026-10-31T16:47:35Z
@@ -74,7 +74,7 @@ Summary (sheds-1): the git/Delta shed discovery is gone.
 - Kept, as `src/gitrepo.rs` (no behavior change): `host`, `Host`, `host_checkout`, `canonical`, `worktree_of_branch`, `common_dir`, `alternates`.
 - Tests: the full workspace gate passes (the branch-farm and discovery tests are untouched); `yaks verify` PASS.
 - Leftover grep over `docs/ README.md src/ tests/ scripts/` for `discover`, `.activity`, `activity log`, `YAKS_NO_ACTIVITY`, `shed.title`, `refs/delta`, `record_thread`, `--sheds`: only `yaks log`'s own "activity log" wording remains (a different thing).
-- yaks-6beb and yaks-9b9f are marked obsolete in notes for the yakherd to slaughter. yaks-2177 not touched.
+- [yaks-6beb](/yaks/yaks/6b/yaks-6beb.md) and [yaks-9b9f](/yaks/yaks/9b/yaks-9b9f.md) are marked obsolete in notes for the yakherd to slaughter. [yaks-2177](/yaks/yaks/21/yaks-2177.md) not touched.
 
 #### 2026-10-31T16:47:44Z
 
@@ -92,7 +92,7 @@ source: a37186b0d7ebcf21b8056d2a772fe311c7cec634
 branch: main
 ---
 
-landed: b2e4638 yaks-d3ad: remove git/Delta shed discovery: yaks discover, the activity log, yaks.shed.title
+landed: b2e4638 [yaks-d3ad](/yaks/yaks/d3/yaks-d3ad.md): remove git/Delta shed discovery: yaks discover, the activity log, yaks.shed.title
 
 #### 2026-10-31T17:24:17Z
 
@@ -103,4 +103,4 @@ commit: ec29bc2a0d8de21836be02838c849ab11bf8079f
 branch: main
 ---
 
-landed (rebased onto `c2b640f`, your checkout's `main`): ec29bc2 yaks-d3ad: remove git/Delta shed discovery: yaks discover, the activity log, yaks.shed.tit (was `b2e4638`)
+landed (rebased onto `c2b640f`, your checkout's `main`): ec29bc2 [yaks-d3ad](/yaks/yaks/d3/yaks-d3ad.md): remove git/Delta shed discovery: yaks discover, the activity log, yaks.shed.tit (was `b2e4638`)

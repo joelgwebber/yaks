@@ -45,10 +45,10 @@ Joel (2026-11-01): make sure cloud runners always get an up-to-date `yaks` CLI a
 
 ## Related
 
-- yaks-0ef9 (per-user yaks state: where the stale-skills marker lives)
-- yaks-7d57 (trial notes: memcraft skills already bumped to 0.0.27 on origin)
-- yaks-fe33 (repeatable trials per environment: a runner trial is how to test this)
-- yaks-de7a (Linux release binaries for runners' glibc)
+- [yaks-0ef9](/yaks/yaks/0e/yaks-0ef9.md) (per-user yaks state: where the stale-skills marker lives)
+- [yaks-7d57](/yaks/yaks/7d/yaks-7d57.md) (trial notes: memcraft skills already bumped to 0.0.27 on origin)
+- [yaks-fe33](/yaks/yaks/fe/yaks-fe33.md) (repeatable trials per environment: a runner trial is how to test this)
+- [yaks-de7a](/yaks/yaks/de/yaks-de7a.md) (Linux release binaries for runners' glibc)
 
 #### 2026-11-02T17:44:34Z
 
@@ -72,7 +72,7 @@ Audit (2026-11-02, delta:skills-upgrade-audit): what the skills and the binary t
 
 1. No upgrade recipe (`npm i -g @j15r/yaks@latest`, or `npx -y @j15r/yaks@latest`) in the skills or in the refusal.
 2. No rule on who migrates a shared farm. Migrating and syncing makes every other machine's older binary refuse, and a long-running TUI does worse (gap 3). This is the step Joel currently gates by hand.
-3. The schema gate only runs at `Farm::open`. A running `yaks tui` that auto-syncs (yaks-f0db) can pull a migrated farm and keep writing old-shape files into it. Filed separately as a bug.
+3. The schema gate only runs at `Farm::open`. A running `yaks tui` that auto-syncs ([yaks-f0db](/yaks/yaks/f0/yaks-f0db.md)) can pull a migrated farm and keep writing old-shape files into it. Filed separately as a bug.
 4. No session-start version check: `yaks --version` against the latest release and the farm's `schema` are not in the workflow.
 
 #### 2026-11-02T17:44:54Z
@@ -90,7 +90,7 @@ Upgrade and migrate guidance for agents, from the audit above. Four questions; m
 1. **Upgrade recipe in the skill.** Add a short "Keeping yaks current" block to the `yaks` skill's session start: `yaks --version`, then `npm i -g @j15r/yaks@latest` (or `npx -y @j15r/yaks@latest <cmd>` where a global install isn't possible) whenever it is behind the latest release or a refusal says "Upgrade yaks". Lean: yes, and put the same command in the "newer than this yaks supports" error.
 2. **Who migrates a shared farm.** Options: (a) any agent migrates when refused; (b) agents never migrate a farm with a remote, they `yaks ask` and stop; (c) agents migrate only on a machine nobody sits at, and only when a yakherd/brief says so. Lean: (b) for a shared farm and (a) for a private or unpublished one, because migrating and syncing breaks every other machine's binary at once. Migrating is a coordinator's or human's step, done once, with a `--dry-run` first and its own commit.
 3. **Make it automatic in the binary instead.** A cheap "a newer yaks is available" notice (once per day, cached, never on `--json`), and/or a farm `min_version` in `config.yaml` that warns an older binary before the schema bump hits. Lean: `min_version` first: it is local, needs no network, and the coordinator who migrates sets it. Leave the registry check for later.
-4. **Order of operations for a schema bump**, written into `yaks-coordinating`: upgrade every machine's binary, then migrate once, then sync, then restart TUIs. Lean: yes, plus the TUI fix in yaks-9786 so a stale TUI can't corrupt the farm meanwhile.
+4. **Order of operations for a schema bump**, written into `yaks-coordinating`: upgrade every machine's binary, then migrate once, then sync, then restart TUIs. Lean: yes, plus the TUI fix in [yaks-9786](/yaks/yaks/97/yaks-9786.md) so a stale TUI can't corrupt the farm meanwhile.
 
 #### 2026-11-03T02:38:56Z
 
@@ -114,7 +114,7 @@ kind: pickup
 
 picked up
 
-First pass (Joel's answers): upgrade recipe in skill + newer-schema error; agents never migrate, always ask a human; farm min_version warning; schema-bump order in yaks-coordinating; TUI fix yaks-9786. Children below.
+First pass (Joel's answers): upgrade recipe in skill + newer-schema error; agents never migrate, always ask a human; farm min_version warning; schema-bump order in yaks-coordinating; TUI fix [yaks-9786](/yaks/yaks/97/yaks-9786.md). Children below.
 
 #### 2026-11-03T14:21:59Z
 
@@ -133,13 +133,13 @@ moved: hairy -> shaving
 
 *delta:skills-upgrade-audit*
 
-First pass landed locally in 7ed9402 (yaks-c2fc, yaks-c69d, yaks-9786 shorn). Remaining from the original research questions: skills in two locations, version visibility in the farm, runner setup recipe, dev-build version stamps.
+First pass landed locally in 7ed9402 ([yaks-c2fc](/yaks/yaks/c2/yaks-c2fc.md), [yaks-c69d](/yaks/yaks/c6/yaks-c69d.md), [yaks-9786](/yaks/yaks/97/yaks-9786.md) shorn). Remaining from the original research questions: skills in two locations, version visibility in the farm, runner setup recipe, dev-build version stamps.
 
 #### 2026-11-07T16:03:47Z
 
 *sources-intake*
 
-Evidence from the research intake (yaks-3610, 2026-11-07), for the "two yaks on PATH" and stale-skills questions.
+Evidence from the research intake ([yaks-3610](/yaks/yaks/36/yaks-3610.md), 2026-11-07), for the "two yaks on PATH" and stale-skills questions.
 
 - Three `yaks` binaries are installed: `~/.cargo/bin` 0.0.33, `~/Library/pnpm/bin` 0.0.30, `/opt/homebrew/bin` 0.0.22. Only `PATH` order picked the right one.
 - The skills in this repo's checkout (HEAD at 0.0.31, 17 commits behind `origin/main`) still said `yaks page`; the binary and the installed `~/.agents/skills` said `yaks dok`. I read the checkout's copy first and reported a mismatch. Fetching `origin/main` showed the repo's skills had already been updated; the checkout was stale, not the skills.

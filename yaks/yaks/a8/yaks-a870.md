@@ -12,14 +12,14 @@ tags:
 - cli
 ---
 
-Joel (2026-10-17, on yaks-2362 and yaks-3b8d): do these format changes as a real schema migration in the next release, and expect more fixups to join it.
+Joel (2026-10-17, on [yaks-2362](/yaks/yaks/23/yaks-2362.md) and [yaks-3b8d](/yaks/yaks/3b/yaks-3b8d.md)): do these format changes as a real schema migration in the next release, and expect more fixups to join it.
 
 ## Shape
 
 - Bump `store::SCHEMA` 4 → 5. Today `schema_status` treats Older as "refuse" (the 3→4 path points at `npx yaks@0.0.16 migrate`). For 4 → 5 the migration lives in this binary: a `yaks migrate` (or reuse/extend the existing migrate path; check git history for 0.0.16's `Farm::migrate`) that rewrites files in place under the farm lock, idempotent, `--dry-run` prints what changes; every other command on a schema-4 farm refuses and names `yaks migrate`.
 - Built as a list of named, per-file fixups so later ones slot in. The first two:
-  1. **Comment header blank line** (yaks-2362): `---` / `▸ <ts> [actor]` / text → `---` / `▸ <ts> [actor]` / blank / text. `store::append_note` and `content::assemble` write the new shape; `content::parse` / `split_note_head` and every other `▸` reader (`grep -rn 25b8 src`: sheds, status, main, store) accept both, so un-migrated sheds and old commits still parse.
-  2. **Non-image attachment links** (yaks-3b8d): `![stem](<id>/<file>)` where the file is not an image (png, jpg, jpeg, gif, webp, svg) → `[stem](<id>/<file>)`. `Farm::attach` writes the right form; `rename-attachment` rewrites both.
+  1. **Comment header blank line** ([yaks-2362](/yaks/yaks/23/yaks-2362.md)): `---` / `▸ <ts> [actor]` / text → `---` / `▸ <ts> [actor]` / blank / text. `store::append_note` and `content::assemble` write the new shape; `content::parse` / `split_note_head` and every other `▸` reader (`grep -rn 25b8 src`: sheds, status, main, store) accept both, so un-migrated sheds and old commits still parse.
+  2. **Non-image attachment links** ([yaks-3b8d](/yaks/yaks/3b/yaks-3b8d.md)): `![stem](<id>/<file>)` where the file is not an image (png, jpg, jpeg, gif, webp, svg) → `[stem](<id>/<file>)`. `Farm::attach` writes the right form; `rename-attachment` rewrites both.
 - Team-farm care: a migration commit touches nearly every yak file; sheds (other checkouts) on schema 4 must keep reading. Document the landing order in RELEASING.md / docs.
 
 ## Evidence
@@ -42,7 +42,7 @@ Scope: src/store.rs (`SCHEMA`, `schema_status` handling, `append_note`, `split_n
 
 Out of scope: src/tui/detail.rs, render.rs, editor.rs, markdown.rs, docshots.rs (other workers own them right now). Do NOT migrate this repo's own `.yaks/` in your commit: the yakherd runs the migration on the farm after landing, as its own commit. Attach a `--dry-run` report over a COPY of this repo's farm instead.
 
-Design decisions already made (Joel, on yaks-2362 / yaks-3b8d): new comment shape `---` / `▸ <ts> [actor]` / blank line / text; non-image attachments (anything but png, jpg, jpeg, gif, webp, svg) linked as `[stem](<id>/<file>)`, images keep `![stem](...)`; done as schema 4 → 5 with a migration in this binary, structured as a list of named fixups so more can join. Open choice for you: how a schema-4 farm behaves under a schema-5 binary (refuse everything but `migrate`/`doctor`/read-only? or read both and only refuse writes?). Prefer the least disruptive rule that keeps files authoritative; record it as a `Decision:` note. If it turns out to be a real user-visible fork, `yaks ask`.
+Design decisions already made (Joel, on [yaks-2362](/yaks/yaks/23/yaks-2362.md) / [yaks-3b8d](/yaks/yaks/3b/yaks-3b8d.md)): new comment shape `---` / `▸ <ts> [actor]` / blank line / text; non-image attachments (anything but png, jpg, jpeg, gif, webp, svg) linked as `[stem](<id>/<file>)`, images keep `![stem](...)`; done as schema 4 → 5 with a migration in this binary, structured as a list of named fixups so more can join. Open choice for you: how a schema-4 farm behaves under a schema-5 binary (refuse everything but `migrate`/`doctor`/read-only? or read both and only refuse writes?). Prefer the least disruptive rule that keeps files authoritative; record it as a `Decision:` note. If it turns out to be a real user-visible fork, `yaks ask`.
 
 Evidence: failing-first round-trip tests (parse/assemble of both shapes; append_note new shape; attach writes the right form per extension; rename-attachment rewrites both forms; migrate idempotent: a second run changes nothing); the dry-run report attached; gate `cargo test --release` + `cargo test --workspace`. Judge: coordinator at landing.
 

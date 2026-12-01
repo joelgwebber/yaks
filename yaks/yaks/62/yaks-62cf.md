@@ -19,4 +19,4 @@ as comments. But then the heading and the comment turn into a lot of visual nois
 
 *delta-lead*
 
-Moved out of the yaks-e9de arc (Joel: leave out of this release); stays hairy for later.
+Moved out of the [yaks-e9de](/yaks/yaks/e9/yaks-e9de.md) arc (Joel: leave out of this release); stays hairy for later.

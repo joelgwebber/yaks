@@ -39,9 +39,9 @@ When the Haiku worker finished, Delta reported `git-head-moved main -> main
 7551425 -> b14a9a3` in the parent clone; `git log` showed the worker's commit as
 HEAD. So a finished worker's *commits* (not only file contents) were carried into
 the parent clone and fast-forwarded. This is stronger than "Delta file merges"
-as described in yaks-5fe9 finding 1.
+as described in [yaks-5fe9](/yaks/yaks/5f/yaks-5fe9.md) finding 1.
 Open: what happens when the parent has its own new commits at that moment
-(rebase? merge? conflict?). Needs a trial (yaks-fe33). It also means a bad
+(rebase? merge? conflict?). Needs a trial ([yaks-fe33](/yaks/yaks/fe/yaks-fe33.md)). It also means a bad
 worker commit is already on the parent's branch the moment it finishes, so the
 coordinator reviews *after* landing, not before, unless the brief says
 "leave the work uncommitted".
@@ -61,11 +61,11 @@ it as a rule.
 
 ## O4 [skill] Attribution defaults to the human  (delta-lead)
 
-The worker's notes on yaks-7fa0 are stamped `[Joel Webber]` (git `user.name`),
+The worker's notes on [yaks-7fa0](/yaks/yaks/7f/yaks-7fa0.md) are stamped `[Joel Webber]` (git `user.name`),
 because `$YAKS_ACTOR` was unset and I never told the worker to set it. So the
 farm cannot tell the human's notes from an agent's, which defeats the point of
 the log. The later fix-up subthread did set an actor (`[delta-agent]` on
-yaks-5fe9).
+[yaks-5fe9](/yaks/yaks/5f/yaks-5fe9.md)).
 Implication: worker briefs must say "run every yaks command with
 `--as <name>` (or `export YAKS_ACTOR=<name>`)", and the Delta skill should say
 the coordinator exports its own at thread start. Candidate CLI change: warn when
@@ -107,7 +107,7 @@ checkout before accepting; if it cannot reproduce the worker's claim, the work i
 After each of my own `yaks create/shave` calls Delta injects an
 `external-edits` block listing the created/deleted files, and a
 `git-head-moved` block after the reset and after the worker landed. This is the
-"drift as signal" channel yaks-75cc wants, delivered without polling. It is
+"drift as signal" channel [yaks-75cc](/yaks/yaks/75/yaks-75cc.md) wants, delivered without polling. It is
 noisy for the agent's own commands (every shave shows as a delete + create), and
 the diff for a status move contains no actor, so it cannot tell me *who* moved a
 yak. Implication for 75cc: guidance should say drift notices from your own
@@ -120,7 +120,7 @@ A report from the human-created subthread reached the parent as an
 `git reset --hard`). I verified the precondition it named (`git status --short`
 showed only the one expected file) before running it. Open: how a worker/subagent
 reaches its parent mid-task (`send_agent_message`), and whether a parent can wake
-a finished one: yaks-e87e.
+a finished one: [yaks-e87e](/yaks/yaks/e8/yaks-e87e.md).
 
 ## O9 [open][skill] Untracked new directories are not replicated  (delta-lead)
 
@@ -142,7 +142,7 @@ commit"; and `yaks attach` could `git add` the file itself in team mode.
 Joel attached `edtui` as a second Delta worktree during this thread (system
 notice: "The Delta worktrees associated with this thread have changed", with the
 new worktree id). The file tools and terminal then address it by id. This is the
-mechanism for extra repos that yaks-2f9b should name: the human attaches the
+mechanism for extra repos that [yaks-2f9b](/yaks/yaks/2f/yaks-2f9b.md) should name: the human attaches the
 repo; agents never clone or path-depend. Not yet exercised by me.
 
 **O9 result (delta-lead, same session):** after `git add` of the new artifact
@@ -235,13 +235,13 @@ Conclusions: (a) discovery is live, not fixed at thread start; (b) uncommitted
 (staged) files are enough; (c) symlinked skill directories are skipped; (d) the
 `skill` tool needs the `worktree` argument for project skills. (Probe removed.)
 Implication: in this repo the symlink hack is the problem. Real directories under
-`.agents/skills/` work today in Delta. Layout options are on yaks-3859.
+`.agents/skills/` work today in Delta. Layout options are on [yaks-3859](/yaks/yaks/38/yaks-3859.md).
 
 ## O14 [open] A finished worker's clone stays on disk  (delta-lead)
 
 Scanning `<repo>/.delta/worktrees/*/yaks`: the Haiku worker's thread
 (`r9z0ffzrv4se`, HEAD `b14a9a3`, clean) is still there after its work merged,
-alongside other threads' checkouts. So "is a merged worker gone?" (yaks-e87e) is
+alongside other threads' checkouts. So "is a merged worker gone?" ([yaks-e87e](/yaks/yaks/e8/yaks-e87e.md)) is
 no on disk; whether it can be messaged and resumed is still untested. It also
 means threads accumulate checkouts (each with its own `target/`) until something
 cleans them.
@@ -270,16 +270,16 @@ Tested in a throwaway repo (git `user.name` = "Human Name"):
   must be given per command (`--as` or an inline `YAKS_ACTOR=x yaks ...`).
 - So three silent failure modes: forgotten actor falls back to the human; moves
   are never attributed; the documented pin does not survive.
-Candidate fixes (yaks-7149 filed; process-rails ideas in yaks-2c22): (1) resolve from Delta's env when no actor is
+Candidate fixes ([yaks-7149](/yaks/yaks/71/yaks-7149.md) filed; process-rails ideas in [yaks-2c22](/yaks/yaks/2c/yaks-2c22.md)): (1) resolve from Delta's env when no actor is
 set (`DELTA_THREAD_TITLE`/`DELTA_CURRENT_THREAD_ID`), generalising to a
-harness-identity hook; (2) record the actor on transitions (relates to yaks-8265,
+harness-identity hook; (2) record the actor on transitions (relates to [yaks-8265](/yaks/yaks/82/yaks-8265.md),
 transition log); (3) make the human-name fallback visible (a marker, or a
 `doctor` check for agent-looking notes with the human's name).
 
 ## O16 [skill][open] The worker profile's default model changed between runs  (delta-lead)
 
 `spawn_subagent` with no `model` reported `claude-haiku-4-5-20251001` for the
-2026-10-02 worker (yaks-7fa0) and for two scouts earlier today, but
+2026-10-02 worker ([yaks-7fa0](/yaks/yaks/7f/yaks-7fa0.md)) and for two scouts earlier today, but
 `claude-sonnet-5-5` for a worker spawned at 2026-10-03 ~21:15 (trial 1A, no
 model argument). So the worker profile was reconfigured in between (or differs
 from scout's). Consequence: trial 1 is now Sonnet 5.5 x 2, and "good brief on
@@ -299,8 +299,8 @@ that needs repair.
 
 # Trial 1 (yaks-fe33), results as workers finish  (delta-lead)
 
-Setup: two workers, same brief template (artifact on yaks-2f9b), disjoint yaks,
-both `claude-sonnet-5-5` (O16). 1B = yaks-cc52 (TUI), 1A = yaks-b47b (CLI).
+Setup: two workers, same brief template (artifact on [yaks-2f9b](/yaks/yaks/2f/yaks-2f9b.md)), disjoint yaks,
+both `claude-sonnet-5-5` (O16). 1B = [yaks-cc52](/yaks/yaks/cc/yaks-cc52.md) (TUI), 1A = [yaks-b47b](/yaks/yaks/b4/yaks-b47b.md) (CLI).
 Spawned from `b9d8848`; I committed `e664f2c` (log only) while they ran.
 
 ## O2 result: two landing behaviours, depending on whether the parent moved  (delta-lead)
@@ -349,7 +349,7 @@ worktree flow the same ask would sit on the lane's branch until merged.
 
 ## O19 [ok] What the brief bought  (delta-lead)
 - 1B challenged the yak's premise: ran the repro, found the bug already fixed by
-  yaks-63f3's guard, did a mutation check (guard disabled -> test fails with the
+  [yaks-63f3](/yaks/yaks/63/yaks-63f3.md)'s guard, did a mutation check (guard disabled -> test fails with the
   reported symptom), attached both frames, changed no product code, shore. Gate
   re-run by me: `cargo test -p yaks` 322 passed + 28 passed. Files identical to
   its commit. This is the evidence quality the first run lacked.
@@ -366,7 +366,7 @@ worktree flow the same ask would sit on the lane's branch until merged.
 Notes in the merged yak files are stamped `[trial1-sonnet]` / `[trial1-haiku]`
 (the latter is a misnomer: that worker is Sonnet; I chose the name before O16).
 The cherry-picked commit's author and committer are `Joel Webber`, and the
-status moves (shave, shorn) carry no actor, as yaks-7149 describes.
+status moves (shave, shorn) carry no actor, as [yaks-7149](/yaks/yaks/71/yaks-7149.md) describes.
 
 ## O21 [open] Replicated edits that net to nothing  (delta-lead)
 At 1B's completion Delta listed `src/tui/detail_nav.rs` as edited, although the
@@ -406,12 +406,12 @@ file changed, arriving as an uncommitted modification of
 moved the yak to `shorn/`. Because the first landing's file was still sitting
 modified in my working tree, my `git add -A -- .yaks/shaving/yaks-b47b.md ...`
 re-added the stale copy and the merge commit (`26f810c`) contained the yak in
-BOTH `shaving/` and `shorn/`. `yaks doctor` caught it ("yaks-b47b is in 2 status
+BOTH `shaving/` and `shorn/`. `yaks doctor` caught it ("[yaks-b47b](/yaks/yaks/b4/yaks-b47b.md) is in 2 status
 dirs at once"); the shorn copy had every note of the stale one, and
 `d3a10ea` removed it. Rules: run `yaks doctor` after every landing, and after a
 resumed worker's second landing finish the merge with `git add -A` over the
 whole yak path set including the deleted side, not just the paths the brief
-listed. Candidate for yaks-2c22 (`preflight`): fail on a duplicate status dir.
+listed. Candidate for [yaks-2c22](/yaks/yaks/2c/yaks-2c22.md) (`preflight`): fail on a duplicate status dir.
 
 ## O23 [ok] e87e answered: a finished worker CAN be resumed with context  (delta-lead)
 After worker 1A returned (blocked, `needs: human`), `send_agent_message` to its
@@ -448,7 +448,7 @@ Implication: the "update every surface" rule needs the grep recipe in the brief
 
 # Trial 1 scorecard (yaks-fe33)
 
-| | 1B yaks-cc52 (TUI) | 1A yaks-b47b (CLI) |
+| | 1B [yaks-cc52](/yaks/yaks/cc/yaks-cc52.md) (TUI) | 1A [yaks-b47b](/yaks/yaks/b4/yaks-b47b.md) (CLI) |
 |---|---|---|
 | Model | claude-sonnet-5-5 | claude-sonnet-5-5 (profile default, O16) |
 | Result | premise refuted: already fixed; regression test + frames | feature done after one block |
@@ -462,7 +462,7 @@ Implication: the "update every surface" rule needs the grep recipe in the brief
 | Out-of-scope edits | none | none (asked first) |
 | Things the brief did not prevent | mis-specified `git add` path (O3) | worked around lost patch (O17) |
 
-Compare yaks-7fa0 (first run, Haiku, weak brief): path dependency committed,
+Compare [yaks-7fa0](/yaks/yaks/7f/yaks-7fa0.md) (first run, Haiku, weak brief): path dependency committed,
 unpushed edtui edit, inconsistent "tests pass", no evidence, one fix-up thread.
 n=2 here; the brief is the plausible cause but the model also differed (O16).
 
@@ -486,7 +486,7 @@ copy the ignored farm. `yaks list` from that checkout resolved the live farm at
 `<repo>/.yaks`. All four workers reported the same: `.yaks` absent in the
 checkout, `yaks show <id>` working, status `Shaving` (the claim I made live
 before spawning, with nothing to commit). Zero setup, which is the point, and
-also the hazard of yaks-b4dc.
+also the hazard of [yaks-b4dc](/yaks/yaks/b4/yaks-b4dc.md).
 
 ## O28 [ok] Live visibility in private mode  (delta-lead)
 45 s after spawning, from my own checkout and with no merge, I saw every
@@ -573,7 +573,7 @@ with a private farm; the div yak had a deliberately unspecified behaviour.
 | Gate (my own run) | `python3 -m unittest discover -s tests` 4/4; zero-divisor demo reproduced |
 Verdict: private mode in Delta works well for the farm (live, shared, no merge
 for yak state), and the work product is still limited by the git landing
-mechanics. The hazard (yaks-b4dc) is not an accident here but the mechanism;
+mechanics. The hazard ([yaks-b4dc](/yaks/yaks/b4/yaks-b4dc.md)) is not an accident here but the mechanism;
 decide whether to keep it as a documented feature, bound it, or both.
 
 ## O35 [open] What Delta's diff view compares against  (delta-lead, 2026-10-03)
@@ -642,7 +642,7 @@ named. All are skill bugs, not reader errors:
   boundary, so the scout could not say which a test-helper edit is. Added a rule and
   examples to core; "if unsure, treat it as a fork".
 - "An explicit pointer will bound it" did not say what it bounds or that it is not
-  built yet. Reworded with the planned behaviour (yaks-b4dc) and what applies today.
+  built yet. Reworded with the planned behaviour ([yaks-b4dc](/yaks/yaks/b4/yaks-b4dc.md)) and what applies today.
 - The scout also blurred "answer in the note says you are the coordinator" with "the
   worker is told by message"; both are in the text, in different places.
 The check is cheap (one scout, ~2 minutes) and found real gaps in a fresh draft;
@@ -653,7 +653,7 @@ the old yaks-coordinating is replaced.
 
 ## O38 [ok][skill] What the skills did without the brief, and the bug that hid them
 Two Sonnet 5.5 workers, briefs of ~10 lines (yak id, name, scope, evidence, "load the
-project skill yaks-working"), real yaks: 4A yaks-aa49 (`yaks path`), 4B yaks-800d (lock).
+project skill yaks-working"), real yaks: 4A [yaks-aa49](/yaks/yaks/aa/yaks-aa49.md) (`yaks path`), 4B [yaks-800d](/yaks/yaks/80/yaks-800d.md) (lock).
 | behaviour the old briefs spelled out | 4A | 4B |
 |---|---|---|
 | built its own binary, no npx / PATH copy | yes | yes (noted the PATH copy and skipped it) |
@@ -685,7 +685,7 @@ Corollary of O33. A parked worker's applied edits are safe to COMMIT byte-for-by
 equals Delta's base, so its next landing merges cleanly) and unsafe to edit on top of
 (current differs from base, so it comes back as conflict markers). So for a design-fork ask
 on a parked worker's yak: commit its file as-is so the ask reaches the human's inbox, and
-state the coordinator's lean in chat, not as a second note on that yak. Done for yaks-800d.
+state the coordinator's lean in chat, not as a second note on that yak. Done for [yaks-800d](/yaks/yaks/80/yaks-800d.md).
 
 ## O41 [skill] A human's uncommitted yak edits are a landing blocker  (Joel: "commit aggressively in public mode")
 Joel's answers to three asks sat uncommitted in his checkout, so (a) his tree was dirty and
@@ -696,15 +696,15 @@ keep working on a branch and do not touch the yaks he has edited (a second write
 merge conflict later; I touched one anyway and resolved the trivial append). Tool idea filed.
 
 # Trial 5: three workers in parallel, landed with the new Delta skill  (delta-lead)
-Workers (all `claude-sonnet-5-5`, short briefs): 5A yaks-12a0 (actor from Delta env), 5B yaks-06be (`yaks preflight`),
-and the resumed 4B yaks-800d (farm lock). Each landed by SHA; three different failure shapes appeared.
+Workers (all `claude-sonnet-5-5`, short briefs): 5A [yaks-12a0](/yaks/yaks/12/yaks-12a0.md) (actor from Delta env), 5B [yaks-06be](/yaks/yaks/06/yaks-06be.md) (`yaks preflight`),
+and the resumed 4B [yaks-800d](/yaks/yaks/80/yaks-800d.md) (farm lock). Each landed by SHA; three different failure shapes appeared.
 
 ## O42 [skill] A parked worker pins your history; a squash plus reset breaks its landing  (delta-lead)
 4B was parked on a design ask, then resumed hours later. Meanwhile I had landed trial 4 as squashed commits and run
 `git reset --hard local/main`, so 4B's base (`44a93ea`) was no longer an ancestor of my branch. When it returned: (a)
 `MERGE_HEAD` pending, but `git merge-tree --write-tree HEAD <sha>` reported add/add CONFLICTS (merge-base was the old
 `8433de1`); (b) Delta's applied working tree was the worker's old snapshot and had reverted 16 files I had since
-changed (skills text, yaks-5c9f's notes and the human's note in it) and resurrected deleted yak files. Only the commit
+changed (skills text, [yaks-5c9f](/yaks/yaks/5c/yaks-5c9f.md)'s notes and the human's note in it) and resurrected deleted yak files. Only the commit
 itself was trustworthy. What worked: `git merge --abort`, restore the tree, `git cherry-pick <sha>` (applies only the
 worker's own change; one modify/delete conflict on its yak file, resolved by taking the deletion after checking the
 shorn copy held every note). Rule added to yaks-coordinating-delta (step 7): check
@@ -758,7 +758,7 @@ explanation of when it writes into a thread's working tree.
 # Trial 6: two more workers (yaks-b4dc discovery bound, yaks-2cd4 `yaks commit`)  (delta-lead)
 
 ## O47 [ok][cli] The walk-up hazard is closed, verified on the real Delta layout  (delta-lead)
-6A (yaks-b4dc, e5136f4) bounded discovery as the human decided: `$YAKS_DIR` first (the `.yaks` dir, a dir containing
+6A ([yaks-b4dc](/yaks/yaks/b4/yaks-b4dc.md), e5136f4) bounded discovery as the human decided: `$YAKS_DIR` first (the `.yaks` dir, a dir containing
 one, or a pointer file; a bad value is an error, not a fall-through), then the walk, which now stops at the first
 directory holding a `.git` and no `.yaks`, naming that git top-level and the three fixes (`yaks init`, a pointer file,
 `YAKS_DIR`); outside git the walk to the filesystem root is unchanged. Landing was the cleanest yet: base an ancestor
@@ -771,7 +771,7 @@ still resolve normally. Consequence to expect: Delta x private and in-tree git w
 worker noted one gap: no way to ask which farm a command resolved without a yak id (yaks path <id> is indirect).
 
 ## O48 [ok][cli] `yaks commit`: landed, and the one edge that mattered for Delta  (delta-lead)
-6B (yaks-2cd4, 552ac2b) built `yaks commit [-m] [--dry-run]`: stages the farm and runs `git commit --only -- .yaks`, so
+6B ([yaks-2cd4](/yaks/yaks/2c/yaks-2cd4.md), 552ac2b) built `yaks commit [-m] [--dry-run]`: stages the farm and runs `git commit --only -- .yaks`, so
 code and other staged files stay out; generated message per yak (`yaks: created A; shorn B; ...`); hooks run; never
 pushes; private farm fails clearly; no-op when clean. It chose the leans for all three forks and recorded them rather
 than asking, reasonably (none was a user-visible risk). Landing: base an ancestor, merge-tree conflict-free, but a stale
@@ -843,9 +843,9 @@ Delta-managed BARE repo (`~/.local/share/delta/user_*/managed-repositories/<uuid
    on how its project was added on that machine.
 Joel's goal: work in Zed and CLI tools (including `yaks`) without chasing where Delta put the worktrees; he is open to
 this not being the intended workflow (then he would only open these repos from Delta).
-What it means for yaks: worktree visibility gets more urgent (yaks-38dc lanes view, yaks-70e5 `yaks diff`), across git
+What it means for yaks: worktree visibility gets more urgent ([yaks-38dc](/yaks/yaks/38/yaks-38dc.md) lanes view, [yaks-70e5](/yaks/yaks/70/yaks-70e5.md) `yaks diff`), across git
 worktrees AND Delta clones, and across machines; every such facility must exist as a CLI command.
-Open questions (tracked on yaks-99ec): how yaks finds sibling worktrees when `local` is bare, absent, or at a different path
+Open questions (tracked on [yaks-99ec](/yaks/yaks/99/yaks-99ec.md)): how yaks finds sibling worktrees when `local` is bare, absent, or at a different path
 per machine; what `preflight`/`path`/`discover` say there; what `yaks-coordinating-delta` and `land.sh` assume about
 `local`; and what carries farm state and archive branches across machines (only `origin`, which we never push without Joel).
 
@@ -868,7 +868,7 @@ Evidence: `.yaks/artifacts/yaks-f49c/probe-1.md` (probe-1's commands and real ou
   `ahead 2` = the coordinator's two unpushed commits at spawn time.
 
 ## O52 [ok][skill] First real landing with land.sh, and a conflict I caused  (delta-lead)
-Landed yaks-f49c (6345ab0) with `land.sh --dry-run` then `land.sh`. The pending merge left the worker's files untracked
+Landed [yaks-f49c](/yaks/yaks/f4/yaks-f49c.md) (6345ab0) with `land.sh --dry-run` then `land.sh`. The pending merge left the worker's files untracked
 beside a half-finished merge ("All conflicts fixed but you are still merging"); the script reported the base as an
 ancestor, found that `git merge-tree` conflicted, fell back to cherry-pick, stopped with exit 5 and told me what to do.
 I resolved by hand and `git cherry-pick --continue`; `yaks doctor` clear. The conflict was my doing: after spawning I
@@ -908,12 +908,12 @@ edit a worker's yak while it runs). `yaks-8265` shorn as covered. Cost to watch 
 the yak body, so two lanes moving or noting the same yak now conflict more often (O52).
 
 ## O55 [ok][skill][cli] Lanes landed, reviewed on the real thread, and the first push using the "is local a checkout" check  (delta-lead)
-lanes-1 (yaks-e545, 3e4659b) landed by cherry-pick: land.sh stopped on three doc-table conflicts (its `lanes` row beside
+lanes-1 ([yaks-e545](/yaks/yaks/e5/yaks-e545.md), 3e4659b) landed by cherry-pick: land.sh stopped on three doc-table conflicts (its `lanes` row beside
 7149's reworded `log` row, same three files in every case), I kept both rows, cherry-pick --continue, gate 378 + 8 + 28.
 Review by running it where siblings are known to me: it listed every sibling Delta checkout with the right HEAD and mtime,
 and it was read-only (index, HEAD, ref and yak-file mtimes identical after two runs). It had one design gap the worker
 named: the farm delta was against THIS checkout, so every stale lane showed phantom moves reading backwards
-(`yaks-7149 shorn -> hairy` for lanes that never touched 7149). lanes-2 (yaks-d738, f5561ed) fixed it by diffing against
+(`yaks-7149 shorn -> hairy` for lanes that never touched 7149). lanes-2 ([yaks-d738](/yaks/yaks/d7/yaks-d738.md), f5561ed) fixed it by diffing against
 the merge-base (read with ls-tree + cat-file into a temp dir) and adding BEHIND; landed with land.sh in one pass (base an
 ancestor, computed tree equal). On the thread: stale lanes say "no changes of its own"; a worker's real changes still show.
 Known limit: a lane whose work was landed by merge or cherry-pick still shows "+1 ahead" and its changes (the commit is not
@@ -939,7 +939,7 @@ matched the arrival of the thread's commits, so the mirror/sync is the likely ca
 (Joel authorized touching his checkout): `git fetch --unshallow origin` in the primary, `git fetch --unshallow local` in the
 clone; both histories connect again, one boundary stays (2c28d23, a pinned unreferenced commit whose parents live only on
 the other machine). `lanes` was correct to fall back; only the counts misled, and the lane directories Delta had removed in
-the meantime correctly vanished. yaks-1b39 turns the counts into `?` and prints one `git fetch --unshallow` hint when the
+the meantime correctly vanished. [yaks-1b39](/yaks/yaks/1b/yaks-1b39.md) turns the counts into `?` and prints one `git fetch --unshallow` hint when the
 repo is shallow.
 
 ## O57 [ok][skill][cli] Trial 8: three small workers, clean landings, one check that is deliberately not default  (delta-lead)
@@ -983,7 +983,7 @@ show it. Questions only Delta's authors can answer: which operation writes a bou
 Consequences for yaks: (1) `yaks lanes` showing `?` and one hint is right. (2) land.sh decides "base is an ancestor of HEAD" with
 `git merge-base --is-ancestor` and computes the merge with `git merge-tree`; in a shallow repo both can be wrong in either
 direction (a missing parent looks like "not an ancestor"). It worked every time here because the base was always a recent commit
-of ours, but the script should say when the repo is shallow (filed as yaks-a398).
+of ours, but the script should say when the repo is shallow (filed as [yaks-a398](/yaks/yaks/a3/yaks-a398.md)).
 
 # Trial 9: project-local skills install (yaks-3859) and `yaks init --mode` (yaks-814a)  (delta-lead)
 
@@ -1002,7 +1002,7 @@ because the brief asked for it by name; the same held for lbl-1's in-progress ru
 are the risk. Plan: the brief template and yaks-working get a line to write a `Decision:` note (the choice, the alternatives
 rejected) for anything a reviewer could argue about, with the next skills pass and its cold-read.
 Coordinator-side: the ini-1 report named stale prose in yaks-coordinating-private (fixed, 3715922). Pushed as two squash commits
-on Joel's f441b3b (`local main` 4bdf6db, archive `delta/trial9`), preflight --push-main ok first. Open: yaks-36b6 (auto-update of
+on Joel's f441b3b (`local main` 4bdf6db, archive `delta/trial9`), preflight --push-main ok first. Open: [yaks-36b6](/yaks/yaks/36/yaks-36b6.md) (auto-update of
 project-local skills; lean: notify) is Joel's call.
 
 # Trial 10: stdin/file input (yaks-c53a), the stale-skills notice (yaks-5c83), a skills pass with a cold-read gate  (delta-lead)
@@ -1024,17 +1024,17 @@ constructs (deep in the long `yaks` skill, which workers do not read; the facts 
 `Decision:`-vs-`ask` line (core §8 has it, `yaks-working` did not), and what "the model" to record means. cold-read-2 re-ran
 exactly those and got all three right. One of its suggested fixes was wrong (escaping backticks inside a quoted heredoc would put
 backslashes in the note): a weak reader is good at finding gaps and not to be trusted on the cure. The reusable brief is attached
-to yaks-5c9f and the rule is in `.agents/skills/README.md`.
-My own defect: the land.sh shallow note (yaks-a398) fired on any shallow repo; in this clone one leftover boundary (a pinned
+to [yaks-5c9f](/yaks/yaks/5c/yaks-5c9f.md) and the rule is in `.agents/skills/README.md`.
+My own defect: the land.sh shallow note ([yaks-a398](/yaks/yaks/a3/yaks-a398.md)) fired on any shallow repo; in this clone one leftover boundary (a pinned
 commit) made it fire on every landing. Fixed to fire only when a boundary commit is reachable from HEAD or the worker commit
 (selftest scenario 7). Pattern, again: a warning that is true but irrelevant trains people to ignore it; test it on the real
 machine before shipping.
-Also this round: yaks-75cc and yaks-0a87 shorn (already covered by shipped skill text and tools), thoughts on the farm vs git commits
-on yaks-5f12, analysis of c061 vs f313 on f313 (background jobs do not survive a Delta terminal call, tested), yaks-7acf (the yakherd)
-shorn, yaks-2c22 asked (where the brief template lives).
+Also this round: [yaks-75cc](/yaks/yaks/75/yaks-75cc.md) and [yaks-0a87](/yaks/yaks/0a/yaks-0a87.md) shorn (already covered by shipped skill text and tools), thoughts on the farm vs git commits
+on [yaks-5f12](/yaks/yaks/5f/yaks-5f12.md), analysis of c061 vs f313 on f313 (background jobs do not survive a Delta terminal call, tested), [yaks-7acf](/yaks/yaks/7a/yaks-7acf.md) (the yakherd)
+shorn, [yaks-2c22](/yaks/yaks/2c/yaks-2c22.md) asked (where the brief template lives).
 
 ## O61 [open][skill] Workers died silently when the thread changed machines  (delta-lead, 2026-10-06)
-Two workers on the same yak (yaks-2c22, `yaks brief`) ended without a final message and without a commit: brf-1 (last file write 04:02Z,
+Two workers on the same yak ([yaks-2c22](/yaks/yaks/2c/yaks-2c22.md), `yaks brief`) ended without a final message and without a commit: brf-1 (last file write 04:02Z,
 silent for about 15 hours; its lane showed an untracked `src/brief.rs`, an edit to `src/main.rs` and one note) and brf-2 (spawned 19:51:44Z,
 copied brf-1's draft, claim note at 19:52:06Z, completion event "finished without a final assistant message" about a minute later). I could
 not read either from the threads tool ("history ... was reset while its state was awaited"), and a status request to brf-1 got no answer.
@@ -1060,7 +1060,7 @@ machine update THAT machine's checkout? Everything below was observed in this th
   no linked checkout for the repository record; Joel then repointed `local` by hand to `/home/joel/src/yaks/.git` in the clone, which made
   pushes to `main` land in his Linux checkout (updateInstead). While the thread ran on Linux I pushed there; when it moved back to the Mac,
   `local` pointed at the Mac checkout again (each machine's clone keeps its own config). That is why `~/src/yaks` on the Mac did not have
-  yaks-2c22 for a while: the push had gone to the Linux checkout.
+  [yaks-2c22](/yaks/yaks/2c/yaks-2c22.md) for a while: the push had gone to the Linux checkout.
 - Delta never moves a branch in the human's checkout. It pins every thread commit as `refs/delta/<dir>/<repo>/<sha>` in whatever repo
   `local` stands for (O36); `main` moves only when a coordinator pushes it.
 - The two checkouts are separate repos with no shared state: after my pushes the Mac checkout, the Linux checkout and GitHub held

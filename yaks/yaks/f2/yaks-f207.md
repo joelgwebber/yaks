@@ -23,7 +23,7 @@ LANE C (wt/resort). Scope: src/tui.rs apply_edit (3149) ONLY -- one-liner: self.
 
 *coordinator*
 
-Design decision needed before lane C starts: when a priority change pushes the selected yak OUT of the current filtered/sorted list entirely, what should the detail pane do? (a) close the detail pane; or (b) keep it open, unchanged, no longer tracking a list slot. Coordinator lean: (a) close -- simplest, matches 'the thing you were looking at is no longer here'. Please 'yaks answer yaks-f207 --note ...' with a or b.
+Design decision needed before lane C starts: when a priority change pushes the selected yak OUT of the current filtered/sorted list entirely, what should the detail pane do? (a) close the detail pane; or (b) keep it open, unchanged, no longer tracking a list slot. Coordinator lean: (a) close -- simplest, matches 'the thing you were looking at is no longer here'. Please 'yaks answer [yaks-f207](/yaks/yaks/f2/yaks-f207.md) --note ...' with a or b.
 
 #### 2026-09-10T23:56:53Z
 
@@ -41,4 +41,4 @@ verify: `cargo test -p yaks` -> PASS (exit 0)
 
 *lane-c*
 
-Fixed in src/tui.rs apply_edit: capture selected_id() before reload, call reload_preserving_selection() (follow behavior), then close the detail pane (focus=List) when the edited id is no longer in rows() and focus==Detail. Human-confirmed drop-out (a): close. Evidence: two new live tests in tui::tests::live -- priority_change_follows_selection_to_new_slot (cursor follows t0 to its new sorted slot, cursor==2, detail stays open) and priority_change_out_of_view_closes_detail (p1-filtered view, t0->p5 drops out, focus returns to List). cargo test -p yaks: 242 unit + 25 CLI PASS, 1 ignored. yaks verify yaks-f207: PASS (exit 0).
+Fixed in src/tui.rs apply_edit: capture selected_id() before reload, call reload_preserving_selection() (follow behavior), then close the detail pane (focus=List) when the edited id is no longer in rows() and focus==Detail. Human-confirmed drop-out (a): close. Evidence: two new live tests in tui::tests::live -- priority_change_follows_selection_to_new_slot (cursor follows t0 to its new sorted slot, cursor==2, detail stays open) and priority_change_out_of_view_closes_detail (p1-filtered view, t0->p5 drops out, focus returns to List). cargo test -p yaks: 242 unit + 25 CLI PASS, 1 ignored. yaks verify [yaks-f207](/yaks/yaks/f2/yaks-f207.md): PASS (exit 0).

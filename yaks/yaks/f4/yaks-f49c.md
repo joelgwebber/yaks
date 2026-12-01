@@ -12,7 +12,7 @@ tags:
 - agent
 ---
 
-Read-only probe for yaks-99ec / yaks-df61 O50. Record, as an attachment plus a short note, what a Delta worker sees on this Linux machine (managed-bare 'local' fallback, repointed 'local' in the coordinator): its checkout and git dir layout, objects/info/alternates, remotes, refs/delta pins, git worktree list, what lives next to its checkout, env names, whether it can read the coordinator's checkout and binary, what 'git fetch local' and 'git push --dry-run local' do, and what yaks path/preflight say. Evidence: the attachment. Judge: coordinator (me).
+Read-only probe for [yaks-99ec](/yaks/yaks/99/yaks-99ec.md) / [yaks-df61](/yaks/yaks/df/yaks-df61.md) O50. Record, as an attachment plus a short note, what a Delta worker sees on this Linux machine (managed-bare 'local' fallback, repointed 'local' in the coordinator): its checkout and git dir layout, objects/info/alternates, remotes, refs/delta pins, git worktree list, what lives next to its checkout, env names, whether it can read the coordinator's checkout and binary, what 'git fetch local' and 'git push --dry-run local' do, and what yaks path/preflight say. Evidence: the attachment. Judge: coordinator (me).
 
 #### 2026-10-04T19:28:22Z
 

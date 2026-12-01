@@ -23,4 +23,4 @@ Hiding a NESTED-repo herd: the .yaks/.gitignore='*' self-hide trick does NOT car
 
 #### 2026-09-02T22:57:15Z
 
-Obviated. Private + multi-machine is solved by the nested-repo pattern with zero yaks changes, so the YAKS_DIR/--herd override is not needed for it. Residual value (out-of-tree or non-.yaks-named herds) is captured as a deferred idea in yaks-c4b2. Slaughtering.
+Obviated. Private + multi-machine is solved by the nested-repo pattern with zero yaks changes, so the YAKS_DIR/--herd override is not needed for it. Residual value (out-of-tree or non-.yaks-named herds) is captured as a deferred idea in [yaks-c4b2](/yaks/yaks/c4/yaks-c4b2.md). Slaughtering.

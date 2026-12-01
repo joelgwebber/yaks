@@ -8,7 +8,7 @@ tags:
 
 # TUI keys: organizing principles
 
-A proposal for yaks-7c6e, after the unified-model phases ([TUI design](/doks/design/tui-model.md)) landed the command table (`src/tui/keymap.rs`), the `?` popup and `keys:` overrides. It states the rules a binding must follow, measures today's table against them, and lists what would change. Decisions are asked on yaks-7c6e; nothing here is built yet.
+A proposal for [yaks-7c6e](/yaks/yaks/7c/yaks-7c6e.md), after the unified-model phases ([TUI design](/doks/design/tui-model.md)) landed the command table (`src/tui/keymap.rs`), the `?` popup and `keys:` overrides. It states the rules a binding must follow, measures today's table against them, and lists what would change. Decisions are asked on [yaks-7c6e](/yaks/yaks/7c/yaks-7c6e.md); nothing here is built yet.
 
 ## The rules
 
@@ -56,4 +56,4 @@ A test over the table enforces rules 2 and 4: every command marked as a mutation
 
 ## Built
 
-yaks-7c6e built this page's proposal (2026-11-07), with Joel's answers: `h`/`l` never move between list and pane; `keys: vim|standard` in the user config picks the family for the whole TUI (`vim_mode` stays an alias); the case rule and "every command stays bound in standard mode" are tests over the table; the `?` popup is grouped, runs a listed key, and `F1` opens it everywhere, editors included; `{`/`}` change views. `AGENTS.md` has the key-binding rules for contributors; user-facing behaviour is in `docs/tui.md`. Editor parity across families is yaks-4736.
+[yaks-7c6e](/yaks/yaks/7c/yaks-7c6e.md) built this page's proposal (2026-11-07), with Joel's answers: `h`/`l` never move between list and pane; `keys: vim|standard` in the user config picks the family for the whole TUI (`vim_mode` stays an alias); the case rule and "every command stays bound in standard mode" are tests over the table; the `?` popup is grouped, runs a listed key, and `F1` opens it everywhere, editors included; `{`/`}` change views. `AGENTS.md` has the key-binding rules for contributors; user-facing behaviour is in `docs/tui.md`. Editor parity across families is [yaks-4736](/yaks/yaks/47/yaks-4736.md).

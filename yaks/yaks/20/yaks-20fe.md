@@ -12,11 +12,11 @@ tags:
 - design
 ---
 
-Joel, 2026-11-10 (on yaks-2b40): "let's also discuss ideas around a process for getting feedback from other farms' experience with these memory consolidation processes. Maybe something as simple as having them keep a running log of friction points that we can copy over to this farm as feedback?"
+Joel, 2026-11-10 (on [yaks-2b40](/yaks/yaks/2b/yaks-2b40.md)): "let's also discuss ideas around a process for getting feedback from other farms' experience with these memory consolidation processes. Maybe something as simple as having them keep a running log of friction points that we can copy over to this farm as feedback?"
 
 ## What already happens
 
-Every farm's upkeep already produces the raw material: session notes carry `## Lessons`, and reflection files "friction with yaks or its skills" as a yak "where the person tracks yaks' own work". In another farm that phrase has no answer, so today the friction either stays in that farm's yaks or Joel relays it by hand (yaks-3f35 from schism, yaks-d426 from cowpaths/joel). On this machine 14 farms exist; four have session notes.
+Every farm's upkeep already produces the raw material: session notes carry `## Lessons`, and reflection files "friction with yaks or its skills" as a yak "where the person tracks yaks' own work". In another farm that phrase has no answer, so today the friction either stays in that farm's yaks or Joel relays it by hand ([yaks-3f35](/yaks/yaks/3f/yaks-3f35.md) from schism, [yaks-d426](/yaks/yaks/d4/yaks-d426.md) from cowpaths/joel). On this machine 14 farms exist; four have session notes.
 
 ## Proposal
 
@@ -74,7 +74,7 @@ Done (herd-unlock), as answered, in `27c8b9eb`:
 
 - `yaks-upkeep` gains "Yaks feedback": every farm appends yaks friction to `/doks/feedback-to-yaks.md`, one `## <date>: <title>` entry per item (the heading is its key; never renamed). Review and reflection both write there. (Named `feedback-to-yaks`, not `yaks-feedback`: the skills test reads any `yaks-<word>` as a skill name.)
 - `AGENTS.md` says this farm is where yaks is tracked, so friction here becomes yaks directly.
-- The collector: yaks-feaf, weekly, `--wake agent`; reads every other farm on the machine read-only and files with `--key feedback-to-yaks:<farm>#<heading>` (checked on a scratch farm: a second create returns `Exists`).
+- The collector: [yaks-feaf](/yaks/yaks/fe/yaks-feaf.md), weekly, `--wake agent`; reads every other farm on the machine read-only and files with `--key feedback-to-yaks:<farm>#<heading>` (checked on a scratch farm: a second create returns `Exists`).
 - Later, when it isn't just a couple of you: a way for other people to send theirs.
 
 #### 2026-11-10T18:45:56Z

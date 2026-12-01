@@ -28,4 +28,4 @@ Root cause, two layers:
 
 edtui's vim yank already held a persistent ArboardClipboard; it gets the Wayland feature through the shared arboard crate.
 
-Evidence (niri, Wayland): scratch test copy_text -> wl-paste: before = old contents, after = copied value. End-to-end: seeded wl-copy 'stale', ran target/debug/yaks tui in a pty, pressed y -> 'copied yaks-ebd0' notification, quit -> wl-paste = 'yaks-ebd0' (survives exit). cargo test: 319+28 pass. No docs/help change: behavior fix, no new keys/flags.
+Evidence (niri, Wayland): scratch test copy_text -> wl-paste: before = old contents, after = copied value. End-to-end: seeded wl-copy 'stale', ran target/debug/yaks tui in a pty, pressed y -> 'copied [yaks-ebd0](/yaks/yaks/eb/yaks-ebd0.md)' notification, quit -> wl-paste = '[yaks-ebd0](/yaks/yaks/eb/yaks-ebd0.md)' (survives exit). cargo test: 319+28 pass. No docs/help change: behavior fix, no new keys/flags.

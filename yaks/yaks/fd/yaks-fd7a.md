@@ -15,7 +15,7 @@ verify: cargo test --workspace
 
 `yaks attach` writes `![name](<id>/my shot.png)` with the file name unencoded. CommonMark does not parse a destination with a space, so the TUI and GitHub show it as text, and link tools (`refs`, `doctor`, `promote`) miss it (`promote` handles the literal form as a special case).
 
-Fix: write `<id>/my%20shot.png` (or `](<<id>/my shot.png>)`), and have `yaks migrate` or `doctor --fix` re-encode existing ones. Found in yaks-2c42.
+Fix: write `<id>/my%20shot.png` (or `](<<id>/my shot.png>)`), and have `yaks migrate` or `doctor --fix` re-encode existing ones. Found in [yaks-2c42](/yaks/yaks/2c/yaks-2c42.md).
 
 #### 2026-11-01T22:01:18Z
 

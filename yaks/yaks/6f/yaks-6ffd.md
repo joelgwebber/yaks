@@ -12,7 +12,7 @@ tags:
 - links
 ---
 
-The code half of dropping the `.yaks/` root (yaks-1151 decision 1). The audit with every site is [audit.md](yaks-9714/audit.md); this is its W1 to W3 and W9. It migrates no farm: it makes yaks understand a branch whose root is the farm root, and keep reading the `.yaks/` layout until the migration yak runs.
+The code half of dropping the `.yaks/` root ([yaks-1151](/yaks/yaks/11/yaks-1151.md) decision 1). The audit with every site is [audit.md](/yaks/yaks/97/yaks-9714/audit.md); this is its W1 to W3 and W9. It migrates no farm: it makes yaks understand a branch whose root is the farm root, and keep reading the `.yaks/` layout until the migration yak runs.
 
 ## Key point
 
@@ -39,7 +39,7 @@ Tests for both layouts through `Farm::at` / `discover_with`, with a fixture of e
 
 *linkplan-lead*
 
-Part of the plan with [yaks-f505](/yaks/yaks/yaks-f505.md) (resolver, independent) and [yaks-acc0](/yaks/yaks/yaks-acc0.md) (the migration that uses this). Shave the resolver and this in parallel only if the scopes stay disjoint: this owns `store.rs`, `init.rs`, `status.rs`, `sync.rs`, `weight.rs`, `preflight.rs`, `land.rs`, the TUI state files; the resolver owns the new `locate.rs`, `hosting.rs`, `links.rs` and `follow.rs`. `farm_git`'s `top == root` change lands first and the resolver rebases onto it.
+Part of the plan with [yaks-f505](/yaks/yaks/f5/yaks-f505.md) (resolver, independent) and [yaks-acc0](/yaks/yaks/ac/yaks-acc0.md) (the migration that uses this). Shave the resolver and this in parallel only if the scopes stay disjoint: this owns `store.rs`, `init.rs`, `status.rs`, `sync.rs`, `weight.rs`, `preflight.rs`, `land.rs`, the TUI state files; the resolver owns the new `locate.rs`, `hosting.rs`, `links.rs` and `follow.rs`. `farm_git`'s `top == root` change lands first and the resolver rebases onto it.
 
 #### 2026-11-14T11:32:23Z
 
@@ -51,7 +51,7 @@ moved: hairy -> shaving
 
 *linkplan-lead*
 
-Claim: worker `layout-1` (Sonnet tier, standing delegation). Owns, by symbol: `store::farm_git` / `FarmGit` and the `root.parent()` users in `status.rs`, `sync.rs`, `weight.rs`, `sheds.rs`, `farm.rs`, `tui/farmsync.rs`; `preflight::yak_id_of`; `weight::kind_of`; the land guard in `land.rs`; `store::init` and `init.rs`; `store::migration_refusal`; the TUI per-user state paths (`views_store.rs`, `cache.rs`, `drafts.rs`); and in `links.rs` only `read_at` and `code_base`. Out of scope: `.gitattributes` and LFS rules, moving files, link rewriting, any stored form. Another worker (`locate-1`, yaks-f505) owns `locate.rs`, `hosting.rs`, `gitrepo.rs`, `links::exists` and `tui/follow.rs`: do not edit those. Judge: the coordinator re-runs the evidence on its own build.
+Claim: worker `layout-1` (Sonnet tier, standing delegation). Owns, by symbol: `store::farm_git` / `FarmGit` and the `root.parent()` users in `status.rs`, `sync.rs`, `weight.rs`, `sheds.rs`, `farm.rs`, `tui/farmsync.rs`; `preflight::yak_id_of`; `weight::kind_of`; the land guard in `land.rs`; `store::init` and `init.rs`; `store::migration_refusal`; the TUI per-user state paths (`views_store.rs`, `cache.rs`, `drafts.rs`); and in `links.rs` only `read_at` and `code_base`. Out of scope: `.gitattributes` and LFS rules, moving files, link rewriting, any stored form. Another worker (`locate-1`, [yaks-f505](/yaks/yaks/f5/yaks-f505.md)) owns `locate.rs`, `hosting.rs`, `gitrepo.rs`, `links::exists` and `tui/follow.rs`: do not edit those. Judge: the coordinator re-runs the evidence on its own build.
 
 #### 2026-11-14T11:32:52Z
 
@@ -157,4 +157,4 @@ moved: shaving -> shorn
 
 *linkplan-lead · kind: landed · commit: 3c258a539df6cc53d34a89b237e44b26b04708e8 · source: afa422941afd90e255369ec67bf42c8dde32f8ee · branch: main*
 
-landed: 3c258a53 yaks-6ffd: understand a farm branch whose root is the farm root (FarmGit.prefix, layout detection, path classifiers, land guard, sync dirty check, TUI state copy, read_at fallback)
+landed: 3c258a53 [yaks-6ffd](/yaks/yaks/6f/yaks-6ffd.md): understand a farm branch whose root is the farm root (FarmGit.prefix, layout detection, path classifiers, land guard, sync dirty check, TUI state copy, read_at fallback)

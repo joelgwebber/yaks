@@ -11,7 +11,7 @@ tags:
 - cli
 ---
 
-A yaks log --since <ts|duration> [filters] that returns timestamped notes and state changes across a filtered set, with --json. Powers catch-up between Pi sessions and draining subagent reports in a rich harness, and makes check-before-starting cheap. Fold in yaks-953f, yaks-158d, yaks-71c2.
+A yaks log --since <ts|duration> [filters] that returns timestamped notes and state changes across a filtered set, with --json. Powers catch-up between Pi sessions and draining subagent reports in a rich harness, and makes check-before-starting cheap. Fold in [yaks-953f](/yaks/yaks/95/yaks-953f.md), [yaks-158d](/yaks/yaks/15/yaks-158d.md), [yaks-71c2](/yaks/yaks/71/yaks-71c2.md).
 
 #### 2026-08-30T20:08:52Z
 
@@ -19,4 +19,4 @@ Implemented yaks log [--since <spec>] [filters] [--json]. Core is pure/testable 
 
 #### 2026-08-30T20:10:25Z
 
-Shorn. Landed in-tree; state-transition timestamps deferred to yaks-8265.
+Shorn. Landed in-tree; state-transition timestamps deferred to [yaks-8265](/yaks/yaks/82/yaks-8265.md).

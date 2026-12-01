@@ -18,7 +18,7 @@ Each .yaks would still get its own config and yak prefix. We could also allow cr
 
 #### 2026-08-29T18:37:56Z
 
-This is the federation layer, and it sets a hard requirement on the core (yaks-0187): the resolver must take the id set as a parameter so it can widen from one herd to a friend-set without changing callers. Cross-herd refs need a herd-qualified reference form (reserved in 0187 grammar). Consequence for rename (7a92): prefixes must be UNIQUE across the friend-set or a qualified ref is ambiguous — which loops straight back to reconciling the yaks/yaksrs split. "Friend" relationship modeled in each config so tools know where to find sibling yak files.
+This is the federation layer, and it sets a hard requirement on the core ([yaks-0187](/yaks/yaks/01/yaks-0187.md)): the resolver must take the id set as a parameter so it can widen from one herd to a friend-set without changing callers. Cross-herd refs need a herd-qualified reference form (reserved in 0187 grammar). Consequence for rename (7a92): prefixes must be UNIQUE across the friend-set or a qualified ref is ambiguous — which loops straight back to reconciling the yaks/yaksrs split. "Friend" relationship modeled in each config so tools know where to find sibling yak files.
 
 #### 2026-08-30T00:57:06Z
 
@@ -26,8 +26,8 @@ DESIGN RESTATEMENT (multi-herd / friends), carried forward for a fresh session.
 
 GOAL: let the TUI (and CLI) operate over several .yaks/ herds at once — working across multiple project repos — so cross-cutting work is visible/manageable in one place. Each herd keeps its own config + prefix. Support cross-herd references.
 
-FOUNDATION ALREADY BUILT (this herd, yaks-688d):
-- refs resolver (yaks-0187) is validation-based + prefix-agnostic and takes the id-set as a PREDICATE (known: impl Fn(&str)->bool). It can widen from one herd to a UNION across friend herds with zero caller changes — this was a deliberate federation hook.
+FOUNDATION ALREADY BUILT (this herd, [yaks-688d](/yaks/yaks/68/yaks-688d.md)):
+- refs resolver ([yaks-0187](/yaks/yaks/01/yaks-0187.md)) is validation-based + prefix-agnostic and takes the id-set as a PREDICATE (known: impl Fn(&str)->bool). It can widen from one herd to a UNION across friend herds with zero caller changes — this was a deliberate federation hook.
 - A herd-qualified ref form is RESERVED: `otherherd:prefix-1234`. `:` is not a ref char, so today `other:yak-0001` scans as local `yak-0001`; a test pins this. refs will parse the `<herd>:` qualifier when federation lands.
 - Prefixes are now unique per herd (the yaksrs->yaks migration standardized this repo). rename-prefix is the tool to reconcile a collision when friending two herds.
 
@@ -37,7 +37,7 @@ OPEN DESIGN QUESTIONS:
 1. Friend model in config: per-repo `friends:` list (machine-specific paths — awkward to commit) vs a USER-level workspace file (~/.config/yaks/workspaces.yaml) naming sets of herd paths. Leaning user-level (paths are machine-specific), maybe + opt-in per-repo friends.
 2. Herd addressing: prefix already disambiguates (unique), so bare ids suffice; `herd:` qualifier is a fallback/explicitness aid.
 3. Facade: single-root Herd today. Need a multi-herd view — either a Herds(plural) facade unioning task lists for queries + routing mutations to the owning root (by prefix / by which root holds the id), or App holds Vec<Herd> and tags each task with its root.
-4. Mutations: create routes to the "current" herd; rename_many must scan ALL friend roots for references (0af1/7a92 are single-root today); cross-herd MOVE is separate (see yaks-54e9 export/import).
+4. Mutations: create routes to the "current" herd; rename_many must scan ALL friend roots for references (0af1/7a92 are single-root today); cross-herd MOVE is separate (see [yaks-54e9](/yaks/yaks/54/yaks-54e9.md) export/import).
 5. UI: herd badge/column per row, a current-herd for creation, optional per-herd scope/filter.
 6. Enforce prefix uniqueness when friending (detect collision -> offer rename-prefix).
 

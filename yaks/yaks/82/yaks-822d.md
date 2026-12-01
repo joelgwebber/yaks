@@ -23,8 +23,8 @@ Findings in [/doks/research/notion-new-shape-for-work.md](/doks/research/notion-
 
 Filed with Joel's agreement in chat:
 
-- yaks-a6c5: an eval suite for the bundled skills, run through an outside harness (for later)
-- yaks-ff8e: run notes, a rough idea for making recurring and skill-driven jobs reviewable from the farm
+- [yaks-a6c5](/yaks/yaks/a6/yaks-a6c5.md): an eval suite for the bundled skills, run through an outside harness (for later)
+- [yaks-ff8e](/yaks/yaks/ff/yaks-ff8e.md): run notes, a rough idea for making recurring and skill-driven jobs reviewable from the farm
 
 Not filed: a project-like grouping node (Joel: farms, herds, families and tags are enough; recorded under "Out of scope"). `yaks check` and `yaks doctor` show nothing new; doctor's three findings predate this.
 

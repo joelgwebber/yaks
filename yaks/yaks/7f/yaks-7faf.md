@@ -20,7 +20,7 @@ moved: hairy -> shaving
 
 *delta-lead*
 
-Version 0.0.15 (Cargo.toml, Cargo.lock, npm/yaks/package.json in lockstep). Plan: push origin main (done, a0f6489), bump + commit, manual workflow dispatch dry run first (yaks-3479's lesson: a dry run does not exercise the registry's per-package auth, but it does catch a bad build/version lockstep before tagging), then tag v0.0.15 and push the tag for the real publish.
+Version 0.0.15 (Cargo.toml, Cargo.lock, npm/yaks/package.json in lockstep). Plan: push origin main (done, a0f6489), bump + commit, manual workflow dispatch dry run first ([yaks-3479](/yaks/yaks/34/yaks-3479.md)'s lesson: a dry run does not exercise the registry's per-package auth, but it does catch a bad build/version lockstep before tagging), then tag v0.0.15 and push the tag for the real publish.
 
 #### 2026-10-12T01:59:40Z
 
@@ -32,13 +32,13 @@ Dry run (workflow_dispatch, run 38193818126) green: tests, all 5 platform builds
 
 *delta-lead*
 
-Partial publish, same failure family as v0.0.13 (yaks-3479) but a different symptom. Tag v0.0.15 pushed, workflow run 38194044421 (triggered by the tag) completed all green: tests, 5 builds, and the publish step itself showed no error for any of the 6 packages -- each printed a normal npm publish success sequence (tarball details, "Signed provenance statement", "Provenance statement published to transparency log", "Your package is being processed").
+Partial publish, same failure family as v0.0.13 ([yaks-3479](/yaks/yaks/34/yaks-3479.md)) but a different symptom. Tag v0.0.15 pushed, workflow run 38194044421 (triggered by the tag) completed all green: tests, 5 builds, and the publish step itself showed no error for any of the 6 packages -- each printed a normal npm publish success sequence (tarball details, "Signed provenance statement", "Provenance statement published to transparency log", "Your package is being processed").
 
 Real check (not just the log): @j15r/yaks, @j15r/yaks-darwin-arm64, @j15r/yaks-linux-arm64, @j15r/yaks-linux-x64, @j15r/yaks-win32-x64 all verified via `npm pack <pkg>@0.0.15` (npm's real download path, not a guessed URL) -- all 5 downloaded successfully. `npx -y @j15r/yaks@0.0.15 --version` also printed `yaks 0.0.15` end to end.
 
 @j15r/yaks-darwin-x64@0.0.15 is broken: its packument (`registry.npmjs.org/@j15r/yaks-darwin-x64`) lists 0.0.15 in `versions` and as `dist-tags.latest`, but the tarball itself 404s (`npm pack @j15r/yaks-darwin-x64@0.0.15` fails with E404), confirmed three times over about 6 minutes (not propagation lag -- the other 5 packages, including ones that also lagged briefly, all resolved within that window). npm's own registry has recorded the metadata but never actually stored the blob.
 
-Not yet decided: whether to retry publishing just that one package (npm normally refuses "cannot publish over an existing version", and the version IS already recorded, even though the artifact is missing), unpublish it (72h window, risky, and may not even be the registry's problem to fix that way), or follow yaks-3479's precedent and bump to 0.0.16 for a full clean re-publish. Asking Joel before doing any of those -- each is its own irreversible, user-facing action.
+Not yet decided: whether to retry publishing just that one package (npm normally refuses "cannot publish over an existing version", and the version IS already recorded, even though the artifact is missing), unpublish it (72h window, risky, and may not even be the registry's problem to fix that way), or follow [yaks-3479](/yaks/yaks/34/yaks-3479.md)'s precedent and bump to 0.0.16 for a full clean re-publish. Asking Joel before doing any of those -- each is its own irreversible, user-facing action.
 
 #### 2026-10-12T02:10:40Z
 

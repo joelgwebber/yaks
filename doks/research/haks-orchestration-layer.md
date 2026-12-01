@@ -11,7 +11,7 @@ sources:
 
 # Haks: an orchestration layer over yaks
 
-Read on 2026-11-03 by Joel and `delta:haks-review`, from `subtextdev/haks` at `8fbe3ec` (Go plus a React board, about 15k lines, 38 commits, all in one day), the repo's `yaks` farm branch at `e3a9145`, a design sketch passed on by Clint Ayres, and [a summary of the Indent thread that built it](/sources/2026-11-03-81364278-summary-of-clints-haks-implementation-thread.md). See [Provenance](#provenance) for how those fit together. The repo is private and early, so this page stays at design level: no code is copied, and neither the repo nor the sketch is saved as a source. Tracked in yaks-96d8.
+Read on 2026-11-03 by Joel and `delta:haks-review`, from `subtextdev/haks` at `8fbe3ec` (Go plus a React board, about 15k lines, 38 commits, all in one day), the repo's `yaks` farm branch at `e3a9145`, a design sketch passed on by Clint Ayres, and [a summary of the Indent thread that built it](/sources/2026-11-03-81364278-summary-of-clints-haks-implementation-thread.md). See [Provenance](#provenance) for how those fit together. The repo is private and early, so this page stays at design level: no code is copied, and neither the repo nor the sketch is saved as a source. Tracked in [yaks-96d8](/yaks/yaks/96/yaks-96d8.md).
 
 ## What it is
 
@@ -40,7 +40,7 @@ This is the first outside evidence for the line drawn in [the knowledge-store de
 - **Claims that expire.** A run is live while its start note has no end and something has been written within 5 minutes; silence makes it stale and a new start takes it over. No coordination service, only sync latency.
 - **Idempotent, append-only verbs.** Every action can run twice with the same result, and two machines' notes merge without conflict.
 - **One verb entry point.** The board and the CLI call the same verb layer, so a new action needs no new route.
-- **Context before work.** `haks context` attaches earlier yaks, same-path and same-author reviews, the stream's decisions and linked commits as `context.md` before an agent starts. That is the yaks-64c4 (archaeology) idea, built for one use.
+- **Context before work.** `haks context` attaches earlier yaks, same-path and same-author reviews, the stream's decisions and linked commits as `context.md` before an agent starts. That is the [yaks-64c4](/yaks/yaks/64/yaks-64c4.md) (archaeology) idea, built for one use.
 
 ## Where Haks works around yaks
 
@@ -51,7 +51,7 @@ The first four are the "Asks for Joel" in the repo's design doc, which the threa
 | `haks reconcile` merges duplicate PR yaks (oldest wins, rest slaughtered as duplicates) | `yaks create --key <source-url>` that returns the existing yak | Yes. Decidable from files alone; makes intake idempotent and deletes reconcile. |
 | Per-reviewer state kept as tags (`reviewer:`, `skipped:`, `reviewed:`) | A query over note metadata (`yaks find --meta kind=ask`) | Yes, for the query. The per-actor tag pattern is a separate question. |
 | Cross-farm references are "not built yet" | A way for a personal yak to point at a team yak and back | Yes in principle, but hard: it touches the link grammar and `yaks.farm`. |
-| `run_seen` frontmatter field set with `--set` to keep a run alive without a note | A touch or heartbeat with an expiry | Probably a primitive (touch, no note, no activity line) in yaks, with the window left to Haks. Overlaps yaks-0071 and yaks-039b. |
+| `run_seen` frontmatter field set with `--set` to keep a run alive without a note | A touch or heartbeat with an expiry | Probably a primitive (touch, no note, no activity line) in yaks, with the window left to Haks. Overlaps [yaks-0071](/yaks/yaks/00/yaks-0071.md) and [yaks-039b](/yaks/yaks/03/yaks-039b.md). |
 | Review options, lean, verdict and PR author parsed out of note and description text | Structured note fields | Partly. Better solved by Haks writing the structure itself (`--meta`) than by yaks parsing prose. |
 | First creation of a team farm's branch is not race-safe | Idempotent `yaks init` against a remote branch | Probably. Clint's workaround is "one person starts it and pushes". |
 
@@ -75,7 +75,7 @@ Haks was built in one day, 2026-11-03, almost entirely by agents under Clint's p
 
 ## What the thread adds
 
-- **The farm does not record the build.** The `yaks` branch holds 8 yaks in the `haks` herd, all created at 10:03 or 11:29 UTC, before the thread; the only later notes are Clint's two answers at 13:10 and 13:12. The principle was stated at 15:13 and then none of steps 1 to 5, the three worktree agents or `docs/design.md` appear as yaks there. The design history lives in the thread and in git commits. Caveat: this is Clint's pushed branch; a local farm may hold more, and nothing says the thread's agents were told to file yaks for Haks itself. It is still the clearest case for yak archaeology (yaks-64c4): the reasoning sat in a chat transcript, and the farm that was meant to carry it had none.
+- **The farm does not record the build.** The `yaks` branch holds 8 yaks in the `haks` herd, all created at 10:03 or 11:29 UTC, before the thread; the only later notes are Clint's two answers at 13:10 and 13:12. The principle was stated at 15:13 and then none of steps 1 to 5, the three worktree agents or `docs/design.md` appear as yaks there. The design history lives in the thread and in git commits. Caveat: this is Clint's pushed branch; a local farm may hold more, and nothing says the thread's agents were told to file yaks for Haks itself. It is still the clearest case for yak archaeology ([yaks-64c4](/yaks/yaks/64/yaks-64c4.md)): the reasoning sat in a chat transcript, and the farm that was meant to carry it had none.
 - **The reviewer runs PR code with the owner's credentials.** The thread records the allowlist being widened at 15:05 to `go`, `direnv`, `make` and `npm`, which the agent itself called "a real change in what a review can do". Running a PR's tests, makefile or install scripts is running its author's code on the owner's machine with `gh` and `git` access. This sharpens the earlier risk: the prompt rule not to post is one weakness, but the sandbox the reviewer runs in is a bigger one, and it needs a design, not a rule, before anyone else's PRs flow in.
 - **Free-text options are parsed by pattern.** The 14:15 confusion came from Haks guessing which ask options were first-pass buttons. The reviews package still derives options and the lean from the ask's prose. That is a concrete case for structured ask options in yaks, for example repeated `--option` flags stored as note metadata, so a UI renders what the agent offered instead of parsing it.
 - **A slaughtered review came back.** The 60 second GitHub sync recreated a yak Clint had slaughtered, so Haks now keeps dead review yaks suppressed. Same root as create-by-key: intake needs "find by source URL, including dead ones", which yaks cannot answer.

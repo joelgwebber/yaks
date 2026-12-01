@@ -12,7 +12,7 @@ tags:
 - attach
 ---
 
-yaks-699b shipped a read-only in-TUI viewer for text attachments (`Overlay::Attachment`, `AttachView` in src/tui/handlers.rs); `O` in it still opens the OS opener for editing. This adds editing in place: a key in the viewer opens the text in the edtui editor glue (src/tui/editor.rs, needs a save path for a file rather than a yak field), and saving writes the file back under the farm lock (`store::lock` on the farm root). Markdown re-renders after save. Out of scope: images, binaries, renaming.
+[yaks-699b](/yaks/yaks/69/yaks-699b.md) shipped a read-only in-TUI viewer for text attachments (`Overlay::Attachment`, `AttachView` in src/tui/handlers.rs); `O` in it still opens the OS opener for editing. This adds editing in place: a key in the viewer opens the text in the edtui editor glue (src/tui/editor.rs, needs a save path for a file rather than a yak field), and saving writes the file back under the farm lock (`store::lock` on the farm root). Markdown re-renders after save. Out of scope: images, binaries, renaming.
 
 #### 2026-10-18T20:00:00Z
 
@@ -24,9 +24,9 @@ moved: hairy -> shaving
 
 *delta-farm*
 
-Claim (delta-farm, yakherd; trial round 2 of yaks-6a34). Owner: `attach-edit-1`.
+Claim (delta-farm, yakherd; trial round 2 of [yaks-6a34](/yaks/yaks/6a/yaks-6a34.md)). Owner: `attach-edit-1`.
 
-Goal: edit a text attachment inside the TUI from the viewer yaks-699b shipped (`Overlay::Attachment`, `AttachView`, `handle_attachment_key` in src/tui/handlers.rs). A key in the viewer (pick a free one; `E` matches the detail pane's edit key) opens the text in the existing editor glue (src/tui/editor.rs): add ONE `EditAction` variant for "save this attachment file" (beside `Attach`/`RenameAttachment`, not at the end). Saving writes the file back under the farm lock (`store::lock(farm root)`), then the viewer re-opens on the new content (markdown re-rendered). The file is resolved from the live farm (the viewer already holds the path). Only text the viewer accepts is editable; images/binaries unchanged.
+Goal: edit a text attachment inside the TUI from the viewer [yaks-699b](/yaks/yaks/69/yaks-699b.md) shipped (`Overlay::Attachment`, `AttachView`, `handle_attachment_key` in src/tui/handlers.rs). A key in the viewer (pick a free one; `E` matches the detail pane's edit key) opens the text in the existing editor glue (src/tui/editor.rs): add ONE `EditAction` variant for "save this attachment file" (beside `Attach`/`RenameAttachment`, not at the end). Saving writes the file back under the farm lock (`store::lock(farm root)`), then the viewer re-opens on the new content (markdown re-rendered). The file is resolved from the live farm (the viewer already holds the path). Only text the viewer accepts is editable; images/binaries unchanged.
 
 Scope: `handle_attachment_key`, `AttachView` and the save path in src/tui/handlers.rs; the one `EditAction` variant + its commit in src/tui/editor.rs; the viewer's status hint in src/tui/render.rs; `help_content`; docs/tui.md. Do NOT touch `Farm::update` / `TaskEdit` (clobber-1 changes them) or src/tui/blockedit.rs.
 

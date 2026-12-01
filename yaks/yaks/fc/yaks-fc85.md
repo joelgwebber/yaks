@@ -10,7 +10,7 @@ tags:
 - ui
 ---
 
-Umbrella for making the embedded editors behave the way vi users expect. Groups the follow-on ergonomics ideas surfaced while building the structured description/comment editing (yaks-127e).
+Umbrella for making the embedded editors behave the way vi users expect. Groups the follow-on ergonomics ideas surfaced while building the structured description/comment editing ([yaks-127e](/yaks/yaks/12/yaks-127e.md)).
 
 Core tension: Esc currently cancels the whole edit, which defeats modal (Normal-mode) editing in the fields. The fix is to give a non-Esc cancel path (double-Esc / Ctrl-C), then let Esc mean 'to Normal mode' in vi. Children cover the enabler, the modal defaults, the cancel-safety, and the :command affordances.
 

@@ -26,7 +26,7 @@ moved: hairy -> shaving
 
 *delta-farm*
 
-Claim (delta-farm, yakherd; trial round 1 of yaks-6a34). Owner: `backrefs-1`.
+Claim (delta-farm, yakherd; trial round 1 of [yaks-6a34](/yaks/yaks/6a/yaks-6a34.md)). Owner: `backrefs-1`.
 
 Goal: find what points AT a yak, computed on demand (no stored back-ref index). Incoming = every yak that names this one: as `parent:` (its children), in `depends_on:` (yaks it blocks), or as an id mention in its title, description or a note (the same matching `yaks refs` uses: src/refs.rs `scan`/`scan_text`, whole real ids only). Each result says HOW it refers (child / depends-on / mention in title|body|note, with the note's timestamp and actor for a note).
 
@@ -90,7 +90,7 @@ Summary (backrefs-1): incoming references are computed on demand, with no index.
 - TUI: `B` (list + detail) opens the fuzzy picker restricted to the referrers, each row tagged with how it refers; Enter goes to it (FuzzyAction::Goto).
 - Docs: docs/cli.md, docs/tui.md, the README table, the skill row + prose, clap help, `help_content` (beside Follow link).
 - Tests that fail before: `farm::tests::backrefs_find_children_deps_and_mentions_but_not_lookalikes`; `tests/cli.rs` `refs_incoming`, `refs_incoming_json`, `refs_incoming_none` (they errored "unexpected argument '--incoming'" before); `tui::tests::b_opens_references_picker_over_incoming_yaks_and_enter_goes` (new snapshot `backrefs_picker`, eyeballed: a1 lists a0 [body:L1] and b0 [note:... [ann]], lookalike a10 not listed), `b_with_no_incoming_references_says_so`.
-- Real run on the live farm with my release build: `refs yaks-6a34 --incoming` lists 6 children (each also body:L1) and 3 note mentions; the headless frame of `B` on yaks-6a34 (9 rows) is attached as backrefs-picker-frame.txt.
+- Real run on the live farm with my release build: `refs yaks-6a34 --incoming` lists 6 children (each also body:L1) and 3 note mentions; the headless frame of `B` on [yaks-6a34](/yaks/yaks/6a/yaks-6a34.md) (9 rows) is attached as backrefs-picker-frame.txt.
 - Gate: `yaks verify` PASS. Existing insta snapshots: none changed.
 
 #### 2026-10-18T06:09:22Z
@@ -103,4 +103,4 @@ moved: shaving -> shorn
 
 *delta-farm*
 
-Landed (delta-farm): worker commit 5acf2ba merged by SHA as ff95142 (land.sh: base an ancestor, result identical to the computed merge, doctor clear). My checks: full `cargo test --release` 851 passed; read the library code (reuses `refs::scan`, description ends at the first note); real run on the live farm with my build: `refs yaks-6a34 --incoming` lists 6 children, their body:L1 mentions and 4 note mentions; `#` to yaks-6a34 then `B` opens the picker with 9 rows, one per yak, tags merged. Cosmetic, not acted on: a row with two notes carries both full timestamps in its tag, which crowds the title.
+Landed (delta-farm): worker commit 5acf2ba merged by SHA as ff95142 (land.sh: base an ancestor, result identical to the computed merge, doctor clear). My checks: full `cargo test --release` 851 passed; read the library code (reuses `refs::scan`, description ends at the first note); real run on the live farm with my build: `refs yaks-6a34 --incoming` lists 6 children, their body:L1 mentions and 4 note mentions; `#` to [yaks-6a34](/yaks/yaks/6a/yaks-6a34.md) then `B` opens the picker with 9 rows, one per yak, tags merged. Cosmetic, not acted on: a row with two notes carries both full timestamps in its tag, which crowds the title.

@@ -51,7 +51,7 @@ Added provenance: a summary of Clint's Indent thread, plus his pushed `yaks` bra
 
 *delta:ksQQ5qxMm5B_TcKPJ13IMRVoupLOAEMQgpIBxBCA*
 
-Naming question split out: the rename is filed as yaks-cc40 (full rename, no aliases, schema 7). The page's naming section stays as the rationale; the design questions on the page wait until that lands.
+Naming question split out: the rename is filed as [yaks-cc40](/yaks/yaks/cc/yaks-cc40.md) (full rename, no aliases, schema 7). The page's naming section stays as the rationale; the design questions on the page wait until that lands.
 
 #### 2026-11-04T21:18:37Z
 

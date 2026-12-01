@@ -96,7 +96,7 @@ Any thing else you can think of in the markdown standard (such as it is) and com
 
 *delta-lead*
 
-Restructured 2026-10-17 under the umbrella yaks-e9de (its description holds the decisions). This yak is now the rendering sub-parent; its body stays the torture-test fixture. Children: yaks-649d (renderer core, pulldown-cmark), yaks-e30d (headings/rules/emphasis), yaks-c733 (code + tables, h-scroll), yaks-3b8d (links + attachments), yaks-1bbb (task lists, alerts, footnotes), yaks-4fa6 (exact-line `E`), yaks-f67e (link `)` bug), yaks-3020 (code-block syntax colors).
+Restructured 2026-10-17 under the umbrella [yaks-e9de](/yaks/yaks/e9/yaks-e9de.md) (its description holds the decisions). This yak is now the rendering sub-parent; its body stays the torture-test fixture. Children: [yaks-649d](/yaks/yaks/64/yaks-649d.md) (renderer core, pulldown-cmark), [yaks-e30d](/yaks/yaks/e3/yaks-e30d.md) (headings/rules/emphasis), [yaks-c733](/yaks/yaks/c7/yaks-c733.md) (code + tables, h-scroll), [yaks-3b8d](/yaks/yaks/3b/yaks-3b8d.md) (links + attachments), [yaks-1bbb](/yaks/yaks/1b/yaks-1bbb.md) (task lists, alerts, footnotes), [yaks-4fa6](/yaks/yaks/4f/yaks-4fa6.md) (exact-line `E`), [yaks-f67e](/yaks/yaks/f6/yaks-f67e.md) (link `)` bug), [yaks-3020](/yaks/yaks/30/yaks-3020.md) (code-block syntax colors).
 
 Answer to the question above, for the record: beyond the examples here, the plan covers setext headings, hard breaks, lazy continuation, tight/loose lists, ordered start numbers, nested quotes, indented code, escapes/entities, inline HTML (literal), autolinks, reference links, and GFM tables, task lists, strikethrough, alerts and footnotes. Math, emoji shortcodes and definition lists are out.
 
@@ -106,7 +106,7 @@ Answer to the question above, for the record: beyond the examples here, the plan
 
 *delta-lead*
 
-Baseline: yaks-ea13 as the detail pane renders it today (pre-yaks-649d), headless 100x110 frame.
+Baseline: [yaks-ea13](/yaks/yaks/ea/yaks-ea13.md) as the detail pane renders it today (pre-yaks-649d), headless 100x110 frame.
 
 #### 2026-10-17T04:31:30Z
 
@@ -118,7 +118,7 @@ moved: hairy -> shaving
 
 *delta-lead*
 
-Arc complete: every child shorn (or moved out / slaughtered), released in 0.0.20 (yaks-ade2).
+Arc complete: every child shorn (or moved out / slaughtered), released in 0.0.20 ([yaks-ade2](/yaks/yaks/ad/yaks-ade2.md)).
 
 #### 2026-10-17T19:55:57Z
 

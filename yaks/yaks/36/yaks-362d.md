@@ -13,7 +13,7 @@ tags:
 - doks
 ---
 
-Sections 2 and 6 of [the design](/doks/design/one-document-model.md#2-principles): kinds registered in Rust (yak, dok, session, source, release) with path rule, identity, capabilities and default views; a field with behaviour on a kind without the capability warns, never silently inert. Schemas for every kind (built-in yak fields documented; session and source schemas applied to their files). One farm-wide tag vocabulary (its own schema file, descriptions for agents), normalized and warned for every kind, one display style (closes yaks-bd59), `yaks tags` to print it.
+Sections 2 and 6 of [the design](/doks/design/one-document-model.md#2-principles): kinds registered in Rust (yak, dok, session, source, release) with path rule, identity, capabilities and default views; a field with behaviour on a kind without the capability warns, never silently inert. Schemas for every kind (built-in yak fields documented; session and source schemas applied to their files). One farm-wide tag vocabulary (its own schema file, descriptions for agents), normalized and warned for every kind, one display style (closes [yaks-bd59](/yaks/yaks/bd/yaks-bd59.md)), `yaks tags` to print it.
 
 #### 2026-11-30T01:30:58Z
 
@@ -30,7 +30,7 @@ Claim (yakherd `herd-unify`). Owner: worker `kindreg-1` (claude-sonnet-5-5), bas
 Scope: [design sections 2 and 6](/doks/design/one-document-model.md#2-principles).
 
 - A kind registry in Rust (new `src/kinds.rs`): yak, dok, session, source, release; each with its path rule, identity, capabilities (lifecycle, notes, deps, recurrence and needs, table rows, provenance) and the special fields those capabilities give meaning to. `doctor` warns when a document carries a field with behaviour its kind lacks (`due:`/`needs:`/`parent:`/`depends_on:` on a dok, `stale_after:` on a yak, and so on), instead of the field sitting silently inert. Session and source schemas are applied to their files; `dok set --set` of a built-in that has behaviour elsewhere warns.
-- One farm-wide tag vocabulary: move the `tags:` map out of `schemas/yak.md` into its own file (pick the name, e.g. `schemas/tags.md`; read the old location too until schema 11), applied to every kind: `model::normalize_tags` on dok/session tags too (`dok set --set tags=a,b` splits), the known-tag warning on every write that sets tags, `yaks tags` prints the vocabulary with descriptions (`--json`). One display style for tags in the TUI (list rows, the detail pane, the dok viewer's field rows, the Doks tab column): pick one and use it everywhere; closes yaks-bd59.
+- One farm-wide tag vocabulary: move the `tags:` map out of `schemas/yak.md` into its own file (pick the name, e.g. `schemas/tags.md`; read the old location too until schema 11), applied to every kind: `model::normalize_tags` on dok/session tags too (`dok set --set tags=a,b` splits), the known-tag warning on every write that sets tags, `yaks tags` prints the vocabulary with descriptions (`--json`). One display style for tags in the TUI (list rows, the detail pane, the dok viewer's field rows, the Doks tab column): pick one and use it everywhere; closes [yaks-bd59](/yaks/yaks/bd/yaks-bd59.md).
 - `schemas/yak.md` may document built-in yak fields (advisory; Rust stays the source of truth).
 
 You own: `src/kinds.rs`, `src/schemas.rs`, tag functions in `src/model.rs`, `warn_unknown_tags` and the new `tags` command in `src/main.rs`, doctor/check's schema and capability checks in `src/farm.rs`/`src/check.rs`, tag rendering in `src/tui/render.rs`, `detail.rs`, `doks_tab.rs`, `handlers.rs::frontmatter_rows`. Not: the query engine (`qtree-1` owns `filter.rs`, `find.rs`, `doks.rs`'s `--where` matcher), the index. Migrating this farm's tag map is a hand edit of the farm by the yakherd after landing: don't edit the real farm; ship reading both locations.
@@ -71,7 +71,7 @@ Decision: the vocabulary file is `schemas/tags.md` (`type: Dok Type`, a `tags:` 
 
 *kindreg-1*
 
-Decision: one tag display style is `#tag` joined by a space (`model::tags_display`), one style in `palette::tag()` (dim magenta), on yak list rows, the detail `Tags:` row, the dok viewer's `tags:` row and the Doks tab column. Rejected: `[a, b]` (what yak rows had; looks like a YAML list) and plain `a, b`. `#` matches what the Doks tab already did, and the typed form in editors stays `a, b`. Closes the intent of yaks-bd59 (the yakherd shears it).
+Decision: one tag display style is `#tag` joined by a space (`model::tags_display`), one style in `palette::tag()` (dim magenta), on yak list rows, the detail `Tags:` row, the dok viewer's `tags:` row and the Doks tab column. Rejected: `[a, b]` (what yak rows had; looks like a YAML list) and plain `a, b`. `#` matches what the Doks tab already did, and the typed form in editors stays `a, b`. Closes the intent of [yaks-bd59](/yaks/yaks/bd/yaks-bd59.md) (the yakherd shears it).
 
 #### 2026-11-30T02:55:33Z
 
@@ -105,13 +105,13 @@ Evidence attached to this yak: four rendered frames (yak list row, yak detail, D
 
 asked: needs human
 
-Work is committed and verified (PASS). yaks-362d cannot be shorn while its child yaks-bd59 (tag display consistency, which this change delivers: #tag everywhere) is hairy, and the brief forbids me to shear another yak. Please shear yaks-bd59 (or tell me to), then yaks shorn yaks-362d --change '...' (my suggested line is in my last-but-one note).
+Work is committed and verified (PASS). [yaks-362d](/yaks/yaks/36/yaks-362d.md) cannot be shorn while its child [yaks-bd59](/yaks/yaks/bd/yaks-bd59.md) (tag display consistency, which this change delivers: #tag everywhere) is hairy, and the brief forbids me to shear another yak. Please shear [yaks-bd59](/yaks/yaks/bd/yaks-bd59.md) (or tell me to), then yaks shorn [yaks-362d](/yaks/yaks/36/yaks-362d.md) --change '...' (my suggested line is in my last-but-one note).
 
 #### 2026-11-30T02:56:17Z
 
 *herd-unify · kind: landed · commit: 3aa6bed5952234cceac3c6f89105eb7c2d64bebe · source: a1bd21b9d98dc852aeae9d5cc4cd14cea8d4f37f · branch: main*
 
-landed: [3aa6bed5](https://github.com/joelgwebber/yaks/commit/3aa6bed5952234cceac3c6f89105eb7c2d64bebe) yaks-362d: kind registry, schemas for every kind, one farm-wide tag vocabulary, one tag style
+landed: [3aa6bed5](https://github.com/joelgwebber/yaks/commit/3aa6bed5952234cceac3c6f89105eb7c2d64bebe) [yaks-362d](/yaks/yaks/36/yaks-362d.md): kind registry, schemas for every kind, one farm-wide tag vocabulary, one tag style
 
 ![k](yaks-362d/k.png "Yakherd check: the Hairy view on a copy of the real farm with the one #tag style")
 
@@ -119,7 +119,7 @@ landed: [3aa6bed5](https://github.com/joelgwebber/yaks/commit/3aa6bed5952234ccea
 
 *herd-unify*
 
-Landed as `3aa6bed5` (herd-unify). Coordinator check with its own build: full gate 1697 passed / 0 failed, fmt clean; on a copy of the real farm `yaks tags` lists the vocabulary with use counts across yaks and doks, doctor finds nothing new, and the Hairy view shows `#tag` on every row (frame attached). Answering kindreg-1's ask: yaks-bd59 is what this yak did, so both shear together.
+Landed as `3aa6bed5` (herd-unify). Coordinator check with its own build: full gate 1697 passed / 0 failed, fmt clean; on a copy of the real farm `yaks tags` lists the vocabulary with use counts across yaks and doks, doctor finds nothing new, and the Hairy view shows `#tag` on every row (frame attached). Answering kindreg-1's ask: [yaks-bd59](/yaks/yaks/bd/yaks-bd59.md) is what this yak did, so both shear together.
 
 Follow-up for the yakherd: move this farm's tag map from `schemas/yak.md` to `schemas/tags.md` (both are read until schema 11).
 
@@ -127,7 +127,7 @@ Follow-up for the yakherd: move this farm's tag map from `schemas/yak.md` to `sc
 
 *herd-unify · kind: answer · needs: agent*
 
-Yakherd: shearing yaks-bd59 with it (this yak did that work).
+Yakherd: shearing [yaks-bd59](/yaks/yaks/bd/yaks-bd59.md) with it (this yak did that work).
 
 #### 2026-11-30T03:15:32Z
 
@@ -135,7 +135,7 @@ Yakherd: shearing yaks-bd59 with it (this yak did that work).
 
 picked up
 
-Yakherd shears it with yaks-bd59.
+Yakherd shears it with [yaks-bd59](/yaks/yaks/bd/yaks-bd59.md).
 
 #### 2026-11-30T03:15:40Z
 

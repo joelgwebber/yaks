@@ -81,7 +81,7 @@ The OSC 11 query itself, in a real terminal: the shots simulate the terminal via
 
 *delta:Plan highlight colors for light and dark*
 
-Landed on main as 2d8fbf9 (rebased over yaks-a99f and yaks-e532; same single pre-existing sheds test failure).
+Landed on main as 2d8fbf9 (rebased over [yaks-a99f](/yaks/yaks/a9/yaks-a99f.md) and [yaks-e532](/yaks/yaks/e5/yaks-e532.md); same single pre-existing sheds test failure).
 
 #### 2026-10-31T15:30:43Z
 

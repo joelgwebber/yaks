@@ -12,7 +12,7 @@ tags:
 - agent
 ---
 
-Running log (append-only artifact, observation-log.md) of what we learn running yaks work through Delta: threads, subagents, subthreads, worktrees, clones, remotes, and the farm. Each entry: what happened, evidence, and what it implies (a skill change, a CLI change, or an open question). Feeds yaks-2f9b and the other children of yaks-b5a0. Not a verification yak: its evidence is the log itself.
+Running log (append-only artifact, observation-log.md) of what we learn running yaks work through Delta: threads, subagents, subthreads, worktrees, clones, remotes, and the farm. Each entry: what happened, evidence, and what it implies (a skill change, a CLI change, or an open question). Feeds [yaks-2f9b](/yaks/yaks/2f/yaks-2f9b.md) and the other children of [yaks-b5a0](/yaks/yaks/b5/yaks-b5a0.md). Not a verification yak: its evidence is the log itself.
 
 [observation-log](yaks-df61/observation-log.md)
 
@@ -26,7 +26,7 @@ Created the log with O1-O8 from the first Delta run and the resync. Append new e
 
 *delta-lead*
 
-Added O9 result, O10-O13 (private-mode walk-up in Delta, landing into the user's checkout, multi-worktree file tools). Log stays open while yaks-b5a0 runs.
+Added O9 result, O10-O13 (private-mode walk-up in Delta, landing into the user's checkout, multi-worktree file tools). Log stays open while [yaks-b5a0](/yaks/yaks/b5/yaks-b5a0.md) runs.
 
 #### 2026-10-03T20:40:03Z
 
@@ -44,7 +44,7 @@ O35 resolved and O36 added: Delta mirrors every thread commit as refs/delta/<thr
 
 *delta:herd-pass*
 
-Shorn in the 2026-10-19 herd pass: the log did its job through the per-shed-farm era (O1-O62+); the model it observed was replaced by one farm per machine. New observations go on yaks-6a34.
+Shorn in the 2026-10-19 herd pass: the log did its job through the per-shed-farm era (O1-O62+); the model it observed was replaced by one farm per machine. New observations go on [yaks-6a34](/yaks/yaks/6a/yaks-6a34.md).
 
 #### 2026-10-19T04:27:08Z
 

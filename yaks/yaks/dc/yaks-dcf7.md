@@ -29,7 +29,7 @@ Released v0.0.24 (delta-lead, at Joel's request: "land everything and cut a new 
 - npm: `@j15r/yaks` latest is 0.0.24. A fresh `npm i @j15r/yaks@0.0.24` runs `yaks 0.0.24` with `request`, `wait` and `pickup --drop-request`.
 - Local: `cargo install --path .` gives `yaks 0.0.24`.
 
-In this release: ask/answer use the full editor (yaks-ce5e); `yaks request` plus answered/requested in the inbox, TUI `a`/`Q` (yaks-b75b); `yaks wait` (yaks-f313); `--run-on` (yaks-ef3b); `request --kind tidy|summarize` and `bulk --request` (yaks-f853); `pickup --drop-request` (yaks-092f); skills guidance on markdown, evidence and linking yaks (yaks-8aeb, yaks-df02, yaks-248d); local builds via `cargo install` (yaks-be32); plus the image work already on main (yaks-0bf0, yaks-4e9c, yaks-89fc).
+In this release: ask/answer use the full editor ([yaks-ce5e](/yaks/yaks/ce/yaks-ce5e.md)); `yaks request` plus answered/requested in the inbox, TUI `a`/`Q` ([yaks-b75b](/yaks/yaks/b7/yaks-b75b.md)); `yaks wait` ([yaks-f313](/yaks/yaks/f3/yaks-f313.md)); `--run-on` ([yaks-ef3b](/yaks/yaks/ef/yaks-ef3b.md)); `request --kind tidy|summarize` and `bulk --request` ([yaks-f853](/yaks/yaks/f8/yaks-f853.md)); `pickup --drop-request` ([yaks-092f](/yaks/yaks/09/yaks-092f.md)); skills guidance on markdown, evidence and linking yaks ([yaks-8aeb](/yaks/yaks/8a/yaks-8aeb.md), [yaks-df02](/yaks/yaks/df/yaks-df02.md), [yaks-248d](/yaks/yaks/24/yaks-248d.md)); local builds via `cargo install` ([yaks-be32](/yaks/yaks/be/yaks-be32.md)); plus the image work already on main ([yaks-0bf0](/yaks/yaks/0b/yaks-0bf0.md), [yaks-4e9c](/yaks/yaks/4e/yaks-4e9c.md), [yaks-89fc](/yaks/yaks/89/yaks-89fc.md)).
 
 #### 2026-10-27T13:10:39Z
 

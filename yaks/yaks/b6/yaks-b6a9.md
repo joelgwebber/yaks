@@ -12,7 +12,7 @@ tags:
 - git
 ---
 
-Step 2 of the build order in yaks-ee0a (Joel, 2026-10-06): surface "dirty yaks". He keeps forgetting to commit yak updates because he forgets to `git status`. `yaks status` answers "what have I changed in the farm that git does not have yet?" in yak terms, and points at `yaks commit`.
+Step 2 of the build order in [yaks-ee0a](/yaks/yaks/ee/yaks-ee0a.md) (Joel, 2026-10-06): surface "dirty yaks". He keeps forgetting to commit yak updates because he forgets to `git status`. `yaks status` answers "what have I changed in the farm that git does not have yet?" in yak terms, and points at `yaks commit`.
 
 ## Behaviour
 `yaks status` (read-only; nothing is staged, committed or written):

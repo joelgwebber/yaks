@@ -17,13 +17,13 @@ tags:
 - release
 ---
 
-Phase 3 of yaks-8b7a (coordinator; after all three phase-2 workers land): src/brief.rs (the finish step is `git add $(yaks path <id>)` alone), the skills sweep (.agents/skills: staging guidance, the glob pathspec, "a move relocates the file", status dirs in examples), docs/README.md and any remaining prose; then, at a quiet point with every `yaks tui` closed, `yaks migrate` this repo's own farm in one commit; real-machine checks: docshots unchanged, `yaks sheds` against a clone forked before the migration, `yaks migrate --dry-run` on ~/src/j15r; release 0.0.16.
+Phase 3 of [yaks-8b7a](/yaks/yaks/8b/yaks-8b7a.md) (coordinator; after all three phase-2 workers land): src/brief.rs (the finish step is `git add $(yaks path <id>)` alone), the skills sweep (.agents/skills: staging guidance, the glob pathspec, "a move relocates the file", status dirs in examples), docs/README.md and any remaining prose; then, at a quiet point with every `yaks tui` closed, `yaks migrate` this repo's own farm in one commit; real-machine checks: docshots unchanged, `yaks sheds` against a clone forked before the migration, `yaks migrate --dry-run` on ~/src/j15r; release 0.0.16.
 
 #### 2026-10-12T20:00:39Z
 
 *delta-lead*
 
-Amended (see yaks-8b7a): brief.rs's finish step stages `.yaks/<id>.md` and `.yaks/<id>/`; skills drop every `.yaks/artifacts/<id>` staging line. Also migrate ~/src/j15r (Joel: we are the only users, migrate our farms quickly, then phase 4 removes the migration).
+Amended (see [yaks-8b7a](/yaks/yaks/8b/yaks-8b7a.md)): brief.rs's finish step stages `.yaks/<id>.md` and `.yaks/<id>/`; skills drop every `.yaks/artifacts/<id>` staging line. Also migrate ~/src/j15r (Joel: we are the only users, migrate our farms quickly, then phase 4 removes the migration).
 
 #### 2026-10-12T21:02:26Z
 
@@ -55,13 +55,13 @@ Real-machine checks (the plan's list):
 
 Note: the 0.0.14 `yaks` on PATH now refuses this farm (SchemaTooNew), so until 0.0.16 is installed every yak command here needs the built binary.
 
-Left: release 0.0.16, then migrate ~/src/j15r (and any other farm), then phase 4 (yaks-bbda).
+Left: release 0.0.16, then migrate ~/src/j15r (and any other farm), then phase 4 ([yaks-bbda](/yaks/yaks/bb/yaks-bbda.md)).
 
 #### 2026-10-12T21:35:07Z
 
 *delta-lead*
 
-Done: sweep (672868d), this farm migrated (Joel, 80c1923), real-machine checks recorded above, release 0.0.16 (yaks-8577). Migrating the remaining farms (~/src/j15r, any private/pointer farms) is Joel's, with the released binary; yaks-bbda (phase 4) waits on that.
+Done: sweep (672868d), this farm migrated (Joel, 80c1923), real-machine checks recorded above, release 0.0.16 ([yaks-8577](/yaks/yaks/85/yaks-8577.md)). Migrating the remaining farms (~/src/j15r, any private/pointer farms) is Joel's, with the released binary; [yaks-bbda](/yaks/yaks/bb/yaks-bbda.md) (phase 4) waits on that.
 
 #### 2026-10-12T21:35:43Z
 

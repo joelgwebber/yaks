@@ -82,7 +82,7 @@ Decision (Joel, 2026-11-01):
 1. Per-change commits always, **no `commit: batch` mode**. If it hurts, add CLI flags for batching large changes later.
 2. Prose conflicts keep their markers; fields merge by rule, so frontmatter stays well formed. `yaks conflicts` and doctor list the files.
 3. TUI coalescing of a burst of edits (about 5 s) into one commit.
-4. **New:** the TUI auto-syncs on a regular interval, so upstream changes show up without local ones. Filed under yaks-a838's family.
+4. **New:** the TUI auto-syncs on a regular interval, so upstream changes show up without local ones. Filed under [yaks-a838](/yaks/yaks/a8/yaks-a838.md)'s family.
 
 #### 2026-11-01T20:09:15Z
 

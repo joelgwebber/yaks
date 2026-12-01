@@ -11,7 +11,7 @@ tags:
 - tui
 ---
 
-Phase 3, first half, of [the design](/doks/design/tui-model.md#1-rows-and-views) (yaks-f1e6 is the second half's yak): a list row is a yak or a document, and the Wiki tab becomes an ordinary flat view of document rows, using the list's own cursor, rendering and key dispatch.
+Phase 3, first half, of [the design](/doks/design/tui-model.md#1-rows-and-views) ([yaks-f1e6](/yaks/yaks/f1/yaks-f1e6.md) is the second half's yak): a list row is a yak or a document, and the Wiki tab becomes an ordinary flat view of document rows, using the list's own cursor, rendering and key dispatch.
 
 #### 2026-11-03T04:11:26Z
 
@@ -47,7 +47,7 @@ Claim (yakherd herd-tui): worker `rows-1` (Sonnet 5.5), from main at `642be42e` 
 
 *rows-1*
 
-Start Tue Nov  3 04:12:04 UTC 2026. Checkout /home/user/yaks-4, HEAD 642be42 yaks-fbb0: TUI command table (keymap.rs) for the non.
+Start Tue Nov  3 04:12:04 UTC 2026. Checkout /home/user/yaks-4, HEAD 642be42 [yaks-fbb0](/yaks/yaks/fb/yaks-fbb0.md): TUI command table (keymap.rs) for the non.
 Farm path: /home/user/.local/share/yaks/farms/yaks-b0f8dcf9/.yaks/yaks/yaks/yaks-be65.md
 
 #### 2026-11-03T04:21:56Z
@@ -131,7 +131,7 @@ source: 63fcca622d12599221b2a4920dada58ee0ffcf49
 branch: main
 ---
 
-landed: 50af0a9a yaks-be65: row kinds (yak, document); the Wiki becomes a flat view of document rows
+landed: 50af0a9a [yaks-be65](/yaks/yaks/be/yaks-be65.md): row kinds (yak, document); the Wiki becomes a flat view of document rows
 
 #### 2026-11-03T04:27:43Z
 

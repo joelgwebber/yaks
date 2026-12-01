@@ -9,7 +9,7 @@ tags:
 
 # TUI design: one model for views, panes, history, search and keys
 
-Status: agreed with Joel, 2026-11-02. Tracked by [yaks-9c3c](/yaks/yaks/yaks-9c3c.md).
+Status: agreed with Joel, 2026-11-02. Tracked by [yaks-9c3c](/yaks/yaks/9c/yaks-9c3c.md).
 
 This design replaces five separate plans with one model. Each plan below solved
 its own problem with its own mechanism; together they would leave the TUI with
@@ -17,11 +17,11 @@ more special cases, not fewer.
 
 | Yak | Problem | Earlier design (reference) |
 |---|---|---|
-| yaks-158d | `o`/`i` lose the list you came from; history is detail-only | [158d-design.md](/yaks/yaks/yaks-158d/158d-design.md) |
-| yaks-953f, yaks-1bbd | the `/` search and its header fall out of sync; detail find is separate | [search-design.md](/yaks/yaks/yaks-953f/search-design.md) |
-| yaks-c7ba | no global search in the TUI | none |
-| yaks-f1e6 | the Sheds tab is an outlier: wasted space, its own keys, loses context | none |
-| yaks-0ac1 | the key bindings are a context-dependent mishmash | none |
+| [yaks-158d](/yaks/yaks/15/yaks-158d.md) | `o`/`i` lose the list you came from; history is detail-only | [158d-design.md](/yaks/yaks/15/yaks-158d/158d-design.md) |
+| [yaks-953f](/yaks/yaks/95/yaks-953f.md), [yaks-1bbd](/yaks/yaks/1b/yaks-1bbd.md) | the `/` search and its header fall out of sync; detail find is separate | [search-design.md](/yaks/yaks/95/yaks-953f/search-design.md) |
+| [yaks-c7ba](/yaks/yaks/c7/yaks-c7ba.md) | no global search in the TUI | none |
+| [yaks-f1e6](/yaks/yaks/f1/yaks-f1e6.md) | the Sheds tab is an outlier: wasted space, its own keys, loses context | none |
+| [yaks-0ac1](/yaks/yaks/0a/yaks-0ac1.md) | the key bindings are a context-dependent mishmash | none |
 
 The earlier designs remain the reference for details this one does not repeat
 (restore-and-clamp rules, the search phasing). Where they disagree, this one
@@ -104,7 +104,7 @@ The tabs become ordinary views:
   Its separate cursor and key handler go.
 - **Sheds:** a tree view. Each actor is a collapsible root showing its
   liveness, last write and checkpoint branch. Its children are the yaks it
-  touched, outstanding ones first and landed ones folded (the yaks-c1f8
+  touched, outstanding ones first and landed ones folded (the [yaks-c1f8](/yaks/yaks/c1/yaks-c1f8.md)
   order). PRs are not rows. The background scan stays and feeds the rows.
   Selecting a yak shows it in the pane with the shed tree still beside it,
   and `J`/`K`, `U`, `/`, `o`/`i` and collapse work as in any view.
@@ -115,7 +115,7 @@ The tabs become ordinary views:
 
 Tab counts apply the query, so `Shaving (3)` means three matches there.
 
-A future view fits the same way: the activity log (yaks-19c3) would be a
+A future view fits the same way: the activity log ([yaks-19c3](/yaks/yaks/19/yaks-19c3.md)) would be a
 flat view whose rows open the yak or document they touched.
 
 ## 2. The pane and its subjects
@@ -180,7 +180,7 @@ The rules:
   came from.
 - **Restore clamps.** A deleted view falls back to the subject's status view.
   A row that moved or is gone clamps the cursor and says so. A document is
-  re-read from disk on return. The yaks-158d design §5 has the details.
+  re-read from disk on return. The [yaks-158d](/yaks/yaks/15/yaks-158d.md) design §5 has the details.
 - **The stack isn't persisted.** Reopening where you quit (one location in
   the UI cache) can come later.
 
@@ -213,7 +213,7 @@ Three things that `filter.search` and `detail_find` mix together today:
 
 ## 5. Keys
 
-The unification needs one piece of yaks-0ac1 up front: a **command table**.
+The unification needs one piece of [yaks-0ac1](/yaks/yaks/0a/yaks-0ac1.md) up front: a **command table**.
 Otherwise every phase rewrites hand-written `match` arms and three help texts.
 
 - Each command has a stable name (`view.next`, `nav.back`, `yak.state`,
@@ -240,7 +240,7 @@ handlers. These are the collisions it has to settle:
 
 The proposed rule: a key means the same thing in every context, unless the
 layer makes the difference obvious (movement keys move whatever has focus).
-The rest of yaks-0ac1 builds on the same table:
+The rest of [yaks-0ac1](/yaks/yaks/0a/yaks-0ac1.md) builds on the same table:
 
 - a which-key popup listing the current context's commands, after a prefix
   key or a pause;
@@ -278,13 +278,13 @@ Each phase ships on its own, and each deletes what it replaces.
 1. **Notifications clear on the next key.** This is the 953f phase-1 fix.
 2. **The command table.** A refactor with no key changes: snapshots stay the
    same, and help and hint are generated.
-3. **Row kinds; Wiki and Sheds become views** (yaks-f1e6). This deletes the
+3. **Row kinds; Wiki and Sheds become views** ([yaks-f1e6](/yaks/yaks/f1/yaks-f1e6.md)). This deletes the
    two tab handlers and their cursors.
 4. **Pane subjects.** The viewer and image viewer leave `Overlay`, the pane
    is detached, and one `LineNav` serves every text subject.
-5. **One history** (yaks-158d).
-6. **Query, register and All** (yaks-953f, yaks-1bbd, yaks-c7ba).
-7. **The key pass** (the rest of yaks-0ac1): settle the collisions, then
+5. **One history** ([yaks-158d](/yaks/yaks/15/yaks-158d.md)).
+6. **Query, register and All** ([yaks-953f](/yaks/yaks/95/yaks-953f.md), [yaks-1bbd](/yaks/yaks/1b/yaks-1bbd.md), [yaks-c7ba](/yaks/yaks/c7/yaks-c7ba.md)).
+7. **The key pass** (the rest of [yaks-0ac1](/yaks/yaks/0a/yaks-0ac1.md)): settle the collisions, then
    which-key and user overrides.
 
 ## Decisions
@@ -316,4 +316,4 @@ Agreed with Joel on 2026-11-02:
 - [x] Command table second? Yes (decision 8), Joel, 2026-11-02.
 
 > [!NOTE]
-> Being revisited by [the one document model](/doks/design/one-document-model.md) (yaks-7e32, 2026-11-26): decisions 3 and 7 (All unpinned, Recent yaks-only) are reopened; one row type and one pane shell.
+> Being revisited by [the one document model](/doks/design/one-document-model.md) ([yaks-7e32](/yaks/yaks/7e/yaks-7e32.md), 2026-11-26): decisions 3 and 7 (All unpinned, Recent yaks-only) are reopened; one row type and one pane shell.

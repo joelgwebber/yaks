@@ -27,7 +27,7 @@ moved: hairy -> shaving
 
 *herd-unlock*
 
-Round 1, run by hand by herd-unlock for yaks-2b40, 2026-11-10.
+Round 1, run by hand by herd-unlock for [yaks-2b40](/yaks/yaks/2b/yaks-2b40.md), 2026-11-10.
 
 ## Window
 
@@ -41,20 +41,20 @@ Created [/doks/lessons.md](/doks/lessons.md), 27 lines. Added:
 - look at the real artifact: real-farm runs, rasterized docshots (2 sessions)
 - flaky gates under load: rerun alone (2 sessions)
 
-Left in their notes (one session each): disk before fan-out; never sync unasked (and that one is being reversed: yaks-d426).
+Left in their notes (one session each): disk before fan-out; never sync unasked (and that one is being reversed: [yaks-d426](/yaks/yaks/d4/yaks-d426.md)).
 
 ## Escalated, not written down
 
-- `cargo fmt` rewriting `src/actor.rs` and `tests/commits.rs`: in all three working sessions' Lessons although `AGENTS.md` already warned. Fixed by mechanism in yaks-b89d (main formatted once, the caveat removed). Next round: `recurred` or `gone`.
+- `cargo fmt` rewriting `src/actor.rs` and `tests/commits.rs`: in all three working sessions' Lessons although `AGENTS.md` already warned. Fixed by mechanism in [yaks-b89d](/yaks/yaks/b8/yaks-b89d.md) (main formatted once, the caveat removed). Next round: `recurred` or `gone`.
 
 ## Yaks filed
 
-- yaks-760d: `yaks land` records nothing after a resolved cherry-pick.
-- Already tracked, not refiled: yaks-06cd and yaks-717b (flaky tests), yaks-d426 (sync guidance), yaks-525b (shorn: hand-edit attribution).
+- [yaks-760d](/yaks/yaks/76/yaks-760d.md): `yaks land` records nothing after a resolved cherry-pick.
+- Already tracked, not refiled: [yaks-06cd](/yaks/yaks/06/yaks-06cd.md) and [yaks-717b](/yaks/yaks/71/yaks-717b.md) (flaky tests), [yaks-d426](/yaks/yaks/d4/yaks-d426.md) (sync guidance), [yaks-525b](/yaks/yaks/52/yaks-525b.md) (shorn: hand-edit attribution).
 
 ## Proposal
 
-None as an ask this round; yaks-2788 (cheaper-model delegation in `yaks-coordinating`) came from Joel directly.
+None as an ask this round; [yaks-2788](/yaks/yaks/27/yaks-2788.md) (cheaper-model delegation in `yaks-coordinating`) came from Joel directly.
 
 #### 2026-11-10T17:57:29Z
 

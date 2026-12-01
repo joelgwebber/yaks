@@ -13,7 +13,7 @@ tags:
 verify: cargo test --workspace
 ---
 
-Hearth has wiki_search and source_search; yaks search only matches yak id/title/description. Add one search over page bodies and frontmatter, sources' extracted.md and source.md, and yak bodies (notes included), returning path plus matching line, with --scope (wiki/, sources/, a herd) and --json. Plain substring/regex scan of the files first (farms are small, see yaks weight); an index only if measured slow, and then a per-user rebuildable cache per AGENTS.md. Found while writing the research skill (yaks-577f).
+Hearth has wiki_search and source_search; yaks search only matches yak id/title/description. Add one search over page bodies and frontmatter, sources' extracted.md and source.md, and yak bodies (notes included), returning path plus matching line, with --scope (wiki/, sources/, a herd) and --json. Plain substring/regex scan of the files first (farms are small, see yaks weight); an index only if measured slow, and then a per-user rebuildable cache per AGENTS.md. Found while writing the research skill ([yaks-577f](/yaks/yaks/57/yaks-577f.md)).
 
 #### 2026-11-01T23:20:50Z
 
@@ -159,10 +159,10 @@ source: 9e9eea76eeb63d04cf7121b9855cd919145d756c
 branch: wiki
 ---
 
-landed: be9d80b yaks-bdcb: yaks find, full-text search over yaks, pages, sources and sessions
+landed: be9d80b [yaks-bdcb](/yaks/yaks/bd/yaks-bdcb.md): yaks find, full-text search over yaks, pages, sources and sessions
 
 #### 2026-11-01T23:51:08Z
 
 *delta:farm-wiki*
 
-Landed as be9d80b (yakherd). The gate then showed 8 failures in `tests/attribution.rs`. They predate this yak (they fail at 844bf53 too): `commit::run` had no identity fallback, a gap from yaks-a838, fixed in 75d9ef2. Gate after the fix: 972 passed, run without the GIT_* overrides find-1 put in `verify:`. Reset the yak's verify to plain `cargo test --workspace`.
+Landed as be9d80b (yakherd). The gate then showed 8 failures in `tests/attribution.rs`. They predate this yak (they fail at 844bf53 too): `commit::run` had no identity fallback, a gap from [yaks-a838](/yaks/yaks/a8/yaks-a838.md), fixed in 75d9ef2. Gate after the fix: 972 passed, run without the GIT_* overrides find-1 put in `verify:`. Reset the yak's verify to plain `cargo test --workspace`.

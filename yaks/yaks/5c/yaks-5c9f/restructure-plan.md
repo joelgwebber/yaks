@@ -3,7 +3,7 @@
 Status: PLAN, nothing written into `.agents/skills/` yet. Drafts live under this
 yak's artifacts until accepted: Delta discovers `.agents/skills/` live (log O1), so
 a half-finished skill there would appear in every agent's catalog at once.
-Author: delta-lead. Evidence base: yaks-80d5 (matrix) and yaks-df61 (log O1-O35).
+Author: delta-lead. Evidence base: [yaks-80d5](/yaks/yaks/80/yaks-80d5.md) (matrix) and [yaks-df61](/yaks/yaks/df/yaks-df61.md) (log O1-O35).
 
 ## 1. Principle
 Farm mode and environment are independent (Joel, b5a0). So the coordination guidance
@@ -24,7 +24,7 @@ private mode the opposite holds)".
 | yaks-working | worker | one yak, start to shear: re-read, claim, notes, evidence, shear, commit; asks; drift is signal (75cc); git-add pathspec + gate-on-contents (0a87) | ~110 (today 114) |
 | yaks-coordinating | core + router | design test; degradation; disjoint scoping (files, TYPES, function-level); pre-flight; attribution; evidence contract + judge; ask/answer routing rules; the shape claim > fan out > land > reconcile; "read next" router keyed on `git ls-files .yaks` and the harness | ~150 |
 | yaks-coordinating-team | mode | `.yaks/` committed: per-branch farms reconcile at merge; claim commit; shorn move rides with the code; asks live on the lane until landed; id in commit messages; `yaks commits` provenance; PR-driven (team fork) | ~110 |
-| yaks-coordinating-private | mode | `.yaks/` gitignored or out-of-tree: ONE live farm for every lane; claim live; no ids in commits/PRs; `scan-ids`; SHA stamp-back; PR-driven (private fork); out-of-tree pointer; same-yak writes lose notes (yaks-800d) | ~110 |
+| yaks-coordinating-private | mode | `.yaks/` gitignored or out-of-tree: ONE live farm for every lane; claim live; no ids in commits/PRs; `scan-ids`; SHA stamp-back; PR-driven (private fork); out-of-tree pointer; same-yak writes lose notes ([yaks-800d](/yaks/yaks/80/yaks-800d.md)) | ~110 |
 | yaks-coordinating-worktrees | environment | `git worktree`: `wt/` dirs, file-tool SOP, per-lane build, serial-arc run shape, human-driven lane, crash recovery | ~130 |
 | yaks-coordinating-delta | environment | Delta: parent thread = coordinator; `spawn_subagent` + worker brief; landing mechanics; resume by message; attached extra repos; ask/answer by SHA | ~150 |
 Eight is too many to load, three is not: core + mode + environment.
@@ -38,7 +38,7 @@ Eight is too many to load, three is not: core + mode + environment.
 | File-tool SOP (wt/, explicit paths, gitignore trap) | worktrees |
 | Disjoint scoping (incl. TYPES, function-level) | core |
 | Coordinator pre-flight | core (+ a mode/env line each) |
-| Attribution | core (rewritten, yaks-7149) |
+| Attribution | core (rewritten, [yaks-7149](/yaks/yaks/71/yaks-7149.md)) |
 | Parallel run shape (claim > fan out > merge > reconcile) | core shape; "claim in one commit on main" to team, "claim live" to private |
 | Evidence contract + judge | core |
 | Serial-arc run shape | worktrees (team checkpoints noted in team) |
@@ -51,21 +51,21 @@ Eight is too many to load, three is not: core + mode + environment.
 ## 4. Contradictions and gaps this must close (from yaks-80d5 / log)
 1 mode forks scattered over 4 sections: solved by the split.
 2 out-of-tree farms absent from coordination: a section in private.
-3 "gitignored .yaks is absent in other clones" false in Delta (O11): private states the walk-up as the mechanism; fix tracked in yaks-b4dc (explicit pointer).
+3 "gitignored .yaks is absent in other clones" false in Delta (O11): private states the walk-up as the mechanism; fix tracked in [yaks-b4dc](/yaks/yaks/b4/yaks-b4dc.md) (explicit pointer).
 4 binary resolution (PATH > npx > ./target) fails in Delta: environments say how to get a binary; never npx.
 5 claim-commit rule: Delta snapshots the working tree (O3): delta says commit anyway for durability, not visibility.
 6 HITL "hand back, don't wait": delta says ask, return, answer to the SAME worker (O23); coordinator may answer scope/mechanics, must route design forks to the human (O24, Joel).
 7 file-tool SOP is Zed-specific: lives only in worktrees.
-8 no brief template: the brief lives with delta (template v2, yaks-2f9b) and a short "brief contract" in core.
-9 attribution opt-in and defaults to the human: core rewritten around inline `YAKS_ACTOR=`/`--as` per command; transitions unattributed until yaks-7149.
+8 no brief template: the brief lives with delta (template v2, [yaks-2f9b](/yaks/yaks/2f/yaks-2f9b.md)) and a short "brief contract" in core.
+9 attribution opt-in and defaults to the human: core rewritten around inline `YAKS_ACTOR=`/`--as` per command; transitions unattributed until [yaks-7149](/yaks/yaks/71/yaks-7149.md).
 10 evidence reaches the parent only if tracked: team and delta say `git add` new artifact dirs.
 11 "merge back" not a coordinator-controlled event in Delta: delta checklist items 1-8.
 New from trials: land by SHA one at a time; check `git merge-tree --write-tree` before any `git add`; pathspec aborts (0a87); same-yak write races (800d); private-farm live visibility; ask in the farm and wake by message.
 
 ## 5. Folding in
-- yaks-0a87 (checkpoint footgun): working (pathspec, gate on contents) + team (commit human drift before any squash-merge checkpoint; gate re-sync on success).
-- yaks-75cc (drift is signal): working + core: unexpected yak changes mean the human is working too; do not investigate or report them unless they change your task.
-- yaks-c061 (answered-question pickup) informs delta/core ask routing; not folded.
+- [yaks-0a87](/yaks/yaks/0a/yaks-0a87.md) (checkpoint footgun): working (pathspec, gate on contents) + team (commit human drift before any squash-merge checkpoint; gate re-sync on success).
+- [yaks-75cc](/yaks/yaks/75/yaks-75cc.md) (drift is signal): working + core: unexpected yak changes mean the human is working too; do not investigate or report them unless they change your task.
+- [yaks-c061](/yaks/yaks/c0/yaks-c061.md) (answered-question pickup) informs delta/core ask routing; not folded.
 
 ## 6. Guards (cargo test, no new dependency)
 Over `.agents/skills/*/SKILL.md`: frontmatter `name` equals the directory; non-empty

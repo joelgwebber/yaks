@@ -24,7 +24,7 @@ moved: hairy -> shaving
 
 *herd-upkeep-2*
 
-All four children landed on `main` (22076525, 7e8f0eb5, 8988dcc9, 38fc4358). An agent layer now has hash-checked edits, query operators, table row writes, `source mark` and `dok define`; backdating moved to yaks-0fa7.
+All four children landed on `main` (22076525, 7e8f0eb5, 8988dcc9, 38fc4358). An agent layer now has hash-checked edits, query operators, table row writes, `source mark` and `dok define`; backdating moved to [yaks-0fa7](/yaks/yaks/0f/yaks-0fa7.md).
 
 #### 2026-11-07T00:04:35Z
 

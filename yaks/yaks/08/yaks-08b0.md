@@ -14,7 +14,7 @@ tags:
 - doks
 ---
 
-The skill half of yaks-dedc (diagnosis in its notes). Depends on the tool yak, since the skill must name `--text`.
+The skill half of [yaks-dedc](/yaks/yaks/de/yaks-dedc.md) (diagnosis in its notes). Depends on the tool yak, since the skill must name `--text`.
 
 ## Changes
 

@@ -85,7 +85,7 @@ source: 5bddef7988c8688bfae719132c31e4267363e8c6
 branch: main
 ---
 
-landed: 601fa07 yaks-d695: add prs: pull-request list to frontmatter, update --pr/--remove-pr, create --pr, show, TUI detail
+landed: 601fa07 [yaks-d695](/yaks/yaks/d6/yaks-d695.md): add prs: pull-request list to frontmatter, update --pr/--remove-pr, create --pr, show, TUI detail
 
 #### 2026-10-31T17:02:25Z
 
@@ -102,7 +102,7 @@ commit: 7c749040037cdf390a62682799617113c862fd53
 branch: main
 ---
 
-landed (rebased onto `c2b640f`, your checkout's `main`): 7c74904 yaks-d695: skills document prs: (--pr/--remove-pr), and update --meta in the command map (was `6cad621`)
+landed (rebased onto `c2b640f`, your checkout's `main`): 7c74904 [yaks-d695](/yaks/yaks/d6/yaks-d695.md): skills document prs: (--pr/--remove-pr), and update --meta in the command map (was `6cad621`)
 
 #### 2026-10-31T17:24:17Z
 
@@ -113,4 +113,4 @@ commit: d3910587d4b48ab8190ab8fed62b348f51a25320
 branch: main
 ---
 
-landed (rebased onto `c2b640f`, your checkout's `main`): d391058 yaks-d695: add prs: pull-request list to frontmatter, update --pr/--remove-pr, create --pr (was `601fa07`)
+landed (rebased onto `c2b640f`, your checkout's `main`): d391058 [yaks-d695](/yaks/yaks/d6/yaks-d695.md): add prs: pull-request list to frontmatter, update --pr/--remove-pr, create --pr (was `601fa07`)

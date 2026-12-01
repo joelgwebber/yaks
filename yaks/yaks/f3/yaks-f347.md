@@ -24,7 +24,7 @@ moved: hairy -> shaving
 
 Claim (coordinator). Owner: ans-1.
 
-Goal: `yaks answer <id>@<shed> --note "<reply>"` (and `--done`, same as plain answer) records the answer in THAT shed's copy of the yak, not in this checkout's. Decided by Joel (yaks-ee0a, 2026-10-06): the answer is written into the asking shed's working tree and left UNCOMMITTED there (the worker commits it with its own yak file); only `answer` (and maybe later `ask`) may write into another checkout; enforce that in the shared library, not only the CLI.
+Goal: `yaks answer <id>@<shed> --note "<reply>"` (and `--done`, same as plain answer) records the answer in THAT shed's copy of the yak, not in this checkout's. Decided by Joel ([yaks-ee0a](/yaks/yaks/ee/yaks-ee0a.md), 2026-10-06): the answer is written into the asking shed's working tree and left UNCOMMITTED there (the worker commits it with its own yak file); only `answer` (and maybe later `ask`) may write into another checkout; enforce that in the shared library, not only the CLI.
 
 Rules:
 - `<shed>` resolves with `sheds::resolve` (already built; print its error and exit 1 on no/ambiguous match). `<id>` without `@` behaves exactly as today.

@@ -32,6 +32,6 @@ Kept by the weekly reflection round (the `yaks-upkeep` skill, "Reflecting on ses
 
 ## Flaky gates under load
 
-- **Rule:** a red gate under parallel builds is first rerun alone (`cargo test --no-fail-fast`); the known offenders are yaks-06cd and yaks-717b.
+- **Rule:** a red gate under parallel builds is first rerun alone (`cargo test --no-fail-fast`); the known offenders are [yaks-06cd](/yaks/yaks/06/yaks-06cd.md) and [yaks-717b](/yaks/yaks/71/yaks-717b.md).
 - **How we know:** `init_modes` and `sync` tests failed for workers in two sessions ([session](/sessions/2026/11/herd-upkeep-2026-11-06-0008-upkeep-in-yaks-assessment-note-links-ses.md), [session](/sessions/2026/11/herd-upkeep-2-2026-11-06-1904-wrapping-up-yaks-1c89-tools-refs.md)).
 - **Seen:** 2026-11-06

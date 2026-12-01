@@ -42,7 +42,7 @@ Yup, completely agreed. This won't be the only fixup we'll need for the next rel
 
 picked up
 
-Picked up by the yakherd: the attach/link format part moves to the schema-5 migration yaks-a870; this yak keeps the rendering part (collapsed links, 🖼/📎 attachments).
+Picked up by the yakherd: the attach/link format part moves to the schema-5 migration [yaks-a870](/yaks/yaks/a8/yaks-a870.md); this yak keeps the rendering part (collapsed links, 🖼/📎 attachments).
 
 #### 2026-10-17T05:17:20Z
 
@@ -54,7 +54,7 @@ moved: hairy -> shaving
 
 *delta-lead*
 
-Claim (yakherd delta-lead, 2026-10-17): owner **links-2**, together with yaks-1bbb (both are about link targets in the read pane). The renderer core already collapses `[text](url)` to its text (Tab/Enter follow it), and yaks-a870 rewrote attachment links (images `![]`, everything else `[]`). Remaining scope:
+Claim (yakherd delta-lead, 2026-10-17): owner **links-2**, together with [yaks-1bbb](/yaks/yaks/1b/yaks-1bbb.md) (both are about link targets in the read pane). The renderer core already collapses `[text](url)` to its text (Tab/Enter follow it), and [yaks-a870](/yaks/yaks/a8/yaks-a870.md) rewrote attachment links (images `![]`, everything else `[]`). Remaining scope:
 
 - `src/tui/mdrender.rs` (`Tag::Link` / `Tag::Image` / `link_target` only): a link whose destination is an attachment (`<id>/<file>` relative path, where `<id>` is a known yak id) renders with a `📎 ` prefix (non-image) or keeps `🖼 ` (image); both are `Target::Artifact`, opened externally as today. Note the emoji are 2 cells wide: check alignment and wrapping.
 - Show the URL of the link under the line cursor in the status bar (src/tui/render.rs `render_status`, where the notification/hints go), dim, truncated, so a collapsed link's destination is visible without following it.

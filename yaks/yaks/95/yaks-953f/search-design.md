@@ -107,7 +107,7 @@ view spec makes that snapshot trivial. No dependency either way; do 953f phases 
 persist across `set_view`; tab counts apply query; two-stage Esc; list `n`/`N` re-apply. Update
 `help_content`, `help_hint`, `docs/tui.md`, docshots scene for the chip.
 
-**Phase 3: detail propagation (yaks-1bbd).** Delete `detail_find`, drive highlight/`n`/`N` from
+**Phase 3: detail propagation ([yaks-1bbd](/yaks/yaks/1b/yaks-1bbd.md)).** Delete `detail_find`, drive highlight/`n`/`N` from
 `last_search`; stop resetting on J/K/i/o; match counter; cross-yak `n` if Q3 says yes. Help + docs.
 
 ## Open questions (asked on the yak)

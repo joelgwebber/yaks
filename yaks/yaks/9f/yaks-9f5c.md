@@ -12,7 +12,7 @@ tags:
 - cli
 ---
 
-`Farm::update` re-reads under the farm lock, so notes, moves and field edits are safe against concurrent writers; but `description = Some(body)` replaces the whole body with what the editor READ, so a TUI description edit (or `--description` on the CLI) saved after another process appended a note drops that note. Exists today within one shed; under the live-farm trial (yaks-6a34) every shed writes the same files, so it is likelier.
+`Farm::update` re-reads under the farm lock, so notes, moves and field edits are safe against concurrent writers; but `description = Some(body)` replaces the whole body with what the editor READ, so a TUI description edit (or `--description` on the CLI) saved after another process appended a note drops that note. Exists today within one shed; under the live-farm trial ([yaks-6a34](/yaks/yaks/6a/yaks-6a34.md)) every shed writes the same files, so it is likelier.
 
 Fix: optimistic concurrency, not a CRDT. The TUI remembers the body (or `updated:`) it read; `Farm::update` with a body takes the expected base and, if the file moved on, three-way-merges the new body against the read base (the common case, "a note was appended below", merges trivially) or refuses and reloads. `blockedit.rs` already edits one block, so it can become a block-level patch. Call sites: handlers.rs (edit form), blockedit.rs, the CLI `--description`.
 
@@ -28,7 +28,7 @@ moved: hairy -> shaving
 
 *delta-farm*
 
-Claim (delta-farm, yakherd; trial round 2 of yaks-6a34). Owner: `clobber-1`.
+Claim (delta-farm, yakherd; trial round 2 of [yaks-6a34](/yaks/yaks/6a/yaks-6a34.md)). Owner: `clobber-1`.
 
 Goal: a whole-body save can never drop text another process wrote meanwhile. Today `App::commit_block` (src/tui/blockedit.rs) rebuilds the body from the App's in-memory `task.body`, possibly stale, and `Farm::update` writes `description: Some(body)` verbatim under the lock.
 
@@ -45,7 +45,7 @@ Evidence: tests that fail first: library (base read, concurrent `update --note`,
 
 *clobber-1*
 
-Started (clobber-1): Sun Oct 18 08:00:42 PM UTC 2026. yaks path yaks-9f5c: /home/joel/src/yaks-farm/.yaks/yaks-9f5c.md
+Started (clobber-1): Sun Oct 18 08:00:42 PM UTC 2026. yaks path [yaks-9f5c](/yaks/yaks/9f/yaks-9f5c.md): /home/joel/src/yaks-farm/.yaks/yaks-9f5c.md
 
 [clobber1-conflict-frame](yaks-9f5c/clobber1-conflict-frame.txt)
 

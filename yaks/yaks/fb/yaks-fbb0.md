@@ -11,7 +11,7 @@ tags:
 - tui
 ---
 
-Phase 2 of [the design](/doks/design/tui-model.md#5-keys) (part of yaks-0ac1): every key binding moves into one command table (named commands, a context, default keys, a help line), dispatched in layers, with the `?` overlay and the bottom hint generated from it. A refactor: no key changes meaning.
+Phase 2 of [the design](/doks/design/tui-model.md#5-keys) (part of [yaks-0ac1](/yaks/yaks/0a/yaks-0ac1.md)): every key binding moves into one command table (named commands, a context, default keys, a help line), dispatched in layers, with the `?` overlay and the bottom hint generated from it. A refactor: no key changes meaning.
 
 #### 2026-11-03T03:47:41Z
 
@@ -59,7 +59,7 @@ Modifier arms (Shift-↑↓, Ctrl-N/P, Ctrl-C) are bindings with modifiers. Cond
 
 - Modal overlays: everything else `handle_overlay_key` dispatches (editors, pickers, the drawer, create, help, cmdline, fuzzy, search and find boxes).
 - `src/tui/mouse.rs`.
-- The outer `handle_key` wrapper and the search-commit toast: worker `notify-1` owns those (yaks-cc16).
+- The outer `handle_key` wrapper and the search-commit toast: worker `notify-1` owns those ([yaks-cc16](/yaks/yaks/cc/yaks-cc16.md)).
 - Any change to what a key does.
 - Anything else: `yaks ask yaks-fbb0`.
 
@@ -178,7 +178,7 @@ source: 14245b9f4fa3470f9f4c54c3e4a5c4b9553e9012
 branch: main
 ---
 
-landed: 642be42e yaks-fbb0: TUI command table (keymap.rs) for the non-modal keys; help and hint generated from it
+landed: 642be42e [yaks-fbb0](/yaks/yaks/fb/yaks-fbb0.md): TUI command table (keymap.rs) for the non-modal keys; help and hint generated from it
 
 #### 2026-11-03T04:10:23Z
 

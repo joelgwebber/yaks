@@ -21,7 +21,7 @@ moved: hairy -> shaving
 
 *delta:sheds-review*
 
-Release 0.0.23: the sheds rework (yaks-9eaa, fe3495a). Bump commit ca16e42; gate green locally.
+Release 0.0.23: the sheds rework ([yaks-9eaa](/yaks/yaks/9e/yaks-9eaa.md), fe3495a). Bump commit ca16e42; gate green locally.
 
 #### 2026-10-22T03:58:28Z
 
