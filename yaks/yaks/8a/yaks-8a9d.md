@@ -75,3 +75,9 @@ Decision: `find_step` keeps its bool contract; the "arrive in the next matching 
 Decision: `find_matches_cycle...` test changed: `N` from the top without wrap now has nothing above it (was: last match); with wrap it goes to the last. That is the cursor-relative rule. The `detail_find_overlay` insnap changed because the find now scrolls less (the match was already in view, so the pane stays at the top instead of putting the match at row 0).
 
 Decision: dir and commit views pass margin 0 and keep their current behaviour; the shared function also clamps the scroll to the content. Rejected: giving them a margin (out of scope, would change j/k feel).
+
+#### 2026-12-01T19:21:52Z
+
+*nfind-1 · kind: verify · result: pass*
+
+verify: `cargo test --workspace` -> PASS (exit 0)
