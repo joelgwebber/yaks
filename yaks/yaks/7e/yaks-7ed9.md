@@ -1,7 +1,7 @@
 ---
 id: yaks-7ed9
 title: Archive member and directory headers show the farm path (yak/yaks/yak-1a2b/code.zip/...) where an attachment shows yak-1a2b/file
-status: hairy
+status: shaving
 type: bug
 priority: 3
 created: '2026-11-22T17:20:00Z'
@@ -17,3 +17,9 @@ Seen in the docshots refreshed by [yaks-daa4](/yaks/yaks/da/yaks-daa4.md) (docs/
 *sched-1*
 
 Moved under [yaks-cdcb](/yaks/yaks/cd/yaks-cdcb.md) by the [navigation design](/doks/design/navigation.md) pass (nav-design, 2026-12-01).
+
+#### 2026-12-01T19:59:05Z
+
+*sched-1 · kind: move · from: hairy · to: shaving · thread: ksQQBZrtk39kTSCys8m9fFvH2ZLOAIqr6pIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: hairy -> shaving
