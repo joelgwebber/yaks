@@ -56,3 +56,9 @@ Start: Tue Dec  1 18:01:08 UTC 2026. Farm file: /Users/joel/.local/share/yaks/fa
 *click-1*
 
 Decision: `LineNav::click` keeps the Tab-targeted link when the click lands on the row the cursor is already on, and drops it when the cursor moves. Rejected: always clearing `link` (as the claim's wording says) — a Tab onto the second link of a row followed by a click would then follow the *first* link, not the highlighted one; the second click of a pair is exactly the one that must follow what is shown.
+
+#### 2026-12-01T18:59:35Z
+
+*click-1*
+
+Decision: one `App::page()` (rows, `Viewport`, width of the viewer, else the detail) plus `App::page_nav_mut()` in `follow.rs`; mouse picks them once for the wheel, the sideways wheel and clicks. `scroll_doc` and `scroll_detail` are gone, replaced by `LineNav::wheel` behind `scroll_page`. Rejected: only `page_nav_mut` (callers would still choose the rows and viewport by subject).
