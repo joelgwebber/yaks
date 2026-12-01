@@ -1,0 +1,24 @@
+ 🦬  Hairy (1)   🪒  Shaving (0)   🐑  Shorn (0)   🧺  All (7)   ⭐  Starred (0)   📖  Doks (4)   🛖  Sheds
+
+◂  📖  doks/topics/vector-search.md  topic
+│ type:        topic
+│ title:       Vector search in Postgres
+│ description: pgvector, indexes and when to use them.
+│ tags:        #databases #search
+│ sources:     sources/2026-10-22-1a2b3c4d.md
+│
+│ Vector search
+│
+│ Store embeddings in a vector column and index them with HNSW.
+│
+│ Indexes
+│
+│ • HNSW: fast queries, slow builds.
+│ ── peek ─────────────────────────────────────────────────────────────────────────────────────────
+│
+│
+│
+│
+│
+│
+j/k · Tab:link Enter:follow · o/i back/fwd · p:peek · / find · v sel · E edit · O take out · Esc clo
