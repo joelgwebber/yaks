@@ -245,9 +245,9 @@ const SHORTHAND: [&str; 6] = ["tags", "type", "status", "kind", "herd", "priorit
 /// A yak relation or a body check.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Rel {
-    /// No unresolved dependency and no open question (`next`).
+    /// Hairy, with no unresolved dependency and no open question (`next`).
     Ready,
-    /// At least one unresolved dependency.
+    /// Hairy, with at least one unresolved dependency (`tangled`).
     Tangled,
     /// A `needs` value is set (any kind that has the field).
     Needs,
@@ -415,10 +415,14 @@ fn rel(r: &Rel, s: &dyn Subject, cx: &Ctx) -> bool {
             .any(|d| !cx.resolved.contains(d.as_str()))
     };
     match r {
+        // Both imply `status: hairy` here, once, so every caller (`next`,
+        // `tangled`, `list --ready`, the TUI chips) agrees.
         Rel::Ready => s
             .task()
-            .is_some_and(|t| !unresolved(t) && !t.awaiting_human()),
-        Rel::Tangled => s.task().is_some_and(unresolved),
+            .is_some_and(|t| t.status == Status::Hairy && !unresolved(t) && !t.awaiting_human()),
+        Rel::Tangled => s
+            .task()
+            .is_some_and(|t| t.status == Status::Hairy && unresolved(t)),
         Rel::Needs => s.values("needs").iter().any(|v| !v.trim().is_empty()),
         Rel::Due => s
             .task()

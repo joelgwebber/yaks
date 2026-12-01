@@ -157,12 +157,11 @@ pub fn locate_attachment_of(root: &Path, owner: &Address, name: &str) -> Option<
     }
 }
 
-/// The yaks in `tasks` carrying a `needs` value, whatever their status (a set
-/// value is never invisible), narrowed by `spec`'s other filters.
+/// The yaks in `tasks` carrying a `needs` value, whatever their status unless
+/// `spec` names one (a set value is never invisible by default), narrowed by
+/// `spec`'s other filters.
 fn needs_rows<'a>(tasks: &'a [Task], spec: &FilterSpec) -> Vec<&'a Task> {
-    let mut spec = spec.clone();
-    spec.statuses = EVERY.to_vec();
-    filter::apply(tasks, &spec, true)
+    filter::apply(tasks, spec, true)
         .into_iter()
         .filter(|t| t.needs.is_some())
         .collect()
@@ -1206,9 +1205,10 @@ impl Farm {
         Ok(rows)
     }
 
-    /// Hairy tasks with all dependencies resolved.
+    /// Hairy tasks with all dependencies resolved. `ready` implies hairy in
+    /// the query, so a `--status` in `spec` narrows further (and `--status
+    /// shorn` finds nothing) rather than being overwritten.
     pub fn next(&self, mut spec: FilterSpec) -> Result<Vec<Task>> {
-        spec.statuses = vec![Status::Hairy];
         spec.ready_only = true;
         let tasks = store::load(&self.root, &EVERY)?;
         Ok(filter::apply(&tasks, &spec, false)
@@ -1386,7 +1386,6 @@ impl Farm {
     /// Hairy tasks with at least one unresolved dependency, each paired with
     /// the list of ids it is waiting on.
     pub fn tangled(&self, mut spec: FilterSpec) -> Result<Vec<(Task, Vec<String>)>> {
-        spec.statuses = vec![Status::Hairy];
         spec.tangled_only = true;
         let tasks = store::load(&self.root, &EVERY)?;
         let resolved = filter::resolved_ids(&tasks);

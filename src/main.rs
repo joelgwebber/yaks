@@ -216,10 +216,12 @@ struct FilterFlags {
     /// `--all`): find the yak for an external issue or pull request.
     #[arg(long, value_name = "URL", help_heading = FILTER)]
     source: Option<String>,
-    /// Keep only hairy yaks whose dependencies are all resolved (as `next`).
+    /// Keep only hairy yaks whose dependencies are all resolved (as `next`);
+    /// with `--status`, only if that names hairy.
     #[arg(long, help_heading = FILTER)]
     ready: bool,
-    /// Keep only hairy yaks with an unresolved dependency (as `tangled`).
+    /// Keep only hairy yaks with an unresolved dependency (as `tangled`);
+    /// with `--status`, only if that names hairy.
     #[arg(long, help_heading = FILTER)]
     tangled: bool,
     /// Keep only yaks with a `needs` field set: awaiting a human (`needs:
@@ -522,6 +524,9 @@ enum Command {
         json: bool,
     },
     /// List hairy tasks whose dependencies are all resolved.
+    ///
+    /// Always hairy: `--status` narrows further (`--status shorn` lists
+    /// nothing), it never replaces hairy.
     #[command(visible_alias = "ready")]
     Next {
         #[command(flatten)]
@@ -531,6 +536,9 @@ enum Command {
         json: bool,
     },
     /// List hairy tasks with at least one unresolved dependency.
+    ///
+    /// Always hairy: `--status` narrows further (`--status shaving` lists
+    /// nothing), it never replaces hairy.
     #[command(visible_alias = "blocked")]
     Tangled {
         #[command(flatten)]
@@ -1025,7 +1033,8 @@ enum Command {
     /// awaiting a human (`needs: human`; `replied` marks one whose latest note
     /// after the ask is by someone other than the asker) and awaiting an agent
     /// (`needs: agent`; each marked `answered` or `requested`, from the latest
-    /// ask/request note). `--for human|agent` shows one section.
+    /// ask/request note). `--for human|agent` shows one section. `--status`
+    /// narrows to yaks in that status (every status when it is not given).
     Inbox {
         #[command(flatten)]
         filter: FilterFlags,

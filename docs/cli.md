@@ -104,7 +104,7 @@ Restart a running `yaks tui` afterwards.
 
 `--status <s>` · `--type <t>` · `--priority <n>` · `--tag <l>` · `--herd <h>`
 (id prefix) · `--path <prefix>` (the document's farm path is `<prefix>` or under it, by whole segments: `doks/topics` keeps `doks/topics/a.md`, never `doks/topicsx/`; a herd name keeps its yaks and doks; repeatable, as `path:` in a query) · `--search <query>` · `--where <key=[op]value>` · `--source <url>` (the yak whose own `source:` is that URL) · `--parent-of <id>` (descendants at any depth) · `--ready` ·
-`--tangled` · `--needs` (any `needs` value, `human` or `agent`) · `--run-on` (the description or a note has
+`--tangled` (both imply `--status hairy`: a `--status` that excludes hairy leaves nothing, as `next` and `tangled` do) · `--needs` (any `needs` value, `human` or `agent`) · `--run-on` (the description or a note has
 run-on lines: adjacent lines that markdown joins into one paragraph, which a tidy splits into blocks; a hard
 break, a list or a code fence is not run-on). They compose (AND across flags, OR within a repeated
 flag), and back `list`, `search`, `next`, `tangled`, `path`, `log`, `inbox`, `rollup` and the
@@ -583,7 +583,7 @@ The text header lists `prs:` (comma-separated) after `source:`. `--json` is the 
 
 `next` (alias `ready`)
 
-Hairy yaks whose dependencies are all resolved — the work queue. A yak awaiting a human (`needs: human`) is left out; one that has been answered (`needs: agent`) is included, marked `✓ answered, awaiting pickup` (`yaks pickup <id>` when you take it on).
+Hairy yaks whose dependencies are all resolved — the work queue. A yak awaiting a human (`needs: human`) is left out; one that has been answered (`needs: agent`) is included, marked `✓ answered, awaiting pickup` (`yaks pickup <id>` when you take it on). `--status` narrows it, never replaces hairy: `next --status shorn` lists nothing, and `list --ready` lists exactly what `next` does. `tangled` is the same.
 
 ### `refs`
 
@@ -625,7 +625,7 @@ One search over the farm's prose. It reads yak files (title, description and not
 
 Every yak with a `needs` value, across all statuses, in two sections: **Awaiting a human** (`needs: human`; marked `↩ replied` when its latest note after the ask is from someone other than the asker, i.e. a plain-note reply that did not use `answer`) and **Awaiting an agent** (`needs: agent`), each row marked `answered` or `requested`: whichever of an `ask` or a `request` note came last (a hand-set `needs: agent` with neither counts as `answered`).
 
-`--for` shows one section.
+`--for` shows one section. `--status` narrows to yaks in that status (`inbox --status shorn`); without it every status is listed.
 
 `--json` is one array of [yaks](#json-contract), each with `needs`, a derived `replied` boolean, and a derived `why`: `"answered"` or `"requested"` for a yak awaiting an agent, else `null`.
 
