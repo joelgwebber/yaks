@@ -57,3 +57,9 @@ From the changelog backfill ([yaks-3696](/yaks/yaks/36/yaks-3696.md), 2026-11-22
 - The release yaks were the only narrative for most old releases, and half of them ([yaks-3479](/yaks/yaks/34/yaks-3479.md), [yaks-7faf](/yaks/yaks/7f/yaks-7faf.md) and others) hold nothing but the bump. Headlines lived in descriptions when they existed at all.
 - Membership from commit messages works back to v0.0.5 (about 87% of commits name a yak), so "which release shipped yak X" is answerable for almost the whole history. A yak→release lookup is the next primitive ([yaks-bda5](/yaks/yaks/bd/yaks-bda5.md) wants it).
 - Yak titles alone make a skimmable changelog for old releases: 527 undescribed entries read fine as titles. The change line matters most for titles that drifted from what shipped.
+
+#### 2026-12-01T16:17:17Z
+
+*graphicle-eval*
+
+From [the Graphicle research](/doks/research/graphicle.md#archaeology-yaks-64c4) (yaks-925b): Graphicle has nothing for provenance (its memory is captured sessions and reviewed notes). Git does: `git log -s -L <range>:<path>` plus the yak ids in commit subjects gives the yaks behind a function in ~30 ms. Filed as [yaks-ff3c](/yaks/yaks/ff/yaks-ff3c.md) (`yaks blame`), on the symbol resolver [yaks-2b9f](/yaks/yaks/2b/yaks-2b9f.md).
