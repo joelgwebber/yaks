@@ -68,3 +68,25 @@ Start: Tue Dec  1 18:00:36 UTC 2026
 ![scope-all-parent](yaks-3ac6/scope-all-parent.svg "same frame, SVG")
 
 [scope-all-parent](yaks-3ac6/scope-all-parent.txt "text frames of the same headless script (frame 11)")
+
+#### 2026-12-01T18:45:36Z
+
+*scope-1*
+
+Decision: scope comes from `filter::mask(all, spec, false)` in both `tree::build_with` (the seeds) and `App::flat_rows`. Rejected: adding a parent-descendant check next to `spec.matches` (a third copy) and calling `FilterSpec::scope` by hand (`mask` also builds the `InScope` set). Side effect: `FilterSpec::admits_status` and its `NON_DEAD` are dead and deleted.
+
+Decision: one row builder, `App::view_rows(view, filter)`; `build_rows` is it plus `apply_collapse`, and `count_rows` is it, ghosts dropped. Rejected: keeping `view_count`'s per-view dispatch with a corrected Doks branch. The active view's filter is the live one (`App::filter_of`), others use their saved spec, so a tab count previews the drawer's edits and no other tab moves.
+
+Decision: counts are memoised per view key in `App.count_cache`, valid while that view's `RowsKey` (data gen, query, filter, sort, collapsed, family scope) is unchanged; under `cfg(test)` every hit is re-checked, like `rows()`. Rejected: counting only for the active view (other tabs would go stale).
+
+Decision: a tab's count is its rows, so Doks counts doks, sources and sessions (was doks only: 4 -> 6 in the Doks snapshots) and the Sheds count is the busy sheds among the filtered rows. Deleted `doks_count`, `docs_matching_query`, `busy_sheds_count`, `Snapshot::busy`.
+
+Decision: `spec_eq` compares every field by `PartialEq` after sorting and deduping the multi-value facets. Rejected: bare `==`, where toggling a chip off and on (order change) would mark the view modified.
+
+Decision: `All` keeps its documents only while `facets_are_the_views(live, saved)` (search ignored), now a free function using `spec_eq`, so herd, needs and run_on count with no extra clauses.
+
+Snapshot changes, each intended: `doks_tab_list`, `doks_tab_dok` (Doks (4) -> (6)), `the_viewer_following_a_dok_link_with_a_peek` (Doks (5) -> (7)): the count is the rows; `filter_drawer_overlay`: `Hairy* (2)` -> `(4)`, because the status chip `hairy` is on in a tree view whose rows then show the whole family.
+
+Tests: new `tui::tests::scope` (6 tests). On the old code 5 fail (parent facet flat and tree, count == rows, count follows its own view's facets, herd/needs/run_on/source/path mark modified); the sixth (reordered facets are not a change) passes on both. Existing assertions changed: `tab_counts_apply_the_query` (Doks 1 -> 2), and the doks tests that read `doks_count`.
+
+Docs: `docs/tui.md` (filter drawer: one scope rule, tab counts, `*` on any facet; Doks and Sheds count lines).
