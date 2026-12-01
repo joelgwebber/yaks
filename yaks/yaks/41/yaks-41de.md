@@ -23,3 +23,36 @@ Phase A of [yaks-fe9e](/yaks/yaks/fe/yaks-fe9e.md) ([navigation design](/doks/de
 *sched-1 · kind: move · from: hairy · to: shaving · thread: ksQQBZrtk39kTSCys8m9fFvH2ZLOAIqr6pIBxBCA0aLJyrhJPreUvVwLftHG*
 
 moved: hairy -> shaving
+
+#### 2026-12-01T19:59:06Z
+
+*sched-1*
+
+Claim (yakherd `nav-design`), batch 2. Owner: worker `lens-1` (claude-opus-5-5, top tier: the shared core that later phases build on), base `d56ab979`.
+
+Scope: as the description says. Anchors:
+
+- the new library module for `Lens` and `SortKey` (beside `src/filter.rs`);
+- `src/tui/view.rs` (`View`, `default_views`, `is_flat`) and `views_store.rs` (saved views keep the sort);
+- the dispatch in `src/tui/viewmodel.rs` (`view_rows`, `flat_rows`, `build_rows`, `row_kind`, `cycle_family_scope`);
+- `tree.rs` (`build_with` root order, `cmp_child`), `tui.rs` (`sort_key`), and the view-key branches in `render.rs`, `actions.rs`, `doks_tab.rs`, `detail_nav.rs`;
+- `src/farm.rs` list orders, `recur::due_rows`, and the `--sort` handling for `list`/`search` in `src/main.rs`.
+
+Out of scope:
+
+- phase B ([yaks-9c3e](/yaks/yaks/9c/yaks-9c3e.md): document trees, Sheds as a group, `--tree`/`--family`/`--group`);
+- a TUI sort picker (key choice not decided: leave a `Cmd` stub out, ask if needed);
+- [yaks-abdc](/yaks/yaks/ab/yaks-abdc.md) (`switch_tab`);
+- `src/tui/fuzzy.rs` (worker `pick-2`);
+- the pane headers in `follow.rs`, `dirview.rs` and `commitview.rs` (worker `name-1`).
+
+Evidence:
+
+- Tests pin each built-in view's lens: one per row of the table, plus each comparator.
+- Inbox frame showing the two groups (attach).
+- `list --sort priority|due|title` on a scratch farm.
+- Snapshot changes named.
+- The `view.key ==` count before and after; the line delta, aiming net negative outside tests.
+- Gate and fmt.
+
+Judge: the yakherd.
