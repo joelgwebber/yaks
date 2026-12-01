@@ -1,0 +1,33 @@
+=== frame 16 · 100x30 · focus=detail · view=📖 Doks · cursor=0 · rows=1 · sel=- · blocked=[yaks-4d69,yaks-5ac3,yaks-7fbd,yaks-d262,yaks-ff3c] · collapsed=0 · filter=(all) · overlay=none · doc=text · doks=1 · entry=doks/design/navigation.md ===
+ 🦬 Hairy (9)   🪒 Shaving (6)   🐑 Shorn (1)   🧺 All (17)   ⭐ Starred (0)   📖 Doks (1)   🛖 Shed
+
+◂  📖 doks/design/navigation.md  topic
+│
+│ • No sort can be chosen in the TUI: SortField has six keys, but only the built-ins and a
+│   hand-edited views file set one.
+│ • No tree in the CLI, no family scope in the CLI, no tree of doks anywhere (yaks-0fa8).
+│ • No global search with context (yaks-728e): / filters the current view inside its status scope
+│   (as yaks-c7ba's design intended: the query is global, the view is not). Seeing matches across
+│   kinds means switching to All, which is flat, so the parent chain that names a child is lost.
+│   The chip's 14 in All is the only hint, and it does nothing.
+│ • # lacks attachments, places, sheds and code files (yaks-1b9e, yaks-a131), any way to narrow by
+│   kind or status besides typing kind: (yaks-4d69), and recency in its ranking; it stops at 20
+│   rows.
+│ • Due shows nothing about recurring yaks that will regrow (yaks-bdfb); neither does list --due.
+│ • CLI-only: --where, --path, --source, --run-on have no drawer rows, and saved views drop wheres
+│   and paths.
+│
+│ 2. The model: a lens
+│
+│ A lens is four parts, all data:
+│
+│ ── peek ─────────────────────────────────────────────────────────────────────────────────────────
+│
+│
+│
+│
+│
+│
+match 5/15 "lens"  j/k · Tab:link Enter:follow · o/i back/fwd · p:peek · / find · v sel · E edit · O
+=== end ===
+=== wrote target/nfind-n.svg ===
