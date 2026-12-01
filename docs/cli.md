@@ -637,7 +637,7 @@ Doks, sources, session notes and attachments, and the links between everything.
 
 | Command | What it does |
 |---|---|
-| `path [<id-or-path>...]` / `path <filters>` | Print each yak's (or document's) current file path (absolute, one per line), by id or farm path, or by the shared filter flags (`--all` adds dead yaks). With neither, prints the farm root this command resolved. [Details](#path) |
+| `path [<id-or-path>...]` / `path <filters>` | Print each yak's (or document's) current file path (absolute, one per line), by id or farm path, or by the shared filter flags (`--all` adds dead yaks; alone, it prints every yak). With neither, prints the farm root this command resolved. [Details](#path) |
 | `render <svg> [-o PNG] [--scale N]` | Rasterize an SVG (a file, farm path or attachment) to a PNG with the built-in fonts. [Details](#links) |
 | `peek <link>` | Print only what a link names: lines, a section, a dok's head. [Details](#links) |
 | `url <target> [--pin]` | Print the web URL (GitHub and GHES, GitLab, Gitea/Forgejo) of a link, yak, attachment or file. A farm file is on the farm branch's remote, a `code:` file on the code repository's. [Details](#links) |
@@ -655,7 +655,7 @@ Doks, sources, session notes and attachments, and the links between everything.
 
 `path [<id>...]` / `path <filters>`
 
-Print each yak's current file path (absolute, one per line), by id or by the shared filter flags (`--all` adds dead yaks). Each yak's file is `<herd>/yaks/<s1>/<id>.md`, the same path for its whole life (a status move edits it in place); its attachments are in `<herd>/yaks/<s1>/<id>/`. `<s1>` is a **shard**: the first two digits of the id after its herd (`yaks-1a2b` is `yaks/yaks/1a/yaks-1a2b.md`), one more level for each two more digits (`yaks-1a2b3c` is `yaks/yaks/1a/2b/yaks-1a2b3c.md`), so no directory passes the 1,000 entries a host lists. New ids get a fifth hex digit once a herd holds 4,096 yaks, a sixth at 65,536 (a herd stays at most 1/16 full); an id never changes.
+Print each yak's current file path (absolute, one per line), by id or by the shared filter flags (`--all` adds dead yaks; `yaks path --all` alone prints every yak's path). Each yak's file is `<herd>/yaks/<s1>/<id>.md`, the same path for its whole life (a status move edits it in place); its attachments are in `<herd>/yaks/<s1>/<id>/`. `<s1>` is a **shard**: the first two digits of the id after its herd (`yaks-1a2b` is `yaks/yaks/1a/yaks-1a2b.md`), one more level for each two more digits (`yaks-1a2b3c` is `yaks/yaks/1a/2b/yaks-1a2b3c.md`), so no directory passes the 1,000 entries a host lists. New ids get a fifth hex digit once a herd holds 4,096 yaks, a sixth at 65,536 (a herd stays at most 1/16 full); an id never changes.
 
 A document's farm path (`doks/x.md`, `sources/<id>`) prints its file's absolute path; ids and paths mix. An unknown id or missing document goes to stderr with a non-zero exit (known ones still print). Ids or filters, not both; with neither, prints the farm root this command resolved (the farm branch's worktree, when the farm is a branch): which farm am I on?
 

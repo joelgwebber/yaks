@@ -344,7 +344,7 @@ enum Command {
         ids: Vec<String>,
         #[command(flatten)]
         filter: FilterFlags,
-        /// With filter flags, also include dead yaks (as `list --all`).
+        /// Include dead yaks (as `list --all`); alone, every yak's path.
         #[arg(long)]
         all: bool,
     },
@@ -4567,12 +4567,14 @@ fn run_path(
     out: &mut impl std::io::Write,
     err: &mut impl std::io::Write,
 ) -> Result<i32> {
-    if ids.is_empty() && !filter.any_set() {
+    // `--all` selects too: alone, it is every yak, dead included (yaks-d794).
+    let selecting = filter.any_set() || all;
+    if ids.is_empty() && !selecting {
         // Which farm am I on? The root discovery resolved, redirects included.
         writeln!(out, "{}", farm.root().display())?;
         return Ok(0);
     }
-    if !ids.is_empty() && filter.any_set() {
+    if !ids.is_empty() && selecting {
         writeln!(err, "error: path takes yak ids or filter flags, not both")?;
         return Ok(1);
     }
@@ -7889,6 +7891,25 @@ mod tests {
         };
         let (code, out, _) = path_cmd(&farm, &["yak-0001"], label, false);
         assert_eq!((code, out.len()), (1, 0));
+        // `--all` with ids is the same usage error.
+        let (code, out, _) = path_cmd(&farm, &["yak-0001"], FilterFlags::default(), true);
+        assert_eq!((code, out.len()), (1, 0));
+    }
+
+    #[test]
+    fn path_all_alone_lists_every_yak_dead_included() {
+        // yaks-d794: `--all` alone used to print the farm root.
+        let (root, farm) = path_farm("all");
+        let (code, out, _) = path_cmd(&farm, &[], FilterFlags::default(), true);
+        assert_eq!(code, 0);
+        let mut want: Vec<String> = ["yak-0001", "yak-0002", "yak-0003", "yak-0004"]
+            .iter()
+            .map(|id| store::task_path(&root, id).display().to_string())
+            .collect();
+        let mut got = out;
+        want.sort();
+        got.sort();
+        assert_eq!(got, want);
     }
 
     fn task() -> Task {
