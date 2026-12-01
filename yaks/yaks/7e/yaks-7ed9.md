@@ -23,3 +23,15 @@ Moved under [yaks-cdcb](/yaks/yaks/cd/yaks-cdcb.md) by the [navigation design](/
 *sched-1 · kind: move · from: hairy · to: shaving · thread: ksQQBZrtk39kTSCys8m9fFvH2ZLOAIqr6pIBxBCA0aLJyrhJPreUvVwLftHG*
 
 moved: hairy -> shaving
+
+#### 2026-12-01T19:59:08Z
+
+*sched-1*
+
+Claim (yakherd `nav-design`), batch 2. Owner: worker `name-1` (claude-sonnet-5-5), base `d56ab979`.
+
+Scope: one display name for a place, used by every pane header and the 'viewing' line. It is the link form (`<id>/run.log`, `<id>/code.zip/src/lib.rs`, `<id>/`, `doks/x.md`), never the farm path `yak/yaks/<s1>/<id>/...`. One function produces it from a place or link destination (look first for an existing one in `links.rs` or `locate.rs`); the headers in `follow.rs`, `dirview.rs`, `commitview.rs`, the archive viewer and `render::pane_header` callers use it. Refresh the docshots it changes (`cargo test -p yaks docshots -- --ignored`).
+
+Out of scope: list rows ([yaks-60ad](/yaks/yaks/60/yaks-60ad.md), later); `fuzzy.rs` (`pick-2`); `viewmodel.rs`, `view.rs` and `tree.rs` (`lens-1`).
+
+Evidence: a test per place kind (attachment, archive member, attachment directory, dok); before/after frames of an archive member header (attach); docshots re-rendered; gate; fmt.
