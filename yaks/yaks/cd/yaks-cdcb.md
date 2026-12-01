@@ -10,6 +10,13 @@ tags:
 - cli
 ---
 
+As we shave this family, let's be sure to:
+- carefully consider any changes to the CLI to ensure it has the same affordances as in the TUI,
+- ensure the CLI/TUI code is sharing the same implementations,
+- if any of those implementations are slow/gross/hacky, either fix them as we go, or file follow-up yaks,
+- ensure we're updating doks (and docs) as we go to reflect any changes we make to the CLI/TUI, and
+- look out for opportunities to generally share/simplify existing code, as we harmonize behaviors across contexts.
+
 #### 2026-12-01T13:15:21Z
 
 *sched-1 · kind: move · from: hairy · to: shaving*
