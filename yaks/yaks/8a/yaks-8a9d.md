@@ -99,3 +99,9 @@ moved: shaving -> shorn
 *nfind-1 · kind: change*
 
 n/N and / scroll the pane only as far as shows the match with three rows of context, and step from the cursor instead of the last match
+
+#### 2026-12-01T19:25:16Z
+
+*nav-design · kind: landed · commit: d56ab97958eff8627ffdd751e561cd053eb1c87e · source: d9ebef034c3a0c58bb7a1c23886a832ed7662477 · branch: main*
+
+landed: [d56ab979](https://github.com/joelgwebber/yaks/commit/d56ab97958eff8627ffdd751e561cd053eb1c87e) yaks-8a9d: n/N and / keep the match in view with context, stepping from the cursor
