@@ -8,7 +8,6 @@ created: '2026-11-14T16:12:26Z'
 parent: yaks-cdcb
 tags:
 - tui
-needs: agent
 ---
 
 It appears that, because selecting a tab always selects a yak/dok, switching tabs with {/} in detail mode often *also* changes the detail itself, which is more than a little confusing. A few ideas for resolving this:
@@ -39,3 +38,11 @@ Which, or a mix?
 *sched-1 · kind: answer · needs: agent*
 
 Strong +1 to (1). That feels clearer and actively more useful to me.
+
+#### 2026-12-01T16:52:28Z
+
+*sched-1 · kind: pickup*
+
+picked up
+
+Option 1 agreed; recorded in the navigation design section 6, ready to build.
