@@ -39,3 +39,9 @@ Scope (`src/tui/linenav.rs`, plus the callers that set scroll for a match):
 Out of scope: mouse handling and `LineNav::click` (worker `click-1`, who is also adding to `linenav.rs`: touch only the find and viewport functions); the edtui editor ([yaks-76ce](/yaks/yaks/76/yaks-76ce.md)); anchors that deliberately put the target at the top (`follow.rs` `#anchor`, block jump).
 
 Evidence: unit tests for the margin and for cursor-relative stepping (before: fail); a headless frame after `n` in a long dok, showing the match with context above it (attach it); the gate; fmt. Judge: the yakherd, by the frame.
+
+#### 2026-12-01T17:59:28Z
+
+*sched-1*
+
+Correction to the claim: the worker is `nfind-1` (`find-1` is already used in this farm). Elsewhere in the claim, read `find-1` as `nfind-1`.
