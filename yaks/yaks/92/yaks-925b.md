@@ -18,3 +18,5 @@ Evaluate Graphicle (github.com/Graphicle-AI/graphicle): run it locally on yaks, 
 *graphicle-eval · kind: move · from: hairy · to: shaving · thread: ksQQvprx9QcmRf-L7RbbrbEIWZLOAHicRZIBxBCA0aLJyrhJPreUvVwLftHG*
 
 moved: hairy -> shaving
+
+[graphicle-wiki-store.rs](yaks-925b/graphicle-wiki-store.rs.md)
