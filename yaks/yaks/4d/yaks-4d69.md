@@ -5,6 +5,8 @@ status: hairy
 type: feature
 priority: 3
 created: '2026-12-01T16:20:04Z'
+depends_on:
+- yaks-fe9e
 tags:
 - tui
 ---
