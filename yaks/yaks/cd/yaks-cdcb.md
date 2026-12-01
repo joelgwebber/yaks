@@ -17,6 +17,8 @@ As we shave this family, let's be sure to:
 - ensure we're updating doks (and docs) as we go to reflect any changes we make to the CLI/TUI, and
 - look out for opportunities to generally share/simplify existing code, as we harmonize behaviors across contexts.
 
+On updates to README, docs, et al: Let's capture everything we identify in [yaks-8697](/yaks/yaks/86/yaks-8697.md).
+
 #### 2026-12-01T13:15:21Z
 
 *sched-1 · kind: move · from: hairy · to: shaving*
