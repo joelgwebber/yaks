@@ -1,7 +1,7 @@
 ---
 id: yaks-039b
 title: Sheds from notes, remote work visibility, and structured comments
-status: shaving
+status: hairy
 type: feature
 priority: 3
 created: '2026-10-31T15:16:48Z'
@@ -114,3 +114,9 @@ Each yak has a fresh `kind: landed` note with its rebased sha. `cargo test --wor
 Open in the family: `yaks-7d57` (a cloud-runner trial), `yaks-8003` and `yaks-ded9` (stable names), `yaks-59bf` (commits on an empty farm), and the TUI ideas `yaks-f1e6` and `yaks-19c3`. Outside it: `yaks-0cfb` (docshots drift).
 
 One more data point for `yaks-8003`: `yaks land` run without `YAKS_ACTOR` stamped its landed notes `delta:Cloud Runners` (the thread title), not `yakherd`.
+
+#### 2026-12-01T15:24:28Z
+
+*sched-1 · kind: move · from: shaving · to: hairy*
+
+moved: shaving -> hairy
