@@ -133,7 +133,7 @@ The CLI gains what the lens gives it, through the same code:
 - `--sort modified|created|priority|due|title|key` on every listing command (`list`, `search`, `next`, `tangled`, `inbox`, `log`), not only `modified`.
 - `--kind` takes one vocabulary everywhere (`find --kind doks` today, `list --kind dok`): accept both, print singular.
 - `list --due` lists upcoming regrows as Due does.
-- A named view is usable from the CLI: `yaks list --view <name>` reads the same saved lens. (Where the views file lives is [yaks-0ef9](/yaks/yaks/0e/yaks-0ef9.md).) This is also what [yaks-2c16](/yaks/yaks/2c/yaks-2c16.md) (an agent showing you a search) would push.
+- A named view is usable from the CLI: `yaks list --view <name>` reads the same saved lens, and `yaks view list|show|save|rm` manages them (`save <name>` takes the same filter, `--sort`, `--tree`/`--group` and `--family` flags as `list`), so an agent can build a view for you. Showing one in a running TUI is a later step (filed after the lens). (Where the views file lives is [yaks-0ef9](/yaks/yaks/0e/yaks-0ef9.md).) This is also what [yaks-2c16](/yaks/yaks/2c/yaks-2c16.md) (an agent showing you a search) would push.
 
 ## 8. Order of work
 
