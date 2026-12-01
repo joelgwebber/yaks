@@ -8,7 +8,7 @@ created: '2026-11-14T16:12:26Z'
 parent: yaks-fe9b
 tags:
 - tui
-needs: human
+needs: agent
 ---
 
 It appears that, because selecting a tab always selects a yak/dok, switching tabs with {/} in detail mode often *also* changes the detail itself, which is more than a little confusing. A few ideas for resolving this:
@@ -33,3 +33,9 @@ Options:
 Lean: **1**. It answers the question the tabs actually raise ("where else does this yak show up?") with no new list state, and it's one rule for yaks, doks and sheds alike via `tree::Key`. A follow-on could add 2's browsing later as a separate key if wanted.
 
 Which, or a mix?
+
+#### 2026-12-01T12:14:13Z
+
+*sched-1 · kind: answer · needs: agent*
+
+Strong +1 to (1). That feels clearer and actively more useful to me.
