@@ -81,3 +81,9 @@ Decision: dir and commit views pass margin 0 and keep their current behaviour; t
 *nfind-1 · kind: verify · result: pass*
 
 verify: `cargo test --workspace` -> PASS (exit 0)
+
+#### 2026-12-01T19:24:31Z
+
+*nfind-1*
+
+Summary: `yaks verify` PASS (gate `cargo test --workspace`: 1804 passed, 0 failed across all test binaries); `cargo fmt --check` clean. New unit tests (written against the new signatures, so the pre-change failure is a compile error plus the behaviour asserts): `scroll_into_view_keeps_a_margin_of_context`, `find_step_scrolls_the_least_that_shows_the_match_with_context`, `find_step_steps_from_the_cursor_not_the_last_match`, `find_as_you_type_starts_from_the_cursor`. Existing tests that asserted "match at the top line" were updated to assert "match in view".
