@@ -111,7 +111,7 @@ yaks-9033   p3 task     🐑 Poppy protocol core …        #poppy        ⭐
 voyager-agent-first…    topic   Agent-first Voyager …   #design
 ```
 
-- **Key first, for every kind**, in a key column whose width is fixed per view (computed once from the view's whole source, clamped to about 24 cells), so it never jumps while scrolling a lazy tree.
+- **Key first, for every kind**, in a key column whose width is fixed per view (a parameter of the column, not a constant, so a view or user setting can widen it later) (computed once from the view's whole source, clamped to about 24 cells), so it never jumps while scrolling a lazy tree.
 - **A document's key is its display key**: in a tree, its file name without `.md`; flat, its path minus the kind's root (`design/voyager-agent-first`); a source drops its date-and-hash prefix (`personal-agent-protocol-draft-04-operations-text`). Too long, it is cut in the middle with `…` (`verna…overy`), not at the end. The same display key heads the pane ([yaks-7ed9](/yaks/yaks/7e/yaks-7ed9.md): one naming rule for places).
 - **Meta**: a yak's priority, type and status glyph; a document's kind. Tags one style (`#a #b`) on both surfaces. Badges (needs, due, pinned, dirty from [yaks-c43b](/yaks/yaks/c4/yaks-c43b.md)) one ordered list.
 - The CLI prints the same columns: unpadded when piped, fitted to the terminal on a tty. `--json` already shares its document shape.
