@@ -1,7 +1,7 @@
 ---
 id: yaks-dc7c
 title: YAKS_DIR at a schema stub (<farm>/.yaks) gives schema advice; say it is not a farm root and name the real one
-status: shaving
+status: shorn
 type: bug
 priority: 3
 created: '2026-11-25T04:22:33Z'
@@ -74,3 +74,15 @@ error: YAKS_DIR=/var/.../tmp.IjneAMbZDf/.yaks is not a farm root: it holds only 
 *stub-1 · kind: verify · result: pass*
 
 verify: `cargo test -p yaks` -> PASS (exit 0)
+
+#### 2026-12-01T01:14:48Z
+
+*stub-1 · kind: move · from: shaving · to: shorn · thread: ksQQvf9tyN_TT6-lYi87QcE1GpLOAIpNlpIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: shaving -> shorn
+
+#### 2026-12-01T01:14:48Z
+
+*stub-1 · kind: change*
+
+YAKS_DIR pointed at the leftover `.yaks` schema stub is now refused as "not a farm root", naming the real root, instead of giving migrate/pull advice.
