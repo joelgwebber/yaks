@@ -1,7 +1,7 @@
 ---
 id: yaks-4d40
 title: Click to position cursor doesn't work on doks and other file types
-status: shaving
+status: shorn
 type: bug
 priority: 3
 created: '2026-12-01T15:19:41Z'
@@ -92,3 +92,15 @@ verify: `cargo test --workspace` -> PASS (exit 0)
 *click-1*
 
 Summary: a click in the text viewer now moves the line cursor (`LineNav::click`, shared with the detail pane) and a second click follows the link; dir and commit views click-to-row and a second click opens; the full-file dok editor takes mouse events through edtui; `scroll_doc`/`scroll_detail` folded into `LineNav::wheel` via `App::page()`/`page_nav_mut()`. Docs (`docs/tui.md` mouse paragraph) and the keymap `EXTRAS` Mouse rows updated. `yaks verify` PASS; `cargo fmt --check` clean. Frame attached.
+
+#### 2026-12-01T19:14:03Z
+
+*click-1 · kind: move · from: shaving · to: shorn · thread: ksQQBZrtk39kTSCys8m9fFvH2ZLOAItXK5IBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: shaving -> shorn
+
+#### 2026-12-01T19:14:03Z
+
+*click-1 · kind: change*
+
+Click to position the cursor now works in the doks viewer, the directory and commit views and the dok editor, as it does in a yak's detail
