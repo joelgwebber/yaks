@@ -22,3 +22,11 @@ Perhaps we should consider making flat/hierarchical part of the sorting options 
 *sched-1*
 
 I just noticed we claimed in yaks-c7ba to have implemented the standard `/` as a global search. But that doesn't seem to be true in the current `main`. Might we have failed to commit that part?
+
+#### 2026-12-01T16:52:26Z
+
+*sched-1*
+
+On the earlier question about [yaks-c7ba](/yaks/yaks/c7/yaks-c7ba.md) (nav-design, 2026-12-01): nothing was lost in a commit. `cd753ad8` is on `main`, and what it built is still there. `/` is one global *query* that every view applies and that persists across tabs, and the chip shows `N in All`. What it never did was show matches outside the current view's scope, or show them with their parents. The query is global, but the view you see it through is not.
+
+The [navigation design](/doks/design/navigation.md#4-search-and-opening) proposes the missing piece: one key from any list widens to All, keeping the query, and arranges the results as a tree. Sort and arrangement are independent; a tree sorted by time puts the most recently active families first.
