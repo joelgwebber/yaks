@@ -6,6 +6,8 @@ type: feature
 priority: 3
 created: '2026-12-01T19:58:03Z'
 parent: yaks-fe9e
+depends_on:
+- yaks-9c3e
 tags:
 - cli
 ---
