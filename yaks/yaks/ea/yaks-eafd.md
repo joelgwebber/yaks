@@ -23,3 +23,9 @@ moved: hairy -> shaving
 *delta:Investigate missing 0.0.43 release on np*
 
 Fixed in e316f98d (local main, not pushed): the test asserts Mechanical: migrate always, and Yaks-Actor: <actor> exactly when actor::resolve_detail finds one. Full `cargo test --workspace --locked` passes with HOME=tmp, GIT_CONFIG_GLOBAL=/dev/null, no DELTA_* env (the CI shape) and normally. To ship v0.0.43: push main, move the tag (git tag -f v0.0.43 && git push -f origin v0.0.43; nothing was published, npm latest is still 0.0.42).
+
+#### 2026-12-01T16:22:51Z
+
+*delta:Investigate missing 0.0.43 release on np · kind: change*
+
+v0.0.43 released: run 46684668140 (the x86_64-apple-darwin job needed one rerun, no runner was acquired), published to npm.
