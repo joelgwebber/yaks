@@ -8,7 +8,6 @@ created: '2026-12-01T12:37:20Z'
 tags:
 - tui
 - cli
-needs: agent
 ---
 
 As we shave this family, let's be sure to:
@@ -102,3 +101,11 @@ Follow-ups, now in the [navigation design](/doks/design/navigation.md):
 - **Family on doks:** there is no invented status. Family scope asks whether a node is *finished*, and only a lifecycle kind (a yak) can be. A tree of documents only, therefore, offers lone and all. Archive works like dead: it is a scope exclusion.
 - **What Sheds generalizes to:** `Group(field, inner)` over any index field, multi-valued included: grouping by tag, type, herd, kind or priority, plus `--group` in the CLI. Sheds adds only a header provider for the group row. Note authors become an index field.
 - **[yaks-4d69](/yaks/yaks/4d/yaks-4d69.md):** deferred to the top level. It depends on [yaks-fe9e](/yaks/yaks/fe/yaks-fe9e.md), with a design constraint recorded so narrowing stays cheap later.
+
+#### 2026-12-01T17:55:20Z
+
+*sched-1 · kind: pickup*
+
+picked up
+
+Answers read (all eight, 2026-12-01T17:13); folding them into the navigation design and starting the bug work.
