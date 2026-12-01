@@ -30,3 +30,16 @@ moved: hairy -> shaving
 *sched-1*
 
 Claim: the yakherd `nav-design` fixes this itself (a one-line `run_path` change), alongside batch 1.
+
+#### 2026-12-01T18:23:48Z
+
+*sched-1*
+
+Fixed (nav-design), commit `a`… see the landed note. `run_path` counted only filter flags as selecting, so `--all` alone fell into the "which farm?" case. `--all` now selects too: alone, it prints every yak, dead included, and with ids it is the same usage error as filter flags.
+
+Evidence:
+
+- New test `path_all_alone_lists_every_yak_dead_included`; `path_with_nothing_...` also checks `--all` with ids.
+- On the real farm, `yaks path --all | wc -l` gives 895, the same as `list --all --json`.
+- Gate `cargo test -p yaks` green (1472 unit tests plus integration), `cargo fmt --check` clean.
+- `--help` and `docs/cli.md` updated.
