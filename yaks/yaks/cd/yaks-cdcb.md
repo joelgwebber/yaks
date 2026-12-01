@@ -138,3 +138,25 @@ Batch 1 (yakherd `nav-design`), base `0b333b9b`, all on claude-sonnet-5-5 (mid t
 - [yaks-d794](/yaks/yaks/d7/yaks-d794.md): the yakherd, directly.
 
 Held for later: [yaks-76ce](/yaks/yaks/76/yaks-76ce.md) (edtui fork; needs a fork commit plus a `Cargo.lock` bump) and [yaks-abdc](/yaks/yaks/ab/yaks-abdc.md) (touches `switch_tab`, next to `scope-1`'s files). Both go in batch 2, together with the lens ([yaks-fe9e](/yaks/yaks/fe/yaks-fe9e.md)) once `scope-1` lands.
+
+#### 2026-12-01T19:42:43Z
+
+*sched-1*
+
+Batch 1 landed on `main` (`0b333b9b..d56ab979`) and installed with `cargo install --path .` (nav-design):
+
+| Yak | Worker (model) | Landed |
+|---|---|---|
+| [yaks-d794](/yaks/yaks/d7/yaks-d794.md) | yakherd | `cef8cf25` |
+| [yaks-977b](/yaks/yaks/97/yaks-977b.md) | `cli-1` (claude-sonnet-5-5) | `f2403fc6` |
+| [yaks-4d40](/yaks/yaks/4d/yaks-4d40.md) | `click-1` (claude-sonnet-5-5) | `43789b78` |
+| [yaks-3ac6](/yaks/yaks/3a/yaks-3ac6.md) | `scope-1` (claude-sonnet-5-5) | `1860690c` |
+| [yaks-8a9d](/yaks/yaks/8a/yaks-8a9d.md) | `nfind-1` (claude-sonnet-5-5) | `d56ab979` |
+
+Gate on the combined tree: `cargo test --workspace`, 1819 passed and 0 failed; `cargo fmt --check` clean. I checked each change against its frame or with my own build (notes on each yak). No rework was needed.
+
+Worker friction:
+
+- The gate takes 15–20 minutes with four builds on one machine and hits the 15-minute foreground cap, so it has to run in the background.
+- toque's headless scripts have no mouse action (filed as [yaks-2e3d](/yaks/yaks/2e/yaks-2e3d.md)).
+- `</dev/null` together with a `--note -` heredoc empties the note.
