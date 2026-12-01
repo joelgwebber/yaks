@@ -15,8 +15,6 @@ use std::collections::{HashMap, HashSet};
 use crate::model::{Status, Task};
 use crate::query::{self, Ctx, Node, Rel, Where};
 
-const NON_DEAD: [Status; 3] = [Status::Hairy, Status::Shaving, Status::Shorn];
-
 #[derive(Default, Clone, PartialEq)]
 pub struct FilterSpec {
     /// Empty = unconstrained (caller's default scope applies).
@@ -69,18 +67,6 @@ impl FilterSpec {
             || self.source.is_some()
             || !self.wheres.is_empty()
             || !self.paths.is_empty()
-    }
-
-    /// Whether `status` is inside the status scope: the listed statuses, or
-    /// (none listed) every status but dead, which a list shows only when asked.
-    /// The flat views' rule, so their rows and counts agree with the drawer's
-    /// status chips.
-    pub fn admits_status(&self, status: Status) -> bool {
-        if self.statuses.is_empty() {
-            NON_DEAD.contains(&status)
-        } else {
-            self.statuses.contains(&status)
-        }
     }
 
     /// The content predicates as one query (status and parent scope

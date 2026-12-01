@@ -62,14 +62,19 @@ pub(super) struct RowsKey {
 
 impl RowsKey {
     pub(super) fn of(app: &App) -> RowsKey {
-        let v = app.active_view();
+        RowsKey::of_view(app, app.active_view(), &app.filter)
+    }
+
+    /// The inputs of view `v`'s rows under `filter` (the live filter for the
+    /// active view, else `v`'s own spec: [`App::filter_of`]).
+    pub(super) fn of_view(app: &App, v: &view::View, filter: &FilterSpec) -> RowsKey {
         RowsKey {
             data_gen: app.data_gen,
             view_key: v.key.clone(),
             sort_by: v.sort_by,
             sort_dir: v.sort_dir,
             limit: v.limit,
-            filter: app.filter.clone(),
+            filter: filter.clone(),
             query: app.query.clone(),
             collapsed: app.collapsed.clone(),
             family_scope: app.family_scope.clone(),
@@ -78,14 +83,13 @@ impl RowsKey {
     }
 
     /// `self == RowsKey::of(app)` without cloning the live inputs.
-    pub(super) fn is_current(&self, app: &App) -> bool {
-        let v = app.active_view();
+    pub(super) fn is_current(&self, app: &App, v: &view::View, filter: &FilterSpec) -> bool {
         self.data_gen == app.data_gen
             && self.view_key == v.key
             && self.sort_by == v.sort_by
             && self.sort_dir == v.sort_dir
             && self.limit == v.limit
-            && self.filter == app.filter
+            && self.filter == *filter
             && self.query == app.query
             && self.collapsed == app.collapsed
             && self.family_scope == app.family_scope
@@ -97,6 +101,10 @@ pub(super) struct RowsCache {
     pub key: RowsKey,
     pub rows: Rc<Vec<CachedRow>>,
 }
+
+/// A tab's memoized count, by view key: one entry per view, each valid while
+/// the inputs of that view's rows are unchanged ([`RowsKey`]).
+pub(super) type CountCache = HashMap<String, (RowsKey, usize)>;
 
 /// Everything `App::build_dlines` reads besides the rows key: which yak is
 /// selected, the layout width, the in-place editor's slot and the clock.
@@ -246,7 +254,7 @@ impl App {
     /// The memoized visible rows (see the module docs).
     pub(super) fn cached_rows(&self) -> Rc<Vec<CachedRow>> {
         if let Some(c) = &*self.rows_cache.borrow() {
-            if c.key.is_current(self) {
+            if c.key.is_current(self, self.active_view(), &self.filter) {
                 #[cfg(test)]
                 assert_eq!(*c.rows, self.build_cached_rows(), "stale rows cache");
                 return c.rows.clone();
@@ -260,6 +268,25 @@ impl App {
             rows: rows.clone(),
         });
         rows
+    }
+
+    /// A view's tab count ([`App::count_rows`]) behind a per-view cache: every
+    /// pinned tab asks on every frame, and each count is a full row build.
+    /// Under `cfg(test)` every hit is checked against a fresh count.
+    pub(super) fn cached_count(&self, v: &view::View) -> usize {
+        let filter = self.filter_of(v);
+        if let Some((key, n)) = self.count_cache.borrow().get(&v.key) {
+            if key.is_current(self, v, filter) {
+                #[cfg(test)]
+                assert_eq!(*n, self.count_rows(v), "stale count cache for {}", v.key);
+                return *n;
+            }
+        }
+        let n = self.count_rows(v);
+        self.count_cache
+            .borrow_mut()
+            .insert(v.key.clone(), (RowsKey::of_view(self, v, filter), n));
+        n
     }
 
     fn build_cached_rows(&self) -> Vec<CachedRow> {

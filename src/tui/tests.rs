@@ -7639,7 +7639,11 @@ mod query {
             5,
             "every yak and document that matches"
         );
-        assert_eq!(count(&app, view::DOKS_KEY), 1, "the dok whose text matches");
+        assert_eq!(
+            count(&app, view::DOKS_KEY),
+            2,
+            "the dok and the source whose text matches: the tab's rows"
+        );
         let frame = draw(&app, 120, 8);
         let tabs = frame.lines().next().unwrap();
         assert!(tabs.contains("Shaving (1)"), "{tabs}");
@@ -9390,5 +9394,117 @@ mod place_stars {
             took < bound,
             "first frame of {n} yaks took {took:?} (> {bound:?})"
         );
+    }
+}
+
+/// One scope evaluator, counts from rows, and a complete modified marker
+/// (yaks-3ac6).
+mod scope {
+    use super::*;
+
+    fn go(app: &mut App, key: &str) {
+        let i = app.views.iter().position(|v| v.key == key).unwrap();
+        app.set_view(i);
+    }
+
+    fn ids(app: &App) -> Vec<String> {
+        app.rows()
+            .iter()
+            .filter_map(|r| r.yak().map(|t| t.id.clone()))
+            .collect()
+    }
+
+    /// The drawer's `parent` row is the sixth (index 5): type it and apply.
+    fn set_drawer_parent(app: &mut App, id: &str) {
+        handle_key(app, key('f'));
+        for _ in 0..5 {
+            down_key(app);
+        }
+        typ(app, id);
+        enter_key(app);
+    }
+
+    #[test]
+    fn the_parent_facet_scopes_a_flat_view() {
+        let mut app = sample();
+        go(&mut app, view::ALL_KEY);
+        assert_eq!(ids(&app).len(), 4);
+        set_drawer_parent(&mut app, "a0");
+        assert_eq!(app.filter.parent.as_deref(), Some("a0"));
+        let mut got = ids(&app);
+        got.sort();
+        assert_eq!(got, ["a1", "a2"], "the descendants of a0, not a0 or b0");
+        assert_eq!(app.view_count(&app.active_view().clone()), 2);
+    }
+
+    #[test]
+    fn the_parent_facet_scopes_a_tree_view() {
+        let mut app = sample();
+        go(&mut app, "status:hairy");
+        assert_eq!(ids(&app), ["a0", "a1"]);
+        set_drawer_parent(&mut app, "a0");
+        // a1 is the one hairy descendant; a0 stays as its dimmed root.
+        let rows = app.rows();
+        let shown: Vec<(&str, bool)> = rows
+            .iter()
+            .filter_map(|r| r.yak().map(|t| (t.id.as_str(), r.ghost)))
+            .collect();
+        assert_eq!(shown, [("a0", true), ("a1", false)]);
+        assert_eq!(app.view_count(&app.active_view().clone()), 1);
+    }
+
+    #[test]
+    fn a_tab_count_is_its_rows_under_modified_facets() {
+        let mut app = sample();
+        for key in [view::ALL_KEY, "status:hairy", "status:shorn"] {
+            go(&mut app, key);
+            app.filter.priorities = vec![3];
+            app.touch();
+            let v = app.active_view().clone();
+            let rows = app.rows();
+            let shown = rows.iter().filter(|r| !r.ghost).count();
+            assert_eq!(app.view_count(&v), shown, "{key}: count is the rows");
+        }
+    }
+
+    #[test]
+    fn a_count_follows_the_facets_of_the_view_it_is_for() {
+        let mut app = sample();
+        let hairy = app.views.iter().position(|v| v.key == "status:hairy");
+        let before = app.view_count(&app.views[hairy.unwrap()].clone());
+        // Editing the active (Hairy) view's facets moves only its count.
+        app.filter.priorities = vec![3];
+        let all = app.views.iter().find(|v| v.key == view::ALL_KEY).unwrap();
+        assert_eq!(app.view_count(&all.clone()), 4, "another tab keeps its own");
+        let after = app.view_count(&app.views[hairy.unwrap()].clone());
+        assert!(after < before, "{after} < {before}");
+    }
+
+    #[test]
+    fn a_herd_or_inbox_change_marks_the_view_modified_and_esc_reverts() {
+        for edit in [
+            (|f: &mut FilterSpec| f.herds = vec!["a".into()]) as fn(&mut FilterSpec),
+            |f| f.needs_only = true,
+            |f| f.run_on = true,
+            |f| f.source = Some("http://x".into()),
+            |f| f.paths = vec!["doks".into()],
+        ] {
+            let mut app = sample();
+            assert!(!app.is_view_modified());
+            edit(&mut app.filter);
+            assert!(app.is_view_modified());
+            esc_key(&mut app);
+            assert!(!app.is_view_modified(), "Esc reverts it");
+        }
+    }
+
+    #[test]
+    fn the_same_facets_in_another_order_are_not_a_change() {
+        let mut app = sample();
+        app.filter.statuses = vec![Status::Hairy];
+        app.filter.types = vec!["task".into(), "bug".into()];
+        app.views[0].spec = app.filter.clone();
+        app.filter.types.reverse();
+        assert!(!app.is_view_modified());
     }
 }

@@ -1,9 +1,9 @@
 ---
 source: src/tui/follow.rs
-assertion_line: 1325
+assertion_line: 1334
 expression: "draw(&app, 120, 28)"
 ---
- 🦬  Hairy (1)   🪒  Shaving (0)   🐑  Shorn (0)   🧺  All (8)   ⭐  Starred (0)   📖  Doks (5)   🛖  Sheds (…)
+ 🦬  Hairy (1)   🪒  Shaving (0)   🐑  Shorn (0)   🧺  All (8)   ⭐  Starred (0)   📖  Doks (7)   🛖  Sheds (…)
 
 ◂  📖  doks/topics/hub.md  note
 │ title:       Hub

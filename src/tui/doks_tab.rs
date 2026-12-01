@@ -156,48 +156,39 @@ impl App {
     }
 
     /// The searches a row must match: the query, and the view's own search
-    /// when it has one (the drawer's search row, a saved view's). Documents and
-    /// sheds have no other content facet; a yak's own search is `filter.matches`.
-    pub(crate) fn searches(&self) -> impl Iterator<Item = &str> {
-        [self.query.as_deref(), self.filter.search.as_deref()]
+    /// when it has one (the drawer's search row, a saved view's) in `filter`.
+    /// Documents and sheds have no other content facet; a yak's own search is
+    /// the filter's.
+    pub(crate) fn searches_under<'a>(
+        &'a self,
+        filter: &'a FilterSpec,
+    ) -> impl Iterator<Item = &'a str> {
+        [self.query.as_deref(), filter.search.as_deref()]
             .into_iter()
             .flatten()
             .filter(|q| !q.is_empty())
     }
 
-    /// Whether `item` (a document or a shed) matches every active search.
-    pub(crate) fn search_keeps(&self, item: tree::Item<'_>) -> bool {
-        self.searches().all(|q| self.matches_query(item, q))
+    /// Whether `item` (a document or a shed) matches every search of `filter`.
+    pub(crate) fn search_keeps(&self, item: tree::Item<'_>, filter: &FilterSpec) -> bool {
+        self.searches_under(filter)
+            .all(|q| self.matches_query(item, q))
     }
 
     /// The entries the live searches keep, in display order: the Doks view's
     /// rows ([`App::build_rows`] wraps each in a [`tree::Row`]).
     pub(crate) fn doks_rows(&self) -> Vec<&DoksEntry> {
+        self.doks_rows_under(&self.filter)
+    }
+
+    /// [`App::doks_rows`] under `filter`'s search rather than the live one.
+    pub(crate) fn doks_rows_under(&self, filter: &FilterSpec) -> Vec<&DoksEntry> {
         self.doks
             .entries
             .iter()
             .flatten()
-            .filter(|e| self.search_keeps(tree::Item::Doc(e)))
+            .filter(|e| self.search_keeps(tree::Item::Doc(e), filter))
             .collect()
-    }
-
-    /// The documents the query keeps (all of them without one), doks first as
-    /// read: the part of the All view's count and rows that is not yaks.
-    pub(crate) fn docs_matching_query(&self) -> impl Iterator<Item = &DoksEntry> {
-        let q = self.query.as_deref();
-        self.doks
-            .entries
-            .iter()
-            .flatten()
-            .filter(move |e| q.is_none_or(|q| self.matches_query(tree::Item::Doc(e), q)))
-    }
-
-    /// The tab's count: the doks (not sources or session notes) the query
-    /// keeps.
-    pub(crate) fn doks_count(&self) -> usize {
-        self.docs_matching_query()
-            .filter(|e| e.group == DocGroup::Dok)
-            .count()
     }
 
     /// Enter / l: open the selected dok or source in the viewer. A dok has
@@ -594,9 +585,12 @@ mod tests {
                 "sessions/2026/10/herd-2026-10-23-0915-pick-an-index.md",
             ]
         );
-        assert_eq!(app.doks_count(), 4);
         let v = app.active_view().clone();
-        assert_eq!(app.view_count(&v), 4);
+        assert_eq!(
+            app.view_count(&v),
+            6,
+            "the count is the rows: doks, sources, sessions"
+        );
         let _ = std::fs::remove_dir_all(proj);
     }
 
@@ -630,7 +624,11 @@ mod tests {
                 "Pick an index"
             ]
         );
-        assert_eq!(app.doks_count(), 2, "the count is the doks the query keeps");
+        assert_eq!(
+            app.view_count(&app.active_view().clone()),
+            4,
+            "the count is the rows"
+        );
         // A tag matches too (Esc first: `/` reopens seeded with the query).
         esc_key(&mut app);
         press(&mut app, "/tui");
@@ -765,7 +763,7 @@ mod tests {
         std::fs::write(root.join("doks/new.md"), "---\ntitle: Brand new\n---\n").unwrap();
         app.reload_preserving_selection();
         assert!(app.doks_rows().iter().any(|e| e.title == "Brand new"));
-        assert_eq!(app.doks_count(), 5);
+        assert_eq!(app.row_count(), 7, "six entries and the new one");
         let _ = std::fs::remove_dir_all(proj);
     }
 
@@ -924,7 +922,7 @@ mod tests {
             app.selected_doc().unwrap().path,
             "doks/topics/hnsw-tuning.md"
         );
-        assert_eq!(app.doks_count(), 5);
+        assert_eq!(app.row_count(), 7, "six entries and the new one");
         // The editor is open on it; type a body and save.
         let text = editor_text(&app);
         set_editor_text(&mut app, &format!("{text}\nRaise ef_search for recall.\n"));

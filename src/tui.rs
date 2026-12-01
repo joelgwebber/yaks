@@ -286,21 +286,28 @@ fn sort_key(
     }
 }
 
-fn same_set<T: PartialEq>(a: &[T], b: &[T]) -> bool {
-    a.len() == b.len() && a.iter().all(|x| b.contains(x)) && b.iter().all(|x| a.contains(x))
-}
-
-/// Order-insensitive FilterSpec equality (for the view-modified marker).
+/// FilterSpec equality for the view-modified marker and the All view's
+/// documents: every field (so a herd, `needs` or `--where` change counts),
+/// with the multi-value facets compared as sets, since toggling a chip off and
+/// on again changes their order, not the filter.
 fn spec_eq(a: &FilterSpec, b: &FilterSpec) -> bool {
-    same_set(&a.statuses, &b.statuses)
-        && same_set(&a.types, &b.types)
-        && same_set(&a.priorities, &b.priorities)
-        && same_set(&a.tags, &b.tags)
-        && a.search == b.search
-        && a.ready_only == b.ready_only
-        && a.tangled_only == b.tangled_only
-        && a.due_only == b.due_only
-        && a.parent == b.parent
+    fn canonical(f: &FilterSpec) -> FilterSpec {
+        let mut f = f.clone();
+        f.statuses.sort_by_key(|s| s.as_str());
+        f.statuses.dedup();
+        f.types.sort();
+        f.types.dedup();
+        f.priorities.sort();
+        f.priorities.dedup();
+        f.tags.sort();
+        f.tags.dedup();
+        f.herds.sort();
+        f.herds.dedup();
+        f.paths.sort();
+        f.paths.dedup();
+        f
+    }
+    canonical(a) == canonical(b)
 }
 
 /// Snapshot a spec (thin alias for `.clone()`; kept for call-site clarity).
@@ -449,6 +456,7 @@ pub struct App {
     /// replaced; the memoized rows and detail lines are keyed on it.
     data_gen: u64,
     rows_cache: RefCell<Option<memo::RowsCache>>,
+    count_cache: RefCell<memo::CountCache>,
     dlines_cache: RefCell<Option<memo::DlinesCache>>,
 }
 
@@ -514,6 +522,7 @@ impl App {
             keymap: Keymap::default(),
             data_gen: 0,
             rows_cache: RefCell::new(None),
+            count_cache: RefCell::default(),
             dlines_cache: RefCell::new(None),
         }
     }

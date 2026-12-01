@@ -17,7 +17,7 @@
 //! on `r`; one at a time.
 //!
 //! The tab is a built-in view (`view::sheds_view`) whose rows `build_rows`
-//! takes from [`App::shed_rows`]; a yak row there takes every yak key, and a
+//! takes from [`App::shed_rows_under`]; a yak row there takes every yak key, and a
 //! shed row the shed-kind bindings of `keymap`. A shed's yaks are yaks of this
 //! farm: one the farm no longer has is not listed.
 
@@ -70,12 +70,6 @@ impl Snapshot {
     /// The sheds in display order (attention first, see `sheds::build`).
     pub(crate) fn sheds(&self) -> &[Shed] {
         &self.report.sheds
-    }
-
-    /// Sheds that want a look now (an open ask, `active` or holding a claim):
-    /// the tab's count.
-    pub(crate) fn busy(&self) -> usize {
-        self.sheds().iter().filter(|s| !s.quiet()).count()
     }
 }
 
@@ -181,24 +175,24 @@ impl App {
     /// the yaks it touched that this farm still has, as `Shed::rows` orders
     /// them. A live content filter (`/`, the drawer) keeps the yaks it matches
     /// and a shed with any of them or a name the search matches.
-    pub(crate) fn shed_rows(&self) -> Vec<tree::Row<'_>> {
+    pub(crate) fn shed_rows_under(&self, filter: &FilterSpec) -> Vec<tree::Row<'_>> {
         let Some(snap) = &self.sheds.snapshot else {
             return Vec::new();
         };
         let by_id: std::collections::HashMap<&str, &Task> =
             self.all.iter().map(|t| (t.id.as_str(), t)).collect();
         let resolved = filter::resolved_ids(&self.all);
-        let active = self.filter.content_active() || self.query.is_some();
+        let active = filter.content_active() || self.query.is_some();
         let mut out = Vec::new();
         for shed in snap.sheds() {
             let kids: Vec<&Task> = shed
                 .rows()
                 .into_iter()
                 .filter_map(|(_, y)| by_id.get(y.id.as_str()).copied())
-                .filter(|t| !active || (self.filter.matches(t, &resolved) && self.query_keeps(t)))
+                .filter(|t| !active || (filter.matches(t, &resolved) && self.query_keeps(t)))
                 .collect();
-            let named =
-                self.searches().next().is_some() && self.search_keeps(tree::Item::Shed(shed));
+            let named = self.searches_under(filter).next().is_some()
+                && self.search_keeps(tree::Item::Shed(shed), filter);
             if active && kids.is_empty() && !named {
                 continue;
             }
@@ -285,40 +279,14 @@ impl App {
         format!("sheds={n} \u{b7} shed={shed}")
     }
 
-    /// The tab's count: sheds wanting a look right now that the query keeps
-    /// (by name, or through a yak of theirs), `…` before the first scan.
-    pub(crate) fn sheds_count_label(&self) -> String {
+    /// The tab's count: the busy sheds (those wanting a look right now) among
+    /// the view's rows, so what the query and the facets keep; `…` before the
+    /// first scan.
+    pub(crate) fn sheds_count_label(&self, v: &view::View) -> String {
         match &self.sheds.snapshot {
-            Some(_) => format_count(self.busy_sheds_count()),
+            Some(_) => format_count(self.view_count(v)),
             None => "\u{2026}".into(),
         }
-    }
-
-    /// Busy sheds (see [`Snapshot::busy`]) the query keeps: one stays when its
-    /// name matches or any yak it touched does (the tree rule of `shed_rows`).
-    pub(crate) fn busy_sheds_count(&self) -> usize {
-        let Some(snap) = &self.sheds.snapshot else {
-            return 0;
-        };
-        let Some(q) = self.query.as_deref() else {
-            return snap.busy();
-        };
-        // By id once: a per-yak `task(id)` is a scan of the whole farm, and
-        // this runs for the tab count on every frame while a query is typed.
-        let by_id: std::collections::HashMap<&str, &Task> =
-            self.all.iter().map(|t| (t.id.as_str(), t)).collect();
-        snap.sheds()
-            .iter()
-            .filter(|s| !s.quiet())
-            .filter(|s| {
-                self.matches_query(tree::Item::Shed(s), q)
-                    || s.rows().into_iter().any(|(_, y)| {
-                        by_id
-                            .get(y.id.as_str())
-                            .is_some_and(|t| self.matches_query(tree::Item::Yak(t), q))
-                    })
-            })
-            .count()
     }
 
     /// The tab row's right-hand slot on the Sheds tab.
@@ -722,8 +690,8 @@ mod tests {
         let app = on_sheds(sample());
         // tex-1 (asking), walk-1, delta, perf-2 (stale claim); the two idle
         // actors are not counted.
-        assert_eq!(app.sheds_count_label(), "4");
         let v = app.active_view().clone();
+        assert_eq!(app.sheds_count_label(&v), "4");
         assert_eq!(app.view_count(&v), 4);
     }
 
@@ -977,7 +945,7 @@ mod tests {
         let v = app.active_view().clone();
         // walk-1 is busy and has the matching yak; no other shed has one.
         assert_eq!(app.view_count(&v), 1);
-        assert_eq!(app.sheds_count_label(), "1");
+        assert_eq!(app.sheds_count_label(&v), "1");
         app.query = Some("no such thing".into());
         assert_eq!(app.view_count(&v), 0);
         // The name alone keeps a busy shed (and counts it).

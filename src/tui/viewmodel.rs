@@ -130,56 +130,37 @@ impl App {
             .is_none_or(|q| self.matches_query(tree::Item::Yak(t), q))
     }
 
-    /// Count for a view: non-ghost tree rows of its own spec, or working-set
-    /// membership, of what the query keeps. Independent of the live facets (a
-    /// stable per-view size).
+    /// The filter a view's rows are built under: the live one for the active
+    /// view (the drawer's edits preview there), else the view's own saved spec.
+    pub(crate) fn filter_of<'a>(&'a self, v: &'a view::View) -> &'a FilterSpec {
+        if v.key == self.active_view().key {
+            &self.filter
+        } else {
+            &v.spec
+        }
+    }
+
+    /// A tab's count: what the view's rows are, built by the same builder
+    /// as [`App::rows`] under the same query and (for the active view) the
+    /// live facets, so a tab never disagrees with its list. Memoized per view
+    /// (`memo.rs`): every pinned tab asks on every frame.
     pub(crate) fn view_count(&self, v: &view::View) -> usize {
-        if v.key == "working-set" {
-            return self.working_set_rows().len();
-        }
-        // The Sheds tab counts busy sheds, not yaks.
+        self.cached_count(v)
+    }
+
+    /// The uncached [`App::view_count`]: the rows a person would see with
+    /// nothing collapsed, less the ghosts (dimmed context a tree keeps to root
+    /// its matches). The Sheds tab counts the busy sheds, not the yaks under
+    /// them.
+    pub(super) fn count_rows(&self, v: &view::View) -> usize {
+        let rows = self.view_rows(v, self.filter_of(v));
         if v.key == view::SHEDS_KEY {
-            return self.busy_sheds_count();
-        }
-        // The Doks tab counts doks, not yaks.
-        if v.key == view::DOKS_KEY {
-            return self.doks_count();
-        }
-        // Flat views (All/Inbox/custom sorted) count via the flat predicate
-        // so facets the tree ignores for pruning — notably `needs_only` — are
-        // honored (an Inbox tab shows the awaiting-a-human count, not the farm
-        // size). Mirrors `flat_rows`: the spec's status scope, respect the row
-        // cap.
-        if v.is_flat() {
-            let resolved = filter::resolved_ids(&self.all);
-            let n = self
-                .all
+            return rows
                 .iter()
-                .filter(|t| {
-                    v.spec.admits_status(t.status)
-                        && v.spec.matches(t, &resolved)
-                        && self.query_keeps(t)
-                })
+                .filter(|r| matches!(r.item, tree::Item::Shed(s) if !s.quiet()))
                 .count();
-            let n = v.limit.map_or(n, |l| n.min(l));
-            // The All view also holds every document.
-            return if v.key == view::ALL_KEY {
-                n + self.docs_matching_query().count()
-            } else {
-                n
-            };
         }
-        tree::build_with(
-            &self.all,
-            &v.spec,
-            self.query.as_deref(),
-            self.resolved_family_scope(v),
-            &|t, q| self.matches_query(tree::Item::Yak(t), q),
-            &|t| self.modified_at(tree::Item::Yak(t)),
-        )
-        .iter()
-        .filter(|r| !r.ghost)
-        .count()
+        rows.iter().filter(|r| !r.ghost).count()
     }
 
     /// Hairy tasks with at least one unresolved dependency (the blocked set;
@@ -237,21 +218,17 @@ impl App {
         items.into_iter().map(tree::Row::of).collect()
     }
 
-    /// Flat, sorted rows for a sorted view (All / Inbox / custom sorted).
-    pub(crate) fn flat_rows(&self) -> Vec<tree::Row<'_>> {
-        let v = self.active_view();
-        let resolved = filter::resolved_ids(&self.all);
-        // The live filter's status scope (the drawer's chips) decides which
-        // statuses a flat view lists; with none lit it is every status but
-        // dead (fe00): a working list doesn't surface slaughtered yaks unasked.
+    /// Flat, sorted rows for a sorted view (All / Inbox / custom sorted) under
+    /// `filter`. Scope comes from the one evaluator, [`filter::mask`] (as the
+    /// CLI's `list`): the filter's status chips, or with none lit every status
+    /// but dead (fe00), the `parent` facet, and the content facets.
+    fn flat_rows(&self, v: &view::View, filter: &FilterSpec) -> Vec<tree::Row<'_>> {
         let mut matched: Vec<&Task> = self
             .all
             .iter()
-            .filter(|t| {
-                self.filter.admits_status(t.status)
-                    && self.filter.matches(t, &resolved)
-                    && self.query_keeps(t)
-            })
+            .zip(filter::mask(&self.all, filter, false))
+            .filter(|(t, keep)| *keep && self.query_keeps(t))
+            .map(|(t, _)| t)
             .collect();
         let sort_by = v.sort_by.unwrap_or(view::SortField::Modified);
         let zone = self.clock.zone();
@@ -274,8 +251,8 @@ impl App {
         let mut rows: Vec<tree::Row<'_>> = matched.into_iter().map(tree::Row::leaf).collect();
         // The All view lists the documents too, unless a facet was narrowed:
         // a document has none of a yak's, so it would not match.
-        if v.key == view::ALL_KEY && self.facets_are_the_views() {
-            rows.extend(self.doks_rows().into_iter().map(tree::Row::doc));
+        if v.key == view::ALL_KEY && facets_are_the_views(filter, &v.spec) {
+            rows.extend(self.doks_rows_under(filter).into_iter().map(tree::Row::doc));
             // Every kind, newest first by the index's modified time (the
             // `list --sort modified` order). Without an index the yaks then
             // the documents stay as they are: the sort is
@@ -285,20 +262,6 @@ impl App {
             }
         }
         rows
-    }
-
-    /// Whether the live filter still has the active view's facets, apart from
-    /// its search (which documents match too). The All view shows documents
-    /// only then: a type, priority, status or readiness facet describes yaks.
-    fn facets_are_the_views(&self) -> bool {
-        let (mut live, mut saved) = (self.filter.clone(), self.active_view().spec.clone());
-        live.search = None;
-        saved.search = None;
-        spec_eq(&live, &saved)
-            && live.needs_only == saved.needs_only
-            && live.due_only == saved.due_only
-            && live.run_on == saved.run_on
-            && same_set(&live.herds, &saved.herds)
     }
 
     /// Visible rows for the active view (dispatch: working-set / flat / tree),
@@ -328,29 +291,40 @@ impl App {
 
     /// The uncached [`App::rows`]: the memo's one source of truth.
     pub(super) fn build_rows(&self) -> Vec<tree::Row<'_>> {
-        let v = self.active_view();
+        tree::apply_collapse(
+            self.view_rows(self.active_view(), &self.filter),
+            &self.collapsed,
+        )
+    }
+
+    /// The rows of view `v` under `filter`, nothing collapsed: the one row
+    /// builder, which [`App::build_rows`] collapses and [`App::count_rows`]
+    /// counts.
+    fn view_rows(&self, v: &view::View, filter: &FilterSpec) -> Vec<tree::Row<'_>> {
         if v.key == "working-set" {
             return self.working_set_rows();
         }
         if v.key == view::SHEDS_KEY {
-            return tree::apply_collapse(self.shed_rows(), &self.collapsed);
+            return self.shed_rows_under(filter);
         }
         if v.key == view::DOKS_KEY {
-            return self.doks_rows().into_iter().map(tree::Row::doc).collect();
+            return self
+                .doks_rows_under(filter)
+                .into_iter()
+                .map(tree::Row::doc)
+                .collect();
         }
         if v.is_flat() {
-            return self.flat_rows();
+            return self.flat_rows(v, filter);
         }
-        let scope = self.resolved_family_scope(v);
-        let flat = tree::build_with(
+        tree::build_with(
             &self.all,
-            &self.filter,
+            filter,
             self.query.as_deref(),
-            scope,
+            self.resolved_family_scope(v),
             &|t, q| self.matches_query(tree::Item::Yak(t), q),
             &|t| self.modified_at(tree::Item::Yak(t)),
-        );
-        tree::apply_collapse(flat, &self.collapsed)
+        )
     }
 
     /// Keep the cursor within the current row count (after a filter change).
@@ -509,6 +483,16 @@ impl App {
             self.set_view(i);
         }
     }
+}
+
+/// Whether `live` still has the view's facets (`saved`), apart from its search
+/// (which documents match too). The All view shows documents only then: a type,
+/// priority, status or readiness facet describes yaks.
+fn facets_are_the_views(live: &FilterSpec, saved: &FilterSpec) -> bool {
+    let (mut live, mut saved) = (live.clone(), saved.clone());
+    live.search = None;
+    saved.search = None;
+    spec_eq(&live, &saved)
 }
 
 #[cfg(test)]

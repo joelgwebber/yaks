@@ -364,19 +364,6 @@ pub fn build_with<'a>(
         }
     }
 
-    // Effective status scope: the spec's statuses, else all non-dead statuses
-    // (a bare/custom view with no status axis spans the whole farm).
-    let eff: Vec<Status> = if spec.statuses.is_empty() {
-        vec![Status::Hairy, Status::Shaving, Status::Shorn]
-    } else {
-        spec.statuses.clone()
-    };
-    let anchors: HashSet<&str> = all
-        .iter()
-        .filter(|t| eff.contains(&t.status))
-        .map(|t| t.id.as_str())
-        .collect();
-
     let ancestors_of = |start: &str| -> Vec<&'a str> {
         let mut out = Vec::new();
         let mut seen: HashSet<&str> = HashSet::new();
@@ -393,23 +380,18 @@ pub fn build_with<'a>(
         out
     };
 
-    // Seeds (the bright focus): the anchors, narrowed to the content matches
-    // (spec and global query) when a filter is active. A match must also be in
-    // the status scope: a herd or a search on the Hairy view must not bring
-    // shorn and dead descendants in bright (yaks-b608); family scope below
-    // decides which descendants come along, dimmed.
-    let focus: HashSet<&str> = if spec.content_active() || query.is_some() {
-        let resolved = filter::resolved_ids(all);
-        anchors
-            .iter()
-            .copied()
-            .filter(|&tid| {
-                spec.matches(by_id[tid], &resolved) && query.is_none_or(|q| matches(by_id[tid], q))
-            })
-            .collect()
-    } else {
-        anchors.clone()
-    };
+    // Seeds (the bright focus): the yaks the one scope evaluator keeps
+    // (`filter::mask`: status scope, `--parent-of` scope and the content
+    // facets, as the CLI's `list`) that the global query keeps too. A match
+    // must be in the status scope: a herd or a search on the Hairy view must
+    // not bring shorn and dead descendants in bright (yaks-b608); family scope
+    // below decides which descendants come along, dimmed.
+    let focus: HashSet<&str> = all
+        .iter()
+        .zip(filter::mask(all, spec, false))
+        .filter(|(t, keep)| *keep && query.is_none_or(|q| matches(t, q)))
+        .map(|(t, _)| t.id.as_str())
+        .collect();
 
     // members = seeds + ancestors (always, to root the chain) + family-scoped
     // descendants. One rule for both the filtered and unfiltered paths, so
@@ -429,7 +411,7 @@ pub fn build_with<'a>(
             None => true,
         })
         .collect();
-    if eff == [Status::Shorn] {
+    if spec.statuses == [Status::Shorn] {
         // Recency-first for the (unbounded) shorn view: the modified time,
         // newest first (no time yet: by id).
         roots.sort_by_cached_key(|&a| (std::cmp::Reverse(modified(by_id[a])), a));

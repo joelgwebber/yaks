@@ -666,7 +666,13 @@ parent, and `ready`/`tangled`/`inbox` predicates, and — on a multi-herd farm �
 a `herd` chip row to scope to one or more herds. It composes into any view.
 On a flat view (All, Inbox, Due, a sorted view) the status chips are the scope
 of the list: switch `shorn` off and no shorn yak remains; with none lit, the
-list holds every status but dead.
+list holds every status but dead. Flat views and trees share one scope rule,
+the CLI's (`yaks list`): the status chips, the `parent` row (only the
+descendants of that yak, as `--parent-of`) and the content facets. Each tab's
+count is the number of rows that view lists, built the same way: the active
+tab under the drawer's live facets, the others under their own. A change to
+any facet, a herd or `inbox` chip included, puts the `*` on the tab, and `Esc`
+reverts it.
 
 ![yaks TUI filter drawer](assets/tui-drawer.svg)
 
@@ -1076,8 +1082,8 @@ dok list`, `yaks source list` and `yaks session list` read).
   `summary` or a typed kind; `source` for a source, `session` for a session
   note), the tags (`#tag`, a source's too), then the path dimmed. The list is flat; the path shows the
   folder.
-- **The tab count** is the number of doks (sources and session notes are not
-  counted) the query keeps.
+- **The tab count** is the number of rows the list shows (doks, sources and
+  session notes) under the query and the drawer's search.
 - **`*` stars the dok, source or session note** (also with it open in the
   viewer): a ⭐ ends the row and shows in the viewer's header, and the
   **Starred** view lists it (see [Starred](#starred)).
@@ -1190,7 +1196,7 @@ functions produce it).
 - **Search**: `/` keeps the yaks that match and the sheds that have one, or
   whose name matches (then with no yaks below it unless some match).
 - **The tab count** is the number of sheds that want a look now (active, stale,
-  or asking) that the query keeps.
+  or asking) among the rows the query and the drawer keep.
 - **The shed's pane** (`l` on a shed row) starts with where the shed's code is,
   when its latest `checkpoint` note names a branch (`branch work/walk-1 @
   47076b0 (9m ago)`, read from the note, never fetched; `yaks commits <id>

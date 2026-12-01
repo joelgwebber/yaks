@@ -638,7 +638,7 @@ pub(crate) fn render_tabs(app: &App, frame: &mut Frame, area: Rect) {
             ""
         };
         let count = if v.key == view::SHEDS_KEY {
-            app.sheds_count_label()
+            app.sheds_count_label(v)
         } else {
             format_count(app.view_count(v))
         };
