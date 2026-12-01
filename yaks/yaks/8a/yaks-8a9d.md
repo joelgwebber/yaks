@@ -1,7 +1,7 @@
 ---
 id: yaks-8a9d
 title: Scroll minimum amount necessary to keep [n]ext search result in-view
-status: shaving
+status: shorn
 type: feature
 priority: 3
 created: '2026-11-30T23:35:26Z'
@@ -87,3 +87,15 @@ verify: `cargo test --workspace` -> PASS (exit 0)
 *nfind-1*
 
 Summary: `yaks verify` PASS (gate `cargo test --workspace`: 1804 passed, 0 failed across all test binaries); `cargo fmt --check` clean. New unit tests (written against the new signatures, so the pre-change failure is a compile error plus the behaviour asserts): `scroll_into_view_keeps_a_margin_of_context`, `find_step_scrolls_the_least_that_shows_the_match_with_context`, `find_step_steps_from_the_cursor_not_the_last_match`, `find_as_you_type_starts_from_the_cursor`. Existing tests that asserted "match at the top line" were updated to assert "match in view".
+
+#### 2026-12-01T19:24:32Z
+
+*nfind-1 · kind: move · from: shaving · to: shorn · thread: ksQQBZrtk39kTSCys8m9fFvH2ZLOAItS45IBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: shaving -> shorn
+
+#### 2026-12-01T19:24:32Z
+
+*nfind-1 · kind: change*
+
+n/N and / scroll the pane only as far as shows the match with three rows of context, and step from the cursor instead of the last match
