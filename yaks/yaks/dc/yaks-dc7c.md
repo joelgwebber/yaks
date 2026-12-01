@@ -46,3 +46,25 @@ Start: 2026-12-01T00:51:22Z (`date -u`).
 
 - yak path: `/Users/joel/.local/share/yaks/farms/yaks-539d3edb/yaks/yaks/dc/yaks-dc7c.md`
 - checkout: `/Users/joel/src/yaks/.delta/worktrees/hzzb5e993dmk/yaks`
+
+#### 2026-12-01T01:08:24Z
+
+*stub-1*
+
+Decision: the stub test is "dir holds a `schema` file and only `schema`, `README.md` (and an ignored `.lock`) as files, no `config.yaml`, and the parent holds a `schema`". Rejected: requiring the README text to match (brittle across versions) and requiring the parent's schema to be 11 (the plain case, a stub under any root with a `schema`, must work too).
+
+Decision: the check is only in `from_yaks_dir` (YAKS_DIR), before `resolve_farm_root`. Rejected: putting it in `resolve_farm_root` (also used by `merge`'s source, `farm.rs`, which has its own copy) and touching discovery order or `migrate`, both out of scope.
+
+Decision: the message says nothing about migrate, pull or schema numbers, only "not a farm root", the real root (canonicalised parent) and `yaks path`.
+
+Decision: skills grep found no leftover `.yaks/<herd>/...` paths; only added one line to the `yaks` skill (`yaks path` prints the farm; don't point YAKS_DIR at `.yaks/`) and one paragraph in `docs/cli.md` discovery rule 1.
+
+Skills grep, `grep -rn "\.yaks" .agents/skills/`: two hits, both "Never stage `.yaks/`" (yaks-working line 18, yaks-coordinating line 71), which is a different rule and still correct. No `.yaks/<herd>` paths.
+
+Real binary, scratch dir with `schema` 11, `config.yaml`, and `.yaks/{schema=9,README.md}`, `YAKS_DIR=<d>/.yaks yaks list`:
+
+```
+error: YAKS_DIR=/var/.../tmp.IjneAMbZDf/.yaks is not a farm root: it holds only a schema stub kept for older yaks, and its number says nothing about the farm. The farm is /private/var/.../tmp.IjneAMbZDf: set YAKS_DIR to that, or unset it (`yaks path` prints what discovery finds)
+```
+
+`YAKS_DIR=<d>` still lists (exit 0). New tests: `tests/schema_stub.rs` (schema-11 stub under 11 root, schema-9 stub under 11 root, the root itself opens, a `.yaks/` with `config.yaml` still gets the migration refusal). Gate `cargo test --workspace`: all green; `cargo fmt --check` clean.
