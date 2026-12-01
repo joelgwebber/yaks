@@ -5,7 +5,6 @@ status: hairy
 type: feature
 priority: 3
 created: '2026-12-01T16:20:04Z'
-parent: yaks-cdcb
 tags:
 - tui
 ---
