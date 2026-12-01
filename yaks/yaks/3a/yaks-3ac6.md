@@ -64,3 +64,5 @@ Start: Tue Dec  1 18:00:36 UTC 2026
 - checkout: /Users/joel/src/yaks/.delta/worktrees/0ktkf6fdm8t1/yaks
 
 ![scope-all-parent](yaks-3ac6/scope-all-parent.png "All with parent=yaks-cdcb on a copy of this farm: 19 rows, tab reads All* (19) (before: every yak, All 999+)")
+
+![scope-all-parent](yaks-3ac6/scope-all-parent.svg "same frame, SVG")

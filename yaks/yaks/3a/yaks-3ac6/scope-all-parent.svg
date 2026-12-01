@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="452" viewBox="0 0 1280 452" font-family="ui-monospace,'SF Mono','DejaVu Sans Mono',Menlo,Consolas,monospace" font-size="14">
+<style>
+text{white-space:pre}
+.b0{fill:#c5c8c6}
+.b1{fill:#3a3a3a}
+.s0{fill-opacity:.6}
+.s1{fill:#1d1f21;font-weight:bold}
+.s2{fill:#f0c674}
+.s3{fill:#cc6666}
+.s4{fill:#969896}
+.s5{fill:#f0c674;font-weight:bold}
+.s6{fill:#81a2be}
+.s7{fill:#8abeb7}
+.s8{fill:#b294bb;fill-opacity:.6}
+</style>
+<rect x="0" y="0" width="1280" height="452" rx="8" fill="#1d1f21"/>
+<rect class="b0" x="446.8" y="10.0" width="17.3" height="18.0"/>
+<rect class="b0" x="472.0" y="10.0" width="92.9" height="18.0"/>
+<rect class="b1" x="10.0" y="46.0" width="202.1" height="18.0"/>
+<rect class="b1" x="220.0" y="46.0" width="1050.5" height="18.0"/>
+<g fill="#c5c8c6">
+<text xml:space="preserve" y="23.5"><tspan x="10.0" class="s0"> 🦬</tspan><tspan x="35.2" class="s0"> Hairy (101)</tspan><tspan x="152.8" class="s0"> 🪒</tspan><tspan x="178.0" class="s0"> Shaving (10)</tspan><tspan x="304.0" class="s0"> 🐑</tspan><tspan x="329.2" class="s0"> Shorn (730)</tspan><tspan x="446.8" class="s1"> 🧺</tspan><tspan x="472.0" class="s1"> All* (19)</tspan><tspan x="572.8" class="s0"> ⭐</tspan><tspan x="598.0" class="s0"> Starred (0)</tspan><tspan x="715.6" class="s0"> 📖</tspan><tspan x="740.8" class="s0"> Doks (134)</tspan><tspan x="850.0" class="s0"> 🛖</tspan><tspan x="875.2" class="s0"> Sheds (9)</tspan><tspan x="984.4" class="s2">filter: (all)</tspan><tspan x="1144.0" class="s3">⏰</tspan><tspan x="1169.2" class="s3">3 overdue</tspan><tspan x="1253.2" class="s4">↑7</tspan></text>
+<text xml:space="preserve" y="41.5"><tspan x="10.0" class="s5">filter applied</tspan></text>
+<text xml:space="preserve" y="59.5"><tspan x="18.4">yaks-8a9d p3 feature  🪒</tspan><tspan x="228.4">Scroll minimum amount necessary to keep [n]ext search result in-view</tspan><tspan x="1236.4" class="s0">#tui</tspan></text>
+<text xml:space="preserve" y="77.5"><tspan x="18.4" class="s6">yaks-d794</tspan><tspan x="102.4" class="s2">p3</tspan><tspan x="127.6" class="s7">task</tspan><tspan x="203.2">🐑</tspan><tspan x="228.4">yaks path --all prints the farm root instead of every yak</tspan><tspan x="1194.4" class="s8">#cli #bug</tspan></text>
+<text xml:space="preserve" y="95.5"><tspan x="18.4" class="s6">yaks-977b</tspan><tspan x="102.4" class="s2">p3</tspan><tspan x="127.6" class="s7">bug</tspan><tspan x="203.2">🪒</tspan><tspan x="228.4">CLI: --ready/--tangled ignore status; next, tangled and inbox silently overwrite --status</tspan><tspan x="1236.4" class="s8">#cli</tspan></text>
+<text xml:space="preserve" y="113.5"><tspan x="18.4" class="s6">yaks-4d40</tspan><tspan x="102.4" class="s2">p3</tspan><tspan x="127.6" class="s7">bug</tspan><tspan x="203.2">🪒</tspan><tspan x="228.4">Click to position cursor doesn't work on doks and other file types</tspan><tspan x="1236.4" class="s8">#tui</tspan></text>
+<text xml:space="preserve" y="131.5"><tspan x="18.4" class="s6">yaks-3ac6</tspan><tspan x="102.4" class="s2">p3</tspan><tspan x="127.6" class="s7">bug</tspan><tspan x="203.2">🪒</tspan><tspan x="228.4">TUI: one scope evaluator (parent facet is a no-op; tab counts disagree with rows; facet changes not marked modified)</tspan><tspan x="1236.4" class="s8">#tui</tspan></text>
+<text xml:space="preserve" y="149.5"><tspan x="18.4" class="s6">yaks-32d1</tspan><tspan x="102.4" class="s2">p3</tspan><tspan x="127.6" class="s7">feature</tspan><tspan x="203.2">🦬</tspan><tspan x="228.4">/ in a list highlights matches instead of hiding rows; n/N step through matching rows</tspan><tspan x="1236.4" class="s8">#tui</tspan></text>
+<text xml:space="preserve" y="167.5"><tspan x="18.4" class="s6">yaks-6905</tspan><tspan x="102.4" class="s2">p3</tspan><tspan x="127.6" class="s7">task</tspan><tspan x="203.2">🦬</tspan><tspan x="228.4">Yak order, filter, and family consistency across sheds, inbox, starred, all</tspan><tspan x="1236.4" class="s8">#tui</tspan></text>
+<text xml:space="preserve" y="185.5"><tspan x="18.4" class="s6">yaks-abdc</tspan><tspan x="102.4" class="s2">p3</tspan><tspan x="127.6" class="s7">idea</tspan><tspan x="203.2">🦬</tspan><tspan x="228.4">Reconsider design for moving among tabs while in detail mode</tspan><tspan x="1236.4" class="s8">#tui</tspan></text>
+<text xml:space="preserve" y="203.5"><tspan x="18.4" class="s6">yaks-728e</tspan><tspan x="102.4" class="s2">p3</tspan><tspan x="127.6" class="s7">feature</tspan><tspan x="203.2">🦬</tspan><tspan x="228.4">Global search affordance</tspan><tspan x="1194.4" class="s8">#tui #cli</tspan></text>
+<text xml:space="preserve" y="221.5"><tspan x="18.4" class="s6">yaks-7ed9</tspan><tspan x="102.4" class="s2">p3</tspan><tspan x="127.6" class="s7">bug</tspan><tspan x="203.2">🦬</tspan><tspan x="228.4">Archive member and directory headers show the farm path (yak/yaks/yak-1a2b/code.zip/...) where an attachment shows yak-</tspan><tspan x="1236.4" class="s8">#tui</tspan></text>
+<text xml:space="preserve" y="239.5"><tspan x="18.4" class="s6">yaks-3a2a</tspan><tspan x="102.4" class="s2">p3</tspan><tspan x="127.6" class="s7">task</tspan><tspan x="203.2">🦬</tspan><tspan x="228.4">Show starred-status in detail view</tspan><tspan x="1236.4" class="s8">#tui</tspan></text>
+<text xml:space="preserve" y="257.5"><tspan x="18.4" class="s6">yaks-a14b</tspan><tspan x="102.4" class="s2">p3</tspan><tspan x="127.6" class="s7">task</tspan><tspan x="203.2">🦬</tspan><tspan x="228.4">Change &quot;starred&quot; to &quot;pinned&quot;</tspan><tspan x="1236.4" class="s8">#tui</tspan></text>
+<text xml:space="preserve" y="275.5"><tspan x="18.4" class="s6">yaks-fe9e</tspan><tspan x="102.4" class="s2">p3</tspan><tspan x="127.6" class="s7">feature</tspan><tspan x="203.2">🦬</tspan><tspan x="228.4">Lens: scope, arrangement, sort and family as data; built-in views as one table; one comparator per sort key</tspan><tspan x="1194.4" class="s8">#tui #cli</tspan></text>
+<text xml:space="preserve" y="293.5"><tspan x="18.4" class="s6">yaks-76ce</tspan><tspan x="102.4" class="s2">p3</tspan><tspan x="127.6" class="s7">bug</tspan><tspan x="203.2">🦬</tspan><tspan x="228.4">Editor: search (n)ext doesn't update location after edits</tspan><tspan x="1177.6" class="s8">#tui #edtui</tspan></text>
+<text xml:space="preserve" y="311.5"><tspan x="18.4" class="s6">yaks-1b9e</tspan><tspan x="102.4" class="s2">p3</tspan><tspan x="127.6" class="s7">feature</tspan><tspan x="203.2">🦬</tspan><tspan x="228.4">Generalize `#` (open-by-id)</tspan><tspan x="1236.4" class="s8">#tui</tspan></text>
+<text xml:space="preserve" y="329.5"><tspan x="18.4" class="s6">yaks-60ad</tspan><tspan x="102.4" class="s2">p3</tspan><tspan x="127.6" class="s7">task</tspan><tspan x="203.2">🦬</tspan><tspan x="228.4">Consistent yak/dok row rendering</tspan><tspan x="1144.0" class="s8">#tui #cli #doks</tspan></text>
+<text xml:space="preserve" y="347.5"><tspan x="18.4" class="s6">yaks-befd</tspan><tspan x="102.4" class="s2">p3</tspan><tspan x="127.6" class="s7">feature</tspan><tspan x="203.2">🦬</tspan><tspan x="228.4">Unified property editor across yaks/doks</tspan><tspan x="1186.0" class="s8">#tui #doks</tspan></text>
+<text xml:space="preserve" y="365.5"><tspan x="18.4" class="s6">yaks-bdfb</tspan><tspan x="102.4" class="s2">p3</tspan><tspan x="127.6" class="s7">feature</tspan><tspan x="203.2">🦬</tspan><tspan x="228.4">Extend &quot;Due&quot; view to show yaks that will regrow in the future</tspan><tspan x="1236.4" class="s8">#tui</tspan></text>
+<text xml:space="preserve" y="383.5"><tspan x="18.4" class="s6">yaks-0fa8</tspan><tspan x="102.4" class="s2">p3</tspan><tspan x="127.6" class="s7">feature</tspan><tspan x="203.2">🦬</tspan><tspan x="228.4">Hierarchical display for doks</tspan><tspan x="1236.4" class="s8">#tui</tspan></text>
+<text xml:space="preserve" y="437.5"><tspan x="10.0" class="s4">Tab:view  j/k:move  Enter:detail  F:family  `:views  c/C:new  E:edit  X:del  S:state  D:dep  f:filter  /:search  ?:help</tspan></text>
+</g>
+</svg>
