@@ -102,3 +102,9 @@ Correction to the snapshot note: in `filter_drawer_overlay` the `Space` toggles 
 *scope-1 · kind: verify · result: pass*
 
 verify: `cargo test --workspace` -> PASS (exit 0)
+
+#### 2026-12-01T19:18:36Z
+
+*scope-1*
+
+Summary: flat and tree views take their scope from `filter::mask` (the parent facet works in both); a tab's count is the memoised row builder under that view's facets; `spec_eq` covers every field. Gate `yaks verify` PASS; `cargo fmt --check` clean. Source delta in src/docs: +314 / -238 across 14 files (about +160 of it new tests and docs; production code is net negative). Docs parity grep for `admits_status|doks_count|busy_sheds_count|docs_matching_query|same_set|searches()` over src, docs, .agents, README.md: no hits.
