@@ -43,3 +43,15 @@ Evidence: a test per place kind (attachment, archive member, attachment director
 ![before-archive-member](yaks-7ed9/before-archive-member.png "Before (png)")
 
 ![after-archive-member](yaks-7ed9/after-archive-member.png "After (png)")
+
+#### 2026-12-01T20:24:00Z
+
+*name-1*
+
+Progress 2026-12-01: implemented; full gate running.
+
+Decision: the one name is `links::label` (it already named places for the `viewing` line and the take-out title), taught to read a farm path through the yak layout (`farm_display`, built on `store::yak_path_parts`): a yak's files read `<id>/...`, its directory `<id>/`. `App::doc_name(view)` = `label(doc_link(view))` without the range anchor; every pane header (text, image, dir, commit) and the `viewing`/`browsing` notifications take it. Deleted: the per-viewer naming (`v.target` + hand-built `@sha` pin in `render_attachment`, `format!("{}/", v.rel)` in `render_dir`, `commit:{short}` in `render_commit`; the pin in take-out).
+
+Decision: the range is not in the name; the header already has a `lines a–b` chip.
+
+Docshots refreshed: archive-member, archive-tree, dir-archive, dir-view, image-viewer (the other six the generator rewrote only differed by an unrelated Doks count, reverted). Before/after of the archive member header attached (svg and png).
