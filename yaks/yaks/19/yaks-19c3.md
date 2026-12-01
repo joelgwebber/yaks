@@ -5,7 +5,7 @@ status: hairy
 type: idea
 priority: 3
 created: '2026-10-12T16:04:57Z'
-parent: yaks-039b
+parent: yaks-cdcb
 depends_on:
 - yaks-9eaa
 tags:
