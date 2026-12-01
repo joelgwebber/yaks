@@ -90,3 +90,9 @@ Snapshot changes, each intended: `doks_tab_list`, `doks_tab_dok` (Doks (4) -> (6
 Tests: new `tui::tests::scope` (6 tests). On the old code 5 fail (parent facet flat and tree, count == rows, count follows its own view's facets, herd/needs/run_on/source/path mark modified); the sixth (reordered facets are not a change) passes on both. Existing assertions changed: `tab_counts_apply_the_query` (Doks 1 -> 2), and the doks tests that read `doks_count`.
 
 Docs: `docs/tui.md` (filter drawer: one scope rule, tab counts, `*` on any facet; Doks and Sheds count lines).
+
+#### 2026-12-01T18:45:58Z
+
+*scope-1*
+
+Correction to the snapshot note: in `filter_drawer_overlay` the `Space` toggles the `hairy` chip *off* on the Hairy view, which empties the status scope, so the tree lists all four live yaks. The rows already showed 4 before; only the tab said `Hairy* (2)` (the saved spec). It now says `(4)`: count == rows.
