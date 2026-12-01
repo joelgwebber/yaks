@@ -33,3 +33,9 @@ Scope: `src/migrate10.rs` only (plus its tests). Record each removed original's 
 Out of scope: `migrate11.rs`, `doctor`, any repair command for farms already migrated (hearth-webber was repaired by hand).
 
 Evidence: a test next to `references_follow_and_pins_and_code_stay` with a source whose markdown original is identical to `extracted.md` and a dok linking the original (with and without a fragment), migrated 9 -> 11 through `yaks migrate`, then `doctor` clean. Gate: `cargo test --workspace`, `cargo fmt --check`.
+
+#### 2026-12-01T00:51:23Z
+
+*m10src-1*
+
+Start 2026-12-01T00:51:19Z. yak path: /Users/joel/.local/share/yaks/farms/yaks-539d3edb/yaks/yaks/e2/yaks-e2b6.md. Checkout: /Users/joel/src/yaks/.delta/worktrees/yj42vqa3ha7v/yaks
