@@ -7,6 +7,7 @@ priority: 3
 created: '2026-11-14T17:13:30Z'
 tags:
 - tui
+- keys
 ---
 
 Eg, `0`/`$` in vim mode. Something appropriate in default/emacs keys.
