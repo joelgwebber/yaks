@@ -25,3 +25,15 @@ Reproduced on 0.0.41 with a stub dir: "... is on schema 9, this yaks writes sche
 *herd-unify · kind: move · from: hairy · to: shaving · thread: ksQQvf9tyN_TT6-lYi87QcE1GpLOAHx7AZIBxBCA0aLJyrhJPreUvVwLftHG*
 
 moved: hairy -> shaving
+
+#### 2026-12-01T00:51:01Z
+
+*herd-unify*
+
+Claim (yakherd `herd-unify`), pre-release: the release asks every farm to migrate, and a wrong `YAKS_DIR` at the `.yaks` stub gives wrong migrate/pull advice exactly then. Owner: worker `stub-1` (claude-sonnet-5-5), base `4ae99543`.
+
+Scope: in `src/store.rs`, before the schema check, recognise a schema stub dir (a `schema` file and at most a `README.md`, no `config.yaml`, no herd or `doks/` dirs) whose parent holds a `schema` file: refuse with "not a farm root" naming the parent (the real root). Plus the skills grep from the description: fix any leftover `.yaks/<herd>/...` paths in `.agents/skills/` (the docs-and-help rule applies).
+
+Out of scope: discovery order, `migrate`.
+
+Evidence: a CLI test with `YAKS_DIR=<farm>/.yaks` on a stub (both a schema-9 stub under a schema-11 root and the plain case), asserting the message names the parent and says nothing about migrating or pulling; the skills grep output in a note. Gate: `cargo test --workspace`, `cargo fmt --check`.
