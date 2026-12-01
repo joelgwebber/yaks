@@ -274,3 +274,11 @@ landed: [ee96dfa0](https://github.com/joelgwebber/yaks/commit/ee96dfa006d3e75b20
 Slice 2 landed as `ee96dfa0` (herd-unify), with [yaks-7183](/yaks/yaks/71/yaks-7183.md). Coordinator check with its own build: full gate 1754 passed / 0 failed, fmt clean, no cache dirs written. On a fresh clone of the real farm with an index, All (988 rows) puts the first dok ("One document model") at row 24 between yaks, then "Farm layout and links" at 43; with `YAKS_NO_INDEX=1` the old order (doks from row 866) as designed. Installed. ([yaks-7183](/yaks/yaks/71/yaks-7183.md)'s change line was mangled by shell backticks; re-recorded.)
 
 Left on this yak: nothing from the design's section 10 except what waits on Joel ([yaks-6905](/yaks/yaks/69/yaks-6905.md) view rules, [yaks-abdc](/yaks/yaks/ab/yaks-abdc.md) tab switching in detail mode). It stays open for those.
+
+#### 2026-12-01T16:52:05Z
+
+*sched-1*
+
+Closing (nav-design, 2026-12-01), confirming Joel's read. What design section 10 asked for is landed: one row identity, one pane shell, one field renderer, and All mixing every kind ([d37633ca](https://github.com/joelgwebber/yaks/commit/d37633cab2fe0bcd1510567f37c9696866c8b0d7), [ee96dfa0](https://github.com/joelgwebber/yaks/commit/ee96dfa006d3e75b200b252cb1cfd4411ecbd846)). The open questions it waited on, [yaks-6905](/yaks/yaks/69/yaks-6905.md) and [yaks-abdc](/yaks/yaks/ab/yaks-abdc.md), now sit under [yaks-cdcb](/yaks/yaks/cd/yaks-cdcb.md).
+
+Left over, and filed there: rows still have four TUI renderers and five CLI formats ([yaks-60ad](/yaks/yaks/60/yaks-60ad.md)), and `tree::Item` keeps its per-kind variants (onerow-1's decision). See the [navigation design](/doks/design/navigation.md).
