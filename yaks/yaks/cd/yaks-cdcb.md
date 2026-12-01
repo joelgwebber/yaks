@@ -8,7 +8,7 @@ created: '2026-12-01T12:37:20Z'
 tags:
 - tui
 - cli
-needs: human
+needs: agent
 ---
 
 As we shave this family, let's be sure to:
@@ -69,3 +69,14 @@ Questions on the [navigation design](/doks/design/navigation.md). Each has my le
 6. **Display keys for documents** ([yaks-60ad](/yaks/yaks/60/yaks-60ad.md)). The key goes first for every kind. A source drops its date-and-hash prefix. Long keys are cut in the middle with `…`. Key width is fixed per view. Lean: yes.
 7. **Named views in the CLI** (`yaks list --view <name>`). This means views move from the TUI's config dir to per-user state ([yaks-0ef9](/yaks/yaks/0e/yaks-0ef9.md)). Lean: yes, but after the lens lands.
 8. **Order of work** (dok section 8): bugs first, then the pane navigator, then the lens, then trees and search, then rows, then the picker, then the property editor. Lean: start bugs and the pane navigator now, in parallel, since none of them wait on these answers.
+
+#### 2026-12-01T17:13:54Z
+
+*sched-1 · kind: answer · needs: agent*
+
+1. If there's a coherent way to decide which tree nodes to show, for any search ordering, then that's groovy.
+2. Great, SGTM.
+3. That SGTM. See my comment below about making view-search more consistent as well.
+4. 
+
+I was also thinking (perhaps for another yak) that it would be useful to stop filtering rows out *entirely* for the per-view `/` search. I often find myself wanting to back out to see the full view, even while I'm keeping the detail open, and there's no good way to do that (I usually end up starring one so I can `esc` out to get back to the full view). But now that we support search continuation across yak details, might we also deal with view-search rendering with just highlighting? Then we could have a similar next/prev affordance that's consistent with search across multiple details.
