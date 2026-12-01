@@ -61,3 +61,9 @@ Decision: `ready`/`tangled` imply hairy inside `rel()` in `src/query.rs` (`Rel::
 - The TUI drawer chips share the predicate, so they now agree too; `src/tui/` is untouched.
 
 Decision: `inbox` simply stops overwriting: `needs_rows` passes the spec through. The "every status" default is the existing empty-`statuses` + `include_dead = true` path in `filter::scope`, so no `EVERY` list is needed.
+
+#### 2026-12-01T19:00:02Z
+
+*cli-1 · kind: verify · result: pass*
+
+verify: `cargo test -p yaks` -> PASS (exit 0)
