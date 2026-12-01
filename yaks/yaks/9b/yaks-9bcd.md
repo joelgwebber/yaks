@@ -1,7 +1,7 @@
 ---
 id: yaks-9bcd
 title: 'Derived per-user index: postings, link edges, fields, modified times (prototype storage first)'
-status: shaving
+status: shorn
 type: task
 priority: 2
 created: '2026-11-27T02:38:24Z'
@@ -263,3 +263,15 @@ landed: [f31857f1](https://github.com/joelgwebber/yaks/commit/f31857f1957b325bb7
 Slice 2 landed as `f31857f1` (herd-unify). Coordinator check with its own build: full gate 1749 passed / 0 failed, fmt clean, and the gate wrote no new cache dirs (the 25 left by index-2's first run, all from deleted test farms, are removed). On a fresh clone of the real farm, `search tags`, `find relocate`, `refs yaks-7e32 --incoming` and `list --sort modified --kind dok` print the same with the index and with `YAKS_NO_INDEX=1`; `yaks index status` shows 1149 documents, 3.4 MB. Installed.
 
 Accepted: `bulk` commits are mechanical (a bulk retag doesn't make 40 yaks "newest"). Remaining for this yak: the TUI side (All sorted by modified time across kinds, `/` through the index), which is [yaks-fe9b](/yaks/yaks/fe/yaks-fe9b.md)'s next slice.
+
+#### 2026-12-01T00:50:26Z
+
+*herd-unify · kind: move · from: shaving · to: shorn · thread: ksQQvf9tyN_TT6-lYi87QcE1GpLOAHx7AZIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: shaving -> shorn
+
+#### 2026-12-01T00:50:26Z
+
+*herd-unify · kind: change*
+
+A derived per-user index (tantivy, in your cache dir, never in the farm, rebuilt as needed) speeds `search`, `find`, `list` text queries, `refs --incoming` and the TUI's `/`, and gives every document a modified time from git; `list` and `search` take `--sort modified`, and `yaks index status|rebuild|clear` manages it. `YAKS_NO_INDEX=1` falls back to a scan with the same answers.
