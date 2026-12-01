@@ -93,3 +93,9 @@ moved: shaving -> shorn
 *cli-1 · kind: change*
 
 list --ready and --tangled now keep only hairy yaks, matching next and tangled; next, tangled and inbox honour --status instead of overwriting it
+
+#### 2026-12-01T19:05:19Z
+
+*nav-design · kind: landed · commit: f2403fc608bd6e3961c70a36a45ea2e5bcea7255 · source: bbe841d7e14c2943b4150cf6a52614d65987ee80 · branch: main*
+
+landed: [f2403fc6](https://github.com/joelgwebber/yaks/commit/f2403fc608bd6e3961c70a36a45ea2e5bcea7255) yaks-977b: ready/tangled imply hairy; next, tangled, inbox honour --status
