@@ -85,3 +85,9 @@ Pane headers, the viewing line and the take-out title name a place by its link f
 *nav-design · kind: landed · commit: d1a1f6b8677385318aa5cfbffe74cbe77fc02774 · source: b075d8122357b2457df995bb40d4904d98d2d44a · branch: main*
 
 landed: [d1a1f6b8](https://github.com/joelgwebber/yaks/commit/d1a1f6b8677385318aa5cfbffe74cbe77fc02774) yaks-7ed9: name a place by its link form in pane headers, the viewing line and the take-out title
+
+#### 2026-12-01T20:51:56Z
+
+*sched-1*
+
+Yakherd check (nav-design): landed as `d1a1f6b8`. I looked at the after frame: the header and the viewing line both read `yak-1a2b/code.zip/src/lib.rs`. `links::label` is now the one name (through `farm_display`), and the per-viewer naming code is deleted. The 5 `display_names` tests pass and fmt is clean. Docshot drift (unrelated scenes rewritten over a Doks count) is noted in the worker's friction; [yaks-3ac6](/yaks/yaks/3a/yaks-3ac6.md)'s count change is probably the cause, and the next docshots refresh should take it.
