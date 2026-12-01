@@ -1,7 +1,7 @@
 ---
 id: yaks-977b
 title: 'CLI: --ready/--tangled ignore status; next, tangled and inbox silently overwrite --status'
-status: shaving
+status: shorn
 type: bug
 priority: 3
 created: '2026-12-01T16:51:22Z'
@@ -81,3 +81,15 @@ Real farm, before then after (release binary):
 - `inbox --status dead`: 4 hairy, then 0. `next --status shorn`: 95, then 0. `tangled --status shorn`: 5, then 0.
 
 Gate: `yaks verify` PASS; `cargo fmt --check` clean. Line delta in tracked files: +31 −19 (src/farm.rs net −1; removed 3 overwrite lines), plus the new 140-line test file.
+
+#### 2026-12-01T19:04:34Z
+
+*cli-1 · kind: move · from: shaving · to: shorn · thread: ksQQBZrtk39kTSCys8m9fFvH2ZLOAItPZ5IBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: shaving -> shorn
+
+#### 2026-12-01T19:04:34Z
+
+*cli-1 · kind: change*
+
+list --ready and --tangled now keep only hairy yaks, matching next and tangled; next, tangled and inbox honour --status instead of overwriting it
