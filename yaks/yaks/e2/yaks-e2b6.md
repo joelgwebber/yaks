@@ -39,3 +39,9 @@ Evidence: a test next to `references_follow_and_pins_and_code_stay` with a sourc
 *m10src-1*
 
 Start 2026-12-01T00:51:19Z. yak path: /Users/joel/.local/share/yaks/farms/yaks-539d3edb/yaks/yaks/e2/yaks-e2b6.md. Checkout: /Users/joel/src/yaks/.delta/worktrees/yj42vqa3ha7v/yaks
+
+#### 2026-12-01T01:08:06Z
+
+*m10src-1 · kind: verify · result: pass*
+
+verify: `cargo test --workspace` -> PASS (exit 0)
