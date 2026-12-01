@@ -1,7 +1,7 @@
 ---
 id: yaks-7ed9
 title: Archive member and directory headers show the farm path (yak/yaks/yak-1a2b/code.zip/...) where an attachment shows yak-1a2b/file
-status: shaving
+status: shorn
 type: bug
 priority: 3
 created: '2026-11-22T17:20:00Z'
@@ -67,3 +67,15 @@ verify: `cargo test --workspace` -> PASS (exit 0)
 *name-1*
 
 Summary: `yaks verify` PASS (cargo test --workspace, exit 0; 54 test-result lines ok in my own run too); `cargo fmt --check` clean. Tests: `tui::tests::display_names` (attachment incl. range, archive member, attachment directories incl. one inside an archive, dok, plus `links::label` over raw farm paths). Docs: `docs/tui.md` gains "A place has one name on screen". Docshots re-rendered (5 changed). Not covered: list rows (yaks-60ad), Starred rows.
+
+#### 2026-12-01T20:50:02Z
+
+*name-1 · kind: move · from: shaving · to: shorn · thread: ksQQBZrtk39kTSCys8m9fFvH2ZLOAIvujZIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: shaving -> shorn
+
+#### 2026-12-01T20:50:02Z
+
+*name-1 · kind: change*
+
+Pane headers, the viewing line and the take-out title name a place by its link form (<id>/code.zip/src/lib.rs, <id>/, doks/x.md), never the farm path
