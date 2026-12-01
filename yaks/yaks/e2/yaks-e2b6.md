@@ -21,3 +21,15 @@ Fix: record each removed original's name on its `Ref`, and rewrite `sources/<nam
 *herd-unify · kind: move · from: hairy · to: shaving · thread: ksQQvf9tyN_TT6-lYi87QcE1GpLOAHx7AZIBxBCA0aLJyrhJPreUvVwLftHG*
 
 moved: hairy -> shaving
+
+#### 2026-12-01T00:51:00Z
+
+*herd-unify*
+
+Claim (yakherd `herd-unify`), pre-release: farms still on schema 9 go through `migrate10` on their way to 11, so this fix ships before the release that migrates other people's farms. Owner: worker `m10src-1` (claude-sonnet-5-5), base `4ae99543`.
+
+Scope: `src/migrate10.rs` only (plus its tests). Record each removed original's file name on its `Ref`, and have `rewrite_ref` rewrite `sources/<name>/<that file>[#frag]` (every link form `rewrite_ref` already handles: `/sources/...`, relative, pinned) to `sources/<name>.md[#frag]`, mapping the fragment the way `extracted.md` fragments are mapped.
+
+Out of scope: `migrate11.rs`, `doctor`, any repair command for farms already migrated (hearth-webber was repaired by hand).
+
+Evidence: a test next to `references_follow_and_pins_and_code_stay` with a source whose markdown original is identical to `extracted.md` and a dok linking the original (with and without a fragment), migrated 9 -> 11 through `yaks migrate`, then `doctor` clean. Gate: `cargo test --workspace`, `cargo fmt --check`.
