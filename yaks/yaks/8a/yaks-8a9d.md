@@ -53,3 +53,5 @@ Correction to the claim: the worker is `nfind-1` (`find-1` is already used in th
 Start: 2026-12-01T18:00:51Z. Farm path: `/Users/joel/.local/share/yaks/farms/yaks-539d3edb/yaks/yaks/8a/yaks-8a9d.md`. Checkout: `/Users/joel/src/yaks/.delta/worktrees/syzq8zxa58rz/yaks`.
 
 ![nfind-n](yaks-8a9d/nfind-n.png "After /lens Enter then n x4 in design/navigation.md (page 19 rows, peek 7): the cursor row (shaded heading) has 3 rows of context below it before the peek border; the view scrolled only as far as needed, not to the top")
+
+![nfind-n](yaks-8a9d/nfind-n.svg "SVG of the same frame")
