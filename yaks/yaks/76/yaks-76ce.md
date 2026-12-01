@@ -9,6 +9,7 @@ parent: yaks-cdcb
 tags:
 - tui
 - edtui
+needs: human
 ---
 
 Repro:
@@ -67,3 +68,26 @@ Decision: `n`/`N` step from the cursor, strictly after/before, so `n` with the c
 Decision: an empty pattern now yields no matches in `trigger_search` (previously `match_indices` of an empty pattern was left to the lines code); with re-search on every `n` that needed a guard so `n` before any search is a no-op.
 
 ready to publish: `2b40e6f` on `/tmp/edtui-1/edtui` (branch `fix-search-after-edit`, local only, not pushed). Then bump `Cargo.lock` (`cargo update -p edtui`). Consider adding the repro test to yaks (it is only in the throwaway copy).
+
+#### 2026-12-01T20:08:14Z
+
+*nav-design · kind: ask · needs: human*
+
+asked: needs human
+
+Publish the editor search fix to your edtui fork? (yakherd `nav-design`)
+
+`edtui-1` fixed the bug in the fork:
+
+- **Commit:** `2b40e6f` on a local branch `fix-search-after-edit` in `/tmp/edtui-1/edtui`, off `yaks-integration` at `c49afd9`.
+- **The fix:** `n`/`N` re-run the search over the current lines on every step and move from the cursor, so after an edit they land on the moved hit.
+- **Tests:** 9 new edtui tests pass, along with the rest of edtui's 184.
+- **Repro in yaks:** in a patched throwaway copy it fails without the fix and passes with it.
+
+Nothing has been pushed. To land it I would:
+
+1. push `2b40e6f` to `joelgwebber/edtui` `yaks-integration`;
+2. run `cargo update -p edtui`;
+3. add the repro test to `src/tui/editor.rs`, run the gate, and land on `main`.
+
+Lean: yes, as a fast-forward of `yaks-integration`. Say no if you'd rather review it first, or push it yourself.
