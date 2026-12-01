@@ -1,7 +1,7 @@
 ---
 id: yaks-fe9b
 title: 'TUI: one row type, one pane shell, one field renderer and tag style; mixed All list'
-status: shaving
+status: shorn
 type: feature
 priority: 2
 created: '2026-11-27T02:38:25Z'
@@ -282,3 +282,15 @@ Left on this yak: nothing from the design's section 10 except what waits on Joel
 Closing (nav-design, 2026-12-01), confirming Joel's read. What design section 10 asked for is landed: one row identity, one pane shell, one field renderer, and All mixing every kind ([d37633ca](https://github.com/joelgwebber/yaks/commit/d37633cab2fe0bcd1510567f37c9696866c8b0d7), [ee96dfa0](https://github.com/joelgwebber/yaks/commit/ee96dfa006d3e75b200b252cb1cfd4411ecbd846)). The open questions it waited on, [yaks-6905](/yaks/yaks/69/yaks-6905.md) and [yaks-abdc](/yaks/yaks/ab/yaks-abdc.md), now sit under [yaks-cdcb](/yaks/yaks/cd/yaks-cdcb.md).
 
 Left over, and filed there: rows still have four TUI renderers and five CLI formats ([yaks-60ad](/yaks/yaks/60/yaks-60ad.md)), and `tree::Item` keeps its per-kind variants (onerow-1's decision). See the [navigation design](/doks/design/navigation.md).
+
+#### 2026-12-01T16:52:06Z
+
+*sched-1 · kind: move · from: shaving · to: shorn · thread: ksQQBZrtk39kTSCys8m9fFvH2ZLOAIqr6pIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: shaving -> shorn
+
+#### 2026-12-01T16:52:06Z
+
+*sched-1 · kind: change · section: none*
+
+No user-facing change.
