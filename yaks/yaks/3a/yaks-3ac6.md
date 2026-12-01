@@ -53,3 +53,12 @@ Judge: the yakherd, by the frame and the tests.
 *sched-1*
 
 Correction: the find worker is `nfind-1`, not `find-1`.
+
+#### 2026-12-01T18:00:41Z
+
+*scope-1*
+
+Start: Tue Dec  1 18:00:36 UTC 2026
+
+- farm path: /Users/joel/.local/share/yaks/farms/yaks-539d3edb/yaks/yaks/3a/yaks-3ac6.md
+- checkout: /Users/joel/src/yaks/.delta/worktrees/0ktkf6fdm8t1/yaks
