@@ -45,3 +45,16 @@ Start 2026-12-01T00:51:19Z. yak path: /Users/joel/.local/share/yaks/farms/yaks-5
 *m10src-1 · kind: verify · result: pass*
 
 verify: `cargo test --workspace` -> PASS (exit 0)
+
+#### 2026-12-01T01:14:23Z
+
+*m10src-1*
+
+Decision: a removed original's link maps to `sources/<name>.md[#frag]` with the fragment kept verbatim.
+
+Rejected:
+
+- Mapping the fragment through `headings` as for a directory source's `extracted.md`: a file source's text *is* the original, byte for byte, so its anchors are unchanged.
+- Rewriting any unknown file name under a converted source: that would also swallow links to originals that are kept (`shot.png`).
+
+Decision: match the link's file name after `percent_decode`, since links to originals with spaces are stored percent-encoded (`percent_encode_path`).
