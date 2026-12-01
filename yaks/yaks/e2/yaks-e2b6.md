@@ -83,3 +83,9 @@ moved: shaving -> shorn
 *m10src-1 · kind: change*
 
 Migrating a farm to schema 10 now rewrites links to a source's removed original file (`/sources/<id>/Original-Name.md`, with or without a fragment) to the source's new `.md` file, instead of leaving them broken.
+
+#### 2026-12-01T01:14:44Z
+
+*herd-unify · kind: landed · commit: 2cdc92d69479b608f3a9c666cab7dd97c07e570a · source: 6ccf7536124b9fb22f4e78fba63eaf6a69569e2f · branch: main*
+
+landed: [2cdc92d6](https://github.com/joelgwebber/yaks/commit/2cdc92d69479b608f3a9c666cab7dd97c07e570a) yaks-e2b6: migrate10 rewrites links to a source's removed original file
