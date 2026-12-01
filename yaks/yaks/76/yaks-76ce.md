@@ -52,3 +52,18 @@ Top-level: `/Users/joel/src/yaks/.delta/worktrees/mvqsw9kfgwk2/yaks`. edtui clon
 
 edtui commit `2b40e6f` on `/tmp/edtui-1/edtui` branch `fix-search-after-edit` (off c49afd9). `SearchState::{next,previous}` now take `(lines, cursor)`, re-run `trigger_search`, and step from the cursor (strictly after / strictly before, wrapping). Empty pattern -> no matches.
 edtui `cargo test`: 184 passed (9 new in `actions::search::tests`), doctests 23 passed. Next: yaks repro in a throwaway copy.
+
+#### 2026-12-01T20:07:16Z
+
+*edtui-1*
+
+yaks repro, in a throwaway copy `/tmp/yaks-try` (rsync of this checkout; `[patch."https://github.com/joelgwebber/edtui"] edtui = { path = "/tmp/edtui-1/edtui" }` appended to THAT copy's `Cargo.toml` only; the real checkout's `Cargo.toml`/`Cargo.lock` are untouched, `git status` clean).
+
+Test `tui::editor::search_after_edit_repro::n_lands_on_the_moved_hit_after_an_edit` (appended to the copy's `src/tui/editor.rs`) drives the real vim `EditorEventHandler`: `/foo<Enter>`, `n` (lands 1,4), `0iXXXX<Esc>` (the hit moves to 1,8), `gg`, `n`, `n`, `N`.
+- With the patch: passes (`n` lands on the moved hit 1,8; then 2,4; `N` back to 1,8).
+- Control, same test with the `[patch]` removed (fork at c49afd9): fails, `n` lands on (2,4), skipping the moved hit.
+
+Decision: `n`/`N` step from the cursor, strictly after/before, so `n` with the cursor on a hit goes to the next one (same as vim) and a hand-moved cursor is respected. `selected_index` is still set (the status-line search display and `SelectCurrentSearch` read it).
+Decision: an empty pattern now yields no matches in `trigger_search` (previously `match_indices` of an empty pattern was left to the lines code); with re-search on every `n` that needed a guard so `n` before any search is a no-op.
+
+ready to publish: `2b40e6f` on `/tmp/edtui-1/edtui` (branch `fix-search-after-edit`, local only, not pushed). Then bump `Cargo.lock` (`cargo update -p edtui`). Consider adding the repro test to yaks (it is only in the throwaway copy).
