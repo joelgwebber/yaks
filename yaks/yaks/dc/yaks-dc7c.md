@@ -37,3 +37,12 @@ Scope: in `src/store.rs`, before the schema check, recognise a schema stub dir (
 Out of scope: discovery order, `migrate`.
 
 Evidence: a CLI test with `YAKS_DIR=<farm>/.yaks` on a stub (both a schema-9 stub under a schema-11 root and the plain case), asserting the message names the parent and says nothing about migrating or pulling; the skills grep output in a note. Gate: `cargo test --workspace`, `cargo fmt --check`.
+
+#### 2026-12-01T00:51:26Z
+
+*stub-1*
+
+Start: 2026-12-01T00:51:22Z (`date -u`).
+
+- yak path: `/Users/joel/.local/share/yaks/farms/yaks-539d3edb/yaks/yaks/dc/yaks-dc7c.md`
+- checkout: `/Users/joel/src/yaks/.delta/worktrees/hzzb5e993dmk/yaks`
