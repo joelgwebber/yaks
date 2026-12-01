@@ -77,6 +77,9 @@ Questions on the [navigation design](/doks/design/navigation.md). Each has my le
 1. If there's a coherent way to decide which tree nodes to show, for any search ordering, then that's groovy.
 2. Great, SGTM.
 3. That SGTM. See my comment below about making view-search more consistent as well.
-4. 
+4. Agreed. We'd just want to shift that consistently to 📌, right?
+5. I dig it. The dimming affordance is perfect for situations like this.
+6. Yeah, I think that's the best solution. We should leave room, at least in the code, to ensure we can choose to expand this column easily later if we like.
+7. 
 
 I was also thinking (perhaps for another yak) that it would be useful to stop filtering rows out *entirely* for the per-view `/` search. I often find myself wanting to back out to see the full view, even while I'm keeping the detail open, and there's no good way to do that (I usually end up starring one so I can `esc` out to get back to the full view). But now that we support search continuation across yak details, might we also deal with view-search rendering with just highlighting? Then we could have a similar next/prev affordance that's consistent with search across multiple details.
