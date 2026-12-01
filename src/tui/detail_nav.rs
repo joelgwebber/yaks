@@ -268,7 +268,7 @@ impl App {
         let (n, scroll) = (self.detail_line_count(), self.detail.scroll as usize);
         self.detail.scroll = self
             .detail_viewport()
-            .scroll_into_view(n, scroll, line as usize) as u16;
+            .scroll_into_view(n, scroll, line as usize, 0) as u16;
     }
 
     /// `/` in the pane (a yak's detail or the viewer): the find box, editing
@@ -300,7 +300,8 @@ impl App {
             return;
         };
         let lines = self.detail_dlines();
-        if self.detail.find_step(&lines, Some(&q), delta, false) {
+        let vp = self.detail_viewport();
+        if self.detail.find_step(&lines, vp, Some(&q), delta, false) {
             return;
         }
         // The next row, in the direction of travel, whose yak matches the
@@ -325,7 +326,8 @@ impl App {
         };
         self.show_row(to);
         let lines = self.detail_dlines();
-        self.detail.find_step(&lines, Some(&q), delta, false);
+        let vp = self.detail_viewport();
+        self.detail.find_edge(&lines, vp, Some(&q), delta < 0);
     }
 
     /// Put the detail pane on row `to` of the list, from its top.

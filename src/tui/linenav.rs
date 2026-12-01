@@ -25,6 +25,10 @@ use super::render::{dedent, detail_scan};
 /// Columns a no-wrap block scrolls per `h`/`l`.
 pub(crate) const HSCROLL_STEP: usize = 8;
 
+/// Rows of context `n`/`N` and `/` keep around the match they land on
+/// (clamped to a third of the page by [`Viewport::scroll_into_view`]).
+pub(crate) const FIND_MARGIN: usize = 3;
+
 /// A page's scroll geometry.
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct Viewport {
@@ -50,14 +54,24 @@ impl Viewport {
 
     /// The scroll that puts `line` (of `n` rows) on screen, moving `scroll`
     /// as little as possible: unchanged when the line is already visible.
-    /// The last line also keeps a blank row beneath it.
-    pub(crate) fn scroll_into_view(&self, n: usize, scroll: usize, line: usize) -> usize {
+    /// `margin` rows of context are kept above and below it where the page
+    /// allows (clamped to a third of the page, so a short page still has
+    /// room to move). The last line also keeps a blank row beneath it.
+    pub(crate) fn scroll_into_view(
+        &self,
+        n: usize,
+        scroll: usize,
+        line: usize,
+        margin: usize,
+    ) -> usize {
         if n <= self.page.max(1) {
             return 0;
         }
-        let bottom = if line + 1 >= n { n } else { line };
-        if line < scroll {
-            line
+        let margin = margin.min(self.page / 3);
+        let below = line + margin;
+        let bottom = if below + 1 >= n { n } else { below };
+        if line < scroll + margin {
+            line.saturating_sub(margin).min(scroll)
         } else if bottom >= scroll + self.rows_shown(scroll) {
             let vp = self.rows_shown(1);
             (bottom + 1 - vp).min(self.max_scroll(n))
@@ -90,7 +104,16 @@ pub(crate) struct LineNav {
 
 impl LineNav {
     fn reveal(&mut self, n: usize, vp: Viewport) {
-        self.scroll = vp.scroll_into_view(n, self.scroll as usize, self.line) as u16;
+        self.scroll = vp.scroll_into_view(n, self.scroll as usize, self.line, 0) as u16;
+    }
+
+    /// Put the cursor on a find match's row, scrolling only as far as it
+    /// takes to show it with [`FIND_MARGIN`] rows of context.
+    fn land_on_match(&mut self, n: usize, vp: Viewport, index: usize, line: usize) {
+        self.matched = Some(index);
+        self.line = line;
+        self.link = None;
+        self.scroll = vp.scroll_into_view(n, self.scroll as usize, line, FIND_MARGIN) as u16;
     }
 
     /// Move the cursor `delta` stops, clamped, keeping it in view. The rows an
@@ -309,13 +332,16 @@ impl LineNav {
     }
 
     /// n / N: land on the next / previous match of `find`, the cursor on its
-    /// row and the row at the top of the page. Returns whether it did: not
-    /// when there is no match, nor, without `wrap`, when the current one is
-    /// the last (first). From no current match `n` goes to the first match,
-    /// `N` to the last.
+    /// row and the page scrolled only as far as shows it with [`FIND_MARGIN`]
+    /// rows of context. Steps from the cursor, which sits at the start of its
+    /// row: from the current match when the cursor is still on it, else to the
+    /// first match below the cursor row (last above it). Returns whether
+    /// it did: not when there is no match, nor, without `wrap`, when there is
+    /// none further that way.
     pub(crate) fn find_step(
         &mut self,
         lines: &[DLine],
+        vp: Viewport,
         find: Option<&str>,
         delta: i32,
         wrap: bool,
@@ -323,9 +349,17 @@ impl LineNav {
         let m = find_matches(lines, find);
         let n = m.len() as i32;
         let to = match self.matched {
-            Some(i) => i as i32 + delta,
-            None if delta >= 0 => 0,
-            None => n - 1,
+            Some(i) if m.get(i).is_some_and(|&(l, ..)| l == self.line) => i as i32 + delta,
+            // Off the current match (the cursor moved, or none was landed on):
+            // `n` goes to the first match below the cursor row, `N` to the last
+            // above it. Before any match was landed on, the cursor row itself
+            // counts for `n`, so the first `n` finds a match on row 0.
+            _ if delta >= 0 => {
+                let fresh = self.matched.is_none();
+                m.partition_point(|&(l, ..)| if fresh { l < self.line } else { l <= self.line })
+                    as i32
+            }
+            _ => m.partition_point(|&(l, ..)| l < self.line) as i32 - 1,
         };
         let to = match (n, wrap) {
             (0, _) => return false,
@@ -333,10 +367,29 @@ impl LineNav {
             (n, false) if (0..n).contains(&to) => to,
             _ => return false,
         } as usize;
-        self.matched = Some(to);
-        self.line = m[to].0;
-        self.link = None;
-        self.scroll = m[to].0 as u16;
+        self.land_on_match(lines.len(), vp, to, m[to].0);
+        true
+    }
+
+    /// Land on the first (`last` false) or last match of `find`, wherever the
+    /// cursor is: how the detail pane arrives in the next yak that matches.
+    /// Returns whether there was one.
+    pub(crate) fn find_edge(
+        &mut self,
+        lines: &[DLine],
+        vp: Viewport,
+        find: Option<&str>,
+        last: bool,
+    ) -> bool {
+        let m = find_matches(lines, find);
+        let Some(to) = (if last {
+            m.len().checked_sub(1)
+        } else {
+            (!m.is_empty()).then_some(0)
+        }) else {
+            return false;
+        };
+        self.land_on_match(lines.len(), vp, to, m[to].0);
         true
     }
 
@@ -359,6 +412,7 @@ impl LineNav {
         k: KeyEvent,
         cancel: bool,
         lines: &[DLine],
+        vp: Viewport,
         register: &mut Option<String>,
     ) -> bool {
         if cancel {
@@ -372,23 +426,26 @@ impl LineNav {
         }
         if k.code == KeyCode::Enter {
             let m = find_matches(lines, register.as_deref());
-            if let Some(&(line, ..)) = m.get(self.matched.unwrap_or(0)) {
-                self.matched = Some(self.matched.unwrap_or(0));
-                self.line = line;
-                self.scroll = line as u16;
+            let at = self.matched.unwrap_or(0);
+            if let Some(&(line, ..)) = m.get(at) {
+                self.land_on_match(lines.len(), vp, at, line);
             }
             return true;
         }
         sb.handler.on_key_event(k, &mut sb.query.borrow_mut());
         let q = sb.query_text();
         *register = if q.is_empty() { None } else { Some(q) };
-        let first = find_matches(lines, register.as_deref()).first().copied();
-        self.matched = first.map(|_| 0);
-        // The cursor follows the view to the match as you type, as `n` and
+        // The search starts at the cursor as it was when `/` opened (vim's
+        // incsearch), wrapping to the first match when none lies below it, and
+        // the cursor follows the view to the match as you type, as `n` and
         // Enter do (yaks-fc9e); Esc puts both back.
-        if let Some((line, ..)) = first {
-            self.line = line;
-            self.scroll = line as u16;
+        let m = find_matches(lines, register.as_deref());
+        let from = sb.find_origin.map_or(self.line, |(_, line, _)| line);
+        let at = m.partition_point(|&(l, ..)| l < from);
+        let at = if at < m.len() { at } else { 0 };
+        match m.get(at) {
+            Some(&(line, ..)) => self.land_on_match(lines.len(), vp, at, line),
+            None => self.matched = None,
         }
         false
     }
@@ -636,27 +693,31 @@ mod tests {
         let mut nav = LineNav::default();
         let find = Some("ALPHA");
         assert_eq!(find_matches(&lines, find), vec![(0, 0, 5), (2, 5, 5)]);
-        assert!(nav.find_step(&lines, find, 1, true));
+        assert!(nav.find_step(&lines, VP, find, 1, true));
         assert_eq!(
             (nav.matched, nav.line),
             (Some(0), 0),
             "the first, from none"
         );
-        assert!(nav.find_step(&lines, find, 1, true));
-        assert_eq!((nav.matched, nav.line, nav.scroll), (Some(1), 2, 2));
-        assert!(nav.find_step(&lines, find, 1, true));
+        assert!(nav.find_step(&lines, VP, find, 1, true));
+        assert_eq!((nav.matched, nav.line, nav.scroll), (Some(1), 2, 1));
+        assert!(nav.find_step(&lines, VP, find, 1, true));
         assert_eq!(nav.matched, Some(0), "wraps");
-        assert!(nav.find_step(&lines, find, -1, true));
+        assert!(nav.find_step(&lines, VP, find, -1, true));
         assert_eq!(nav.matched, Some(1), "and back");
         assert!(
-            !nav.find_step(&lines, find, 1, false),
+            !nav.find_step(&lines, VP, find, 1, false),
             "no wrap past the last"
         );
         assert_eq!(nav.matched, Some(1));
-        assert!(!nav.find_step(&lines, Some("zzz"), 1, true), "no match");
+        assert!(!nav.find_step(&lines, VP, Some("zzz"), 1, true), "no match");
         nav.to_top();
-        assert!(nav.find_step(&lines, find, -1, false));
-        assert_eq!(nav.matched, Some(1), "N from none goes to the last");
+        assert!(
+            !nav.find_step(&lines, VP, find, -1, false),
+            "N from the top has nothing above it"
+        );
+        assert!(nav.find_step(&lines, VP, find, -1, true));
+        assert_eq!(nav.matched, Some(1), "and wraps to the last");
         nav.to_top();
         assert_eq!((nav.line, nav.scroll, nav.matched), (0, 0, None));
         nav.toggle_visual();
@@ -664,6 +725,131 @@ mod tests {
         assert_eq!(nav.selection(), Some((0, 1)));
         let (lo, hi) = nav.selection().unwrap();
         assert_eq!(yank_text(&lines, lo, hi, &[]).unwrap(), "alpha\nsee foo");
+    }
+
+    #[test]
+    fn scroll_into_view_keeps_a_margin_of_context() {
+        let vp = Viewport { page: 12 };
+        // Already visible, margin and all: unchanged.
+        assert_eq!(vp.scroll_into_view(100, 10, 15, 3), 10);
+        // Below: the line lands `margin` rows above the bottom edge.
+        assert_eq!(vp.scroll_into_view(100, 10, 30, 3), 30 + 3 + 1 - 12);
+        // Above: `margin` rows of context stay above the line.
+        assert_eq!(vp.scroll_into_view(100, 40, 30, 3), 27);
+        // Inside the page but within the margin of an edge: scrolls just enough.
+        assert_eq!(vp.scroll_into_view(100, 10, 10, 3), 7);
+        assert_eq!(vp.scroll_into_view(100, 10, 20, 3), 12);
+        // The margin never pushes past the top or the end.
+        assert_eq!(vp.scroll_into_view(100, 5, 1, 3), 0);
+        assert_eq!(vp.scroll_into_view(100, 0, 99, 3), vp.max_scroll(100));
+        // A short page clamps it to a third of the page.
+        let small = Viewport { page: 6 };
+        assert_eq!(small.scroll_into_view(100, 0, 20, 3), 20 + 2 + 1 - 6);
+        let tiny = Viewport { page: 2 };
+        assert_eq!(tiny.scroll_into_view(100, 0, 20, 3), 20 - 1);
+        // No margin: the plain keep-in-view rule.
+        assert_eq!(vp.scroll_into_view(100, 10, 21, 0), 10);
+        assert_eq!(vp.scroll_into_view(100, 10, 22, 0), 11);
+    }
+
+    fn long_page(n: usize, hits: &[usize]) -> Vec<DLine> {
+        (0..n)
+            .map(|i| row(if hits.contains(&i) { "needle" } else { "hay" }, vec![]))
+            .collect()
+    }
+
+    #[test]
+    fn find_step_scrolls_the_least_that_shows_the_match_with_context() {
+        let vp = Viewport { page: 12 };
+        let lines = long_page(100, &[5, 30, 31, 90]);
+        let mut nav = LineNav::default();
+        let find = Some("needle");
+        assert!(nav.find_step(&lines, vp, find, 1, true));
+        assert_eq!((nav.line, nav.scroll), (5, 0), "in view: no scroll");
+        assert!(nav.find_step(&lines, vp, find, 1, true));
+        // Below the page: the match sits 3 rows above the bottom edge, not at the top.
+        assert_eq!((nav.line, nav.scroll), (30, 30 + 3 + 1 - 12));
+        assert!(nav.find_step(&lines, vp, find, 1, true));
+        assert_eq!((nav.line, nav.scroll), (31, 23), "the next one is in view");
+        assert!(nav.find_step(&lines, vp, find, -1, true));
+        assert_eq!((nav.line, nav.scroll), (30, 23), "and back");
+        assert!(nav.find_step(&lines, vp, find, -1, true));
+        assert_eq!((nav.line, nav.scroll), (5, 2), "above: 3 rows of context");
+    }
+
+    #[test]
+    fn find_step_steps_from_the_cursor_not_the_last_match() {
+        let vp = Viewport { page: 12 };
+        let lines = long_page(100, &[5, 30, 31, 90]);
+        let mut nav = LineNav::default();
+        let find = Some("needle");
+        assert!(nav.find_step(&lines, vp, find, 1, true));
+        assert_eq!(nav.matched, Some(0));
+        // The cursor moves away: `n` goes to the first match below it.
+        nav.line = 40;
+        assert!(nav.find_step(&lines, vp, find, 1, true));
+        assert_eq!((nav.matched, nav.line), (Some(3), 90));
+        // `N` from a cursor between matches goes to the last one above it.
+        nav.line = 31 + 1;
+        assert!(nav.find_step(&lines, vp, find, -1, true));
+        assert_eq!((nav.matched, nav.line), (Some(2), 31));
+        // On the current match, stepping continues from it.
+        assert!(nav.find_step(&lines, vp, find, -1, true));
+        assert_eq!((nav.matched, nav.line), (Some(1), 30));
+        // Past the last match from the cursor: wraps, or does not without wrap.
+        nav.line = 95;
+        assert!(!nav.find_step(&lines, vp, find, 1, false));
+        assert!(nav.find_step(&lines, vp, find, 1, true));
+        assert_eq!(nav.matched, Some(0));
+        // Two matches on one row: the cursor is on the row, so `n` continues.
+        let twice = vec![row("needle needle", vec![]), row("x", vec![])];
+        let mut nav = LineNav::default();
+        assert!(nav.find_step(&twice, vp, find, 1, true));
+        assert!(nav.find_step(&twice, vp, find, 1, true));
+        assert_eq!(nav.matched, Some(1));
+    }
+
+    #[test]
+    fn find_as_you_type_starts_from_the_cursor() {
+        let vp = Viewport { page: 12 };
+        let lines = long_page(100, &[5, 30, 90]);
+        let mut nav = LineNav::default();
+        nav.line = 20;
+        let mut sb = nav.open_find(true, None);
+        let mut register = None;
+        let key = |c| {
+            KeyEvent::new(
+                KeyCode::Char(c),
+                ratatui::crossterm::event::KeyModifiers::NONE,
+            )
+        };
+        // Typing into an insert-mode box needs insert mode: Esc-less vim boxes start there.
+        for c in "needle".chars() {
+            nav.find_key(&mut sb, key(c), false, &lines, vp, &mut register);
+        }
+        assert_eq!(register.as_deref(), Some("needle"));
+        assert_eq!(
+            (nav.matched, nav.line),
+            (Some(1), 30),
+            "first match after the cursor"
+        );
+        // Cancel puts the cursor back.
+        nav.find_key(&mut sb, key('x'), true, &lines, vp, &mut register);
+        assert_eq!((nav.line, nav.matched), (20, None));
+        // Past the last match it wraps to the first.
+        nav.line = 95;
+        let mut sb = nav.open_find(true, Some("needle".into()));
+        let mut register = Some("needle".to_string());
+        nav.find_key(&mut sb, key('s'), false, &lines, vp, &mut register);
+        nav.find_key(
+            &mut sb,
+            KeyEvent::from(KeyCode::Backspace),
+            false,
+            &lines,
+            vp,
+            &mut register,
+        );
+        assert_eq!((nav.matched, nav.line), (Some(0), 5));
     }
 
     #[test]

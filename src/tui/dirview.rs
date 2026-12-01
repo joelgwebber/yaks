@@ -329,12 +329,12 @@ pub(crate) fn render_dir(app: &App, v: &DirView, frame: &mut Frame, area: Rect) 
         return;
     }
     // Scroll only as far as it takes to keep the cursor on screen.
-    let mut top = v.scroll.get().min(v.rows.len().saturating_sub(1));
-    if v.cursor < top {
-        top = v.cursor;
-    } else if h > 0 && v.cursor >= top + h {
-        top = v.cursor + 1 - h;
-    }
+    let top = super::linenav::Viewport { page: h }.scroll_into_view(
+        v.rows.len(),
+        v.scroll.get(),
+        v.cursor,
+        0,
+    );
     v.scroll.set(top);
     let lines: Vec<Line> = v
         .rows

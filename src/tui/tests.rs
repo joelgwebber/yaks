@@ -1963,13 +1963,18 @@ fn detail_find_enter_lands_cursor_on_match() {
     assert!(m.len() >= 2);
     let match_line = m[app.detail.matched.unwrap()].0;
     assert!(match_line > 0, "match should be below the pre-find cursor");
-    assert_eq!(app.detail.scroll as usize, match_line); // find scrolled here
+    let scroll = app.detail.scroll as usize;
+    let page = app.detail_viewport().page;
+    assert!(
+        (scroll..scroll + page).contains(&match_line),
+        "the find scrolled the match into view"
+    );
     enter_key(&mut app); // commit
     assert!(matches!(app.overlay, Overlay::None));
     assert_eq!(app.focus, Focus::Detail);
     // Cursor sits ON the current match; the find's scroll is preserved.
     assert_eq!(app.detail.line, match_line);
-    assert_eq!(app.detail.scroll as usize, match_line);
+    assert_eq!(app.detail.scroll as usize, scroll);
 }
 
 #[test]
@@ -6330,7 +6335,8 @@ fn find_in_the_viewer_highlights_matches_and_n_cycles_them() {
     press(&mut app, "n");
     let nav = viewer_nav(&app);
     assert_eq!(nav.matched, Some(1));
-    assert!(nav.scroll as usize > first, "scrolled to the second match");
+    assert!(nav.line > first, "stepped to the second match");
+    assert_eq!(nav.line, nav.line.max(nav.scroll as usize), "and in view");
     // Esc drops the search first, then closes the viewer.
     esc_key(&mut app);
     assert_eq!(app.register, None);
@@ -7909,10 +7915,8 @@ fn n_past_the_last_match_moves_to_the_next_matching_yak() {
     assert_eq!(app.selected_id().as_deref(), Some("a2"));
     assert_eq!(app.detail.matched, Some(0));
     let first = app.detail_find_matches()[0].0;
-    assert_eq!(
-        (app.detail.line, app.detail.scroll as usize),
-        (first, first)
-    );
+    // The new yak opens at its top: the match is in view, so no scroll.
+    assert_eq!((app.detail.line, app.detail.scroll), (first, 0));
     assert_eq!(app.focus, Focus::Detail);
     press(&mut app, "n");
     assert_eq!(app.detail.matched, Some(1));

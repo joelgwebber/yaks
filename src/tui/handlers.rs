@@ -1614,14 +1614,17 @@ impl App {
         };
         let mut register = self.register.take();
         let closed = match self.attachment_rows() {
-            Some((lines, _)) => match self.attach_mut() {
-                Some(v) => v.nav.find_key(&mut sb, k, cancel, &lines, &mut register),
+            Some((lines, vp)) => match self.attach_mut() {
+                Some(v) => v
+                    .nav
+                    .find_key(&mut sb, k, cancel, &lines, vp, &mut register),
                 None => true,
             },
             None => {
                 let lines = self.detail_dlines();
+                let vp = self.detail_viewport();
                 self.detail
-                    .find_key(&mut sb, k, cancel, &lines, &mut register)
+                    .find_key(&mut sb, k, cancel, &lines, vp, &mut register)
             }
         };
         self.register = register;
@@ -1652,9 +1655,10 @@ impl App {
             Cmd::FindNext | Cmd::FindPrev => {
                 let delta = if cmd == Cmd::FindNext { 1 } else { -1 };
                 let register = self.register.clone();
-                let found = self
-                    .attach_mut()
-                    .is_some_and(|v| v.nav.find_step(&lines, register.as_deref(), delta, true));
+                let found = self.attach_mut().is_some_and(|v| {
+                    v.nav
+                        .find_step(&lines, vp, register.as_deref(), delta, true)
+                });
                 if !found {
                     self.notification = Some(match register {
                         Some(q) => format!("no match for \"{q}\""),

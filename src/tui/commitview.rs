@@ -460,12 +460,12 @@ pub(crate) fn render_commit(app: &App, v: &CommitView, frame: &mut Frame, area: 
     let h = body.height as usize;
     let cursor = v.cursor.get().min(rows.len().saturating_sub(1));
     v.cursor.set(cursor);
-    let mut top = v.scroll.get().min(rows.len().saturating_sub(1));
-    if cursor < top {
-        top = cursor;
-    } else if h > 0 && cursor >= top + h {
-        top = cursor + 1 - h;
-    }
+    let top = super::linenav::Viewport { page: h }.scroll_into_view(
+        rows.len(),
+        v.scroll.get(),
+        cursor,
+        0,
+    );
     v.scroll.set(top);
     let lines: Vec<Line> = rows
         .iter()

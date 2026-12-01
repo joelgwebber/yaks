@@ -196,7 +196,9 @@ cycle links, every link a stop (several on one row each get one, the targeted on
 highlighted; a link in a code block or table wider than the pane scrolls that
 block sideways just far enough to show it), `Enter` follows the targeted link, `p` shows / hides the [peek
 pane](#following-links-and-peek) under the lines; `/` and `n`/`N` put the line
-cursor on the match, as the view jumps to it; `B` find references (also in the list pane): a picker over
+cursor on the match and scroll only as far as it takes to show it with three
+rows of context (a third of the page on a short one), nothing if it is in view
+already; `B` find references (also in the list pane): a picker over
 the yaks that point *at* this one — its children, the yaks that depend on it, and
 those whose title, description or a note mentions its id — each row tagged with
 how (`[child]`, `[depends]`, `[title]`, `[body:L3]`, `[note:<ts> [actor]]`);
@@ -206,7 +208,10 @@ pane and in the list); `J`/`K` next/prev task; `}`/`{` next/prev view;
 `Ctrl-N`/`Ctrl-P` (or `Ctrl-↓`/`Ctrl-↑`) next/prev content block (next scrolls the whole block into view, or puts its header at the top if it is taller than the pane; prev goes to the header of the block the cursor is in, or of the one before when already on it); `v` + `Shift-↑↓` visual-select lines, `y` copy;
 `/` (`Ctrl-F` in standard), `n`/`N` (`F3`/`Shift-F3`) find (see *The search register* below: `/` sets the one
 search register, `Enter` keeps the cursor on the current match, `Esc` restores
-the register and the scroll and cursor from before; the status bar shows
+the register and the scroll and cursor from before; `n`/`N` step from the
+cursor, not from the last match (the first match below it, the last above it;
+from the current match while the cursor is still on it), and typing in `/`
+starts at the cursor too, like vim's `incsearch`; the status bar shows
 `match 2/5 "text"` while it is set).
 
 **Edit**
