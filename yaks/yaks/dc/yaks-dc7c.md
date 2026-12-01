@@ -68,3 +68,9 @@ error: YAKS_DIR=/var/.../tmp.IjneAMbZDf/.yaks is not a farm root: it holds only 
 ```
 
 `YAKS_DIR=<d>` still lists (exit 0). New tests: `tests/schema_stub.rs` (schema-11 stub under 11 root, schema-9 stub under 11 root, the root itself opens, a `.yaks/` with `config.yaml` still gets the migration refusal). Gate `cargo test --workspace`: all green; `cargo fmt --check` clean.
+
+#### 2026-12-01T01:14:42Z
+
+*stub-1 · kind: verify · result: pass*
+
+verify: `cargo test -p yaks` -> PASS (exit 0)
