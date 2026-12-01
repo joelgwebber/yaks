@@ -1,7 +1,7 @@
 ---
 id: yaks-e2b6
 title: 'migrate 10: links to a source''s removed original file are left broken'
-status: shaving
+status: shorn
 type: bug
 priority: 2
 created: '2026-11-29T21:56:21Z'
@@ -71,3 +71,15 @@ Evidence:
 - Scratch farm at schema 9 with `file: Original-Name.md` identical to `extracted.md`, a dok linking it with and without `#page`, migrated 9 -> 11 with `./target/release/yaks migrate` (`YAKS_DIR` on the scratch farm): links became `/sources/2026-01-01-aaaaaaaa-page.md` and `...-page.md#page`; `yaks doctor` then printed "All clear: no farm-integrity issues found."
 - `cargo fmt --check` clean. `yaks verify yaks-e2b6` PASS.
 - A full `cargo test --workspace` run once failed `tests/sources.rs` (`git commit failed (signal: 13 (SIGPIPE)) ... could not read IPC response`, unrelated to migrate); re-run alone passes 2/2.
+
+#### 2026-12-01T01:14:25Z
+
+*m10src-1 · kind: move · from: shaving · to: shorn · thread: ksQQvf9tyN_TT6-lYi87QcE1GpLOAIpNBpIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: shaving -> shorn
+
+#### 2026-12-01T01:14:25Z
+
+*m10src-1 · kind: change*
+
+Migrating a farm to schema 10 now rewrites links to a source's removed original file (`/sources/<id>/Original-Name.md`, with or without a fragment) to the source's new `.md` file, instead of leaving them broken.
