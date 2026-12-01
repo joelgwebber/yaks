@@ -1,7 +1,7 @@
 ---
 id: yaks-3ac6
 title: 'TUI: one scope evaluator (parent facet is a no-op; tab counts disagree with rows; facet changes not marked modified)'
-status: hairy
+status: shaving
 type: bug
 priority: 3
 created: '2026-12-01T16:51:22Z'
@@ -17,3 +17,9 @@ From the [navigation design](/doks/design/navigation.md), section 1.
 - `spec_eq` ignores herds, needs, run_on, source, wheres and paths, so toggling the inbox or herd chip neither marks the view modified nor reverts on `Esc`.
 
 Fix the rule, not the cases: the TUI calls `filter::mask` for scope, counts come from the memoised rows, and `spec_eq` is `PartialEq`. Each removes a copy.
+
+#### 2026-12-01T17:59:06Z
+
+*sched-1 · kind: move · from: hairy · to: shaving · thread: ksQQBZrtk39kTSCys8m9fFvH2ZLOAIqr6pIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: hairy -> shaving
