@@ -65,3 +65,16 @@ Start: Tue Dec  1 19:59:52 UTC 2026
 
 - yak file: /Users/joel/.local/share/yaks/farms/yaks-539d3edb/yaks/yaks/41/yaks-41de.md
 - checkout: /Users/joel/src/yaks/.delta/worktrees/zqr1813nsr2w/yaks (base d56ab979)
+
+#### 2026-12-01T21:46:44Z
+
+*lens-1*
+
+Plan (read the claim, the parent and navigation.md §2, §3, §7).
+
+- `src/lens.rs` (library): `SortKey` (8 keys, clap `ValueEnum`, `star` skipped on the CLI), `Sort { key, dir }`, `Arrange { Flat, Tree, Group(GroupBy::Needs) }`, `Scope { Kinds(&[Kind]), Starred, Sheds }`, `FamilyScope` (moved from `tui/view.rs`), `Lens`, and `Facts`, the typed sort facts of any row (yak, document, place) that `compare(sort, a, b)` reads: one match arm per key, then the kind group, then the key.
+- `View` keeps `spec` (the editable filter) and gains `lens`; `sort_by`/`sort_dir`/`is_flat` go. `default_views` becomes one table of `(key, name, pinned, spec, lens)`.
+- `App::view_rows` dispatches on `lens.scope` then `lens.arrange`; the tree takes the lens sort and orders by best descendant.
+- Inbox: `Arrange::Group(Needs)` with a dim `Item::Header` row per group.
+
+Before: 26 non-test sites match `\.key == (view::|")`, `on_(doks|sheds)_tab()`, `is_flat()` or `statuses == [Status::Shorn]` (asserts, comments, `position(|v| ...)` lookups excluded).
