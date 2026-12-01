@@ -47,3 +47,9 @@ Evidence:
 - The gate and `cargo fmt --check`.
 
 Judge: the yakherd, by the frame and the tests.
+
+#### 2026-12-01T17:59:29Z
+
+*sched-1*
+
+Correction: the find worker is `nfind-1`, not `find-1`.
