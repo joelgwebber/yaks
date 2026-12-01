@@ -8,6 +8,7 @@ created: '2026-10-17T14:36:03Z'
 parent: yaks-8003
 tags:
 - sheds
+- actors
 ---
 
 Eg, I created a manual sub-thread in Delta called "Implement [yaks-31e2](/yaks/yaks/31/yaks-31e2.md) cross-...", and it got labeled "Joel Webber" in the sheds UI, which is a bit confusing.
