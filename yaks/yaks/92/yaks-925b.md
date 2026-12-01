@@ -19,3 +19,5 @@ Evaluate Graphicle (github.com/Graphicle-AI/graphicle): run it locally on yaks, 
 
 moved: hairy -> shaving
 
+[graphicle-wiki-store-article](yaks-925b/graphicle-wiki-store-article.txt)
+
