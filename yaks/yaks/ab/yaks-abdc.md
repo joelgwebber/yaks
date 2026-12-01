@@ -5,6 +5,7 @@ status: hairy
 type: idea
 priority: 3
 created: '2026-11-14T16:12:26Z'
+parent: yaks-cdcb
 tags:
 - tui
 needs: agent
