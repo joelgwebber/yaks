@@ -105,3 +105,9 @@ moved: shaving -> shorn
 *nav-design · kind: landed · commit: 562708bab80150c82f9ac16d0aa1a8afafd88df6 · source: c962eef7b6c70ac605e41d19e39bfa1df79dddcb · branch: main*
 
 landed: [562708ba](https://github.com/joelgwebber/yaks/commit/562708bab80150c82f9ac16d0aa1a8afafd88df6) yaks-1b9e: # opens attachments, directories and sheds; recency tiebreak; rank once per keystroke
+
+#### 2026-12-01T21:07:45Z
+
+*sched-1*
+
+Yakherd check (nav-design): landed as `562708ba`. I looked at the frame: `#` with the query v0.0.41 lists dok, session, yak, dir and attach rows, each showing its kind. The ranking is computed once per query and stored on `FuzzyPick`; fmt is clean. The picker's row is still its own renderer; it gets the shared row with [yaks-60ad](/yaks/yaks/60/yaks-60ad.md).
