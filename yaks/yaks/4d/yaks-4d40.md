@@ -34,3 +34,9 @@ Scope:
 Out of scope: find, `n`/`N` and `Viewport` (worker `find-1`, also in `linenav.rs`: add new functions and keep away from the find ones); the block editor; anything outside `src/tui/`.
 
 Evidence: tests for a click in the viewer (cursor moves; second click follows) and in the dok editor; a headless frame after a click in a dok, showing the cursor on the clicked line (attach it); the gate; fmt. Judge: the yakherd.
+
+#### 2026-12-01T17:59:29Z
+
+*sched-1*
+
+Correction: the find worker is `nfind-1`, not `find-1`.
