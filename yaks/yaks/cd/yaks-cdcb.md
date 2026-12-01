@@ -109,3 +109,18 @@ Follow-ups, now in the [navigation design](/doks/design/navigation.md):
 picked up
 
 Answers read (all eight, 2026-12-01T17:13); folding them into the navigation design and starting the bug work.
+
+#### 2026-12-01T17:55:20Z
+
+*sched-1*
+
+Correction (nav-design): the note above says Q2 and Q4–Q8 were unanswered. That is wrong: Joel answered all eight in the 17:13 answer note, and I missed it. Decisions, as now recorded in the [navigation design](/doks/design/navigation.md):
+
+1. **Lens: yes.** The nodes a tree shows never depend on the sort: matches, plus ancestors (dimmed), plus whatever the family scope adds. The sort only orders siblings. Now stated in §2.
+2. **Document trees by directory: yes.**
+3. **`s` widens.** View search consistency is filed as [yaks-32d1](/yaks/yaks/32/yaks-32d1.md): highlight matches instead of hiding rows, `n`/`N` across rows, and narrowing as a toggle.
+4. **Pinned, 📌 everywhere:** the tab, row badge, pane header, help and docs. Goes in [yaks-a14b](/yaks/yaks/a1/yaks-a14b.md) and [yaks-3a2a](/yaks/yaks/3a/yaks-3a2a.md).
+5. **Due shows upcoming regrows, dimmed** ([yaks-bdfb](/yaks/yaks/bd/yaks-bdfb.md)).
+6. **Display keys as proposed.** The key-column width is a parameter, so it can be widened later.
+7. **Named views in the CLI: yes**, including creating and editing them (`yaks view list|show|save|rm`, §7). Showing a view to the user in a running TUI is filed as [yaks-5ac3](/yaks/yaks/5a/yaks-5ac3.md), under [yaks-2c16](/yaks/yaks/2c/yaks-2c16.md), after the lens.
+8. **Order as proposed.** Start with the bugs, in parallel where possible.
