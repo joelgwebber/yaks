@@ -96,3 +96,9 @@ Docs: `docs/tui.md` (filter drawer: one scope rule, tab counts, `*` on any facet
 *scope-1*
 
 Correction to the snapshot note: in `filter_drawer_overlay` the `Space` toggles the `hairy` chip *off* on the Hairy view, which empties the status scope, so the tree lists all four live yaks. The rows already showed 4 before; only the tab said `Hairy* (2)` (the saved spec). It now says `(4)`: count == rows.
+
+#### 2026-12-01T19:13:05Z
+
+*scope-1 · kind: verify · result: pass*
+
+verify: `cargo test --workspace` -> PASS (exit 0)
