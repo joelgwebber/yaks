@@ -23,3 +23,27 @@ Fix the rule, not the cases: the TUI calls `filter::mask` for scope, counts come
 *sched-1 · kind: move · from: hairy · to: shaving · thread: ksQQBZrtk39kTSCys8m9fFvH2ZLOAIqr6pIBxBCA0aLJyrhJPreUvVwLftHG*
 
 moved: hairy -> shaving
+
+#### 2026-12-01T17:59:09Z
+
+*sched-1*
+
+Claim (yakherd `nav-design`), batch 1 of the [navigation design](/doks/design/navigation.md) §1. Owner: worker `scope-1` (claude-sonnet-5-5), base `0b333b9b`.
+
+Scope (`src/tui/`, anchored by symbol):
+
+- **Scope evaluation.** Flat and tree views get their scope from the CLI's evaluator, `filter::mask` / `FilterSpec::scope` (status, parent-of, relations), not from `spec.matches` + `admits_status` + the `eff` list in `tree::build_with`. The drawer's `parent` facet then works in flat views and trees.
+- **Counts from rows.** `view_count` (`viewmodel.rs`) stops being a second dispatch. A tab's count comes from the same row builder (memoised, as `rows()` is) under that view's facets. Fix the Doks count and the All-with-facets mismatch with it.
+- **`spec_eq`** (`tui.rs`) becomes `PartialEq` (or covers every field), so herd, needs, wheres and paths changes mark the view modified and revert on `Esc`.
+- Aim to delete code: report the line delta.
+
+Out of scope: `Rel::Ready`/`Tangled` in `src/query.rs` (worker `cli-1`); view sort, arrangement and the view table ([yaks-fe9e](/yaks/yaks/fe/yaks-fe9e.md), later); `linenav.rs` and `mouse.rs` (workers `find-1` and `click-1`); tab switching ([yaks-abdc](/yaks/yaks/ab/yaks-abdc.md)).
+
+Evidence:
+
+- Tests that fail before and pass after: the parent facet in a flat view and in a tree; a count matching rows under modified facets; a herd change marking the view modified.
+- A headless frame of All with a parent facet set (attach it).
+- Snapshot changes only where intended, each named.
+- The gate and `cargo fmt --check`.
+
+Judge: the yakherd, by the frame and the tests.
