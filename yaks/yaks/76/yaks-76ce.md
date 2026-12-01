@@ -45,3 +45,10 @@ Evidence: the edtui commit and its tests; the yaks repro (search, edit so the ne
 
 Started 2026-12-01T20:00Z (`date -u`). Farm path: `/Users/joel/.local/share/yaks/farms/yaks-539d3edb/yaks/yaks/76/yaks-76ce.md`.
 Top-level: `/Users/joel/src/yaks/.delta/worktrees/mvqsw9kfgwk2/yaks`. edtui clone: `/tmp/edtui-1/edtui`, local branch `fix-search-after-edit` off `yaks-integration` (c49afd9).
+
+#### 2026-12-01T20:04:13Z
+
+*edtui-1*
+
+edtui commit `2b40e6f` on `/tmp/edtui-1/edtui` branch `fix-search-after-edit` (off c49afd9). `SearchState::{next,previous}` now take `(lines, cursor)`, re-run `trigger_search`, and step from the cursor (strictly after / strictly before, wrapping). Empty pattern -> no matches.
+edtui `cargo test`: 184 passed (9 new in `actions::search::tests`), doctests 23 passed. Next: yaks repro in a throwaway copy.
