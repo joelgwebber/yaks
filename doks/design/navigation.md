@@ -85,7 +85,7 @@ Every built-in view becomes a row of one table (the [yaks-6905](/yaks/yaks/69/ya
 |---|---|---|---|---|
 | Hairy / Shaving / Shorn | yaks, that status | Tree | status, priority, created (Shorn: modified) | remaining |
 | All | every kind, every status | Flat (Tree on request) | modified | remaining |
-| Pinned (today's Starred) | the working set | Flat | star order (yaks, documents, places) | n/a |
+| Pinned (today's Starred; 📌 everywhere: tab, row badge, pane header, help, docs) | the working set | Flat | star order (yaks, documents, places) | n/a |
 | Inbox | yaks with `needs` | Group(needs: human, then agent) | modified | n/a |
 | Due | open yaks with `due:`, plus shorn yaks with `every:` (their next occurrence) | Flat | next due, soonest first | n/a |
 | Sheds | yaks each actor touched | Group(actor, Tree) | actor by attention, then modified | lone; sheds with no rows under the scope hide |
