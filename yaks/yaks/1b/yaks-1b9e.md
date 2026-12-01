@@ -35,3 +35,17 @@ Each row shows its kind. Opening goes through the existing openers (`open_farm_d
 Out of scope: narrowing chips ([yaks-4d69](/yaks/yaks/4d/yaks-4d69.md), deferred); code files ([yaks-a131](/yaks/yaks/a1/yaks-a131.md)); `viewmodel.rs`, `view.rs` and `tree.rs` (worker `lens-1`); pane headers (worker `name-1`).
 
 Evidence: tests for picking an attachment, a directory and a shed (each opens; `o` returns); a frame of `#` listing mixed kinds (attach); help lines (`NavGoto`), `docs/tui.md`; gate; fmt.
+
+#### 2026-12-01T20:24:02Z
+
+*pick-2*
+
+Start `Tue Dec  1 20:00:03 UTC 2026`. Top-level `/Users/joel/src/yaks/.delta/worktrees/rxd1rh7y6nn1/yaks`, base `d56ab979`. Farm file `yaks path yaks-1b9e`.
+
+Plan (read the code first):
+
+- Rows: `PickKind` gains `Attachment`, `Directory`, `Shed`. Files are gathered once when `#` opens (`FuzzyPick::files`, one `read_dir` per yak and per dok with attachments, through `farm::attachments_of` and `Address::attachment_dir`, the CLI's own rules); sheds come from the Sheds tab's snapshot.
+- Open: yak and shed as now; dok, source and session by `open_farm_doc`; attachment and directory through `place_of_dest` / `open_place` (the one resolver); a shed switches to the Sheds view, cursor on its row, pane on its detail, all inside one `App::jump`.
+- Rank: `rank, priority, recency (index time of the row, or of the owner's file for an attachment; a shed's last write), key`.
+- Cache: the ranked handles live in `FuzzyPick::ranked`, keyed by query text + `App::data_gen`, so a frame never re-ranks.
+- `offers_docs` keeps meaning "doks too" (completion); a new `offers_files` is `Goto` without `only`, so completion, `D`, `R` and `B` keep their filters.
