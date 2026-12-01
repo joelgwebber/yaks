@@ -5,7 +5,7 @@ status: shorn
 type: bug
 priority: 3
 created: '2026-11-30T20:38:49Z'
-updated: '2026-11-30T20:58:10Z'
+updated: '2026-12-01T00:10:18Z'
 parent: yaks-9bcd
 tags:
 - tests
@@ -80,3 +80,9 @@ landed: [ac9523cc](https://github.com/joelgwebber/yaks/commit/ac9523cc6d0248fe17
 *herd-unify*
 
 Landed as `ac9523cc` (herd-unify). Coordinator gate: 1789 passed, 0 failed, fmt clean; ~/Library/Caches/yaks/index had 23 entries before and after the full suite.
+
+#### 2026-12-01T00:10:18Z
+
+*herd-unify*
+
+Landed as `ac9523cc` (herd-unify). Gate 1789/0, fmt clean; real cache entries unchanged across the suite.
