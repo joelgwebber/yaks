@@ -1,7 +1,7 @@
 ---
 id: yaks-dc7c
 title: YAKS_DIR at a schema stub (<farm>/.yaks) gives schema advice; say it is not a farm root and name the real one
-status: hairy
+status: shaving
 type: bug
 priority: 3
 created: '2026-11-25T04:22:33Z'
@@ -19,3 +19,9 @@ Reproduced on 0.0.41 with a stub dir: "... is on schema 9, this yaks writes sche
 
 - Before the schema check: a dir that holds only the stub (`schema` + `README.md`, no `config.yaml`, no herds/doks) whose parent has a `schema` is not a farm root: say so and name the parent (and what `yaks path` would find).
 - Skills: say where the farm root is (`yaks path`); grep `.agents/skills/` for leftover `.yaks/<herd>/...` paths (the feedback names "Task format" and "Doks").
+
+#### 2026-12-01T00:50:40Z
+
+*herd-unify · kind: move · from: hairy · to: shaving · thread: ksQQvf9tyN_TT6-lYi87QcE1GpLOAHx7AZIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: hairy -> shaving
