@@ -62,3 +62,9 @@ Plan (read the code first):
 *pick-2*
 
 Milestone: implementation, tests, docs, frames done; running the full gate via yaks verify (background).
+
+#### 2026-12-01T21:03:21Z
+
+*pick-2 · kind: verify · result: pass*
+
+verify: `cargo test --workspace` -> PASS (exit 0)
