@@ -51,3 +51,5 @@ Plan (read the code first):
 - `offers_docs` keeps meaning "doks too" (completion); a new `offers_files` is `Goto` without `only`, so completion, `D`, `R` and `B` keep their filters.
 
 ![pick-mixed](yaks-1b9e/pick-mixed.png "# over 'v0.0.41' on a copy of the farm: dok, session, yak, then dir and attach rows")
+
+![pick-mixed](yaks-1b9e/pick-mixed.svg "same frame, SVG")
