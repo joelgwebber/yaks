@@ -58,3 +58,16 @@ Rejected:
 - Rewriting any unknown file name under a converted source: that would also swallow links to originals that are kept (`shot.png`).
 
 Decision: match the link's file name after `percent_decode`, since links to originals with spaces are stored percent-encoded (`percent_encode_path`).
+
+#### 2026-12-01T01:14:24Z
+
+*m10src-1*
+
+Summary: `Ref` in `src/migrate10.rs` now records `removed_original` (the file `plan` pushes to `remove` because it equals the text). `rewrite_ref` rewrites `sources/<name-or-id>/<that file>[#frag]` (`/`, relative and bare-id forms; pinned `@rev` stays) to `sources/<name>.md[#frag]`.
+
+Evidence:
+
+- New unit test `a_link_to_a_removed_original_follows_the_text` (plain, fragment, relative, bare id, pinned, kept image): passes.
+- Scratch farm at schema 9 with `file: Original-Name.md` identical to `extracted.md`, a dok linking it with and without `#page`, migrated 9 -> 11 with `./target/release/yaks migrate` (`YAKS_DIR` on the scratch farm): links became `/sources/2026-01-01-aaaaaaaa-page.md` and `...-page.md#page`; `yaks doctor` then printed "All clear: no farm-integrity issues found."
+- `cargo fmt --check` clean. `yaks verify yaks-e2b6` PASS.
+- A full `cargo test --workspace` run once failed `tests/sources.rs` (`git commit failed (signal: 13 (SIGPIPE)) ... could not read IPC response`, unrelated to migrate); re-run alone passes 2/2.
