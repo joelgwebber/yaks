@@ -160,3 +160,18 @@ Worker friction:
 - The gate takes 15–20 minutes with four builds on one machine and hits the 15-minute foreground cap, so it has to run in the background.
 - toque's headless scripts have no mouse action (filed as [yaks-2e3d](/yaks/yaks/2e/yaks-2e3d.md)).
 - `</dev/null` together with a `--note -` heredoc empties the note.
+
+#### 2026-12-01T20:00:36Z
+
+*sched-1*
+
+Batch 2 (yakherd `nav-design`), base `d56ab979`:
+
+- `lens-1` → [yaks-41de](/yaks/yaks/41/yaks-41de.md), lens core (claude-opus-5-5: the shared core later phases build on), thread `ksQQBZrtk39kTSCys8m9fFvH2ZLOAIvrjJIBxBCA0aLJyrhJPreUvVwLftHG`
+- `pick-2` → [yaks-1b9e](/yaks/yaks/1b/yaks-1b9e.md), `#` over attachments, directories and sheds (claude-sonnet-5-5), thread `ksQQBZrtk39kTSCys8m9fFvH2ZLOAIvsq5IBxBCA0aLJyrhJPreUvVwLftHG`
+- `name-1` → [yaks-7ed9](/yaks/yaks/7e/yaks-7ed9.md), one display name for places (claude-sonnet-5-5), thread `ksQQBZrtk39kTSCys8m9fFvH2ZLOAIvujZIBxBCA0aLJyrhJPreUvVwLftHG`
+- `edtui-1` → [yaks-76ce](/yaks/yaks/76/yaks-76ce.md), in a local edtui clone, unpublished (claude-sonnet-5-5), thread `ksQQBZrtk39kTSCys8m9fFvH2ZLOAIvxqZIBxBCA0aLJyrhJPreUvVwLftHG`
+
+[yaks-fe9e](/yaks/yaks/fe/yaks-fe9e.md) is split into phases [yaks-41de](/yaks/yaks/41/yaks-41de.md) (core), [yaks-9c3e](/yaks/yaks/9c/yaks-9c3e.md) (arrangements: document trees, Sheds as a group, CLI `--tree`/`--family`/`--group`) and [yaks-c2db](/yaks/yaks/c2/yaks-c2db.md) (named views in the CLI). [yaks-0fa8](/yaks/yaks/0f/yaks-0fa8.md), [yaks-728e](/yaks/yaks/72/yaks-728e.md) and [yaks-60ad](/yaks/yaks/60/yaks-60ad.md) depend on phase B, and [yaks-bdfb](/yaks/yaks/bd/yaks-bdfb.md) on phase A.
+
+Waiting for batch 3, because they touch `switch_tab`, the views or the find code that `lens-1` owns: [yaks-abdc](/yaks/yaks/ab/yaks-abdc.md), [yaks-32d1](/yaks/yaks/32/yaks-32d1.md), [yaks-a14b](/yaks/yaks/a1/yaks-a14b.md) and [yaks-3a2a](/yaks/yaks/3a/yaks-3a2a.md).
