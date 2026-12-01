@@ -41,3 +41,5 @@ Evidence: a test per place kind (attachment, archive member, attachment director
 ![after-archive-member](yaks-7ed9/after-archive-member.svg "After: both read yak-1a2b/code.zip/src/lib.rs")
 
 ![before-archive-member](yaks-7ed9/before-archive-member.png "Before (png)")
+
+![after-archive-member](yaks-7ed9/after-archive-member.png "After (png)")
