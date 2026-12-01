@@ -38,3 +38,9 @@ Scope:
 Out of scope: `src/tui/` (worker `scope-1` owns it); `src/filter.rs` beyond what the `Rel` change forces; `run_path` (the coordinator is fixing [yaks-d794](/yaks/yaks/d7/yaks-d794.md)).
 
 Evidence: a test that fails before and passes after, for each of the three behaviours; the real-farm counts before and after (`list --ready` against `next`); the gate; `cargo fmt --check`. Judge: the yakherd, at landing.
+
+#### 2026-12-01T18:00:23Z
+
+*cli-1*
+
+Start: Tue Dec  1 18:00:23 UTC 2026; farm file: /Users/joel/.local/share/yaks/farms/yaks-539d3edb/yaks/yaks/97/yaks-977b.md; checkout: /Users/joel/src/yaks/.delta/worktrees/7trjthde6fy3/yaks
