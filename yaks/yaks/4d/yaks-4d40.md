@@ -104,3 +104,9 @@ moved: shaving -> shorn
 *click-1 · kind: change*
 
 Click to position the cursor now works in the doks viewer, the directory and commit views and the dok editor, as it does in a yak's detail
+
+#### 2026-12-01T19:14:40Z
+
+*nav-design · kind: landed · commit: 43789b78933af4803f062b9bac182858584389a7 · source: 28e0efedf5d48bb1e957f79501aad610e632fb5b · branch: main*
+
+landed: [43789b78](https://github.com/joelgwebber/yaks/commit/43789b78933af4803f062b9bac182858584389a7) yaks-4d40: click moves the cursor in doks, dir and commit views and the dok editor; one wheel path
