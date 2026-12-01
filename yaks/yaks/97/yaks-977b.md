@@ -99,3 +99,9 @@ list --ready and --tangled now keep only hairy yaks, matching next and tangled; 
 *nav-design · kind: landed · commit: f2403fc608bd6e3961c70a36a45ea2e5bcea7255 · source: bbe841d7e14c2943b4150cf6a52614d65987ee80 · branch: main*
 
 landed: [f2403fc6](https://github.com/joelgwebber/yaks/commit/f2403fc608bd6e3961c70a36a45ea2e5bcea7255) yaks-977b: ready/tangled imply hairy; next, tangled, inbox honour --status
+
+#### 2026-12-01T19:07:45Z
+
+*sched-1*
+
+Yakherd check (nav-design): landed as `f2403fc6`. With my own release build, `list --ready` and `next` both return 95; `next --status shorn` prints "No yaks ready to shave."; `inbox --status dead` is empty. `tests/status_scope.rs` passes 4/4 and `cargo fmt --check` is clean. The diff is as described: the rule lives once in `query::rel`, and the two `spec.statuses` overwrites and the `EVERY` clone are gone. The full gate runs once more after the rest of batch 1 lands.
