@@ -18,3 +18,9 @@ Sections 2, 3 and 7 of the [navigation design](/doks/design/navigation.md): the 
 - One typed comparator per `SortKey` (replacing `sort_key`'s strings, `cmp_child`, the hidden Shorn branch, the duplicate status-then-id orders, `recur::due_rows`' twin); a tree orders subtrees by their best descendant.
 - TUI: a sort and arrangement picker (keys to be decided); saved views keep all four parts and every facet.
 - CLI: `--sort` with every key on every listing command, `--tree`, `--family`, one `--kind` vocabulary, `list --view <name>`.
+
+#### 2026-12-01T19:21:38Z
+
+*sched-1*
+
+From the [yaks-3ac6](/yaks/yaks/3a/yaks-3ac6.md) check: the tab-row filter chip summary omits the `parent` facet (it shows `filter: (all)` with a parent set). When the lens describes its scope, make the chip use that one description.
