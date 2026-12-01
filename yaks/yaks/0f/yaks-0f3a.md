@@ -1,7 +1,7 @@
 ---
 id: yaks-0f3a
 title: Shard the yaks directory for GitHub's 1000-entry listing cap?
-status: hairy
+status: shorn
 type: idea
 priority: 4
 created: '2026-11-14T11:21:03Z'
@@ -24,3 +24,15 @@ Revisit when a farm passes about 800 yaks in one directory and someone browses i
 *herd-unify*
 
 Fixed by schema 11 ([yaks-48b6](/yaks/yaks/48/yaks-48b6.md)): yak files are sharded by id prefix, `<herd>/yaks/<s1>/<id>.md`. On this farm after the migration `yaks/yaks/` lists 252 entries (at most 256 shards, growing ids add a level) and the fullest shard holds 14 files, far under GitHub's 1,000-entry cap.
+
+#### 2026-12-01T00:50:25Z
+
+*herd-unify · kind: move · from: hairy · to: shorn · thread: ksQQvf9tyN_TT6-lYi87QcE1GpLOAHx7AZIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: hairy -> shorn
+
+#### 2026-12-01T00:50:25Z
+
+*herd-unify · kind: change · section: none*
+
+No user-facing change.
