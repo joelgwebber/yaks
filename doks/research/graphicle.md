@@ -6,7 +6,6 @@ tags:
 - research
 - links
 - perf
-- search
 stale_after: P3M
 description: What Graphicle (a Rust code graph, memory and model-written wiki for agents) is, how it ran on yaks, and why yaks takes its symbol-level drift idea but not its code; read before symbol links, archaeology or source search.
 sources:
