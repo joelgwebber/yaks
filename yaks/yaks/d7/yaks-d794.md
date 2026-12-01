@@ -24,3 +24,9 @@ Moved under [yaks-cdcb](/yaks/yaks/cd/yaks-cdcb.md) by the [navigation design](/
 *sched-1 · kind: move · from: hairy · to: shaving · thread: ksQQBZrtk39kTSCys8m9fFvH2ZLOAIqr6pIBxBCA0aLJyrhJPreUvVwLftHG*
 
 moved: hairy -> shaving
+
+#### 2026-12-01T17:59:11Z
+
+*sched-1*
+
+Claim: the yakherd `nav-design` fixes this itself (a one-line `run_path` change), alongside batch 1.
