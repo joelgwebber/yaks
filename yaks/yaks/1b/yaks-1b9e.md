@@ -99,3 +99,9 @@ moved: shaving -> shorn
 *pick-2 · kind: change*
 
 # picker also lists attachments, directories and sheds (kind column, recency tiebreak, one ranking per keystroke)
+
+#### 2026-12-01T21:06:56Z
+
+*nav-design · kind: landed · commit: 562708bab80150c82f9ac16d0aa1a8afafd88df6 · source: c962eef7b6c70ac605e41d19e39bfa1df79dddcb · branch: main*
+
+landed: [562708ba](https://github.com/joelgwebber/yaks/commit/562708bab80150c82f9ac16d0aa1a8afafd88df6) yaks-1b9e: # opens attachments, directories and sheds; recency tiebreak; rank once per keystroke
