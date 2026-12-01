@@ -88,10 +88,18 @@ pub(crate) fn render(app: &App, frame: &mut Frame) {
             Overlay::ViewPicker(sel) => render_view_picker(app, *sel, frame, inner),
             // The pane's subject: the open document, else the selected row's.
             _ if app.doc.is_some() => match app.doc.as_ref().map(|d| &d.view) {
-                Some(DocView::Text(v)) => render_attachment(app, v, frame, inner),
-                Some(DocView::Image(v)) => super::imageview::render_image(v, frame, inner),
-                Some(DocView::Dir(v)) => super::dirview::render_dir(app, v, frame, inner),
-                Some(DocView::Commit(v)) => super::commitview::render_commit(app, v, frame, inner),
+                Some(view) => {
+                    // One name for the place, whatever shows it.
+                    let name = app.doc_name(view);
+                    match view {
+                        DocView::Text(v) => render_attachment(app, v, name, frame, inner),
+                        DocView::Image(v) => super::imageview::render_image(v, name, frame, inner),
+                        DocView::Dir(v) => super::dirview::render_dir(app, v, name, frame, inner),
+                        DocView::Commit(v) => {
+                            super::commitview::render_commit(app, v, name, frame, inner)
+                        }
+                    }
+                }
                 None => {}
             },
             _ if app.selected_shed().is_some() => render_shed_detail(app, frame, inner),
@@ -287,6 +295,7 @@ pub(crate) fn render_help(app: &App, scroll: u16, frame: &mut Frame, area: Rect)
 pub(crate) fn render_attachment(
     app: &App,
     v: &super::handlers::AttachView,
+    name: String,
     frame: &mut Frame,
     area: Rect,
 ) {
@@ -295,12 +304,6 @@ pub(crate) fn render_attachment(
         super::handlers::DocKind::Code { .. } => "{ }",
         _ => "📖",
     };
-    // A pinned farm file says which commit it is shown at (yaks-7395).
-    let pin = v
-        .rev
-        .as_ref()
-        .map(|r| format!("@{}", &r[..r.len().min(7)]))
-        .unwrap_or_default();
     let mut chips = vec![Span::styled(
         format!("  {}", v.kind_label()),
         Style::new().fg(Color::DarkGray),
@@ -318,7 +321,7 @@ pub(crate) fn render_attachment(
     }
     let header = PaneHeader {
         glyph: icon.to_string(),
-        name: format!("{}{pin}", v.target),
+        name,
         name_style: Style::new().fg(Color::Cyan),
         chips,
         title: None,

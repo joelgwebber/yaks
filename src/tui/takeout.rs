@@ -228,12 +228,10 @@ impl App {
                     },
                     _ => v.target.clone(),
                 };
-                let pin = v
-                    .rev
+                let label = self
+                    .doc
                     .as_ref()
-                    .map(|r| format!("@{}", &r[..r.len().min(7)]))
-                    .unwrap_or_default();
-                let label = format!("{}{pin}", v.target);
+                    .map_or_else(|| v.target.clone(), |d| self.doc_name(&d.view));
                 let place = match v.doc {
                     DocKind::Member => self.farm_place(space, rel),
                     _ => Place::FarmFile {
@@ -261,6 +259,11 @@ impl App {
             )));
         }
         let rel = v.selected_rel()?;
+        let label = links::label(&Link::Farm {
+            path: rel.clone(),
+            rev: None,
+            anchor: None,
+        });
         // A file inside an archive is a member; the archive row itself is
         // the archive file.
         let place = if row.archive {
@@ -275,7 +278,7 @@ impl App {
         Some(Ok(TakeOut {
             place,
             line: None,
-            label: rel,
+            label,
         }))
     }
 
@@ -288,7 +291,10 @@ impl App {
         Some(Ok(TakeOut {
             place: self.farm_place(space, rel),
             line: None,
-            label: v.target.clone(),
+            label: self
+                .doc
+                .as_ref()
+                .map_or_else(|| v.target.clone(), |d| self.doc_name(&d.view)),
         }))
     }
 

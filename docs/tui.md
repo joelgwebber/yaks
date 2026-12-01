@@ -836,6 +836,13 @@ links, peek and `O` work in the narrowed view as in the whole file. A single
 line (`#L100`) opens the whole file on that line. `o`/`i` bring a narrowed view
 back narrowed.
 
+**A place has one name on screen.** The pane's header and the `viewing` line
+name what is open the way a link to it is written, never by where the farm keeps
+it: `<id>/run.log` for an attachment, `<id>/code.zip/src/lib.rs` for a file in
+an archive, `<id>/` and `<id>/proj/` for attachment directories, `doks/x.md` for
+a dok (a pinned file adds `@<sha>`; a range is the header's own `lines` chip).
+The take-out menu's title uses the same name.
+
 ![A log attachment opened from a #L10-L16 link: only those lines, the header saying lines 10–16 · w whole file](assets/tui-line-range.svg)
 
 When a pinned commit is not in this checkout (an agent on another machine

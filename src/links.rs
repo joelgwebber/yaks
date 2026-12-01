@@ -609,7 +609,31 @@ pub fn dest(link: &Link) -> Option<String> {
     })
 }
 
-/// The link as one short label: `doks/x.md#setup`, `code:src/a.rs:L3-L9@abc1234`.
+/// A farm path as a person reads it: a yak's own files are named by the yak,
+/// the form an attachment link has (`<id>/<file>`), never by where the farm
+/// keeps them (`<herd>/yaks/<s1>/<id>/<file>`). The yak's file is its `<id>`,
+/// its attachment directory `<id>/`, a path inside the directory or inside an
+/// archive in it `<id>/code.zip/src/lib.rs`; any other farm path (a dok, a
+/// source) is as it is. A trailing `/` (a directory) is kept.
+fn farm_display(path: &str) -> String {
+    let trimmed = path.trim_end_matches('/');
+    let slash = &path[trimmed.len()..];
+    match crate::store::yak_path_parts(trimmed) {
+        Some((id, None)) => id.to_string(),
+        Some((id, Some(rest))) => format!("{id}/{}{slash}", rest.trim_end_matches('/')),
+        // The yak's attachment directory itself: only a file named under it
+        // reads as a yak's path, so name one and keep what is left.
+        None => match crate::store::yak_path_parts(&format!("{trimmed}/x")) {
+            Some((id, Some("x"))) => format!("{id}/"),
+            _ => path.to_string(),
+        },
+    }
+}
+
+/// The link as one short label, the one name a place has on screen (a pane's
+/// header, the `viewing` line): `doks/x.md#setup`, `code:src/a.rs:L3-L9@abc1234`,
+/// `yaks-1a2b/code.zip/src/lib.rs`. A yak's files are named by [`farm_display`],
+/// whether the link came as an attachment or as a path through the farm.
 pub fn label(link: &Link) -> String {
     let anchor = |a: &Option<Anchor>| match a {
         Some(Anchor::Lines(x, y)) if x == y => format!(":L{x}"),
@@ -628,7 +652,7 @@ pub fn label(link: &Link) -> String {
             path,
             rev: r,
             anchor: a,
-        } => format!("{path}{}{}", anchor(a), rev(r)),
+        } => format!("{}{}{}", farm_display(path), anchor(a), rev(r)),
         Link::Code {
             path,
             rev: r,

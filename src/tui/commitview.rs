@@ -441,13 +441,14 @@ impl CommitView {
 
 /// The pane: a header naming the commit, then the rows from the scroll down,
 /// the cursor's on a band.
-pub(crate) fn render_commit(app: &App, v: &CommitView, frame: &mut Frame, area: Rect) {
-    let header = super::render::plain_header(
-        "\u{25c6}",
-        format!("commit:{}", v.short()),
-        "commit".into(),
-        false,
-    );
+pub(crate) fn render_commit(
+    app: &App,
+    v: &CommitView,
+    name: String,
+    frame: &mut Frame,
+    area: Rect,
+) {
+    let header = super::render::plain_header("\u{25c6}", name, "commit".into(), false);
     let body = super::render::pane_shell(frame, area, &header);
     app.hits.borrow_mut().doc = Some(body);
     v.width.set(body.width);

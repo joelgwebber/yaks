@@ -149,10 +149,9 @@ impl ImageView {
 
 /// A cyan header naming the file and its pixel size, then the window of the
 /// image the zoom and pan show of the rest of the pane.
-pub(crate) fn render_image(v: &ImageView, frame: &mut Frame, area: Rect) {
+pub(crate) fn render_image(v: &ImageView, name: String, frame: &mut Frame, area: Rect) {
     let (w, h) = v.dims();
-    let header =
-        super::render::plain_header("🖼", v.target.clone(), format!("image {w}×{h}"), false);
+    let header = super::render::plain_header("🖼", name, format!("image {w}×{h}"), false);
     let body = super::render::pane_shell(frame, area, &header);
     v.render(frame, body);
 }

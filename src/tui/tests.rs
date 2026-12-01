@@ -9512,3 +9512,104 @@ mod scope {
         assert!(!app.is_view_modified());
     }
 }
+
+// -- one display name for a place (yaks-7ed9) ---------------------------------
+
+mod display_names {
+    use super::*;
+
+    /// A farm with yak `yak-1a2b` (kept under `yak/yaks/1a/`) holding a text
+    /// attachment, a zip, a directory, and a dok.
+    fn fixture() -> (PathBuf, App) {
+        let t = task("yak-1a2b", "a faster tokenizer", Status::Shaving, 2, None);
+        let (proj, farm) = temp_farm(&[t]);
+        let a = crate::store::artifact_dir(farm.root(), "yak-1a2b");
+        std::fs::create_dir_all(a.join("dir")).unwrap();
+        std::fs::write(a.join("run.log"), "one\ntwo\nthree\n").unwrap();
+        std::fs::write(a.join("dir/a.txt"), "a\n").unwrap();
+        crate::entries::fixtures::zip(&a.join("code.zip"), &[("src/lib.rs", b"pub fn f() {}\n")]);
+        std::fs::create_dir_all(farm.root().join("doks")).unwrap();
+        std::fs::write(farm.root().join("doks/x.md"), "# X\n\nbody\n").unwrap();
+        let mut app = App::with_farm(farm).unwrap();
+        app.farm_sync = None;
+        (proj, app)
+    }
+
+    /// Open `dest`, and check the pane's header row and the notification
+    /// both name it `want`, and neither shows where the farm keeps it.
+    fn names(app: &mut App, dest: &str, want: &str) {
+        app.open_dest(dest);
+        let frame = draw(app, 110, 24);
+        let header = frame
+            .lines()
+            .find(|l| l.contains(want))
+            .unwrap_or_else(|| panic!("{dest}: no header naming {want}:\n{frame}"));
+        assert!(!header.contains("yak/yaks"), "{dest}: {header}");
+        let note = app.notification.clone().unwrap_or_default();
+        assert!(note.contains(want), "{dest}: notification {note:?}");
+        assert!(!note.contains("yak/yaks"), "{dest}: {note:?}");
+        assert!(
+            app.doc_name(&app.doc.as_ref().unwrap().view) == want,
+            "{dest}"
+        );
+        press(app, "o");
+    }
+
+    #[test]
+    fn an_attachment_is_named_as_its_link() {
+        let (proj, mut app) = fixture();
+        names(&mut app, "yak-1a2b/run.log", "yak-1a2b/run.log");
+        // A range is the header's chip, not part of the name.
+        names(&mut app, "yak-1a2b/run.log#L2-L3", "yak-1a2b/run.log");
+        let _ = std::fs::remove_dir_all(proj);
+    }
+
+    #[test]
+    fn an_archive_member_is_named_through_its_archive() {
+        let (proj, mut app) = fixture();
+        names(
+            &mut app,
+            "yak-1a2b/code.zip/src/lib.rs",
+            "yak-1a2b/code.zip/src/lib.rs",
+        );
+        let _ = std::fs::remove_dir_all(proj);
+    }
+
+    #[test]
+    fn an_attachment_directory_is_named_with_a_trailing_slash() {
+        let (proj, mut app) = fixture();
+        names(&mut app, "yak-1a2b/", "yak-1a2b/");
+        names(&mut app, "yak-1a2b/dir/", "yak-1a2b/dir/");
+        names(&mut app, "yak-1a2b/code.zip/src/", "yak-1a2b/code.zip/src/");
+        let _ = std::fs::remove_dir_all(proj);
+    }
+
+    #[test]
+    fn a_dok_is_named_by_its_path() {
+        let (proj, mut app) = fixture();
+        names(&mut app, "/doks/x.md", "doks/x.md");
+        let _ = std::fs::remove_dir_all(proj);
+    }
+
+    #[test]
+    fn a_path_through_the_farm_reads_like_the_link() {
+        use crate::links::{Link, label};
+        let farm = |path: &str| Link::Farm {
+            path: path.into(),
+            rev: None,
+            anchor: None,
+        };
+        assert_eq!(
+            label(&farm("yak/yaks/1a/yak-1a2b/run.log")),
+            "yak-1a2b/run.log"
+        );
+        assert_eq!(label(&farm("yak/yaks/1a/yak-1a2b/")), "yak-1a2b/");
+        assert_eq!(
+            label(&farm("yak/yaks/1a/yak-1a2b/code.zip/src")),
+            "yak-1a2b/code.zip/src"
+        );
+        assert_eq!(label(&farm("yak/yaks/1a/yak-1a2b.md")), "yak-1a2b");
+        assert_eq!(label(&farm("doks/x.md")), "doks/x.md");
+        assert_eq!(label(&farm("doks/x/sketches/")), "doks/x/sketches/");
+    }
+}

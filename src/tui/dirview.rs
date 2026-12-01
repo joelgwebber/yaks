@@ -307,10 +307,10 @@ fn size_label(bytes: u64) -> String {
 
 /// The pane: a header naming the directory, then the rows from the scroll
 /// down, the cursor's on a band.
-pub(crate) fn render_dir(app: &App, v: &DirView, frame: &mut Frame, area: Rect) {
+pub(crate) fn render_dir(app: &App, v: &DirView, name: String, frame: &mut Frame, area: Rect) {
     let header = super::render::plain_header(
         "\u{1f4c1}",
-        format!("{}/", v.rel),
+        name,
         files_phrase(v.total),
         app.is_starred(&format!("/{}/", v.rel)),
     );
@@ -441,8 +441,9 @@ impl App {
         };
         match DirView::open(&root, rel) {
             Ok(v) => {
-                self.notification = Some(format!("browsing {}/", v.rel));
-                self.follow_to_doc(DocView::Dir(v));
+                let view = DocView::Dir(v);
+                self.notification = Some(format!("browsing {}", self.doc_name(&view)));
+                self.follow_to_doc(view);
             }
             Err(e) => self.notification = Some(e),
         }

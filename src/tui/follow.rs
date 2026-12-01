@@ -609,6 +609,30 @@ impl App {
         }
     }
 
+    /// What the pane calls `view`: the one display name of a place
+    /// ([`links::label`] of [`App::doc_link`]), in a pane's header and in the
+    /// `viewing` line alike. A yak's files read `<id>/run.log`,
+    /// `<id>/code.zip/src/lib.rs`, `<id>/`, never the farm path they are kept
+    /// at; a pinned file adds its `@sha`. A range is no part of it: the header
+    /// says which lines in a chip of its own.
+    pub(crate) fn doc_name(&self, view: &DocView) -> String {
+        let link = self.doc_link(view).map(|mut l| {
+            if let Link::Farm { anchor, .. }
+            | Link::Code { anchor, .. }
+            | Link::Attachment { anchor, .. } = &mut l
+            {
+                *anchor = None;
+            }
+            l
+        });
+        match (link, view) {
+            (Some(l), _) => links::label(&l),
+            (None, DocView::Text(v)) => v.target.clone(),
+            (None, DocView::Image(v)) => v.target.clone(),
+            (None, _) => String::new(),
+        }
+    }
+
     /// Put the open viewer's cursor on `anchor`'s row (when the anchor is
     /// found; else a notification says so).
     pub(crate) fn scroll_to_anchor(&mut self, anchor: Option<&Anchor>) {
