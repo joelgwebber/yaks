@@ -17,3 +17,20 @@ But it *does* work on yak-details and comments. I'd like to fix the immediate is
 *sched-1 · kind: move · from: hairy · to: shaving · thread: ksQQBZrtk39kTSCys8m9fFvH2ZLOAIqr6pIBxBCA0aLJyrhJPreUvVwLftHG*
 
 moved: hairy -> shaving
+
+#### 2026-12-01T17:59:10Z
+
+*sched-1*
+
+Claim (yakherd `nav-design`), batch 1, [navigation design](/doks/design/navigation.md) §6. Owner: worker `click-1` (claude-sonnet-5-5), base `0b333b9b`.
+
+Scope:
+
+- `LineNav::click(lines, i) -> bool` (snap to a cursor stop, clear the anchor and link, set the line; return true when the line was already under the cursor) in `src/tui/linenav.rs`. `click_detail_line` uses it.
+- A `hits.doc` branch in the `Down(Left)` arm of `src/tui/mouse.rs`: a click in the text viewer moves its cursor, and a second click follows the link (`follow_attachment_link`). The dir and commit views get click-to-row through their own cursor.
+- `Overlay::Edit` (the full-file dok editor, when not single-line) routes mouse events to edtui, as `mouse_form` does.
+- Fold `scroll_doc` and `scroll_detail` into one wheel path on `LineNav`. If cheap, add `App::page_nav_mut()` so mouse code picks the navigator once.
+
+Out of scope: find, `n`/`N` and `Viewport` (worker `find-1`, also in `linenav.rs`: add new functions and keep away from the find ones); the block editor; anything outside `src/tui/`.
+
+Evidence: tests for a click in the viewer (cursor moves; second click follows) and in the dok editor; a headless frame after a click in a dok, showing the cursor on the clicked line (attach it); the gate; fmt. Judge: the yakherd.
