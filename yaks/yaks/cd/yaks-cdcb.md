@@ -26,3 +26,9 @@ And while it's not something we should dive into for this arc, I've captured the
 *sched-1 · kind: move · from: hairy · to: shaving*
 
 moved: hairy -> shaving
+
+#### 2026-12-01T16:28:52Z
+
+*nav-design*
+
+Design pass started (nav-design): surveying the family, the related open yaks across the farm, and the current TUI/CLI code for views, ordering, filtering, family scope, search and row rendering. Output will be a design dok under `doks/design/` linked from here, with the asks on the yaks they concern.
