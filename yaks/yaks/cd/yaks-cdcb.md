@@ -86,3 +86,19 @@ Questions on the [navigation design](/doks/design/navigation.md). Each has my le
 On named views in the CLI: In [yaks-2c16](/yaks/yaks/2c/yaks-2c16.md), we had discussed the idea of allowing agents to "communicate" with the TUI in order to show things to the user (eg, here's the yak I was talking about; this view captures the yaks we just completed; etc). As it stands, agents often emit yak/dok links into the chat context, that their UIs can't actually open. Perhaps this would be a first step towards a bit more useful back and forth with the user. This is a complex design space -- why don't we file a yak for it to come back to later, after the lens lands?
 
 I was also thinking (perhaps for another yak) that it would be useful to stop filtering rows out *entirely* for the per-view `/` search. I often find myself wanting to back out to see the full view, even while I'm keeping the detail open, and there's no good way to do that (I usually end up starring one so I can `esc` out to get back to the full view). But now that we support search continuation across yak details, might we also deal with view-search rendering with just highlighting? Then we could have a similar next/prev affordance that's consistent with search across multiple details.
+
+#### 2026-12-01T17:48:18Z
+
+*sched-1*
+
+Joel's answers to the ask (from chat, 2026-12-01), recorded by nav-design:
+
+- **Q1 (the lens):** yes, especially if it lets us drop redundant code.
+- **Q3 (widening key):** `s`.
+- **Q2 and Q4–Q8:** not answered yet.
+
+Follow-ups, now in the [navigation design](/doks/design/navigation.md):
+
+- **Family on doks:** there is no invented status. Family scope asks whether a node is *finished*, and only a lifecycle kind (a yak) can be. A tree of documents only, therefore, offers lone and all. Archive works like dead: it is a scope exclusion.
+- **What Sheds generalizes to:** `Group(field, inner)` over any index field, multi-valued included: grouping by tag, type, herd, kind or priority, plus `--group` in the CLI. Sheds adds only a header provider for the group row. Note authors become an index field.
+- **[yaks-4d69](/yaks/yaks/4d/yaks-4d69.md):** deferred to the top level. It depends on [yaks-fe9e](/yaks/yaks/fe/yaks-fe9e.md), with a design constraint recorded so narrowing stays cheap later.
