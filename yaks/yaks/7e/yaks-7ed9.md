@@ -79,3 +79,9 @@ moved: shaving -> shorn
 *name-1 · kind: change*
 
 Pane headers, the viewing line and the take-out title name a place by its link form (<id>/code.zip/src/lib.rs, <id>/, doks/x.md), never the farm path
+
+#### 2026-12-01T20:50:54Z
+
+*nav-design · kind: landed · commit: d1a1f6b8677385318aa5cfbffe74cbe77fc02774 · source: b075d8122357b2457df995bb40d4904d98d2d44a · branch: main*
+
+landed: [d1a1f6b8](https://github.com/joelgwebber/yaks/commit/d1a1f6b8677385318aa5cfbffe74cbe77fc02774) yaks-7ed9: name a place by its link form in pane headers, the viewing line and the take-out title
