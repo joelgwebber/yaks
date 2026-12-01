@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1112" height="740" viewBox="0 0 1112 740" font-family="ui-monospace,'SF Mono','DejaVu Sans Mono',Menlo,Consolas,monospace" font-size="14">
+<style>
+text{white-space:pre}
+.b0{fill:#c5c8c6}
+.b1{fill:#303030}
+.b2{fill:#3a3a3a}
+.s0{fill:#1d1f21;font-weight:bold}
+.s1{fill-opacity:.6}
+.s2{fill:#8abeb7}
+.s3{fill:#81a2be;font-weight:bold}
+.s4{fill:#b294bb}
+.s5{font-weight:bold}
+.s6{fill:#969896}
+.s7{fill:#b294bb;fill-opacity:.6}
+.s8{fill:#8abeb7;font-weight:bold}
+.s9{fill:#81a2be;text-decoration:underline}
+</style>
+<rect x="0" y="0" width="1112" height="740" rx="8" fill="#1d1f21"/>
+<rect class="b0" x="10.0" y="10.0" width="17.3" height="18.0"/>
+<rect class="b0" x="35.2" y="10.0" width="92.9" height="18.0"/>
+<rect class="b1" x="26.8" y="46.0" width="17.3" height="18.0"/>
+<rect class="b1" x="52.0" y="46.0" width="1042.1" height="18.0"/>
+<rect class="b2" x="26.8" y="64.0" width="756.5" height="18.0"/>
+<g fill="#c5c8c6">
+<text xml:space="preserve" y="23.5"><tspan x="10.0" class="s0"> 🦬</tspan><tspan x="35.2" class="s0"> Hairy (1)</tspan><tspan x="136.0" class="s1"> 🪒</tspan><tspan x="161.2" class="s1"> Shaving (2)</tspan><tspan x="278.8" class="s1"> 🐑</tspan><tspan x="304.0" class="s1"> Shorn (1)</tspan><tspan x="404.8" class="s1"> 🧺</tspan><tspan x="430.0" class="s1"> All (5)</tspan><tspan x="514.0" class="s1"> ⭐</tspan><tspan x="539.2" class="s1"> Starred (0)</tspan><tspan x="656.8" class="s1"> 📖</tspan><tspan x="682.0" class="s1"> Doks (1)</tspan><tspan x="774.4" class="s1"> 🛖</tspan><tspan x="799.6" class="s1"> Sheds (3)</tspan><tspan x="908.8" class="s2">/&quot;yaks-48b6&quot; · 5 in All</tspan></text>
+<text xml:space="preserve" y="59.5"><tspan x="10.0" class="s2">◂</tspan><tspan x="35.2">🪒</tspan><tspan x="60.4" class="s3">yaks-7e32</tspan><tspan x="152.8" class="s2">design</tspan><tspan x="228.4" class="s4">p2</tspan><tspan x="262.0" class="s5">One document model: yaks, doks, sessions and sources on one set of constructs</tspan></text>
+<text xml:space="preserve" y="77.5"><tspan x="10.0" class="s2">│</tspan><tspan x="26.8" class="s6">Title:</tspan><tspan x="136.0">One document model: yaks, doks, sessions and sources on one set of constructs</tspan></text>
+<text xml:space="preserve" y="95.5"><tspan x="10.0" class="s2">│</tspan><tspan x="26.8" class="s6">Status:</tspan><tspan x="136.0">🪒</tspan><tspan x="161.2">shaving</tspan></text>
+<text xml:space="preserve" y="113.5"><tspan x="10.0" class="s2">│</tspan><tspan x="26.8" class="s6">Type:</tspan><tspan x="136.0">design</tspan></text>
+<text xml:space="preserve" y="131.5"><tspan x="10.0" class="s2">│</tspan><tspan x="26.8" class="s6">Priority:</tspan><tspan x="136.0">p2</tspan></text>
+<text xml:space="preserve" y="149.5"><tspan x="10.0" class="s2">│</tspan><tspan x="26.8" class="s6">Created:</tspan><tspan x="136.0">Friday 02:09 UTC</tspan></text>
+<text xml:space="preserve" y="167.5"><tspan x="10.0" class="s2">│</tspan><tspan x="26.8" class="s6">Modified:</tspan><tspan x="136.0">3h ago</tspan></text>
+<text xml:space="preserve" y="185.5"><tspan x="10.0" class="s2">│</tspan><tspan x="26.8" class="s6">Tags:</tspan><tspan x="136.0" class="s7">#design #doks</tspan></text>
+<text xml:space="preserve" y="203.5"><tspan x="10.0" class="s2">│</tspan></text>
+<text xml:space="preserve" y="221.5"><tspan x="10.0" class="s2">│</tspan><tspan x="26.8" class="s8">Children:</tspan></text>
+<text xml:space="preserve" y="239.5"><tspan x="10.0" class="s2">│</tspan><tspan x="43.6">🐑</tspan><tspan x="68.8" class="s9">yaks-0b10</tspan><tspan x="161.2">Two machines can mint the same yak id; the merge driver then merges two yaks into one file</tspan></text>
+<text xml:space="preserve" y="257.5"><tspan x="10.0" class="s2">│</tspan><tspan x="43.6">🦬</tspan><tspan x="68.8" class="s9">yaks-0fa7</tspan><tspan x="161.2">Backdate session notes and promotions for imported history</tspan></text>
+<text xml:space="preserve" y="275.5"><tspan x="10.0" class="s2">│</tspan><tspan x="43.6">🐑</tspan><tspan x="68.8" class="s9">yaks-23c9</tspan><tspan x="161.2">One query tree and one matcher for search, filters, find, bulk and the TUI</tspan></text>
+<text xml:space="preserve" y="293.5"><tspan x="10.0" class="s2">│</tspan><tspan x="43.6">🐑</tspan><tspan x="68.8" class="s9">yaks-2c10</tspan><tspan x="161.2">update --description deletes the yak's notes</tspan></text>
+<text xml:space="preserve" y="311.5"><tspan x="10.0" class="s2">│</tspan><tspan x="43.6">🐑</tspan><tspan x="68.8" class="s9">yaks-362d</tspan><tspan x="161.2">Kind registry, schemas for every kind, one farm-wide tag vocabulary</tspan></text>
+<text xml:space="preserve" y="329.5"><tspan x="10.0" class="s2">│</tspan><tspan x="43.6">🐑</tspan><tspan x="68.8" class="s9">yaks-3b08</tspan><tspan x="161.2">Path-form yak links are invisible to refs, backrefs and rename; rewriters cover different files</tspan></text>
+<text xml:space="preserve" y="347.5"><tspan x="10.0" class="s2">│</tspan><tspan x="43.6">🪒</tspan><tspan x="68.8" class="s9">yaks-48b6</tspan><tspan x="161.2">Schema 11: sharding, growing ids, sources as links, prose mentions to links, updated retired</tspan></text>
+<text xml:space="preserve" y="365.5"><tspan x="10.0" class="s2">│</tspan><tspan x="43.6">🦬</tspan><tspan x="68.8" class="s9">yaks-4a0d</tspan><tspan x="161.2">Validated note kinds: schemas for --meta per note kind, advisory</tspan></text>
+<text xml:space="preserve" y="383.5"><tspan x="10.0" class="s2">│</tspan><tspan x="43.6">🦬</tspan><tspan x="68.8" class="s9">yaks-5bc9</tspan><tspan x="161.2">Conditional writes on yaks: --if status=, --if-latest note, --if-hash</tspan></text>
+<text xml:space="preserve" y="401.5"><tspan x="10.0" class="s2">│</tspan><tspan x="43.6">🐑</tspan><tspan x="68.8" class="s9">yaks-8fb0</tspan><tspan x="161.2">Document substrate: Task as a typed view over Fields; one parser and writer</tspan></text>
+<text xml:space="preserve" y="419.5"><tspan x="10.0" class="s2">│</tspan><tspan x="43.6">🐑</tspan><tspan x="68.8" class="s9">yaks-958d</tspan><tspan x="161.2">One picker to open or link any document: # and completion over yaks, doks, sources and sessions</tspan></text>
+<text xml:space="preserve" y="437.5"><tspan x="10.0" class="s2">│</tspan><tspan x="43.6">🪒</tspan><tspan x="68.8" class="s9">yaks-9bcd</tspan><tspan x="161.2">Derived per-user index: postings, link edges, fields, modified times (prototype storage first)</tspan></text>
+<text xml:space="preserve" y="455.5"><tspan x="10.0" class="s2">│</tspan><tspan x="43.6">🐑</tspan><tspan x="68.8" class="s9">yaks-da00</tspan><tspan x="161.2">CLI restructure: verbs on any document, grouped help, shared flag sets, one JSON contract</tspan></text>
+<text xml:space="preserve" y="473.5"><tspan x="10.0" class="s2">│</tspan><tspan x="43.6">🐑</tspan><tspan x="68.8" class="s9">yaks-dd67</tspan><tspan x="161.2">Organize the docs around the CLI's functional groups</tspan></text>
+<text xml:space="preserve" y="491.5"><tspan x="10.0" class="s2">│</tspan><tspan x="43.6">🐑</tspan><tspan x="68.8" class="s9">yaks-e052</tspan><tspan x="161.2">Notes on doks: the note log as a capability any kind can switch on</tspan></text>
+<text xml:space="preserve" y="509.5"><tspan x="10.0" class="s2">│</tspan><tspan x="43.6">🪒</tspan><tspan x="68.8" class="s9">yaks-fe9b</tspan><tspan x="161.2">TUI: one row type, one pane shell, one field renderer and tag style; mixed All list</tspan></text>
+<text xml:space="preserve" y="527.5"><tspan x="10.0" class="s2">│</tspan></text>
+<text xml:space="preserve" y="545.5"><tspan x="10.0" class="s2">│</tspan><tspan x="26.8">Umbrella for unifying yaks, doks, sessions, sources and release doks on one set of constructs: fields and schemas, fields with</tspan></text>
+<text xml:space="preserve" y="563.5"><tspan x="10.0" class="s2">│</tspan><tspan x="26.8">behaviour, links, notes, attachments, queries and a derived index. Kinds stay registered in Rust with their own capabilities</tspan></text>
+<text xml:space="preserve" y="581.5"><tspan x="10.0" class="s2">│</tspan><tspan x="26.8">and opinionated views; the parts under them are shared.</tspan></text>
+<text xml:space="preserve" y="599.5"><tspan x="10.0" class="s2">│</tspan><tspan x="26.8" class="s6">── peek ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────</tspan></text>
+<text xml:space="preserve" y="617.5"><tspan x="10.0" class="s2">│</tspan></text>
+<text xml:space="preserve" y="635.5"><tspan x="10.0" class="s2">│</tspan></text>
+<text xml:space="preserve" y="653.5"><tspan x="10.0" class="s2">│</tspan></text>
+<text xml:space="preserve" y="671.5"><tspan x="10.0" class="s2">│</tspan></text>
+<text xml:space="preserve" y="689.5"><tspan x="10.0" class="s2">│</tspan></text>
+<text xml:space="preserve" y="707.5"><tspan x="10.0" class="s2">│</tspan></text>
+<text xml:space="preserve" y="725.5"><tspan x="10.0" class="s6">Esc:list  j/k:move  Tab:link  Enter:follow  p:peek  O:take out  i/o:fwd/back  E:edit  M:comment  D:dep  S:state  f:filter  Esc:cle</tspan></text>
+</g>
+</svg>

@@ -5,7 +5,7 @@ status: shaving
 type: task
 priority: 2
 created: '2026-11-27T02:38:26Z'
-updated: '2026-11-30T23:57:07Z'
+updated: '2026-12-01T00:10:17Z'
 parent: yaks-7e32
 depends_on:
 - yaks-3b08
@@ -208,3 +208,5 @@ Done, ready for the yakherd: commit `3fc6433c` on this worker's `main` (base `b2
 *herd-unify · kind: landed · commit: 4ae995435f762f9f475bb12030b2bb22472672db · source: 3fc6433cac6e68a4c4ef19f2761d328a6910fcf9 · branch: main*
 
 landed: [4ae99543](https://github.com/joelgwebber/yaks/commit/4ae995435f762f9f475bb12030b2bb22472672db) Schema 11: shard yak files, link mentions and sources, retire updated (yaks-48b6)
+
+![s11-yak](yaks-48b6/s11-yak.svg "Yakherd check: TUI on a schema-11 clone of the real farm (Modified from git, sharded links resolve)")
