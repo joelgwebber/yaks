@@ -210,3 +210,9 @@ Done, ready for the yakherd: commit `3fc6433c` on this worker's `main` (base `b2
 landed: [4ae99543](https://github.com/joelgwebber/yaks/commit/4ae995435f762f9f475bb12030b2bb22472672db) Schema 11: shard yak files, link mentions and sources, retire updated (yaks-48b6)
 
 ![s11-yak](yaks-48b6/s11-yak.svg "Yakherd check: TUI on a schema-11 clone of the real farm (Modified from git, sharded links resolve)")
+
+#### 2026-12-01T00:10:17Z
+
+*herd-unify*
+
+Landed as `4ae99543` (herd-unify), merged cleanly over leak-1 (ac9523cc). Gate: 1795 passed, 0 failed, fmt clean, no cache leak. Coordinator rehearsal on a fresh clone (before state read by the installed 0.0.42): migrate took 4.2s, 3 commits all `Mechanical: migrate`; the move commit is 1297 R100 renames; 869 yaks sharded, 191 attachment dirs, 959 links moved, 3758 mentions linked, 50 source entries as links. doctor identical (3 pre-existing). list --sort modified --all order identical (869 rows). refs --incoming on 7e32/3b08/48b6/9bcd: nothing lost; gains are the newly linked mentions. Second migrate: nothing to migrate, no commit. TUI frame attached. The real farm is NOT migrated: Joel runs it.
