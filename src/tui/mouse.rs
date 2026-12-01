@@ -96,6 +96,7 @@ impl App {
             Overlay::None => {}
             Overlay::Create(_) => return self.mouse_form(m),
             Overlay::BlockEdit(_) => return self.mouse_block_editor(m),
+            Overlay::Edit(ed) if !ed.single_line => return self.mouse_editor(m),
             _ => return,
         }
         let hits = self.hits.borrow().clone();
@@ -107,10 +108,11 @@ impl App {
                 } else {
                     -1
                 };
-                if hit(hits.detail, col, row).is_some() {
-                    self.scroll_detail(dir * WHEEL_LINES);
-                } else if hit(hits.doc, col, row).is_some() {
-                    self.scroll_doc(dir * WHEEL_LINES);
+                if hit(hits.detail, col, row)
+                    .or(hit(hits.doc, col, row))
+                    .is_some()
+                {
+                    self.scroll_page(dir * WHEEL_LINES);
                 } else if hit(hits.list, col, row).is_some() {
                     // The wheel scrolls the list's viewport, as it scrolls the
                     // detail; the cursor only follows to stay on screen
@@ -132,23 +134,18 @@ impl App {
                 } else {
                     -1
                 };
-                if let Some(r) = hit(hits.detail, col, row) {
-                    let i = self.detail.scroll as usize + (row - r.y) as usize;
-                    if i < self.detail_line_count() {
-                        self.focus = Focus::Detail;
-                        self.detail.line = i;
-                        self.scroll_block(dir);
-                    }
-                } else if let Some(r) = hit(hits.doc, col, row) {
-                    let Some((lines, _)) = self.attachment_rows() else {
+                if let Some(r) = hit(hits.detail, col, row).or(hit(hits.doc, col, row)) {
+                    let Some(page) = self.page() else { return };
+                    let focus_detail = self.doc.is_none();
+                    let Some(nav) = self.page_nav_mut() else {
                         return;
                     };
-                    if let Some(v) = self.attach_mut() {
-                        let i = v.nav.scroll as usize + (row - r.y) as usize;
-                        if i < lines.len() {
-                            let width = v.width.get() as usize;
-                            v.nav.line = i;
-                            v.nav.scroll_block(&lines, width, dir);
+                    let i = nav.scroll as usize + (row - r.y) as usize;
+                    if i < page.lines.len() {
+                        nav.line = i;
+                        nav.scroll_block(&page.lines, page.width, dir);
+                        if focus_detail {
+                            self.focus = Focus::Detail;
                         }
                     }
                 }
@@ -166,6 +163,8 @@ impl App {
                     self.click_list_row(hits.list_offset + (row - r.y) as usize);
                 } else if let Some(r) = hit(hits.detail, col, row) {
                     self.click_detail_line(self.detail.scroll as usize + (row - r.y) as usize);
+                } else if let Some(r) = hit(hits.doc, col, row) {
+                    self.click_doc_row((row - r.y) as usize);
                 }
             }
             _ => {}
@@ -205,6 +204,26 @@ impl App {
         }
         if let Some(editor) = f.description_editor().or_else(|| f.line_editor()) {
             edtui::events::MouseEventHandler::on_event(m, &mut editor.borrow_mut());
+        }
+    }
+
+    /// The full-file dok editor (`Overlay::Edit`, not a one-line prompt): the
+    /// left button and the wheel go to edtui's `MouseEventHandler`, as in the
+    /// form. It is drawn straight onto the frame, so edtui's own idea of its
+    /// area is the screen's and the event needs no translating.
+    fn mouse_editor(&mut self, m: MouseEvent) {
+        if !matches!(
+            m.kind,
+            MouseEventKind::Down(MouseButton::Left)
+                | MouseEventKind::Up(MouseButton::Left)
+                | MouseEventKind::Drag(MouseButton::Left)
+                | MouseEventKind::ScrollDown
+                | MouseEventKind::ScrollUp
+        ) {
+            return;
+        }
+        if let Overlay::Edit(ed) = &self.overlay {
+            edtui::events::MouseEventHandler::on_event(m, &mut ed.state.borrow_mut());
         }
     }
 
@@ -268,20 +287,40 @@ impl App {
     /// Click on detail line `i`: move the line cursor there (focusing the
     /// detail); clicking the line already under the cursor follows its link.
     fn click_detail_line(&mut self, i: usize) {
-        if i >= self.detail_line_count() {
+        let lines = self.detail_dlines();
+        if i >= lines.len() {
             return;
         }
         self.focus = Focus::Detail;
-        self.detail.anchor = None;
-        // A click on an inline image's picture lands on its link row, the
-        // image's one cursor stop; a second click there follows the link.
-        let lines = self.detail_dlines();
-        let stops = detail::cursor_stops(&lines);
-        let i = stops[stops.partition_point(|&r| r <= i).saturating_sub(1)];
-        if i == self.detail.line {
+        if self.detail.click(&lines, i) {
             self.follow_link();
-        } else {
-            self.detail.line = i;
+        }
+    }
+
+    /// Click on row `y` of an open document's page: the text viewer moves its
+    /// line cursor there and a second click follows the link, as in the
+    /// detail; the directory and commit views put their own cursor on the row
+    /// and a second click is their `Enter`.
+    fn click_doc_row(&mut self, y: usize) {
+        if let Some(v) = self.dir_mut() {
+            if v.click(y) {
+                self.dir_enter();
+            }
+            return;
+        }
+        if let Some(v) = self.commit_view() {
+            if v.click(y) {
+                self.commit_enter();
+            }
+            return;
+        }
+        let Some(page) = self.page() else { return };
+        let Some(nav) = self.page_nav_mut() else {
+            return;
+        };
+        let i = nav.scroll as usize + y;
+        if i < page.lines.len() && nav.click(&page.lines, i) {
+            self.follow_attachment_link(&page.lines, page.vp);
         }
     }
 
@@ -300,42 +339,20 @@ impl App {
         self.cursor = self.cursor.clamp(top, (top + h - 1).min(n - 1));
     }
 
-    /// Wheel over an open document: scroll its viewport by `delta` rows and
-    /// drag its line cursor along, as [`App::scroll_detail`] does.
-    fn scroll_doc(&mut self, delta: i32) {
+    /// Wheel over the pane's page: the directory and commit views move their
+    /// cursor; any other page scrolls its viewport (not the cursor) and drags
+    /// the line cursor along ([`LineNav::wheel`]).
+    fn scroll_page(&mut self, delta: i32) {
         if self.dir().is_some() {
             return self.scroll_dir(delta);
         }
         if self.commit_view().is_some() {
             return self.scroll_commit(delta);
         }
-        let Some((lines, vp)) = self.attachment_rows() else {
-            return;
-        };
-        let n = lines.len();
-        let Some(v) = self.attach_mut() else { return };
-        if n == 0 {
-            return;
+        let Some(page) = self.page() else { return };
+        if let Some(nav) = self.page_nav_mut() {
+            nav.wheel(page.lines.len(), page.vp, delta);
         }
-        let max = vp.max_scroll(n) as i32;
-        v.nav.scroll = (v.nav.scroll as i32 + delta).clamp(0, max) as u16;
-        let top = v.nav.scroll as usize;
-        let shown = vp.rows_shown(top);
-        v.nav.line = v.nav.line.clamp(top, (top + shown - 1).min(n - 1));
-    }
-
-    /// Wheel over the detail: scroll the viewport (not the cursor) by `delta`
-    /// lines, then drag the line cursor along so it stays on screen.
-    fn scroll_detail(&mut self, delta: i32) {
-        let n = self.detail_line_count();
-        if n == 0 {
-            return;
-        }
-        let max = self.detail_max_scroll() as i32;
-        self.detail.scroll = (self.detail.scroll as i32 + delta).clamp(0, max) as u16;
-        let top = self.detail.scroll as usize;
-        let shown = self.detail_rows_shown(self.detail.scroll);
-        self.detail.line = self.detail.line.clamp(top, (top + shown - 1).min(n - 1));
     }
 }
 
@@ -728,5 +745,116 @@ mod tests {
         press(&mut app, "?");
         click(&mut app, 3, row_of(&frame, "Child A1"));
         assert_eq!(app.cursor, 0);
+    }
+
+    /// An app on a temp farm holding the doks fixture, with the vector-search
+    /// dok open in the viewer.
+    fn viewing_a_dok() -> (std::path::PathBuf, App) {
+        let (proj, farm) = temp_farm(&[task("yaks-0001", "Search", Status::Hairy, 2, None)]);
+        crate::tui::doks_tab::fixture::write(farm.root());
+        let mut app = App::with_farm(farm).unwrap();
+        let i = app
+            .views
+            .iter()
+            .position(|v| v.key == crate::tui::view::DOKS_KEY)
+            .unwrap();
+        app.set_view(i);
+        press(&mut app, "j");
+        press(&mut app, "j");
+        enter_key(&mut app);
+        assert_eq!(app.attach().unwrap().target, "doks/topics/vector-search.md");
+        (proj, app)
+    }
+
+    fn viewer_line(app: &App) -> String {
+        let (rows, _) = app.attachment_rows().unwrap();
+        rows[app.attach().unwrap().nav.line].text.clone()
+    }
+
+    /// yaks-4d40: a click in the text viewer puts the line cursor on the
+    /// clicked row, as in a yak's detail, and a second click follows the
+    /// link on it.
+    #[test]
+    fn a_click_in_the_viewer_moves_the_cursor_and_a_second_follows_the_link() {
+        let (proj, mut app) = viewing_a_dok();
+        let frame = draw(&app, 100, 30);
+        let y = row_of(&frame, "HNSW: fast queries");
+        click(&mut app, 70, y);
+        assert!(viewer_line(&app).contains("HNSW: fast queries"));
+        assert_eq!(app.attach().unwrap().target, "doks/topics/vector-search.md");
+        // The row with a link: the first click moves, the second follows.
+        let y = row_of(&frame, "See full-text search");
+        click(&mut app, 70, y);
+        assert!(viewer_line(&app).contains("See full-text search"));
+        assert_eq!(
+            app.attach().unwrap().target,
+            "doks/topics/vector-search.md",
+            "one click only moves the cursor"
+        );
+        click(&mut app, 70, y);
+        assert_eq!(
+            app.attach().unwrap().target,
+            "doks/topics/full-text-search.md"
+        );
+        let _ = std::fs::remove_dir_all(proj);
+    }
+
+    /// A click ends a selection; one below the last row changes nothing.
+    #[test]
+    fn a_click_in_the_viewer_ends_a_selection() {
+        let (proj, mut app) = viewing_a_dok();
+        let frame = draw(&app, 100, 30);
+        press(&mut app, "v");
+        assert!(app.attach().unwrap().nav.anchor.is_some());
+        click(&mut app, 70, row_of(&frame, "IVFFlat"));
+        assert!(app.attach().unwrap().nav.anchor.is_none());
+        // A click below the last row changes nothing.
+        let at = app.attach().unwrap().nav.line;
+        click(&mut app, 70, 28);
+        assert_eq!(app.attach().unwrap().nav.line, at);
+        let _ = std::fs::remove_dir_all(proj);
+    }
+
+    /// A click in the full-file dok editor puts the text cursor on the
+    /// clicked line.
+    #[test]
+    fn a_click_in_the_dok_editor_moves_its_text_cursor() {
+        let (proj, mut app) = viewing_a_dok();
+        press(&mut app, "E");
+        assert!(matches!(&app.overlay, Overlay::Edit(ed) if !ed.single_line));
+        let frame = draw(&app, 100, 30);
+        let y = row_of(&frame, "## Indexes");
+        let row_now = |app: &App| match &app.overlay {
+            Overlay::Edit(ed) => ed.state.borrow().cursor.row,
+            _ => panic!("the editor closed"),
+        };
+        assert_eq!(row_now(&app), 0);
+        click(&mut app, 70, y);
+        let text = match &app.overlay {
+            Overlay::Edit(ed) => ed.text(),
+            _ => unreachable!(),
+        };
+        assert_eq!(text.lines().nth(row_now(&app)), Some("## Indexes"));
+        let _ = std::fs::remove_dir_all(proj);
+    }
+
+    /// The directory view takes the same clicks through its own cursor: one
+    /// moves it to the row, a second opens the row.
+    #[test]
+    fn a_click_in_a_directory_view_moves_its_cursor_and_a_second_opens_the_row() {
+        let (proj, mut app) = viewing_a_dok();
+        app.open_dir("doks/topics");
+        let frame = draw(&app, 100, 30);
+        let y = row_of(&frame, "vector-search.md");
+        assert_eq!(app.dir().unwrap().cursor, 0);
+        click(&mut app, 70, y);
+        let d = app.dir().unwrap();
+        assert_eq!(d.selected().unwrap().name, "vector-search.md");
+        click(&mut app, 70, y);
+        assert_eq!(
+            app.attach().expect("the file opens").target,
+            "doks/topics/vector-search.md"
+        );
+        let _ = std::fs::remove_dir_all(proj);
     }
 }

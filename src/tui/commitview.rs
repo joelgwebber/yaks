@@ -391,6 +391,19 @@ impl CommitView {
             .set((self.cursor.get() as i64 + by as i64).clamp(0, last) as usize);
     }
 
+    /// A click on the page's row `y` (counted from the first one drawn): the
+    /// cursor goes there. True when it already was on that row, which is how
+    /// a second click asks for what `Enter` does; past the last row, false.
+    pub(super) fn click(&self, y: usize) -> bool {
+        let i = self.scroll.get() + y;
+        if i >= self.nrows.get() {
+            return false;
+        }
+        let again = i == self.cursor.get();
+        self.cursor.set(i);
+        again
+    }
+
     fn to(&self, end: bool) {
         self.cursor.set(if end {
             self.nrows.get().saturating_sub(1)
@@ -605,7 +618,7 @@ impl App {
     /// directory in the directory view (yaks-5df7: the diff is what a commit
     /// view is for); a diff line opens the file at this commit at that line (a
     /// jump, so `o` comes back here); `Landed as` opens the landed commit.
-    fn commit_enter(&mut self) {
+    pub(super) fn commit_enter(&mut self) {
         let Some(v) = self.commit_view() else { return };
         let sha = v.sha.clone();
         match v.selected() {

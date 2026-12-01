@@ -1774,7 +1774,7 @@ impl App {
     /// returns); a yak replaces the viewer in the detail pane; a
     /// farm document opens in the viewer at its anchor (yaks-7395, `o` comes
     /// back); an attachment, URL or source file opens as from the detail pane.
-    fn follow_attachment_link(&mut self, lines: &[detail::DLine], vp: Viewport) {
+    pub(super) fn follow_attachment_link(&mut self, lines: &[detail::DLine], vp: Viewport) {
         let Some(v) = self.attach() else {
             return;
         };

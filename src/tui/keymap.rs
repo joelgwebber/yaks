@@ -918,7 +918,10 @@ const EXTRAS: &[toque::keys::Extra] = &[
                 "Click row",
                 "Select (again: open detail; detail stays open); closes an open dok",
             ),
-            ("Click detail", "Move line cursor (again: follow link)"),
+            (
+                "Click detail, dok",
+                "Move line cursor (again: follow link); in a directory or commit view, the row (again: open it)",
+            ),
             ("Click tab", "Switch view"),
             (
                 "Click form",
@@ -926,7 +929,7 @@ const EXTRAS: &[toque::keys::Extra] = &[
             ),
             (
                 "Click editor",
-                "In-place editor: move the text cursor; drag selects",
+                "In-place editor, or the full-file dok editor: move the text cursor; drag selects",
             ),
             ("Shift-drag", "Native text selection (terminal)"),
         ],

@@ -129,6 +129,42 @@ impl LineNav {
         self.reveal(lines.len(), vp);
     }
 
+    /// A left click on row `i`: the cursor goes to that row's stop (a click on
+    /// an inline image's picture lands on its link row, the image's one stop)
+    /// and any selection ends. Returns whether the cursor was already there,
+    /// which is how a second click asks to follow the link. A click that moves
+    /// the cursor drops the link Tab targeted, as any move does; on the row
+    /// the cursor is on it keeps it, so the highlighted link is the one
+    /// followed. The row is on screen, so the scroll stays; a sideways-scrolled
+    /// block the cursor left is let go.
+    pub(crate) fn click(&mut self, lines: &[DLine], i: usize) -> bool {
+        let stops = detail::cursor_stops(lines);
+        let Some(&stop) = stops.get(stops.partition_point(|&r| r <= i).saturating_sub(1)) else {
+            return false;
+        };
+        self.anchor = None;
+        let again = stop == self.line;
+        if !again {
+            self.line = stop;
+            self.link = None;
+            self.drop_stale_hscroll(lines);
+        }
+        again
+    }
+
+    /// The wheel over a page of `n` rows: scroll the viewport (not the cursor)
+    /// by `delta` rows, then drag the cursor along so it stays on screen.
+    pub(crate) fn wheel(&mut self, n: usize, vp: Viewport, delta: i32) {
+        if n == 0 {
+            return;
+        }
+        let max = vp.max_scroll(n) as i32;
+        self.scroll = (self.scroll as i32 + delta).clamp(0, max) as u16;
+        let top = self.scroll as usize;
+        let shown = vp.rows_shown(top);
+        self.line = self.line.clamp(top, (top + shown - 1).min(n - 1));
+    }
+
     /// Tab / `]` and Shift-Tab / `[`: target the next / previous link
     /// (wrapping), every link a stop, several on one row included (yaks-fc9e).
     /// The cursor goes to its row, so Enter, `O` and the peek act on it.

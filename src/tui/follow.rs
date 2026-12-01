@@ -26,10 +26,17 @@
 use super::detail::{self, Target};
 use super::handlers::{AttachView, DocKind};
 use super::imageview::ImageView;
-use super::linenav::Viewport;
+use super::linenav::{LineNav, Viewport};
 use super::*;
 use crate::links::{self, Anchor, Link};
 use crate::locate::{Place, Space};
+
+/// What a [`LineNav`] works over: the page's rows, its viewport and its width.
+pub(crate) struct Page {
+    pub(crate) lines: Rc<Vec<detail::DLine>>,
+    pub(crate) vp: Viewport,
+    pub(crate) width: usize,
+}
 
 /// Largest farm file the viewer reads (as for attachments).
 const VIEW_MAX_BYTES: u64 = 1 << 20;
@@ -170,6 +177,31 @@ impl App {
             }) => Some(v),
             _ => None,
         }
+    }
+
+    /// The rows the pane's line navigator works over: the open text viewer's
+    /// or, with no document open, the yak's detail. `None` for a document
+    /// with no lines (the image, directory and commit views).
+    pub(crate) fn page(&self) -> Option<Page> {
+        if self.doc.is_some() {
+            let (lines, vp) = self.attachment_rows()?;
+            let width = self.attach()?.width.get() as usize;
+            return Some(Page { lines, vp, width });
+        }
+        Some(Page {
+            lines: self.detail_dlines(),
+            vp: self.detail_viewport(),
+            width: self.detail_width.get() as usize,
+        })
+    }
+
+    /// The navigator of what the pane shows (see [`App::page`]): mouse and
+    /// wheel pick it here once instead of choosing viewer or detail.
+    pub(crate) fn page_nav_mut(&mut self) -> Option<&mut LineNav> {
+        if self.doc.is_some() {
+            return self.attach_mut().map(|v| &mut v.nav);
+        }
+        Some(&mut self.detail)
     }
 
     /// The image viewer's picture, when the pane shows one.

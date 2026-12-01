@@ -235,6 +235,19 @@ impl DirView {
         self.cursor = (self.cursor as i64 + by as i64).clamp(0, last) as usize;
     }
 
+    /// A click on the page's row `y` (counted from the first one drawn): the
+    /// cursor goes there. True when it already was on that row, which is how
+    /// a second click asks to open it; past the last row, false.
+    pub(crate) fn click(&mut self, y: usize) -> bool {
+        let i = self.scroll.get() + y;
+        if i >= self.rows.len() {
+            return false;
+        }
+        let again = i == self.cursor;
+        self.cursor = i;
+        again
+    }
+
     pub(crate) fn to(&mut self, end: bool) {
         self.cursor = if end {
             self.rows.len().saturating_sub(1)
@@ -474,7 +487,7 @@ impl App {
     /// `Enter`: a directory folds or unfolds; a file opens in the text or
     /// image viewer, as a followed link does (so `o` comes back to this tree);
     /// an archive says how to get its path and is never handed to the system.
-    fn dir_enter(&mut self) {
+    pub(super) fn dir_enter(&mut self) {
         let Some(v) = self.dir() else { return };
         let Some(row) = v.selected() else { return };
         if row.is_dir {
