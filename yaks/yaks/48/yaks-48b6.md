@@ -1,7 +1,7 @@
 ---
 id: yaks-48b6
 title: 'Schema 11: sharding, growing ids, sources as links, prose mentions to links, updated retired'
-status: shaving
+status: shorn
 type: task
 priority: 2
 created: '2026-11-27T02:38:26Z'
@@ -215,3 +215,15 @@ landed: [4ae99543](https://github.com/joelgwebber/yaks/commit/4ae995435f762f9f47
 *herd-unify*
 
 Landed as `4ae99543` (herd-unify), merged cleanly over leak-1 (ac9523cc). Gate: 1795 passed, 0 failed, fmt clean, no cache leak. Coordinator rehearsal on a fresh clone (before state read by the installed 0.0.42): migrate took 4.2s, 3 commits all `Mechanical: migrate`; the move commit is 1297 R100 renames; 869 yaks sharded, 191 attachment dirs, 959 links moved, 3758 mentions linked, 50 source entries as links. doctor identical (3 pre-existing). list --sort modified --all order identical (869 rows). refs --incoming on 7e32/3b08/48b6/9bcd: nothing lost; gains are the newly linked mentions. Second migrate: nothing to migrate, no commit. TUI frame attached. The real farm is NOT migrated: Joel runs it.
+
+#### 2026-12-01T00:50:26Z
+
+*herd-unify · kind: move · from: shaving · to: shorn · thread: ksQQvf9tyN_TT6-lYi87QcE1GpLOAHx7AZIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: shaving -> shorn
+
+#### 2026-12-01T00:50:26Z
+
+*herd-unify · kind: change*
+
+Schema 11 (run `yaks migrate` once per farm, after every machine has this yaks): yak files are sharded by id (`<herd>/yaks/<s1>/<id>.md`, so a big herd stays under GitHub's 1,000-entry directory listing), new ids grow longer as a herd fills, bare yak ids in prose become links, `sources:` entries are `/sources/<id>.md` links, and `updated:` is retired: the modified time is git's, shown as `Modified:` in the TUI. The migration is three commits, each marked `Mechanical:`, so no file looks newly edited.
