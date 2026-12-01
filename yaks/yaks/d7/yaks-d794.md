@@ -55,3 +55,9 @@ moved: shaving -> shorn
 *sched-1 · kind: change*
 
 yaks path --all alone prints every yak's path (dead included) instead of the farm root
+
+#### 2026-12-01T18:24:09Z
+
+*sched-1*
+
+Correction to the note above: the commit is `cef8cf25` (in the yakherd's thread checkout; it lands on `main` with batch 1).
