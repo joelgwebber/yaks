@@ -8,6 +8,7 @@ created: '2026-12-01T12:37:20Z'
 tags:
 - tui
 - cli
+needs: human
 ---
 
 As we shave this family, let's be sure to:
@@ -51,3 +52,20 @@ Changes to the family:
 - **Picked up** [yaks-6905](/yaks/yaks/69/yaks-6905.md) and [yaks-abdc](/yaks/yaks/ab/yaks-abdc.md): both answers are recorded in the dok.
 
 Considered and left where they are: [yaks-c43b](/yaks/yaks/c4/yaks-c43b.md) (dirty marker, a row badge in section 5), [yaks-0ef9](/yaks/yaks/0e/yaks-0ef9.md) (where saved views live), [yaks-2c16](/yaks/yaks/2c/yaks-2c16.md), [yaks-b7f4](/yaks/yaks/b7/yaks-b7f4.md), [yaks-07bd](/yaks/yaks/07/yaks-07bd.md) and [yaks-a131](/yaks/yaks/a1/yaks-a131.md).
+
+#### 2026-12-01T16:52:33Z
+
+*sched-1 · kind: ask · needs: human*
+
+asked: needs human
+
+Questions on the [navigation design](/doks/design/navigation.md). Each has my lean; "leans" is a fine answer to any of them.
+
+1. **The lens as the core.** Arrangement (flat, tree or grouped) is chosen separately from sort. In a tree, each subtree is ordered by its best descendant. Lean: yes. That also settles [yaks-728e](/yaks/yaks/72/yaks-728e.md)'s "should layout be part of the sort choice?" with a no.
+2. **Document trees by directory.** Doks, sessions and sources nest under their directories. Directories are rows, and opening one shows the existing directory view. Lean: yes, and the Doks tab becomes a tree by default.
+3. **Widening search.** A key from any list jumps to All, keeps the query, and arranges the results as a tree. Clicking the chip's `N in All` does the same. Lean: `s` (free in lists today).
+4. **Starred → Pinned** ([yaks-a14b](/yaks/yaks/a1/yaks-a14b.md)). Lean: rename the view and the help text, keep `*` as the key, and show a ⭐/📌 marker in the pane header ([yaks-3a2a](/yaks/yaks/3a/yaks-3a2a.md)).
+5. **Due with regrows** ([yaks-bdfb](/yaks/yaks/bd/yaks-bdfb.md)). Lean: shorn recurring yaks appear in Due at their next occurrence, dimmed, mixed in by date, and `list --due` matches.
+6. **Display keys for documents** ([yaks-60ad](/yaks/yaks/60/yaks-60ad.md)). The key goes first for every kind. A source drops its date-and-hash prefix. Long keys are cut in the middle with `…`. Key width is fixed per view. Lean: yes.
+7. **Named views in the CLI** (`yaks list --view <name>`). This means views move from the TUI's config dir to per-user state ([yaks-0ef9](/yaks/yaks/0e/yaks-0ef9.md)). Lean: yes, but after the lens lands.
+8. **Order of work** (dok section 8): bugs first, then the pane navigator, then the lens, then trees and search, then rows, then the picker, then the property editor. Lean: start bugs and the pane navigator now, in parallel, since none of them wait on these answers.
