@@ -1,7 +1,7 @@
 ---
 id: yaks-fe9e
 title: 'Lens: scope, arrangement, sort and family as data; built-in views as one table; one comparator per sort key'
-status: hairy
+status: shaving
 type: feature
 priority: 3
 created: '2026-12-01T16:51:34Z'
@@ -24,3 +24,9 @@ Sections 2, 3 and 7 of the [navigation design](/doks/design/navigation.md): the 
 *sched-1*
 
 From the [yaks-3ac6](/yaks/yaks/3a/yaks-3ac6.md) check: the tab-row filter chip summary omits the `parent` facet (it shows `filter: (all)` with a parent set). When the lens describes its scope, make the chip use that one description.
+
+#### 2026-12-01T19:59:03Z
+
+*sched-1 · kind: move · from: hairy · to: shaving · child: yaks-41de · thread: ksQQBZrtk39kTSCys8m9fFvH2ZLOAIqr6pIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: hairy -> shaving
