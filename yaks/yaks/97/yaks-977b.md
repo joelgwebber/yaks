@@ -44,3 +44,20 @@ Evidence: a test that fails before and passes after, for each of the three behav
 *cli-1*
 
 Start: Tue Dec  1 18:00:23 UTC 2026; farm file: /Users/joel/.local/share/yaks/farms/yaks-539d3edb/yaks/yaks/97/yaks-977b.md; checkout: /Users/joel/src/yaks/.delta/worktrees/7trjthde6fy3/yaks
+
+#### 2026-12-01T18:22:26Z
+
+*cli-1*
+
+Decision: `next`, `tangled` and `inbox` **honour** `--status` (it narrows) rather than refusing a conflicting one with an error.
+
+- Rejected: refusing with an error. It needs a conflict check per command and a second rule next to the query's own; honouring needs none, and it is what `list --ready --status shorn` does anyway (an empty result), so `next` and `list --ready` stay identical.
+- Rejected: keeping the overwrite. That is the bug.
+- Cost: `next --status shorn` prints "No yaks ready to shave." instead of an error. The help and docs say so.
+
+Decision: `ready`/`tangled` imply hairy inside `rel()` in `src/query.rs` (`Rel::Ready`, `Rel::Tangled` check `t.status == Hairy`), not as a status added in `FilterSpec::scope`/`content`.
+
+- Rejected: setting `statuses` in `src/filter.rs`. It would collide with a user `--status` (the very overwrite bug) and is out of scope.
+- The TUI drawer chips share the predicate, so they now agree too; `src/tui/` is untouched.
+
+Decision: `inbox` simply stops overwriting: `needs_rows` passes the spec through. The "every status" default is the existing empty-`statuses` + `include_dead = true` path in `filter::scope`, so no `EVERY` list is needed.
