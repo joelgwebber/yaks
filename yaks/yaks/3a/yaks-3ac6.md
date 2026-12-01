@@ -126,3 +126,11 @@ TUI: flat and tree views share the CLI's scope evaluator (the drawer's parent fa
 *nav-design · kind: landed · commit: 1860690cd0b379aa89eecafbe3dcd8cc32538670 · source: cc09a232594e84905486dfec31de0a588cd2b4a2 · branch: main*
 
 landed: [1860690c](https://github.com/joelgwebber/yaks/commit/1860690cd0b379aa89eecafbe3dcd8cc32538670) yaks-3ac6: one scope evaluator for TUI views, counts from rows, spec_eq covers every facet
+
+#### 2026-12-01T19:21:37Z
+
+*sched-1*
+
+Yakherd check (nav-design): landed as `1860690c`. I looked at the attached PNG: All with parent `yaks-cdcb` lists exactly that family's 19 descendants and the tab reads `All* (19)`. Before, the facet changed nothing. The diff deletes `admits_status`, `doks_count`, `docs_matching_query`, `busy_sheds_count` and `Snapshot::busy`. Scope now comes from `filter::mask` in both builders, and there is one `view_rows` with memoised counts. `cargo fmt --check` is clean.
+
+Seen in the frame, not fixed here: the filter chip still reads `filter: (all)` while the parent facet is set, because the chip's summary doesn't describe `parent`. Folded into [yaks-fe9e](/yaks/yaks/fe/yaks-fe9e.md), where the facets are described once.
