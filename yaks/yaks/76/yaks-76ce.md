@@ -23,3 +23,18 @@ The cursor will jump to the wrong location -- looks like it's where the next res
 *sched-1 · kind: move · from: hairy · to: shaving · thread: ksQQBZrtk39kTSCys8m9fFvH2ZLOAIqr6pIBxBCA0aLJyrhJPreUvVwLftHG*
 
 moved: hairy -> shaving
+
+#### 2026-12-01T19:59:08Z
+
+*sched-1*
+
+Claim (yakherd `nav-design`), batch 2. Owner: worker `edtui-1` (claude-sonnet-5-5).
+
+Scope, in the edtui fork (`github.com/joelgwebber/edtui`, branch `yaks-integration`, pinned at `c49afd9` in `Cargo.lock`), in a fresh clone outside every yaks checkout:
+
+- `FindNext`/`FindPrevious` re-run the search over the current lines on each step;
+- they step from the cursor (first match after it, or last before it; wrap), not from the stored `selected_index`.
+
+Commit on a local branch off `yaks-integration`, with tests in edtui. Do NOT push: the yakherd asks Joel before publishing to the fork. Then show it works in yaks by pointing a scratch copy of the yaks checkout at the local clone, using a `[patch]` in a throwaway copy only: never in the real `Cargo.toml`.
+
+Evidence: the edtui commit and its tests; the yaks repro (search, edit so the next hit moves, `n` lands on the moved hit) as a test or a headless frame.
