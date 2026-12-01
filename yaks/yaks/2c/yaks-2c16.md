@@ -7,6 +7,8 @@ priority: 3
 created: '2026-08-23T02:49:59Z'
 tags:
 - cli
+- tui
+- agent
 ---
 
 It would be *really* useful for your agent to have a way to drive the yaks tui you have open. Eg, "(user) Find me all the hairy yaks with the 'ui' label", or "(agent) Let me show you the yak herd I just created so you can review", and so forth.
