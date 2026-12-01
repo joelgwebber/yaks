@@ -19,6 +19,8 @@ As we shave this family, let's be sure to:
 
 On updates to README, docs, et al: Let's capture everything we identify in [yaks-8697](/yaks/yaks/86/yaks-8697.md).
 
+And while it's not something we should dive into for this arc, I've captured the idea of global in-repo file search in [yaks-a131](/yaks/yaks/a1/yaks-a131.md), for us to consider as we work on this design.
+
 #### 2026-12-01T13:15:21Z
 
 *sched-1 · kind: move · from: hairy · to: shaving*
