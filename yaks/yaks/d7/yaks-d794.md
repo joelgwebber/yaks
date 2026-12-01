@@ -1,7 +1,7 @@
 ---
 id: yaks-d794
 title: yaks path --all prints the farm root instead of every yak
-status: shaving
+status: shorn
 type: task
 priority: 3
 created: '2026-10-22T00:42:06Z'
@@ -43,3 +43,15 @@ Evidence:
 - On the real farm, `yaks path --all | wc -l` gives 895, the same as `list --all --json`.
 - Gate `cargo test -p yaks` green (1472 unit tests plus integration), `cargo fmt --check` clean.
 - `--help` and `docs/cli.md` updated.
+
+#### 2026-12-01T18:23:50Z
+
+*sched-1 · kind: move · from: shaving · to: shorn · thread: ksQQBZrtk39kTSCys8m9fFvH2ZLOAIqr6pIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: shaving -> shorn
+
+#### 2026-12-01T18:23:50Z
+
+*sched-1 · kind: change*
+
+yaks path --all alone prints every yak's path (dead included) instead of the farm root
