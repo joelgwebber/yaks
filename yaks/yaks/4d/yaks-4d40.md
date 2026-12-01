@@ -80,3 +80,9 @@ Decision: `Overlay::Edit` (not single-line) forwards the event unchanged to edtu
 *click-1*
 
 Decision: the headless script protocol has no mouse action, so the attached frame comes from a throwaway test calling `App::handle_mouse` then `toque::render_to_svg` (not committed). Committed tests use `handle_mouse` directly: viewer click + second click follows a link, click ends a selection, dir view click/open, dok editor click moves the text cursor.
+
+#### 2026-12-01T19:11:13Z
+
+*click-1 · kind: verify · result: pass*
+
+verify: `cargo test --workspace` -> PASS (exit 0)
