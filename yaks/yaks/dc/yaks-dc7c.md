@@ -86,3 +86,9 @@ moved: shaving -> shorn
 *stub-1 · kind: change*
 
 YAKS_DIR pointed at the leftover `.yaks` schema stub is now refused as "not a farm root", naming the real root, instead of giving migrate/pull advice.
+
+#### 2026-12-01T01:20:13Z
+
+*herd-unify · kind: landed · commit: 1487b0d0e4484d0dae6900e4e40caccf80e7ff4e · source: 27cf0acef91b20d7fbfb5bc9dea0d2e81367736e · branch: main*
+
+landed: [1487b0d0](https://github.com/joelgwebber/yaks/commit/1487b0d0e4484d0dae6900e4e40caccf80e7ff4e) yaks-dc7c: refuse YAKS_DIR at the schema stub as not a farm root, naming the real one
