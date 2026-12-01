@@ -7,6 +7,7 @@ priority: 3
 created: '2026-11-11T15:56:45Z'
 tags:
 - tui
+- keys
 ---
 
 Will keep a running list of keyboard tweaks in this family.
