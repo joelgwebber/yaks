@@ -5,6 +5,7 @@ status: hairy
 type: bug
 priority: 3
 created: '2026-11-15T05:06:19Z'
+parent: yaks-cdcb
 tags:
 - tui
 - edtui
