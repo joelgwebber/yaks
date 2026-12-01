@@ -142,7 +142,7 @@ The CLI gains what the lens gives it, through the same code:
 3. **The lens and one comparator**: `Lens` in the library, views as a table ([yaks-6905](/yaks/yaks/69/yaks-6905.md)), Sheds and Inbox as groupings, Due with regrows ([yaks-bdfb](/yaks/yaks/bd/yaks-bdfb.md)), the CLI's `--sort`/`--tree`/`--family`.
 4. **Trees of documents** ([yaks-0fa8](/yaks/yaks/0f/yaks-0fa8.md)) and **widening search** ([yaks-728e](/yaks/yaks/72/yaks-728e.md)), which need 3.
 5. **Rows** ([yaks-60ad](/yaks/yaks/60/yaks-60ad.md), [yaks-7ed9](/yaks/yaks/7e/yaks-7ed9.md)), easier once trees shorten document keys.
-6. **The picker** ([yaks-1b9e](/yaks/yaks/1b/yaks-1b9e.md), [yaks-4d69](/yaks/yaks/4d/yaks-4d69.md)), then code files with [yaks-a131](/yaks/yaks/a1/yaks-a131.md).
+6. **The picker**: [yaks-1b9e](/yaks/yaks/1b/yaks-1b9e.md) (attachments, directories, sheds; doks, sources and sessions already landed). Narrowing ([yaks-4d69](/yaks/yaks/4d/yaks-4d69.md)) is deferred out of this arc (Joel, 2026-12-01), with one constraint so it stays cheap later: the picker's candidates are a lens **scope** (kinds plus the query), ranked by the shared matcher and drawn with the shared row (section 5). Narrowing is then chips that edit that scope, not a picker-only filter. Code files follow with [yaks-a131](/yaks/yaks/a1/yaks-a131.md).
 7. **The property editor** ([yaks-befd](/yaks/yaks/be/yaks-befd.md)): editing rather than navigation, but it rests on the one field renderer; last.
 
 Docs for each step go to [yaks-8697](/yaks/yaks/86/yaks-8697.md)'s restructure as they land.
