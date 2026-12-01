@@ -68,3 +68,9 @@ Decision: one `App::page()` (rows, `Viewport`, width of the viewer, else the det
 *click-1*
 
 Decision: dir and commit views get `DirView::click(y)` / `CommitView::click(y)` (cursor to the row; true when already there, then the click runs the view's own `dir_enter` / `commit_enter`). Rejected: forcing them onto `LineNav` (they have no `DLine` rows; that is the navigation design's later step).
+
+#### 2026-12-01T18:59:37Z
+
+*click-1*
+
+Decision: `Overlay::Edit` (not single-line) forwards the event unchanged to edtui's `MouseEventHandler`, plus the wheel (edtui scrolls itself). No coordinate translation: unlike the block editor, this editor is rendered straight onto the frame. Rejected: also forwarding for single-line prompts (not asked; the form has its own path).
