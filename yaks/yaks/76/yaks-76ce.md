@@ -38,3 +38,10 @@ Scope, in the edtui fork (`github.com/joelgwebber/edtui`, branch `yaks-integrati
 Commit on a local branch off `yaks-integration`, with tests in edtui. Do NOT push: the yakherd asks Joel before publishing to the fork. Then show it works in yaks by pointing a scratch copy of the yaks checkout at the local clone, using a `[patch]` in a throwaway copy only: never in the real `Cargo.toml`.
 
 Evidence: the edtui commit and its tests; the yaks repro (search, edit so the next hit moves, `n` lands on the moved hit) as a test or a headless frame.
+
+#### 2026-12-01T20:00:55Z
+
+*edtui-1*
+
+Started 2026-12-01T20:00Z (`date -u`). Farm path: `/Users/joel/.local/share/yaks/farms/yaks-539d3edb/yaks/yaks/76/yaks-76ce.md`.
+Top-level: `/Users/joel/src/yaks/.delta/worktrees/mvqsw9kfgwk2/yaks`. edtui clone: `/tmp/edtui-1/edtui`, local branch `fix-search-after-edit` off `yaks-integration` (c49afd9).
