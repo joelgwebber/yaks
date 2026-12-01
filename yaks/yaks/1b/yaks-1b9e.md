@@ -56,3 +56,9 @@ Plan (read the code first):
 ![pick-mixed](yaks-1b9e/pick-mixed.svg "same frame, SVG")
 
 [pick-mixed](yaks-1b9e/pick-mixed.txt "same session, text frames (last is the mixed one)")
+
+#### 2026-12-01T20:55:20Z
+
+*pick-2*
+
+Milestone: implementation, tests, docs, frames done; running the full gate via yaks verify (background).
