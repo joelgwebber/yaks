@@ -5,7 +5,6 @@ status: dead
 type: bug
 priority: 3
 created: '2026-11-08T21:41:05Z'
-updated: '2026-11-27T02:09:44Z'
 ---
 
 Found importing a real record into a scratch farm (Hearth's design dok /doks/design/calcifer-import.md in the Hearth farm).

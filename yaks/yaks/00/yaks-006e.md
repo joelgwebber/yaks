@@ -5,7 +5,6 @@ status: shorn
 type: feature
 priority: 3
 created: '2026-09-21T20:03:01Z'
-updated: '2026-09-21T20:44:11Z'
 tags:
 - herds
 - cli

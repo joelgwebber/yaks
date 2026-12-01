@@ -5,7 +5,6 @@ status: shorn
 type: bug
 priority: 2
 created: '2026-09-08T22:46:23Z'
-updated: '2026-09-24T02:28:06Z'
 tags:
 - cli
 - git

@@ -5,7 +5,6 @@ status: hairy
 type: bug
 priority: 3
 created: '2026-11-22T23:51:14Z'
-updated: '2026-11-22T23:51:14Z'
 tags:
 - cli
 - doks

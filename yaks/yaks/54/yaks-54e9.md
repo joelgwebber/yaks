@@ -5,7 +5,6 @@ status: hairy
 type: feature
 priority: 2
 created: '2026-08-23T03:43:37Z'
-updated: '2026-11-30T18:22:12Z'
 tags:
 - cli
 ---

@@ -5,7 +5,6 @@ status: dead
 type: task
 priority: 4
 created: '2026-09-08T00:27:16Z'
-updated: '2026-09-08T00:28:28Z'
 ---
 
 #### 2026-09-08T00:27:24Z

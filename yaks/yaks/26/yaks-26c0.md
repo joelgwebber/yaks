@@ -5,7 +5,6 @@ status: shorn
 type: task
 priority: 2
 created: '2026-08-20T03:25:50Z'
-updated: '2026-08-20T22:39:23Z'
 tags:
 - rust
 - phase0

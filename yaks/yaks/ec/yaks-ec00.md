@@ -5,7 +5,6 @@ status: shaving
 type: task
 priority: 3
 created: '2026-11-01T16:44:44Z'
-updated: '2026-11-11T21:13:36Z'
 tags:
 - skills
 - agent

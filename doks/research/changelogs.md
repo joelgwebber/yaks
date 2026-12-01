@@ -8,12 +8,12 @@ tags:
 - release
 stale_after: P1Y
 sources:
-- sources/2026-11-21-9a1c601c-keep-a-changelog-110.md
-- sources/2026-11-21-435c0b83-changesets-a-detailed-explanation-and-adding-a.md
-- sources/2026-11-21-82ac39ee-towncrier-tutorial-and-check-command-2690.md
-- sources/2026-11-21-2cb3322d-reno-openstack-design-constraints-and-usage.md
-- sources/2026-11-21-2fffc71b-git-cliff-docs-and-conventional-commits-100.md
-- sources/2026-11-21-f66f0491-github-automatically-generated-release-notes.md
+- /sources/2026-11-21-9a1c601c-keep-a-changelog-110.md
+- /sources/2026-11-21-435c0b83-changesets-a-detailed-explanation-and-adding-a.md
+- /sources/2026-11-21-82ac39ee-towncrier-tutorial-and-check-command-2690.md
+- /sources/2026-11-21-2cb3322d-reno-openstack-design-constraints-and-usage.md
+- /sources/2026-11-21-2fffc71b-git-cliff-docs-and-conventional-commits-100.md
+- /sources/2026-11-21-f66f0491-github-automatically-generated-release-notes.md
 description: Survey of changelog tools (Keep a Changelog, Changesets, towncrier, reno, git-cliff, GitHub release notes), this repo release history and an LFS-at-commit probe; read before changing how yaks records or generates release notes
 ---
 

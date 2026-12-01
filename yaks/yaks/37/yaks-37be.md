@@ -5,7 +5,6 @@ status: shorn
 type: feature
 priority: 2
 created: '2026-08-24T22:11:59Z'
-updated: '2026-08-25T03:52:21Z'
 parent: yaks-6099
 tags:
 - ui

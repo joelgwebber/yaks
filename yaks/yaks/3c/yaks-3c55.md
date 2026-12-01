@@ -5,7 +5,6 @@ status: hairy
 type: task
 priority: 3
 created: '2026-11-25T04:22:34Z'
-updated: '2026-11-25T04:22:34Z'
 tags:
 - skills
 source: 'feedback-to-yaks:fullstorydev/surveyor#2026-11-24: say in the skills that feedback is always welcome'

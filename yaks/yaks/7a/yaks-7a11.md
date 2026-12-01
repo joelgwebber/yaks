@@ -5,7 +5,6 @@ status: shorn
 type: bug
 priority: 2
 created: '2026-10-31T15:18:27Z'
-updated: '2026-10-31T17:24:18Z'
 parent: yaks-039b
 tags:
 - git

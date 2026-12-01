@@ -5,7 +5,6 @@ status: shorn
 type: bug
 priority: 2
 created: '2026-11-27T02:09:09Z'
-updated: '2026-11-29T21:44:05Z'
 parent: yaks-7e32
 depends_on:
 - yaks-3b08

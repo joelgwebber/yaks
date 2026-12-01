@@ -5,7 +5,6 @@ status: hairy
 type: task
 priority: 3
 created: '2026-11-09T15:37:41Z'
-updated: '2026-11-09T19:23:26Z'
 tags:
 - skills
 ---

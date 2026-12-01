@@ -5,7 +5,6 @@ status: shorn
 type: feature
 priority: 3
 created: '2026-11-08T22:04:33Z'
-updated: '2026-11-18T00:54:23Z'
 parent: yaks-4cfe
 depends_on:
 - yaks-e83f

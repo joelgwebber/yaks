@@ -5,7 +5,6 @@ status: shorn
 type: bug
 priority: 3
 created: '2026-08-29T17:28:43Z'
-updated: '2026-10-03T14:44:19Z'
 ---
 
 The vim 'J' affordance tacks one line onto the previous, but doesn't leave whitespace, as is the default in vim, and the appropriate norm for this kind of text.

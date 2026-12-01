@@ -5,7 +5,6 @@ status: shorn
 type: task
 priority: 3
 created: '2026-08-29T22:27:42Z'
-updated: '2026-10-27T01:20:39Z'
 ---
 
 The README just tells you to clone the yaks repo and manually copy the skills. Two paths:

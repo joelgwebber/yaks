@@ -5,7 +5,6 @@ status: hairy
 type: feature
 priority: 3
 created: '2026-11-21T21:21:00Z'
-updated: '2026-11-21T21:21:00Z'
 parent: yaks-64c4
 depends_on:
 - yaks-045c

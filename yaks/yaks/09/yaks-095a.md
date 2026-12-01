@@ -5,7 +5,6 @@ status: shorn
 type: bug
 priority: 3
 created: '2026-09-23T01:53:59Z'
-updated: '2026-09-23T02:29:27Z'
 ---
 
 When it copies yaks into the target farm, it should also update the config to include the new herd.

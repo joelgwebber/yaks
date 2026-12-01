@@ -5,7 +5,6 @@ status: shorn
 type: feature
 priority: 2
 created: '2026-11-17T21:41:18Z'
-updated: '2026-11-17T22:20:48Z'
 parent: yaks-0229
 tags:
 - cli

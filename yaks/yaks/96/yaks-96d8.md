@@ -5,7 +5,6 @@ status: shorn
 type: task
 priority: 2
 created: '2026-11-03T22:40:30Z'
-updated: '2026-11-11T20:00:41Z'
 tags:
 - research
 - design

@@ -5,7 +5,6 @@ status: shorn
 type: task
 priority: 2
 created: '2026-09-23T02:39:52Z'
-updated: '2026-10-27T01:20:33Z'
 ---
 
 Make skill installation braindead simple and hard to screw up.

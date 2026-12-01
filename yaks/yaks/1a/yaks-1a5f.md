@@ -5,7 +5,6 @@ status: shorn
 type: task
 priority: 3
 created: '2026-11-07T18:24:51Z'
-updated: '2026-11-08T00:55:26Z'
 tags:
 - tui
 - docs

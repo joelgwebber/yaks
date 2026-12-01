@@ -7,7 +7,7 @@ tags:
 - design
 description: What the No AI Slop manifesto asks of a tool like yaks, where yaks already does it, where it falls short (review, authorship, reader cost, outcome measures), and proposals; read before changing review, attribution or note conventions.
 sources:
-- sources/2026-11-21-7a2e5a46-no-ai-slop-a-manifesto-aie-code-summit-2026.md
+- /sources/2026-11-21-7a2e5a46-no-ai-slop-a-manifesto-aie-code-summit-2026.md
 stale_after: P6M
 ---
 

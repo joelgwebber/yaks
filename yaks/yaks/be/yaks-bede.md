@@ -5,7 +5,6 @@ status: shorn
 type: bug
 priority: 3
 created: '2026-11-11T14:23:17Z'
-updated: '2026-11-14T12:01:05Z'
 parent: yaks-1151
 tags:
 - tui

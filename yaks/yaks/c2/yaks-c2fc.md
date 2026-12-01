@@ -5,7 +5,6 @@ status: shorn
 type: task
 priority: 3
 created: '2026-11-03T14:21:52Z'
-updated: '2026-11-03T14:30:08Z'
 parent: yaks-ec00
 tags:
 - skills

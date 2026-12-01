@@ -5,7 +5,6 @@ status: shorn
 type: bug
 priority: 3
 created: '2026-11-10T19:11:25Z'
-updated: '2026-11-10T21:45:25Z'
 tags:
 - perf
 - tui

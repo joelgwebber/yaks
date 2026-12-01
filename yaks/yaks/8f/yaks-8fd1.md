@@ -5,7 +5,6 @@ status: shorn
 type: feature
 priority: 3
 created: '2026-11-04T01:14:21Z'
-updated: '2026-11-08T01:25:07Z'
 depends_on:
 - yaks-4f4d
 tags:

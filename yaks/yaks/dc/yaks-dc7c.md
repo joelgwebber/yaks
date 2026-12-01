@@ -5,7 +5,6 @@ status: hairy
 type: bug
 priority: 3
 created: '2026-11-25T04:22:33Z'
-updated: '2026-11-25T04:22:33Z'
 tags:
 - cli
 - skills

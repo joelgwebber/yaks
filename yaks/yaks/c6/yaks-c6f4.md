@@ -5,7 +5,6 @@ status: dead
 type: task
 priority: 4
 created: '2026-08-26T12:53:40Z'
-updated: '2026-10-17T18:01:25Z'
 parent: yaks-faf5
 depends_on:
 - yaks-92e5

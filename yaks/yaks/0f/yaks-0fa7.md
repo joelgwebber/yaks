@@ -5,7 +5,6 @@ status: hairy
 type: feature
 priority: 2
 created: '2026-11-06T21:36:36Z'
-updated: '2026-11-30T01:30:07Z'
 parent: yaks-7e32
 tags:
 - cli

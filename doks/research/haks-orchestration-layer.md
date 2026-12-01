@@ -6,7 +6,7 @@ tags:
 - design
 - agent
 sources:
-- sources/2026-11-03-81364278-summary-of-clints-haks-implementation-thread.md
+- /sources/2026-11-03-81364278-summary-of-clints-haks-implementation-thread.md
 ---
 
 # Haks: an orchestration layer over yaks

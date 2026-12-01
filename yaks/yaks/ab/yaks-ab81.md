@@ -5,7 +5,6 @@ status: shorn
 type: task
 priority: 2
 created: '2026-11-01T22:53:27Z'
-updated: '2026-11-18T15:00:35Z'
 tags:
 - agent
 - cli

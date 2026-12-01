@@ -5,7 +5,6 @@ status: dead
 type: bug
 priority: 2
 created: '2026-11-02T03:01:25Z'
-updated: '2026-11-04T22:13:14Z'
 parent: yaks-44b3
 tags:
 - cli

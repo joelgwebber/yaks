@@ -5,7 +5,6 @@ status: shorn
 type: idea
 priority: 3
 created: '2026-09-10T23:45:35Z'
-updated: '2026-11-04T01:14:33Z'
 tags:
 - meta
 ---

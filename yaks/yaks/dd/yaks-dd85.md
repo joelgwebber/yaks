@@ -5,7 +5,6 @@ status: shorn
 type: task
 priority: 3
 created: '2026-09-22T00:40:20Z'
-updated: '2026-09-22T00:42:47Z'
 tags:
 - skills
 - docs

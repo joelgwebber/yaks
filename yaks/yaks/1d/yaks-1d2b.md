@@ -5,7 +5,6 @@ status: shorn
 type: bug
 priority: 3
 created: '2026-11-18T23:29:05Z'
-updated: '2026-11-21T22:31:12Z'
 tags:
 - links
 - doks

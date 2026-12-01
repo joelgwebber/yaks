@@ -5,7 +5,6 @@ status: shorn
 type: task
 priority: 3
 created: '2026-11-08T16:24:07Z'
-updated: '2026-11-10T18:02:45Z'
 parent: yaks-1c89
 tags:
 - design

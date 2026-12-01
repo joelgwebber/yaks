@@ -5,7 +5,6 @@ status: shorn
 type: task
 priority: 2
 created: '2026-11-17T21:15:46Z'
-updated: '2026-11-18T00:54:25Z'
 tags:
 - doks
 ---

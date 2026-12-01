@@ -5,7 +5,6 @@ status: hairy
 type: task
 priority: 3
 created: '2026-11-25T04:24:45Z'
-updated: '2026-11-25T04:24:45Z'
 tags:
 - skills
 - agent

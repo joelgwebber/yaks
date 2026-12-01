@@ -10,20 +10,20 @@ tags:
 - crdt
 stale_after: P3M
 sources:
-- sources/2026-11-16-0df8e0eb-delta-cli-product-page-bring-delta-to-the-agent.md
-- sources/2026-11-16-26496fb6-deltadb-the-future-of-version-control-conrad.md
-- sources/2026-11-16-34edbef8-syntax-1029-transcript-the-workflow-of-the.md
-- sources/2026-11-16-59d16db8-delta-docs-data-storage-deletion.md
-- sources/2026-11-16-5b177191-zed-industriesdelta-claude-readme-agpl-30-claude.md
-- sources/2026-11-16-662a0d4c-hacker-news-thread-zed-staff-on-self-hosting.md
-- sources/2026-11-16-737a30ca-delta-public-roadmap-as-of-2026-11.md
-- sources/2026-11-16-740faeed-delta-docs-delta-git.md
-- sources/2026-11-16-985aa32d-delta-docs-build-a-coding-agent-plugin-cli.md
-- sources/2026-11-16-a35b9190-software-is-made-between-commits-sobo-zed-blog.md
-- sources/2026-11-16-b7f89c23-building-fine-grained-version-control-for-agents.md
-- sources/2026-11-16-cea6b808-sequoia-backs-zeds-vision-for-collaborative.md
-- sources/2026-11-16-e5d7f476-deltadb-product-page-deltadev-zed-industries.md
-- sources/2026-11-16-f2ff0795-delta-docs-get-started-with-delta-cli.md
+- /sources/2026-11-16-0df8e0eb-delta-cli-product-page-bring-delta-to-the-agent.md
+- /sources/2026-11-16-26496fb6-deltadb-the-future-of-version-control-conrad.md
+- /sources/2026-11-16-34edbef8-syntax-1029-transcript-the-workflow-of-the.md
+- /sources/2026-11-16-59d16db8-delta-docs-data-storage-deletion.md
+- /sources/2026-11-16-5b177191-zed-industriesdelta-claude-readme-agpl-30-claude.md
+- /sources/2026-11-16-662a0d4c-hacker-news-thread-zed-staff-on-self-hosting.md
+- /sources/2026-11-16-737a30ca-delta-public-roadmap-as-of-2026-11.md
+- /sources/2026-11-16-740faeed-delta-docs-delta-git.md
+- /sources/2026-11-16-985aa32d-delta-docs-build-a-coding-agent-plugin-cli.md
+- /sources/2026-11-16-a35b9190-software-is-made-between-commits-sobo-zed-blog.md
+- /sources/2026-11-16-b7f89c23-building-fine-grained-version-control-for-agents.md
+- /sources/2026-11-16-cea6b808-sequoia-backs-zeds-vision-for-collaborative.md
+- /sources/2026-11-16-e5d7f476-deltadb-product-page-deltadev-zed-industries.md
+- /sources/2026-11-16-f2ff0795-delta-docs-get-started-with-delta-cli.md
 description: What DeltaDB (the CRDT version control under Zed's Delta) is, what infrastructure it runs on, what is open source (only the AGPL Claude plugin), and why it is not yet a store or sync layer for a farm; read before considering CRDT or live sync for yaks.
 ---
 

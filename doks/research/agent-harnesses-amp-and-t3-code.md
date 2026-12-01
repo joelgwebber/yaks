@@ -6,14 +6,14 @@ tags:
 - agent
 stale_after: P3M
 sources:
-- sources/2026-11-05-a5b10867-amp-ampcodecom-landing-page-with-the-a-day-in.md
-- sources/2026-11-05-404a8e9d-t3-code-t3codes-landing-page.md
-- sources/2026-11-05-1fecf49b-thorsten-ball-how-i-work-with-agents-x-article.md
-- sources/2026-11-05-40f53e77-joseph-cox-tweet-proton-ctos-ai-manifesto.md
-- sources/2026-11-05-8323537b-proton-engineering-manifesto-page-1-of-3.md
-- sources/2026-11-05-0272f64e-proton-engineering-manifesto-page-2-of-3.md
-- sources/2026-11-05-c1c81752-proton-engineering-manifesto-page-3-of-3.md
-- sources/2026-11-05-c2c88d91-404-media-manifestos-fear-and-loser-thinking.md
+- /sources/2026-11-05-a5b10867-amp-ampcodecom-landing-page-with-the-a-day-in.md
+- /sources/2026-11-05-404a8e9d-t3-code-t3codes-landing-page.md
+- /sources/2026-11-05-1fecf49b-thorsten-ball-how-i-work-with-agents-x-article.md
+- /sources/2026-11-05-40f53e77-joseph-cox-tweet-proton-ctos-ai-manifesto.md
+- /sources/2026-11-05-8323537b-proton-engineering-manifesto-page-1-of-3.md
+- /sources/2026-11-05-0272f64e-proton-engineering-manifesto-page-2-of-3.md
+- /sources/2026-11-05-c1c81752-proton-engineering-manifesto-page-3-of-3.md
+- /sources/2026-11-05-c2c88d91-404-media-manifestos-fear-and-loser-thinking.md
 ---
 
 # Agent harnesses: Amp, T3 Code, and two views of how people work with agents

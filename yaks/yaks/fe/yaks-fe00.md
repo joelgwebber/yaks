@@ -5,7 +5,6 @@ status: shorn
 type: bug
 priority: 3
 created: '2026-08-28T03:55:07Z'
-updated: '2026-08-28T04:28:30Z'
 tags:
 - ui
 ---

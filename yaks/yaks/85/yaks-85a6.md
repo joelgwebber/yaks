@@ -5,7 +5,6 @@ status: shorn
 type: feature
 priority: 3
 created: '2026-11-06T21:28:20Z'
-updated: '2026-11-07T15:48:13Z'
 parent: yaks-3f35
 tags:
 - tui

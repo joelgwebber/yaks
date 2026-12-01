@@ -5,7 +5,6 @@ status: shorn
 type: bug
 priority: 3
 created: '2026-11-03T12:22:51Z'
-updated: '2026-11-05T05:33:38Z'
 parent: yaks-f677
 depends_on:
 - yaks-7058

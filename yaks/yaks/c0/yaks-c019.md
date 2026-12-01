@@ -5,7 +5,6 @@ status: shorn
 type: chore
 priority: 2
 created: '2026-11-23T00:16:34Z'
-updated: '2026-11-23T00:19:07Z'
 parent: yaks-e387
 tags:
 - release

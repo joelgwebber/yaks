@@ -5,7 +5,6 @@ status: shorn
 type: bug
 priority: 3
 created: '2026-08-23T14:38:59Z'
-updated: '2026-11-03T05:52:28Z'
 tags:
 - search
 - tui

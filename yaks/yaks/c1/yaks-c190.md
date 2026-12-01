@@ -5,7 +5,6 @@ status: shorn
 type: chore
 priority: 4
 created: '2026-11-04T17:23:24Z'
-updated: '2026-11-04T20:03:45Z'
 parent: yaks-dedc
 depends_on:
 - yaks-d19c

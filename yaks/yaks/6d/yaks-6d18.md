@@ -5,7 +5,6 @@ status: shorn
 type: bug
 priority: 3
 created: '2026-11-30T20:38:49Z'
-updated: '2026-12-01T00:10:18Z'
 parent: yaks-9bcd
 tags:
 - tests

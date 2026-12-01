@@ -5,7 +5,6 @@ status: shorn
 type: task
 priority: 3
 created: '2026-08-22T03:44:55Z'
-updated: '2026-08-22T15:49:16Z'
 parent: yaks-0a93
 tags:
 - rust

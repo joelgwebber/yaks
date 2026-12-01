@@ -5,7 +5,6 @@ status: dead
 type: task
 priority: 3
 created: '2026-09-24T01:30:48Z'
-updated: '2026-11-18T22:42:45Z'
 parent: yaks-64c4
 tags:
 - tui

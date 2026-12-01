@@ -7,10 +7,10 @@ tags:
 - agent
 stale_after: P3M
 sources:
-- sources/2026-11-05-04642f1f-yass-yet-another-spec-system-donjaimeyass-repo.md
-- sources/2026-11-07-611eab26-yass-playbooks-the-six-yass-agent-skills.md
-- sources/2026-11-05-ab6fc4f7-youtube-metadata-deeplearningai-spec-driven.md
-- sources/2026-11-05-9bfc1964-geminis-summary-of-the-spec-driven-development.md
+- /sources/2026-11-05-04642f1f-yass-yet-another-spec-system-donjaimeyass-repo.md
+- /sources/2026-11-07-611eab26-yass-playbooks-the-six-yass-agent-skills.md
+- /sources/2026-11-05-ab6fc4f7-youtube-metadata-deeplearningai-spec-driven.md
+- /sources/2026-11-05-9bfc1964-geminis-summary-of-the-spec-driven-development.md
 ---
 
 # Spec-driven development: YASS and the DeepLearning.AI course

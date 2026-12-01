@@ -5,7 +5,6 @@ status: shorn
 type: task
 priority: 2
 created: '2026-11-10T17:53:07Z'
-updated: '2026-11-10T17:53:57Z'
 tags:
 - meta
 verify: cargo fmt --check

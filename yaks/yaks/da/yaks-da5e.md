@@ -5,7 +5,6 @@ status: shorn
 type: feature
 priority: 2
 created: '2026-10-17T14:13:34Z'
-updated: '2026-10-17T18:28:57Z'
 parent: yaks-faf5
 tags:
 - markdown

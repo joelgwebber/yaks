@@ -5,7 +5,6 @@ status: hairy
 type: design
 priority: 2
 created: '2026-11-25T04:24:45Z'
-updated: '2026-11-25T04:24:45Z'
 tags:
 - cli
 - design

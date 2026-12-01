@@ -5,7 +5,6 @@ status: shorn
 type: feature
 priority: 3
 created: '2026-11-01T18:52:36Z'
-updated: '2026-11-27T02:39:49Z'
 tags:
 - design
 - doks

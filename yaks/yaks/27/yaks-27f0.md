@@ -5,7 +5,6 @@ status: shorn
 type: task
 priority: 2
 created: '2026-09-11T01:39:46Z'
-updated: '2026-09-11T01:51:09Z'
 tags:
 - meta
 - skills

@@ -5,7 +5,6 @@ status: hairy
 type: feature
 priority: 2
 created: '2026-11-25T04:24:42Z'
-updated: '2026-11-25T04:24:42Z'
 tags:
 - cli
 - agent

@@ -5,7 +5,6 @@ status: hairy
 type: idea
 priority: 3
 created: '2026-10-17T14:15:05Z'
-updated: '2026-10-17T19:55:43Z'
 ---
 
 Maybe a little too much, but I do find myself wanting to add things like:

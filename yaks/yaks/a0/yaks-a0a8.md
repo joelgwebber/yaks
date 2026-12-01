@@ -5,7 +5,6 @@ status: shorn
 type: task
 priority: 2
 created: '2026-09-13T22:39:42Z'
-updated: '2026-11-22T00:10:31Z'
 tags:
 - release
 verify: cargo test --workspace

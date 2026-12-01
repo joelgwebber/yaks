@@ -5,7 +5,6 @@ status: shorn
 type: feature
 priority: 2
 created: '2026-11-18T22:42:30Z'
-updated: '2026-11-18T22:48:32Z'
 tags:
 - tui
 - git

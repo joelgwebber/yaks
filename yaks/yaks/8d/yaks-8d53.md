@@ -5,7 +5,6 @@ status: shorn
 type: task
 priority: 3
 created: '2026-08-23T03:43:20Z'
-updated: '2026-11-30T18:22:13Z'
 parent: yaks-da00
 tags:
 - cli

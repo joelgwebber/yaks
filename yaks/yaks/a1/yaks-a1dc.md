@@ -5,7 +5,6 @@ status: hairy
 type: idea
 priority: 2
 created: '2026-11-21T16:25:12Z'
-updated: '2026-11-21T16:25:21Z'
 tags:
 - design
 - skills

@@ -5,7 +5,6 @@ status: shorn
 type: bug
 priority: 2
 created: '2026-09-05T03:18:30Z'
-updated: '2026-09-05T03:23:19Z'
 parent: yaks-2ebe
 tags:
 - ui

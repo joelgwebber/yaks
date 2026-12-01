@@ -5,7 +5,6 @@ status: shorn
 type: feature
 priority: 3
 created: '2026-11-09T19:43:01Z'
-updated: '2026-11-10T18:45:55Z'
 tags:
 - skills
 ---

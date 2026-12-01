@@ -5,7 +5,6 @@ status: shorn
 type: bug
 priority: 3
 created: '2026-11-08T22:23:02Z'
-updated: '2026-11-17T22:28:07Z'
 parent: yaks-4cfe
 tags:
 - doks

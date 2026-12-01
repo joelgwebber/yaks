@@ -5,7 +5,6 @@ status: hairy
 type: feature
 priority: 3
 created: '2026-11-03T03:48:19Z'
-updated: '2026-11-03T03:48:19Z'
 tags:
 - tui
 ---

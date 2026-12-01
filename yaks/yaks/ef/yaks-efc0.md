@@ -5,7 +5,6 @@ status: shorn
 type: task
 priority: 3
 created: '2026-11-03T14:25:00Z'
-updated: '2026-11-03T21:40:29Z'
 parent: yaks-f677
 tags:
 - sheds

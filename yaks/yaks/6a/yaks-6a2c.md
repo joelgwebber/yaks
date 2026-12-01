@@ -5,7 +5,6 @@ status: hairy
 type: task
 priority: 2
 created: '2026-11-25T04:22:18Z'
-updated: '2026-11-25T04:22:18Z'
 tags:
 - skills
 source: 'feedback-to-yaks:cowpaths/joel#2026-11-24: the skills don''t say when a yak whose code is in a PR is done, or to record the PR in `prs:`'

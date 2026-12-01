@@ -5,7 +5,6 @@ status: shorn
 type: task
 priority: 3
 created: '2026-11-22T00:12:59Z'
-updated: '2026-11-22T23:24:18Z'
 tags:
 - perf
 - release

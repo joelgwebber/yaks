@@ -5,7 +5,6 @@ status: shaving
 type: task
 priority: 2
 created: '2026-11-06T21:36:14Z'
-updated: '2026-11-07T15:48:14Z'
 parent: yaks-1c89
 tags:
 - doks

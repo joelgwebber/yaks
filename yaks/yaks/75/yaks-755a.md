@@ -5,7 +5,6 @@ status: hairy
 type: bug
 priority: 3
 created: '2026-11-30T05:40:27Z'
-updated: '2026-11-30T05:40:27Z'
 tags:
 - tui
 - toque

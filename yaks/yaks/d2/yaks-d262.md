@@ -5,7 +5,6 @@ status: hairy
 type: task
 priority: 3
 created: '2026-11-04T22:31:40Z'
-updated: '2026-11-06T22:48:03Z'
 depends_on:
 - yaks-7058,yaks-bcd4,yaks-1ebf
 tags:

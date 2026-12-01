@@ -5,7 +5,6 @@ status: shorn
 type: idea
 priority: 2
 created: '2026-11-17T21:16:47Z'
-updated: '2026-11-18T00:06:15Z'
 parent: yaks-4cfe
 tags:
 - doks

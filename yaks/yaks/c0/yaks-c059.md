@@ -5,7 +5,6 @@ status: hairy
 type: idea
 priority: 4
 created: '2026-11-21T21:21:01Z'
-updated: '2026-11-21T21:21:01Z'
 parent: yaks-64c4
 tags:
 - doks

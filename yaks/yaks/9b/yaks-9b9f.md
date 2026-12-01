@@ -5,7 +5,6 @@ status: dead
 type: bug
 priority: 3
 created: '2026-10-31T15:05:05Z'
-updated: '2026-10-31T16:52:21Z'
 parent: yaks-d3ad
 tags:
 - sheds

@@ -5,7 +5,6 @@ status: hairy
 type: task
 priority: 3
 created: '2026-11-10T17:57:09Z'
-updated: '2026-11-10T18:45:05Z'
 tags:
 - meta
 due: 2026-11-11

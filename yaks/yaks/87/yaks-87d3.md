@@ -5,7 +5,6 @@ status: shorn
 type: feature
 priority: 2
 created: '2026-11-06T01:23:16Z'
-updated: '2026-11-06T01:32:35Z'
 tags:
 - doks
 - cli

@@ -5,7 +5,6 @@ status: shorn
 type: task
 priority: 3
 created: '2026-10-27T13:02:35Z'
-updated: '2026-11-30T05:34:49Z'
 parent: yaks-fe9b
 tags:
 - tui

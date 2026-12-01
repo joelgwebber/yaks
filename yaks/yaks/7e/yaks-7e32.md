@@ -5,7 +5,6 @@ status: shaving
 type: design
 priority: 2
 created: '2026-11-27T02:09:06Z'
-updated: '2026-11-30T20:38:51Z'
 tags:
 - design
 - doks

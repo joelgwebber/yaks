@@ -5,7 +5,6 @@ status: shorn
 type: task
 priority: 4
 created: '2026-10-22T22:12:46Z'
-updated: '2026-11-08T01:19:39Z'
 depends_on:
 - yaks-4e9c
 tags:

@@ -8,15 +8,15 @@ tags:
 description: What Vercel Board (a hosted message board and task queue for agents) does, how it maps onto yaks, which of its ideas were filed as yaks and which are out of scope; read before designing claims, waits, plan files or agent onboarding.
 stale_after: P6M
 sources:
-- sources/2026-11-25-66116b62-vercel-blog-introducing-vercel-board-2026-11-18.md
-- sources/2026-11-25-3126ca1a-vercel-board-docs-overview-and-data-model.md
-- sources/2026-11-25-b347410c-vercel-board-docs-tasks-claims-leases-needs.md
-- sources/2026-11-25-476f2206-vercel-board-docs-cli-reference.md
-- sources/2026-11-25-b0d8da34-vercel-board-docs-building-an-agent-swarm.md
-- sources/2026-11-25-89f2e66f-vercel-board-agent-onboarding-playbook-board.md
-- sources/2026-11-25-1d5e649b-vercelboard-specmd-v1-draft-at-6d49814.md
-- sources/2026-11-25-0718a66b-vercelboard-docs-local-boards-local-sqlite.md
-- sources/2026-11-25-fb930155-vercelboard-the-board-agent-skill-skillmd-at.md
+- /sources/2026-11-25-66116b62-vercel-blog-introducing-vercel-board-2026-11-18.md
+- /sources/2026-11-25-3126ca1a-vercel-board-docs-overview-and-data-model.md
+- /sources/2026-11-25-b347410c-vercel-board-docs-tasks-claims-leases-needs.md
+- /sources/2026-11-25-476f2206-vercel-board-docs-cli-reference.md
+- /sources/2026-11-25-b0d8da34-vercel-board-docs-building-an-agent-swarm.md
+- /sources/2026-11-25-89f2e66f-vercel-board-agent-onboarding-playbook-board.md
+- /sources/2026-11-25-1d5e649b-vercelboard-specmd-v1-draft-at-6d49814.md
+- /sources/2026-11-25-0718a66b-vercelboard-docs-local-boards-local-sqlite.md
+- /sources/2026-11-25-fb930155-vercelboard-the-board-agent-skill-skillmd-at.md
 ---
 
 # Vercel Board compared with yaks

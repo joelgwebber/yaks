@@ -5,7 +5,6 @@ status: shorn
 type: task
 priority: 2
 created: '2026-11-17T23:31:25Z'
-updated: '2026-11-18T00:02:03Z'
 parent: yaks-e83f
 tags:
 - doks

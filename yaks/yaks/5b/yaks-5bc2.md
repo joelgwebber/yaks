@@ -5,7 +5,6 @@ status: hairy
 type: idea
 priority: 4
 created: '2026-11-14T18:04:22Z'
-updated: '2026-11-14T18:04:22Z'
 tags:
 - config
 - cli

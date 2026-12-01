@@ -5,7 +5,6 @@ status: shorn
 type: task
 priority: 2
 created: '2026-08-20T22:31:13Z'
-updated: '2026-08-20T22:37:42Z'
 tags:
 - rust
 - ui

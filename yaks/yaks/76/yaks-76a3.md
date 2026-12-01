@@ -5,7 +5,6 @@ status: hairy
 type: chore
 priority: 3
 created: '2026-11-07T15:58:17Z'
-updated: '2026-11-18T14:43:00Z'
 tags:
 - cli
 ---

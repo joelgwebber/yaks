@@ -5,7 +5,6 @@ status: shorn
 type: task
 priority: 2
 created: '2026-11-11T21:53:55Z'
-updated: '2026-11-11T22:39:28Z'
 parent: yaks-1151
 tags:
 - links

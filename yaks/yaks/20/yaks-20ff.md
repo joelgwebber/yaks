@@ -5,7 +5,6 @@ status: hairy
 type: task
 priority: 3
 created: '2026-11-10T17:57:10Z'
-updated: '2026-11-24T05:03:54Z'
 tags:
 - meta
 needs: agent

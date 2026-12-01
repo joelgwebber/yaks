@@ -5,7 +5,6 @@ status: shorn
 type: bug
 priority: 2
 created: '2026-11-01T01:10:22Z'
-updated: '2026-11-01T16:17:57Z'
 tags:
 - delta
 - cli

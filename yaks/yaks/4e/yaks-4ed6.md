@@ -5,7 +5,6 @@ status: hairy
 type: bug
 priority: 3
 created: '2026-11-22T17:26:33Z'
-updated: '2026-11-22T17:26:33Z'
 tags:
 - git
 - agent

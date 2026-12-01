@@ -5,7 +5,6 @@ status: hairy
 type: idea
 priority: 3
 created: '2026-11-25T04:31:49Z'
-updated: '2026-11-25T04:31:49Z'
 tags:
 - skills
 - eval

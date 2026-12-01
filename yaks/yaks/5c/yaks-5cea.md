@@ -5,7 +5,6 @@ status: dead
 type: bug
 priority: 2
 created: '2026-10-13T21:21:42Z'
-updated: '2026-10-19T04:26:22Z'
 tags:
 - sheds
 - cli

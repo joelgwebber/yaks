@@ -5,7 +5,6 @@ status: hairy
 type: task
 priority: 2
 created: '2026-11-25T04:22:19Z'
-updated: '2026-11-25T04:22:19Z'
 tags:
 - skills
 source: 'feedback-to-yaks:fullstorydev/surveyor#2026-11-24: commits that reach origin in the background look like someone else''s push'

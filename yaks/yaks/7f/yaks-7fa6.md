@@ -5,7 +5,6 @@ status: shorn
 type: epic
 priority: 2
 created: '2026-11-04T22:30:49Z'
-updated: '2026-11-05T04:42:41Z'
 tags:
 - design
 - cli

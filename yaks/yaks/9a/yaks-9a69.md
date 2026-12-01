@@ -5,7 +5,6 @@ status: dead
 type: task
 priority: 4
 created: '2026-08-20T03:25:50Z'
-updated: '2026-10-05T22:35:07Z'
 tags:
 - rust
 - phase4

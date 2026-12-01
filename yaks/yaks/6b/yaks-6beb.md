@@ -5,7 +5,6 @@ status: dead
 type: task
 priority: 4
 created: '2026-10-10T15:44:44Z'
-updated: '2026-10-31T16:52:21Z'
 parent: yaks-d3ad
 tags:
 - cli

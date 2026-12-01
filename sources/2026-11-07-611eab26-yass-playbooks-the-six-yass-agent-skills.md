@@ -5,7 +5,7 @@ description: Saved copy of https://github.com/donjaime/yass/tree/1516c8d6439bd66
 media_type: inode/directory
 size: 29826
 sha256: 611eab265e4acd2b0a7dfeb455680bef809b82936d611c0468d86465e07c39ec
-part_of: sources/2026-11-05-04642f1f-yass-yet-another-spec-system-donjaimeyass-repo.md
+part_of: /sources/2026-11-05-04642f1f-yass-yet-another-spec-system-donjaimeyass-repo.md
 sources:
   - id: web
     resource: https://github.com/donjaime/yass/tree/1516c8d6439bd663abaa9c2873394c968da5276f/kit/.agents/skills

@@ -5,7 +5,6 @@ status: shorn
 type: idea
 priority: 4
 created: '2026-11-14T17:52:03Z'
-updated: '2026-11-14T22:37:50Z'
 parent: yaks-1151
 tags:
 - links

@@ -5,7 +5,6 @@ status: shorn
 type: task
 priority: 3
 created: '2026-11-25T04:31:33Z'
-updated: '2026-11-25T04:32:37Z'
 tags:
 - research
 - agent

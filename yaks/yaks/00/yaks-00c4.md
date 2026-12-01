@@ -5,7 +5,6 @@ status: hairy
 type: feature
 priority: 3
 created: '2026-08-27T16:30:57Z'
-updated: '2026-10-27T01:15:02Z'
 ---
 
 Both for CLI and in a TUI shortcut -- given an upstream issue URL, auto-create a yak from it.

@@ -5,7 +5,6 @@ status: shorn
 type: chore
 priority: 3
 created: '2026-09-24T02:30:23Z'
-updated: '2026-11-22T00:10:33Z'
 verify: cargo test --workspace
 ---
 

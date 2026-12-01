@@ -5,7 +5,6 @@ status: shorn
 type: bug
 priority: 2
 created: '2026-11-07T00:04:53Z'
-updated: '2026-11-10T22:03:36Z'
 tags:
 - cli
 ---

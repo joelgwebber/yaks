@@ -5,7 +5,6 @@ status: shorn
 type: task
 priority: 2
 created: '2026-08-30T19:34:21Z'
-updated: '2026-08-30T20:51:51Z'
 parent: yaks-3901
 tags:
 - agent

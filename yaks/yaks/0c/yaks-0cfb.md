@@ -5,7 +5,6 @@ status: dead
 type: chore
 priority: 3
 created: '2026-10-31T17:12:34Z'
-updated: '2026-11-22T16:40:59Z'
 tags:
 - docs
 - tui

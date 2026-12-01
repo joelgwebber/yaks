@@ -5,7 +5,6 @@ status: shorn
 type: feature
 priority: 3
 created: '2026-08-23T02:49:59Z'
-updated: '2026-11-30T04:10:24Z'
 parent: yaks-23c9
 tags:
 - search

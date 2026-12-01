@@ -5,7 +5,6 @@ status: shorn
 type: idea
 priority: 3
 created: '2026-11-01T18:53:14Z'
-updated: '2026-11-04T20:03:41Z'
 parent: yaks-44b3
 depends_on:
 - yaks-1f34

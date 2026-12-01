@@ -5,7 +5,6 @@ status: shorn
 type: task
 priority: 3
 created: '2026-11-06T04:28:32Z'
-updated: '2026-11-06T23:47:20Z'
 parent: yaks-fcdc
 tags:
 - cli

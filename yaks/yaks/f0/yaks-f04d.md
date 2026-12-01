@@ -5,7 +5,6 @@ status: shorn
 type: feature
 priority: 3
 created: '2026-08-26T13:20:21Z'
-updated: '2026-11-10T22:03:46Z'
 tags:
 - config
 - labels

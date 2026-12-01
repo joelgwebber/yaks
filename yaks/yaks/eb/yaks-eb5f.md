@@ -5,7 +5,6 @@ status: hairy
 type: feature
 priority: 3
 created: '2026-09-06T22:44:52Z'
-updated: '2026-10-19T04:27:07Z'
 tags:
 - agent
 ---

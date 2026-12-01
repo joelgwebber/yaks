@@ -5,7 +5,6 @@ status: dead
 type: feature
 priority: 3
 created: '2026-08-23T02:49:59Z'
-updated: '2026-10-19T04:26:23Z'
 tags:
 - schema
 ---
