@@ -45,3 +45,9 @@ Evidence: unit tests for the margin and for cursor-relative stepping (before: fa
 *sched-1*
 
 Correction to the claim: the worker is `nfind-1` (`find-1` is already used in this farm). Elsewhere in the claim, read `find-1` as `nfind-1`.
+
+#### 2026-12-01T18:00:56Z
+
+*nfind-1*
+
+Start: 2026-12-01T18:00:51Z. Farm path: `/Users/joel/.local/share/yaks/farms/yaks-539d3edb/yaks/yaks/8a/yaks-8a9d.md`. Checkout: `/Users/joel/src/yaks/.delta/worktrees/syzq8zxa58rz/yaks`.
