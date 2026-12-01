@@ -56,3 +56,12 @@ Evidence:
 - Gate and fmt.
 
 Judge: the yakherd.
+
+#### 2026-12-01T19:59:59Z
+
+*lens-1*
+
+Start: Tue Dec  1 19:59:52 UTC 2026
+
+- yak file: /Users/joel/.local/share/yaks/farms/yaks-539d3edb/yaks/yaks/41/yaks-41de.md
+- checkout: /Users/joel/src/yaks/.delta/worktrees/zqr1813nsr2w/yaks (base d56ab979)
