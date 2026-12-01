@@ -67,3 +67,17 @@ Decision: `inbox` simply stops overwriting: `needs_rows` passes the spec through
 *cli-1 · kind: verify · result: pass*
 
 verify: `cargo test -p yaks` -> PASS (exit 0)
+
+#### 2026-12-01T19:04:33Z
+
+*cli-1*
+
+Summary: `Rel::Ready` and `Rel::Tangled` (`src/query.rs`) now check `status == hairy`, so `list --ready`/`--tangled` match `next`/`tangled` (and the TUI chips). `Farm::next`, `Farm::tangled` and `needs_rows` (`inbox`) no longer overwrite `--status`; it narrows. Help (`src/main.rs`), `docs/cli.md` and the `yaks` skill Filtering section updated. New `tests/status_scope.rs` (4 tests) fails on the old source (4/4) and passes now.
+
+Real farm, before then after (release binary):
+
+- `list --ready`: 832 (95 hairy, 11 shaving, 726 shorn), then 95 hairy; `next`: 95.
+- `list --tangled`: 8 (5 hairy, 3 shorn), then 5 hairy; `tangled`: 5.
+- `inbox --status dead`: 4 hairy, then 0. `next --status shorn`: 95, then 0. `tangled --status shorn`: 5, then 0.
+
+Gate: `yaks verify` PASS; `cargo fmt --check` clean. Line delta in tracked files: +31 −19 (src/farm.rs net −1; removed 3 overwrite lines), plus the new 140-line test file.
