@@ -57,3 +57,21 @@ Start: 2026-12-01T18:00:51Z. Farm path: `/Users/joel/.local/share/yaks/farms/yak
 ![nfind-n](yaks-8a9d/nfind-n.svg "SVG of the same frame")
 
 [nfind-frame](yaks-8a9d/nfind-frame.txt "Text frame: /lens Enter then n x4 (match 5/15): match row followed by 3 context rows before the peek border; scroll moved just enough")
+
+#### 2026-12-01T18:53:39Z
+
+*nfind-1*
+
+Progress: implemented in `src/tui/linenav.rs` (`Viewport::scroll_into_view` takes a `margin`; `find_step`, `find_edge`, `find_key` take a `Viewport`; one `land_on_match` sets cursor, match and scroll). `dirview.rs` and `commitview.rs` now call the shared function. Docs (`docs/tui.md`) and the `n`/`N` help lines in `keymap.rs` updated. Frames attached (PNG, SVG, text). Full gate running.
+
+Decision: margin is a constant `FIND_MARGIN = 3`, passed per call, clamped inside `scroll_into_view` to `page / 3`. Rejected: a margin stored on `Viewport` (the dir/commit/cursor-step callers must keep 0, and the design doc's signature is `scroll_into_view(line, margin)`); a per-pane setting (nobody asked).
+
+Decision: `n`/`N` step from the cursor only when `matched` is stale. If `matched` still names a match on the cursor row, keep stepping from that index (so two matches on one row are both visited). Otherwise `n` = first match on a row below the cursor, `N` = last match on a row above it. Before any match is landed on (`matched == None`) the cursor row counts for `n`, so the first `n` still finds a match on row 0. Rejected: always comparing columns (the cursor has no column); clearing `matched` on every cursor move (many call sites, and it would hide the match highlight).
+
+Decision: as-you-type starts at the cursor from before `/` opened (`find_origin`), wrapping to the first match when none lies below, like vim incsearch. Rejected: starting from the current match index as typing narrows it (jumps around while typing).
+
+Decision: `find_step` keeps its bool contract; the "arrive in the next matching yak" case in `detail_find_jump` used to call `find_step` on the fresh page, which now would step from the cursor, so it calls a new `find_edge(first|last)` instead. Rejected: relying on `to_top` + `matched = None` (would skip a match on row 0 for `N`, and mis-pick for `N` which must land on the last match).
+
+Decision: `find_matches_cycle...` test changed: `N` from the top without wrap now has nothing above it (was: last match); with wrap it goes to the last. That is the cursor-relative rule. The `detail_find_overlay` insnap changed because the find now scrolls less (the match was already in view, so the pane stays at the top instead of putting the match at row 0).
+
+Decision: dir and commit views pass margin 0 and keep their current behaviour; the shared function also clamps the scroll to the content. Rejected: giving them a margin (out of scope, would change j/k feel).
