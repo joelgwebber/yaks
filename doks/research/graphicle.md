@@ -49,7 +49,7 @@ What was good and what was noise:
 
 ## The model-written wiki
 
-`graphicle wiki build --out ~/.local/graphicle-eval/wiki` through LiteLLM (`claude-sonnet-5-5`, priced at an assumed $3/$15 per million tokens): 30 articles, about 26,000 words, **about $3.80** over two runs. The first run's 8 largest areas hit its fixed 4,000-token answer cap; `reasoning_effort: low` on the profile raises the cap to 16,000 and a second run finished them. A sample article is attached to [yaks-925b](/yaks/yaks/92/yaks-925b.md).
+`graphicle wiki build --out ~/.local/graphicle-eval/wiki` through LiteLLM (`claude-sonnet-5-5`, priced at an assumed $3/$15 per million tokens): 30 articles, about 26,000 words, **about $3.80** over two runs. The first run's 8 largest areas hit its fixed 4,000-token answer cap; `reasoning_effort: low` on the profile raises the cap to 16,000 and a second run finished them. A sample article ([store.rs](/yaks/yaks/92/yaks-925b/graphicle-wiki-store-article.txt)) is attached to [yaks-925b](/yaks/yaks/92/yaks-925b.md), as `.txt` so its links to sibling articles are not checked.
 
 - **Accurate where checked.** The `store.rs` article's account of `discover_with` matches [the code](https://github.com/joelgwebber/yaks/blob/0b333b9b0f6c454664faa974f0366b67aa80989d/src/store.rs#L124-L156) step by step; the `Farm` article gets the lock, `transition_noting`, `MoveOutcome` and `TaskEdit.base` right. Each article lists honest open questions about code it was not shown.
 - **It inherits drift in comments.** It says `.lock` goes in `.yaks/.gitignore`, from [`store::lock`'s doc comment](https://github.com/joelgwebber/yaks/blob/0b333b9b0f6c454664faa974f0366b67aa80989d/src/store.rs#L1528), which predates schema 9.
@@ -113,6 +113,13 @@ As an **optional outside tool** it is fine: a user's agent can run `graphicle se
 - **Knowledge gaps:** areas of code no doc or note mentions. A `yaks check` variant could list source files no dok or yak links.
 - **Incremental, digest-keyed regeneration** (`wiki update` rewrites only articles whose sources' digest changed) is the right shape for any generated dok, if we ever have one.
 - **`graphicle fix` options as a yak strategy** (`--test`, `--rounds`, `--budget`, `--focus path:lines`): left to the user's agent, per the decision above; a yak can carry them in its description like any other instruction.
+
+## Filed
+
+- [yaks-2b9f](/yaks/yaks/2b/yaks-2b9f.md): symbol anchors on `code:` links.
+- [yaks-7fbd](/yaks/yaks/7f/yaks-7fbd.md): `code-moved` by symbol and by line range.
+- [yaks-ff3c](/yaks/yaks/ff/yaks-ff3c.md): `yaks blame`, the commits and yaks behind a definition.
+- Notes with the measurements on [yaks-64c4](/yaks/yaks/64/yaks-64c4.md), [yaks-a131](/yaks/yaks/a1/yaks-a131.md) and [yaks-d1b7](/yaks/yaks/d1/yaks-d1b7.md).
 
 ## Open questions
 
