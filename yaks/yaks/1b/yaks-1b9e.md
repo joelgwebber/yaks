@@ -68,3 +68,22 @@ Milestone: implementation, tests, docs, frames done; running the full gate via y
 *pick-2 · kind: verify · result: pass*
 
 verify: `cargo test --workspace` -> PASS (exit 0)
+
+#### 2026-12-01T21:06:15Z
+
+*pick-2*
+
+Summary. The `#` picker now lists attachments (`attach`), directories (`dir`) and sheds (`shed`) beside yaks, doks, sources and sessions.
+
+- **Rows.** `goto_files` gathers them once when `#` opens, through `farm::attachments_of` and the yak and dok attachment directories, plus the Sheds snapshot. A directory row appears only when something is in it, and one row per sub-directory.
+- **Open.** An attachment or directory goes through `place_of_dest` and `open_place`, the link opener, so `o` comes back. A shed goes through `goto_shed`, one `App::jump`: Sheds view, cursor on the shed, pane open.
+- **Rank.** After the existing tiers (rank, then priority) comes recency, newest first: the index modified time of a yak or dok, of the owner for an attachment or directory, and a shed's last write. With no index answer the order is by key, as before.
+- **Once per keystroke.** The ranking is kept in `FuzzyPick::ranked`, stamped with query and data generation, so the frame and key handlers read it. A test pins this with a rank counter.
+- **Filters kept.** Only `#` fills `FuzzyPick::files`; completion, `D`, `R` and `B` never see the new kinds (test).
+- **Docs.** `NavGoto` help lines (6) and `docs/tui.md` (the `#` paragraph and the completion bullet).
+
+Evidence: frames attached (`pick-mixed.png`, `.svg`, `.txt`) from a copy of the farm. Gate `yaks verify`: PASS, 1493 passed, 24 ignored in the lib, 54 test binaries, none failed. `cargo fmt --check` clean.
+
+Decision: a shed pick that the Sheds view's live query hides says so rather than opening nothing.
+Decision: `kind:` scopes read an attachment or directory as its owner's kind and a shed as a yak; own kinds wait for the narrowing chips, yaks-4d69.
+Decision: an attachment or directory row is found by its name (`yaks-1a2b/shot.png`), not by the owner's title.
