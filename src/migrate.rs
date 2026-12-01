@@ -1983,12 +1983,16 @@ mod tests {
         );
         assert_eq!(git(&wt, &["rev-parse", "--short", "HEAD~3"]).trim(), mv);
         assert_eq!(git(&wt, &["rev-parse", "--short", "HEAD"]).trim(), s11[1]);
+        // Every commit is mechanical; it names the actor when one resolves
+        // (a CI runner has no git identity, so none does there: yaks-eafd).
+        let actor = crate::actor::resolve_detail(None).map(|(n, _)| n);
         for sha in [&mv, &rewrite].into_iter().chain(&s11) {
             let msg = git(&wt, &["log", "-1", "--format=%B", sha]);
-            assert!(
-                msg.contains("Yaks-Actor:") && msg.contains("Mechanical:"),
-                "{msg}"
-            );
+            assert!(msg.contains("Mechanical: migrate"), "{msg}");
+            match &actor {
+                Some(a) => assert!(msg.contains(&format!("Yaks-Actor: {a}")), "{msg}"),
+                None => assert!(!msg.contains("Yaks-Actor:"), "{msg}"),
+            }
         }
         // The shard move changes no bytes either.
         let shard = git(&wt, &["show", "-M", "--name-status", "--format=", &s11[0]]);
