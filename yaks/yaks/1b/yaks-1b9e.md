@@ -1,7 +1,7 @@
 ---
 id: yaks-1b9e
 title: Generalize `#` (open-by-id)
-status: shaving
+status: shorn
 type: feature
 priority: 3
 created: '2026-12-01T14:57:56Z'
@@ -87,3 +87,15 @@ Evidence: frames attached (`pick-mixed.png`, `.svg`, `.txt`) from a copy of the 
 Decision: a shed pick that the Sheds view's live query hides says so rather than opening nothing.
 Decision: `kind:` scopes read an attachment or directory as its owner's kind and a shed as a yak; own kinds wait for the narrowing chips, yaks-4d69.
 Decision: an attachment or directory row is found by its name (`yaks-1a2b/shot.png`), not by the owner's title.
+
+#### 2026-12-01T21:06:16Z
+
+*pick-2 · kind: move · from: shaving · to: shorn · thread: ksQQBZrtk39kTSCys8m9fFvH2ZLOAIvsq5IBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: shaving -> shorn
+
+#### 2026-12-01T21:06:16Z
+
+*pick-2 · kind: change*
+
+# picker also lists attachments, directories and sheds (kind column, recency tiebreak, one ranking per keystroke)
