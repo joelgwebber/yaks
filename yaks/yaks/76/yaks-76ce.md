@@ -9,7 +9,7 @@ parent: yaks-cdcb
 tags:
 - tui
 - edtui
-needs: human
+needs: agent
 ---
 
 Repro:
@@ -91,3 +91,9 @@ Nothing has been pushed. To land it I would:
 3. add the repro test to `src/tui/editor.rs`, run the gate, and land on `main`.
 
 Lean: yes, as a fast-forward of `yaks-integration`. Say no if you'd rather review it first, or push it yourself.
+
+#### 2026-12-01T20:26:29Z
+
+*sched-1 · kind: answer · needs: agent*
+
+Yes, please. We're likely going to have to keep adding changes to edtui for a while, before I can find time to start trying to land them.
