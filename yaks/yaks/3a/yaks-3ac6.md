@@ -120,3 +120,9 @@ moved: shaving -> shorn
 *scope-1 · kind: change*
 
 TUI: flat and tree views share the CLI's scope evaluator (the drawer's parent facet now works); tab counts come from the memoised rows (Doks and All-with-facets agree); herd, inbox and every other facet mark the view modified and revert on Esc
+
+#### 2026-12-01T19:19:09Z
+
+*nav-design · kind: landed · commit: 1860690cd0b379aa89eecafbe3dcd8cc32538670 · source: cc09a232594e84905486dfec31de0a588cd2b4a2 · branch: main*
+
+landed: [1860690c](https://github.com/joelgwebber/yaks/commit/1860690cd0b379aa89eecafbe3dcd8cc32538670) yaks-3ac6: one scope evaluator for TUI views, counts from rows, spec_eq covers every facet
