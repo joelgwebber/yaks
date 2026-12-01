@@ -55,3 +55,9 @@ Decision: the one name is `links::label` (it already named places for the `viewi
 Decision: the range is not in the name; the header already has a `lines a–b` chip.
 
 Docshots refreshed: archive-member, archive-tree, dir-archive, dir-view, image-viewer (the other six the generator rewrote only differed by an unrelated Doks count, reverted). Before/after of the archive member header attached (svg and png).
+
+#### 2026-12-01T20:41:48Z
+
+*name-1 · kind: verify · result: pass*
+
+verify: `cargo test --workspace` -> PASS (exit 0)
