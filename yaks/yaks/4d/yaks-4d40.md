@@ -86,3 +86,9 @@ Decision: the headless script protocol has no mouse action, so the attached fram
 *click-1 · kind: verify · result: pass*
 
 verify: `cargo test --workspace` -> PASS (exit 0)
+
+#### 2026-12-01T19:14:02Z
+
+*click-1*
+
+Summary: a click in the text viewer now moves the line cursor (`LineNav::click`, shared with the detail pane) and a second click follows the link; dir and commit views click-to-row and a second click opens; the full-file dok editor takes mouse events through edtui; `scroll_doc`/`scroll_detail` folded into `LineNav::wheel` via `App::page()`/`page_nav_mut()`. Docs (`docs/tui.md` mouse paragraph) and the keymap `EXTRAS` Mouse rows updated. `yaks verify` PASS; `cargo fmt --check` clean. Frame attached.
