@@ -17,3 +17,9 @@ Release run 46676011622 for v0.0.43 failed in `migrate::tests::a_farm_branch_mov
 *delta:Investigate missing 0.0.43 release on np · kind: move · from: hairy · to: shaving · thread: ksQQZNh5wx2ESzq6cI44ZihvEJLOAIqgw5IBxBCA0aLJyrhJPreUvVwLftHG*
 
 moved: hairy -> shaving
+
+#### 2026-12-01T15:46:37Z
+
+*delta:Investigate missing 0.0.43 release on np*
+
+Fixed in e316f98d (local main, not pushed): the test asserts Mechanical: migrate always, and Yaks-Actor: <actor> exactly when actor::resolve_detail finds one. Full `cargo test --workspace --locked` passes with HOME=tmp, GIT_CONFIG_GLOBAL=/dev/null, no DELTA_* env (the CI shape) and normally. To ship v0.0.43: push main, move the tag (git tag -f v0.0.43 && git push -f origin v0.0.43; nothing was published, npm latest is still 0.0.42).
