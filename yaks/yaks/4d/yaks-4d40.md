@@ -50,3 +50,9 @@ Start: Tue Dec  1 18:01:08 UTC 2026. Farm file: /Users/joel/.local/share/yaks/fa
 ![click-dok](yaks-4d40/click-dok.png "Dok viewer after one click on the 'HNSW: fast queries' row: the cursor band sits on the clicked line (frame from a throwaway test driving App::handle_mouse; the headless script has no mouse action)")
 
 [click-dok](yaks-4d40/click-dok.txt "text frame of the same state")
+
+#### 2026-12-01T18:59:33Z
+
+*click-1*
+
+Decision: `LineNav::click` keeps the Tab-targeted link when the click lands on the row the cursor is already on, and drops it when the cursor moves. Rejected: always clearing `link` (as the claim's wording says) — a Tab onto the second link of a row followed by a click would then follow the *first* link, not the highlighted one; the second click of a pair is exactly the one that must follow what is shown.
