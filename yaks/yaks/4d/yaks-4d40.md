@@ -74,3 +74,9 @@ Decision: dir and commit views get `DirView::click(y)` / `CommitView::click(y)` 
 *click-1*
 
 Decision: `Overlay::Edit` (not single-line) forwards the event unchanged to edtui's `MouseEventHandler`, plus the wheel (edtui scrolls itself). No coordinate translation: unlike the block editor, this editor is rendered straight onto the frame. Rejected: also forwarding for single-line prompts (not asked; the form has its own path).
+
+#### 2026-12-01T18:59:39Z
+
+*click-1*
+
+Decision: the headless script protocol has no mouse action, so the attached frame comes from a throwaway test calling `App::handle_mouse` then `toque::render_to_svg` (not committed). Committed tests use `handle_mouse` directly: viewer click + second click follows a link, click ends a selection, dir view click/open, dok editor click moves the text cursor.
