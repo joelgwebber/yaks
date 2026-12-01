@@ -6,6 +6,8 @@ type: feature
 priority: 3
 created: '2026-12-01T14:10:24Z'
 parent: yaks-cdcb
+depends_on:
+- yaks-9c3e
 tags:
 - tui
 ---
