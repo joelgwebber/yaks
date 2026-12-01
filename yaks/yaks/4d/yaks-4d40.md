@@ -62,3 +62,9 @@ Decision: `LineNav::click` keeps the Tab-targeted link when the click lands on t
 *click-1*
 
 Decision: one `App::page()` (rows, `Viewport`, width of the viewer, else the detail) plus `App::page_nav_mut()` in `follow.rs`; mouse picks them once for the wheel, the sideways wheel and clicks. `scroll_doc` and `scroll_detail` are gone, replaced by `LineNav::wheel` behind `scroll_page`. Rejected: only `page_nav_mut` (callers would still choose the rows and viewport by subject).
+
+#### 2026-12-01T18:59:36Z
+
+*click-1*
+
+Decision: dir and commit views get `DirView::click(y)` / `CommitView::click(y)` (cursor to the row; true when already there, then the click runs the view's own `dir_enter` / `commit_enter`). Rejected: forcing them onto `LineNav` (they have no `DLine` rows; that is the navigation design's later step).
