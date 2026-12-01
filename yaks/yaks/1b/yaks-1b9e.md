@@ -53,3 +53,5 @@ Plan (read the code first):
 ![pick-mixed](yaks-1b9e/pick-mixed.png "# over 'v0.0.41' on a copy of the farm: dok, session, yak, then dir and attach rows")
 
 ![pick-mixed](yaks-1b9e/pick-mixed.svg "same frame, SVG")
+
+[pick-mixed](yaks-1b9e/pick-mixed.txt "same session, text frames (last is the mixed one)")

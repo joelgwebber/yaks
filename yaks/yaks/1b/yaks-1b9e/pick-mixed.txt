@@ -1,0 +1,97 @@
+=== frame 0 · 130x30 · focus=list · view=🦬 Hairy · cursor=0 · rows=106 · sel=yaks-1c89 · blocked=[yaks-0fa8,yaks-4d69,yaks-5ac3,yaks-60ad,yaks-728e,yaks-7fbd,yaks-9c3e,yaks-bdfb,yaks-c2db,yaks-d262,yaks-ff3c] · collapsed=0 · filter=(all) · overlay=none ===
+ 🦬 Hairy (100)   🪒 Shaving (10)   🐑 Shorn (735)   🧺 All (999+)   ⭐ Starred (0)   📖 Doks (134)   🛖 Sheds (14)        ⏰3 ↑76
+
+ yaks-1c89     p2 feature  🪒 Upkeep: session notes, session review and housekeeping (Hearth's knowledge procedures  #doks #skills
+   yaks-3f35   p2 task     🪒 Feedback from the schism import: session notes, doks and imports                       #doks #skills
+     yaks-3fc6 p2 bug      🦬 session note records the Delta thread under another --harness                                   #cli
+     yaks-d11e p2 feature  🦬 Generated ## Saved: scope it to the session, not the actor's last 12 hours                #cli #doks
+     yaks-a096 p2 task     🦬 Skills: importing a repo's docs and history into a farm                                #skills #doks
+ yaks-5250     p2 bug      🦬 whoami --set names only the checkout it ran in: the farm worktree, the code check #cli #agent #delta
+ yaks-54e9     p2 feature  🦬 Cross-herd move: yaks export / import (JSON)                                                    #cli
+ yaks-6a2c     p2 task     🦬 Skills: work that lands through a pull request stays shaving until merge, with the PR in prs #skills
+ yaks-7a25     p2 idea     🦬 Exclusive claims on one machine: shave --exclusive, next --claim, take over a stale clai #cli #agent
+ yaks-7e32     p2 design   🪒 One document model: yaks, doks, sessions and sources on one set of constructs          #design #doks
+   yaks-0fa7   p2 feature  🦬 Backdate session notes and promotions for imported history                                #cli #doks
+   yaks-5bc9   p3 idea     🦬 Conditional writes on yaks: --if status=, --if-latest note, --if-hash                    #cli #agent
+   yaks-4a0d   p4 idea     🦬 Validated note kinds: schemas for --meta per note kind, advisory                        #doks #agent
+ yaks-8697     p2 task     🪒 Refactor README, docs, et al                                                                   #docs
+   yaks-c8be   p3 task     🦬 Ensure doks cover git-hosted markdown web rendering                                            #docs
+   yaks-eb4b   p3 task     🦬 Document agent interfaces, coordination skills, and the sheds view.                            #docs
+ yaks-a1dc     p2 idea     🦬 Act on the No AI Slop findings: review notes, recorded authorship, heartbeats, bu #design #skills ⏳
+ yaks-a621     p2 design   🦬 Design: yaks verify runs a command another actor wrote into the farm                    #cli #design
+ yaks-b1bb     p2 feature  🦬 A coordinator's wait: block on state changes in a family, from a cursor                  #cli #agent
+ yaks-ba2f     p2 idea     🦬 Plan files: create a family of yaks with dependencies from one file (create --file)      #cli #agent
+ yaks-e0cd     p2 task     🦬 Skills: say a running yaks tui syncs every farm commit, so a farm write is published         #skills
+ yaks-00c4     p3 feature  🦬 Affordance for auto-creating a yak from an upstream issue
+ yaks-02ac     p3 feature  🦬 Draft yaks                                                                                      #tui
+ yaks-039b     p3 feature  🦬 Sheds from notes, remote work visibility, and structured comments                     #sheds #design
+   yaks-7d57   p2 task     🦬 Trial: cheaper-model workers follow the sync, heartbeat, actor and branch-checkpoint  #skills #agent
+   yaks-19c3   p3 idea     🦬 TUI: an activity log view of the farm (yaks log, newest first, with the shed each entry came fr #tui
+   yaks-8003   p3 idea     🦬 Idea: a stable thread id in harness actor stamps (pending evidence from other harness #sheds #schema
+Tab:view  j/k:move  Enter:detail  F:family  `:views  c/C:new  E:edit  X:del  S:state  D:dep  f:filter  /:search  ?:help
+=== end ===
+=== frame 1 · 130x30 · focus=list · view=🦬 Hairy · cursor=0 · rows=106 · sel=yaks-1c89 · blocked=[yaks-0fa8,yaks-4d69,yaks-5ac3,yaks-60ad,yaks-728e,yaks-7fbd,yaks-9c3e,yaks-bdfb,yaks-c2db,yaks-d262,yaks-ff3c] · collapsed=0 · filter=(all) · overlay=fuzzy ===
+ 🦬 Hairy (100)   🪒 Shaving (10)   🐑 Shorn (735)   🧺 All (999+)   ⭐ Starred (0)   📖 Doks (134)   🛖 Sheds (14)        ⏰3 ↑76
+
+◂ Go to  (20 matches)
+│ 🐑  yak     yaks-eafd migrate test assumes an actor resolves; fails on CI with no git identity (blocked v0.0.43 release)
+│ 🐑  yak     yaks-e61e TUI startup is quadratic in farm size (10k yaks: seconds; 50k: up to a minute)
+│ 🐑  yak     yaks-3b08 Path-form yak links are invisible to refs, backrefs and rename; rewriters cover different files
+│ 🐑  yak     yaks-2c10 update --description deletes the yak's notes
+│ 🐑  yak     yaks-d3df Cut v0.0.41
+│ 🐑  yak     yaks-cae0 yaks init still writes a fresh farm under .yaks/ (schema 10 in the pre-9 layout)
+│ 🐑  yak     yaks-bdec Release 0.0.31: attachment-relative links, attach --no-link/--caption, inline images in text, svg inline
+│ 🐑  yak     yaks-a5f8 Release 0.0.29: the farm as a knowledge store (schema 7)
+│ 🐑  yak     yaks-04b8 Release v0.0.28
+│ 🐑  yak     yaks-9bd1 Release 0.0.22: farm branch lifecycle, schema 6, skills 8 to 4
+│ 🐑  yak     yaks-101d Links: one resolver for yaks, farm paths, code: and @rev pins; refs and doctor over pages; yaks peek
+│ 🐑  yak     yaks-15c7 Scrolling in yak details doesn't show last line
+│ 🐑  yak     yaks-1c5c Eval fixtures + programmatic gold Q&A battery
+│ 🐑  yak     yaks-1f34 Frontmatter field model: ordered fields, YAML-subset values, exact round-trip
+│ 🐑  yak     yaks-2355 Linear landing: squash worker commits onto HEAD; land the live farm by cherry-pick, then move farm onto m
+│ 🐑  yak     yaks-252c Hash-checked dok edits (no silent overwrite from a stale read)
+│ 🐑  yak     yaks-37da Schema 7: labels become tags; wiki, sources and schemas reserved
+│ 🐑  yak     yaks-382b Give explicit markdown formatting guidance in skills
+│ 🐑  yak     yaks-3a56 Flat farm, phase 3: brief + skills/docs sweep, migrate this farm, real-machine checks, release 0.0.16
+│ 🐑  yak     yaks-4809 Farm branch discovery: a git checkout with no .yaks/ finds the worktree of the farm branch (yaks.branch,
+│
+│
+│
+│
+│
+│
+search:
+=== end ===
+=== frame 2 · 130x30 · focus=list · view=🦬 Hairy · cursor=0 · rows=106 · sel=yaks-1c89 · blocked=[yaks-0fa8,yaks-4d69,yaks-5ac3,yaks-60ad,yaks-728e,yaks-7fbd,yaks-9c3e,yaks-bdfb,yaks-c2db,yaks-d262,yaks-ff3c] · collapsed=0 · filter=(all) · overlay=fuzzy ===
+ 🦬 Hairy (100)   🪒 Shaving (10)   🐑 Shorn (735)   🧺 All (999+)   ⭐ Starred (0)   📖 Doks (134)   🛖 Sheds (14)        ⏰3 ↑76
+
+◂ Go to  (8 matches)
+│     dok     doks/releases/v0.0.41.md yaks v0.0.41
+│     session sessions/2026/11/herd-files-2026-11-22-2348-v0-0-41-release-and-changelog-link-memo.md v0.0.41 release and changelo
+│ 🐑  yak     yaks-d3df Cut v0.0.41
+│ 🐑  yak     yaks-c019 Fix /doks/releases/v0.0.41.md's hero image: drop the @sha pin
+│     dir     doks/releases/v0.0.41/ yaks v0.0.41
+│     attach  doks/releases/v0.0.41/archive-browser.png yaks v0.0.41
+│     attach  yaks-7278/CHANGELOG-v0.0.41.md CHANGELOG.md projection: yaks release changelog, per branch, farm links as web URLs
+│     attach  yaks-c708/rdok-dryrun-v0.0.41.txt Release doks: yaks release dok <tag> writes doks/releases/<tag>.md with a generat
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+search: v0.0.41
+=== end ===
+=== wrote target/pick-mixed.svg ===
