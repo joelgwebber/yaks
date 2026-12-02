@@ -175,3 +175,24 @@ Batch 2 (yakherd `nav-design`), base `d56ab979`:
 [yaks-fe9e](/yaks/yaks/fe/yaks-fe9e.md) is split into phases [yaks-41de](/yaks/yaks/41/yaks-41de.md) (core), [yaks-9c3e](/yaks/yaks/9c/yaks-9c3e.md) (arrangements: document trees, Sheds as a group, CLI `--tree`/`--family`/`--group`) and [yaks-c2db](/yaks/yaks/c2/yaks-c2db.md) (named views in the CLI). [yaks-0fa8](/yaks/yaks/0f/yaks-0fa8.md), [yaks-728e](/yaks/yaks/72/yaks-728e.md) and [yaks-60ad](/yaks/yaks/60/yaks-60ad.md) depend on phase B, and [yaks-bdfb](/yaks/yaks/bd/yaks-bdfb.md) on phase A.
 
 Waiting for batch 3, because they touch `switch_tab`, the views or the find code that `lens-1` owns: [yaks-abdc](/yaks/yaks/ab/yaks-abdc.md), [yaks-32d1](/yaks/yaks/32/yaks-32d1.md), [yaks-a14b](/yaks/yaks/a1/yaks-a14b.md) and [yaks-3a2a](/yaks/yaks/3a/yaks-3a2a.md).
+
+#### 2026-12-02T15:36:09Z
+
+*sched-1*
+
+Batch 2 landed on `main` (`d56ab979..70973bbc`) and installed (nav-design):
+
+| Yak | Worker (model) | Landed |
+|---|---|---|
+| [yaks-7ed9](/yaks/yaks/7e/yaks-7ed9.md) | `name-1` (claude-sonnet-5-5) | `d1a1f6b8` |
+| [yaks-1b9e](/yaks/yaks/1b/yaks-1b9e.md) | `pick-2` (claude-sonnet-5-5) | `562708ba` |
+| [yaks-76ce](/yaks/yaks/76/yaks-76ce.md) | `edtui-1` (claude-sonnet-5-5); fork published with Joel's OK | `d410c0fb` |
+| [yaks-41de](/yaks/yaks/41/yaks-41de.md) | `lens-1` (claude-opus-5-5) | `70973bbc` |
+
+Gate on the combined tree: `cargo test --workspace`, 1847 passed and 0 failed; `cargo fmt --check` clean. The 6 compiler warnings predate the arc (same at `v0.0.43`).
+
+`lens-1` died once to a network outage, before it had written any code, and resumed from its plan note in the same thread.
+
+Lines in `src/` since `v0.0.43`, outside tests and `lens.rs`: +1987/−1042. The view-key branches went from 26 to 1. The large deletions are expected in [yaks-9c3e](/yaks/yaks/9c/yaks-9c3e.md), when Sheds and Doks move onto the shared tree.
+
+Joel's local test is next, then a release when he says so.
