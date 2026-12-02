@@ -1,7 +1,7 @@
 ---
 id: yaks-bdfb
 title: Extend "Due" view to show yaks that will regrow in the future
-status: shaving
+status: shorn
 type: feature
 priority: 3
 created: '2026-11-25T04:45:04Z'
@@ -109,3 +109,15 @@ Done: `yaks verify yaks-bdfb` PASS (`cargo test --workspace`), `cargo fmt --chec
 - TUI rows are dimmed and say `regrows DATE`; CLI rows say ` regrows DATE`; `--json` has `regrows`.
 - Behaviour change to note: `list --due` no longer lists a shorn yak that has a `due:` but no `every:` (it used to, the TUI never did).
 - Not done, out of scope: row layout, keymap, Pinned, widening.
+
+#### 2026-12-02T22:38:28Z
+
+*due-1 · kind: move · from: shaving · to: shorn · thread: ksQQBZrtk39kTSCys8m9fFvH2ZLOAJLvnpIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: shaving -> shorn
+
+#### 2026-12-02T22:38:28Z
+
+*due-1 · kind: change*
+
+The Due view and `list --due` also list shorn recurring yaks at the date they will regrow (`regrows DATE`; `regrows` in `--json`)
