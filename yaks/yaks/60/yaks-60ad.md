@@ -1,7 +1,7 @@
 ---
 id: yaks-60ad
 title: Consistent yak/dok row rendering
-status: hairy
+status: shaving
 type: task
 priority: 3
 created: '2026-12-01T14:34:05Z'
@@ -39,3 +39,9 @@ They do at least share many of the basic fields in common -- id, title, type, ta
   in a lazily-rendered tree, we won't *know* all the id widths in advance, and
   it can look pretty weird to have the whole thing jump around as you scroll
   (maybe not terrible, but worth being careful about).
+
+#### 2026-12-02T21:17:15Z
+
+*sched-1 · kind: move · from: hairy · to: shaving · thread: ksQQBZrtk39kTSCys8m9fFvH2ZLOAIqr6pIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: hairy -> shaving
