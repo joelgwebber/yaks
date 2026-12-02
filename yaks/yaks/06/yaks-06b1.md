@@ -35,3 +35,19 @@ Taking this (nav-mv, a subthread of the navigation arc). It reproduces on Joel's
 *merge-driver*
 
 merge conflict: status was hairy here, shaving on the other side; kept hairy
+
+#### 2026-12-02T18:10:05Z
+
+*sched-1*
+
+Fixed (nav-mv) in commit `yaks-06b1: link spans come back in text order ...`, in a subthread of the navigation arc. It is not on `main` yet; the parent thread lands it.
+
+**Cause.** A linked image, `[![alt](a.png)](b)`, is a link that contains another. pulldown-cmark reports the outer link first, but its destination `b` comes after the inner one's in the text. `links::raw_spans` returned spans in event order, so `dest_ranges` went backwards. `relocate`'s prose pass slices the text between consecutive destinations (`text[at..r.start]`), so it panicked. Joel's farm has such images in scraped sources (for example `sources/2026-10-26-c27296b6-...`), and every rename walks every file. The bug dates from before v0.0.43; it is not from this arc.
+
+**Fix.** `raw_spans` sorts its spans by destination, so every caller gets them in text order: `dest_ranges` (the prose pass and `yak_mentions`' masking) and `rewrite_spans` (which already sorted its edits).
+
+**Evidence:**
+
+- New test `links::tests::dest_ranges_are_in_text_order_for_a_linked_image`: it fails before the fix (ranges come back as `b, a.png`) and passes after.
+- On Joel's farm with the fixed build: `yaks mv sightmap-5381 fullstory-5381 --dry-run` prints the plan instead of panicking.
+- Gate: `cargo test --workspace` passed 1855 with 0 failed; `cargo fmt --check` is clean.
