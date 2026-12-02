@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1112" height="596" viewBox="0 0 1112 596" font-family="ui-monospace,'SF Mono','DejaVu Sans Mono',Menlo,Consolas,monospace" font-size="14">
+<style>
+text{white-space:pre}
+.b0{fill:#c5c8c6}
+.b1{fill:#3a3a3a}
+.s0{fill-opacity:.6}
+.s1{fill:#1d1f21;font-weight:bold}
+.s2{fill:#8abeb7}
+.s3{fill:#81a2be;font-weight:bold;fill-opacity:.6}
+.s4{fill:#81a2be}
+.s5{fill:#b294bb;fill-opacity:.6}
+.s6{fill:#b294bb}
+.s7{fill:#969896}
+</style>
+<rect x="0" y="0" width="1112" height="596" rx="8" fill="#1d1f21"/>
+<rect class="b0" x="665.2" y="10.0" width="17.3" height="18.0"/>
+<rect class="b0" x="690.4" y="10.0" width="92.9" height="18.0"/>
+<rect class="b1" x="10.0" y="82.0" width="1092.5" height="18.0"/>
+<g fill="#c5c8c6">
+<text xml:space="preserve" y="23.5"><tspan x="10.0" class="s0"> 🦬</tspan><tspan x="35.2" class="s0"> Hairy (0)</tspan><tspan x="136.0" class="s0"> 🪒</tspan><tspan x="161.2" class="s0"> Shaving (0)</tspan><tspan x="278.8" class="s0"> 🐑</tspan><tspan x="304.0" class="s0"> Shorn (1)</tspan><tspan x="404.8" class="s0"> 🧺</tspan><tspan x="430.0" class="s0"> All (22)</tspan><tspan x="522.4" class="s0"> ⭐</tspan><tspan x="547.6" class="s0"> Starred (0)</tspan><tspan x="665.2" class="s1"> 📖</tspan><tspan x="690.4" class="s1"> Doks (21)</tspan><tspan x="791.2" class="s0"> 🛖</tspan><tspan x="816.4" class="s0"> Sheds (0)</tspan><tspan x="925.6" class="s2">/&quot;version control&quot; ·</tspan></text>
+<text xml:space="preserve" y="59.5"><tspan x="18.4" class="s3">doks/</tspan></text>
+<text xml:space="preserve" y="77.5"><tspan x="35.2" class="s3">research/</tspan></text>
+<text xml:space="preserve" y="95.5"><tspan x="52.0">deltadb-for-yaks      topic   DeltaDB (Zed/Delta): what it is, what is open, and whether yaks…</tspan><tspan x="850.0" class="s0">#research #delta #git #sync #…</tspan></text>
+<text xml:space="preserve" y="113.5"><tspan x="52.0" class="s4">haks-orche…ion-layer</tspan><tspan x="236.8" class="s2">topic</tspan><tspan x="304.0">Haks: an orchestration layer over yaks</tspan><tspan x="900.4" class="s5">#research #design #agent</tspan></text>
+<text xml:space="preserve" y="131.5"><tspan x="52.0" class="s4">notion-new…-for-work</tspan><tspan x="236.8" class="s2">topic</tspan><tspan x="304.0">Notion's &quot;A New Shape for Work&quot;: context systems and factories, read against …</tspan><tspan x="967.6" class="s5">#research #agent</tspan></text>
+<text xml:space="preserve" y="149.5"><tspan x="18.4" class="s3">sources/</tspan></text>
+<text xml:space="preserve" y="167.5"><tspan x="35.2" class="s4">summary-of-…ion-thread</tspan><tspan x="236.8" class="s6">source</tspan><tspan x="304.0">Summary of Clint's Haks implementation thread (Indent)</tspan></text>
+<text xml:space="preserve" y="185.5"><tspan x="35.2" class="s4">t3-code-t3c…nding-page</tspan><tspan x="236.8" class="s6">source</tspan><tspan x="304.0">T3 Code (t3.codes) landing page</tspan></text>
+<text xml:space="preserve" y="203.5"><tspan x="35.2" class="s4">amp-ampcode…e-a-day-in</tspan><tspan x="236.8" class="s6">source</tspan><tspan x="304.0">Amp (ampcode.com) landing page, with the 'A day in Amp' transcript</tspan></text>
+<text xml:space="preserve" y="221.5"><tspan x="35.2" class="s4">delta-cli-p…-the-agent</tspan><tspan x="236.8" class="s6">source</tspan><tspan x="304.0">Delta CLI product page: bring Delta to the agent you already use</tspan></text>
+<text xml:space="preserve" y="239.5"><tspan x="35.2" class="s4">zed-industr…-30-claude</tspan><tspan x="236.8" class="s6">source</tspan><tspan x="304.0">zed-industries/delta-claude README (AGPL-3.0 Claude Code plugin for Delta)</tspan></text>
+<text xml:space="preserve" y="257.5"><tspan x="35.2" class="s4">syntax-1029…low-of-the</tspan><tspan x="236.8" class="s6">source</tspan><tspan x="304.0">Syntax #1029 transcript: The Workflow of the Future With Zed (Nathan Sobo, 2026-08-12)</tspan></text>
+<text xml:space="preserve" y="275.5"><tspan x="35.2" class="s4">hacker-news…lf-hosting</tspan><tspan x="236.8" class="s6">source</tspan><tspan x="304.0">Hacker News thread: Zed staff on self-hosting collab and DeltaDB (2025-11)</tspan></text>
+<text xml:space="preserve" y="293.5"><tspan x="35.2" class="s4">deltadb-the…rol-conrad</tspan><tspan x="236.8" class="s6">source</tspan><tspan x="304.0">DeltaDB: The Future of Version Control (Conrad Irwin, Delta blog, 2026-10-15)</tspan></text>
+<text xml:space="preserve" y="311.5"><tspan x="35.2" class="s4">software-is…o-zed-blog</tspan><tspan x="236.8" class="s6">source</tspan><tspan x="304.0">Software Is Made Between Commits (Sobo, Zed blog, 2026-06-11)</tspan></text>
+<text xml:space="preserve" y="329.5"><tspan x="35.2" class="s4">building-fi…for-agents</tspan><tspan x="236.8" class="s6">source</tspan><tspan x="304.0">Building fine-grained version control for agents with Rust and Durable Objects (Scandurra, Del…</tspan></text>
+<text xml:space="preserve" y="347.5"><tspan x="35.2" class="s4">sequoia-bac…laborative</tspan><tspan x="236.8" class="s6">source</tspan><tspan x="304.0">Sequoia Backs Zed's Vision for Collaborative Coding (Sobo, Zed blog, 2025-08-20): DeltaDB open…</tspan></text>
+<text xml:space="preserve" y="365.5"><tspan x="35.2" class="s4">deltadb-pro…industries</tspan><tspan x="236.8" class="s6">source</tspan><tspan x="304.0">DeltaDB product page (delta.dev, Zed Industries)</tspan></text>
+<text xml:space="preserve" y="383.5"><tspan x="35.2" class="s4">vercelboard…at-6d49814</tspan><tspan x="236.8" class="s6">source</tspan><tspan x="304.0">vercel/board SPEC.md (v1 draft) at 6d49814</tspan></text>
+<text xml:space="preserve" y="401.5"><tspan x="35.2" class="s4">vercel-boar…book-board</tspan><tspan x="236.8" class="s6">source</tspan><tspan x="304.0">Vercel Board: agent onboarding playbook (board-getting-started.md)</tspan></text>
+<text xml:space="preserve" y="419.5"><tspan x="35.2" class="s4">a-new-shape…-guide-v10</tspan><tspan x="236.8" class="s6">source</tspan><tspan x="304.0">A New Shape for Work (Notion Labs guide, v1.0)</tspan></text>
+<text xml:space="preserve" y="437.5"><tspan x="35.2" class="s4">vercel-boar…-reference</tspan><tspan x="236.8" class="s6">source</tspan><tspan x="304.0">Vercel Board docs: CLI reference</tspan></text>
+<text xml:space="preserve" y="455.5"><tspan x="35.2" class="s4">vercel-blog…2026-11-18</tspan><tspan x="236.8" class="s6">source</tspan><tspan x="304.0">Vercel blog: Introducing Vercel Board (2026-11-18)</tspan></text>
+<text xml:space="preserve" y="473.5"><tspan x="35.2" class="s4">graphicle-p…it-081e94e</tspan><tspan x="236.8" class="s6">source</tspan><tspan x="304.0">Graphicle pack docs (commit 081e94e)</tspan></text>
+<text xml:space="preserve" y="581.5"><tspan x="10.0" class="s7">Tab:view  j/k:move  Enter:open  E:edit  c:new dok  /:search  y:copy path  O:take out  ?:help  q:quit</tspan></text>
+</g>
+</svg>

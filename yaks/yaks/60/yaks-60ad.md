@@ -174,3 +174,5 @@ Decision: the TUI's key and meta column widths come from the view's rows before 
 ![tab5](yaks-60ad/tab5.svg "Doks tree (SVG)")
 
 ![long-source](yaks-60ad/long-source.png "Long source names: date-hash prefix dropped, cut in the middle (after)")
+
+![long-source](yaks-60ad/long-source.svg "Long source names (SVG)")
