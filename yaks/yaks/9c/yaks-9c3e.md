@@ -155,3 +155,11 @@ Rejected:
 Decision: one cursor keeper, `App::keeping_cursor(change)`. It finds the row by its key, under the same group header if the row is listed in several groups, else anywhere, else that group's header, else clamped. The sheds snapshot swap, the doks entry swap and `reload_preserving_selection` all use it, replacing their three separate restores.
 
 Rejected: keeping the per-tab restores. They were the duplication the claim asks to remove.
+
+#### 2026-12-02T18:51:54Z
+
+*arrange-1*
+
+Decision: CLI `--tree`, `--family` and `--group` live in one `ArrangeFlags` set, flattened into `list` and `search` only. `--family` without `--tree` is an error, and `--due` refuses them. `inbox` and `sheds` stay as they are, not thin wrappers: `inbox` has `--audience` and its replied marks, and `sheds` prints a liveness table with counts of idle sheds. `list --group needs` and `list --group actor` give the grouped views through the lens. `--json` keeps every key and adds `depth`, `parent` and `context` (tree) and `group`; a directory row is `{kind: dir, path}`.
+
+Rejected: rewriting `inbox` and `sheds` over the group. Their extra output would need options of its own in the lens, and the claim left this to judgement.
