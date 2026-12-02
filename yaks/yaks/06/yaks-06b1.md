@@ -63,3 +63,9 @@ moved: hairy -> shorn
 *sched-1 · kind: change*
 
 yaks mv no longer crashes on a farm with a linked image ([![alt](a)](b)) in any document
+
+#### 2026-12-02T18:17:18Z
+
+*nav-design · kind: landed · commit: 8cf8f4edd5dcdd4f12401cf4357e600c90b341b1 · source: e3e27bbbe361d8277ad960ec57a449f0d70c97c3 · branch: main*
+
+landed: [8cf8f4ed](https://github.com/joelgwebber/yaks/commit/8cf8f4edd5dcdd4f12401cf4357e600c90b341b1) yaks-06b1: link spans come back in text order, so a linked image ([![a](x)](y)) no longer crashes yaks mv's prose pass
