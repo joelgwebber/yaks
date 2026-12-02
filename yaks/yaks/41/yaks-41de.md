@@ -161,3 +161,16 @@ Rejected: bumping the views file `VERSION`. Old files still read correctly, so t
 *lens-1 · kind: verify · result: pass*
 
 verify: `cargo test -p yaks` -> PASS (exit 0)
+
+#### 2026-12-02T02:44:50Z
+
+*lens-1*
+
+Done: gate `yaks verify yaks-41de` PASS (`cargo test --workspace`), and `cargo fmt --check` is clean.
+
+- `src/lens.rs` holds `SortKey` (8 keys), `Sort`, `Arrange { Flat, Tree, Group(Needs) }`, `Scope`, `FamilyScope`, `Lens`, `Facts`, and one `compare` with a single arm per key. Ties fall back to the kind of row, then the key. An untimed document is the newest.
+- TUI: the built-in views are one 9-row table (`view::default_views`). `App::view_rows` dispatches on `lens.scope` and `lens.arrange`. The tree places each family by its best match, and its default order is `Sort::TREE` (status, then priority, then created: the old `cmp_child`). The hidden Shorn branch, `sort_key`, `working_set_rows`, `is_flat`, `on_doks_tab` and `on_sheds_tab` are gone.
+- Inbox is `Group(Needs)`: a dim header row per group, awaiting a human first, the cursor opening on the first yak.
+- CLI: `list`/`search --sort` take modified, created, priority, due, title, key and rank, all through `lens::sorted`. `farm.rs`'s two copies of `rank` and the sorts in `recur::due_rows` and `tick` use the comparators.
+- Branch sites: 26 before, 1 after (`render::query_chip` finds the All view by key to count its matches, a lookup rather than a branch).
+- Lines outside tests: +402 net. `lens.rs` is +478 including its docs, `view.rs` -150, everything else +74. Not net negative: see the final report.
