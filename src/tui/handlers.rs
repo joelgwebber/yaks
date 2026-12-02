@@ -1317,6 +1317,15 @@ impl App {
         self.overlay = Overlay::Search(SearchBox::new(self.editor_vim(), cur));
     }
 
+    /// `s` with no query: the search box, whose `Enter` widens what it kept
+    /// ([`App::widen`]).
+    pub(crate) fn open_search_widening(&mut self) {
+        self.open_search();
+        if let Overlay::Search(sb) = &mut self.overlay {
+            sb.widen = true;
+        }
+    }
+
     pub(crate) fn open_drawer(&mut self) {
         let choices = self.herd_choices();
         self.overlay = Overlay::Drawer(Drawer::from_filter(
@@ -2600,15 +2609,17 @@ impl App {
                 self.clamp_cursor();
                 self.notification = Some("search cleared".into());
             } else if k.code == KeyCode::Enter {
-                let q = match &self.overlay {
-                    Overlay::Search(sb) => sb.query_text(),
-                    _ => String::new(),
+                let (q, widen) = match &self.overlay {
+                    Overlay::Search(sb) => (sb.query_text(), sb.widen),
+                    _ => (String::new(), false),
                 };
                 self.overlay = Overlay::None;
                 // A kept query is already visible as its chip; only the
                 // empty commit (which clears it) says anything.
                 if q.is_empty() {
                     self.notification = Some("search cleared".into());
+                } else if widen {
+                    self.widen();
                 }
             } else {
                 if let Overlay::Search(sb) = &mut self.overlay {

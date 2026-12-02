@@ -7438,7 +7438,7 @@ mod memo {
     #[test]
     fn help_overlay_shows_the_farm_keys() {
         let mut app = sample();
-        app.overlay = Overlay::Help(54);
+        app.overlay = Overlay::Help(55);
         insta::assert_snapshot!(draw(&app, 100, 20));
     }
 
@@ -8109,6 +8109,158 @@ mod query {
         // A source is found through its extracted text.
         search(&mut app, "extracted");
         assert_eq!(ids(&app), vec!["sources/2026-01-01-abcd/source.md"]);
+    }
+
+    /// A parent whose child says `widget`, a dok that does, and an
+    /// unrelated yak: what a widened search shows as a tree.
+    fn family() -> App {
+        let parent = task("p1", "Rendering", Status::Hairy, 2, None);
+        let child = task("c1", "Shave the widget", Status::Shaving, 2, Some("p1"));
+        let other = task("o1", "Unrelated", Status::Shaving, 2, None);
+        let mut app = App::new(vec![parent, child, other]);
+        app.set_doks_entries(vec![DoksEntry {
+            path: "doks/plan.md".into(),
+            title: "Plan".into(),
+            kind: "note".into(),
+            tags: vec![],
+            group: DocGroup::Dok,
+            text: "the widget plan".into(),
+        }]);
+        app
+    }
+
+    #[test]
+    fn s_with_a_query_widens_to_all_as_a_tree_and_o_comes_back() {
+        let mut app = family();
+        go(&mut app, "status:shaving");
+        search(&mut app, "widget");
+        let shaving = ids(&app);
+        handle_key(&mut app, key('s'));
+        assert_eq!(app.active_view().key, view::ALL_KEY);
+        assert_eq!(app.query.as_deref(), Some("widget"), "the query is kept");
+        // The child under its parent (context), the dok among them.
+        assert_eq!(
+            ids(&app),
+            vec!["p1", "c1", "dir:doks/", "doks/plan.md"]
+                .into_iter()
+                .map(String::from)
+                .collect::<Vec<_>>()
+        );
+        let rows = app.rows();
+        assert!(
+            rows[0].ghost && rows[0].has_children,
+            "the parent is dimmed context"
+        );
+        assert_eq!((rows[1].depth, rows[1].ghost), (1, false));
+        assert_eq!(
+            app.selected_id().as_deref(),
+            Some("c1"),
+            "the cursor kept its row"
+        );
+        // One jump: `o` is back in Shaving, flat as it was, query and all.
+        press(&mut app, "o");
+        assert_eq!(app.active_view().key, "status:shaving");
+        assert_eq!(app.query.as_deref(), Some("widget"));
+        assert_eq!(ids(&app), shaving, "the view as it was");
+        // `i` goes forward to the widened All again.
+        press(&mut app, "i");
+        assert_eq!(app.active_view().key, view::ALL_KEY);
+        assert_eq!(ids(&app)[..2], ["p1", "c1"]);
+    }
+
+    #[test]
+    fn the_widened_tree_is_not_the_saved_all_view() {
+        let mut app = family();
+        go(&mut app, "status:shaving");
+        search(&mut app, "widget");
+        handle_key(&mut app, key('s'));
+        assert_eq!(app.row_count(), 4);
+        let all = app
+            .views
+            .iter()
+            .position(|v| v.key == view::ALL_KEY)
+            .unwrap();
+        assert_eq!(app.views[all].lens.arrange, crate::lens::Arrange::Flat);
+        // Tab away and back: All is flat, as saved.
+        while app.active_view().key == view::ALL_KEY {
+            handle_key(&mut app, key(']'));
+        }
+        while app.active_view().key != view::ALL_KEY {
+            handle_key(&mut app, key(']'));
+        }
+        assert_eq!(ids(&app), vec!["c1", "doks/plan.md"], "flat, no ancestors");
+        assert!(app.rows().iter().all(|r| !r.ghost && r.depth == 0));
+    }
+
+    #[test]
+    fn s_in_the_pane_widens_and_leaves_the_pane_on_its_yak() {
+        let mut app = family();
+        go(&mut app, "status:shaving");
+        search(&mut app, "widget");
+        enter_key(&mut app);
+        assert_eq!(app.focus, Focus::Detail);
+        handle_key(&mut app, key('s'));
+        assert_eq!(app.active_view().key, view::ALL_KEY);
+        assert_eq!(app.focus, Focus::Detail, "the pane stays open");
+        assert_eq!(app.selected_id().as_deref(), Some("c1"));
+        assert_eq!(app.row_count(), 4);
+        press(&mut app, "o");
+        assert_eq!(app.active_view().key, "status:shaving");
+    }
+
+    #[test]
+    fn s_with_no_query_opens_the_search_and_widens_on_enter() {
+        let mut app = family();
+        go(&mut app, "status:hairy");
+        handle_key(&mut app, key('s'));
+        assert!(matches!(app.overlay, Overlay::Search(_)));
+        assert_eq!(app.active_view().key, "status:hairy", "nothing moves yet");
+        typ(&mut app, "widget");
+        enter_key(&mut app);
+        assert_eq!(app.active_view().key, view::ALL_KEY);
+        assert_eq!(app.query.as_deref(), Some("widget"));
+        assert_eq!(app.row_count(), 4);
+        press(&mut app, "o");
+        assert_eq!(app.active_view().key, "status:hairy");
+        // Esc leaves the search without widening.
+        let mut app = family();
+        handle_key(&mut app, key('s'));
+        typ(&mut app, "widget");
+        esc_key(&mut app);
+        esc_key(&mut app);
+        assert_eq!(app.active_view().key, app.views[0].key);
+        assert_eq!(app.query, None);
+        // And a plain `/` never widens.
+        search(&mut app, "widget");
+        assert_eq!(app.active_view().key, app.views[0].key);
+    }
+
+    #[test]
+    fn a_click_on_n_in_all_widens() {
+        let mut app = family();
+        go(&mut app, "status:shaving");
+        search(&mut app, "widget");
+        let frame = draw(&app, 130, 8);
+        let chip = app.hits.borrow().widen.expect("the chip has a hit area");
+        let tabs = frame.lines().next().unwrap();
+        let at: String = tabs
+            .chars()
+            .skip(chip.x as usize)
+            .take(chip.width as usize)
+            .collect();
+        assert!(at.contains("2 in All"), "{at:?} in {tabs}");
+        app.handle_mouse(ratatui::crossterm::event::MouseEvent {
+            kind: ratatui::crossterm::event::MouseEventKind::Down(
+                ratatui::crossterm::event::MouseButton::Left,
+            ),
+            column: chip.x + 2,
+            row: chip.y,
+            modifiers: KeyModifiers::NONE,
+        });
+        assert_eq!(app.active_view().key, view::ALL_KEY);
+        assert_eq!(app.row_count(), 4);
+        press(&mut app, "o");
+        assert_eq!(app.active_view().key, "status:shaving");
     }
 
     #[test]

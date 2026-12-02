@@ -71,6 +71,8 @@ interchangeable.
 - **Query chip** — while a `/` search is kept, the tab row shows it beside the
   tabs, in cyan and apart from the facets' `filter:` chip:
   `/"widget" · 14 in All`, where 14 is what the All view holds that matches.
+  Clicking the `14 in All` widens the search, as `s` does ([Search &
+  filter](#keys), below).
 - **Recurring yaks** — on load and on each sync tick (`sync_interval`, also
   when there is no remote to sync) the TUI runs `yaks regrow-due`: a shorn yak
   with `every:` whose next occurrence has arrived is hairy again, with a
@@ -149,7 +151,7 @@ keys: standard
 | | `vim` | `standard` |
 |---|---|---|
 | move | `j` `k` `h` `l`, `d` `u`, `g` `G`, `Ctrl-N` `Ctrl-P` (blocks) and the keys below | arrows, `PgUp`/`PgDn`, `Home`/`End`, `Ctrl-D`/`Ctrl-U`; `h` `j` `k` `l` `d` `u` `g` `G` and `Ctrl-N`/`Ctrl-P` are off |
-| find | `/`, `n`/`N` | `/` or `Ctrl-F`, `n`/`N` |
+| find | `/`, `n`/`N`, `s` (widen) | `/` or `Ctrl-F`, `n`/`N`, `s` |
 | editors | edtui's vim mode (`Esc` for Normal, `:w`) | edtui's emacs-style keys |
 
 Both families: `F3` / `Shift-F3` next / previous match; `Ctrl-↓` / `Ctrl-↑` next /
@@ -198,6 +200,7 @@ a character).
 | `Enter` | Show detail pane |
 | `h` / `←` | Collapse the row if it is an expanded parent (a yak, a shed, a directory), else go to its parent row (nothing on a root or in a flat view) |
 | `l` / `→` | Expand the row if it is a collapsed parent, else go to its first child (nothing on a leaf or in a flat view) |
+| `s` | **Widen** the search to everything: jump to All with the query kept and the rows arranged as a tree, so each match shows the chain of its parents (dimmed) with the doks and sources it matched among the yaks. It is one history jump (`o` goes back) and works in the detail pane too (the pane stays on its yak). With no query it opens `/` first and widens on `Enter`. The tree is for this location only: `Tab` to All shows it flat, as saved. Its family scope starts at `lone`; `F` widens it |
 | `F` | Cycle **family scope** — how much of each tree shows: lone → remaining → all (the status views default to remaining, `~remaining`; the Sheds to lone; the Doks offer lone and all) |
 | `Space` | Collapse / expand subtree |
 | `m` | Mark / unmark row (multi-select) |
@@ -452,7 +455,10 @@ tags, frontmatter and body (a source's file holds its provenance and its text);
 a shed's name, or one of its yaks (a tree keeps the ancestors of a match). In a list, `n`/`N` with no query set make the last
 in-pane search the query (with one set they do nothing; `N` is the previous
 match on every row). `Esc` on a list clears the query first; the next `Esc`
-reverts the facets to the view. `V` saves the facets (the drawer's search row),
+reverts the facets to the view. `s` (or a click on the chip's `N in All`)
+widens the search: All, the query kept, as a tree with each match under its
+dimmed parents, one jump that `o` undoes (the saved All view stays flat, so
+`Tab` back to All shows it flat). `V` saves the facets (the drawer's search row),
 not the query. `#` go to anything (list or detail pane, the viewers and the
 directory and commit views: one picker over every yak, dok, source and session
 note, every file attached to a yak or a dok (`attach`), every directory of

@@ -87,6 +87,9 @@ pub(crate) struct SearchBox {
     /// captured when the find opened, restored on cancel so Esc returns to the
     /// pre-find position (vi-like). `None` for the list search box.
     pub(crate) find_origin: Option<(u16, usize, Option<usize>)>,
+    /// List search only: `Enter` widens the kept query to All
+    /// ([`App::widen`]), as `s` with no query does.
+    pub(crate) widen: bool,
 }
 
 impl SearchBox {
@@ -100,6 +103,7 @@ impl SearchBox {
             handler: make_handler(vim),
             saved: initial,
             find_origin: None,
+            widen: false,
         }
     }
 

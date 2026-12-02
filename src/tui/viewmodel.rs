@@ -160,8 +160,14 @@ impl App {
         }
     }
 
+    /// The active view: the saved one, or All as [`App::widen`] arranged it
+    /// while that is what is showing.
     pub(crate) fn active_view(&self) -> &view::View {
-        &self.views[self.view]
+        let saved = &self.views[self.view];
+        self.widened
+            .as_ref()
+            .filter(|w| w.key == saved.key)
+            .unwrap_or(saved)
     }
 
     /// Whether a yak passes the query (all of them without one).
@@ -580,6 +586,7 @@ impl App {
         // A dok open in the pane belongs to the view it was opened from.
         self.close_doc();
         self.view = i;
+        self.widened = None;
         self.filter = clone_spec(&self.views[i].spec);
         // A view opens on its first subject: past a group's header and a
         // tree's directories, onto the first yak or document.
@@ -674,22 +681,75 @@ impl App {
             return;
         };
         self.jump(|app| {
-            // `set_view` closes the pane: take its state out and put it back.
-            let (doc, detail) = (app.doc.take(), std::mem::take(&mut app.detail));
-            let (pane_yak, focus) = (app.pane_yak.take(), app.focus);
-            app.set_view(target);
-            let landed = app.put_cursor_on(&subject);
-            app.doc = doc;
-            app.detail = detail;
-            app.focus = focus;
-            if landed {
-                // The subject is the cursor's row now, so a yak is no longer
-                // the pane's own, and a dok closes to its row in the list.
-                if let Some(d) = &mut app.doc {
-                    d.from = Focus::List;
+            app.moving_with_pane(&subject, |app| app.set_view(target));
+        });
+    }
+
+    /// Run `go`, a change of view, with the pane left as it is (`set_view`
+    /// closes it: its state is taken out and put back) and the cursor put on
+    /// `subject` in the view `go` lands on. A yak the cursor now stands on is
+    /// no longer the pane's own, and a dok closes to its row in the list.
+    /// Whether the cursor found `subject` there.
+    fn moving_with_pane(&mut self, subject: &tree::Key, go: impl FnOnce(&mut App)) -> bool {
+        let (doc, detail) = (self.doc.take(), std::mem::take(&mut self.detail));
+        let (pane_yak, focus) = (self.pane_yak.take(), self.focus);
+        go(self);
+        let landed = self.put_cursor_on(subject);
+        self.doc = doc;
+        self.detail = detail;
+        self.focus = focus;
+        if landed {
+            if let Some(d) = &mut self.doc {
+                d.from = Focus::List;
+            }
+        } else {
+            self.pane_yak = pane_yak;
+        }
+        landed
+    }
+
+    /// `s`, or a click on the query chip's `N in All`: show what the query
+    /// finds everywhere. It jumps to All (one history jump, `o` comes back)
+    /// with the query kept and the rows arranged as a tree, so each match
+    /// shows the chain of its parents (dimmed) and the doks it matched sit
+    /// among the yaks. With no query there is nothing to widen: `/` opens
+    /// first and widens on `Enter`. The pane, if it has the focus, stays open
+    /// on its subject, as `}` leaves it; the cursor goes to that subject, or
+    /// to the row it was on, when All's tree lists it.
+    pub(crate) fn widen(&mut self) {
+        if self.query.is_none() {
+            return self.open_search_widening();
+        }
+        let Some(all) = self.views.iter().position(|v| v.key == view::ALL_KEY) else {
+            self.notification = Some("no All view to widen to".into());
+            return;
+        };
+        let subject = self
+            .pane_key()
+            .or_else(|| self.selected_row().map(|item| item.key()));
+        self.jump(|app| {
+            let go = |app: &mut App| {
+                app.set_view(all);
+                app.widened = Some(widened_all(&app.views[all]));
+            };
+            let landed = match &subject {
+                Some(key) if app.focus == Focus::Detail => app.moving_with_pane(key, go),
+                Some(key) => {
+                    go(app);
+                    app.put_cursor_on(key)
                 }
-            } else {
-                app.pane_yak = pane_yak;
+                None => {
+                    go(app);
+                    false
+                }
+            };
+            if !landed {
+                // On a match, not on the ancestor a tree opens with.
+                let rows = app.cached_rows();
+                let first = rows.iter().position(|r| {
+                    !r.ghost && !matches!(r.loc, memo::Loc::Header(_) | memo::Loc::Dir(_))
+                });
+                app.cursor = first.unwrap_or(0);
             }
         });
     }
@@ -755,9 +815,22 @@ impl App {
     /// Esc: revert the live filter to the active view's saved spec.
     pub(crate) fn revert_filter_to_view(&mut self) {
         if self.is_view_modified() {
-            let i = self.view;
+            let (i, widened) = (self.view, self.widened.take());
             self.set_view(i);
+            self.widened = widened;
         }
+    }
+}
+
+/// All as a tree: its own scope and sort, arranged so each match shows its
+/// ancestors, and with the family scope `lone` (a match, the chain above it
+/// and nothing below), the answer a search wants; `F` widens it.
+pub(super) fn widened_all(all: &view::View) -> view::View {
+    let lens = lens::Lens::new(all.lens.scope, Arrange::Tree, all.lens.sort)
+        .with_family(view::FamilyScope::Lone);
+    view::View {
+        lens,
+        ..all.clone()
     }
 }
 

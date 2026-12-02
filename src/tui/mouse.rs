@@ -33,6 +33,8 @@ pub(crate) struct HitMap {
     pub(crate) doc: Option<Rect>,
     /// Each drawn tab's rect and the view index it activates.
     pub(crate) tabs: Vec<(Rect, usize)>,
+    /// The query chip's `N in All`: a click widens the search ([`App::widen`]).
+    pub(crate) widen: Option<Rect>,
     /// The create/edit form's rows: each row's rect and its `CreateForm::row`.
     pub(crate) form_rows: Vec<(Rect, usize)>,
     /// The form's chips: each chip's rect, its row and its index in the row.
@@ -159,6 +161,8 @@ impl App {
                     if i != self.view {
                         self.jump_view(i);
                     }
+                } else if hit(hits.widen, col, row).is_some() {
+                    self.widen();
                 } else if let Some(r) = hit(hits.list, col, row) {
                     self.click_list_row(hits.list_offset + (row - r.y) as usize);
                 } else if let Some(r) = hit(hits.detail, col, row) {

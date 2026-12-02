@@ -10,19 +10,19 @@ expression: "draw(&app, 110, 24)"
 
 
  Keys · list · yak rows ──────────────────────────────────────────────────────────────────────────────────────
- Move                     O          take.out       S       yak.state     S-Tab/[/{ view.prev
- j/↓      move.down       i          nav.forward    P       yak.priority  F         family.cycle
- k/↑      move.up         o          nav.back       Y       yak.type      `         view.pick
- d/Ctrl-D move.half_down  Find                      T       yak.tags      V         view.save
- u/Ctrl-U move.half_up    /          search.open    D       yak.dep       Esc       view.revert
- PgDn     move.page_down  n/F3       find.next      R       yak.reparent  f         filter.drawer
- PgUp     move.page_up    N/Shift-F3 find.prev      H       yak.herd      Farm
- g/Home   move.top        #          nav.goto       M       yak.comment   W         farm.commit
- G/End    move.bottom     B          yak.backrefs   a       yak.answer    U         farm.sync
- h/←      tree.left       Change the yak            Q       yak.ask       App
- l/→      tree.right      m          yak.mark       Z       yak.snooze    ?/F1      app.help
- Space    tree.toggle     c          yak.new        A       yak.attach    q/Ctrl-C  app.quit
- y        row.copy        C          yak.new_child  *       yak.star
- Open and follow          E          yak.edit       View and filter
- Enter    pane.open       X          yak.slaughter  Tab/]/} view.next
+ Move                     O          take.out       X yak.slaughter  View and filter
+ j/↓      move.down       i          nav.forward    S yak.state      Tab/]/}   view.next
+ k/↑      move.up         o          nav.back       P yak.priority   S-Tab/[/{ view.prev
+ d/Ctrl-D move.half_down  Find                      Y yak.type       F         family.cycle
+ u/Ctrl-U move.half_up    /          search.open    T yak.tags       `         view.pick
+ PgDn     move.page_down  s          view.widen     D yak.dep        V         view.save
+ PgUp     move.page_up    n/F3       find.next      R yak.reparent   Esc       view.revert
+ g/Home   move.top        N/Shift-F3 find.prev      H yak.herd       f         filter.drawer
+ G/End    move.bottom     #          nav.goto       M yak.comment    Farm
+ h/←      tree.left       B          yak.backrefs   a yak.answer     W         farm.commit
+ l/→      tree.right      Change the yak            Q yak.ask        U         farm.sync
+ Space    tree.toggle     m          yak.mark       Z yak.snooze     App
+ y        row.copy        c          yak.new        A yak.attach     ?/F1      app.help
+ Open and follow          C          yak.new_child  * yak.star       q/Ctrl-C  app.quit
+ Enter    pane.open       E          yak.edit
 a listed key runs it · ? again: the full reference · any other key closes

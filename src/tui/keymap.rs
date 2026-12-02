@@ -128,6 +128,7 @@ commands! {
     ViewPick => "view.pick",
     ViewSave => "view.save",
     ViewRevert => "view.revert",
+    ViewWiden => "view.widen",
     FamilyCycle => "family.cycle",
     TreeToggle => "tree.toggle",
     TreeLeft => "tree.left",
@@ -239,7 +240,9 @@ impl Cmd {
             }
             PaneOpen | PaneEnter | PanePeel | PaneClose | NavBack | NavForward | TakeOut
             | PeekToggle => Group::Open,
-            SearchOpen | FindOpen | FindNext | FindPrev | NavGoto | YakBackrefs => Group::Find,
+            SearchOpen | ViewWiden | FindOpen | FindNext | FindPrev | NavGoto | YakBackrefs => {
+                Group::Find
+            }
             YakMark | YakState | YakPriority | YakType | YakTags | YakSlaughter | YakNew
             | YakNewChild | YakEdit | YakDep | YakReparent | YakHerd | YakStar | YakComment
             | YakAttach | YakAnswer | YakAsk | YakSnooze | AttachmentRename | DokNew | DokEdit
@@ -267,12 +270,12 @@ impl Cmd {
             | MoveHalfUp | MovePageDown | MovePageUp | ItemNext | ItemPrev | ViewNext
             | ViewPrev | ViewPick | ViewRevert | FamilyCycle | TreeToggle | TreeLeft
             | TreeRight | PaneOpen | PaneEnter | PanePeel | PaneClose | PaneScrollLeft
-            | PaneScrollRight | RowCopy | ListRefresh | SearchOpen | FilterDrawer | NavGoto
-            | NavBack | NavForward | LinkNext | LinkPrev | TakeOut | ImageZoomIn | ImageZoomOut
-            | ImageZoomActual | ImageFitWidth | ImageFit | ImagePanLeft | ImagePanRight
-            | ImagePanUp | ImagePanDown | FindOpen | FindNext | FindPrev | SelectVisual
-            | SelectExtendDown | SelectExtendUp | SelectYank | BlockNext | BlockPrev
-            | PeekToggle | YakBackrefs | DocWiden => false,
+            | PaneScrollRight | RowCopy | ListRefresh | SearchOpen | ViewWiden | FilterDrawer
+            | NavGoto | NavBack | NavForward | LinkNext | LinkPrev | TakeOut | ImageZoomIn
+            | ImageZoomOut | ImageZoomActual | ImageFitWidth | ImageFit | ImagePanLeft
+            | ImagePanRight | ImagePanUp | ImagePanDown | FindOpen | FindNext | FindPrev
+            | SelectVisual | SelectExtendDown | SelectExtendUp | SelectYank | BlockNext
+            | BlockPrev | PeekToggle | YakBackrefs | DocWiden => false,
         }
     }
 }
@@ -488,6 +491,7 @@ static BINDINGS: &[Binding] = &[
     bind_row(Yak, &[c('y')], RowCopy, "Copy yak id to clipboard", NoHint),
     bind_row(Yak, &[c('O')], TakeOut, TAKE_OUT_ROW, NoHint),
     bind_row(Yak, &[c('/'), ctrl('f')], SearchOpen, "Search every view; Esc clears", NoHint),
+    bind(List, &[c('s')], ViewWiden, WIDEN_LINE, NoHint),
     bind(List, &[c('n'), k(F(3))], FindNext, "Search again: the pane's last find becomes the query (no query set)", NoHint),
     bind(List, &[c('N'), shift(F(3))], FindPrev, "Search again, as n", NoHint),
     bind(List, &[c('#')], NavGoto, "Go to any yak, dok, file, directory or shed", NoHint),
@@ -531,6 +535,7 @@ static BINDINGS: &[Binding] = &[
     bind_pane(Yak, &[shift(Down)], SelectExtendDown, "Extend the selection down", NoHint),
     bind_pane(Yak, &[shift(Up)], SelectExtendUp, "Extend the selection up", NoHint),
     bind_pane(Yak, &[c('y')], SelectYank, "Copy the selection, else the yak id", NoHint),
+    bind(Detail, &[c('s')], ViewWiden, WIDEN_LINE, NoHint),
     bind_pane(Yak, &[c('/'), ctrl('f')], FindOpen, "Find in the pane (sets the search for every dok and yak)", NoHint),
     bind_pane(Yak, &[c('n'), k(F(3))], FindNext, "Next match after the cursor; past the last, the next matching yak", NoHint),
     bind_pane(Yak, &[c('N'), shift(F(3))], FindPrev, "Previous match before the cursor; before the first, the previous yak", NoHint),
@@ -728,6 +733,9 @@ static BINDINGS: &[Binding] = &[
 /// The `?` lines of `view.next` / `view.prev` in the pane and the viewers.
 const VIEW_PANE_NEXT: &str = "Next view that lists what the pane shows; the pane stays open";
 const VIEW_PANE_PREV: &str = "Previous view that lists what the pane shows; the pane stays open";
+
+/// The `?` line of `view.widen`.
+const WIDEN_LINE: &str = "Widen the search to All: the query kept, a tree so each match shows its parents, doks among the yaks (o goes back); with no query, / first";
 
 /// The `?` lines of `take.out`: what the menu takes out, by surface. The
 /// menu's own keys are in the [`EXTRAS`].
@@ -1059,6 +1067,7 @@ impl App {
                 _ => self.reread_doks(),
             },
             SearchOpen => self.open_search(),
+            ViewWiden => self.widen(),
             FilterDrawer => self.open_drawer(),
             NavGoto => self.open_goto_picker(),
             NavBack => self.history_back(),

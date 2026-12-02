@@ -299,6 +299,12 @@ pub struct App {
     views: Vec<view::View>,
     /// Index into `views` of the active view.
     view: usize,
+    /// The All view as `s` shows it: the same view with a tree arrangement
+    /// ([`App::widen`]). A per-location override, so `views` (what is saved
+    /// and what `Tab` reaches) keeps All flat; [`App::active_view`] reads it
+    /// while it is for the active view, [`App::set_view`] drops it, and a
+    /// [`history::Location`] remembers it.
+    widened: Option<view::View>,
     /// Ordered pinned ids backing the built-in Pinned (working-set) view.
     working_set: Vec<String>,
     cursor: usize,
@@ -453,6 +459,7 @@ impl App {
             all,
             views,
             view: 0,
+            widened: None,
             working_set: Vec::new(),
             cursor: 0,
             focus: Focus::List,

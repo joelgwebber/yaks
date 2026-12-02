@@ -73,6 +73,9 @@ impl PaneAt {
 pub(crate) struct Location {
     /// The active view, by its stable key (not its index, which reorders).
     pub(crate) view_key: String,
+    /// Whether All was widened ([`App::widen`]): its tree arrangement is
+    /// part of the place, though the saved view is flat.
+    pub(crate) widened: bool,
     /// The live facets, unsaved edits included.
     pub(crate) filter: FilterSpec,
     /// The query (part of a location, decision 1 of the design).
@@ -170,6 +173,7 @@ impl App {
         };
         Location {
             view_key: self.active_view().key.clone(),
+            widened: self.widened.is_some(),
             filter: self.filter.clone(),
             query: self.query.clone(),
             cursor,
@@ -266,6 +270,9 @@ impl App {
                 .unwrap_or(0)
         });
         self.set_view(at);
+        if loc.widened && self.views[at].key == view::ALL_KEY {
+            self.widened = Some(viewmodel::widened_all(&self.views[at]));
+        }
         let view_gone = found.is_none();
         if !view_gone {
             self.filter = loc.filter.clone();

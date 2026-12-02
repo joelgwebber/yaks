@@ -674,8 +674,20 @@ pub(crate) fn render_tabs(app: &App, frame: &mut Frame, area: Rect) {
         spans.push(Span::styled(text, style));
         spans.push(Span::raw(" "));
     }
-    if let Some(chip) = query_chip(app) {
-        spans.push(Span::styled(chip, Style::new().fg(Color::Cyan)));
+    if let Some((query, in_all)) = query_chip(app) {
+        // The `N in All` part is a button: a click widens ([`App::widen`]).
+        let x = tab_x + disp_width(&query) as u16;
+        let w = (disp_width(&in_all) as u16).min((area.x + area.width).saturating_sub(x));
+        if w > 0 {
+            app.hits.borrow_mut().widen = Some(Rect {
+                x,
+                y: area.y,
+                width: w,
+                height: 1,
+            });
+        }
+        spans.push(Span::styled(query, Style::new().fg(Color::Cyan)));
+        spans.push(Span::styled(in_all, Style::new().fg(Color::Cyan)));
     }
     if app.is_view_modified() {
         spans.push(Span::styled(
@@ -1905,9 +1917,10 @@ fn link_hint(app: &App, width: usize) -> Option<String> {
 }
 
 /// The tab row's query chip, apart from the facets' `filter:` chip:
-/// `/"widget" · 14 in All`, where 14 is what the All view holds that matches.
+/// `/"widget"` and ` · 14 in All `, where 14 is what the All view holds that
+/// matches; the second part is what a click widens to ([`HitMap::widen`]).
 /// `None` without a query.
-fn query_chip(app: &App) -> Option<String> {
+fn query_chip(app: &App) -> Option<(String, String)> {
     let q = app.query.as_deref()?;
     let shown = truncate_disp(q, 30);
     let in_all = app
@@ -1916,7 +1929,7 @@ fn query_chip(app: &App) -> Option<String> {
         .find(|v| v.key == view::ALL_KEY)
         .map(|v| format!(" \u{b7} {} in All", format_count(app.view_count(v))))
         .unwrap_or_default();
-    Some(format!(" /\"{shown}\"{in_all} "))
+    Some((format!(" /\"{shown}\""), format!("{in_all} ")))
 }
 
 /// One-line description of the active content facets (for the status line).
