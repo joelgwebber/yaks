@@ -1,0 +1,121 @@
+$ yaks list --tree --family remaining --tag tui --status shaving
+  [S] yaks-cdcb  p3 feature  Unified yak/dok navigation display, search, filtering, ordering. [tui,cli]
+    [S] yaks-fe9e  p3 feature  Lens: scope, arrangement, sort and family as data; built-in views as one table; one comparator per sort key [tui,cli]
+      [S] yaks-9c3e  p3 feature  Lens arrangements: documents as a tree by directory, Sheds grouped by actor with family scope, CLI tree/family/group [tui,cli] (deps: yaks-41de)
+      [H] yaks-c2db  p3 feature  Named views from the CLI: yaks view list, show, save, rm and list --view [cli] (deps: yaks-9c3e)  (context)
+    [H] yaks-0fa8  p3 feature  Hierarchical display for doks [tui] (deps: yaks-9c3e)  (context)
+    [H] yaks-2e3d  p3 feature  toque headless scripts: a mouse action (click, wheel) so mouse changes get real frames [tui,toque]  (context)
+    [H] yaks-32d1  p3 feature  / in a list highlights matches instead of hiding rows; n/N step through matching rows [tui]  (context)
+    [H] yaks-3a2a  p3 task     Show starred-status in detail view [tui]  (context)
+    [H] yaks-60ad  p3 task     Consistent yak/dok row rendering [tui,cli,doks] (deps: yaks-9c3e)  (context)
+    [H] yaks-6905  p3 task     Yak order, filter, and family consistency across sheds, inbox, starred, all [tui]  (context)
+    [H] yaks-728e  p3 feature  Global search affordance [tui,cli] (deps: yaks-9c3e)  (context)
+    [H] yaks-a14b  p3 task     Change "starred" to "pinned" [tui] ✓ answered (needs:agent)  (context)
+    [H] yaks-bdfb  p3 feature  Extend "Due" view to show yaks that will regrow in the future [tui] (deps: yaks-41de)  (context)
+    [H] yaks-befd  p3 feature  Unified property editor across yaks/doks [tui,doks]  (context)
+
+$ yaks list --tree --family lone --tag tui --status shaving
+  [S] yaks-cdcb  p3 feature  Unified yak/dok navigation display, search, filtering, ordering. [tui,cli]
+    [S] yaks-fe9e  p3 feature  Lens: scope, arrangement, sort and family as data; built-in views as one table; one comparator per sort key [tui,cli]
+      [S] yaks-9c3e  p3 feature  Lens arrangements: documents as a tree by directory, Sheds grouped by actor with family scope, CLI tree/family/group [tui,cli] (deps: yaks-41de)
+
+$ yaks list --group tags --status shaving
+agent (1):
+  [S] yaks-ec00  p3 task     Research and plan: cloud runners always run a current yaks binary and current skills (one skills location, versions visible) [skills,agent]
+cli (3):
+  [S] yaks-9c3e  p3 feature  Lens arrangements: documents as a tree by directory, Sheds grouped by actor with family scope, CLI tree/family/group [tui,cli] (deps: yaks-41de)
+  [S] yaks-cdcb  p3 feature  Unified yak/dok navigation display, search, filtering, ordering. [tui,cli]
+  [S] yaks-fe9e  p3 feature  Lens: scope, arrangement, sort and family as data; built-in views as one table; one comparator per sort key [tui,cli]
+design (1):
+  [S] yaks-7e32  p2 design   One document model: yaks, doks, sessions and sources on one set of constructs [design,doks]
+docs (1):
+  [S] yaks-8697  p2 task     Refactor README, docs, et al [docs]
+doks (3):
+  [S] yaks-1c89  p2 feature  Upkeep: session notes, session review and housekeeping (Hearth's knowledge procedures in yaks) [doks,skills]
+  [S] yaks-3f35  p2 task     Feedback from the schism import: session notes, doks and imports [doks,skills]
+  [S] yaks-7e32  p2 design   One document model: yaks, doks, sessions and sources on one set of constructs [design,doks]
+skills (3):
+  [S] yaks-1c89  p2 feature  Upkeep: session notes, session review and housekeeping (Hearth's knowledge procedures in yaks) [doks,skills]
+  [S] yaks-3f35  p2 task     Feedback from the schism import: session notes, doks and imports [doks,skills]
+  [S] yaks-ec00  p3 task     Research and plan: cloud runners always run a current yaks binary and current skills (one skills location, versions visible) [skills,agent]
+tui (3):
+  [S] yaks-9c3e  p3 feature  Lens arrangements: documents as a tree by directory, Sheds grouped by actor with family scope, CLI tree/family/group [tui,cli] (deps: yaks-41de)
+  [S] yaks-cdcb  p3 feature  Unified yak/dok navigation display, search, filtering, ordering. [tui,cli]
+  [S] yaks-fe9e  p3 feature  Lens: scope, arrangement, sort and family as data; built-in views as one table; one comparator per sort key [tui,cli]
+
+$ yaks list --kind dok --tree --path doks/design
+  doks/
+    design/
+      changelog.md  dok  Changelog: release notes that read breadth-first into the farm
+      farm-layout-and-links.md  dok  Farm layout and links: making the farm browsable on GitHub
+      files-directories-archives.md  dok  Files, directories and archives: one way to name, list and open them
+      knowledge-store.md  dok  The farm as a knowledge store
+      navigation.md  dok  Navigation: one model for finding, arranging and showing farm documents
+      note-format.md  dok  Note format: anchors that render on GitHub
+      one-document-model.md  dok  One document model: yaks, doks, sessions and sources on one set of constructs
+      scheduling.md  dok  Scheduling: ticks, recurring yaks and watchers
+      session-reflection.md  dok  Reflecting on sessions
+      tui-keys.md  dok  TUI keys: organizing principles
+      tui-model.md  dok  TUI design: one model for views, panes, history, search and keys
+
+$ yaks list --group actor --status shaving
+arrange-1  active · 4m ago:
+  [S] yaks-9c3e  p3 feature  Lens arrangements: documents as a tree by directory, Sheds grouped by actor with family scope, CLI tree/family/group [tui,cli] (deps: yaks-41de)
+sched-1  active · 16m ago:
+  [S] yaks-3f35  p2 task     Feedback from the schism import: session notes, doks and imports [doks,skills]
+  [S] yaks-7e32  p2 design   One document model: yaks, doks, sessions and sources on one set of constructs [design,doks]
+  [S] yaks-8697  p2 task     Refactor README, docs, et al [docs]
+  [S] yaks-9c3e  p3 feature  Lens arrangements: documents as a tree by directory, Sheds grouped by actor with family scope, CLI tree/family/group [tui,cli] (deps: yaks-41de)
+  [S] yaks-cdcb  p3 feature  Unified yak/dok navigation display, search, filtering, ordering. [tui,cli]
+  [S] yaks-fe9e  p3 feature  Lens: scope, arrangement, sort and family as data; built-in views as one table; one comparator per sort key [tui,cli]
+nav-design  active · 26m ago:
+  [S] yaks-cdcb  p3 feature  Unified yak/dok navigation display, search, filtering, ordering. [tui,cli]
+herd-unify  stale · 1d ago:
+  [S] yaks-1c89  p2 feature  Upkeep: session notes, session review and housekeeping (Hearth's knowledge procedures in yaks) [doks,skills]
+  [S] yaks-7e32  p2 design   One document model: yaks, doks, sessions and sources on one set of constructs [design,doks]
+sources-intake  stale · 25d ago:
+  [S] yaks-ec00  p3 task     Research and plan: cloud runners always run a current yaks binary and current skills (one skills location, versions visible) [skills,agent]
+schism-feedback  stale · 25d ago:
+  [S] yaks-3f35  p2 task     Feedback from the schism import: session notes, doks and imports [doks,skills]
+unify-design  idle · 5d ago:
+  [S] yaks-7e32  p2 design   One document model: yaks, doks, sessions and sources on one set of constructs [design,doks]
+herd-unlock  idle · 21d ago:
+  [S] yaks-1c89  p2 feature  Upkeep: session notes, session review and housekeeping (Hearth's knowledge procedures in yaks) [doks,skills]
+herd-upkeep-2  idle · 25d ago:
+  [S] yaks-1c89  p2 feature  Upkeep: session notes, session review and housekeeping (Hearth's knowledge procedures in yaks) [doks,skills]
+  [S] yaks-3f35  p2 task     Feedback from the schism import: session notes, doks and imports [doks,skills]
+herd-upkeep  idle · 25d ago:
+  [S] yaks-1c89  p2 feature  Upkeep: session notes, session review and housekeeping (Hearth's knowledge procedures in yaks) [doks,skills]
+Joel Webber  idle · 27d ago:
+  [S] yaks-ec00  p3 task     Research and plan: cloud runners always run a current yaks binary and current skills (one skills location, versions visible) [skills,agent]
+delta:skills-upgrade-audit  idle · 29d ago:
+  [S] yaks-ec00  p3 task     Research and plan: cloud runners always run a current yaks binary and current skills (one skills location, versions visible) [skills,agent]
+
+$ yaks list --tree --json --status shaving (first 2 rows)
+[
+ {
+  "kind": "yak",
+  "path": "yaks/yaks/1c/yaks-1c89.md",
+  "status": "shaving",
+  "id": "yaks-1c89",
+  "title": "Upkeep: session notes, session review and housekeeping (Hearth's knowledge procedures in yaks)",
+  "type": "feature",
+  "priority": 2,
+  "created": "2026-11-06T04:27:55Z",
+  "tags": [
+   "doks",
+   "skills"
+  ],
+  "fields": {
+   "id": "yaks-1c89",
+   "title": "Upkeep: session notes, session review and housekeeping (Hearth's knowledge procedures in yaks)",
+   "status": "shaving",
+   "type": "feature",
+   "priority": 2,
+   "created": "2026-11-06T04:27:55Z",
+   "tags": [
+    "doks",
+    "skills"
+   ]
+  },
+  "description": "Move the knowledge-*maintenance* half of Hearth into yaks. The storage half (doks, sources, schemas, `find`, `check`) landed under [yaks-44b3](/yaks/yaks/44/yaks-44b3.md); what Hearth's `hearth-housekeeping` and `hearth-session-notes` skills and its `session-review` job do has no yaks equivalent yet. Hearth will drop its own versions and keep only the outer agent loop, server and Hearth-specific tools.\n\nOrigin: assessment by `herd-upkeep` with Joel, 2026-11-05, comparing `.agents/skills/yaks-research` with Hearth's `internal/defaults/files/skills/` and its yaks (`hearth-e1c5`, `hearth-d740`, `hearth-6e7e`, `hearth-6e98`, `hearth-3285`).\n\n## Rule for the split\n\nAs [yaks-44b3](/yaks/yaks/44/yaks-44b3.md) decided: what can be decided from the files alone is a command; judgement is a skill; the clock, model, network and trust policy stay in th

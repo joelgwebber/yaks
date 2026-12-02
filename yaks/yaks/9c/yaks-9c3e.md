@@ -95,3 +95,5 @@ CLI next.
 ![sheds_remaining](yaks-9c3e/sheds_remaining.png "Sheds after F: family remaining brings each yak's open descendants along, dimmed (yaks-c2db, yaks-60ad, yaks-0fa8 under yaks-9c3e/cdcb)")
 
 ![sheds_remaining](yaks-9c3e/sheds_remaining.svg "Sheds remaining as SVG")
+
+[cli](yaks-9c3e/cli.txt "CLI on a scratch farm: list --tree --family remaining|lone, --group tags (multi-valued), --kind dok --tree, --group actor, --tree --json")
