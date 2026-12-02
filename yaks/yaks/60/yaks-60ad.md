@@ -1,7 +1,7 @@
 ---
 id: yaks-60ad
 title: Consistent yak/dok row rendering
-status: shaving
+status: shorn
 type: task
 priority: 3
 created: '2026-12-01T14:34:05Z'
@@ -236,3 +236,15 @@ Done (rows-1). `yaks verify yaks-60ad`: PASS (`cargo test --workspace`, 54 test 
 - **Snapshots changed**: TUI 34 (`doks_tab_list`, `doks_tab_dok`, `sheds_tab_list`, `sheds_tab_family_remaining`, the pickers `dep`/`reparent`/`backrefs`/`goto_*`/`dok_picker_over_editor`, every list frame); CLI `cli__list`, `list_all`, `list_filtered`, `list_group_tags`, `list_tree_lone_hairy`, `list_tree_remaining`, `next`, `parent_of`, `rollup`, `search`, `tangled`, `headless_session`. Docshots: 32 `docs/assets` files re-rendered (all list frames: `tui-list`, `tui-doks*`, `tui-sheds*`, `tui-inbox`, `tui-surfaces`, `session-*`, and every frame with a list beside the pane).
 - **Docs**: `docs/cli.md` gains "Rows" (and `next`, `tangled`, `request`, `dok list`, `list --kind` lines updated); `docs/tui.md` gains "Rows" under the list pane, Doks and Starred rows updated.
 - **Landing**: `due-1`'s regrow marker belongs in `Badge` (a new variant ranked beside `Due`), drawn in `row::right_spans` and `Badge::text`; `pin-1` should point its constant at `columns::PIN_BADGE` (or move it), the only star in the row code.
+
+#### 2026-12-02T23:45:39Z
+
+*rows-1 · kind: move · from: shaving · to: shorn · thread: ksQQBZrtk39kTSCys8m9fFvH2ZLOAJLriZIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: shaving -> shorn
+
+#### 2026-12-02T23:45:39Z
+
+*rows-1 · kind: change*
+
+Yak and document rows are one five-column row (key, meta, title, tags, badges) in every TUI list and CLI listing; documents show short display keys cut in the middle, columns hold still while scrolling, and piped CLI rows are unpadded.
