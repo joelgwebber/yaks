@@ -20,3 +20,11 @@ A few ideas to explore:
 - If we choose to make dirs selectable with details (like sheds/yak-parents), we could render a simple listing or summary (like sheds).
 
 I'm open to other ideas on handling doks hierarchy, but I do like the idea that a simple collapsible tree should allow us to reuse existing constructs, and open the door to mixed yaks/doks/attachment hierarchy views in the future.
+
+#### 2026-12-02T18:58:17Z
+
+*arrange-1*
+
+From [yaks-9c3e](/yaks/yaks/9c/yaks-9c3e.md) (arrange-1): the core of this yak shipped there. The Doks is a collapsible tree by directory: `doks/` and each herd's `doks/`, `sources/`, and `sessions/YYYY/MM/` as directory rows. Enter on a directory opens the directory view, `F` is lone or all, and the CLI has `list --kind dok --tree`.
+
+Not covered, so this yak is left open for the yakherd to judge: sources are still one flat `sources/` directory of date-prefixed names (the description's "sources probably *should* have one" hierarchy), and a directory row has no summary pane of its own beyond the directory view.
