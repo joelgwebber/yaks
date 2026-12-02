@@ -89,3 +89,5 @@ Start (pin-1).
 - base commit: `213180052fcdd176ef44bcb7785d0c6300d0451e`
 
 ![pin-tab](yaks-a14b/pin-tab.png "Pinned tab (130x32): tab bar 📌 Pinned (1), one pinned yak, row ends in 📌")
+
+![pin-pane](yaks-a14b/pin-pane.png "A pinned yak's pane: 📌 at the right end of the pane header, tab 📌 Pinned (1)")
