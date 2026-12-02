@@ -101,3 +101,11 @@ Decision: the CLI's piped document key is the full farm path in a flat listing (
 
 - Why: piped output is what agents and scripts read, and the display key is not addressable (`yaks show design/navigation` fails: "not a yak id or the farm path of a document"). A row an agent cannot act on is a regression. The tree already printed bare file names, so a tree keeps them.
 - Rejected: the display key everywhere (the design's letter, but it breaks `dok list` as the agents' index); making display keys resolvable (a new address form, out of scope, [yaks-7ed9](/yaks/yaks/7e/yaks-7ed9.md)'s naming question).
+
+#### 2026-12-02T22:19:25Z
+
+*rows-1*
+
+Decision: "unpadded when piped" is taken literally: a piped row is its non-empty fields joined by two spaces (`  fix-0001  p2 task [H]  Alpha task  #core`), nothing aligned, nothing cut; on a tty the key column is fixed (widest key, capped at `columns::KEY_W` = 24, a document key cut in the middle), meta padded, and the title cut so the row fits the terminal.
+
+- Rejected: keeping the old piped alignment (`{:8}` type, widest-path column): it pads every yak row of a mixed listing to the longest document path, and the claim says unpadded.
