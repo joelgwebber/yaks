@@ -131,3 +131,9 @@ moved: shaving -> shorn
 *tabs-1 · kind: change*
 
 }/{ with the pane open follow its subject: next/prev view listing it, skipped tabs dimmed, one jump
+
+#### 2026-12-02T17:37:44Z
+
+*nav-design · kind: landed · commit: a7b397ccfbe90c309b859556cccc2035a4d2893b · source: 70703931ed424c1386cf8d9c1f37f15b835453be · branch: main*
+
+landed: [a7b397cc](https://github.com/joelgwebber/yaks/commit/a7b397ccfbe90c309b859556cccc2035a4d2893b) yaks-abdc: } and { with the pane open follow the pane's subject across views; tabs without it are dimmed
