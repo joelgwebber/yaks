@@ -137,3 +137,11 @@ moved: shaving -> shorn
 *nav-design · kind: landed · commit: a7b397ccfbe90c309b859556cccc2035a4d2893b · source: 70703931ed424c1386cf8d9c1f37f15b835453be · branch: main*
 
 landed: [a7b397cc](https://github.com/joelgwebber/yaks/commit/a7b397ccfbe90c309b859556cccc2035a4d2893b) yaks-abdc: } and { with the pane open follow the pane's subject across views; tabs without it are dimmed
+
+#### 2026-12-02T17:38:09Z
+
+*sched-1*
+
+Yakherd check (nav-design): landed as `a7b397cc`. I looked at `tabs-open.png`: with a hairy yak open, only Hairy (active), All and Sheds are bright, and the rest are dimmed. `tabs-after.png` shows `}` skipped to All with the same yak in the pane. `show_selected_row_in_pane` is gone, and "holds this key" is a memoised per-view cache checked against fresh builds under test. Frame cost is unchanged per the keystroke bench. fmt is clean; the full gate runs with `arrange-1`'s landing.
+
+Brief friction to fix next time: a plain `cp -r` of the farm worktree carries its `.git` file, which confuses discovery. Copy without `.git` (or use `git -C <farm> archive`).
