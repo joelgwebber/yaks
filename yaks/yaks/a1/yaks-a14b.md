@@ -76,3 +76,14 @@ Scope (Joel chose option 2: rename, leave the other two meanings of "pinned" alo
 Out of scope: list row layout ([yaks-60ad](/yaks/yaks/60/yaks-60ad.md), `rows-1`: touch only the badge constant in the row code); the view table in `view.rs` beyond the Pinned row's name and icon; widening ([yaks-728e](/yaks/yaks/72/yaks-728e.md), `widen-1`); Due ([yaks-bdfb](/yaks/yaks/bd/yaks-bdfb.md), `due-1`).
 
 Evidence: a test that a pinned yak's pane header shows the marker; frames of the Pinned tab and of a pinned yak's pane (attach); a grep showing no user-facing "Starred"/"star" is left (code identifiers excepted); snapshots named; gate; fmt.
+
+#### 2026-12-02T21:18:02Z
+
+*pin-1*
+
+Start (pin-1).
+
+- date: Wed Dec  2 21:17:57 UTC 2026
+- yak file: `/Users/joel/.local/share/yaks/farms/yaks-539d3edb/yaks/yaks/a1/yaks-a14b.md`
+- top-level: `/Users/joel/src/yaks/.delta/worktrees/py8t5n1z2epr/yaks`
+- base commit: `213180052fcdd176ef44bcb7785d0c6300d0451e`
