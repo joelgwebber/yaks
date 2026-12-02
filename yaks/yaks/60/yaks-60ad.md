@@ -186,3 +186,5 @@ Progress (rows-1): TUI renderer `src/tui/row.rs` in; `render::list_item`, `due_c
 Decision: the TUI's picker draws the same row (key, meta, title, tags, badges); find-references' relation is a `Note` badge (`[body:L1]`) at the right rather than a yellow chip before the title. Rejected: keeping the chip inline (a second row format, the one this yak removes).
 
 [before-list](yaks-60ad/before-list.txt "CLI before (base 21318005, piped): list")
+
+[after-list](yaks-60ad/after-list.txt "CLI after (piped): list")
