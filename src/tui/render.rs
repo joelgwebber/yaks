@@ -28,6 +28,7 @@ use super::{
     render_query_line, render_shed_detail, tag_completion, tree, view,
 };
 use crate::filter::FilterSpec;
+use crate::lens::Scope;
 use crate::model::{Status, Task};
 use toque::keys::Context as _;
 
@@ -640,7 +641,7 @@ pub(crate) fn render_tabs(app: &App, frame: &mut Frame, area: Rect) {
         } else {
             ""
         };
-        let count = if v.key == view::SHEDS_KEY {
+        let count = if v.lens.scope == Scope::Sheds {
             app.sheds_count_label(v)
         } else {
             format_count(app.view_count(v))
@@ -728,7 +729,7 @@ pub(crate) fn render_tabs(app: &App, frame: &mut Frame, area: Rect) {
             };
             frame.render_widget(Paragraph::new(Span::styled(n.clone(), style)), rect);
         }
-    } else if app.on_sheds_tab() {
+    } else if app.scope() == Scope::Sheds {
         // The Sheds tab's scan state in the same slot (`scanned 4s ago`).
         let label = app.sheds_status_label();
         if !label.is_empty() && tabs_w + disp_width(&label) < slot_w as usize {
@@ -746,7 +747,7 @@ pub(crate) fn render_tabs(app: &App, frame: &mut Frame, area: Rect) {
         }
     } else {
         let av = app.active_view();
-        if !(av.is_flat() || av.key == "working-set" || av.key == view::DOKS_KEY) {
+        if av.lens.takes_family() {
             let (marker, val) = match app.family_scope.get(&av.key) {
                 Some(s) => ("", s.as_str()),
                 None => ("~", view::FamilyScope::DEFAULT.as_str()),
@@ -813,15 +814,15 @@ fn farm_sync_chip(app: &App, room: usize) -> Option<(Line<'static>, usize)> {
 
 pub(crate) fn render_list(app: &App, frame: &mut Frame, area: Rect) {
     let rows = app.rows();
-    let notice = if app.on_doks_tab() {
+    let notice = if app.scope() == Scope::Docs {
         super::doks_tab::doks_notice(app, rows.is_empty())
-    } else if app.on_sheds_tab() {
+    } else if app.scope() == Scope::Sheds {
         super::sheds_tab::sheds_notice(app, rows.is_empty())
     } else {
         None
     };
     // The Sheds view's footer (the farm's freshness) sits under its rows.
-    let area = if notice.is_none() && app.on_sheds_tab() {
+    let area = if notice.is_none() && app.scope() == Scope::Sheds {
         super::sheds_tab::render_farm_footer(app, frame, area)
     } else {
         area
@@ -844,7 +845,9 @@ pub(crate) fn render_list(app: &App, frame: &mut Frame, area: Rect) {
     // row's are reset (below).
     let plain_row = matches!(
         rows.get(app.cursor).map(|r| r.item),
-        Some(tree::Item::Doc(_) | tree::Item::Shed(_) | tree::Item::Place(_))
+        Some(
+            tree::Item::Doc(_) | tree::Item::Shed(_) | tree::Item::Place(_) | tree::Item::Header(_)
+        )
     );
     // The list reads as focused only while it has focus.
     let focused = app.focus == Focus::List;
@@ -889,6 +892,10 @@ pub(crate) fn render_list(app: &App, frame: &mut Frame, area: Rect) {
             tree::Item::Place(dest) => {
                 super::doks_tab::place_item(&app.place_label(dest), area.width)
             }
+            tree::Item::Header(label) => ListItem::new(Line::from(Span::styled(
+                label,
+                Style::new().add_modifier(Modifier::DIM | Modifier::BOLD),
+            ))),
             tree::Item::Shed(s) => {
                 shed_kinds = s.rows();
                 let now = shed_now.unwrap_or_else(chrono::Utc::now);

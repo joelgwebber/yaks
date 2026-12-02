@@ -1168,7 +1168,8 @@ impl Farm {
 
     // -- queries ----------------------------------------------------------
 
-    /// Tasks matching `spec`, grouped by status then id (the `list`/`search` view).
+    /// Tasks matching `spec`, by status (shaving, hairy, shorn, dead) then id
+    /// (the `list`/`search` view).
     pub fn list(&self, spec: FilterSpec, include_dead: bool) -> Result<Vec<Task>> {
         self.list_narrowed(spec, include_dead, None)
     }
@@ -1192,17 +1193,12 @@ impl Farm {
         // The matching rows are moved out of the load, not cloned: the TUI
         // lists the whole farm at startup.
         let keep = filter::mask(&tasks, &spec, include_dead);
-        let mut rows: Vec<Task> = tasks
+        let rows: Vec<Task> = tasks
             .into_iter()
             .zip(keep)
             .filter_map(|(t, k)| k.then_some(t))
             .collect();
-        rows.sort_by(|a, b| {
-            rank(a.status)
-                .cmp(&rank(b.status))
-                .then_with(|| a.id.cmp(&b.id))
-        });
-        Ok(rows)
+        Ok(list_order(rows))
     }
 
     /// Hairy tasks with all dependencies resolved. `ready` implies hairy in
@@ -1572,13 +1568,8 @@ impl Farm {
             return Ok(None);
         };
         let skip = |p: &str| narrow.is_some_and(|n| n.skips(p));
-        let mut all = store::load_skipping(&self.root, &EVERY, &skip)?;
         // The order `list` gives, which the entries follow.
-        all.sort_by(|a, b| {
-            rank(a.status)
-                .cmp(&rank(b.status))
-                .then_with(|| a.id.cmp(&b.id))
-        });
+        let all = list_order(store::load_skipping(&self.root, &EVERY, &skip)?);
         // Doks and session notes: the links `links::edges` already reads from
         // them (a yak's own links are `entries`' business, and an attachment's
         // `from` is `<id>/<file>`, which is neither).
@@ -3751,13 +3742,12 @@ pub(crate) fn git_commit_ref(top: &Path, sha: &str) -> Option<CommitRef> {
     parse_commit_line(String::from_utf8_lossy(&out.stdout).lines().next()?)
 }
 
-fn rank(s: Status) -> u8 {
-    match s {
-        Status::Hairy => 0,
-        Status::Shaving => 1,
-        Status::Shorn => 2,
-        Status::Dead => 3,
-    }
+/// `rows` in `list` order: the one status order, then the id
+/// ([`crate::lens::Sort::LIST`]).
+fn list_order(rows: Vec<Task>) -> Vec<Task> {
+    crate::lens::sorted(rows, crate::lens::Sort::LIST, |t| {
+        crate::lens::Facts::yak(t, crate::zone::Zone::default())
+    })
 }
 
 /// True iff the most recent `yaks verify` run recorded in `body` was a PASS.
@@ -4692,10 +4682,10 @@ mod tests {
         assert_eq!(
             got,
             vec![
+                ("yak-0003", s("depends"), s("depends")),
                 ("yak-0002", s("child"), s("child")),
                 ("yak-0005", s("mention"), s("body:L2")),
                 ("yak-0005", s("mention"), s("note by Some(\"alice\")")),
-                ("yak-0003", s("depends"), s("depends")),
                 ("yak-0004", s("mention"), s("title")),
             ],
             "lookalikes (yak-00011, xyak-0001, 0001, yak-0001x) and the self-mention must not count"

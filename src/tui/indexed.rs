@@ -65,6 +65,7 @@ struct Seen {
 
 impl IndexTab {
     /// Whether an index has answered: All is ordered by modified time.
+    #[cfg(test)]
     pub(crate) fn has_times(&self) -> bool {
         self.times.is_some()
     }
@@ -76,7 +77,7 @@ fn path_of(item: tree::Item<'_>) -> Option<String> {
     match item {
         tree::Item::Yak(t) => Some(crate::query::yak_path(&t.id)),
         tree::Item::Doc(e) => Some(e.path.clone()),
-        tree::Item::Shed(_) | tree::Item::Place(_) => None,
+        tree::Item::Shed(_) | tree::Item::Place(_) | tree::Item::Header(_) => None,
     }
 }
 

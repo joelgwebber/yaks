@@ -46,7 +46,7 @@ impl App {
         // A row's star is its key: the one name of every farm document.
         match self.selected_row().map(|item| item.key()) {
             Some(tree::Key::Dest(dest)) => Ok(self.star_key(&dest)),
-            Some(tree::Key::Shed(_)) | None => Err("nothing to star"),
+            Some(tree::Key::Shed(_) | tree::Key::Group(_)) | None => Err("nothing to star"),
         }
     }
 
@@ -70,9 +70,7 @@ impl App {
         if let Some(h) = &self.farm {
             views_store::save_working_set(h.root(), &self.working_set);
         }
-        if self.active_view().key == "working-set" {
-            self.clamp_cursor();
-        }
+        self.clamp_cursor();
         self.notification = Some(if was {
             format!("unstarred {key}")
         } else {
@@ -148,6 +146,7 @@ impl App {
                 .snapshot
                 .as_ref()
                 .is_some_and(|s| s.sheds().iter().any(|s| s.name == *name)),
+            tree::Key::Group(_) => false,
         }
     }
 
@@ -319,16 +318,9 @@ impl App {
             return;
         }
         let active = self.active_view();
-        let (sort_by, sort_dir, limit) = (active.sort_by, active.sort_dir, active.limit);
+        let (lens, limit) = (active.lens, active.limit);
         let seed = views_store::custom_key_seed(&name, &self.views);
-        let v = view::custom_view(
-            name.clone(),
-            clone_spec(&self.filter),
-            sort_by,
-            sort_dir,
-            limit,
-            &seed,
-        );
+        let v = view::custom_view(name.clone(), clone_spec(&self.filter), lens, limit, &seed);
         self.views.push(v);
         if let Some(h) = &self.farm {
             views_store::save_views(h.root(), &self.views);
@@ -502,10 +494,10 @@ impl App {
             Some(id) => format!("{base} · pane_yak={id}"),
             None => base,
         };
-        if self.on_sheds_tab() {
+        if self.scope() == Scope::Sheds {
             return format!("{base} · {}", self.sheds_state_header());
         }
-        if self.on_doks_tab() {
+        if self.scope() == Scope::Docs {
             return format!("{base} · {}", self.doks_state_header());
         }
 

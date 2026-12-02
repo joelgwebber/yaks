@@ -73,23 +73,25 @@ pub fn build(
     within: Duration,
     dry_run: bool,
 ) -> Digest {
-    let by_due = |a: &Task, b: &Task| {
-        let key = |t: &Task| recur::due(t).map(|d| d.instant(zone));
-        key(a).cmp(&key(b)).then_with(|| a.id.cmp(&b.id))
+    let by_due = |rows: Vec<Task>| {
+        use crate::lens::{Facts, Sort, SortKey};
+        crate::lens::sorted(rows, Sort::by(SortKey::Due), |t| Facts::yak(t, zone))
     };
-    let mut overdue: Vec<Task> = tasks
-        .iter()
-        .filter(|t| recur::is_overdue(t, now, zone))
-        .cloned()
-        .collect();
-    overdue.sort_by(by_due);
-    let mut due_soon: Vec<Task> = tasks
-        .iter()
-        .filter(|t| t.status.is_open() && !recur::is_overdue(t, now, zone) && t.needs.is_none())
-        .filter(|t| recur::due(t).is_some_and(|d| d.instant(zone) <= now + within))
-        .cloned()
-        .collect();
-    due_soon.sort_by(by_due);
+    let overdue = by_due(
+        tasks
+            .iter()
+            .filter(|t| recur::is_overdue(t, now, zone))
+            .cloned()
+            .collect(),
+    );
+    let due_soon = by_due(
+        tasks
+            .iter()
+            .filter(|t| t.status.is_open() && !recur::is_overdue(t, now, zone) && t.needs.is_none())
+            .filter(|t| recur::due(t).is_some_and(|d| d.instant(zone) <= now + within))
+            .cloned()
+            .collect(),
+    );
     let stale = sheds::build(tasks, now)
         .into_iter()
         .filter(|s| s.liveness == sheds::Liveness::Stale)

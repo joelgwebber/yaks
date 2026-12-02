@@ -11,13 +11,22 @@ interchangeable.
   include the default tree, **All** (every yak, dead ones too, every dok,
   source and session note, newest change first; no row cap; it replaced
   Recent, and a saved view list that named Recent keeps its place as All),
-  **Inbox** (yaks with a `needs` value: awaiting a human, or answered or requested and
-  awaiting an agent), **Due** (every open yak with a `due:`, soonest first, so
+  **Inbox** (yaks with a `needs` value, grouped: awaiting a human, then answered or
+  requested and awaiting an agent), **Due** (every open yak with a `due:`, soonest first, so
   the overdue ones lead; unpinned, from the view picker, `` ` ``) and
   **Starred** (what you starred with `*`: yaks, then doks, then other files, directories and commits, see [Starred](#starred)); you can save the current filter as a named view. The
   **Doks** tab lists the farm's doks, sources and session notes (see [Doks tab](#doks-tab)),
   and the **Sheds** tab is a tree of the farm's workers (actors) with the yaks
   each one touched (see [Sheds tab](#sheds-tab)).
+
+  Each view is a scope (which documents), an arrangement (flat, a tree, or
+  grouped under header rows) and a sort, independently. The status views are
+  trees: shaving, then hairy, then shorn, then by priority (p1 first) and
+  created; **Shorn** puts the newest change first. In a tree a family is placed
+  by its best member, so under "newest first" the family with the latest change
+  leads, and siblings follow the same order. Ties always fall back to the id
+  (or a document's path); a file with no time yet (uncommitted, not indexed)
+  counts as the newest. A saved view keeps its scope, arrangement and sort.
 - **Detail pane** — the selected yak, or the document open in it. Every
   subject shares one shell: a header row its kind supplies, fixed at the top
   (a yak's status, id, type, priority and title; a document's path and kind;
@@ -648,8 +657,10 @@ the full source lines.
 
 ![the same, scrolled to its code block, table and a comment](assets/tui-md-render-2.svg)
 
-**Inbox** — the flat, cross-status list of every yak carrying a `needs` value
-(`⏳` awaiting a human, `✅` answered or requested, awaiting an agent). It is unpinned (no tab); reach it from the view picker (`` ` ``) or the drawer
+**Inbox** — every yak carrying a `needs` value, across statuses, in two
+groups, each under a dim header row: `⏳ Awaiting a human`, then `✅ Awaiting
+an agent` (answered or requested), newest change first within each. The
+headers are not counted in the tab, and yak keys do nothing on one. It is unpinned (no tab); reach it from the view picker (`` ` ``) or the drawer
 `inbox` chip.
 
 ![yaks TUI inbox view](assets/tui-inbox.svg)
@@ -676,7 +687,7 @@ narrowed, so an edit made since the last refresh is never hidden.
 **Filter drawer** (`f`) — status / type / priority chips plus tag, search,
 parent, and `ready`/`tangled`/`inbox` predicates, and — on a multi-herd farm —
 a `herd` chip row to scope to one or more herds. It composes into any view.
-On a flat view (All, Inbox, Due, a sorted view) the status chips are the scope
+On a list that is not a tree (All, Inbox, Due, a sorted view) the status chips are the scope
 of the list: switch `shorn` off and no shorn yak remains; with none lit, the
 list holds every status but dead. Flat views and trees share one scope rule,
 the CLI's (`yaks list`): the status chips, the `parent` row (only the

@@ -118,7 +118,7 @@ with no JSON form).
 | `yaks refs <id>` | List what a task points at (parent, deps, and in its text every link to a yak, short or path form, and bare id mention), flagging any that dangle; `--incoming` lists what points AT it instead (children, dependents, mentions in titles/descriptions/notes, each saying how; then the doks and session notes that link it; `--json`) |
 | `yaks inbox` | The `needs` queue, two sections: awaiting a human (`replied` marks a plain-note reply that skipped `answer`) and awaiting an agent (marked `answered` or `requested`); `--for human\|agent`, `--json` |
 | `yaks next` / `tangled` | ready tasks / dependency-blocked tasks |
-| `yaks search <q>` | search yaks (or `--kind dok`) with a query: whole words, accents and case ignored, `"phrases"`, `-word`, `tag:`/`status:` scopes; best match first, dead yaks included; `list`/`search --sort modified` puts the newest change first |
+| `yaks search <q>` | search yaks (or `--kind dok`) with a query: whole words, accents and case ignored, `"phrases"`, `-word`, `tag:`/`status:` scopes; best match first, dead yaks included; `list`/`search --sort modified\|created\|priority\|due\|title\|key` orders by one key (`modified`: newest change first) |
 | `yaks find <pattern>` | full-text search over yak bodies and notes, doks, sources' text and sessions, with the same query as `search` (or `--regex`): `path:line: text` per match; `--path`, `--kind`, `--regex`, `--json` (exit 1 when nothing matches) |
 | `yaks log` | timestamped notes and status moves across a filtered set, oldest first (an activity log); `--since`/`--by` narrow it |
 | `yaks stats` | task statistics |

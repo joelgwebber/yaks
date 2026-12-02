@@ -33,6 +33,7 @@ pub(super) enum Loc {
     Doc(usize),
     Shed(usize),
     Star(usize),
+    Header(&'static str),
 }
 
 /// A `tree::Row` with its `Item` replaced by a [`Loc`].
@@ -50,8 +51,7 @@ pub(super) struct CachedRow {
 pub(super) struct RowsKey {
     data_gen: u64,
     view_key: String,
-    sort_by: Option<view::SortField>,
-    sort_dir: view::SortDir,
+    lens: crate::lens::Lens,
     limit: Option<usize>,
     filter: FilterSpec,
     query: Option<String>,
@@ -71,8 +71,7 @@ impl RowsKey {
         RowsKey {
             data_gen: app.data_gen,
             view_key: v.key.clone(),
-            sort_by: v.sort_by,
-            sort_dir: v.sort_dir,
+            lens: v.lens,
             limit: v.limit,
             filter: filter.clone(),
             query: app.query.clone(),
@@ -86,8 +85,7 @@ impl RowsKey {
     pub(super) fn is_current(&self, app: &App, v: &view::View, filter: &FilterSpec) -> bool {
         self.data_gen == app.data_gen
             && self.view_key == v.key
-            && self.sort_by == v.sort_by
-            && self.sort_dir == v.sort_dir
+            && self.lens == v.lens
             && self.limit == v.limit
             && self.filter == *filter
             && self.query == app.query
@@ -235,6 +233,7 @@ impl App {
                 Some(i) => Loc::Star(i),
                 None => unreachable!("row place {d} is not starred"),
             },
+            tree::Item::Header(label) => Loc::Header(label),
         }
     }
 
@@ -248,6 +247,7 @@ impl App {
                 tree::Item::Shed(&snap.expect("a shed row has a snapshot").sheds()[i])
             }
             Loc::Star(i) => tree::Item::Place(&self.working_set[i]),
+            Loc::Header(label) => tree::Item::Header(label),
         }
     }
 

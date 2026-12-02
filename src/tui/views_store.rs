@@ -13,7 +13,8 @@ use serde_json::{Value, json};
 use crate::filter::FilterSpec;
 use crate::model::Status;
 
-use super::view::{self, SortDir, SortField, View, default_views, short_hash};
+use super::view::{self, View, default_views, short_hash};
+use crate::lens::{Arrange, GroupBy, Lens, Scope, Sort, SortDir, SortKey};
 
 const VERSION: u64 = 2;
 
@@ -191,10 +192,53 @@ fn view_to_json(v: &View) -> Value {
         "builtin": v.builtin,
         "pinned": v.pinned,
         "spec": spec_to_json(&v.spec),
-        "sort_by": v.sort_by.map(|s| s.as_str()),
-        "sort_dir": match v.sort_dir { SortDir::Asc => "asc", SortDir::Desc => "desc" },
+        "scope": v.lens.scope.as_str(),
+        "arrange": arrange_name(v.lens.arrange),
+        "sort_by": v.lens.sort.key.as_str(),
+        "sort_dir": match v.lens.sort.dir { SortDir::Asc => "asc", SortDir::Desc => "desc" },
+        "sort_status": v.lens.sort.status_first,
         "limit": v.limit,
     })
+}
+
+fn arrange_name(a: Arrange) -> &'static str {
+    match a {
+        Arrange::Flat => "flat",
+        Arrange::Tree => "tree",
+        Arrange::Group(GroupBy::Needs) => "group:needs",
+    }
+}
+
+/// A saved view's lens. A file from before the lens has only `sort_by` and
+/// `sort_dir`: a sort meant flat, none a tree in the status views' order.
+fn lens_from_json(d: &Value) -> Lens {
+    let s = |k: &str| d.get(k).and_then(|x| x.as_str());
+    let key = s("sort_by").and_then(SortKey::parse);
+    let arrange = match s("arrange") {
+        Some("flat") => Arrange::Flat,
+        Some("tree") => Arrange::Tree,
+        Some("group:needs") => Arrange::Group(GroupBy::Needs),
+        _ if key.is_some() => Arrange::Flat,
+        _ => Arrange::Tree,
+    };
+    let Some(key) = key else {
+        return Lens::default();
+    };
+    let dir = match s("sort_dir") {
+        Some("asc") => SortDir::Asc,
+        _ => SortDir::Desc,
+    };
+    Lens::new(
+        s("scope").and_then(Scope::parse).unwrap_or(Scope::Yaks),
+        arrange,
+        Sort {
+            status_first: d
+                .get("sort_status")
+                .and_then(|x| x.as_bool())
+                .unwrap_or(false),
+            ..Sort::of(key, dir)
+        },
+    )
 }
 
 fn view_from_json(d: &Value) -> Option<View> {
@@ -204,10 +248,6 @@ fn view_from_json(d: &Value) -> Option<View> {
         .and_then(|x| x.as_str())
         .unwrap_or("")
         .to_string();
-    let sort_dir = match d.get("sort_dir").and_then(|x| x.as_str()) {
-        Some("asc") => SortDir::Asc,
-        _ => SortDir::Desc,
-    };
     Some(View {
         name,
         key,
@@ -218,11 +258,7 @@ fn view_from_json(d: &Value) -> Option<View> {
         builtin: d.get("builtin").and_then(|x| x.as_bool()).unwrap_or(false),
         pinned: d.get("pinned").and_then(|x| x.as_bool()).unwrap_or(true),
         spec: spec_from_json(d.get("spec")),
-        sort_by: d
-            .get("sort_by")
-            .and_then(|x| x.as_str())
-            .and_then(SortField::parse),
-        sort_dir,
+        lens: lens_from_json(d),
         limit: d.get("limit").and_then(|x| x.as_u64()).map(|n| n as usize),
     })
 }
@@ -427,6 +463,35 @@ pub fn toggle_working_set(ids: &[String], tid: &str) -> Vec<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A saved view keeps its whole lens; a views file from before the lens
+    /// (only `sort_by`/`sort_dir`) reads a sort as flat and none as a tree.
+    #[test]
+    fn a_saved_view_keeps_its_lens_and_old_files_still_read() {
+        let lens = Lens::new(
+            Scope::All,
+            Arrange::Group(GroupBy::Needs),
+            Sort::of(SortKey::Priority, SortDir::Desc),
+        );
+        let v = view::custom_view("p".into(), Default::default(), lens, None, "p");
+        assert_eq!(view_from_json(&view_to_json(&v)).unwrap().lens, lens);
+        let old = |extra: Value| {
+            let mut d = json!({"name": "x", "key": "view:1"});
+            d.as_object_mut()
+                .unwrap()
+                .extend(extra.as_object().unwrap().clone());
+            view_from_json(&d).unwrap().lens
+        };
+        assert_eq!(
+            old(json!({"sort_by": "updated", "sort_dir": "desc"})),
+            Lens::new(
+                Scope::Yaks,
+                Arrange::Flat,
+                Sort::of(SortKey::Modified, SortDir::Desc)
+            )
+        );
+        assert_eq!(old(json!({"sort_by": null})), Lens::default());
+    }
 
     /// yaks-6ffd: the per-user state dir of the pre-move key is copied (drafts
     /// included) to the new one; a file the new key has is never overwritten.

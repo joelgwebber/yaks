@@ -490,7 +490,7 @@ impl App {
     pub(crate) fn detail_next_task(&mut self, delta: i32) {
         // On a document list (the Doks), the next row's dok replaces the
         // open one, as `J`/`K` show the next yak in a yak list (yaks-7c6e).
-        if self.doc.is_some() && self.on_doks_tab() {
+        if self.doc.is_some() && self.scope() == Scope::Docs {
             return self.viewer_next_doc(delta);
         }
         // Another row's subject replaces an open dok.

@@ -307,6 +307,7 @@ impl App {
             } = pane;
             let (line, scroll) = (*line, *scroll);
             match key {
+                tree::Key::Group(_) => {}
                 tree::Key::Shed(name) => {
                     if self.selected_shed().is_some_and(|s| s.name == *name) {
                         self.detail = LineNav::default();

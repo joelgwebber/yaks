@@ -98,10 +98,6 @@ impl ShedsTab {
 }
 
 impl App {
-    pub(crate) fn on_sheds_tab(&self) -> bool {
-        self.active_view().key == view::SHEDS_KEY
-    }
-
     /// Start a scan in the background, or queue one if a scan is running.
     pub(crate) fn request_sheds_scan(&mut self) {
         self.start_sheds_scan(None);
@@ -165,7 +161,7 @@ impl App {
             .sheds
             .scanned_at
             .is_none_or(|t| t.elapsed() >= RESCAN_EVERY);
-        if due && !self.sheds.scanning() && self.on_sheds_tab() {
+        if due && !self.sheds.scanning() && self.scope() == Scope::Sheds {
             self.request_sheds_scan();
         }
         self.sheds.age = self.sheds.scanned_at.map(|t| t.elapsed().as_secs());
@@ -205,7 +201,7 @@ impl App {
     /// Swap in a new snapshot. On the Sheds tab the cursor stays on the same
     /// yak under the same shed (by id and name), else on the shed.
     pub(crate) fn apply_sheds_snapshot(&mut self, snap: Snapshot) {
-        let was = self.on_sheds_tab().then(|| {
+        let was = (self.scope() == Scope::Sheds).then(|| {
             (
                 self.cursor_shed().map(|s| s.name.clone()),
                 self.row_yak().map(|t| t.id.clone()),
@@ -724,6 +720,7 @@ mod tests {
                 tree::Item::Yak(t) => t.id.clone(),
                 tree::Item::Doc(e) => e.path.clone(),
                 tree::Item::Place(d) => d.to_string(),
+                tree::Item::Header(h) => format!("header:{h}"),
             })
             .collect()
     }
@@ -878,7 +875,7 @@ mod tests {
         let mut app = shed_farm();
         press(&mut app, "j");
         enter_key(&mut app);
-        assert!(app.on_sheds_tab());
+        assert!(app.scope() == Scope::Sheds);
         assert_eq!(app.focus, Focus::Detail);
         assert_eq!(app.selected_id().as_deref(), Some("mem-7aba"));
         press(&mut app, "J");
@@ -910,7 +907,7 @@ mod tests {
             None,
         )]);
         let mut app = on_sheds(App::with_farm(farm).unwrap());
-        assert!(app.on_sheds_tab());
+        assert!(app.scope() == Scope::Sheds);
         press(&mut app, "U");
         assert_eq!(app.notification.as_deref(), Some("syncing\u{2026}"));
         assert!(app.pending_farm_op.is_some());
@@ -1042,7 +1039,7 @@ mod tests {
         let mut app = App::new(vec![]);
         app.farm = Some(farm);
         app.sheds.scan = true;
-        assert!(!app.on_sheds_tab());
+        assert!(app.scope() != Scope::Sheds);
         app.settle_sheds(false);
         assert!(!app.sheds.scanning());
         let _ = std::fs::remove_dir_all(proj);

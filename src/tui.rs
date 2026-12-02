@@ -86,6 +86,7 @@ use crate::farm::{
     TaskEdit, UpdateOutcome,
 };
 use crate::filter::{self, FilterSpec};
+use crate::lens::Scope;
 use crate::model::{Status, Task};
 
 use blockedit::BlockEdit;
@@ -257,33 +258,6 @@ fn kind_index(kind: &str) -> usize {
 
 fn pri_index(p: u8) -> usize {
     PRI_CHOICES.iter().position(|&x| x == p).unwrap_or(2)
-}
-
-/// Sort key for a flat view field (ISO timestamps sort lexically; priority is
-/// zero-padded so it orders numerically as a string). `modified` is the yak
-/// file's modified time in seconds ([`App::modified_at`]); with none (no
-/// index yet) the yaks tie and keep their order.
-fn sort_key(
-    t: &Task,
-    f: view::SortField,
-    zone: crate::zone::Zone,
-    modified: Option<i64>,
-) -> String {
-    match f {
-        view::SortField::Priority => format!("{:03}", t.priority),
-        view::SortField::Title => t.title.to_lowercase(),
-        view::SortField::Modified => format!("{:020}", modified.unwrap_or(0).max(0)),
-        view::SortField::Created => t.created.clone().unwrap_or_default(),
-        view::SortField::Id => t.id.clone(),
-        // The due instant, then the id, so equal deadlines keep a fixed order.
-        view::SortField::Due => format!(
-            "{} {}",
-            crate::recur::due(t)
-                .map(|d| d.instant(zone).to_rfc3339())
-                .unwrap_or_default(),
-            t.id
-        ),
-    }
 }
 
 /// FilterSpec equality for the view-modified marker and the All view's

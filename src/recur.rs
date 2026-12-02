@@ -155,15 +155,14 @@ pub fn is_overdue(t: &Task, now: DateTime<Utc>, zone: Zone) -> bool {
 }
 
 /// `list --due`: keep the yaks that have a `due:` (before `before`, when
-/// given), sorted by it, then by id.
+/// given), soonest first ([`crate::lens::SortKey::Due`], ties by id).
 pub fn due_rows(rows: Vec<Task>, before: Option<DateTime<Utc>>, zone: Zone) -> Vec<Task> {
-    let mut keyed: Vec<(DateTime<Utc>, Task)> = rows
+    use crate::lens::{Facts, Sort, SortKey};
+    let rows = rows
         .into_iter()
-        .filter_map(|t| Some((due(&t)?.instant(zone), t)))
-        .filter(|(at, _)| before.is_none_or(|b| *at < b))
+        .filter(|t| due(t).is_some_and(|d| before.is_none_or(|b| d.instant(zone) < b)))
         .collect();
-    keyed.sort_by(|(a, x), (b, y)| a.cmp(b).then_with(|| x.id.cmp(&y.id)));
-    keyed.into_iter().map(|(_, t)| t).collect()
+    crate::lens::sorted(rows, Sort::by(SortKey::Due), |t| Facts::yak(t, zone))
 }
 
 /// What a CLI row says about the due date: ` due 2026-11-15`, with ` overdue`

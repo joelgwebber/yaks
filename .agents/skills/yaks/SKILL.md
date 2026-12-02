@@ -200,7 +200,7 @@ Every command has `--help`, which lists all its flags; `yaks --help` groups the 
 
 | Command | What it does |
 |---|---|
-| `list` / `next` / `tangled` / `search` | Query (shared filters, below); `next` = hairy with deps met, `tangled` = blocked on deps; `list`/`search` take `--sort modified` (newest change first) and their `--json` rows a `modified` time |
+| `list` / `next` / `tangled` / `search` | Query (shared filters, below); `next` = hairy with deps met, `tangled` = blocked on deps; `list`/`search` take `--sort modified|created|priority|due|title|key` (ties by id; `search` defaults to `rank`) and their `--json` rows a `modified` time |
 | `find <pattern>` | Full-text search over yak bodies and notes, doks, sources' text and sessions (`--path <prefix>`, `--kind yaks\|doks\|sources\|sessions`, `--regex`, `-i`, `--json`); `path:line: text` per match, exit 1 when none. `search` takes the same query and lists matching documents, best first, rather than lines |
 | `show <id-or-path>` | A yak's full details, parent and children; given a farm path (`doks/x.md`, `sessions/...`, `sources/<id>`), the document and its `hash:` |
 | `inbox` | Yaks awaiting a human or an agent (above); `--for human\|agent` |

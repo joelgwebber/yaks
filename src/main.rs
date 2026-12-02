@@ -31,6 +31,7 @@ mod init;
 mod json;
 mod kinds;
 mod land;
+mod lens;
 mod links;
 mod locate;
 mod markdown_lint;
@@ -276,7 +277,11 @@ struct RollupArgs {
 enum Command {
     /// List tasks (non-dead by default; --all also includes dead).
     ///
-    /// `--sort modified` puts the most recently changed first. A document's
+    /// Rows come by status (shaving, hairy, shorn, dead), then id. `--sort`
+    /// orders them by one key instead (each kind's group on its own):
+    /// `modified` and `created` newest first, `priority` p1 first, `due`
+    /// soonest first, `title`, `key` (the id or path); ties fall back to the
+    /// key. `--sort modified` puts the most recently changed first. A document's
     /// modified time is the time of the last git commit that changed it on
     /// purpose: a commit stamped `Mechanical:` (a rename's rewritten
     /// references, a migration) does not count, and a file with uncommitted
@@ -304,10 +309,10 @@ enum Command {
         /// With `--due`: only yaks due before this date or datetime.
         #[arg(long, value_name = "DATE", requires = "due")]
         before: Option<String>,
-        /// Order the rows (each kind's group) newest first by when the
-        /// document was last changed, instead of by status and id.
+        /// Order the rows (each kind's group) by one key instead of by
+        /// status and id; ties fall back to the id or path.
         #[arg(long, value_enum, conflicts_with = "due", help_heading = OUTPUT)]
-        sort: Option<SortBy>,
+        sort: Option<lens::SortKey>,
         /// Machine output: each row has a `modified` time (UTC, RFC 3339).
         #[arg(long, help_heading = OUTPUT)]
         json: bool,
@@ -576,7 +581,8 @@ enum Command {
     /// `--status` or `-status:dead`. Ranked: an id prefix first, then
     /// matches in the title, tags, then elsewhere. `--kind` searches doks,
     /// session notes or sources too (`yaks find` reports matching lines).
-    /// `--sort modified` lists the matches newest first instead. Which
+    /// `--sort <key>` orders the matches by that key instead (`list --sort`'s
+    /// keys, and `rank`, the default). Which
     /// files are read comes from the derived index when there is one
     /// (`yaks index`); the answer is the same without it.
     Search {
@@ -587,10 +593,10 @@ enum Command {
         /// Repeatable.
         #[arg(long, value_name = "KIND")]
         kind: Vec<String>,
-        /// Order newest first by last modification (as `list --sort
-        /// modified`) instead of best match first.
+        /// Order by one key (as `list --sort`) instead of best match first
+        /// (`rank`).
         #[arg(long, value_enum)]
-        sort: Option<SortBy>,
+        sort: Option<lens::SortKey>,
         /// Machine output: each row has a `modified` time (UTC, RFC 3339).
         #[arg(long, help_heading = OUTPUT)]
         json: bool,
@@ -2733,15 +2739,15 @@ fn main() -> Result<()> {
                 };
                 let mut docs = query_docs(&farm, &spec, &kinds, all, narrow.as_ref())?;
                 let times = (json || sort.is_some()).then(|| index::lookup::times(farm.root()));
-                if sort.is_some() {
-                    sort_newest(&mut rows, &mut docs, times.as_ref());
+                if let Some(key) = sort {
+                    (rows, docs) = sort_by_key(rows, docs, key, times.as_ref(), None, zone);
                 }
                 return render_mixed(&rows, &docs, json, zone, times.as_ref());
             }
             let mut rows = farm.list_narrowed(spec, all, narrow.as_ref())?;
             let times = (json || sort.is_some()).then(|| index::lookup::times(farm.root()));
-            if sort.is_some() {
-                sort_newest(&mut rows, &mut Vec::new(), times.as_ref());
+            if let Some(key) = sort {
+                (rows, _) = sort_by_key(rows, Vec::new(), key, times.as_ref(), None, zone);
             }
             if due {
                 let before = before
@@ -2770,24 +2776,20 @@ fn main() -> Result<()> {
             spec.search = Some(q.clone());
             let text = query::text(&q, false);
             let narrow = narrow_for(&farm, Some(&q));
-            let mut rows = if kinds.contains(&query::Kind::Yak) {
+            let rows = if kinds.contains(&query::Kind::Yak) {
                 farm.list_narrowed(spec.clone(), true, narrow.as_ref())?
             } else {
                 Vec::new()
             };
-            // Best first; `list` order (status, then id) breaks ties.
-            rows.sort_by_cached_key(|t| std::cmp::Reverse(query::rank(&text, t)));
-            let mut docs = if kinds == [query::Kind::Yak] {
+            let docs = if kinds == [query::Kind::Yak] {
                 Vec::new()
             } else {
-                let mut docs = query_docs(&farm, &spec, &kinds, true, narrow.as_ref())?;
-                docs.sort_by_cached_key(|d| std::cmp::Reverse(query::rank(&text, d)));
-                docs
+                query_docs(&farm, &spec, &kinds, true, narrow.as_ref())?
             };
             let times = (json || sort.is_some()).then(|| index::lookup::times(farm.root()));
-            if sort.is_some() {
-                sort_newest(&mut rows, &mut docs, times.as_ref());
-            }
+            // Best match first unless told otherwise; ties by id or path.
+            let key = sort.unwrap_or(lens::SortKey::Rank);
+            let (rows, docs) = sort_by_key(rows, docs, key, times.as_ref(), Some(&text), zone);
             if kinds == [query::Kind::Yak] {
                 render_rows(&rows, json, "No tasks found.", zone, times.as_ref())?;
             } else {
@@ -5585,14 +5587,6 @@ fn run_index(farm: &Path, action: IndexAction) -> Result<()> {
     Ok(())
 }
 
-/// What `--sort` orders by.
-#[derive(Clone, Copy, clap::ValueEnum)]
-enum SortBy {
-    /// Newest first by the time of the last commit that changed the document
-    /// on purpose (a `Mechanical:` commit does not count).
-    Modified,
-}
-
 /// The modified time of every markdown file of the farm, seconds, by
 /// farm-relative path ([`index::lookup::times`]).
 type Times = std::collections::HashMap<String, i64>;
@@ -5667,13 +5661,31 @@ fn dok_rows_json(farm: &Farm, rows: &[&doks::Dok]) -> serde_json::Value {
     )
 }
 
-/// Order the yaks and (separately) the documents newest first by modified
-/// time; equal times and unknown ones keep their order.
-fn sort_newest(rows: &mut [Task], docs: &mut [query::Doc], times: Option<&Times>) {
-    let Some(times) = times else { return };
-    let at = |p: &str| times.get(p).copied().unwrap_or(0);
-    rows.sort_by_key(|t| std::cmp::Reverse(at(&query::yak_path(&t.id))));
-    docs.sort_by_key(|d| std::cmp::Reverse(at(&d.dok.path)));
+/// The yaks and (separately) the documents in `key` order, through the
+/// lens's comparators ([`lens::compare`]): `times` gives the modified
+/// times, `text` (a search) the match rank.
+fn sort_by_key(
+    rows: Vec<Task>,
+    docs: Vec<query::Doc>,
+    key: lens::SortKey,
+    times: Option<&Times>,
+    text: Option<&query::Node>,
+    zone: zone::Zone,
+) -> (Vec<Task>, Vec<query::Doc>) {
+    let sort = lens::Sort::by(key);
+    let at = |p: &str| times.and_then(|t| t.get(p).copied());
+    let rank = |s: &dyn query::Subject| text.map(|n| query::rank(n, s));
+    let rows = lens::sorted(rows, sort, |t| {
+        lens::Facts::yak(t, zone)
+            .modified(at(&query::yak_path(&t.id)))
+            .rank(rank(t))
+    });
+    let docs = lens::sorted(docs, sort, |d| {
+        lens::Facts::query_doc(d)
+            .modified(at(&d.dok.path))
+            .rank(rank(d))
+    });
+    (rows, docs)
 }
 
 /// `--kind` values as kinds; none given is yaks alone.

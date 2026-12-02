@@ -1,9 +1,42 @@
 ---
 source: tests/cli.rs
-assertion_line: 166
 expression: "run_untimed(&[\"list\", \"--json\"])"
 ---
 [
+  {
+    "kind": "yak",
+    "path": "fix/yaks/00/fix-0002.md",
+    "status": "shaving",
+    "id": "fix-0002",
+    "title": "Beta: colon in title",
+    "type": "feature",
+    "priority": 1,
+    "created": "2026-01-02T00:00:00Z",
+    "depends_on": [
+      "fix-0001"
+    ],
+    "tags": [
+      "core",
+      "ui"
+    ],
+    "fields": {
+      "id": "fix-0002",
+      "title": "Beta: colon in title",
+      "status": "shaving",
+      "type": "feature",
+      "priority": 1,
+      "created": "2026-01-02T00:00:00Z",
+      "depends_on": [
+        "fix-0001"
+      ],
+      "tags": [
+        "core",
+        "ui"
+      ]
+    },
+    "updated": "[time]",
+    "modified": "[time]"
+  },
   {
     "kind": "yak",
     "path": "fix/yaks/00/fix-0001.md",
@@ -81,40 +114,6 @@ expression: "run_untimed(&[\"list\", \"--json\"])"
       "created": "2026-01-05T00:00:00Z",
       "depends_on": [
         "fix-0003"
-      ]
-    },
-    "updated": "[time]",
-    "modified": "[time]"
-  },
-  {
-    "kind": "yak",
-    "path": "fix/yaks/00/fix-0002.md",
-    "status": "shaving",
-    "id": "fix-0002",
-    "title": "Beta: colon in title",
-    "type": "feature",
-    "priority": 1,
-    "created": "2026-01-02T00:00:00Z",
-    "depends_on": [
-      "fix-0001"
-    ],
-    "tags": [
-      "core",
-      "ui"
-    ],
-    "fields": {
-      "id": "fix-0002",
-      "title": "Beta: colon in title",
-      "status": "shaving",
-      "type": "feature",
-      "priority": 1,
-      "created": "2026-01-02T00:00:00Z",
-      "depends_on": [
-        "fix-0001"
-      ],
-      "tags": [
-        "core",
-        "ui"
       ]
     },
     "updated": "[time]",

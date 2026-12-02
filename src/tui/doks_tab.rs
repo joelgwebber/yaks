@@ -119,10 +119,6 @@ pub(crate) fn read_entries(root: &Path) -> Result<Vec<DoksEntry>> {
 }
 
 impl App {
-    pub(crate) fn on_doks_tab(&self) -> bool {
-        self.active_view().key == view::DOKS_KEY
-    }
-
     /// Re-read the farm's doks, sources and session notes (a no-op without a
     /// farm), keeping
     /// the cursor on the same path.
@@ -146,7 +142,7 @@ impl App {
         // The rows index the entries: rebuild them.
         self.touch();
         // Only the Doks view's cursor means a document.
-        if self.on_doks_tab() {
+        if self.scope() == Scope::Docs {
             let rows = self.doks_rows();
             self.cursor = at
                 .and_then(|p| rows.iter().position(|e| e.path == p))
@@ -674,7 +670,7 @@ mod tests {
         // Esc closes back to the list.
         esc_key(&mut app);
         assert!(matches!(app.overlay, Overlay::None));
-        assert!(app.on_doks_tab());
+        assert!(app.scope() == Scope::Docs);
         let _ = std::fs::remove_dir_all(proj);
     }
 
@@ -1130,6 +1126,7 @@ mod tests {
                 tree::Item::Doc(e) => e.path.clone(),
                 tree::Item::Shed(s) => s.name.clone(),
                 tree::Item::Place(d) => d.to_string(),
+                tree::Item::Header(h) => format!("header:{h}"),
             })
             .collect()
     }

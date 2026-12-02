@@ -1696,7 +1696,7 @@ fn all_view_is_flat_over_all_tasks() {
     // All is index 3 (after the 3 status views), where Recent was (yaks-7350).
     app.set_view(3);
     assert_eq!(app.active_view().key, view::ALL_KEY);
-    assert!(app.active_view().is_flat());
+    assert_eq!(app.active_view().lens.arrange, crate::lens::Arrange::Flat);
     let rows = app.rows();
     assert_eq!(rows.len(), 4); // all sample tasks, flat
     assert!(rows.iter().all(|r| r.depth == 0 && !r.ghost));
@@ -2073,10 +2073,8 @@ fn answered_yak_is_not_rendered_as_awaiting_a_human() {
 
 #[test]
 fn inbox_view_lists_needs_blocked_across_statuses() {
-    // The Inbox built-in view is a flat list of every yak awaiting a human,
-    // regardless of status (a shorn-but-blocked yak still surfaces). It's
-    // driven by the shared `needs_only` predicate, replacing the old modal
-    // `i` toggle.
+    // The Inbox is every yak with a `needs`, regardless of status (a
+    // shorn-but-blocked yak still surfaces), grouped by who it waits on.
     let mut hairy = task("t0", "ask me", Status::Hairy, 3, None);
     hairy.needs = Some("human".into());
     let mut shorn = task("t1", "still blocked", Status::Shorn, 3, None);
@@ -2089,11 +2087,14 @@ fn inbox_view_lists_needs_blocked_across_statuses() {
         .position(|v| v.key == "inbox")
         .expect("inbox view present in defaults");
     app.set_view(idx);
-    assert!(app.active_view().is_flat());
+    assert_eq!(
+        app.active_view().lens.arrange,
+        crate::lens::Arrange::Group(crate::lens::GroupBy::Needs)
+    );
     let mut ids: Vec<String> = app
         .rows()
         .iter()
-        .map(|r| r.yak().unwrap().id.clone())
+        .filter_map(|r| Some(r.yak()?.id.clone()))
         .collect();
     ids.sort();
     assert_eq!(ids, vec!["t0".to_string(), "t1".to_string()]);
@@ -2114,6 +2115,47 @@ fn inbox_view_lists_needs_blocked_across_statuses() {
         !ids.contains(&"t1".to_string()),
         "shorn hidden in Hairy view"
     );
+}
+
+/// The Inbox groups by who a yak waits on: a dim header, then the yaks
+/// awaiting a human, then a header and those awaiting an agent, newest first
+/// within each (no index here: ties fall back to the id). Headers are not
+/// counted.
+#[test]
+fn the_inbox_groups_awaiting_a_human_then_an_agent() {
+    let mut a = task("a", "answered", Status::Hairy, 3, None);
+    a.needs = Some("agent".into());
+    let mut h2 = task("h2", "ask", Status::Shaving, 3, None);
+    h2.needs = Some("human".into());
+    let mut h1 = task("h1", "ask", Status::Shorn, 3, None);
+    h1.needs = Some("human".into());
+    let mut app = App::new(vec![a, h2, h1, task("x", "free", Status::Hairy, 3, None)]);
+    let idx = app.views.iter().position(|v| v.key == "inbox").unwrap();
+    app.set_view(idx);
+    let rows: Vec<String> = app
+        .rows()
+        .iter()
+        .map(|r| match r.item {
+            tree::Item::Header(h) => format!("# {h}"),
+            _ => r.yak().unwrap().id.clone(),
+        })
+        .collect();
+    assert_eq!(
+        rows,
+        [
+            "# \u{23f3} Awaiting a human",
+            "h1",
+            "h2",
+            "# \u{2705} Awaiting an agent",
+            "a"
+        ]
+    );
+    assert_eq!(app.view_count(app.active_view()), 3);
+    // The view opens on its first yak, not on the header.
+    assert_eq!(app.selected_id().as_deref(), Some("h1"));
+    // A header is no yak: yak keys find nothing on it.
+    app.cursor = 3;
+    assert!(app.selected().is_none());
 }
 
 #[test]
@@ -7561,7 +7603,7 @@ fn the_due_view_survives_a_saved_views_file_that_predates_it() {
         .expect("Due was added");
     assert_eq!(keys[at - 1], "inbox", "{keys:?}");
     assert!(!out[at].pinned);
-    assert!(out[at].spec.due_only && out[at].sort_by == Some(view::SortField::Due));
+    assert!(out[at].spec.due_only && out[at].lens.sort.key == crate::lens::SortKey::Due);
 }
 
 #[test]
@@ -7790,6 +7832,7 @@ mod query {
                 tree::Item::Doc(e) => e.path.clone(),
                 tree::Item::Shed(s) => format!("shed:{}", s.name),
                 tree::Item::Place(d) => d.to_string(),
+                tree::Item::Header(h) => format!("header:{h}"),
             })
             .collect()
     }
@@ -7886,10 +7929,9 @@ mod query {
             app.active_view().pinned,
             "a tab, where Recent was (yaks-7350)"
         );
-        assert!(app.active_view().is_flat());
-        // Yaks newest-modified first, dead included (no index here, so no
-        // times: the yaks keep their order); then every dok and source in
-        // the Doks's order.
+        assert_eq!(app.active_view().lens.arrange, crate::lens::Arrange::Flat);
+        // Newest-modified first, dead included (no index here, so no times:
+        // every row ties and falls back to its kind, then its id or path).
         assert_eq!(
             ids(&app),
             vec![
@@ -7897,8 +7939,8 @@ mod query {
                 "w2",
                 "w3",
                 "w4",
-                "doks/plan.md",
                 "doks/other.md",
+                "doks/plan.md",
                 "sources/2026-01-01-abcd/source.md"
             ]
         );
@@ -9481,6 +9523,7 @@ mod place_stars {
                 tree::Item::Yak(t) => t.id.clone(),
                 tree::Item::Doc(e) => e.path.clone(),
                 tree::Item::Place(d) => d.to_string(),
+                tree::Item::Header(h) => format!("header:{h}"),
                 tree::Item::Shed(_) => unreachable!(),
             })
             .collect();

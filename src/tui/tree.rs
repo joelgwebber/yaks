@@ -7,14 +7,13 @@
 //! Content-filter re-coloring (bright matches vs dim context) is deferred to
 //! the filter slice; this is the no-filter path.
 
-use std::cmp::Ordering;
 use std::collections::{HashMap, HashSet};
 
 use crate::filter::{self, FilterSpec};
+use crate::lens::{self, Facts, FamilyScope, Sort};
 use crate::model::{Status, Task};
 use crate::sheds::Shed;
 use crate::tui::doks_tab::DoksEntry;
-use crate::tui::view::FamilyScope;
 
 /// What a list row is (the design's "rows": /doks/design/tui-model.md#1-rows-and-views).
 /// A yak, a document (a dok or a saved source), a shed (an actor on
@@ -27,6 +26,9 @@ pub enum Item<'a> {
     Doc(&'a DoksEntry),
     Shed(&'a Shed),
     Place(&'a str),
+    /// A group's header (`lens::Arrange::Group`): its label. Dim context,
+    /// like a tree's ghost rows: never counted, never acted on.
+    Header(&'static str),
 }
 
 /// An [`Item`]'s kind, without the data: what a key binding names to apply to
@@ -49,6 +51,8 @@ pub enum RowKind {
 pub enum Key {
     Dest(String),
     Shed(String),
+    /// A group header, by its label.
+    Group(&'static str),
 }
 
 impl Key {
@@ -69,6 +73,7 @@ impl Key {
         match self {
             Key::Dest(d) => d.strip_prefix('/').unwrap_or(d),
             Key::Shed(name) => name,
+            Key::Group(label) => label,
         }
     }
 
@@ -76,7 +81,7 @@ impl Key {
     pub fn dest(&self) -> Option<&str> {
         match self {
             Key::Dest(d) => Some(d),
-            Key::Shed(_) => None,
+            Key::Shed(_) | Key::Group(_) => None,
         }
     }
 
@@ -101,6 +106,8 @@ impl Item<'_> {
     pub fn kind(&self) -> RowKind {
         match (self, self.doc_kind()) {
             (Item::Shed(_), _) => RowKind::Shed,
+            // A header takes the keys of an empty list of its rows' kind.
+            (Item::Header(_), _) => RowKind::Yak,
             (_, Some(k)) if k.has(crate::kinds::Cap::Lifecycle) => RowKind::Yak,
             (_, Some(_)) => RowKind::Doc,
             (_, None) => RowKind::Place,
@@ -114,6 +121,7 @@ impl Item<'_> {
             Item::Doc(e) => Key::farm(&e.path),
             Item::Place(d) => Key::Dest(d.to_string()),
             Item::Shed(s) => Key::Shed(s.name.clone()),
+            Item::Header(label) => Key::Group(label),
         }
     }
 
@@ -125,7 +133,7 @@ impl Item<'_> {
         match self {
             Item::Yak(_) => Some(&crate::kinds::YAK),
             Item::Doc(e) => Some(e.doc_kind()),
-            Item::Shed(_) | Item::Place(_) => None,
+            Item::Shed(_) | Item::Place(_) | Item::Header(_) => None,
         }
     }
 }
@@ -188,6 +196,7 @@ pub fn query_matches(item: Item<'_>, q: &str) -> bool {
             },
             &cx,
         ),
+        Item::Header(_) => false,
         Item::Place(dest) => {
             let path = crate::links::percent_decode(dest).to_string();
             node.eval(
@@ -243,7 +252,7 @@ impl<'a> Row<'a> {
             Item::Yak(t) => Some(t.id.clone()),
             Item::Shed(s) if s.quiet() => Some(shed_open_key(&s.name)),
             Item::Shed(s) => Some(shed_collapse_key(&s.name)),
-            Item::Doc(_) | Item::Place(_) => None,
+            Item::Doc(_) | Item::Place(_) | Item::Header(_) => None,
         }
     }
 
@@ -271,16 +280,6 @@ impl<'a> Row<'a> {
         }
     }
 
-    /// A depth-0, non-ghost, childless row (for flat / working-set views).
-    pub fn leaf(task: &'a Task) -> Row<'a> {
-        Row::of(Item::Yak(task))
-    }
-
-    /// A depth-0, non-ghost, childless row for a document.
-    pub fn doc(entry: &'a DoksEntry) -> Row<'a> {
-        Row::of(Item::Doc(entry))
-    }
-
     /// A depth-0, non-ghost, childless row of any kind.
     pub fn of(item: Item<'a>) -> Row<'a> {
         Row {
@@ -292,27 +291,6 @@ impl<'a> Row<'a> {
             hidden: 0,
         }
     }
-}
-
-fn child_rank(s: Status) -> u8 {
-    match s {
-        Status::Shaving => 0,
-        Status::Shorn => 2,
-        _ => 1,
-    }
-}
-
-fn cmp_child(a: &Task, b: &Task) -> Ordering {
-    child_rank(a.status)
-        .cmp(&child_rank(b.status))
-        .then(a.priority.cmp(&b.priority))
-        .then(
-            a.created
-                .as_deref()
-                .unwrap_or("")
-                .cmp(b.created.as_deref().unwrap_or("")),
-        )
-        .then(a.id.cmp(&b.id))
 }
 
 /// Build the pre-ordered tree rows for `tab`'s scope over `all`, honoring the
@@ -335,20 +313,23 @@ pub fn build<'a>(
         query,
         farm,
         &|t, q| query_matches(Item::Yak(t), q),
-        &|_| None,
+        Sort::TREE,
+        &|t| Facts::yak(t, crate::zone::Zone::default()),
     )
 }
 
-/// [`build`] with the rule that keeps a yak for the query chosen: the TUI's
-/// puts the index's narrowing in front of [`query_matches`]. `modified` is a
-/// yak's modified time (the index's), which orders the shorn view newest first.
+/// [`build`] with the rule that keeps a yak for the query chosen (the TUI's
+/// puts the index's narrowing in front of [`query_matches`]) and the order:
+/// siblings by `sort` over each yak's `facts`, each placed by the best match
+/// in its subtree ([`best_match`]).
 pub fn build_with<'a>(
     all: &'a [Task],
     spec: &FilterSpec,
     query: Option<&str>,
     farm: FamilyScope,
     matches: &dyn Fn(&Task, &str) -> bool,
-    modified: &dyn Fn(&Task) -> Option<i64>,
+    sort: Sort,
+    facts: &dyn Fn(&Task) -> Facts,
 ) -> Vec<Row<'a>> {
     let by_id: HashMap<&str, &Task> = all.iter().map(|t| (t.id.as_str(), t)).collect();
 
@@ -411,19 +392,56 @@ pub fn build_with<'a>(
             None => true,
         })
         .collect();
-    if spec.statuses == [Status::Shorn] {
-        // Recency-first for the (unbounded) shorn view: the modified time,
-        // newest first (no time yet: by id).
-        roots.sort_by_cached_key(|&a| (std::cmp::Reverse(modified(by_id[a])), a));
-    } else {
-        roots.sort_by(|&a, &b| by_id[a].priority.cmp(&by_id[b].priority).then(a.cmp(b)));
+    let mut kids: HashMap<&str, Vec<&str>> = HashMap::new();
+    for &id in &members {
+        if let Some(p) = by_id[id].parent.as_deref().filter(|p| members.contains(p)) {
+            kids.entry(by_id[p].id.as_str()).or_default().push(id);
+        }
+    }
+    let facts: HashMap<&str, Facts> = members.iter().map(|&id| (id, facts(by_id[id]))).collect();
+    let mut best = HashMap::new();
+    for &r in &roots {
+        best_match(r, &kids, &focus, sort, &facts, &mut best);
+    }
+    let place = |id: &str| &facts[best.get(id).copied().unwrap_or(id)];
+    let order = |a: &&str, b: &&str| lens::compare(sort, place(a), place(b)).then(a.cmp(b));
+    roots.sort_by(order);
+    for v in kids.values_mut() {
+        v.sort_by(order);
     }
 
     let mut out = Vec::new();
     for r in roots {
-        flatten(r, 0, &by_id, &children_of, &members, &focus, &mut out);
+        flatten(r, 0, &by_id, &kids, &focus, &mut out);
     }
     out
+}
+
+/// The best match (a `focus` yak) in `id`'s subtree under `sort`, recorded
+/// in `best` for every node that has one: what places the subtree among its
+/// siblings, so the family with the newest (soonest, most urgent) match leads.
+/// A subtree with no match (dimmed family) is placed by its own root.
+fn best_match<'a>(
+    id: &'a str,
+    kids: &HashMap<&'a str, Vec<&'a str>>,
+    focus: &HashSet<&str>,
+    sort: Sort,
+    facts: &HashMap<&str, Facts>,
+    best: &mut HashMap<&'a str, &'a str>,
+) -> Option<&'a str> {
+    let mut b = focus.contains(id).then_some(id);
+    for &c in kids.get(id).into_iter().flatten() {
+        if let Some(x) = best_match(c, kids, focus, sort, facts, best) {
+            b = match b {
+                Some(y) if lens::compare(sort, &facts[y], &facts[x]).is_le() => Some(y),
+                _ => Some(x),
+            };
+        }
+    }
+    if let Some(x) = b {
+        best.insert(id, x);
+    }
+    b
 }
 
 /// The descendant rows a tree view pulls in under its `seeds`, per family scope.
@@ -471,30 +489,26 @@ fn family_descendants<'a>(
     keep
 }
 
+/// `id` and its (already ordered) member children, depth first.
 fn flatten<'a>(
     id: &'a str,
     depth: u16,
     by_id: &HashMap<&'a str, &'a Task>,
-    children_of: &HashMap<&'a str, Vec<&'a str>>,
-    members: &HashSet<&'a str>,
+    kids: &HashMap<&'a str, Vec<&'a str>>,
     focus: &HashSet<&str>,
     out: &mut Vec<Row<'a>>,
 ) {
-    let mut kids: Vec<&str> = children_of
-        .get(id)
-        .map(|v| v.iter().copied().filter(|c| members.contains(c)).collect())
-        .unwrap_or_default();
-    kids.sort_by(|&a, &b| cmp_child(by_id[a], by_id[b]));
+    let children = kids.get(id).map(Vec::as_slice).unwrap_or_default();
     out.push(Row {
         item: Item::Yak(by_id[id]),
         depth,
         ghost: !focus.contains(id),
-        has_children: !kids.is_empty(),
+        has_children: !children.is_empty(),
         collapsed: false,
         hidden: 0,
     });
-    for c in kids {
-        flatten(c, depth + 1, by_id, children_of, members, focus, out);
+    for &c in children {
+        flatten(c, depth + 1, by_id, kids, focus, out);
     }
 }
 
@@ -729,6 +743,67 @@ mod tests {
         };
         assert!(!ghost("a"), "the match is bright");
         assert!(ghost("a1"), "its descendant is dim context");
+    }
+
+    /// A tree orders siblings by the sort and places each family by its best
+    /// match: under "newest first" the family whose newest member changed
+    /// last leads, though its root is older than another root.
+    #[test]
+    fn a_tree_places_each_family_by_its_best_descendant() {
+        let all = vec![
+            t("a", Status::Hairy, None),
+            t("a1", Status::Hairy, Some("a")),
+            t("a2", Status::Hairy, Some("a")),
+            t("b", Status::Hairy, None),
+        ];
+        let at = |t: &Task| match t.id.as_str() {
+            "a" => 1,
+            "a1" => 5,
+            "a2" => 9,
+            _ => 7,
+        };
+        let spec = FilterSpec {
+            statuses: vec![Status::Hairy],
+            ..Default::default()
+        };
+        let ids = |sort| -> Vec<String> {
+            build_with(
+                &all,
+                &spec,
+                None,
+                FamilyScope::All,
+                &|_, _| true,
+                sort,
+                &|t| Facts::yak(t, crate::zone::Zone::default()).modified(Some(at(t))),
+            )
+            .iter()
+            .map(|r| r.yak().unwrap().id.clone())
+            .collect()
+        };
+        let newest = Sort::by(lens::SortKey::Modified);
+        assert_eq!(ids(newest), ["a", "a2", "a1", "b"]);
+        // The status views' order: shaving, hairy, then priority; ties by id.
+        assert_eq!(ids(Sort::TREE), ["a", "a1", "a2", "b"]);
+    }
+
+    /// The default tree order is the status (shaving, hairy, shorn), then
+    /// priority, then created: what `cmp_child` was, now [`Sort::TREE`].
+    #[test]
+    fn the_default_tree_order_is_status_then_priority() {
+        let mut p1 = t("c", Status::Hairy, Some("r"));
+        p1.priority = 1;
+        let all = vec![
+            t("r", Status::Hairy, None),
+            t("a", Status::Shorn, Some("r")),
+            t("b", Status::Hairy, Some("r")),
+            p1,
+            t("d", Status::Shaving, Some("r")),
+        ];
+        let ids: Vec<String> = build(&all, &FilterSpec::default(), None, FamilyScope::All)
+            .iter()
+            .map(|r| r.yak().unwrap().id.clone())
+            .collect();
+        assert_eq!(ids, ["r", "d", "c", "b", "a"]);
     }
 
     /// The `/` rule is the shared query: whole words with the last a prefix,
