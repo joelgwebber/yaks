@@ -15,6 +15,7 @@ mod changeline;
 mod changes;
 mod check;
 mod clipboard;
+mod columns;
 mod commit;
 mod conflicts;
 mod document;
@@ -3537,9 +3538,12 @@ fn main() -> Result<()> {
                 println!("No yaks ready to shave.");
             } else {
                 println!("Ready to shave (all dependencies met):");
-                for t in &rows {
-                    println!("{}", fmt_plain_row(t, zone));
-                }
+                print_columns(
+                    &rows
+                        .iter()
+                        .map(|t| yak_columns(t, zone))
+                        .collect::<Vec<_>>(),
+                );
             }
         }
         Command::Tangled { filter, json } => {
@@ -3550,14 +3554,11 @@ fn main() -> Result<()> {
                 println!("No tangled yaks.");
             } else {
                 println!("Tangled yaks:");
-                for (t, waiting) in &rows {
-                    println!(
-                        "  {}  {}  (waiting on: {})",
-                        t.id,
-                        t.title,
-                        waiting.join(", ")
-                    );
-                }
+                let cols: Vec<columns::Columns> = rows
+                    .iter()
+                    .map(|(t, waiting)| yak_columns(t, zone).waiting_on(waiting.clone()))
+                    .collect();
+                print_columns(&cols);
             }
         }
         Command::Sheds { json, all } => {
@@ -4079,7 +4080,11 @@ fn main() -> Result<()> {
             if json {
                 json::print(&stamped(&farm, tick::to_json(&digest)))?;
             } else {
-                print!("{}", tick::render(&digest, |t| fmt_row(t, zone)));
+                print!(
+                    "{}",
+                    tick::render(&digest, |t| columns::Layout::PIPED
+                        .line(&yak_columns(t, zone)))
+                );
             }
         }
         Command::Snooze { ids, to } => {
@@ -4479,13 +4484,18 @@ fn main() -> Result<()> {
             } else {
                 for g in &groups {
                     println!("{}  ({})  {}", g.head(), g.tracker, g.source);
-                    for y in &g.yaks {
-                        let mut row = fmt_row(&y.task, zone);
-                        if let Some(from) = &y.inherited_from {
-                            row.push_str(&format!("  (via {from})"));
-                        }
-                        println!("{row}");
-                    }
+                    let cols: Vec<columns::Columns> = g
+                        .yaks
+                        .iter()
+                        .map(|y| {
+                            let c = yak_columns(&y.task, zone);
+                            match &y.inherited_from {
+                                Some(from) => c.badge(columns::Badge::Note(format!("via {from}"))),
+                                None => c,
+                            }
+                        })
+                        .collect();
+                    print_columns(&cols);
                     println!();
                 }
                 if unsourced > 0 {
@@ -5634,15 +5644,19 @@ fn render_inbox(
             continue;
         }
         println!("{title}");
-        for t in section {
-            // An agent row's `answered`/`requested` mark comes from `fmt_row`.
-            let replied = if store::is_replied(t) {
-                " \u{21a9} replied"
-            } else {
-                ""
-            };
-            println!("{}{replied}", fmt_row(t, zone));
-        }
+        // An agent row's `answered`/`requested` mark is its agent badge.
+        let cols: Vec<columns::Columns> = section
+            .iter()
+            .map(|t| {
+                let c = yak_columns(t, zone);
+                if store::is_replied(t) {
+                    c.badge(columns::Badge::Note("\u{21a9} replied".into()))
+                } else {
+                    c
+                }
+            })
+            .collect();
+        print_columns(&cols);
     }
     Ok(())
 }
@@ -5849,7 +5863,8 @@ fn query_docs(
         .collect())
 }
 
-/// Yak rows, then document rows (`path  kind  type  title`). JSON: one
+/// Yak rows, then document rows, in the one column layout
+/// ([`print_columns`]). JSON: one
 /// array, the yaks as `list --json` has them, then each document as `dok
 /// show --json` has it plus its `kind`.
 fn render_mixed(
@@ -5877,20 +5892,16 @@ fn render_mixed(
         println!("Nothing found.");
         return Ok(());
     }
-    for t in rows {
-        println!("{}", fmt_row(t, zone));
-    }
-    let w = docs.iter().map(|d| d.dok.path.len()).max().unwrap_or(0);
-    let tw = docs.iter().map(|d| d.dok.kind().len()).max().unwrap_or(0);
-    for d in docs {
-        println!(
-            "  {:w$}  {:7}  {:tw$}  {}",
-            d.dok.path,
-            d.kind.name(),
-            d.dok.kind(),
-            d.dok.title()
-        );
-    }
+    let form = doc_key_form(false);
+    let cols: Vec<columns::Columns> = rows
+        .iter()
+        .map(|t| yak_columns(t, zone))
+        .chain(
+            docs.iter()
+                .map(|d| columns::Columns::dok(&d.dok, d.kind, form)),
+        )
+        .collect();
+    print_columns(&cols);
     Ok(())
 }
 
@@ -6084,38 +6095,38 @@ fn render_arranged<'a>(
         println!("Nothing found.");
         return Ok(());
     }
-    let name = |p: &str| {
-        let p = p.trim_end_matches('/');
-        p.rsplit('/').next().unwrap_or(p).to_string()
+    // One layout over every group, so the columns line up under each header.
+    let form = doc_key_form(tree);
+    let cols = |r: &ListedRow<'_>| {
+        let c = match r.item {
+            Listed::Yak(t) => yak_columns(t, zone),
+            Listed::Doc(d) => columns::Columns::dok(&d.dok, d.kind, form),
+            Listed::Dir(p) => {
+                let name = columns::display_key(p.trim_end_matches('/'), columns::KeyForm::Tree);
+                return columns::Columns::other(format!("{name}/"), "", "", &[]).depth(r.depth);
+            }
+        };
+        let c = c.depth(r.depth);
+        if r.ghost {
+            c.badge(columns::Badge::Note("(context)".into()))
+        } else {
+            c
+        }
     };
+    let all: Vec<columns::Columns> = groups
+        .iter()
+        .flat_map(|(_, l)| l.iter().map(cols))
+        .collect();
+    let layout = cli_layout(&all);
+    let mut at = 0;
     for (group, lines) in &groups {
         if let Some((_, header)) = group {
             println!("{header}:");
         }
-        for r in lines {
-            let indent = "  ".repeat(r.depth as usize);
-            let context = if r.ghost && !matches!(r.item, Listed::Dir(_)) {
-                "  (context)"
-            } else {
-                ""
-            };
-            match r.item {
-                Listed::Yak(t) => println!("{indent}{}{context}", fmt_row(t, zone)),
-                Listed::Doc(d) => {
-                    let shown = if tree {
-                        name(&d.dok.path)
-                    } else {
-                        d.dok.path.clone()
-                    };
-                    println!(
-                        "  {indent}{shown}  {}  {}{context}",
-                        d.kind.name(),
-                        d.dok.title()
-                    )
-                }
-                Listed::Dir(p) => println!("  {indent}{}/", name(p)),
-            }
+        for c in &all[at..at + lines.len()] {
+            println!("{}", layout.line(c));
         }
+        at += lines.len();
     }
     Ok(())
 }
@@ -6144,12 +6155,12 @@ fn render_rows(
     } else if rows.is_empty() {
         println!("{empty_msg}");
     } else {
-        for t in rows {
-            let regrows = regrows
-                .get(&t.id)
-                .map_or(String::new(), |at| recur::regrows_mark(at, zone));
-            println!("{}{regrows}", fmt_row(t, zone));
-        }
+        print_columns(
+            &rows
+                .iter()
+                .map(|t| yak_columns(t, zone).regrows(regrows, zone))
+                .collect::<Vec<_>>(),
+        );
     }
     Ok(())
 }
@@ -6482,17 +6493,32 @@ fn print_schema_warnings(
     Ok(())
 }
 
+/// `dok list` and `dok query`: one row each ([`print_columns`]), and its
+/// `description:` (the farm's index line) on the line under it.
 fn print_dok_rows(doks: &[&doks::Dok]) {
     if doks.is_empty() {
         println!("No doks found.");
         return;
     }
-    let w = doks.iter().map(|p| p.path.len()).max().unwrap_or(0);
-    let kw = doks.iter().map(|p| p.kind().len()).max().unwrap_or(0);
-    for p in doks {
-        println!("  {:w$}  {:kw$}  {}", p.path, p.kind(), p.title());
+    let form = doc_key_form(false);
+    let cols: Vec<columns::Columns> = doks
+        .iter()
+        .map(|p| columns::Columns::dok(p, query::Kind::Dok, form))
+        .collect();
+    let layout = cli_layout(&cols);
+    // Under the title on a terminal; four spaces in when piped.
+    let under = match layout.width {
+        Some(_) => 2 + layout.key_w + 2 + layout.meta_w + 2,
+        None => 4,
+    };
+    for (p, c) in doks.iter().zip(&cols) {
+        println!("{}", layout.line(c));
         if let Some(d) = p.description() {
-            println!("  {:w$}  {:kw$}  {d}", "", "");
+            let line = format!("{}{d}", " ".repeat(under));
+            match layout.width {
+                Some(w) => println!("{}", columns::cut_end(&line, w)),
+                None => println!("{line}"),
+            }
         }
     }
 }
@@ -8029,53 +8055,47 @@ fn render_show(s: &Show, zone: zone::Zone) {
     }
 }
 
-/// `  [X] id  pN type     title [tags] (deps: ...) ⚠ needs:<who>`
-fn fmt_row(t: &Task, zone: zone::Zone) -> String {
-    let tags = if t.tags.is_empty() {
-        String::new()
-    } else {
-        format!(" [{}]", t.tags.join(","))
-    };
-    let deps = if t.depends_on.is_empty() {
-        String::new()
-    } else {
-        format!(" (deps: {})", t.depends_on.join(","))
-    };
-    // Make a needs-blocked yak visually distinct from a ready one in list/next;
-    // one awaiting an agent (`needs: agent`) is not a warning, it is waiting on
-    // us, and says why (answered or requested).
-    let needs = match (&t.needs, store::agent_why(t)) {
-        (Some(_), Some(why)) => format!(" \u{2713} {} (needs:agent)", why.as_str()),
-        (Some(who), None) => format!(" \u{26a0} needs:{who}"),
-        (None, _) => String::new(),
-    };
-    format!(
-        "  [{}] {}  p{} {:8} {}{}{}{}{}",
-        t.status.glyph(),
-        t.id,
-        t.priority,
-        t.kind,
-        t.title,
-        tags,
-        deps,
-        recur::due_mark(t, chrono::Utc::now(), zone),
-        needs
-    )
+/// A yak's row ([`columns::Columns::yak`]) at the time of the command.
+fn yak_columns(t: &Task, zone: zone::Zone) -> columns::Columns {
+    columns::Columns::yak(t, chrono::Utc::now(), zone)
 }
 
-/// `  id  pN type     title` (no status glyph) — matches Python cmd_next;
-/// marks a yak awaiting an agent (`needs: agent`, answered or requested) that
-/// is ready but awaits pickup.
-fn fmt_plain_row(t: &Task, zone: zone::Zone) -> String {
-    let why = match store::agent_why(t) {
-        Some(why) => format!(" \u{2713} {}, awaiting pickup", why.as_str()),
-        None => String::new(),
-    };
-    let due = recur::due_mark(t, chrono::Utc::now(), zone);
-    format!(
-        "  {}  p{} {:8} {}{due}{why}",
-        t.id, t.priority, t.kind, t.title
-    )
+/// The width of the terminal standard output is, `None` when it is piped.
+fn stdout_width() -> Option<usize> {
+    use std::io::IsTerminal;
+    if !std::io::stdout().is_terminal() {
+        return None;
+    }
+    let cols = ratatui::crossterm::terminal::size().map_or(80, |(w, _)| w);
+    Some(cols.max(20) as usize)
+}
+
+/// The CLI's layout of `rows`: fitted to the terminal on a tty, unpadded
+/// when piped ([`columns::Layout`]).
+fn cli_layout(rows: &[columns::Columns]) -> columns::Layout {
+    match stdout_width() {
+        Some(w) => columns::Layout::fitted(rows, w, columns::KEY_W),
+        None => columns::Layout::PIPED,
+    }
+}
+
+/// How a listing writes a document's key: its file name in a tree; flat,
+/// its display key on a terminal and its farm path when piped (what a
+/// script or an agent can pass back to `show`).
+fn doc_key_form(tree: bool) -> columns::KeyForm {
+    match (tree, stdout_width()) {
+        (true, _) => columns::KeyForm::Tree,
+        (false, Some(_)) => columns::KeyForm::Flat,
+        (false, None) => columns::KeyForm::Path,
+    }
+}
+
+/// Print `rows` in the one column layout ([`cli_layout`]).
+fn print_columns(rows: &[columns::Columns]) {
+    let layout = cli_layout(rows);
+    for c in rows {
+        println!("{}", layout.line(c));
+    }
 }
 
 #[cfg(test)]
@@ -8316,18 +8336,18 @@ mod tests {
     }
 
     #[test]
-    fn fmt_row_marks_needs_blocked() {
+    fn a_row_marks_needs_blocked() {
         let mut t = task();
         t.needs = Some("human".into());
-        let row = fmt_row(&t, zone::Zone::Machine);
+        let row = columns::Layout::PIPED.line(&yak_columns(&t, zone::Zone::Machine));
         // A blocked yak carries a visible, greppable marker naming who it needs.
         assert!(row.contains("\u{26a0} needs:human"), "row was: {row:?}");
     }
 
     #[test]
-    fn fmt_row_ready_has_no_needs_marker() {
+    fn a_ready_row_has_no_needs_marker() {
         // A ready yak (needs == None) must stay distinguishable: no marker at all.
-        let row = fmt_row(&task(), zone::Zone::Machine);
+        let row = columns::Layout::PIPED.line(&yak_columns(&task(), zone::Zone::Machine));
         assert!(!row.contains("needs:"), "row was: {row:?}");
         assert!(!row.contains('\u{26a0}'), "row was: {row:?}");
     }

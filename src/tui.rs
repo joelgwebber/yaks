@@ -37,6 +37,7 @@ mod memo;
 mod mouse;
 mod palette;
 mod render;
+mod row;
 mod runtime;
 mod sheds_tab;
 mod source;

@@ -25,8 +25,8 @@ use super::handlers::DocKind;
 use super::*;
 use crate::{doks, sessions, sources};
 use ratatui::style::{Color, Modifier, Style};
-use ratatui::text::{Line, Span};
-use ratatui::widgets::{ListItem, Paragraph};
+use ratatui::text::Span;
+use ratatui::widgets::Paragraph;
 
 /// Which of the farm's document collections a row comes from.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -303,79 +303,6 @@ fn dim() -> Style {
     Style::new().add_modifier(Modifier::DIM)
 }
 
-fn pad(s: &str, w: usize) -> String {
-    let t = truncate_disp(s, w);
-    let fill = w.saturating_sub(disp_width(&t));
-    format!("{t}{}", " ".repeat(fill))
-}
-
-/// One list row: indent, title, kind, tags, then the path dimmed, padded
-/// to the full width so the cursor highlight spans the row.
-fn entry_row(
-    depth: u16,
-    e: &DoksEntry,
-    title_w: usize,
-    kind_w: usize,
-    tags_w: usize,
-    width: u16,
-    starred: bool,
-) -> Line<'static> {
-    let kind_style = match e.group {
-        DocGroup::Dok => Style::new().fg(Color::Cyan),
-        DocGroup::Source => Style::new().fg(Color::Magenta),
-        DocGroup::Session => Style::new().fg(Color::Green),
-    };
-    let tags = crate::model::tags_display(&e.tags);
-    let indent = "  ".repeat(depth as usize);
-    let mut spans = vec![
-        Span::raw(format!(" {indent}")),
-        Span::styled(
-            pad(&e.title, title_w.saturating_sub(indent.len()).max(5)),
-            Style::new().add_modifier(Modifier::BOLD),
-        ),
-        Span::raw("  "),
-        Span::styled(pad(&e.kind, kind_w), kind_style),
-        Span::raw("  "),
-    ];
-    if tags_w > 0 {
-        spans.push(Span::styled(pad(&tags, tags_w), super::palette::tag()));
-        spans.push(Span::raw("  "));
-    }
-    let used: usize = spans.iter().map(|sp| disp_width(&sp.content)).sum();
-    // A starred dok ends in the star the yak rows show (two cells and a space).
-    let star = if starred {
-        format!(" {}", super::render::PIN)
-    } else {
-        String::new()
-    };
-    let room = (width as usize).saturating_sub(used + disp_width(&star));
-    spans.push(Span::styled(pad(e.shown_path(), room), dim()));
-    if starred {
-        spans.push(Span::raw(star));
-    }
-    Line::from(spans)
-}
-
-/// One starred place's list row (yaks-4381): an icon for its kind, the name,
-/// then where it lives dimmed, padded to the full width so the cursor
-/// highlight spans the row, and the star the yak and dok rows end in.
-pub(crate) fn place_item(label: &super::actions::PlaceLabel, width: u16) -> ListItem<'static> {
-    let name = truncate_disp(&label.name, (width as usize / 2).max(8));
-    let mut spans = vec![
-        Span::raw(" "),
-        Span::raw(label.icon),
-        Span::raw(" "),
-        Span::styled(name.clone(), Style::new().add_modifier(Modifier::BOLD)),
-        Span::raw("  "),
-    ];
-    let used: usize = spans.iter().map(|sp| disp_width(&sp.content)).sum();
-    let star = format!(" {}", super::render::PIN);
-    let room = (width as usize).saturating_sub(used + disp_width(&star));
-    spans.push(Span::styled(pad(&label.whence, room), dim()));
-    spans.push(Span::raw(star));
-    ListItem::new(Line::from(spans))
-}
-
 /// What the Doks view's list says instead of rows: why the read failed, or
 /// that nothing is there or nothing matches. `None` when there are rows.
 pub(crate) fn doks_notice(app: &App, no_rows: bool) -> Option<Paragraph<'static>> {
@@ -393,90 +320,6 @@ pub(crate) fn doks_notice(app: &App, no_rows: bool) -> Option<Paragraph<'static>
         };
         Paragraph::new(Span::styled(msg, dim()))
     })
-}
-
-/// The column widths of the document rows among `rows`, sized from them and
-/// capped so the path keeps some room.
-pub(crate) struct DocCols {
-    title: usize,
-    kind: usize,
-    tags: usize,
-}
-
-impl DocCols {
-    pub(crate) fn of(rows: &[tree::Row<'_>], width: u16) -> DocCols {
-        let docs: Vec<&DoksEntry> = rows
-            .iter()
-            .filter_map(|r| match r.item {
-                tree::Item::Doc(e) => Some(e),
-                _ => None,
-            })
-            .collect();
-        let w = width as usize;
-        DocCols {
-            title: docs
-                .iter()
-                .map(|e| disp_width(&e.title))
-                .max()
-                .unwrap_or(5)
-                .clamp(5, (w * 2 / 5).max(5)),
-            kind: docs
-                .iter()
-                .map(|e| disp_width(&e.kind))
-                .max()
-                .unwrap_or(4)
-                .clamp(4, 12),
-            tags: docs
-                .iter()
-                .map(|e| disp_width(&crate::model::tags_display(&e.tags)))
-                .max()
-                .unwrap_or(0)
-                .min(w / 4),
-        }
-    }
-
-    /// The list item of a document row.
-    pub(crate) fn item(
-        &self,
-        row: &tree::Row<'_>,
-        e: &DoksEntry,
-        width: u16,
-        starred: bool,
-    ) -> ListItem<'static> {
-        ListItem::new(entry_row(
-            row.depth, e, self.title, self.kind, self.tags, width, starred,
-        ))
-    }
-}
-
-/// The list item of a directory row in a tree of documents: its name with
-/// a trailing `/`, indented by depth, and when it is collapsed the count of
-/// the rows hidden under it, padded to the full width.
-pub(crate) fn dir_item(row: &tree::Row<'_>, path: &str, width: u16) -> ListItem<'static> {
-    let name = path
-        .trim_end_matches('/')
-        .rsplit('/')
-        .next()
-        .unwrap_or(path);
-    let indent = "  ".repeat(row.depth as usize);
-    let style = Style::new().fg(Color::Blue).add_modifier(Modifier::BOLD);
-    let style = if row.ghost {
-        style
-    } else {
-        style.remove_modifier(Modifier::DIM)
-    };
-    let badge = if row.collapsed && row.hidden > 0 {
-        format!(" \u{25b6} {} ", row.hidden)
-    } else {
-        String::new()
-    };
-    let head = format!(" {indent}{name}/");
-    let room = (width as usize).saturating_sub(disp_width(&head) + disp_width(&badge));
-    ListItem::new(Line::from(vec![
-        Span::styled(head, style),
-        Span::raw(" ".repeat(room)),
-        Span::styled(badge, dim().fg(Color::DarkGray)),
-    ]))
 }
 
 /// A small doks for tests and doc shots: two farm-wide doks in folders,

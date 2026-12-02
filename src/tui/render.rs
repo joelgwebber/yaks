@@ -858,34 +858,27 @@ pub(crate) fn render_list(app: &App, frame: &mut Frame, area: Rect) {
         );
         return;
     }
-    // A document or shed row keeps its own colours under the cursor; a yak
-    // row's are reset (below).
+    // A shed or header row keeps its own colours under the cursor; a row of
+    // columns (yak, document, directory, place) has them reset (below).
     let plain_row = matches!(
         rows.get(app.cursor).map(|r| r.item),
-        Some(
-            tree::Item::Doc(_)
-                | tree::Item::Shed(_)
-                | tree::Item::Place(_)
-                | tree::Item::Header(_)
-                | tree::Item::Dir(_)
-        )
+        Some(tree::Item::Shed(_) | tree::Item::Header(_))
     );
     // The list reads as focused only while it has focus.
     let focused = app.focus == Focus::List;
-    // Dynamic id column: widest `id + 2*depth` across visible yak rows (min 4).
-    let max_id_len = rows
-        .iter()
-        .filter_map(|r| Some(r.yak()?.id.chars().count() + 2 * r.depth as usize))
-        .max()
-        .unwrap_or(4)
-        .max(4);
-    let id_field_w = max_id_len + 2;
     let blocked = app.blocked_ids();
+    // One frame for every row: the view's fixed key and meta columns.
+    let (key_w, meta_w) = app.column_widths();
+    let frame_cols = super::row::Frame {
+        key_w,
+        meta_w,
+        width: area.width as usize,
+        // Hoisted: it walks every yak, so asked per row it is quadratic.
+        multi_herd: app.is_multi_herd(),
+    };
+    let form = super::row::key_form(app.active_view().lens.arrange.is_tree());
     // The Due view's shorn yaks that will regrow, each at its next date.
     let regrows = app.regrows_of(&app.filter);
-    // Hoisted: it walks every yak, so asked per row it is quadratic.
-    let multi_herd = app.is_multi_herd();
-    let doc_cols = super::doks_tab::DocCols::of(&rows, area.width);
     // The Sheds view: the part of its shed each yak row is in (shaving,
     // asking, recent) labels the row.
     let shed_now = app.sheds.snapshot.as_ref().map(|s| s.report.now);
@@ -894,27 +887,26 @@ pub(crate) fn render_list(app: &App, frame: &mut Frame, area: Rect) {
     let items: Vec<ListItem> = rows
         .iter()
         .map(|r| match r.item {
-            tree::Item::Yak(t) => list_item(
-                r,
-                t,
-                id_field_w,
-                blocked.contains(&t.id),
-                app.selected.contains(&t.id),
-                t.awaiting_human(),
-                t.awaiting_agent(),
-                app.is_starred(&t.id),
-                area.width,
-                multi_herd,
-                due_chip(t, &regrows, app.clock.now(), app.clock.zone()),
-                shed_kinds
-                    .iter()
-                    .find(|(_, y): &&(crate::sheds::Kind, &crate::sheds::Touched)| y.id == t.id)
-                    .map(|(k, _)| k.label()),
-            ),
-            tree::Item::Doc(e) => doc_cols.item(r, e, area.width, app.is_starred(&e.path)),
-            tree::Item::Dir(d) => super::doks_tab::dir_item(r, d, area.width),
-            tree::Item::Place(dest) => {
-                super::doks_tab::place_item(&app.place_label(dest), area.width)
+            tree::Item::Yak(_) | tree::Item::Doc(_) | tree::Item::Dir(_) | tree::Item::Place(_) => {
+                let mut c = super::row::columns_of(app, r, form, &blocked)
+                    .expect("a row with columns")
+                    .regrows(&regrows, app.clock.zone());
+                if let tree::Item::Yak(t) = r.item {
+                    let part = shed_kinds
+                        .iter()
+                        .find(|(_, y): &&(crate::sheds::Kind, &crate::sheds::Touched)| y.id == t.id)
+                        .map(|(k, _)| k.label());
+                    if let Some(part) = part {
+                        c = c.badge(crate::columns::Badge::Note(part.to_string()));
+                    }
+                }
+                let marks = super::row::Marks {
+                    selected: r.yak().is_some_and(|t| app.selected.contains(&t.id)),
+                    ghost: r.ghost,
+                    hidden: if r.collapsed { r.hidden } else { 0 },
+                    quiet_title: matches!(r.item, tree::Item::Place(_)),
+                };
+                ListItem::new(super::row::line(&c, frame_cols, marks))
             }
             tree::Item::Header(label) => ListItem::new(Line::from(Span::styled(
                 label,
@@ -997,195 +989,6 @@ pub(crate) fn herd_color(prefix: &str) -> Color {
     PALETTE[(h as usize) % PALETTE.len()]
 }
 
-/// A hairy or shaving yak's due day and whether it is overdue, for the list
-/// row; `None` for a yak with no readable `due:` or a finished one. A shorn
-/// yak that will regrow says when (`regrows 2026-12-08`), never overdue.
-fn due_chip(
-    t: &Task,
-    regrows: &crate::recur::Regrows,
-    now: chrono::DateTime<chrono::Utc>,
-    zone: crate::zone::Zone,
-) -> Option<(String, bool)> {
-    if let Some(at) = regrows.get(&t.id) {
-        return Some((format!("regrows {}", at.day(zone)), false));
-    }
-    let d = crate::recur::due(t).filter(|_| t.status.is_open())?;
-    Some((d.day(zone), crate::recur::is_overdue(t, now, zone)))
-}
-
-pub(crate) fn list_item<'a>(
-    r: &tree::Row<'a>,
-    task: &Task,
-    id_field_w: usize,
-    blocked: bool,
-    selected: bool,
-    needs_blocked: bool,
-    answered: bool,
-    starred: bool,
-    width: u16,
-    multi_herd: bool,
-    due: Option<(String, bool)>,
-    tag: Option<&str>,
-) -> ListItem<'a> {
-    let dim = |st: Style| {
-        if r.ghost {
-            st.add_modifier(Modifier::DIM)
-        } else {
-            st
-        }
-    };
-    let width = width as usize;
-    let indent = "  ".repeat(r.depth as usize);
-    // Multi-select gutter: a marked row shows a filled dot, taking precedence
-    // over the blocked `*` (selection is the active, user-driven concern; the
-    // `*` returns once the row is unmarked).
-    let lead = if selected {
-        "\u{25cf}"
-    } else if blocked {
-        "*"
-    } else {
-        " "
-    };
-    let body = format!("{indent}{}", task.id);
-    let body_w = id_field_w.saturating_sub(1);
-    let body_padded = format!("{body:<body_w$}");
-    let pri_s = format!("p{} ", task.priority);
-    let type_s = format!("{:8} ", task.kind);
-
-    // Right side: right-aligned tags, a star, and a collapse badge.
-    let max_lw = (width / 4).clamp(8, 30);
-    let label_str = if task.tags.is_empty() {
-        String::new()
-    } else {
-        truncate_disp(&crate::model::tags_display(&task.tags), max_lw)
-    };
-    let badge = if r.collapsed && r.hidden > 0 {
-        format!(" \u{25b6} {} ", r.hidden)
-    } else {
-        String::new()
-    };
-    // Right side, as separately-styled spans (tags in the palette's tag style,
-    // star its own glyph, collapse badge dim).
-    let mut right_spans: Vec<Span> = Vec::new();
-    let mut right_plain = String::new();
-    if !label_str.is_empty() {
-        right_plain.push_str(&label_str);
-        right_spans.push(Span::styled(label_str.clone(), dim(palette::tag())));
-    }
-    // Due date of an open yak (yaks-2fc5): dim, and red once it is overdue.
-    if let Some((day, overdue)) = &due {
-        if !right_plain.is_empty() {
-            right_plain.push(' ');
-            right_spans.push(Span::raw(" "));
-        }
-        right_plain.push_str(day);
-        let style = if *overdue {
-            Style::new().fg(Color::Red).add_modifier(Modifier::BOLD)
-        } else {
-            Style::new().fg(Color::DarkGray)
-        };
-        right_spans.push(Span::styled(day.clone(), dim(style)));
-    }
-    // Needs badge (⏳): this yak is awaiting a human (an open `needs` question). A
-    // distinct axis from the dependency-blocked `*` lead, so it can co-occur.
-    if needs_blocked {
-        if !right_plain.is_empty() {
-            right_plain.push(' ');
-            right_spans.push(Span::raw(" "));
-        }
-        right_plain.push('\u{23f3}');
-        right_spans.push(Span::styled(
-            "\u{23f3}",
-            dim(Style::new().fg(Color::Yellow).add_modifier(Modifier::BOLD)),
-        ));
-    }
-    // Answered badge (✅): `needs: agent`, answered and waiting for an agent to
-    // pick it up. Not a blocker, so no warning accent, and never ⏳.
-    if answered {
-        if !right_plain.is_empty() {
-            right_plain.push(' ');
-            right_spans.push(Span::raw(" "));
-        }
-        right_plain.push('\u{2705}');
-        right_spans.push(Span::raw("\u{2705}"));
-    }
-    if starred {
-        if !right_plain.is_empty() {
-            right_plain.push(' ');
-            right_spans.push(Span::raw(" "));
-        }
-        right_plain.push_str(PIN);
-        right_spans.push(Span::raw(PIN));
-    }
-    if !badge.is_empty() {
-        right_plain.push_str(&badge);
-        right_spans.push(Span::styled(
-            badge.clone(),
-            dim(Style::new().fg(Color::DarkGray)),
-        ));
-    }
-    let left_fixed = 1 + disp_width(&body_padded) + disp_width(&pri_s) + disp_width(&type_s);
-    // A dim tag (a yak's part of its shed), only where the whole title still
-    // fits beside it.
-    let title_full = disp_width(&format!("{} {}", task.status.emoji(), task.title));
-    if let Some(tag) = tag
-        .filter(|t| left_fixed + title_full + disp_width(&right_plain) + disp_width(t) + 2 <= width)
-    {
-        let gap = if right_plain.is_empty() { "" } else { " " };
-        right_plain.insert_str(0, &format!("{tag}{gap}"));
-        right_spans.insert(
-            0,
-            Span::styled(
-                format!("{tag}{gap}"),
-                dim(Style::new().add_modifier(Modifier::DIM)),
-            ),
-        );
-    }
-    let rw = disp_width(&right_plain);
-    let title_avail = width.saturating_sub(left_fixed + rw + 1);
-    let title = truncate_disp(
-        &format!("{} {}", task.status.emoji(), task.title),
-        title_avail,
-    );
-    let used = left_fixed + disp_width(&title);
-    let pad = width.saturating_sub(used + rw);
-
-    let lead_style = if selected {
-        Style::new().fg(Color::Green).add_modifier(Modifier::BOLD)
-    } else if blocked {
-        Style::new().fg(Color::Magenta).add_modifier(Modifier::BOLD)
-    } else {
-        Style::new()
-    };
-    // In a multi-herd farm, tint the id's herd prefix so herds are scannable at
-    // a glance (the tail stays blue); a single-herd farm renders the id plain.
-    let id_spans = if multi_herd {
-        let (prefix, rest) = match task.id.split_once('-') {
-            Some((p, tail)) => (p.to_string(), format!("-{tail}")),
-            None => (task.id.clone(), String::new()),
-        };
-        let plain_w = disp_width(&indent) + task.id.chars().count();
-        let pad = " ".repeat(body_w.saturating_sub(plain_w));
-        vec![
-            Span::styled(indent.clone(), dim(Style::new().fg(Color::Blue))),
-            Span::styled(prefix.clone(), dim(Style::new().fg(herd_color(&prefix)))),
-            Span::styled(format!("{rest}{pad}"), dim(Style::new().fg(Color::Blue))),
-        ]
-    } else {
-        vec![Span::styled(body_padded, dim(Style::new().fg(Color::Blue)))]
-    };
-    let mut spans = vec![Span::styled(lead.to_string(), lead_style)];
-    spans.extend(id_spans);
-    spans.push(Span::styled(pri_s, dim(priority_style(task.priority))));
-    spans.push(Span::styled(type_s, dim(Style::new().fg(Color::Cyan))));
-    spans.push(Span::styled(title, dim(Style::new())));
-    if pad > 0 {
-        spans.push(Span::raw(" ".repeat(pad)));
-    }
-    spans.extend(right_spans);
-    ListItem::new(Line::from(spans))
-}
-
 /// What a pane's header row says, supplied by the subject's kind: the one
 /// pane shell (design section 10) draws it for a yak and a document alike
 /// ([`pane_header`]).
@@ -1207,9 +1010,8 @@ pub(crate) struct PaneHeader {
 }
 
 /// The pinned marker: the Pinned tab's icon, the row badge and the pane
-/// header's mark. The one definition; each surface that marks a pinned subject
-/// uses it.
-pub(crate) const PIN: &str = "\u{1f4cc}";
+/// header's mark, the CLI's [`crate::columns::PIN_BADGE`] (the one definition).
+pub(crate) const PIN: &str = crate::columns::PIN_BADGE;
 
 /// The header for yak `task`: status emoji, id, type, priority, title.
 pub(crate) fn yak_header(task: &Task, starred: bool) -> PaneHeader {

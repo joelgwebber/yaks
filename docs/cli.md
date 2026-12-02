@@ -253,6 +253,36 @@ yaks list --kind dok --tree --path doks/design
 yaks search lens --group type
 ```
 
+### Rows
+
+Every listing (`list`, `search`, `next`, `tangled`, `inbox`, `rollup`, `tick`,
+`dok list`, `dok query`) prints one row per yak or document, in the same five
+columns the TUI's lists draw:
+
+```text
+  <key>  <meta>  <title>  <tags>  <badges>
+  fix-0002  p1 feature  [S]  Beta: colon in title  #core #ui  deps: fix-0001
+  doks/design/navigation.md  topic  Navigation: one model for finding …  #tui #design
+```
+
+- **key**: a yak's id; a document's farm path. On a terminal a document's key
+  is its display key instead: the path minus its kind's root
+  (`design/navigation`, a herd dok `yaks/tui-layout`, a session note its file
+  name, a source its name without the `YYYY-MM-DD-<hash>-` prefix), and in a
+  `--tree` its file name; one too wide is cut in the middle with `…`.
+- **meta**: a yak's priority, type and status (`[H]`/`[S]`/`[N]`/`[X]`:
+  hairy, shaving, shor**n**, dead); a document's kind.
+- **tags**: `#a #b`.
+- **badges**, in this order: context (`(context)`, `via <yak>`, `↩ replied`),
+  `⚠ needs:<who>`, `✓ answered (needs:agent)` or `✓ requested (needs:agent)`,
+  `due <day>` (`overdue` after it when an open yak is late), `deps: <ids>`
+  (`waiting on: <ids>` in `tangled`: the unresolved ones).
+
+Piped, a row is its fields joined by two spaces, nothing padded or cut, so
+`grep` and `awk` read it. On a terminal the key column is as wide as the
+widest key (at most 24 cells), the meta column aligned, and the title cut so
+the row fits the window. `--json` is unchanged.
+
 ### Modified time
 
 A document's modified time is when git says it last changed *on purpose*: the time of the newest commit that touched its file, skipping any commit with a `Mechanical:` trailer. A file with uncommitted changes (or outside git) counts as of its own file time. It is what `--sort modified` orders by and what `modified` (RFC 3339, UTC) holds in the `--json` rows of `list` and `search`, for yaks and every other kind. A yak has no `updated:` field since schema 11: this is when it last changed. A yak's `--json` keeps an `updated` key for one release, holding the same time as `modified` (contract 3).
@@ -578,10 +608,10 @@ Reading the farm: lists, queries, text search, references and the inbox.
 
 | Command | What it does |
 |---|---|
-| `list` | List tasks (non-dead by default; `--all` includes dead), by status (shaving, hairy, shorn, dead) then id. `--sort modified\|created\|priority\|due\|title\|key` orders by one key instead: `modified` (the most recently changed first) and `created` newest first, `priority` p1 first, `due` soonest first (undated last), `title`, `key` (id or path); ties fall back to the id or path, and a file with no time counts as the newest. `--json` rows carry a `modified` time ([modified time](#modified-time)). Status renders as `[H]`/`[S]`/`[N]`/`[X]` — hairy / shaving / shor**n** / dead. `--due [--before <date>]` keeps the yaks with a `due:`, soonest first; a hairy or shaving one past it reads `overdue`. `--kind dok\|session\|source` (repeatable, or `--kind yak,dok`) lists those documents through the same filter flags, one `path  kind  type  title` row each (`--json`: the yaks, then each document as `show <path> --json` gives it plus `kind`); the yak relations (`--ready`, `--tangled`, `--parent-of`) hold only for yaks. `--tree` nests each row under its parent (a yak under its `parent:`, a document under its directory, a row of its own), indented two spaces a level as in the TUI; ancestors and family rows that are not matches end in `(context)`. `--family lone\|remaining\|all` (with `--tree`) says how much of a match's family comes along below it (default remaining; on documents only, remaining is all). `--group <field>` puts a `value (count):` header over each value of a field (`tags`, `type`, `status`, `herd`, `kind`, `priority`, any frontmatter key, `needs`, or `actor`: the note authors, headed by their shed summary); a row with two values is under both, one with none under `(none)`; with `--tree` each group is a tree. `--json` keeps every key and adds `depth`, `parent` and `context` (a tree) and `group`. [Arrangements](#arrangements) · [Due dates](#due-dates-and-recurring-yaks) · [Queries](#queries) |
+| `list` | List tasks (non-dead by default; `--all` includes dead), by status (shaving, hairy, shorn, dead) then id. `--sort modified\|created\|priority\|due\|title\|key` orders by one key instead: `modified` (the most recently changed first) and `created` newest first, `priority` p1 first, `due` soonest first (undated last), `title`, `key` (id or path); ties fall back to the id or path, and a file with no time counts as the newest. `--json` rows carry a `modified` time ([modified time](#modified-time)). Rows are the [one row](#rows) every listing prints; status renders as `[H]`/`[S]`/`[N]`/`[X]` — hairy / shaving / shor**n** / dead. `--due [--before <date>]` keeps the yaks with a `due:`, soonest first; a hairy or shaving one past it reads `overdue`. `--kind dok\|session\|source` (repeatable, or `--kind yak,dok`) lists those documents through the same filter flags, one [row](#rows) each (`path  kind  title`, then tags) (`--json`: the yaks, then each document as `show <path> --json` gives it plus `kind`); the yak relations (`--ready`, `--tangled`, `--parent-of`) hold only for yaks. `--tree` nests each row under its parent (a yak under its `parent:`, a document under its directory, a row of its own), indented two spaces a level as in the TUI; ancestors and family rows that are not matches end in `(context)`. `--family lone\|remaining\|all` (with `--tree`) says how much of a match's family comes along below it (default remaining; on documents only, remaining is all). `--group <field>` puts a `value (count):` header over each value of a field (`tags`, `type`, `status`, `herd`, `kind`, `priority`, any frontmatter key, `needs`, or `actor`: the note authors, headed by their shed summary); a row with two values is under both, one with none under `(none)`; with `--tree` each group is a tree. `--json` keeps every key and adds `depth`, `parent` and `context` (a tree) and `group`. [Arrangements](#arrangements) · [Due dates](#due-dates-and-recurring-yaks) · [Queries](#queries) |
 | `show <id-or-path> [--json]` | Show one yak: fields, references, children, body + notes; or any farm document by its path (`doks/x.md`, a session note, `sources/<id>`): its file and its hash. [Details](#show) |
-| `next` (alias `ready`) | Hairy yaks whose dependencies are all resolved — the work queue. Leaves out `needs: human`; includes answered yaks (`needs: agent`), marked `✓ answered, awaiting pickup`. [Details](#next) |
-| `tangled` (alias `blocked`) | Hairy yaks with at least one unresolved dependency. |
+| `next` (alias `ready`) | Hairy yaks whose dependencies are all resolved — the work queue. Leaves out `needs: human`; includes answered yaks (`needs: agent`), marked `✓ answered (needs:agent)`. [Details](#next) |
+| `tangled` (alias `blocked`) | Hairy yaks with at least one unresolved dependency, each row ending `waiting on: <ids>`. |
 | `search <query>` | Search with a [query](#queries), best match first: an id prefix, then title, tag and other hits. Dead yaks are included (narrow with `--status` or `-status:dead`); `--kind dok\|session\|source` searches documents too; `--sort <key>` (any of `list`'s keys; `rank`, best match, is the default) orders them by that key instead; `--tree`, `--family` and `--group` arrange them as `list` does. |
 | `tags [--json]` | The farm's tag vocabulary, each tag with its description and how many yaks, doks, session notes and sources carry it. [Details](#tags) |
 | `log` | Timestamped notes and status moves (`moved: <from> -> <to>` entries) across a filtered set, oldest first (`--since <2h\|3d\|date>`, `--by <actor>`). |
@@ -613,7 +643,7 @@ The text header lists `prs:` (comma-separated) after `source:`. `--json` is the 
 
 `next` (alias `ready`)
 
-Hairy yaks whose dependencies are all resolved — the work queue. A yak awaiting a human (`needs: human`) is left out; one that has been answered (`needs: agent`) is included, marked `✓ answered, awaiting pickup` (`yaks pickup <id>` when you take it on). `--status` narrows it, never replaces hairy: `next --status shorn` lists nothing, and `list --ready` lists exactly what `next` does. `tangled` is the same.
+Hairy yaks whose dependencies are all resolved — the work queue. A yak awaiting a human (`needs: human`) is left out; one that has been answered (`needs: agent`) is included, marked `✓ answered (needs:agent)` (`yaks pickup <id>` when you take it on). `--status` narrows it, never replaces hairy: `next --status shorn` lists nothing, and `list --ready` lists exactly what `next` does. `tangled` is the same.
 
 ### `refs`
 
@@ -697,7 +727,7 @@ Doks are the farm's other documents: research, decision records, design notes, a
 
 A dok is markdown with YAML frontmatter in OKF's shape: `type:` (`note`, the default; `topic`, a living dok about one subject; `howto`; `summary`, a digest of one source; or a typed kind), `title:`, and any other field (`description`, `tags`, `sources`, `status`, `stale_after`, ...). Every field round-trips exactly as written. A dok has a note log like a yak's (`update <path> --note`, see [`update`](#update)) but no `updated:` field: git says when one changed.
 
-- `dok list [<prefix>]` prints path, type and title, sorted by path, with the dok's `description:` (its index line: when to read it) on the line below when it has one; `<prefix>` narrows it (`doks/topics`, `yaks/doks`). `--json` adds a `description` (null when none) to each dok, as `show <path> --json` does. `yaks check` lists doks with none.
+- `dok list [<prefix>]` prints a [row](#rows) per dok (path, type, title, tags), sorted by path, with the dok's `description:` (its index line: when to read it) on the line below when it has one; `<prefix>` narrows it (`doks/topics`, `yaks/doks`). `--json` adds a `description` (null when none) to each dok, as `show <path> --json` does. `yaks check` lists doks with none.
 - `show <path>` prints the dok (see [`show`](#show)); `dok show <path>` is the old spelling.
 - `dok new <path> [--type T] [--title T] [--set key=value ...] [--description TEXT | --description-file PATH]` creates a dok. The path must be `doks/<parts>.md` or `<herd>/doks/<parts>.md`, every part lowercase-kebab (`a-z`, `0-9`, `-`, and a `.` inside a name, for a version); an existing file is refused. The title defaults to the file name (`heat-pump.md` → `Heat pump`). It is stamped `created:` with the time it was made (UTC, as a yak's), unless `--set created=...` gives one; nothing stamps an `updated:`, which hand edits would leave stale.
 - `update <path>` edits a dok's fields and body (see [`update`](#update)); `dok set <path>` is the old spelling, with `--body`/`--body-file` as old names for `--description`/`--description-file`.
@@ -916,7 +946,7 @@ A second answer on a `needs: agent` yak keeps the state and appends the note; on
 
 `request <id> [--kind tidy|summarize] [--note '<what to do>']`
 
-Hand a yak to an agent when no question came first: a human (or a yakherd) asks for work on it, such as tidying the body or summarizing the notes. Sets `needs: agent` and records the request under a `requested: needs agent` first line, so the yak shows in `inbox --for agent` marked `requested` (and in `next`, when hairy, as `requested, awaiting pickup`) until an agent runs `pickup`.
+Hand a yak to an agent when no question came first: a human (or a yakherd) asks for work on it, such as tidying the body or summarizing the notes. Sets `needs: agent` and records the request under a `requested: needs agent` first line, so the yak shows in `inbox --for agent` marked `requested` (and in `next`, when hairy, as `✓ requested (needs:agent)`) until an agent runs `pickup`.
 
 A second request on a `needs: agent` yak keeps the state and appends the note. On a yak awaiting a human it fails and writes nothing: that yak needs an `answer`. Also `--note -` / `--note-file PATH`, and `--as`.
 

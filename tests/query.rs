@@ -199,7 +199,8 @@ fn list_kind_lists_any_kind_through_the_same_flags() {
     assert!(f.fails(&["list", "--kind", "bogus"]).contains("--kind"));
     let text = f.run(&["list", "--kind", "dok"]);
     assert!(
-        text.contains("doks/heat.md        dok      appliance  Heat pump"),
+        // One row (yaks-60ad): path, type, title, tags; unpadded when piped.
+        text.contains("  doks/heat.md  appliance  Heat pump  #home #hvac"),
         "{text}"
     );
 }

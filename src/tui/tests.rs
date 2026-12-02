@@ -70,6 +70,34 @@ fn collapsed_root_hides_children() {
     insta::assert_snapshot!(draw(&app, 72, 14));
 }
 
+/// The key column is as wide as the view's widest key, collapsed rows
+/// included (yaks-60ad): folding the long-keyed child away moves nothing.
+#[test]
+fn the_key_column_holds_its_width_when_a_subtree_folds() {
+    let mut app = App::new(vec![
+        task("a0", "Root A", Status::Hairy, 2, None),
+        task("a1-with-a-long-key", "Child", Status::Hairy, 3, Some("a0")),
+    ]);
+    let open = app.column_widths();
+    // `a1-with-a-long-key` indented one level: 2 + 18 cells.
+    assert_eq!(open.0, 20);
+    let col = |frame: &str, title: &str| {
+        let row = frame.lines().find(|l| l.contains(title)).unwrap();
+        row.find(title).unwrap()
+    };
+    let expanded = draw(&app, 72, 6);
+    assert_eq!(
+        col(&expanded, "Root A"),
+        col(&expanded, "Child"),
+        "{expanded}"
+    );
+    app.collapsed.insert("a0".into());
+    assert_eq!(app.row_count(), 1);
+    assert_eq!(app.column_widths(), open, "collapsing moved the columns");
+    let folded = draw(&app, 72, 6);
+    assert_eq!(col(&folded, "Root A"), col(&expanded, "Root A"), "{folded}");
+}
+
 #[test]
 fn build_universe_pulls_ghost_descendants() {
     let mut app = sample();

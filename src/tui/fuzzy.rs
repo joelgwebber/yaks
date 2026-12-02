@@ -17,7 +17,6 @@ use ratatui::widgets::{List, ListItem, ListState, Paragraph};
 
 use super::doks_tab::DocGroup;
 use super::{App, Overlay, make_handler};
-use crate::model::Status;
 
 /// A filter-as-you-type picker over the farm's yaks, doks, sources and session
 /// notes (yaks only for add-dependency, reparent and find-references). The
@@ -199,8 +198,6 @@ pub(crate) struct Candidate<'a> {
     /// A yak's or document's title; for an attachment or directory its
     /// owner's; for a shed how it is doing.
     pub(crate) title: &'a str,
-    /// A yak's status (the row's emoji); `None` for anything else.
-    pub(crate) status: Option<Status>,
 }
 
 impl Candidate<'_> {
@@ -455,7 +452,6 @@ pub(crate) fn candidates<'a>(app: &'a App, fp: &'a FuzzyPick) -> Vec<Candidate<'
                     key: &t.id,
                     open: &t.id,
                     title: &t.title,
-                    status: Some(t.status),
                 }
             }
             Row::Doc(i) => {
@@ -465,7 +461,6 @@ pub(crate) fn candidates<'a>(app: &'a App, fp: &'a FuzzyPick) -> Vec<Candidate<'
                     key: &e.path,
                     open: &e.path,
                     title: &e.title,
-                    status: None,
                 }
             }
             Row::File(i) => {
@@ -475,7 +470,6 @@ pub(crate) fn candidates<'a>(app: &'a App, fp: &'a FuzzyPick) -> Vec<Candidate<'
                     key: &f.key,
                     open: &f.open,
                     title: &f.detail,
-                    status: None,
                 }
             }
         })
@@ -647,7 +641,6 @@ pub(crate) fn render_fuzzy_results(app: &App, fp: &FuzzyPick, frame: &mut Frame,
         return render_tag_results(fp, frame, area);
     }
     let cands = candidates(app, fp);
-    let kinds = offers_docs(fp);
     frame.render_widget(
         Paragraph::new(Span::styled(
             format!("{}  ({} matches)", fp.label, cands.len()),
@@ -662,34 +655,54 @@ pub(crate) fn render_fuzzy_results(app: &App, fp: &FuzzyPick, frame: &mut Frame,
             Style::new().fg(Color::DarkGray),
         ))));
     }
-    for c in &cands {
-        // Status emoji (matching the list, tab bar and detail pane) rather than
-        // a bracketed letter glyph; a document has none (its kind says what it
-        // is, in the picker that offers more than yaks).
-        let mut spans = vec![Span::raw(match c.status {
-            Some(s) => format!("{}  ", s.emoji()),
-            None if kinds => "    ".to_string(),
-            None => String::new(),
-        })];
-        if kinds {
-            spans.push(Span::styled(
-                format!("{:<8}", c.kind.label()),
-                Style::new().fg(Color::Blue),
-            ));
-        }
-        spans.push(Span::styled(
-            format!("{} ", c.key),
-            Style::new().fg(Color::DarkGray),
-        ));
-        // Find-references: how this yak refers to the subject.
-        if let Some(tag) = fp.only.as_ref().and_then(|o| o.get(c.key)) {
-            spans.push(Span::styled(
-                format!("[{tag}] "),
-                Style::new().fg(Color::Yellow),
-            ));
-        }
-        spans.push(Span::raw(c.title.to_string()));
-        items.push(ListItem::new(Line::from(spans)));
+    // The list's row (`super::row`): a key column as wide as the widest
+    // key on offer (a document's display key, cut in the middle), the meta
+    // (a yak's priority, type and status; any other row's kind), the title.
+    let cols: Vec<crate::columns::Columns> = cands
+        .iter()
+        .map(|c| {
+            let col = match c.kind {
+                PickKind::Yak => match app.task(c.key) {
+                    Some(t) => crate::columns::Columns::yak(t, app.clock.now(), app.clock.zone()),
+                    None => crate::columns::Columns::other(c.key.to_string(), "yak", c.title, &[]),
+                },
+                PickKind::Dok | PickKind::Source | PickKind::Session => {
+                    let e = app.doks.entries.iter().flatten().find(|e| e.path == c.key);
+                    let kind = e.map_or(c.kind.label(), |e| e.kind.as_str());
+                    let tags = e.map_or(&[][..], |e| e.tags.as_slice());
+                    crate::columns::Columns::doc(
+                        c.key,
+                        kind,
+                        c.title,
+                        tags,
+                        crate::columns::KeyForm::Flat,
+                    )
+                }
+                _ => {
+                    crate::columns::Columns::other(c.key.to_string(), c.kind.label(), c.title, &[])
+                }
+            };
+            // Find-references: how this yak refers to the subject.
+            match fp.only.as_ref().and_then(|o| o.get(c.key)) {
+                Some(tag) => col.badge(crate::columns::Badge::Note(format!("[{tag}]"))),
+                None => col,
+            }
+        })
+        .collect();
+    let key_w =
+        crate::columns::key_width(cols.iter().map(|c| c.key_width()), crate::columns::KEY_W);
+    let row_frame = super::row::Frame {
+        key_w,
+        meta_w: super::row::meta_w(&cols),
+        width: body.width as usize,
+        multi_herd: app.is_multi_herd(),
+    };
+    for c in &cols {
+        items.push(ListItem::new(super::row::line(
+            c,
+            row_frame,
+            super::row::Marks::default(),
+        )));
     }
     let total = cands.len() + fp.allow_none as usize;
     let mut state = ListState::default();

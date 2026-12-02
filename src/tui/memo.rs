@@ -99,6 +99,9 @@ impl RowsKey {
 pub(super) struct RowsCache {
     pub key: RowsKey,
     pub rows: Rc<Vec<CachedRow>>,
+    /// The key and meta column widths of the view's rows, measured before
+    /// anything is collapsed ([`super::row::widths`]).
+    pub widths: (usize, usize),
 }
 
 /// A tab's memoized count, by view key: one entry per view, each valid while
@@ -262,21 +265,33 @@ impl App {
 
     /// The memoized visible rows (see the module docs).
     pub(super) fn cached_rows(&self) -> Rc<Vec<CachedRow>> {
+        self.cached_rows_and_widths().0
+    }
+
+    /// The list's key and meta column widths: fixed per view, from all of
+    /// its rows (collapsed ones too), so they never move while it scrolls.
+    pub(crate) fn column_widths(&self) -> (usize, usize) {
+        self.cached_rows_and_widths().1
+    }
+
+    fn cached_rows_and_widths(&self) -> (Rc<Vec<CachedRow>>, (usize, usize)) {
         if let Some(c) = &*self.rows_cache.borrow() {
             if c.key.is_current(self, self.active_view(), &self.filter) {
                 #[cfg(test)]
-                assert_eq!(*c.rows, self.build_cached_rows(), "stale rows cache");
-                return c.rows.clone();
+                assert_eq!(*c.rows, self.build_cached_rows().0, "stale rows cache");
+                return (c.rows.clone(), c.widths);
             }
         }
         #[cfg(test)]
         viewmodel::ROWS_CALLS.with(|c| c.set(c.get() + 1));
-        let rows = Rc::new(self.build_cached_rows());
+        let (rows, widths) = self.build_cached_rows();
+        let rows = Rc::new(rows);
         *self.rows_cache.borrow_mut() = Some(RowsCache {
             key: RowsKey::of(self),
             rows: rows.clone(),
+            widths,
         });
-        rows
+        (rows, widths)
     }
 
     /// A view's tab count ([`App::count_rows`]) behind a per-view cache: every
@@ -337,8 +352,12 @@ impl App {
             .collect()
     }
 
-    fn build_cached_rows(&self) -> Vec<CachedRow> {
-        self.build_rows()
+    fn build_cached_rows(&self) -> (Vec<CachedRow>, (usize, usize)) {
+        let v = self.active_view();
+        let all = self.view_rows(v, &self.filter);
+        let form = super::row::key_form(v.lens.arrange.is_tree());
+        let widths = super::row::widths(self, &all, form, crate::columns::KEY_W);
+        let rows = tree::apply_collapse(all, &self.collapsed)
             .into_iter()
             .map(|r| CachedRow {
                 loc: self.locate(r.item),
@@ -348,7 +367,8 @@ impl App {
                 collapsed: r.collapsed,
                 hidden: r.hidden,
             })
-            .collect()
+            .collect();
+        (rows, widths)
     }
 }
 

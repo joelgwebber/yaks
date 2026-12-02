@@ -1,18 +1,22 @@
 ---
 source: src/tui/sheds_tab.rs
+<<<<<<< HEAD
+=======
+assertion_line: 1041
+>>>>>>> 3a0d5071 (yaks-60ad: one row for yaks and documents: a library column model (key, meta, title, tags, badges) drawn by one TUI renderer and one CLI layout; display keys cut in the middle; fixed key column per view)
 expression: "draw(&app, 120, 22)"
 ---
  🦬  Hairy (0)   🪒  Shaving (4)   🐑  Shorn (2)   🧺  All (7)   📌  Pinned (0)   📖  Doks (0)   🛖  Sheds (4)   scanned 4s ago
 
 ⏳  tex-1                     active 14m ago      shaving: mem-7aba
-     mem-7aba p2 task     🪒  Add open-source textures                                                            shaving
+     mem-7aba  p2 task     🪒   Add open-source textures                                                          shaving
    walk-1                    active 9m ago       shaving: mem-f13a
-     mem-f13a p2 task     🪒  Add walk mode                                                                       shaving
-     mem-99d0 p2 task     🐑  Left-button mouse lock                                                               recent
+     mem-f13a  p2 task     🪒   Add walk mode                                                                     shaving
+     mem-99d0  p2 task     🐑   Left-button mouse lock                                                             recent
    delta:Set up remote yak   active 12m ago      shaving: mem-f434
-     mem-f434 p2 task     🪒  Host the web build                                                                  shaving
+     mem-f434  p2 task     🪒   Host the web build                                                                shaving
    perf-2                    stale  5h ago       shaving: mem-0a01
-     mem-0a01 p2 task     🪒  Profile the chunk mesher                                                            shaving
+     mem-0a01  p2 task     🪒   Profile the chunk mesher                                                          shaving
    mig-2                     idle   1d ago       last: mem-0001 Migrate the save format                             ▶ 1
    gone-1                    idle   30d ago      last: mem-0002 Old spike                                           ▶ 1
 

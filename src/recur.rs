@@ -236,20 +236,6 @@ pub fn regrows_mark(at: When, zone: Zone) -> String {
     format!(" regrows {}", at.day(zone))
 }
 
-/// What a CLI row says about the due date: ` due 2026-11-15`, with ` overdue`
-/// after it when the yak is late; empty without a readable `due:`.
-pub fn due_mark(t: &Task, now: DateTime<Utc>, zone: Zone) -> String {
-    let Some(d) = due(t) else {
-        return String::new();
-    };
-    let late = if is_overdue(t, now, zone) {
-        " overdue"
-    } else {
-        ""
-    };
-    format!(" due {}{late}", d.day(zone))
-}
-
 /// The problem with `value` as the field `key`, when `key` is one of ours and
 /// the value does not read; `None` otherwise (including for a cleared field).
 /// What `--due`, `snooze --to` and the TUI accept, said once.
@@ -701,15 +687,21 @@ mod tests {
     fn rows_say_due_and_overdue() {
         let mut t = shorn(&[("due", "2026-11-15")]);
         t.status = Status::Hairy;
-        assert_eq!(due_mark(&t, at(2026, 11, 15), utc()), " due 2026-11-15");
-        assert_eq!(
-            due_mark(&t, at(2026, 11, 16), utc()),
-            " due 2026-11-15 overdue"
-        );
-        assert_eq!(due_mark(&shorn(&[]), at(2026, 11, 16), utc()), "");
+        // The row's due badge (`columns::Badge::Due`), as the CLI prints it.
+        let due_mark = |t: &Task, now| {
+            crate::columns::Columns::yak(t, now, utc())
+                .badges
+                .iter()
+                .map(crate::columns::Badge::text)
+                .collect::<Vec<_>>()
+                .join("  ")
+        };
+        assert_eq!(due_mark(&t, at(2026, 11, 15)), "due 2026-11-15");
+        assert_eq!(due_mark(&t, at(2026, 11, 16)), "due 2026-11-15 overdue");
+        assert_eq!(due_mark(&shorn(&[]), at(2026, 11, 16)), "");
         // A shorn yak keeps its date but is not late.
         t.status = Status::Shorn;
-        assert_eq!(due_mark(&t, at(2027, 1, 1), utc()), " due 2026-11-15");
+        assert_eq!(due_mark(&t, at(2027, 1, 1)), "due 2026-11-15");
     }
 
     #[test]

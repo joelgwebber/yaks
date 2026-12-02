@@ -553,11 +553,30 @@ Capturing the mouse turns off the terminal's own click-drag text selection; hold
 **Shift** while dragging (**Option/⌥** in some macOS terminals, e.g. iTerm2) to
 select text natively.
 
-**List pane** — the tree of a view (here the *Shaving* tab): ids, priorities,
-types, status glyphs, titles, and dim labels. The `*` gutter marks a
-dependency-blocked yak; the `⏳` marks one awaiting a human.
+**List pane** — the tree of a view (here the *Shaving* tab), one [row](#rows)
+per yak or document. The `*` gutter marks a dependency-blocked yak; the `⏳`
+marks one awaiting a human.
 
 ![yaks TUI list pane](assets/tui-list.svg)
+
+#### Rows
+
+Every list (each view, the Doks tree, Pinned, the `#` picker) draws the
+same five columns, the ones `yaks list` prints:
+
+- **key**: a yak's id; a document's display key: in a tree its file name,
+  flat its path minus its kind's root (`design/navigation`, a herd dok
+  `yaks/tui-layout`), a source without its `YYYY-MM-DD-<hash>-` prefix. A key
+  too wide is cut in the middle with `…` (`verna-…overy`). The key column is
+  as wide as the view's widest key, at most 24 cells, measured over the whole
+  view, collapsed rows too, so it never moves while you scroll or fold.
+- **meta**: a yak's priority, type and status emoji; a document's kind
+  (cyan, a source's magenta, a session note's green).
+- **title**, cut at the end to fit.
+- **tags** (`#a #b`) and **badges** at the right edge, in one order: the
+  view's context (a yak's part of its shed in Sheds), `⏳` awaiting a human,
+  `✅` answered for an agent, the due day (red once overdue) or `regrows DATE` for a shorn recurring yak in Due, `📌` pinned;
+  a collapsed row ends in its `▶ N` count.
 
 **Detail pane** — the selected yak. `Needs:` renders in a warning accent above
 the fields; `Blocks:`/`Parent:` list linked yaks; the body carries the
@@ -1129,10 +1148,11 @@ dok list`, `yaks source list` and `yaks session list` read).
 - **A tree by directory** (yaks-0fa8): each directory is a row of its own
   (`doks/`, `design/`, in blue), and under it its directories and documents,
   doks first, then the sources, then the session notes (oldest first), each
-  by path. A document row shows the title, the kind (`note`, `topic`,
-  `howto`, `summary` or a typed kind; `source` for a source, `session` for a
-  session note), the tags (`#tag`, a source's too), then the path dimmed. The
-  view opens on the first document.
+  by path. A document row is the [one row](#rows) every list draws: its file
+  name (a source's without its `YYYY-MM-DD-<hash>-` prefix), the kind (`note`,
+  `topic`, `howto`, `summary` or a typed kind; `source` for a source,
+  `session` for a session note), the title, the tags (`#tag`, a source's
+  too). The view opens on the first document.
 - **Directories fold**: `Space` (or `h` / `l`) collapses a directory row into
   a `▶ N` count, remembered like a yak's; `Enter` on it opens the
   [directory view](#browsing-a-directory) in the pane.
@@ -1211,9 +1231,9 @@ needs no migration.
 
 The **Pinned** view lists yaks first, then documents, then every other place,
 each in the order you pinned them. A yak and a document keep their own rows. Any
-other pin is one generic row: an icon for its kind (📎 an attachment, 🖼 an
-image, 📁 a directory, 📄 a file, 🔀 a commit), the file's name, then dim where it
-lives (the yak's id and title for an attachment, the directory for a farm file,
+other pin is the same [row](#rows): the file's name as its key, an icon for its
+kind as its meta (📎 an attachment, 🖼 an image, 📁 a directory, 📄 a file, 🔀 a
+commit), then dim where it lives (the yak's id and title for an attachment, the directory for a farm file,
 `code:<dir>` for a code file, `commit:` for a commit). `Enter` opens it as a
 followed link does (a jump: `o` comes back), `*` unpins it, `O` takes it out
 (its file's menu), and `/` filters the list by name. A pin that no longer

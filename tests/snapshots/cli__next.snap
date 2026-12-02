@@ -3,5 +3,5 @@ source: tests/cli.rs
 expression: "run(&[\"next\"])"
 ---
 Ready to shave (all dependencies met):
-  fix-0001  p2 task     Alpha task
-  fix-0005  p3 task     Epsilon ready
+  fix-0001  p2 task     [H]  Alpha task  #core
+  fix-0005  p3 task     [H]  Epsilon ready  deps: fix-0003

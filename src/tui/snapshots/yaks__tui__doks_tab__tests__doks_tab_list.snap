@@ -1,24 +1,28 @@
 ---
 source: src/tui/doks_tab.rs
+<<<<<<< HEAD
+=======
+assertion_line: 1264
+>>>>>>> 3a0d5071 (yaks-60ad: one row for yaks and documents: a library column model (key, meta, title, tags, badges) drawn by one TUI renderer and one CLI layout; display keys cut in the middle; fixed key column per view)
 expression: "draw(&app, 120, 20)"
 ---
  🦬  Hairy (1)   🪒  Shaving (0)   🐑  Shorn (0)   🧺  All (7)   📌  Pinned (0)   📖  Doks (6)   🛖  Sheds (…)     family: ~all
 
  doks/
    howto/
-     Cut a release          howto                        doks/howto/release.md
+     release               howto    Cut a release
    topics/
-     Full-text search       topic    #search             doks/topics/full-text-search.md
-     Vector search in Post  topic    #databases #search  doks/topics/vector-search.md
+     full-text-search      topic    Full-text search                                                             #search
+     vector-search         topic    Vector search in Postgres                                         #databases #search
  yaks/
    doks/
-     TUI layout             note     #tui                yaks/doks/tui-layout.md
+     tui-layout            note     TUI layout                                                                      #tui
  sources/
-   pgvector README          source                       sources/2026-10-22-1a2b3c4d.md
+   2026-10-22-1a2b3c4d     source   pgvector README
  sessions/
    2026/
      10/
-       Pick an index        session                      sessions/2026/10/herd-2026-10-23-0915-pick-an-index.md
+       herd-2026…an-index  session  Pick an index
 
 
 Tab:view  j/k:move  Enter:open  E:edit  c:new dok  /:search  y:copy path  O:take out  ?:help  q:quit

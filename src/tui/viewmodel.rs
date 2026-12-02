@@ -455,14 +455,6 @@ impl App {
         self.cached_rows().len()
     }
 
-    /// The uncached [`App::rows`]: the memo's one source of truth.
-    pub(super) fn build_rows(&self) -> Vec<tree::Row<'_>> {
-        tree::apply_collapse(
-            self.view_rows(self.active_view(), &self.filter),
-            &self.collapsed,
-        )
-    }
-
     /// The rows of view `v` under `filter`, nothing collapsed: the one row
     /// builder, which [`App::build_rows`] collapses and [`App::count_rows`]
     /// counts. It reads the view's lens: the scope picks the documents, the

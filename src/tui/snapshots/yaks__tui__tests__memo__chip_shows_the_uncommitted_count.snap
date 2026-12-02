@@ -1,11 +1,15 @@
 ---
 source: src/tui/tests.rs
+<<<<<<< HEAD
+=======
+assertion_line: 7336
+>>>>>>> 3a0d5071 (yaks-60ad: one row for yaks and documents: a library column model (key, meta, title, tags, badges) drawn by one TUI renderer and one CLI layout; display keys cut in the middle; fixed key column per view)
 expression: "draw(&with_chip(3, None), 140, 8)"
 ---
  🦬  Hairy (2)   🪒  Shaving (1)   🐑  Shorn (1)   🧺  All (4)   📌  Pinned (0)   📖  Doks (0)   🛖  Sheds (…)   family: ~remaining ● 3 uncommitted
 
- a0   p2 task     🦬  Root A
-   a1 p3 task     🦬  Child A1
+ a0    p2 task     🦬   Root A
+   a1  p3 task     🦬   Child A1
 
 
 

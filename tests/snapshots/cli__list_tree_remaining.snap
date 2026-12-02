@@ -2,9 +2,9 @@
 source: tests/cli.rs
 expression: "run(&[\"list\", \"--tree\", \"--family\", \"remaining\", \"--all\"])"
 ---
-  [S] fix-0002  p1 feature  Beta: colon in title [core,ui] (deps: fix-0001)
-  [H] fix-0001  p2 task     Alpha task [core]
-  [N] fix-0003  p3 bug      Gamma done
-    [H] fix-0004  p2 feature  Delta child (deps: fix-0002)
-  [H] fix-0005  p3 task     Epsilon ready (deps: fix-0003)
-  [X] fix-0006  p4 task     Zeta dead
+  fix-0002  p1 feature  [S]  Beta: colon in title  #core #ui  deps: fix-0001
+  fix-0001  p2 task     [H]  Alpha task  #core
+  fix-0003  p3 bug      [N]  Gamma done
+    fix-0004  p2 feature  [H]  Delta child  deps: fix-0002
+  fix-0005  p3 task     [H]  Epsilon ready  deps: fix-0003
+  fix-0006  p4 task     [X]  Zeta dead

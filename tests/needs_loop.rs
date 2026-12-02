@@ -157,7 +157,7 @@ fn request_hands_to_agent_through_the_inbox() {
         (Some("agent"), Some("requested"))
     );
     let next = f.run("tester", &["next"]);
-    assert!(next.contains("requested, awaiting pickup"), "{next}");
+    assert!(next.contains("\u{2713} requested (needs:agent)"), "{next}");
     let out = f.run("joel", &["request", &id, "--note", "and summarize"]);
     assert!(out.contains("still needs agent"), "{out}");
     f.run("agt", &["pickup", &id, "--note", "on it"]);

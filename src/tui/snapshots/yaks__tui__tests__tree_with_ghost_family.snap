@@ -4,9 +4,9 @@ expression: "draw(&app, 72, 14)"
 ---
  🦬  Hairy (2)   🪒  Shaving (1)   🐑  Shorn (1)   🧺  All (4)   📌  Pinned (
 
- a0   p2 task     🦬  Root A
-   a1 p3 task     🦬  Child A1
-   a2 p3 task     🐑  Child A2 done
+ a0    p2 task     🦬   Root A
+   a1  p3 task     🦬   Child A1
+   a2  p3 task     🐑   Child A2 done
 
 
 

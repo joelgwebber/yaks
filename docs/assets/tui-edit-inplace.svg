@@ -25,7 +25,11 @@ text{white-space:pre}
 <rect class="b2" x="26.8" y="388.0" width="781.7" height="18.0"/>
 <rect class="b3" x="35.2" y="460.0" width="8.9" height="18.0"/>
 <g fill="#c5c8c6">
+<<<<<<< HEAD
 <text xml:space="preserve" y="23.5"><tspan x="10.0" class="s0"> 🦬</tspan><tspan x="35.2" class="s0"> Hairy (0)</tspan><tspan x="136.0" class="s1"> 🪒</tspan><tspan x="161.2" class="s1"> Shaving (1)</tspan><tspan x="278.8" class="s0"> 🐑</tspan><tspan x="304.0" class="s0"> Shorn (0)</tspan><tspan x="413.2">🧺</tspan><tspan x="438.4">All (1)</tspan><tspan x="514.0" class="s0"> 📌</tspan><tspan x="539.2" class="s0"> Pinned (0)</tspan><tspan x="648.4" class="s0"> 📖</tspan><tspan x="673.6" class="s0"> Doks (0)</tspan><tspan x="766.0" class="s0"> 🛖</tspan><tspan x="791.2" class="s0"> Sh</tspan></text>
+=======
+<text xml:space="preserve" y="23.5"><tspan x="10.0" class="s0"> 🦬</tspan><tspan x="35.2" class="s0"> Hairy (0)</tspan><tspan x="136.0" class="s1"> 🪒</tspan><tspan x="161.2" class="s1"> Shaving (1)</tspan><tspan x="278.8" class="s0"> 🐑</tspan><tspan x="304.0" class="s0"> Shorn (0)</tspan><tspan x="413.2">🧺</tspan><tspan x="438.4">All (1)</tspan><tspan x="514.0" class="s0"> ⭐</tspan><tspan x="539.2" class="s0"> Starred (0)</tspan><tspan x="656.8" class="s0"> 📖</tspan><tspan x="682.0" class="s0"> Doks (0)</tspan><tspan x="774.4" class="s0"> 🛖</tspan><tspan x="799.6" class="s0"> S</tspan></text>
+>>>>>>> 3a0d5071 (yaks-60ad: one row for yaks and documents: a library column model (key, meta, title, tags, badges) drawn by one TUI renderer and one CLI layout; display keys cut in the middle; fixed key column per view)
 <text xml:space="preserve" y="59.5"><tspan x="10.0" class="s2">◂</tspan><tspan x="35.2">🪒</tspan><tspan x="60.4" class="s3">yaks-5e11</tspan><tspan x="152.8" class="s2">bug</tspan><tspan x="228.4" class="s4">p2</tspan><tspan x="262.0" class="s5">Login crashes on an expired token</tspan></text>
 <text xml:space="preserve" y="77.5"><tspan x="10.0" class="s2">│</tspan><tspan x="26.8" class="s6">Title:</tspan><tspan x="136.0">Login crashes on an expired token</tspan></text>
 <text xml:space="preserve" y="95.5"><tspan x="10.0" class="s2">│</tspan><tspan x="26.8" class="s6">Status:</tspan><tspan x="136.0">🪒</tspan><tspan x="161.2">shaving</tspan></text>

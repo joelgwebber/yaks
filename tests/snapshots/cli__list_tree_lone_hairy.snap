@@ -2,7 +2,7 @@
 source: tests/cli.rs
 expression: "run(&[\"list\", \"--tree\", \"--family\", \"lone\", \"--status\", \"hairy\"])"
 ---
-  [H] fix-0001  p2 task     Alpha task [core]
-  [N] fix-0003  p3 bug      Gamma done  (context)
-    [H] fix-0004  p2 feature  Delta child (deps: fix-0002)
-  [H] fix-0005  p3 task     Epsilon ready (deps: fix-0003)
+  fix-0001  p2 task     [H]  Alpha task  #core
+  fix-0003  p3 bug      [N]  Gamma done  (context)
+    fix-0004  p2 feature  [H]  Delta child  deps: fix-0002
+  fix-0005  p3 task     [H]  Epsilon ready  deps: fix-0003

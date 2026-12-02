@@ -1,11 +1,15 @@
 ---
 source: src/tui/tests.rs
+<<<<<<< HEAD
+=======
+assertion_line: 383
+>>>>>>> 3a0d5071 (yaks-60ad: one row for yaks and documents: a library column model (key, meta, title, tags, badges) drawn by one TUI renderer and one CLI layout; display keys cut in the middle; fixed key column per view)
 expression: "draw(&app, 72, 14)"
 ---
  🦬  Hairy (2)   🪒  Shaving (1)   🐑  Shorn (1)   🧺  All (8)   📌  Pinned (
 
 ◂ Insert link  (1 matches)
-│     dok     doks/design/layout.md Layout design
+│  design/layout  note  Layout design
 │
 │
 │

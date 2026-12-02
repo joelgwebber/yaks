@@ -1,15 +1,14 @@
 ---
 source: tests/cli.rs
-assertion_line: 92
 expression: out
 ---
 === frame 0 · 72x12 · focus=list · view=🦬 Hairy · cursor=0 · rows=4 · sel=fix-0001 · blocked=[fix-0004] · collapsed=0 · filter=(all) · overlay=none ===
  🦬 Hairy (3)   🪒 Shaving (1)   🐑 Shorn (1)   🧺 All (6)   📌 Pinned (
 
- fix-0001   p2 task     🦬 Alpha task                              #core
- fix-0003   p3 bug      🐑 Gamma done
-*  fix-0004 p2 feature  🦬 Delta child
- fix-0005   p3 task     🦬 Epsilon ready
+ fix-0001    p2 task     🦬  Alpha task                            #core
+ fix-0003    p3 bug      🐑  Gamma done
+*  fix-0004  p2 feature  🦬  Delta child
+ fix-0005    p3 task     🦬  Epsilon ready
 
 
 
@@ -20,10 +19,10 @@ Tab:view  j/k:move  Enter:detail  F:family  `:views  c/C:new  E:edit  X:
 === frame 1 · 72x12 · focus=list · view=🦬 Hairy · cursor=1 · rows=4 · sel=fix-0003 · blocked=[fix-0004] · collapsed=0 · filter=(all) · overlay=none ===
  🦬 Hairy (3)   🪒 Shaving (1)   🐑 Shorn (1)   🧺 All (6)   📌 Pinned (
 
- fix-0001   p2 task     🦬 Alpha task                              #core
- fix-0003   p3 bug      🐑 Gamma done
-*  fix-0004 p2 feature  🦬 Delta child
- fix-0005   p3 task     🦬 Epsilon ready
+ fix-0001    p2 task     🦬  Alpha task                            #core
+ fix-0003    p3 bug      🐑  Gamma done
+*  fix-0004  p2 feature  🦬  Delta child
+ fix-0005    p3 task     🦬  Epsilon ready
 
 
 
