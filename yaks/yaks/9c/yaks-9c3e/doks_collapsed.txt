@@ -1,0 +1,289 @@
+=== frame 0 · 130x30 · focus=list · view=🦬 Hairy · cursor=0 · rows=104 · sel=yaks-54e9 · blocked=[yaks-0fa8,yaks-4d69,yaks-5ac3,yaks-60ad,yaks-728e,yaks-7fbd,yaks-c2db,yaks-d262,yaks-ff3c] · collapsed=0 · filter=(all) · overlay=none ===
+ 🦬 Hairy (98)   🪒 Shaving (8)   🐑 Shorn (740)   🧺 All (999+)   ⭐ Starred (0)   📖 Doks (134)   🛖 Sheds (9)         ⏰4 ●1 ↑8
+
+ yaks-54e9     p2 feature  🦬 Cross-herd move: yaks export / import (JSON)                                                    #cli
+ yaks-039b     p3 feature  🦬 Sheds from notes, remote work visibility, and structured comments                     #sheds #design
+   yaks-7d57   p2 task     🦬 Trial: cheaper-model workers follow the sync, heartbeat, actor and branch-checkpoint  #skills #agent
+   yaks-19c3   p3 idea     🦬 TUI: an activity log view of the farm (yaks log, newest first, with the shed each entry came fr #tui
+   yaks-8003   p3 idea     🦬 Idea: a stable thread id in harness actor stamps (pending evidence from other harness #sheds #schema
+     yaks-ded9 p3 bug      🦬 Human-created Delta threads get the creator as their name                                     #sheds
+   yaks-59bf   p3 bug      🦬 yaks commits fails on a branch farm with no commits yet                                    #git #cli
+   yaks-9ebe   p3 bug      🦬 Get delta to stop adding noisy thread-ids to comments                                  #agent #sheds
+ yaks-7e32     p2 design   🪒 One document model: yaks, doks, sessions and sources on one set of constructs          #design #doks
+   yaks-0fa7   p2 feature  🦬 Backdate session notes and promotions for imported history                                #cli #doks
+   yaks-5bc9   p3 idea     🦬 Conditional writes on yaks: --if status=, --if-latest note, --if-hash                    #cli #agent
+   yaks-4a0d   p4 idea     🦬 Validated note kinds: schemas for --meta per note kind, advisory                        #doks #agent
+ yaks-1c89     p2 feature  🪒 Upkeep: session notes, session review and housekeeping (Hearth's knowledge procedures  #doks #skills
+   yaks-3f35   p2 task     🪒 Feedback from the schism import: session notes, doks and imports                       #doks #skills
+     yaks-3fc6 p2 bug      🦬 session note records the Delta thread under another --harness                                   #cli
+     yaks-d11e p2 feature  🦬 Generated ## Saved: scope it to the session, not the actor's last 12 hours                #cli #doks
+     yaks-a096 p2 task     🦬 Skills: importing a repo's docs and history into a farm                                #skills #doks
+ yaks-5250     p2 bug      🦬 whoami --set names only the checkout it ran in: the farm worktree, the code check #cli #agent #delta
+ yaks-a1dc     p2 idea     🦬 Act on the No AI Slop findings: review notes, recorded authorship, heartbeats, bu #design #skills ⏳
+ yaks-6a2c     p2 task     🦬 Skills: work that lands through a pull request stays shaving until merge, with the PR in prs #skills
+ yaks-e0cd     p2 task     🦬 Skills: say a running yaks tui syncs every farm commit, so a farm write is published         #skills
+ yaks-ba2f     p2 idea     🦬 Plan files: create a family of yaks with dependencies from one file (create --file)      #cli #agent
+ yaks-7a25     p2 idea     🦬 Exclusive claims on one machine: shave --exclusive, next --claim, take over a stale clai #cli #agent
+ yaks-b1bb     p2 feature  🦬 A coordinator's wait: block on state changes in a family, from a cursor                  #cli #agent
+ yaks-a621     p2 design   🦬 Design: yaks verify runs a command another actor wrote into the farm                    #cli #design
+ yaks-7cd1     p3 feature  🦬 Per-repo agent context for private herds (config + .yaks/ instructions file)          #agent #config
+ yaks-df6b     p3 feature  🦬 In-app settings/config editor                                                        #config #tui ✅
+Tab:view  j/k:move  Enter:detail  F:family  `:views  c/C:new  E:edit  X:del  S:state  D:dep  f:filter  /:search  ?:help
+=== end ===
+=== frame 1 · 130x30 · focus=list · view=🪒 Shaving · cursor=0 · rows=27 · sel=yaks-1c89 · blocked=[yaks-0fa8,yaks-4d69,yaks-5ac3,yaks-60ad,yaks-728e,yaks-7fbd,yaks-c2db,yaks-d262,yaks-ff3c] · collapsed=0 · filter=(all) · overlay=none ===
+ 🦬 Hairy (98)   🪒 Shaving (8)   🐑 Shorn (740)   🧺 All (999+)   ⭐ Starred (0)   📖 Doks (134)   🛖 Sheds (9)         ⏰4 ●1 ↑8
+
+ yaks-1c89     p2 feature  🪒 Upkeep: session notes, session review and housekeeping (Hearth's knowledge procedures  #doks #skills
+   yaks-3f35   p2 task     🪒 Feedback from the schism import: session notes, doks and imports                       #doks #skills
+     yaks-3fc6 p2 bug      🦬 session note records the Delta thread under another --harness                                   #cli
+     yaks-d11e p2 feature  🦬 Generated ## Saved: scope it to the session, not the actor's last 12 hours                #cli #doks
+     yaks-a096 p2 task     🦬 Skills: importing a repo's docs and history into a farm                                #skills #doks
+ yaks-7e32     p2 design   🪒 One document model: yaks, doks, sessions and sources on one set of constructs          #design #doks
+   yaks-0fa7   p2 feature  🦬 Backdate session notes and promotions for imported history                                #cli #doks
+   yaks-5bc9   p3 idea     🦬 Conditional writes on yaks: --if status=, --if-latest note, --if-hash                    #cli #agent
+   yaks-4a0d   p4 idea     🦬 Validated note kinds: schemas for --meta per note kind, advisory                        #doks #agent
+ yaks-8697     p2 task     🪒 Refactor README, docs, et al                                                                   #docs
+   yaks-c8be   p3 task     🦬 Ensure doks cover git-hosted markdown web rendering                                            #docs
+   yaks-eb4b   p3 task     🦬 Document agent interfaces, coordination skills, and the sheds view.                            #docs
+ yaks-ec00     p3 task     🪒 Research and plan: cloud runners always run a current yaks binary and current skills  #skills #agent
+ yaks-cdcb     p3 feature  🪒 Unified yak/dok navigation display, search, filtering, ordering.                           #tui #cli
+   yaks-fe9e   p3 feature  🪒 Lens: scope, arrangement, sort and family as data; built-in views as one table; one compar #tui #cli
+     yaks-9c3e p3 feature  🪒 Lens arrangements: documents as a tree by directory, Sheds grouped by actor with family sc #tui #cli
+*    yaks-c2db p3 feature  🦬 Named views from the CLI: yaks view list, show, save, rm and list --view                        #cli
+   yaks-3a2a   p3 task     🦬 Show starred-status in detail view                                                              #tui
+   yaks-a14b   p3 task     🦬 Change "starred" to "pinned"                                                                 #tui ✅
+   yaks-6905   p3 task     🦬 Yak order, filter, and family consistency across sheds, inbox, starred, all                     #tui
+   yaks-bdfb   p3 feature  🦬 Extend "Due" view to show yaks that will regrow in the future                                   #tui
+*  yaks-0fa8   p3 feature  🦬 Hierarchical display for doks                                                                   #tui
+   yaks-befd   p3 feature  🦬 Unified property editor across yaks/doks                                                  #tui #doks
+*  yaks-60ad   p3 task     🦬 Consistent yak/dok row rendering                                                     #tui #cli #doks
+*  yaks-728e   p3 feature  🦬 Global search affordance                                                                   #tui #cli
+   yaks-32d1   p3 feature  🦬 / in a list highlights matches instead of hiding rows; n/N step through matching rows           #tui
+   yaks-2e3d   p3 feature  🦬 toque headless scripts: a mouse action (click, wheel) so mouse changes get real frames   #tui #toque
+Tab:view  j/k:move  Enter:detail  F:family  `:views  c/C:new  E:edit  X:del  S:state  D:dep  f:filter  /:search  ?:help
+=== end ===
+=== frame 2 · 130x30 · focus=list · view=🐑 Shorn · cursor=0 · rows=748 · sel=yaks-06b1 · blocked=[yaks-0fa8,yaks-4d69,yaks-5ac3,yaks-60ad,yaks-728e,yaks-7fbd,yaks-c2db,yaks-d262,yaks-ff3c] · collapsed=0 · filter=(all) · overlay=none ===
+ 🦬 Hairy (98)   🪒 Shaving (8)   🐑 Shorn (740)   🧺 All (999+)   ⭐ Starred (0)   📖 Doks (134)   🛖 Sheds (9)         ⏰4 ●1 ↑8
+
+ yaks-06b1       p3 bug      🐑 Crash on renaming a yak to a different herd                                                   #cli
+ yaks-cdcb       p3 feature  🪒 Unified yak/dok navigation display, search, filtering, ordering.                         #tui #cli
+   yaks-abdc     p3 idea     🐑 Reconsider design for moving among tabs while in detail mode                                  #tui
+   yaks-fe9e     p3 feature  🪒 Lens: scope, arrangement, sort and family as data; built-in views as one table; one comp #tui #cli
+     yaks-41de   p3 feature  🐑 Lens core: one comparator per sort key, built-in views as one table, Inbox grouped by ne #tui #cli
+   yaks-4d40     p3 bug      🐑 Click to position cursor doesn't work on doks and other file types                            #tui
+   yaks-76ce     p3 bug      🐑 Editor: search (n)ext doesn't update location after edits                              #tui #edtui
+   yaks-1b9e     p3 feature  🐑 Generalize `#` (open-by-id)                                                                   #tui
+   yaks-7ed9     p3 bug      🐑 Archive member and directory headers show the farm path (yak/yaks/yak-1a2b/code.zip/...) wher #tui
+   yaks-8a9d     p3 feature  🐑 Scroll minimum amount necessary to keep [n]ext search result in-view                          #tui
+   yaks-3ac6     p3 bug      🐑 TUI: one scope evaluator (parent facet is a no-op; tab counts disagree with rows; facet chang #tui
+   yaks-977b     p3 bug      🐑 CLI: --ready/--tangled ignore status; next, tangled and inbox silently overwrite --status     #cli
+   yaks-d794     p3 task     🐑 yaks path --all prints the farm root instead of every yak                                #cli #bug
+ yaks-7e32       p2 design   🪒 One document model: yaks, doks, sessions and sources on one set of constructs        #design #doks
+   yaks-fe9b     p2 feature  🐑 TUI: one row type, one pane shell, one field renderer and tag style; mixed All list           #tui
+     yaks-7183   p3 feature  🐑 Mix all file types into "All" list                                                            #tui
+     yaks-59be   p3 task     🐑 Drop fourth state from "remaining/lone/all" cycle                                             #tui
+     yaks-7350   p3 task     🐑 Merge recent + all tabs                                                                       #tui
+   yaks-48b6     p2 task     🐑 Schema 11: sharding, growing ids, sources as links, prose mentions to links, updated retired  #git
+     yaks-0f3a   p4 idea     🐑 Shard the yaks directory for GitHub's 1000-entry listing cap?                          #links #git
+   yaks-9bcd     p2 task     🐑 Derived per-user index: postings, link edges, fields, modified times (prototype storage firs #perf
+     yaks-6d18   p3 bug      🐑 Tests write index caches into the real ~/Library/Caches/yaks/index                          #tests
+     yaks-2704   p2 task     🐑 Prototype index storage: SQLite FTS5 vs tantivy, cold build time, query latency              #perf
+   yaks-e052     p3 feature  🐑 Notes on doks: the note log as a capability any kind can switch on                           #doks
+   yaks-da00     p2 feature  🐑 CLI restructure: verbs on any document, grouped help, shared flag sets, one JSON contract     #cli
+     yaks-8d53   p3 task     🐑 CLI ergonomics for agent-driven bulk & refactor operations                             #cli #agent
+       yaks-2120 p3 feature  🐑 Machine-readable create + positional title                                                    #cli
+Tab:view  j/k:move  Enter:detail  F:family  `:views  c/C:new  E:edit  X:del  S:state  D:dep  f:filter  /:search  ?:help
+=== end ===
+=== frame 3 · 130x30 · focus=list · view=🧺 All · cursor=0 · rows=1034 · sel=yaks-9c3e · blocked=[yaks-0fa8,yaks-4d69,yaks-5ac3,yaks-60ad,yaks-728e,yaks-7fbd,yaks-c2db,yaks-d262,yaks-ff3c] · collapsed=0 · filter=(all) · overlay=none ===
+ 🦬 Hairy (98)   🪒 Shaving (8)   🐑 Shorn (740)   🧺 All (999+)   ⭐ Starred (0)   📖 Doks (134)   🛖 Sheds (9)         ⏰4 ●1 ↑8
+
+ yaks-9c3e p3 feature  🪒 Lens arrangements: documents as a tree by directory, Sheds grouped by actor with family scope, #tui #cli
+ yaks-06b1 p3 bug      🐑 Crash on renaming a yak to a different herd                                                         #cli
+ yaks-abdc p3 idea     🐑 Reconsider design for moving among tabs while in detail mode                                        #tui
+ yaks-a14b p3 task     🦬 Change "starred" to "pinned"                                                                     #tui ✅
+ yaks-cdcb p3 feature  🪒 Unified yak/dok navigation display, search, filtering, ordering.                               #tui #cli
+ yaks-41de p3 feature  🐑 Lens core: one comparator per sort key, built-in views as one table, Inbox grouped by needs    #tui #cli
+ yaks-4d40 p3 bug      🐑 Click to position cursor doesn't work on doks and other file types                                  #tui
+ yaks-76ce p3 bug      🐑 Editor: search (n)ext doesn't update location after edits                                    #tui #edtui
+ yaks-1b9e p3 feature  🐑 Generalize `#` (open-by-id)                                                                         #tui
+ yaks-7ed9 p3 bug      🐑 Archive member and directory headers show the farm path (yak/yaks/yak-1a2b/code.zip/...) where an a #tui
+ yaks-fe9e p3 feature  🪒 Lens: scope, arrangement, sort and family as data; built-in views as one table; one comparator #tui #cli
+*yaks-60ad p3 task     🦬 Consistent yak/dok row rendering                                                         #tui #cli #doks
+ yaks-bdfb p3 feature  🦬 Extend "Due" view to show yaks that will regrow in the future                                       #tui
+*yaks-0fa8 p3 feature  🦬 Hierarchical display for doks                                                                       #tui
+*yaks-728e p3 feature  🦬 Global search affordance                                                                       #tui #cli
+*yaks-c2db p3 feature  🦬 Named views from the CLI: yaks view list, show, save, rm and list --view                            #cli
+ yaks-8a9d p3 feature  🐑 Scroll minimum amount necessary to keep [n]ext search result in-view                                #tui
+ yaks-3ac6 p3 bug      🐑 TUI: one scope evaluator (parent facet is a no-op; tab counts disagree with rows; facet changes not #tui
+ yaks-2e3d p3 feature  🦬 toque headless scripts: a mouse action (click, wheel) so mouse changes get real frames       #tui #toque
+ yaks-977b p3 bug      🐑 CLI: --ready/--tangled ignore status; next, tangled and inbox silently overwrite --status           #cli
+ yaks-d794 p3 task     🐑 yaks path --all prints the farm root instead of every yak                                      #cli #bug
+*yaks-5ac3 p3 idea     🦬 Show a saved view in a running TUI: an agent hands the user a lens to open              #tui #cli #agent
+ yaks-2c16 p3 idea     🦬 CLI/MCP affordance to attach to a running yaks tui                                      #cli #tui #agent
+ yaks-8003 p3 idea     🦬 Idea: a stable thread id in harness actor stamps (pending evidence from other harnesses)  #sheds #schema
+ yaks-ded9 p3 bug      🦬 Human-created Delta threads get the creator as their name                                         #sheds
+ yaks-b231 p3 task     🦬 Another round of keyboard updates                                                             #tui #keys
+ yaks-b7f4 p3 feature  🦬 Keyboard affordances for start/end of horizontally scrollable blocks                          #tui #keys
+Tab:view  j/k:move  Enter:detail  F:family  `:views  c/C:new  E:edit  X:del  S:state  D:dep  f:filter  /:search  ?:help
+=== end ===
+=== frame 4 · 130x30 · focus=list · view=⭐ Starred · cursor=0 · rows=0 · sel=- · blocked=[yaks-0fa8,yaks-4d69,yaks-5ac3,yaks-60ad,yaks-728e,yaks-7fbd,yaks-c2db,yaks-d262,yaks-ff3c] · collapsed=0 · filter=(all) · overlay=none ===
+ 🦬 Hairy (98)   🪒 Shaving (8)   🐑 Shorn (740)   🧺 All (999+)   ⭐ Starred (0)   📖 Doks (134)   🛖 Sheds (9)         ⏰4 ●1 ↑8
+
+No tasks.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Tab:view  j/k:move  Enter:detail  F:family  `:views  c/C:new  E:edit  X:del  S:state  D:dep  f:filter  /:search  ?:help
+=== end ===
+=== frame 5 · 130x30 · focus=list · view=📖 Doks · cursor=2 · rows=143 · sel=- · blocked=[yaks-0fa8,yaks-4d69,yaks-5ac3,yaks-60ad,yaks-728e,yaks-7fbd,yaks-c2db,yaks-d262,yaks-ff3c] · collapsed=0 · filter=(all) · overlay=none · doks=134 · entry=doks/design/changelog.md ===
+ 🦬 Hairy (98)   🪒 Shaving (8)   🐑 Shorn (740)   🧺 All (999+)   ⭐ Starred (0)   📖 Doks (134)   🛖 Sheds (9)         ⏰4 ●1 ↑8
+
+ doks/
+   design/
+     Changelog: release notes that read breadth-first  topic    #design #release #changelog       doks/design/changelog.md
+     Farm layout and links: making the farm browsable  topic    #links #design                    doks/design/farm-layout-and-link
+     Files, directories and archives: one way to name  topic    #links #tui #design               doks/design/files-directories-ar
+     The farm as a knowledge store                     topic    #doks #design                     doks/design/knowledge-store.md
+     Navigation: one model for finding, arranging and  topic    #tui #cli #design                 doks/design/navigation.md
+     Note format: anchors that render on GitHub        topic    #links #design                    doks/design/note-format.md
+     One document model: yaks, doks, sessions and sou  topic    #design #doks #links              doks/design/one-document-model.m
+     Scheduling: ticks, recurring yaks and watchers    topic    #design #cli #skills              doks/design/scheduling.md
+     Reflecting on sessions                            topic    #design #doks                     doks/design/session-reflection.m
+     TUI keys: organizing principles                   topic    #tui #design                      doks/design/tui-keys.md
+     TUI design: one model for views, panes, history,  topic    #tui #design                      doks/design/tui-model.md
+   Feedback triage ledger                              topic                                      doks/feedback-triage.md
+   howto/
+     Fetching web pages, X posts, repos and videos to  howto    #research #agent                  doks/howto/fetching-web-and-x-so
+     Migrate a farm to a new schema                    howto    #wiki                             doks/howto/migrate-a-farm.md
+   Lessons: how to work in this project                topic    #skills #meta                     doks/lessons.md
+   releases/
+     yaks v0.0.1                                       release                                    doks/releases/v0.0.1.md
+     yaks v0.0.10                                      release                                    doks/releases/v0.0.10.md
+     yaks v0.0.11                                      release                                    doks/releases/v0.0.11.md
+     yaks v0.0.12                                      release                                    doks/releases/v0.0.12.md
+     yaks v0.0.13                                      release                                    doks/releases/v0.0.13.md
+     yaks v0.0.14                                      release                                    doks/releases/v0.0.14.md
+     yaks v0.0.15                                      release                                    doks/releases/v0.0.15.md
+     yaks v0.0.16                                      release                                    doks/releases/v0.0.16.md
+Tab:view  j/k:move  Enter:open  E:edit  c:new dok  /:search  y:copy path  O:take out  ?:help  q:quit
+=== end ===
+=== frame 6 · 130x30 · focus=list · view=📖 Doks · cursor=1 · rows=143 · sel=- · blocked=[yaks-0fa8,yaks-4d69,yaks-5ac3,yaks-60ad,yaks-728e,yaks-7fbd,yaks-c2db,yaks-d262,yaks-ff3c] · collapsed=0 · filter=(all) · overlay=none · doks=134 · entry=- ===
+ 🦬 Hairy (98)   🪒 Shaving (8)   🐑 Shorn (740)   🧺 All (999+)   ⭐ Starred (0)   📖 Doks (134)   🛖 Sheds (9)         ⏰4 ●1 ↑8
+
+ doks/
+   design/
+     Changelog: release notes that read breadth-first  topic    #design #release #changelog       doks/design/changelog.md
+     Farm layout and links: making the farm browsable  topic    #links #design                    doks/design/farm-layout-and-link
+     Files, directories and archives: one way to name  topic    #links #tui #design               doks/design/files-directories-ar
+     The farm as a knowledge store                     topic    #doks #design                     doks/design/knowledge-store.md
+     Navigation: one model for finding, arranging and  topic    #tui #cli #design                 doks/design/navigation.md
+     Note format: anchors that render on GitHub        topic    #links #design                    doks/design/note-format.md
+     One document model: yaks, doks, sessions and sou  topic    #design #doks #links              doks/design/one-document-model.m
+     Scheduling: ticks, recurring yaks and watchers    topic    #design #cli #skills              doks/design/scheduling.md
+     Reflecting on sessions                            topic    #design #doks                     doks/design/session-reflection.m
+     TUI keys: organizing principles                   topic    #tui #design                      doks/design/tui-keys.md
+     TUI design: one model for views, panes, history,  topic    #tui #design                      doks/design/tui-model.md
+   Feedback triage ledger                              topic                                      doks/feedback-triage.md
+   howto/
+     Fetching web pages, X posts, repos and videos to  howto    #research #agent                  doks/howto/fetching-web-and-x-so
+     Migrate a farm to a new schema                    howto    #wiki                             doks/howto/migrate-a-farm.md
+   Lessons: how to work in this project                topic    #skills #meta                     doks/lessons.md
+   releases/
+     yaks v0.0.1                                       release                                    doks/releases/v0.0.1.md
+     yaks v0.0.10                                      release                                    doks/releases/v0.0.10.md
+     yaks v0.0.11                                      release                                    doks/releases/v0.0.11.md
+     yaks v0.0.12                                      release                                    doks/releases/v0.0.12.md
+     yaks v0.0.13                                      release                                    doks/releases/v0.0.13.md
+     yaks v0.0.14                                      release                                    doks/releases/v0.0.14.md
+     yaks v0.0.15                                      release                                    doks/releases/v0.0.15.md
+     yaks v0.0.16                                      release                                    doks/releases/v0.0.16.md
+Tab:view  j/k:move  Enter:open  E:edit  c:new dok  /:search  y:copy path  O:take out  ?:help  q:quit
+=== end ===
+=== frame 7 · 130x30 · focus=list · view=📖 Doks · cursor=1 · rows=132 · sel=- · blocked=[yaks-0fa8,yaks-4d69,yaks-5ac3,yaks-60ad,yaks-728e,yaks-7fbd,yaks-c2db,yaks-d262,yaks-ff3c] · collapsed=1 · filter=(all) · overlay=none · doks=134 · entry=- ===
+ 🦬 Hairy (98)   🪒 Shaving (8)   🐑 Shorn (740)   🧺 All (999+)   ⭐ Starred (0)   📖 Doks (134)   🛖 Sheds (9)         ⏰4 ●1 ↑8
+
+ doks/
+   design/                                                                                                                   ▶ 11
+   Feedback triage ledger                              topic                                      doks/feedback-triage.md
+   howto/
+     Fetching web pages, X posts, repos and videos to  howto    #research #agent                  doks/howto/fetching-web-and-x-so
+     Migrate a farm to a new schema                    howto    #wiki                             doks/howto/migrate-a-farm.md
+   Lessons: how to work in this project                topic    #skills #meta                     doks/lessons.md
+   releases/
+     yaks v0.0.1                                       release                                    doks/releases/v0.0.1.md
+     yaks v0.0.10                                      release                                    doks/releases/v0.0.10.md
+     yaks v0.0.11                                      release                                    doks/releases/v0.0.11.md
+     yaks v0.0.12                                      release                                    doks/releases/v0.0.12.md
+     yaks v0.0.13                                      release                                    doks/releases/v0.0.13.md
+     yaks v0.0.14                                      release                                    doks/releases/v0.0.14.md
+     yaks v0.0.15                                      release                                    doks/releases/v0.0.15.md
+     yaks v0.0.16                                      release                                    doks/releases/v0.0.16.md
+     yaks v0.0.17                                      release                                    doks/releases/v0.0.17.md
+     yaks v0.0.18                                      release                                    doks/releases/v0.0.18.md
+     yaks v0.0.19                                      release                                    doks/releases/v0.0.19.md
+     yaks v0.0.2                                       release                                    doks/releases/v0.0.2.md
+     yaks v0.0.20                                      release                                    doks/releases/v0.0.20.md
+     yaks v0.0.21                                      release                                    doks/releases/v0.0.21.md
+     yaks v0.0.22                                      release                                    doks/releases/v0.0.22.md
+     yaks v0.0.23                                      release                                    doks/releases/v0.0.23.md
+     yaks v0.0.24                                      release                                    doks/releases/v0.0.24.md
+     yaks v0.0.25                                      release                                    doks/releases/v0.0.25.md
+     yaks v0.0.26                                      release                                    doks/releases/v0.0.26.md
+Tab:view  j/k:move  Enter:open  E:edit  c:new dok  /:search  y:copy path  O:take out  ?:help  q:quit
+=== end ===
+=== frame 8 · 130x30 · focus=list · view=📖 Doks · cursor=1 · rows=132 · sel=- · blocked=[yaks-0fa8,yaks-4d69,yaks-5ac3,yaks-60ad,yaks-728e,yaks-7fbd,yaks-c2db,yaks-d262,yaks-ff3c] · collapsed=1 · filter=(all) · overlay=none · doks=134 · entry=- ===
+ 🦬 Hairy (98)   🪒 Shaving (8)   🐑 Shorn (740)   🧺 All (999+)   ⭐ Starred (0)   📖 Doks (134)   🛖 Sheds (9)         ⏰4 ●1 ↑8
+
+ doks/
+   design/                                                                                                                   ▶ 11
+   Feedback triage ledger                              topic                                      doks/feedback-triage.md
+   howto/
+     Fetching web pages, X posts, repos and videos to  howto    #research #agent                  doks/howto/fetching-web-and-x-so
+     Migrate a farm to a new schema                    howto    #wiki                             doks/howto/migrate-a-farm.md
+   Lessons: how to work in this project                topic    #skills #meta                     doks/lessons.md
+   releases/
+     yaks v0.0.1                                       release                                    doks/releases/v0.0.1.md
+     yaks v0.0.10                                      release                                    doks/releases/v0.0.10.md
+     yaks v0.0.11                                      release                                    doks/releases/v0.0.11.md
+     yaks v0.0.12                                      release                                    doks/releases/v0.0.12.md
+     yaks v0.0.13                                      release                                    doks/releases/v0.0.13.md
+     yaks v0.0.14                                      release                                    doks/releases/v0.0.14.md
+     yaks v0.0.15                                      release                                    doks/releases/v0.0.15.md
+     yaks v0.0.16                                      release                                    doks/releases/v0.0.16.md
+     yaks v0.0.17                                      release                                    doks/releases/v0.0.17.md
+     yaks v0.0.18                                      release                                    doks/releases/v0.0.18.md
+     yaks v0.0.19                                      release                                    doks/releases/v0.0.19.md
+     yaks v0.0.2                                       release                                    doks/releases/v0.0.2.md
+     yaks v0.0.20                                      release                                    doks/releases/v0.0.20.md
+     yaks v0.0.21                                      release                                    doks/releases/v0.0.21.md
+     yaks v0.0.22                                      release                                    doks/releases/v0.0.22.md
+     yaks v0.0.23                                      release                                    doks/releases/v0.0.23.md
+     yaks v0.0.24                                      release                                    doks/releases/v0.0.24.md
+     yaks v0.0.25                                      release                                    doks/releases/v0.0.25.md
+     yaks v0.0.26                                      release                                    doks/releases/v0.0.26.md
+Tab:view  j/k:move  Enter:open  E:edit  c:new dok  /:search  y:copy path  O:take out  ?:help  q:quit
+=== end ===
+=== wrote target/ev/doks_collapsed.svg ===
