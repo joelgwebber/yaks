@@ -38,3 +38,22 @@ The [navigation design](/doks/design/navigation.md#4-search-and-opening) propose
 *sched-1 · kind: move · from: hairy · to: shaving · thread: ksQQBZrtk39kTSCys8m9fFvH2ZLOAIqr6pIBxBCA0aLJyrhJPreUvVwLftHG*
 
 moved: hairy -> shaving
+
+#### 2026-12-02T21:17:18Z
+
+*sched-1*
+
+Claim (yakherd `nav-design`), batch 4. Owner: worker `widen-1` (claude-sonnet-5-5), base `21318005`. Design: [navigation design](/doks/design/navigation.md) §4, "Widening to everything"; Joel chose `s`.
+
+Scope:
+
+- A new command (`view.widen` or similar) on `s` in lists, and in the pane if free there (check `BINDINGS`).
+- With a query set, it jumps to All with the query kept and the arrangement set to Tree, so each match shows its parent chain (dimmed ancestors), mixing yaks and documents. It is one history jump, so `o` returns.
+- With no query, it opens `/` first, then widens on Enter.
+- Clicking the query chip's `N in All` does the same.
+- The tree arrangement on All is a per-location override, not a change to the saved All view, so switching back to All by Tab shows it flat as before. Say how in a `Decision:`.
+- Help line, the `?` popup group, and `docs/tui.md`.
+
+Out of scope: the highlight-vs-narrow change ([yaks-32d1](/yaks/yaks/32/yaks-32d1.md), awaiting Joel; today's query narrows, so widening narrows too); row rendering (`rows-1`); the Pinned rename (`pin-1`); the lens and builders beyond what Tree-on-All needs (ask if you must change `view_rows`).
+
+Evidence: tests (`s` with a query lands in All as a tree with the query kept; `o` returns; Tab back to All shows it flat); a frame of a widened search showing a child under its dimmed parent, a dok among them (attach); gate; fmt.
