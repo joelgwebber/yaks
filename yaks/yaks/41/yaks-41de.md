@@ -155,3 +155,9 @@ Decision: a saved view now stores its `scope`, `arrange` and `sort_status` besid
 Rejected: bumping the views file `VERSION`. Old files still read correctly, so there is nothing to migrate.
 
 `search` defaults to `--sort rank`, and the `rank` comparator now breaks ties by id. It used to be a stable sort over `list` order, so equal-rank yaks were in status order; now they are in id order.
+
+#### 2026-12-02T02:44:25Z
+
+*lens-1 · kind: verify · result: pass*
+
+verify: `cargo test -p yaks` -> PASS (exit 0)
