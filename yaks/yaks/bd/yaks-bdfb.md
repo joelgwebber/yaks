@@ -72,3 +72,5 @@ Decision: a regrowing row is a ghost row in the Due view.
 
 - It is dimmed like a tree's context rows, and so not counted in the tab count (the count stays "open dated yaks"), and it carries the label `regrows 2026-12-08` where the date goes.
 - Rejected: a new row style or badge (out of scope: row layout).
+
+![due-regrows](yaks-bdfb/due-regrows.svg "Due view (headless, 130x32, copy of the real farm): open dated yaks and two shorn recurring yaks dimmed with 'regrows DATE', mixed by date")
