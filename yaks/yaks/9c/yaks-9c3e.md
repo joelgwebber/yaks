@@ -147,3 +147,11 @@ Rejected:
 
 - An owned `String` in `Item`. `Item` is `Copy` and every row builder relies on that.
 - Rendering directories as decoration outside the rows. Cursor, collapse and mouse hit-testing all index rows (the same reason as the Inbox header decision in yaks-41de).
+
+#### 2026-12-02T18:51:53Z
+
+*arrange-1*
+
+Decision: one cursor keeper, `App::keeping_cursor(change)`. It finds the row by its key, under the same group header if the row is listed in several groups, else anywhere, else that group's header, else clamped. The sheds snapshot swap, the doks entry swap and `reload_preserving_selection` all use it, replacing their three separate restores.
+
+Rejected: keeping the per-tab restores. They were the duplication the claim asks to remove.
