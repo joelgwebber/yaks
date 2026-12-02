@@ -1,7 +1,7 @@
 ---
 id: yaks-728e
 title: Global search affordance
-status: shaving
+status: shorn
 type: feature
 priority: 3
 created: '2026-12-01T14:55:40Z'
@@ -156,3 +156,15 @@ Summary: `s` widens a search to All as a tree; `yaks verify yaks-728e` PASS (the
 - The tree is `App.widened`, not the saved All view: `Tab` to All is flat; `o`/`i` restore the tree through `Location.widened`.
 - Help line (`view.widen`, group Find), `?` popup snapshot, `docs/tui.md`, `README.md` and the `yaks` skill's query bullet updated.
 - Not done, by scope: highlight-vs-narrow ([yaks-32d1](/yaks/yaks/32/yaks-32d1.md)), so a widened search still narrows; no change to `view_rows`.
+
+#### 2026-12-02T22:12:04Z
+
+*widen-1 · kind: move · from: shaving · to: shorn · thread: ksQQBZrtk39kTSCys8m9fFvH2ZLOAJLoBJIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: shaving -> shorn
+
+#### 2026-12-02T22:12:04Z
+
+*widen-1 · kind: change*
+
+Press s in a list to widen a search to everything: All with the query kept, as a tree with each match under its dimmed parents and the doks it matched among the yaks (o goes back; with no query it opens / first; clicking the chip's N in All does the same).
