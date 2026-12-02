@@ -108,3 +108,11 @@ Decision: `yaks list` (no `--sort`) now orders shaving, hairy, shorn, dead, then
 Rejected: keeping hairy-first for the CLI, which would leave two status orders, the duplication the claim removes.
 
 Snapshot changes this causes: `tests/snapshots/cli__list.snap`, `cli__list_all.snap`, `cli__list_filtered.snap`, `cli__list_json.snap` (the shaving yak `fix-0002` moves first), and `farm::tests::backrefs_find_children_deps_and_mentions_but_not_lookalikes` (the shaving `yak-0003` moves first, because backrefs follow `list` order).
+
+#### 2026-12-02T02:38:09Z
+
+*lens-1*
+
+Decision: when two rows tie on a key, they fall back to the kind of row (yak, dok, source, session, place), then the id or path. Without an index this changes All: its documents now come by path (`doks/other.md` before `doks/plan.md`). Before, they kept the Doks load order. `tui::tests::query::the_all_view_lists_dead_yaks_then_doks_and_sources` is updated to match.
+
+Rejected: a stable sort that keeps load order on ties. That would mean the order depends on how rows were loaded, which the claim's "ties fall back to the key" rules out.
