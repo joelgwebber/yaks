@@ -176,3 +176,11 @@ Decision: the TUI's key and meta column widths come from the view's rows before 
 ![long-source](yaks-60ad/long-source.png "Long source names: date-hash prefix dropped, cut in the middle (after)")
 
 ![long-source](yaks-60ad/long-source.svg "Long source names (SVG)")
+
+#### 2026-12-02T23:30:14Z
+
+*rows-1*
+
+Progress (rows-1): TUI renderer `src/tui/row.rs` in; `render::list_item`, `due_chip`, `doks_tab::{entry_row, DocCols, place_item, dir_item, pad}` and the picker's row loop (and `Candidate::status`) deleted. Frames attached (All mixed, Doks tree, long sources). First gate run: 34 failures, all expected snapshot re-layouts plus two wrong expectations in my own column tests; snapshots reviewed and accepted, full suite re-running.
+
+Decision: the TUI's picker draws the same row (key, meta, title, tags, badges); find-references' relation is a `Note` badge (`[body:L1]`) at the right rather than a yellow chip before the title. Rejected: keeping the chip inline (a second row format, the one this yak removes).
