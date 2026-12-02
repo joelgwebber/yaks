@@ -78,3 +78,9 @@ Plan (read the claim, the parent and navigation.md §2, §3, §7).
 - Inbox: `Arrange::Group(Needs)` with a dim `Item::Header` row per group.
 
 Before: 26 non-test sites match `\.key == (view::|")`, `on_(doks|sheds)_tab()`, `is_flat()` or `statuses == [Status::Shorn]` (asserts, comments, `position(|v| ...)` lookups excluded).
+
+#### 2026-12-02T02:14:26Z
+
+*lens-1*
+
+Resumed 02:14Z after the network drop: tree clean (no edits were made before it), starting the code from the 21:46Z plan.
