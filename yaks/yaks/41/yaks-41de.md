@@ -116,3 +116,14 @@ Snapshot changes this causes: `tests/snapshots/cli__list.snap`, `cli__list_all.s
 Decision: when two rows tie on a key, they fall back to the kind of row (yak, dok, source, session, place), then the id or path. Without an index this changes All: its documents now come by path (`doks/other.md` before `doks/plan.md`). Before, they kept the Doks load order. `tui::tests::query::the_all_view_lists_dead_yaks_then_doks_and_sources` is updated to match.
 
 Rejected: a stable sort that keeps load order on ties. That would mean the order depends on how rows were loaded, which the claim's "ties fall back to the key" rules out.
+
+#### 2026-12-02T02:38:10Z
+
+*lens-1*
+
+Decision: an Inbox group's header is a row of its own, `tree::Item::Header(&'static str)`, with `Loc::Header` and `Key::Group`. The tab count skips it, it matches no query, and yak keys find nothing on it. `set_view` opens a grouped view on the first real row, not on the header.
+
+Rejected:
+
+- Rendering headers outside the row list (as a frame decoration). Cursor, scroll and mouse hit-testing all index rows, so every one of them would need offsets.
+- Reusing ghost yak rows as headers. A header has no yak.
