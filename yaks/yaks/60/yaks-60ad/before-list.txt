@@ -1,0 +1,847 @@
+  [S] yaks-1c89  p2 feature  Upkeep: session notes, session review and housekeeping (Hearth's knowledge procedures in yaks) [doks,skills]
+  [S] yaks-3a2a  p3 task     Show starred-status in detail view [tui]
+  [S] yaks-3f35  p2 task     Feedback from the schism import: session notes, doks and imports [doks,skills]
+  [S] yaks-7e32  p2 design   One document model: yaks, doks, sessions and sources on one set of constructs [design,doks]
+  [S] yaks-60ad  p3 task     Consistent yak/dok row rendering [tui,cli,doks] (deps: yaks-9c3e)
+  [S] yaks-728e  p3 feature  Global search affordance [tui,cli] (deps: yaks-9c3e)
+  [S] yaks-8697  p2 task     Refactor README, docs, et al [docs]
+  [S] yaks-a14b  p3 task     Change "starred" to "pinned" [tui]
+  [S] yaks-bdfb  p3 feature  Extend "Due" view to show yaks that will regrow in the future [tui] (deps: yaks-41de)
+  [S] yaks-c4a8  p3 bug      Sort keys and titles naturally: v0.0.9 before v0.0.10 [tui,cli]
+  [S] yaks-cdcb  p3 feature  Unified yak/dok navigation display, search, filtering, ordering. [tui,cli]
+  [S] yaks-ec00  p3 task     Research and plan: cloud runners always run a current yaks binary and current skills (one skills location, versions visible) [skills,agent]
+  [S] yaks-fe9e  p3 feature  Lens: scope, arrangement, sort and family as data; built-in views as one table; one comparator per sort key [tui,cli]
+  [H] yaks-00c4  p3 feature  Affordance for auto-creating a yak from an upstream issue
+  [H] yaks-0ef9  p3 task     Per-user yaks state: one home for TUI views, the stale-skills marker and a repo-to-farm registry (config vs data vs state dirs) [cli,design]
+  [H] yaks-0f16  p3 task     Some way to override `needs:` state [tui,cli]
+  [H] yaks-0fa7  p2 feature  Backdate session notes and promotions for imported history [cli,doks]
+  [H] yaks-0fa8  p3 feature  Hierarchical display for doks [tui] (deps: yaks-9c3e)
+  [H] yaks-02ac  p3 feature  Draft yaks [tui]
+  [H] yaks-2b9f  p3 feature  code: links name a symbol: #lock / #Farm::transition resolves to its current line range [links,tui,cli]
+  [H] yaks-2c16  p3 idea     CLI/MCP affordance to attach to a running yaks tui [cli,tui,agent]
+  [H] yaks-2e3d  p3 feature  toque headless scripts: a mouse action (click, wheel) so mouse changes get real frames [tui,toque]
+  [H] yaks-3c55  p3 task     Skills: friction with yaks is always welcome; append it to feedback-to-yaks when you hit it [skills]
+  [H] yaks-3e1d  p3 feature  Embedded web UI in the TUI [web,markdown,images,tui]
+  [H] yaks-3fc6  p2 bug      session note records the Delta thread under another --harness [cli]
+  [H] yaks-4a0d  p4 idea     Validated note kinds: schemas for --meta per note kind, advisory [doks,agent]
+  [H] yaks-4d69  p3 feature  Auto-complete UI enhancements [tui] (deps: yaks-fe9e)
+  [H] yaks-4ed6  p3 bug      update --as stamps the note's actor but the farm commit's Yaks-Actor trailer comes from the environment [git,agent]
+  [H] yaks-5ac3  p3 idea     Show a saved view in a running TUI: an agent hands the user a lens to open [tui,cli,agent] (deps: yaks-fe9e)
+  [H] yaks-5bc2  p4 idea     Per-herd known tags: let a herd override the farm's tag list [config,cli]
+  [H] yaks-5bc9  p3 idea     Conditional writes on yaks: --if status=, --if-latest note, --if-hash [cli,agent]
+  [H] yaks-5f39  p3 feature  Support sequence-diagram rendering [tui]
+  [H] yaks-6a2c  p2 task     Skills: work that lands through a pull request stays shaving until merge, with the PR in prs: and linked notes [skills]
+  [H] yaks-7a25  p2 idea     Exclusive claims on one machine: shave --exclusive, next --claim, take over a stale claim [cli,agent]
+  [H] yaks-07bd  p3 feature  Stack pin comments to the detail header [tui]
+  [H] yaks-7cd1  p3 feature  Per-repo agent context for private herds (config + .yaks/ instructions file) [agent,config]
+  [H] yaks-7d57  p2 task     Trial: cheaper-model workers follow the sync, heartbeat, actor and branch-checkpoint conventions [skills,agent] (deps: yaks-0071)
+  [H] yaks-7fbd  p3 feature  check: code-moved by symbol, flagging a dok only when the cited definition (or line range) changed [links,doks,cli] (deps: yaks-2b9f)
+  [H] yaks-8a49  p3 bug      check: leftover .yaks/.activity/ after the schema 9 move gets a git mv that cannot work [cli,git]
+  [H] yaks-9dc2  p3 bug      check flags a CommonMark email autolink (<a@b.com>) as a broken farm link [cli,doks,links]
+  [H] yaks-9ebe  p3 bug      Get delta to stop adding noisy thread-ids to comments [agent,sheds]
+  [H] yaks-16ef  p3 bug      Release doks: schema 11's mention linking makes old release doks' generated blocks look out of date; e61e's change line lands in v0.0.21's range [doks]
+  [H] yaks-19c3  p3 idea     TUI: an activity log view of the farm (yaks log, newest first, with the shed each entry came from) [tui] (deps: yaks-9eaa)
+  [H] yaks-20ff  p3 task     Reflect on the week's sessions [meta] due 2026-12-01 overdue ✓ requested (needs:agent)
+  [H] yaks-32d1  p3 feature  / in a list highlights matches instead of hiding rows; n/N step through matching rows [tui] ⚠ needs:human
+  [H] yaks-039b  p3 feature  Sheds from notes, remote work visibility, and structured comments [sheds,design]
+  [H] yaks-43dc  p3 task     Skills: reconcile pointer-farm shared/private and commit-message id rules [skills]
+  [H] yaks-50b7  p3 bug      Flaky test: init_modes uses a fixed temp path for its worktree [test]
+  [H] yaks-54e9  p2 feature  Cross-herd move: yaks export / import (JSON) [cli]
+  [H] yaks-59bf  p3 bug      yaks commits fails on a branch farm with no commits yet [git,cli]
+  [H] yaks-62cf  p3 idea     Consider allowing comment titles
+  [H] yaks-64c4  p4 idea     Yak archaeology: fast retrieval of past reasoning & provenance stitching [cli,search] (deps: yaks-9bcd)
+  [H] yaks-76a3  p3 chore    Not-in-a-repo error should name -C [cli]
+  [H] yaks-182f  p3 task     Integrate merged edtui features: git-dep, then swap to release + delete yaks shims [edtui,upstream] (deps: yaks-37be,yaks-b3a0,yaks-7e59,yaks-cdf9,yaks-2a15,yaks-d168,yaks-114a)
+  [H] yaks-190e  p4 idea     Idea: needs and asks on doks [doks,agent] (deps: yaks-e052)
+  [H] yaks-329a  p3 bug      source add: .mdx gets no text; treat it (and other markdown dialects) as prose [cli,doks]
+  [H] yaks-456c  p3 feature  Per-herd config: upstream issue tracker [cli,tracker]
+  [H] yaks-0686  p3 task     Tidy the doks [meta] due 2026-11-17 overdue
+  [H] yaks-755a  p3 bug      Rendered frames show boxes for the All tab icon and the dead-yak glyph (embedded font lacks them) [tui,toque]
+  [H] yaks-837d  p3 bug      A recurring yak sheared after its due day regrows at the next tick for an occurrence the late round covered [cli]
+  [H] yaks-980b  p3 task     Skills: coordination lessons from Vercel Board's swarm guide [skills,agent]
+  [H] yaks-1407  p3 idea     Agent onboarding: a getting-started playbook page and an orientation command [agent,docs]
+  [H] yaks-1588  p3 task     Cross-farm links
+  [H] yaks-4736  p3 task     Editor parity: audit and fill edtui's emacs/standard bindings against its vim set [tui] (deps: yaks-7c6e)
+  [H] yaks-5250  p2 bug      whoami --set names only the checkout it ran in: the farm worktree, the code checkout and Delta clones each need their own [cli,agent,delta]
+  [H] yaks-6905  p3 task     Yak order, filter, and family consistency across sheds, inbox, starred, all [tui]
+  [H] yaks-8003  p3 idea     Idea: a stable thread id in harness actor stamps (pending evidence from other harnesses) [sheds,schema] (deps: yaks-5d1c)
+  [H] yaks-a1dc  p2 idea     Act on the No AI Slop findings: review notes, recorded authorship, heartbeats, budgets [design,skills] ⚠ needs:human
+  [H] yaks-a6c5  p3 idea     Skills: an eval suite for the bundled yaks skills, run through an outside harness [skills,eval]
+  [H] yaks-a096  p2 task     Skills: importing a repo's docs and history into a farm [skills,doks]
+  [H] yaks-a131  p3 feature  Affordances for finding, opening, and linking source files. [tui]
+  [H] yaks-a621  p2 design   Design: yaks verify runs a command another actor wrote into the farm [cli,design]
+  [H] yaks-b1bb  p2 feature  A coordinator's wait: block on state changes in a family, from a cursor [cli,agent]
+  [H] yaks-b6e3  p3 bug      session note: report every missing required section at once, not one per run [cli,doks]
+  [H] yaks-b7f4  p3 feature  Keyboard affordances for start/end of horizontally scrollable blocks [tui,keys]
+  [H] yaks-b231  p3 task     Another round of keyboard updates [tui,keys]
+  [H] yaks-b964  p3 feature  Mermaid diagram support [tui]
+  [H] yaks-ba2f  p2 idea     Plan files: create a family of yaks with dependencies from one file (create --file) [cli,agent]
+  [H] yaks-bda5  p3 feature  What came of a dok: refs --incoming with each yak's status, closing note and release [cli,doks,search] (deps: yaks-045c)
+  [H] yaks-bdc3  p3 bug      Ticks on two machines: one regrow per occurrence after a merge [git]
+  [H] yaks-befd  p3 feature  Unified property editor across yaks/doks [tui,doks]
+  [H] yaks-bfee  p3 feature  CLI affordance for generating changesets [cli]
+  [H] yaks-c2db  p3 feature  Named views from the CLI: yaks view list, show, save, rm and list --view [cli] (deps: yaks-9c3e)
+  [H] yaks-c8be  p3 task     Ensure doks cover git-hosted markdown web rendering [docs]
+  [H] yaks-c43b  p3 feature  TUI: mark the yaks yaks status lists as dirty (uncommitted) [tui,git]
+  [H] yaks-c059  p4 idea     Deferred with no yak: list design-dok lines that defer something and link no yak [doks,search]
+  [H] yaks-c451  p4 idea     Animated TUI doc examples via SMIL (SVG animation) [docs,tui]
+  [H] yaks-cf2e  p3 feature  Field: model guidance for each yak
+  [H] yaks-d1b7  p3 feature  Support global, tokenized source search [tui,src]
+  [H] yaks-d11e  p2 feature  Generated ## Saved: scope it to the session, not the actor's last 12 hours [cli,doks]
+  [H] yaks-d262  p3 task     TUI: optimistic saves, run the per-change commit after the saved frame is drawn [tui,perf] (deps: yaks-7058,yaks-bcd4,yaks-1ebf)
+  [H] yaks-d426  p3 task     Skills: sync and rounds, so recurring agent yaks run without being asked [skills]
+  [H] yaks-dad8  p3 task     Review session notes [meta] due 2026-11-11 overdue
+  [H] yaks-ded9  p3 bug      Human-created Delta threads get the creator as their name [sheds]
+  [H] yaks-df6b  p3 feature  In-app settings/config editor [config,tui] ✓ answered (needs:agent)
+  [H] yaks-e0cd  p2 task     Skills: say a running yaks tui syncs every farm commit, so a farm write is published [skills]
+  [H] yaks-e364  p3 bug      Peek could use some help with various file-types [tui]
+  [H] yaks-eb4b  p3 task     Document agent interfaces, coordination skills, and the sheds view. [docs]
+  [H] yaks-eb5f  p3 feature  Mechanize remaining validation predicates (commit-names-id, worker-scope-adherence) [agent]
+  [H] yaks-efd2  p3 bug      release changelog: a rerun shifts old release dates by a day and repins old images [cli]
+  [H] yaks-f1e8  p3 idea     Machine-readable errors: a stable reason and next commands with --json [cli,agent]
+  [H] yaks-fe5a  p3 idea     yaks as substrate for blinded skill/prompt-change eval [eval]
+  [H] yaks-fe33  p4 task     Repeatable parallel-run trials, one per environment [agent]
+  [H] yaks-feaf  p3 task     Collect yaks feedback from other farms [meta,skills] due 2026-11-26 overdue ✓ requested (needs:agent)
+  [H] yaks-ff3c  p3 feature  yaks blame: the commits and yaks that shaped a definition or line range [cli,tui,git,links] (deps: yaks-2b9f)
+  [H] yaks-ff8e  p4 idea     Run notes: make recurring and skill-driven jobs reviewable from the farm [design,agent]
+  [N] yaks-0a0a  p2 bug      MERGE_HEAD/CHERRY_PICK_HEAD checked as files: wrong on reftable repos (init.defaultrefformat=reftable) [git,cli]
+  [N] yaks-0a4d  p2 task     Census: link forms and layout in real farms, and what a migration would touch [links,doks]
+  [N] yaks-0a87  p2 task     Checkpoint footgun: commit human drift before squash-merge; never reset --hard before it succeeds [meta,skills]
+  [N] yaks-0a93  p2 task     TUI parity with the Python original (differential pass) [rust,tui,parity]
+  [N] yaks-0ac1  p3 task     Have a big rethink about keyboard bindings [tui]
+  [N] yaks-0af1  p3 feature  Rename-yak (deps: yaks-0187)
+  [N] yaks-000b  p3 task     Mouse tweaks [tui]
+  [N] yaks-0b8a  p2 task     Release 0.0.23 [release]
+  [N] yaks-0b10  p2 bug      Two machines can mint the same yak id; the merge driver then merges two yaks into one file [git] (deps: yaks-3b08)
+  [N] yaks-0ba6  p3 chore    Release v0.0.10
+  [N] yaks-0bf0  p3 feature  Show images inline in yak bodies and comments [tui,images,markdown] (deps: yaks-89fc)
+  [N] yaks-0df0  p2 feature  source add --text-only: save a markdown file as its extracted text alone [doks,cli]
+  [N] yaks-0e15  p3 task     Links from documents to yaks failing [tui]
+  [N] yaks-0f3a  p4 idea     Shard the yaks directory for GitHub's 1000-entry listing cap? [links,git]
+  [N] yaks-1a5f  p3 task     Regenerate the docs/assets docshots in one commit [tui,docs]
+  [N] yaks-1a16  p3 task     Keyboard tweaks for tag auto-completion [tui]
+  [N] yaks-1a30  p3 task     Pattern: persistent worktree for a serial multi-phase arc [meta,skills]
+  [N] yaks-1a96  p4 idea     TUI-snapshot evidence: emit toque LLM-text vs SVG? [ui,docs]
+  [N] yaks-1af5  p3 bug      CI: tests assumed a global git identity; the release dry run failed on a runner without one [ci,tests]
+  [N] yaks-1b9e  p3 feature  Generalize `#` (open-by-id) [tui]
+  [N] yaks-1b39  p3 bug      yaks lanes: ahead/behind are unknown (?) when there is no merge-base [cli,delta]
+  [N] yaks-1bbb  p3 task     GFM extras: task lists, alerts, footnotes [markdown,tui] (deps: yaks-649d)
+  [N] yaks-1bbd  p3 feature  Carry search context through the UI globally [search,tui]
+  [N] yaks-1c5c  p1 task     Eval fixtures + programmatic gold Q&A battery [tui,eval]
+  [N] yaks-1d2b  p3 bug      Links to a dok's or source's directory (x/sketches/, /doks/x/sketches/) are reported as ../ by doctor and refused by peek [links,doks]
+  [N] yaks-1d9a  p3 task     cargo-dist + npm installer skeleton [rust]
+  [N] yaks-1d51  p2 task     Improved skill installation and management
+  [N] yaks-1d54  p2 task     Reconstruct skills for yaks-rs (yak + yak-tracker) [skills,docs]
+  [N] yaks-1d98  p2 feature  discover an out-of-tree farm (symlink now, pointer file next) [cli]
+  [N] yaks-1ea3  p2 feature  TUI overlay: the Inbox includes other sheds' open asks, a answers them in place, and a new ask flashes [ui,delta]
+  [N] yaks-1ebf  p3 bug      TUI reloads twice per own save (apply_edit, then the watcher) [tui,perf]
+  [N] yaks-1edb  p2 bug      TUI comment parser must understand the [actor] stamp (unify with store::parse_notes) [ui]
+  [N] yaks-1f34  p1 feature  Frontmatter field model: ordered fields, YAML-subset values, exact round-trip [schema,doks]
+  [N] yaks-1f84  p3 feature  Editor: auto-continue lists and quotes on Enter (edtui fork) [markdown,tui]
+  [N] yaks-2a15  p3 feature  edtui PR: >> / << indent/dedent [ui,edtui,upstream]
+  [N] yaks-2a25  p3 task     TUI slice 5a: structured navigable detail pane + jumplist [rust,phase2]
+  [N] yaks-2ab1  p2 task     Encode the coordinator-claim run shape in coordinating-yaks [skills]
+  [N] yaks-2b40  p3 task     Design: lessons dok budget and index, promotion measured, a dok index [design,skills]
+  [N] yaks-2b56  p3 task     Parity: list full-width in list focus, split only in detail [rust,tui,parity]
+  [N] yaks-2b68  p2 task     Checkout weight: LFS attributes on the farm branch, weight report, partial-clone farm fetch [git,doks]
+  [N] yaks-2c0d  p2 task     Research: the No AI Slop manifesto and what it means for yaks [research,design]
+  [N] yaks-2c10  p1 bug      update --description deletes the yak's notes [cli]
+  [N] yaks-2c22  p2 feature  Process rails: yaks brief (worker brief from a yak) and yaks preflight (landing checks) [cli,skills,agent]
+  [N] yaks-2c42  p2 feature  Sources: yaks source add (file, dir, --url, --part-of), sha256 dedup, yaks promote from attachments [cli,doks] (deps: yaks-9af0)
+  [N] yaks-2cd4  p3 idea     yaks commit: commit the farm's own changes in one command (public mode) [cli,agent]
+  [N] yaks-2d17  p3 bug      Broken coloring in wrapping yak detail lines [ui]
+  [N] yaks-2e00  p3 feature  refs --incoming on a yak: include doks and session notes [cli]
+  [N] yaks-2e6c  p3 bug      Help (?) doesn't do anything
+  [N] yaks-2e7c  p2 task     Take the command table mechanism from toque [tui]
+  [N] yaks-2e80  p3 task     In vi mode, make single-line fields modal [ui] (deps: yaks-a031)
+  [N] yaks-2ebe  p2 feature  Write side: bulk and filter-driven mutations [cli]
+  [N] yaks-2ed9  p3 task     Docs/skills sweep: retire dual-plane style-snapshot references [docs] (deps: yaks-dce6,yaks-8d58)
+  [N] yaks-2f9b  p2 task     Delta skill: layers on top of the farm-mode coordination skills [skills,delta] (deps: yaks-5c9f)
+  [N] yaks-2fc5  p2 feature  Due dates and recurring yaks: due:/every: fields, list --due, overdue, yaks regrow-due, TUI tick [cli,doks]
+  [N] yaks-3a56  p1 task     Flat farm, phase 3: brief + skills/docs sweep, migrate this farm, real-machine checks, release 0.0.16 [cli,skills,release] (deps: yaks-86f4,yaks-9f91,yaks-ca28)
+  [N] yaks-3ac6  p3 bug      TUI: one scope evaluator (parent facet is a no-op; tab counts disagree with rows; facet changes not marked modified) [tui]
+  [N] yaks-3b02  p3 task     Encoding: parallel style grid (baseline) + sparse-background variant [tui,eval]
+  [N] yaks-3b08  p1 bug      Path-form yak links are invisible to refs, backrefs and rename; rewriters cover different files [links,cli]
+  [N] yaks-3b8d  p3 feature  Links and attachments: collapse to text, markdown-friendly attachment links [markdown,tui] (deps: yaks-649d,yaks-a870)
+  [N] yaks-3b22  p3 task     Parity: E opens a full edit form (share the create-form widget) [rust,tui,parity]
+  [N] yaks-3b52  p2 task     Session note timestamps: name and time zone of reviewed: [doks,design]
+  [N] yaks-3bcd  p2 bug      land.sh: when the worker SHA is already an ancestor, check HEAD's tree really contains its change [skills,delta]
+  [N] yaks-03c8  p2 task     Schema 10: update existing tests to the one-file source layout [doks,cli]
+  [N] yaks-3da7  p2 bug      Directory sources silently skip dot-files and dot-directories [cli,doks]
+  [N] yaks-3f19  p3 bug      Jumping to another yak (via 'enter' in details) changes the list selection, but doesn't show the detail pane
+  [N] yaks-3f90  p2 feature  Commits phase 2: commit links in the TUI and a commit view in the pane [tui,git] (deps: yaks-274c)
+  [N] yaks-3fa5  p2 task     Skill: yaks-upkeep (session notes, session review, housekeeping) [skills] (deps: yaks-17f5,yaks-e58f)
+  [N] yaks-4a53  p2 feature  Frontmatter-aware merge driver for farm files: concurrent edits always merge into a VALID yak [git,cli]
+  [N] yaks-04b1  p2 task     Cut v0.0.5 release (yaks init) [release]
+  [N] yaks-04b8  p1 task     Release v0.0.28 [release]
+  [N] yaks-4c2a  p2 task     Skills: capture design-phase questions and answers as yak asks, not only chat [skills] (deps: yaks-6a11)
+  [N] yaks-4c8c  p2 feature  Merge driver for every farm document: field rules, prose conflict markers kept, yaks conflicts [git,doks] (deps: yaks-1f34,yaks-a838)
+  [N] yaks-4c93  p2 task     Retire the four coordination companion skills: drop them from BUNDLED, remove untouched installed copies [skills,cli]
+  [N] yaks-4cd7  p2 bug      Note parser splits on a --- / ▸ pair inside a fenced code block [store]
+  [N] yaks-4cfe  p2 task     Sources: one coherent layout for text, provenance, directories and browsing [doks]
+  [N] yaks-4d6d  p2 task     Cut v0.0.7 release (verify/attach/doctor --strict, coordination skills) [release]
+  [N] yaks-4d40  p3 bug      Click to position cursor doesn't work on doks and other file types [tui]
+  [N] yaks-4da6  p3 bug      Text wrapping bugs on single-line inputs [ui]
+  [N] yaks-4dd3  p3 bug      source add: do not record the absolute path and host of the machine [doks]
+  [N] yaks-4e7f  p2 task     Status moves: shave/shorn/regrow/slaughter/revive (atomic rename) [rust] (deps: yaks-6b8c)
+  [N] yaks-4e8a  p2 feature  TUI detail view renders the needs field [ui]
+  [N] yaks-4e9c  p3 feature  Display svg attachments in the image viewer [tui,images]
+  [N] yaks-4e39  p3 feature  yaks -C <path>: run any command as if started in <path> (global flag, like git -C) [cli]
+  [N] yaks-4f4d  p4 task     Wider embedded font subset for svg rendering [images,toque,tui] (deps: yaks-4e9c)
+  [N] yaks-4f6e  p2 task     Release v0.0.17 [release]
+  [N] yaks-4fa6  p3 feature  E opens the editor at the exact source line [markdown,tui] (deps: yaks-649d,yaks-597d)
+  [N] yaks-5ade  p2 task     Update coordinating-yaks skill with validated SOPs (file-tool, disjoint-type, HITL, merge) [skills]
+  [N] yaks-5c9f  p2 task     Restructure coordinator/worker skills by farm mode (public / private / out-of-tree) [skills] (deps: yaks-80d5)
+  [N] yaks-5c51  p2 bug      Apply the slaughter child-guard to bulk/multi-select slaughter [ui]
+  [N] yaks-5c83  p2 feature  yaks: tell the user once per release when project-local skills are stale (decision C of yaks-36b6) [skills,cli]
+  [N] yaks-5d1c  p2 feature  Actor names that survive fresh shells: persistent per-checkout actor, title-prefix fallback, a naming convention [cli,skills]
+  [N] yaks-5d5a  p2 bug      On-screen log spew when syncing [tui]
+  [N] yaks-5d5c  p2 task     Human-driven interactive lane: kickoff/handoff guidance [skills]
+  [N] yaks-5d08  p2 task     TUI phase 3: rows can be documents and sheds; Wiki and Sheds become ordinary views [tui] (deps: yaks-fbb0)
+  [N] yaks-5d63  p3 bug      The i/o (in/out) keys don't do anything from within the detail view
+  [N] yaks-05da  p3 feature  Slaughter family with confirmation [ui]
+  [N] yaks-5df7  p2 feature  Commit view: Enter on a file unfolds its diff; the ? help names the diff keys plainly [tui,git]
+  [N] yaks-5e8d  p2 feature  yaks tick: regrow what is due, then report what needs you [cli] (deps: yaks-0079,yaks-bdae,yaks-a041)
+  [N] yaks-5ef5  p2 task     --json parity + byte-parity tests vs Python [rust] (deps: yaks-a2a4,yaks-4e7f,yaks-b315)
+  [N] yaks-5f14  p3 feature  source: add or replace extracted text for an existing source [doks] (deps: yaks-e83f)
+  [N] yaks-5f70  p2 bug      Session citations in doks read as a bare (session) [skills,doks]
+  [N] yaks-5fae  p2 feature  Bulk and filtered field updates & reparents [cli]
+  [N] yaks-5fe9  p3 task     Case study: first Delta run (yaks-7fa0 via a Haiku worker + a fix-up subthread) [delta]
+  [N] yaks-6a05  p3 bug      TUI visibly slower when typing / navigating with many yaks visible [perf,tui]
+  [N] yaks-6a9b  p2 feature  Per-herd directories: <herd>/yaks/<id>.md (schema 6), room for per-herd and global docs [design]
+  [N] yaks-6a11  p2 idea     Design: structured comment metadata (per-note frontmatter-like fields) [schema,design]
+  [N] yaks-6a34  p1 task     One farm per machine: the farm on its own branch, reached from every shed (umbrella) [sheds,git,design]
+  [N] yaks-06aa  p3 bug      source add --refresh ignores a new --title when the content is unchanged (no way to retitle or fix a source) [cli,doks]
+  [N] yaks-6af1  p2 bug      sheds: a fork point that follows a branch switch (clone starts on main, then checks out the branch) [cli,delta]
+  [N] yaks-06b1  p3 bug      Crash on renaming a yak to a different herd [cli]
+  [N] yaks-6b8c  p2 task     Task model: full fields + frontmatter serialize (round-trip save) [rust]
+  [N] yaks-06be  p2 feature  yaks preflight: landing-readiness checks (evidence staged, verify passed, no duplicate status dirs) [cli,agent]
+  [N] yaks-6c4f  p2 bug      Source links in yaks resolve against the farm's parent, which is the farm worktree under a live/branch farm [tui]
+  [N] yaks-6c65  p2 idea     Design: new note format with anchors that render on GitHub [links,markdown]
+  [N] yaks-6c93  p2 task     Reconcile the ui verify lever: snapshot gate vs docshot generator [meta]
+  [N] yaks-06cd  p2 bug      Load-sensitive tests: init_modes worktree test and sync's private-farm test fail under parallel builds [cli]
+  [N] yaks-6cdd  p3 feature  Write and delete table dok rows by key [cli,doks]
+  [N] yaks-6cf2  p3 feature  check: flag doks whose cited code has changed since the pin or last verification [cli,doks] (deps: yaks-f505)
+  [N] yaks-6d18  p3 bug      Tests write index caches into the real ~/Library/Caches/yaks/index [tests]
+  [N] yaks-006e  p3 feature  Herd filtering option for `yaks --search` [herds,cli]
+  [N] yaks-6e21  p2 task     Phase 1: full CLI write path + parity [rust,phase1]
+  [N] yaks-6f21  p3 task     coordinating-yaks: file-tool fallback rung + coordinator pre-flight checklist [skills]
+  [N] yaks-6f87  p3 task     Stable style-id registry across frames (compact diffs) [tui,eval]
+  [N] yaks-6ffd  p2 feature  Layout: drop the .yaks root (discovery, farm_git prefix, path classifiers) [git,links]
+  [N] yaks-7a1c  p3 bug      Move ephemeral yellow status line to second row [ui]
+  [N] yaks-7a11  p2 bug      yaks commits on a branch farm searches the farm branch and misses the code commits [git,cli]
+  [N] yaks-7a92  p3 feature  Rename config prefix (deps: yaks-0af1)
+  [N] yaks-7acf  p1 task     We should call the coordinator the "yakherd" [fun]
+  [N] yaks-7bfd  p1 bug      A committed in-tree .yaks/ in a repo that has a farm branch is a stale copy: redirect to the farm and warn [cli,git]
+  [N] yaks-7c6e  p2 task     Holistic key-binding rethink, after the unified-model phases land [tui] (deps: yaks-6919,yaks-0ac1)
+  [N] yaks-7c76  p3 feature  Find-references affordance in CLI/TUI [cli,tui,links]
+  [N] yaks-7cb3  p3 bug      Parse label edits with/without commas [labels,tui]
+  [N] yaks-7cc8  p2 task     DECIDE: safety model for filter-driven bulk mutations [cli]
+  [N] yaks-7d13  p2 task     Research: how GitHub and other hosts resolve and render farm markdown links [links,doks]
+  [N] yaks-7d41  p2 feature  Matcher core: normalization, identifier-aware tokens, query parser (pure, tested) [cli]
+  [N] yaks-7d49  p2 task     Dogfood: encode toque TUI-verification guidance in this repo [meta,eval]
+  [N] yaks-7e59  p3 feature  edtui PR: W/B/E big-WORD motions [ui,edtui,upstream]
+  [N] yaks-7ed9  p3 bug      Archive member and directory headers show the farm path (yak/yaks/yak-1a2b/code.zip/...) where an attachment shows yak-1a2b/file [tui]
+  [N] yaks-7eea  p2 idea     Open the TUI on another shed: a shed picker (the CLI selector, -C and --shed, shipped) [cli,ui,delta]
+  [N] yaks-7fa0  p3 bug      Line-join in vim mode should leave whitespace
+  [N] yaks-7fa6  p2 epic     Scheduling arc: ticks, recurring yaks that wake someone, and a skill for watchers [design,cli,tui,skills]
+  [N] yaks-7faf  p3 task     Release v0.0.15 [release]
+  [N] yaks-07fe  p2 task     yaks sheds is slow (~1.2 s for 4 sheds): profile it and make the common path cheap [cli,delta]
+  [N] yaks-8a9d  p3 feature  Scroll minimum amount necessary to keep [n]ext search result in-view [tui]
+  [N] yaks-8a92  p2 bug      A stale farm checkout says migrate when the remote is already migrated [cli,git]
+  [N] yaks-8ab9  p3 task     b1cc/1 Scaffolding + shared test_support [ui]
+  [N] yaks-8aeb  p1 task     Tighten skill guidance for markdown formatting [markdown,skills]
+  [N] yaks-08b0  p3 task     Skills: one source per thing, with --url and --title; conversions are not sources [docs,doks] (deps: yaks-d19c)
+  [N] yaks-8b7a  p1 task     Decision: status as a frontmatter field (one stable path per yak) vs status directories [design,cli]
+  [N] yaks-8c46  p2 task     Consistency + error pass over all skills [skills]
+  [N] yaks-8c99  p2 task     Trim the clap help: one-line summaries in yaks --help, detail in the long help [cli,docs]
+  [N] yaks-8d6a  p3 feature  Label auto-completion [labels,tui] (deps: yaks-b2ed)
+  [N] yaks-8d53  p3 task     CLI ergonomics for agent-driven bulk & refactor operations [cli,agent]
+  [N] yaks-8d58  p2 task     Remove toque text style-encodings + yaks --style flags + headless style tests [toque]
+  [N] yaks-8dbb  p2 chore    Tidy batch 2026-10-27: work through Joel's 122 tidy requests [markdown]
+  [N] yaks-8e75  p2 feature  Schemas as data: schemas/<type>.md, warn-only checks, defaults, yak field extensions [schema,doks] (deps: yaks-1f34)
+  [N] yaks-8f2e  p2 task     Docs/skills: large-farm command-line traps (xargs silent chunking, E2BIG on absolute globs) [docs,skills] (deps: yaks-b048)
+  [N] yaks-8f52  p3 feature  TUI: explicit in-form herd picker (override the create target) [ui]
+  [N] yaks-8f81  p2 task     Dogfooding harness: in-repo pstack-lite skills and worktree isolation [skills]
+  [N] yaks-8fb0  p2 task     Document substrate: Task as a typed view over Fields; one parser and writer [doks] (deps: yaks-3b08)
+  [N] yaks-8fd1  p3 feature  yaks render: rasterize an SVG to a PNG with the embedded fonts (no browser) [images,cli] (deps: yaks-4f4d)
+  [N] yaks-9a06  p2 bug      Shed detail: yak changes seem to be arbitrarily ordered [sheds]
+  [N] yaks-9a8f  p3 feature  edtui: word-aware (soft) line wrapping in the editor [ui,edtui,upstream]
+  [N] yaks-9a13  p3 bug      Farm worktrees of Delta-managed repositories are named repository-… [cli,delta]
+  [N] yaks-9af0  p1 feature  Pages: schema-7 layout, page discovery, yaks page list/show/new/set/query, doctor [cli,doks] (deps: yaks-1f34,yaks-37da)
+  [N] yaks-9b8d  p3 task     TUI agent testing interface
+  [N] yaks-9b21  p3 bug      Config.yaml still has `prefix:` [herds]
+  [N] yaks-9b41  p1 feature  Families: a finished yak never has open descendants (moves enforce it, doctor checks it, skills say it once) [doctor,skills]
+  [N] yaks-9b82  p2 idea     Thin UI over CLI: composable core ops + expose tools for third-party UIs [rust,ui]
+  [N] yaks-9bcd  p2 task     Derived per-user index: postings, link edges, fields, modified times (prototype storage first) [perf] (deps: yaks-8fb0,yaks-0ef9)
+  [N] yaks-9bd1  p1 task     Release 0.0.22: farm branch lifecycle, schema 6, skills 8 to 4 [release]
+  [N] yaks-9c3c  p2 task     Design: one TUI model for views, panes, history, search and keys [tui,design]
+  [N] yaks-9c3e  p3 feature  Lens arrangements: documents as a tree by directory, Sheds grouped by actor with family scope, CLI tree/family/group [tui,cli] (deps: yaks-41de)
+  [N] yaks-9cc1  p3 idea     Design: recurring yaks (regrow on a schedule) and due dates [design,doks] (deps: yaks-1f34)
+  [N] yaks-9ccc  p2 feature  Bulk state transitions: accept multiple ids [cli]
+  [N] yaks-9dae  p1 task     Meta-probe: can current LLMs read character-grid layout at all? [tui,eval]
+  [N] yaks-9dec  p2 task     TUI phase 4b: the detail pane's detail_* fields fold into one LineNav [tui] (deps: yaks-0906)
+  [N] yaks-9dfe  p2 task     Coordination conventions and the harness degradation model (skill-level) [agent]
+  [N] yaks-9e59  p3 feature  Max detail width affordance [ui]
+  [N] yaks-9eaa  p2 feature  Sheds from a local per-shed activity log + git facts; delete the farm-diff half of sheds.rs [sheds,cli,tui]
+  [N] yaks-9f00  p2 feature  Implement the new note format: reader, writer, converter, anchors [links,markdown]
+  [N] yaks-9f5c  p2 bug      Optimistic concurrency on whole-body edits: TUI description/block edit must not clobber a concurrent note [tui,cli]
+  [N] yaks-9f43  p3 task     Encoding: frame diffs for multi-step sessions [tui,eval]
+  [N] yaks-9f55  p3 task     Use markdown renderer for source files with of type .md [tui]
+  [N] yaks-9f91  p1 task     Flat farm, phase 2: git reporting (yaks status, yaks commit, changes.rs) for in-place status changes [cli,git] (deps: yaks-95be)
+  [N] yaks-10ce  p3 chore    toque README: real agent-driven yaks session (protocol transcript + SVG frames); fix canon link [docs,toque]
+  [N] yaks-10fb  p3 idea     Yaks coordination & tooling: follow-ups (post-3901) [agent]
+  [N] yaks-11e9  p3 feature  a3a6 TUI: inbox as a filter/saved-view; remove the i toggle [ui]
+  [N] yaks-12a0  p2 feature  Resolve the actor from Delta's environment when neither --as nor YAKS_ACTOR is set [cli,agent,delta]
+  [N] yaks-012b  p2 task     Docs + skill-name normalization + TUI doc screenshots [skills]
+  [N] yaks-13f3  p3 task     Coordinating skill: scope by function/region when one file is unavoidable [meta,skills]
+  [N] yaks-14bc  p3 feature  Missing [c]hange actions [ui,editing]
+  [N] yaks-14e2  p3 task     Dependencies + reparent [rust] (deps: yaks-6b8c)
+  [N] yaks-15c7  p1 bug      Scrolling in yak details doesn't show last line [ui]
+  [N] yaks-15dc  p3 task     Ensure all the internal link types work as expected [tui]
+  [N] yaks-15f7  p3 idea     One farm, many herds: consolidate multiple prefixes in a single .yaks (deps: yaks-0187)
+  [N] yaks-17f5  p2 feature  Command: write a session note into sessions/ [cli,doks] (deps: yaks-bca6,yaks-c5bd)
+  [N] yaks-20a5  p2 task     Take the image pane from toque [tui]
+  [N] yaks-20b9  p2 task     Extract headless harness into the toque crate (workspace member) [rust,tui,crate]
+  [N] yaks-20c5  p4 task     TUI slice 6b-i: view substrate (views replace tabs) + working-set + save-view + counts [rust,phase2]
+  [N] yaks-20dd  p3 task     Triage: the starred tag-completion and TUI yaks against the link work [tui]
+  [N] yaks-20f9  p3 task     b1cc/8 Extract runtime + final reconcile (snapshots, slim tui.rs, docs) [ui] (deps: yaks-e1d1)
+  [N] yaks-20fe  p2 task     Cross-farm feedback: other farms' upkeep friction flows back to this one [skills,design]
+  [N] yaks-22aa  p3 task     TUI slice 4b: filter drawer (f) — status/type/priority/labels/search/parent/deps facets [rust,phase2]
+  [N] yaks-22f1  p2 bug      yaks sheds: use the nearer of the fork point and the merge-base with the viewer as a shed's baseline [cli,delta]
+  [N] yaks-23c9  p2 feature  One query tree and one matcher for search, filters, find, bulk and the TUI [cli,search] (deps: yaks-8fb0)
+  [N] yaks-24be  p2 task     Feedback acknowledgement: record every triaged feedback-to-yaks entry once, whatever its outcome [skills,design,meta]
+  [N] yaks-26c0  p2 task     Phase 0: read-only spike + foundations [rust,phase0]
+  [N] yaks-26f0  p3 bug      Search in detail not sticky [ui]
+  [N] yaks-027a  p3 bug      Answer mode needs a little spacing [ui]
+  [N] yaks-27c1  p2 task     Dead parents: doctor checks them too, and slaughter stops treating shorn children as live [cli]
+  [N] yaks-27c6  p3 feature  Shear-with-comment in TUI [tui]
+  [N] yaks-27f0  p2 task     Practice: run genuine design decisions through ask/answer for provenance [meta,skills]
+  [N] yaks-28af  p3 task     update: fields + --note append; body edits [rust] (deps: yaks-6b8c)
+  [N] yaks-28b4  p3 bug      Keep detail cursor/scroll position on back/forward nav [ui]
+  [N] yaks-28dc  p3 feature  sheds: say when a shed is merged with nothing outstanding, and what keeps a dirty one alive [cli,delta]
+  [N] yaks-29a3  p3 feature  Render preserved unknown frontmatter fields in CLI show [cli]
+  [N] yaks-29e9  p2 bug      An ask answered in the reference copy (needs: agent there) still reads open in the asking shed [cli,delta,ui]
+  [N] yaks-031d  p2 bug      Preserve unknown/unmodeled frontmatter fields across a read->write round-trip [store,ui]
+  [N] yaks-31e2  p2 bug      Attachments attempt to open on wrong path across sheds [sheds,tui,attach]
+  [N] yaks-33c8  p4 idea     Idea: model-driven reformat of legacy yak bodies for CommonMark [markdown]
+  [N] yaks-35a4  p2 task     Refuse opening a yak under a finished parent: create/reparent --parent, regrow/revive/shave of a child of a shorn or dead yak [cli]
+  [N] yaks-35b5  p2 feature  One farm worktree per repository on a machine, shared by every checkout of it [cli,delta]
+  [N] yaks-36b6  p3 feature  Auto-update installed project-local skills when yaks is upgraded? [skills,cli]
+  [N] yaks-36f1  p3 task     npm manifests: use object repository form to silence publish warning [dist]
+  [N] yaks-37be  p2 feature  edtui PR: bind r (replace char) via char_arg [ui,edtui,upstream]
+  [N] yaks-37da  p1 feature  Schema 7: labels become tags; wiki, sources and schemas reserved [schema,doks]
+  [N] yaks-37fa  p2 bug      yaks lanes: measure a lane's own changes from where the lane forked, not from the viewer's merge-base [cli,delta]
+  [N] yaks-38dc  p3 feature  Sheds view: show in-flight yak state from other checkouts in the TUI [cli,tui]
+  [N] yaks-39d4  p3 feature  yaks doctor: herd integrity check (post-merge danglers, parent/child, dup-status) [cli]
+  [N] yaks-39f9  p3 feature  dok query: contains, compare, not-equal and missing [cli,doks]
+  [N] yaks-41de  p3 feature  Lens core: one comparator per sort key, built-in views as one table, Inbox grouped by needs [tui,cli]
+  [N] yaks-44b3  p3 feature  Doks: pages, sources and schemas beside yaks (the data layer under a personal agent) [design,doks]
+  [N] yaks-45b2  p3 task     Skill installation path(s)
+  [N] yaks-045c  p2 feature  yaks release changes: compute a release's yaks from its commit range, --check for missing change lines; land warns [cli,release,git] (deps: yaks-bcb8)
+  [N] yaks-45c7  p3 feature  CLI: --needs filter + a needs marker on list/next rows [cli]
+  [N] yaks-047a  p2 feature  yaks sheds and changes: count an edited yak (title, description, fields), as yaks status does [cli,delta]
+  [N] yaks-48b6  p2 task     Schema 11: sharding, growing ids, sources as links, prose mentions to links, updated retired [git] (deps: yaks-3b08,yaks-8fb0,yaks-da00)
+  [N] yaks-48c3  p3 task     TUI slice 3d: fuzzy task picker + deps (D) + reparent (R) [rust,phase2]
+  [N] yaks-48d6  p1 bug      Perf: cursor movement in some complex detail panes is slow [tui,perf]
+  [N] yaks-48e9  p2 bug      Unreadable highlights on light themes
+  [N] yaks-48f4  p2 chore    Diagnose/fix local build failure after toque hoist (let-chains need rustc >= 1.88) [build,toque]
+  [N] yaks-49c5  p4 idea     Sources: a readable slug in the path beside the date and hash? [links,doks]
+  [N] yaks-52eb  p2 bug      Bug: yaks attach writes to gitignored .yaks/artifacts -> team-mode attachments dangle [cli,git]
+  [N] yaks-54a4  p3 task     TUI slice 4a: content-filter re-coloring in tree + inline search (/) [rust,phase2]
+  [N] yaks-56c1  p3 feature  Edit text attachments inside the TUI (follow-up to the viewer) [tui,attach]
+  [N] yaks-58f0  p3 task     Collapse idle sheds by default [tui,sheds]
+  [N] yaks-59be  p3 task     Drop fourth state from "remaining/lone/all" cycle [tui]
+  [N] yaks-60fe  p2 feature  create --set key=value, as update has [cli]
+  [N] yaks-62f2  p2 task     Invariant: a shorn yak has no unfinished children (doctor check, shorn refuses, skills rule) [cli,skills]
+  [N] yaks-63c3  p1 idea     Design: per-change farm commits, undo, and a merge driver for every farm document [git,doks]
+  [N] yaks-63f3  p2 feature  Open a yak by id (jump to its detail) [ui]
+  [N] yaks-66a3  p2 task     Pinned header: a rule under it, and the status icon in the full header [tui]
+  [N] yaks-67ef  p3 task     Take theme surfaces from toque [tui]
+  [N] yaks-0071  p2 task     Skills: keep every machine visible (sync cadence, heartbeat notes, actor names, claim hygiene) [skills]
+  [N] yaks-71c2  p3 feature  Search tokenization improvements [search]
+  [N] yaks-71d1  p3 feature  Edit affordance for yak herd [herds,tui]
+  [N] yaks-73f4  p2 feature  The farm is a branch: an orphan yaks branch replaces committed .yaks/ on main (shared, personal or local) [git,design]
+  [N] yaks-74be  p3 task     b1cc/6 Split impl App: view-model + detail navigation [ui] (deps: yaks-2301)
+  [N] yaks-075c  p3 task     Discourage inline enumerations in notes; let tidy requests make small connective edits [markdown,skills]
+  [N] yaks-75cc  p1 task     Skill guidance: treat unexpected yak updates as useful signals from the user [skills]
+  [N] yaks-76ce  p3 bug      Editor: search (n)ext doesn't update location after edits [tui,edtui]
+  [N] yaks-78dc  p2 task     Revisit show/hide/dim rules across yak states [ui]
+  [N] yaks-78fb  p3 task     TUI slice 6a: per-user cache + collapsed-state persistence [rust,phase2]
+  [N] yaks-0079  p2 feature  Relative --due (+2d, +1w) and yaks snooze [cli]
+  [N] yaks-79a6  p2 task     Acceptance: shrink review-watch onto the scheduling contract [skills] (deps: yaks-b569)
+  [N] yaks-79a9  p3 task     Evidence over assertion -> rerunnable artifact [skills,eval]
+  [N] yaks-79c3  p3 task     Reconstruct the yak-tracker SKILL (inline projection rationale + tracker-derived labels) [skills]
+  [N] yaks-80bd  p3 task     Small tool gaps: mark sources, write schemas, backdate imports [cli,doks]
+  [N] yaks-80d5  p2 task     Map the coordination skills against an environment x farm-mode matrix [skills]
+  [N] yaks-84e0  p3 task     Use the same internal navigation affordances in text/md viewing as in yak details [tui]
+  [N] yaks-84fe  p2 task     Refactor: one container lister and one resolver for files, directories and subjects (open_place, links::dest) [links,tui,design]
+  [N] yaks-85a6  p3 feature  Sessions not visible in doks [tui]
+  [N] yaks-85bb  p3 feature  Private farm guard: yaks.private refuses sync's push and a pre-push hook blocks a manual push of the farm branch [git,cli]
+  [N] yaks-85d9  p3 task     yaks sheds counts a created yak's notes too (matches yaks changes) [cli]
+  [N] yaks-86a3  p3 task     Phase 2: TUI (ratatui + crossterm + edtui) [rust,phase2]
+  [N] yaks-86f4  p1 task     Flat farm, phase 2: yaks migrate + doctor/preflight checks [cli] (deps: yaks-95be)
+  [N] yaks-87a3  p1 task     Migrate this repo: the farm moves to an orphan yaks branch; .yaks/ leaves main; live_branch, sync_live and --land retire [git,cli,skills]
+  [N] yaks-87d3  p2 feature  source add --refresh: update a source in place, keyed by its --url [doks,cli]
+  [N] yaks-87ff  p2 task     Edit-tool refuses gitignored worktree paths: cause found + candidate fix [agent]
+  [N] yaks-088d  p3 feature  Need copy affordance for yak ids
+  [N] yaks-89b9  p2 task     Make plain-text + SVG the two TUI-evidence channels; retire toque's text style-encodings [ui]
+  [N] yaks-89fc  p3 feature  Image size syntax and default fit in markdown [tui,images,markdown]
+  [N] yaks-90a7  p2 task     Add Apache-2.0 LICENSE file [docs]
+  [N] yaks-91a8  p3 task     Document yaks bulk (filter-mutation, dry-run-default) in README + yak skill [docs]
+  [N] yaks-91d9  p3 bug      Documents don't render inline images [tui]
+  [N] yaks-92bf  p2 task     Terminology migration: herd->farm, HerdScope->family; herd now names a prefix-group (code+docs+skills) [docs,skills]
+  [N] yaks-92c7  p3 task     Tidy requests add missing inline code and code fences [markdown]
+  [N] yaks-92e5  p3 task     Edit form keeps only header fields (drop content blocks and the accordion) [tui] (deps: yaks-597d)
+  [N] yaks-092f  p2 feature  Tidy requests clean up after themselves: pickup --drop-request removes the request note [cli]
+  [N] yaks-93c5  p2 task     Skills: one Families section (the invariant, graduating a child, where a follow-up goes); retire the scattered lines [skills]
+  [N] yaks-93cd  p2 feature  Comment headers in the detail pane, shared with the edit form [markdown,tui] (deps: yaks-ef82)
+  [N] yaks-93ee  p4 idea     Browse and link into archive attachments (zip, tar.gz) read-only [tui,doks] (deps: yaks-84fe)
+  [N] yaks-93fe  p3 bug      sheds: a plain git worktree of a Delta clone is taken for the primary (named main, measured vs origin/main) [cli,delta]
+  [N] yaks-095a  p3 bug      `yaks merge` fails to update config for new herd
+  [N] yaks-95be  p1 task     Flat farm, phase 1: store seam (flat paths, dual-layout reads, status field, schema 4) [cli]
+  [N] yaks-96b6  p3 task     b1cc/3 Extract drawer + create/edit form -> src/tui/{drawer,create}.rs [ui] (deps: yaks-7483)
+  [N] yaks-96d8  p2 task     Research: Clint's haks, the orchestration layer over yaks [research,design]
+  [N] yaks-97a2  p3 feature  Mouse support [ui]
+  [N] yaks-98d5  p3 feature  Farm config: herds map + one-level global->herd cascade [cli]
+  [N] yaks-98f1  p2 feature  TUI: a thin Sheds tab (shed list + a shed's changes), refreshed in the background [ui,delta]
+  [N] yaks-99ec  p2 task     Cross-machine Delta threads: worktree discovery when 'local' is a managed bare repo (or a different path per machine) [cli,delta,agent]
+  [N] yaks-101d  p1 feature  Links: one resolver for yaks, farm paths, code: and @rev pins; refs and doctor over pages; yaks peek [links,doks] (deps: yaks-9af0)
+  [N] yaks-114a  p3 feature  edtui PR: native gj/gk/g0/g$ + expose wrap [ui,edtui,upstream]
+  [N] yaks-127e  p2 feature  Structured description / comment navigation and editing [ui]
+  [N] yaks-137a  p3 chore    Release v0.0.11
+  [N] yaks-139b  p2 task     yaks-working: sharpen prove-it-works + ask-when-no-lever [skills,eval]
+  [N] yaks-156d  p3 chore    Release v0.0.9
+  [N] yaks-158d  p3 feature  Global back/forward navigation across view states [search,tui]
+  [N] yaks-0187  p2 feature  Reference resolution core (shared resolver + grammar) [links]
+  [N] yaks-200f  p2 task     TUI: browse, follow and edit farm documents (layer 3) [tui,doks]
+  [N] yaks-209a  p3 task     Add herd-filtering UI affordance [herds,tui]
+  [N] yaks-213b  p3 feature  PR-driven integration: coordinator opens id-free PRs from worker branches [git]
+  [N] yaks-0229  p2 feature  Browse a set of farm files: a source's files/, a yak's attachments; attach a directory, never system-open an archive [doks,tui]
+  [N] yaks-230f  p2 task     TUI slice 1: skeleton (yaks tui, backend-agnostic render, two-pane nav) [rust,ui]
+  [N] yaks-248d  p3 feature  Skill guidance for agents to link into yaks [skills] (deps: yaks-b048)
+  [N] yaks-252c  p1 feature  Hash-checked dok edits (no silent overwrite from a stale read) [cli,doks]
+  [N] yaks-255d  p3 bug      Can't edit empty description. [tui]
+  [N] yaks-274c  p2 feature  Commits phase 1: Link::Commit and the host-URL reader (shared with code links) [links,git]
+  [N] yaks-275f  p3 feature  Add confirm-on-cancel step for dirty yaks [ui]
+  [N] yaks-289a  p3 bug      Directory sources: relative links in the joined text miss the files/ prefix [doks,links] (deps: yaks-535c,yaks-e83f)
+  [N] yaks-0309  p2 task     Prioritized shed-list ordering [sheds,tui]
+  [N] yaks-323b  p3 feature  session list --since <date>: a reflection round's notes, reviewed or not [cli] (deps: yaks-3f35)
+  [N] yaks-362d  p2 feature  Kind registry, schemas for every kind, one farm-wide tag vocabulary [doks] (deps: yaks-8fb0)
+  [N] yaks-0370  p3 task     Render inline images, even if not in their own paragraphs [tui]
+  [N] yaks-382b  p1 bug      Give explicit markdown formatting guidance in skills [markdown,skills] (deps: yaks-649d)
+  [N] yaks-390f  p3 feature  Read a host URL for the code repo as a code link, then store pinned code: links as URLs [links,cli]
+  [N] yaks-425c  p3 task     Parity: detail pane (Task: header, capitalized labels, dates, Blocks/reverse-deps, Parent/Children) [rust,tui,parity]
+  [N] yaks-440d  p3 feature  yaks --shed <name>: run any command in another shed (full access; -C by name) [cli]
+  [N] yaks-451d  p3 bug      read_config drops verify/herds entries after an inline comment [config,cli]
+  [N] yaks-464b  p3 task     Refresh /doks/design/knowledge-store.md: it still describes wiki/, yaks page and import-hearth [doks]
+  [N] yaks-472e  p2 feature  Farm branch sync lifecycle: commit, pull and push the farm (yaks sync), design first [git,cli,design]
+  [N] yaks-525b  p3 feature  Attribute an agent's hand edits committed with yaks commit [cli]
+  [N] yaks-532e  p1 chore    Move yaks + toque + edtui from rocketsurgery-games to joelgwebber (GitHub) and @j15r (npm) [github,npm,infra]
+  [N] yaks-535c  p4 idea     Directory sources store their text twice (files/ plus a joined extracted.md) [doks,cli] (deps: yaks-e83f)
+  [N] yaks-548b  p3 feature  TUI needs affordances: list badge, inbox filter/view, ask/answer keybindings [ui] (deps: yaks-4e8a,yaks-1edb)
+  [N] yaks-0576  p2 task     Make .agents/skills the real, single source of this repo's skills (no symlinks); keep the embed list explicit [skills,delta]
+  [N] yaks-577f  p2 task     Skill: research and knowledge in a farm (find, cite, save sources, promote, pages vs yaks vs docs/) [skills,doks] (deps: yaks-2c42)
+  [N] yaks-594b  p2 task     Surface needs + attribution across the TUI/CLI [agent,ui]
+  [N] yaks-597d  p2 feature  In-place block editing in the detail pane (E on body, M for new comment) [tui,markdown]
+  [N] yaks-640a  p3 feature  Explicit label definitions in config.yaml [config]
+  [N] yaks-649d  p2 feature  Renderer core: pulldown-cmark to a source-mapped row model [markdown,tui]
+  [N] yaks-671c  p2 feature  CLI slice A: grouped help, global flags, shared flag sets, one body flag, --yes, --path [cli]
+  [N] yaks-683f  p3 feature  Save incomplete edits of yaks and descriptions/comments [tui]
+  [N] yaks-685e  p3 feature  TUI: accent styling for the needs block (detail line + badge) [ui]
+  [N] yaks-688d  p3 feature  Informal yak-linking affordances [ui,links]
+  [N] yaks-699b  p3 feature  Inline viewing and editing of txt/md attachments [tui,markdown,attach]
+  [N] yaks-717b  p4 bug      tests/init_modes: farm_works_from_a_git_worktree... fails on a rerun (leftover share2-web-wt) [tests]
+  [N] yaks-735a  p2 feature  yaks land records landed shas on the yak; yaks commits reads recorded shas [git,cli] (deps: yaks-7a11)
+  [N] yaks-760a  p2 bug      TUI: a source with a large extracted text is slow to move in (~150 ms per key on YASS) [tui,perf,doks]
+  [N] yaks-760d  p3 bug      yaks land: record the landing after a conflicting cherry-pick is resolved [cli,git]
+  [N] yaks-766d  p3 task     working-a-yak: add needs/ask-answer guidance (hand back, don't self-clear) [skills]
+  [N] yaks-800d  p3 bug      Concurrent updates to one yak can silently drop a note (no locking on read-modify-write) [cli,agent]
+  [N] yaks-0807  p3 task     Parity: tree / ghost family rendering (investigate vs Python) [rust,tui,parity]
+  [N] yaks-814a  p3 feature  yaks init --mode: explicit farm mode and environment setup [cli] (deps: yaks-3859)
+  [N] yaks-822d  p3 task     Research: Notion's A New Shape for Work (context systems, factories) and what fits yaks [research,agent]
+  [N] yaks-857c  p3 task     Research: Vercel Board compared with yaks, and ideas to take [agent,research]
+  [N] yaks-865d  p2 task     Normalize skill names to yaks[-*] [skills]
+  [N] yaks-879e  p3 bug      yaks commit errors 'git commit failed ... nothing to commit' when an autocommit already took the change [git,cli]
+  [N] yaks-886a  p3 feature  Shed names from Delta thread titles, slugged like a git worktree name [cli,delta]
+  [N] yaks-0906  p2 task     TUI phase 4a: the pane holds a subject; the text and image viewers leave Overlay [tui] (deps: yaks-c354)
+  [N] yaks-907a  p3 bug      :wq pauses for ~500-1000ms, but ctrl-s finishes quickly [tui,perf] (deps: yaks-7058)
+  [N] yaks-921a  p3 task     Default to normal vi mode in desc/comment editing [ui] (deps: yaks-a031)
+  [N] yaks-925b  p3 task     Research: Graphicle (code graph + model-written wiki) and what yaks takes from it [research,links,perf]
+  [N] yaks-947a  p2 feature  Implement the unified TUI model (/wiki/design/tui-model.md) [tui]
+  [N] yaks-953f  p3 bug      Global search context [search,tui]
+  [N] yaks-958d  p2 feature  One picker to open or link any document: # and completion over yaks, doks, sources and sessions [tui]
+  [N] yaks-977b  p3 bug      CLI: --ready/--tangled ignore status; next, tangled and inbox silently overwrite --status [cli]
+  [N] yaks-1151  p2 task     Think through internal link handling holistically. [doks,links]
+  [N] yaks-1472  p4 task     Parity: per-state help lines match Python wording [rust,tui,parity]
+  [N] yaks-1532  p3 feature  TUI: edit pages in place (edtui), committed per save [tui,doks] (deps: yaks-ebb2,yaks-a838)
+  [N] yaks-1603  p3 task     Extract resolve_actor into a shared module (CLI + TUI) [cli,ui]
+  [N] yaks-1699  p3 task     TUI slice 3b: shared edtui editor overlay (labels L, create c/C, body edit E) [rust,phase2]
+  [N] yaks-1832  p3 feature  doctor --strict: scope evidence check to shorn; rank dead separately [cli]
+  [N] yaks-2059  p2 task     Consume toque from its public repo (joelgwebber/toque) instead of crates/toque [toque,crate]
+  [N] yaks-2120  p3 feature  Machine-readable create + positional title [cli]
+  [N] yaks-2141  p2 task     Ask for one rendered frame on every TUI yak [skills]
+  [N] yaks-2177  p3 task     yaks discover: a diagnostic that shows every discovery source's finds for an anchor (git worktrees, Delta siblings, Delta roots) [cli,delta]
+  [N] yaks-2301  p3 task     b1cc/5 Extract render layer -> src/tui/render/ [ui] (deps: yaks-3294)
+  [N] yaks-2355  p1 feature  Linear landing: squash worker commits onto HEAD; land the live farm by cherry-pick, then move farm onto main [cli,skills,git]
+  [N] yaks-2362  p2 task     Markdown-friendly comment separator format [markdown] (deps: yaks-a870)
+  [N] yaks-2482  p2 task     Move design and research docs from docs/ into the farm wiki [docs,doks]
+  [N] yaks-2610  p2 feature  Provenance and tracing: link code, decisions, and docs back to yaks [git]
+  [N] yaks-2704  p2 task     Prototype index storage: SQLite FTS5 vs tantivy, cold build time, query latency [perf]
+  [N] yaks-2755  p3 feature  check: flag doks with no description: (the dok index line) [cli,doks]
+  [N] yaks-2788  p2 task     Skills: farming out yaks to cheaper models (when, which model, what the coordinator keeps) [skills]
+  [N] yaks-2883  p2 bug      Sheds tab: Enter on a yak only that shed has opens its shed-only row, not a dead end [ui,delta]
+  [N] yaks-2917  p3 feature  yaks inbox --sheds: open asks across every shed, with the shed's name and the question text [cli,delta]
+  [N] yaks-2956  p2 feature  Render-time markdown highlighting (detail + editor), hand-rolled [ui]
+  [N] yaks-2986  p2 feature  TUI: set due and every, and a snooze key [tui] (deps: yaks-0079)
+  [N] yaks-3020  p3 feature  Embedded language highlighting inside fenced code blocks [ui] (deps: yaks-649d)
+  [N] yaks-3290  p3 feature  slice the farm by herd (filter + TUI badge/current-herd) [ui] (deps: yaks-4154)
+  [N] yaks-3294  p3 task     b1cc/4 Extract fuzzy + search pickers -> src/tui/fuzzy.rs [ui] (deps: yaks-96b6)
+  [N] yaks-3329  p2 feature  TUI: a directory view in the pane for attachments and source files; never system-open an archive [tui,doks]
+  [N] yaks-3331  p3 bug      Content filter drops descendant context (filtered-descendant asymmetry) [ui]
+  [N] yaks-3344  p2 bug      yaks changes main from the primary returns a clone's changes (resolve: main falls through to the branch rule) [cli,delta]
+  [N] yaks-3479  p3 task     Release v0.0.13 [release]
+  [N] yaks-3515  p2 idea     Design: commits as first-class links and views (TUI and host), on top of the recorded hashes [git,tui]
+  [N] yaks-3563  p3 chore    Agent skill updates for yak references + rename [links] (deps: yaks-c2c5,yaks-7a92)
+  [N] yaks-3610  p2 task     Research intake: agent harnesses (T3 Code, Amp), spec-driven development (YASS, DeepLearning.AI course), two tweets [research]
+  [N] yaks-3677  p3 feature  TUI doc screenshots via headless buffer->SVG (color) [ui,docs]
+  [N] yaks-3696  p3 task     Backfill release doks for v0.0.1 to v0.0.40, best effort [release,doks,meta] (deps: yaks-c708)
+  [N] yaks-3859  p2 feature  yaks skills install: project-local by default, choose workflow skills [skills,cli] (deps: yaks-5c9f)
+  [N] yaks-3901  p2 idea     Yaks as a coordination substrate for agents and humans (design exploration) [agent]
+  [N] yaks-4154  p2 feature  create: choose the herd (id prefix) per yak [cli]
+  [N] yaks-4305  p3 feature  Add ability to display image attachments
+  [N] yaks-4381  p3 feature  Ability to pin/star any file/resource that can be rendered in the detail view [tui] (deps: yaks-84fe)
+  [N] yaks-4728  p2 feature  Commits so far: yaks commits --fetch lists a recorded branch's commits; sheds rows show an actor's checkpoint branch [git,sheds]
+  [N] yaks-4809  p1 feature  Farm branch discovery: a git checkout with no .yaks/ finds the worktree of the farm branch (yaks.branch, default yaks) [cli]
+  [N] yaks-5138  p3 task     sheds: compare_farms and yak_changes apply the same four rules twice; count over yak_changes [cli]
+  [N] yaks-5335  p3 feature  Agent-friendly debug tools
+  [N] yaks-5408  p2 bug      Editor background: match the pane, not pitch black [tui]
+  [N] yaks-5550  p2 task     Migrate the joel research repo onto a farm (yaks import of a Hearth-layout repo) [doks] (deps: yaks-2c42,yaks-101d)
+  [N] yaks-5656  p3 feature  Ref autocomplete while editing [links,jui]
+  [N] yaks-5662  p2 bug      yaks sheds: diffs mislead on a branch-based arc (surveyor audit) [cli,delta]
+  [N] yaks-5924  p1 bug      preflight --push-main checks the farm's checkout, not the one pushing (breaks under a live farm) [cli]
+  [N] yaks-6099  p2 bug      Anemic vi controls in editor [ui]
+  [N] yaks-6344  p2 task     Skills: a cloud-runner section (wipes, detached jobs, disk budget, quiet re-verification, recorded evidence commands) [skills]
+  [N] yaks-6361  p3 task     Fix CLI naming to reflect farms/herds [herds,cli]
+  [N] yaks-6423  p2 task     Release v0.0.25 [release]
+  [N] yaks-6554  p3 bug      TUI markdown: hide HTML comments (release dok block markers show as literal text) [tui,markdown]
+  [N] yaks-6624  p2 idea     Verification-lever discipline: yaks makes agents build + keep using project eval tooling [eval]
+  [N] yaks-6919  p2 task     TUI phase 7: the key pass (collisions, which-key, overrides) [tui] (deps: yaks-a2c5,yaks-c215)
+  [N] yaks-7035  p3 task     Document doctor + doctor --strict; audit command list [docs]
+  [N] yaks-7058  p3 task     Per-change commits: cut the git calls per write (49 vs 22; ~0.7 s vs ~0.26 s here) [git,perf,doks]
+  [N] yaks-7103  p3 task     Parity: view/tab bar + emoji status glyphs + counts + separator line [rust,tui,parity]
+  [N] yaks-7149  p2 bug      Attribution is unreliable in agent flows: silent human fallback, unattributed transitions, no way to pin in Delta [cli,agent,delta]
+  [N] yaks-7168  p3 task     Design: weekly reflection, what moves to yaks [design,skills] (deps: yaks-3fa5)
+  [N] yaks-7183  p3 feature  Mix all file types into "All" list [tui]
+  [N] yaks-7204  p3 idea     Shed deltas as an overlay across the TUI and CLI, not just a shed picker [ui,cli,delta]
+  [N] yaks-7278  p3 feature  CHANGELOG.md projection: yaks release changelog, per branch, farm links as web URLs [cli,release] (deps: yaks-c708)
+  [N] yaks-7350  p3 task     Merge recent + all tabs [tui]
+  [N] yaks-7371  p2 feature  merge/import: jam two farms together safely [cli]
+  [N] yaks-7395  p2 feature  TUI: follow links to pages, sources, code and pins; preview the selected link with peek [tui,doks] (deps: yaks-101d,yaks-84e0)
+  [N] yaks-7422  p2 feature  yaks changes: outstanding yaks first, landed ones folded; --outstanding and --status to focus [cli,delta]
+  [N] yaks-7483  p3 task     b1cc/2 Extract editor + edtui glue -> src/tui/editor.rs [ui] (deps: yaks-8ab9)
+  [N] yaks-7511  p2 feature  Add an 'init' command to create a new .yaks/ herd [cli]
+  [N] yaks-7708  p1 idea     Design: the document model [design,doks]
+  [N] yaks-7729  p2 feature  Sources: readable slug in the directory name, id-prefix lookup, dedup [doks,cli]
+  [N] yaks-8218  p2 bug      walk_dir follows symlinks: yaks attach <dir> and source add <dir> copy a link's target from outside the tree [cli,doks]
+  [N] yaks-8265  p3 feature  Record state-transition timestamps (transition log) for yaks log [cli]
+  [N] yaks-8309  p2 bug      sheds: measure the primary against its branch upstream, not always origin/main [cli,delta]
+  [N] yaks-8384  p1 idea     Design: one frontmatter field model for yaks, pages, sources and schemas [schema,doks]
+  [N] yaks-8577  p2 task     Release v0.0.16 [release]
+  [N] yaks-8814  p3 bug      landed: a shed's needs: that the reference already resolved is not outstanding [cli,delta]
+  [N] yaks-8874  p3 bug      Rename `L` to make more sense for tags [tui]
+  [N] yaks-9009  p3 bug      List-view scrolling pins to bottom [ui]
+  [N] yaks-9173  p4 chore    Surveyor farm: unlink the per-image attachment links from evidence-bundle yaks [links]
+  [N] yaks-9277  p3 feature  Shed state vocabulary: active, idle, landed, stale, orphan in yaks sheds [cli,delta]
+  [N] yaks-9425  p3 feature  Editor: dim markers, hide them off the cursor line [markdown,tui] (deps: yaks-649d,yaks-bc53)
+  [N] yaks-9531  p2 bug      Reference tokenizer absorbs trailing dot [links]
+  [N] yaks-9631  p2 feature  TUI overlay: shed-only yaks as dim rows, a copies: any|home drawer chip, and a two-shed conflict marker [ui,delta]
+  [N] yaks-9638  p1 task     Rename npm package to @j15r/yaks; point repo at joelgwebber/yaks [dist]
+  [N] yaks-9714  p2 task     Audit: code touch points for dropping the .yaks root and changing stored link forms [links,doks]
+  [N] yaks-9756  p2 idea     Design: checkout weight (LFS for originals, separate farm repos, partial clone) [git,doks]
+  [N] yaks-9786  p2 bug      TUI keeps writing after a sync pulls a farm on a newer schema [tui,git]
+  [N] yaks-9974  p2 task     Release v0.0.19 [release]
+  [N] yaks-a0a8  p2 task     Cut v0.0.8 release (tui.rs split, detail sticky header, toque SVG frames) [release]
+  [N] yaks-a2a4  p2 task     create command [rust] (deps: yaks-6b8c)
+  [N] yaks-a2c5  p2 task     TUI phase 5: one history of locations [tui] (deps: yaks-aac1,yaks-a25c)
+  [N] yaks-a2ca  p3 idea     Mine pstack for yaks eval/validation ideas [eval]
+  [N] yaks-a3a6  p3 feature  Make inbox a filter/view, not a modal toggle (unify with --needs) [ui,cli]
+  [N] yaks-a3d2  p3 task     Design pass: CLI affordances and skill/workflow changes for agents using shed discovery (before the UI) [cli,skills,delta,design]
+  [N] yaks-a3fc  p2 idea     Design: show a shed's commits so far (pushed branches plus a little yak data) [git,sheds,design] (deps: yaks-bdf9)
+  [N] yaks-a004  p3 feature  Unify "peek" across yaks + doks [tui]
+  [N] yaks-a4d8  p3 feature  Yaks changelog
+  [N] yaks-a5b5  p2 bug      Unfocused description in edit/create form loses word-wrapping [ui]
+  [N] yaks-a5f8  p1 task     Release 0.0.29: the farm as a knowledge store (schema 7) [release]
+  [N] yaks-a7eb  p3 feature  TUI herd badge (per-herd id colour) [ui]
+  [N] yaks-a09b  p3 feature  Rename attachment from TUI [ui]
+  [N] yaks-a11b  p2 feature  yaks bulk: filter-driven field mutation (dry-run-default) [cli]
+  [N] yaks-a25c  p2 task     TUI phase 6a: global query with its own chip, and the All view [tui] (deps: yaks-5d08,yaks-c354)
+  [N] yaks-a031  p3 feature  Rapid double-esc == Ctrl-C [ui]
+  [N] yaks-a036  p3 bug      Consistent copy behavior across yaks/docs [tui]
+  [N] yaks-a39e  p2 task     StyleEncoder abstraction + --style-encoding flag [tui,eval]
+  [N] yaks-a041  p2 feature  Regrow routes a recurring yak to the inbox (needs: agent|human) [cli]
+  [N] yaks-a49c  p4 task     attach / detach artifacts (clipboard PNG via arboard) [rust]
+  [N] yaks-a57c  p2 feature  yaks attach <dir>: attach a directory with its layout [cli,doks]
+  [N] yaks-a083  p4 task     Parity: review remaining overlays (E/L/X// /D/R/v) vs Python [rust,tui,parity]
+  [N] yaks-a99f  p2 task     Branch farms only: drop in-tree .yaks/ and pointer files; yaks.farm git config points a repo at another repo's farm; docs to examples [cli,docs,git]
+  [N] yaks-a211  p3 bug      Detail page height counts the sticky title row, so Tab can put the cursor one row below the viewport [ui]
+  [N] yaks-a221  p2 bug      Finish Node-24 bump: artifact actions still on Node 20 at v5 [dist,ci]
+  [N] yaks-a260  p1 feature  Bootstrap the farm worktree on first use: a repo with a yaks branch (local or origin/) but no worktree gets one at farm_home [cli,git]
+  [N] yaks-a398  p3 task     land.sh and coordinators: say when the repo is shallow (ancestry and merge-base answers are then lower bounds) [delta,skills]
+  [N] yaks-a412  p2 task     Skill updates from our decisions + how to VALIDATE skills [skills,agent]
+  [N] yaks-a838  p1 feature  Per-change commits: scoped commit per write, trailers, yaks undo, config commit: change|batch [git,doks]
+  [N] yaks-a870  p2 feature  Schema 5 migration: comment header blank line + non-image attachment links [markdown,cli]
+  [N] yaks-a879  p3 task     rollup (external source projection) [rust] (deps: yaks-6b8c)
+  [N] yaks-a893  p2 feature  Design: unify view and edit for the description and comments [tui]
+  [N] yaks-a894  p2 task     Reconstruct the yak SKILL (Rust/npm invocation + strengthened guidance) [skills]
+  [N] yaks-aa49  p3 feature  id to path resolution: yaks path [cli,git]
+  [N] yaks-aac1  p2 task     TUI phase 4: pane subjects; the viewer and image viewer leave Overlay [tui] (deps: yaks-5d08)
+  [N] yaks-aad3  p2 feature  yaks sheds: say how old the remote data is (upstream last changed, last fetch) [sheds,cli]
+  [N] yaks-aae6  p1 idea     Design: kinds of farm document, layout and addressing [design,doks]
+  [N] yaks-ab81  p2 task     Checkpoint notes verify the commit is pushed (runners lost work twice to local-only checkpoints) [agent,cli]
+  [N] yaks-abdc  p3 idea     Reconsider design for moving among tabs while in detail mode [tui]
+  [N] yaks-ac6a  p2 bug      Recurring datetimes keep their wall-clock time across DST; a farm time zone [cli]
+  [N] yaks-acc0  p2 feature  Schema 9 migration: new layout, canonical links, note format, README, stub marker [git,links] (deps: yaks-6ffd,yaks-f505,yaks-6c65,yaks-9f00,yaks-7729)
+  [N] yaks-ad6d  p2 feature  yaks sheds: list the current shed too (marked), and let changes/--shed/answer name it [cli,delta]
+  [N] yaks-ade2  p2 task     Release 0.0.20 [release]
+  [N] yaks-aec7  p3 bug      Navigation back skips current list view [tui]
+  [N] yaks-afb0  p3 bug      Tabbing through links in details always moves the selected link to the top line of the viewport
+  [N] yaks-afd0  p3 task     schema/migration gate parity [rust]
+  [N] yaks-affb  p3 feature  Copy dok path with `y` [doks,tui]
+  [N] yaks-b0b4  p2 bug      Edit source frontmatter in the create/edit form [ui]
+  [N] yaks-b1c7  p3 task     Encoding: delimited spans (word-preserving inline) [tui,eval]
+  [N] yaks-b1cc  p3 task     Split src/tui.rs monolith into a render/ module tree [meta,ui]
+  [N] yaks-b1e9  p3 feature  yaks init --mode branch [--branch <name>]: start a new farm on an orphan branch at farm_home [cli]
+  [N] yaks-b2e9  p2 bug      Accept --as on every write (dok new, source add, ...) or narrow the skill's 'global flag' claim [cli,skills,agent]
+  [N] yaks-b2ed  p3 task     Autocompletion UI infrastructure [tui]
+  [N] yaks-b3a0  p3 feature  edtui PR: ~ toggle case action [ui,edtui,upstream]
+  [N] yaks-b4d7  p3 bug      Direct links to doks, with no anchor, often jump to the bottom [tui]
+  [N] yaks-b4dc  p2 bug      discover: walk-up crosses the git top-level and finds another checkout's farm (Delta private mode) [cli,delta]
+  [N] yaks-b5a0  p2 task     Parallel development: finish and harden coordinator/worker skills + tooling (git worktrees, Delta) [agent,skills]
+  [N] yaks-b6a7  p3 feature  TUI: following a note link lands on its note [tui]
+  [N] yaks-b6a9  p2 feature  yaks status: what yak changes has git not got yet [cli,git]
+  [N] yaks-b8cd  p2 feature  Note metadata surface: kinds from commands, update --meta, JSON, TUI header, doctor drift [cli,ui]
+  [N] yaks-b32e  p1 task     Consider optimizations of the merged yak directory structure
+  [N] yaks-b46b  p2 bug      Farm bootstrap on a Delta cloud runner: create the worktree in the bare host instead of refusing [delta,cli]
+  [N] yaks-b47b  p3 bug      No default or explicit herd should error in `yaks create` [cli,herds]
+  [N] yaks-b048  p2 task     Rewrite the skills for one farm per machine: collapse the farm-mode and environment layers [skills] (deps: yaks-7bfd)
+  [N] yaks-b75b  p2 feature  request: hand a yak to an agent through the inbox (needs: agent without a prior ask) [cli,tui]
+  [N] yaks-b89d  p2 task     Format src/actor.rs and tests/commits.rs once so cargo fmt stops rewriting them [meta]
+  [N] yaks-b315  p3 task     Filtering + next/tangled/search/stats [rust] (deps: yaks-6b8c)
+  [N] yaks-b517  p3 idea     User feedback comments the agent can find reliably [agent]
+  [N] yaks-b569  p2 task     Skill yaks-scheduling and the edits to yaks, yaks-working, yaks-coordinating [skills] (deps: yaks-5e8d)
+  [N] yaks-b608  p2 bug      Filtering showing all yak states when herd is selected [tui]
+  [N] yaks-b716  p3 feature  Normal-mode j/k navigates between fields in single-line editors [ui,editing]
+  [N] yaks-bbda  p2 task     Flat farm, phase 4: remove the migration and the dual-layout read once every farm is migrated [cli] (deps: yaks-3a56)
+  [N] yaks-bbfe  p2 task     Modernize release CI: Node-24 actions + npm Trusted Publishing (OIDC) [dist,ci]
+  [N] yaks-bc4a  p2 feature  TUI draws an image wherever GitHub does: list items, quotes, pinned and host-URL images [tui,images,markdown]
+  [N] yaks-bc30  p2 task     Perf: cache rows() and the detail lines between input changes [tui,perf]
+  [N] yaks-bc53  p2 task     Shared markdown style palette for read pane + editor [markdown,tui]
+  [N] yaks-bc68  p2 bug      inbox must show every needs-blocked yak (status-independent); ask should guard finished yaks [cli]
+  [N] yaks-bca6  p2 task     Design: session notes in a farm (narrative plus references to yak notes) [design,doks]
+  [N] yaks-bcb8  p2 feature  Change lines: yaks shorn --change/--no-change, a kind: change note per yak [cli,skills]
+  [N] yaks-bcd4  p3 bug      TUI reload spends ~130 ms in git to refresh the farm chip (10 spawns per reload) [tui,perf]
+  [N] yaks-bcd7  p3 feature  Unknown tags: create and update say when a tag is not among the farm's known tags [cli]
+  [N] yaks-bce4  p2 task     Style/color parity pass: priority palette, subtle cursor highlight, id/type/label colors [rust,tui,parity]
+  [N] yaks-bd1d  p2 feature  yaks status: farm branch ahead/behind its upstream (no fetch), reusable sync-state for the TUI [git,cli]
+  [N] yaks-bd7e  p1 feature  yaks migrate --to-branch: move an in-tree committed farm onto an orphan yaks branch (the yaks-87a3 cutover as one command) [cli,git]
+  [N] yaks-bd9a  p3 feature  Skill update and validation [skills]
+  [N] yaks-bd59  p3 task     Make tags consistent across docs & yaks [tui]
+  [N] yaks-bdab  p3 feature  Commits phase 5: an inline diff in the commit view [tui,git] (deps: yaks-3f90)
+  [N] yaks-bdae  p2 feature  create --key <source-url> and list --source: find or create by source [cli]
+  [N] yaks-bdcb  p2 feature  yaks find: full-text search over pages, sources' extracted text and yaks [cli,doks]
+  [N] yaks-bdec  p1 task     Release 0.0.31: attachment-relative links, attach --no-link/--caption, inline images in text, svg inline [release]
+  [N] yaks-bdf9  p2 idea     Design: commit hashes in yaks, now that the farm has its own branch [git,design]
+  [N] yaks-be20  p2 bug      Links inside attachments: a sibling-relative link resolves to the yak's own attachments; attach without linking [links,cli]
+  [N] yaks-be32  p2 task     AGENTS.md/README/RELEASING: local builds via cargo install --path ., no personal env [docs]
+  [N] yaks-be65  p2 task     TUI phase 3a: row kinds (yak, document, shed); Wiki becomes a flat view of document rows [tui]
+  [N] yaks-bede  p3 bug      Links to /doks/(sessions|sources)/... don't seem to work. [tui]
+  [N] yaks-bf1b  p3 feature  Tag completion affordance for `L` shortcut, and the filter UI. [tui]
+  [N] yaks-bfb2  p3 task     release changelog: one web_url costs ~12 git calls; cache per-run remote facts so a 41-release CHANGELOG.md isn't 64 s [perf,release,links]
+  [N] yaks-c0ac  p2 feature  Checks: stale pages, uncited sources, broken links, conflict markers (yaks check) [cli,doks] (deps: yaks-101d,yaks-2c42)
+  [N] yaks-c0d9  p1 bug      Text blocks in details don't wrap properly [ui]
+  [N] yaks-c0df  p3 task     TUI slice 3a: App-Herd refactor + reload + bottom-line overlay + single-key mutations (S/P/T/X) [rust,phase2]
+  [N] yaks-c1f8  p2 feature  Sheds tab: a shed's detail lists outstanding yaks first and folds the landed ones (Enter expands) [ui,delta]
+  [N] yaks-c2c5  p2 feature  Fix up inter-yak reference rendering/linking [ui] (deps: yaks-0187)
+  [N] yaks-c2fc  p3 task     Upgrade/migrate guidance: upgrade recipe in skills and errors, agents ask before migrate, schema-bump order [skills,agent]
+  [N] yaks-c3b1  p2 feature  Per-repo context names the project's verification lever(s) [agent,config,eval]
+  [N] yaks-c3d0  p3 feature  Display links to source files directly in the TUI [tui] (deps: yaks-f505)
+  [N] yaks-c4b2  p2 task     Public/private herd patterns + skill/docs/CLI support [docs]
+  [N] yaks-c5bd  p2 feature  Links to one note of a yak [cli] (deps: yaks-bca6)
+  [N] yaks-c5d7  p3 task     Absolute document/image refs not resolving [tui]
+  [N] yaks-c7ba  p2 feature  Global search affordance [tui]
+  [N] yaks-c9eb  p3 feature  Need line selection / copy in yak detail pane
+  [N] yaks-c9ee  p2 feature  Read side: recency and activity queries (notes/changes since T) [cli]
+  [N] yaks-c14e  p3 bug      Filtering out 'shorn'... doesn't [tui]
+  [N] yaks-c019  p2 chore    Fix /doks/releases/v0.0.41.md's hero image: drop the @sha pin [release,images]
+  [N] yaks-c29a  p2 feature  yaks lanes: label each lane with who is working in it and on which yaks [cli,delta]
+  [N] yaks-c35f  p3 task     B (semantic state header) as an optional developer debug facility [tui,eval]
+  [N] yaks-c53a  p2 feature  Body content input beyond inline args: --description-file, stdin, and yaks edit [cli]
+  [N] yaks-c061  p3 feature  Answered questions are hard to find: no 'answered, pending agent pickup' surface [cli,ui]
+  [N] yaks-c69d  p3 feature  Farm min_version in config.yaml: an older yaks warns to upgrade [cli]
+  [N] yaks-c190  p4 chore    Tidy the Surveyor API sources in joel into one [doks] (deps: yaks-d19c)
+  [N] yaks-c215  p2 task     TUI phase 6b: one search register for every text subject [tui] (deps: yaks-aac1)
+  [N] yaks-c316  p3 task     Dok conventions: dated doks, a created date, and folder layout [doks,design]
+  [N] yaks-c354  p2 task     TUI phase 3b: Sheds becomes a tree view (actor roots, touched yaks as children) [tui] (deps: yaks-be65)
+  [N] yaks-c411  p3 task     Refresh yak skill + README for the current CLI surface [skills,docs]
+  [N] yaks-c635  p3 task     yaks sheds: find Delta sheds from refs/delta pins (alternates -> host repo -> pins -> sibling git dir's core.worktree), plus the host's git worktrees; drop the directory scans [cli,delta]
+  [N] yaks-c708  p2 feature  Release doks: yaks release dok <tag> writes doks/releases/<tag>.md with a generated changes block [cli,doks,release] (deps: yaks-045c)
+  [N] yaks-c725  p2 task     Smoke tests (assert_cmd) + in-repo hyperfine bench [rust]
+  [N] yaks-c733  p3 feature  Code blocks and tables: no-wrap, horizontal scroll [markdown,tui] (deps: yaks-649d)
+  [N] yaks-c913  p1 feature  Release CI: GitHub Actions workflow to build 5-platform binaries and publish @j15r/yaks to npm [dist,ci]
+  [N] yaks-c955  p2 bug      @rev links read LFS files: smudge the pointer so a pinned image shows [links,images,git]
+  [N] yaks-ca28  p1 task     Flat farm, phase 2: sheds read both layouts (base_farm, mixed-layout comparisons) [cli,delta] (deps: yaks-95be)
+  [N] yaks-ca57  p3 feature  Auto-complete for dok-links [doks,tui]
+  [N] yaks-ca59  p2 feature  Writers store links the host can follow: canonicalise on save, pinned farm links as host URLs [links,cli]
+  [N] yaks-cada  p2 task     Flush un-applied SOPs into coordinating-yaks + reconcile a412 [skills]
+  [N] yaks-cae0  p1 bug      yaks init still writes a fresh farm under .yaks/ (schema 10 in the pre-9 layout) [git,init]
+  [N] yaks-cb67  p3 task     Encoding: row-interleaved style grid [tui,eval]
+  [N] yaks-cc2a  p3 bug      Shed details renders read-only, unscrollable yaks list [tui,sheds]
+  [N] yaks-cc16  p2 task     TUI phase 1: notifications clear on the next key [tui]
+  [N] yaks-cc40  p2 task     Rename wiki pages to doks: the whole thing, one pass (schema 7) [cli,tui,doks]
+  [N] yaks-cc52  p3 bug      Following a link to a yak outside any pinned view shows the previous yak [ui]
+  [N] yaks-ccb1  p1 idea     Design: link grammar across farm, code and commits; yaks peek [links,doks]
+  [N] yaks-ccb9  p2 feature  Commits phase 3: a derived Code: row in the yak detail pane [tui,git] (deps: yaks-3f90)
+  [N] yaks-cdf9  p3 feature  edtui PR: x deletes into the clipboard [ui,edtui,upstream]
+  [N] yaks-ce5d  p2 feature  TUI: farm dirty/ahead/behind indicator + commit and sync keys [tui,git] (deps: yaks-e3b2)
+  [N] yaks-ce5e  p3 task     Make answer comments use the full comment editor [tui]
+  [N] yaks-cfa6  p3 task     shave takes hairy ancestors along (replacing the skills' 'and its parent if hairy') [cli]
+  [N] yaks-cff1  p3 chore    Guard: land skill is repo-local, never bundled [docs]
+  [N] yaks-d0b0  p3 bug      Yaks links from docs aren't followed [tui]
+  [N] yaks-d0e8  p2 feature  yaks archive / unarchive: move doks and sources into .archive/, unlinking them from live documents [doks,links,cli]
+  [N] yaks-d1bd  p2 task     yaks preflight: check that 'local' is the human's checkout before a push to main [cli,delta]
+  [N] yaks-d2bb  p3 task     Markdown editing improvements [markdown,rendering,tui]
+  [N] yaks-d2df  p3 bug      Rust implementation needs auto-refresh
+  [N] yaks-d3ad  p2 task     Remove git/Delta shed discovery: yaks discover, the activity log, yaks.shed.title [sheds,cli] (deps: yaks-da23)
+  [N] yaks-d3df  p1 task     Cut v0.0.41 [release]
+  [N] yaks-d4a7  p2 bug      preflight git-state fails on a farm branch's normal uncommitted state; check the farm is committed (or skip) instead of asking to git add [cli,git]
+  [N] yaks-d4d2  p2 feature  yaks verify: per-yak verify command + runner (automated evidence) [eval,cli]
+  [N] yaks-d4d3  p1 feature  No-yak-ids validation tool [eval]
+  [N] yaks-d4f2  p3 task     Parity: detail pane mirrors list operations (S/P/T/L/D/R/X/c/C/f/*, J/K, G) [rust,tui,parity]
+  [N] yaks-d6d3  p2 task     Write docs/ (overview + CLI + TUI + skills/workflows) [docs]
+  [N] yaks-d8c7  p2 feature  Markdown syntax coloring in the editor (local) [ui,edtui]
+  [N] yaks-d8e9  p3 bug      skills install --force can clobber the repo's own skills/ source [skills,cli]
+  [N] yaks-d13b  p3 task     Parity: create as a modal form (title/type/priority/labels/description) [rust,tui,parity]
+  [N] yaks-d19c  p3 task     source add: --text for converted text; no temp paths in provenance; HTML is not text [cli,doks]
+  [N] yaks-d26a  p2 task     Workflow: research guidance, checks and the first real farm (layer 4) [skills,doks]
+  [N] yaks-d64e  p2 task     Release v0.0.18 [release]
+  [N] yaks-d168  p2 feature  edtui PR: count prefixes (3j, 2dd, 5x) [ui,edtui,upstream]
+  [N] yaks-d236  p2 feature  yaks doctor --strict: evidence-before-shear predicate [cli]
+  [N] yaks-d416  p3 task     Parity: filter drawer as a top drawer with [x] checkboxes [rust,tui,parity]
+  [N] yaks-d487  p2 task     Agent testing interface: Eval runner + scoring + portable bundle + write-up [tui,eval]
+  [N] yaks-d695  p3 feature  Add pull-request(s) field to frontmatter [schema]
+  [N] yaks-d738  p2 bug      yaks lanes: show what a lane changed (vs merge-base) and how far behind it is, not a diff against this checkout [cli,delta]
+  [N] yaks-d741  p3 task     Research: DeltaDB (Zed/Delta) as a store or sync layer for yaks [research,delta,git]
+  [N] yaks-d794  p3 task     yaks path --all prints the farm root instead of every yak [cli,bug]
+  [N] yaks-d954  p2 task     Document yaks verify + docs-freshness rule in AGENTS.md [docs,cli]
+  [N] yaks-da00  p2 feature  CLI restructure: verbs on any document, grouped help, shared flag sets, one JSON contract [cli] (deps: yaks-23c9,yaks-362d)
+  [N] yaks-da5e  p2 feature  Allow markdown links to repo files / source [markdown,tui]
+  [N] yaks-da23  p2 task     Rebuild yaks sheds from note attribution: one row per actor [sheds,cli]
+  [N] yaks-da69  p1 feature  live_branch config: discovery resolves the live farm worktree; bare yaks path prints the farm root; brief Live mode [cli,sheds]
+  [N] yaks-daa4  p2 chore    Refresh every docshot: docs/assets SVGs drift from the current toque output [docs,tui]
+  [N] yaks-dafb  p4 task     TUI slice 6b-ii: view-manager picker (v) [rust,phase2]
+  [N] yaks-db07  p3 feature  Canned requests (tidy/summarize), markdown lint for run-on bodies, bulk --request [cli,markdown]
+  [N] yaks-db66  p2 feature  Images and files in doks and session notes: a sibling-directory convention [doks,design]
+  [N] yaks-dc7c  p3 bug      YAKS_DIR at a schema stub (<farm>/.yaks) gives schema advice; say it is not a farm root and name the real one [cli,skills]
+  [N] yaks-dc63  p2 task     Release 0.0.21 [release]
+  [N] yaks-dce6  p4 task     Prototype: lean LLM-parseable SVG for TUI docshots (classes + inheritance + coalesced rects + per-row text) [ui,docs]
+  [N] yaks-dcf7  p2 task     Release v0.0.24 [release]
+  [N] yaks-dd67  p3 task     Organize the docs around the CLI's functional groups [docs] (deps: yaks-da00)
+  [N] yaks-dd68  p3 task     Parity: list row format (id, type word, glyph, right-aligned labels) + blocked marker [rust,tui,parity]
+  [N] yaks-dd85  p3 task     Harden skills: require real-artifact validation + UI evidence before shear [skills,docs]
+  [N] yaks-ddff  p2 task     TUI slice 2: tree (ghost family) + collapse + paging + sparse chrome [rust,ui]
+  [N] yaks-de7a  p1 bug      Linux release binaries require glibc 2.39: a warning on every command on older hosts (cloud runners) [release]
+  [N] yaks-de85  p3 feature  Multi-select list items for bulk mutations [ui]
+  [N] yaks-deb9  p2 task     Read-only CLI + frontmatter parser (list/show/next) [rust]
+  [N] yaks-dedc  p3 task     Weird, duplicative structures in wiki sources [doks]
+  [N] yaks-df01  p3 task     Next/prev comment improvements [tui]
+  [N] yaks-df02  p1 task     Tighten skill guidance around completion notes & evidence [skills]
+  [N] yaks-df4e  p3 task     Docs, bundled skills and clap help for the new layout and links [docs,skills] (deps: yaks-acc0)
+  [N] yaks-df61  p2 task     Delta observation log: how threads, worktrees, clones and the farm interact [delta,agent]
+  [N] yaks-dfca  p2 task     Rename lane to shed everywhere (yaks lanes becomes yaks sheds, no alias) [cli,docs,skills]
+  [N] yaks-e1d1  p3 task     b1cc/7 Split impl App: key handlers + actions/commits [ui] (deps: yaks-74be)
+  [N] yaks-e2b6  p2 bug      migrate 10: links to a source's removed original file are left broken [links,doks]
+  [N] yaks-e3aa  p3 task     Document insta snapshot authoring + attach side-effects in yaks-working [meta,skills]
+  [N] yaks-e3b1  p3 idea     The --json shapes as a stated contract for harnesses [cli] (deps: yaks-671c,yaks-f30c)
+  [N] yaks-e3b2  p2 feature  yaks sync: commit, pull --rebase (with the merge driver), push the farm branch [git,cli] (deps: yaks-4a53)
+  [N] yaks-e4f5  p2 task     Research: Anthropic's agent-memory 'dreaming' and what it means for doks and lessons [doks,research]
+  [N] yaks-e5f9  p3 feature  Image zoom affordances [tui]
+  [N] yaks-e5fb  p2 feature  Port worker landing (land.sh) into the binary: yaks land <sha> [cli,git]
+  [N] yaks-e7ed  p3 feature  yaks show <id> --sheds: this checkout's copy, then one line per shed whose copy differs [cli,delta]
+  [N] yaks-e9bb  p2 task     Sheds: one baseline per shed, its fork point, from every viewer (drop the viewer-relative sync rule) [cli,delta]
+  [N] yaks-e9de  p2 feature  Readable markdown + detail/edit QoL [markdown,tui]
+  [N] yaks-e30d  p3 task     Render headings, rules, emphasis and strikethrough [markdown,tui] (deps: yaks-649d,yaks-bc53)
+  [N] yaks-e39c  p3 feature  yaks changes <shed>: what one shed created, moved and noted since it forked, per yak, with actors [cli,delta]
+  [N] yaks-e052  p3 feature  Notes on doks: the note log as a capability any kind can switch on [doks]
+  [N] yaks-e58f  p2 feature  Session review mechanics: list unreviewed session notes, stamp promoted: [cli,doks] (deps: yaks-17f5)
+  [N] yaks-e61e  p1 bug      TUI startup is quadratic in farm size (10k yaks: seconds; 50k: up to a minute) [tui,perf]
+  [N] yaks-e83f  p2 idea     Design: one file holds a source's text and its provenance (retire the duplicate extracted.md) [doks,design]
+  [N] yaks-e87e  p3 idea     Spike: human-in-the-loop questions from Delta workers [agent,delta]
+  [N] yaks-e92e  p2 bug      sheds landed: an edit the reference made after the fork is not the shed's unlanded edit (three-way) [cli,delta]
+  [N] yaks-e233  p3 bug      Shipped skills use a non-spec frontmatter key (activation:), breaking portability [skills]
+  [N] yaks-e387  p2 task     Images and links resolve the same in the TUI and on GitHub [links,images,tui]
+  [N] yaks-e532  p1 task     Unify skills install [skills]
+  [N] yaks-e545  p2 feature  yaks lanes: CLI and data layer for sibling checkouts (git worktrees and Delta clones) [cli,delta]
+  [N] yaks-e741  p2 task     Core ops facade (Herd): thin CLI over reusable core (TUI/plugin prep) [rust,ui]
+  [N] yaks-e853  p3 bug      [/] selection of links in details should scroll horizontally into view when necessary [tui]
+  [N] yaks-e985  p3 chore    Ignore stray root package.json/package-lock.json from a bare npm install [npm]
+  [N] yaks-ea13  p3 task     Markdown rendering improvements [markdown,rendering,tui]
+  [N] yaks-eafd  p1 bug      migrate test assumes an actor resolves; fails on CI with no git identity (blocked v0.0.43 release) [tests,release]
+  [N] yaks-eb66  p3 feature  Optional attribution on updates (--as actor), ownership-free [agent]
+  [N] yaks-ebb2  p2 feature  TUI: a Wiki tab listing pages and sources, with rendered page view [tui,doks] (deps: yaks-9af0,yaks-84e0)
+  [N] yaks-ebd0  p1 task     Copying to clipboard fails silently on linux [linux]
+  [N] yaks-ecdf  p3 feature  Summarize yak notes much like we do agent conversations [skills]
+  [N] yaks-ed5e  p3 feature  yaks sheds: show a shed as landed when its farm changes are all already in this checkout's farm [cli,delta]
+  [N] yaks-ed6d  p2 feature  TUI overlay: shed badges on yak rows and a Sheds section in the yak detail [ui,delta]
+  [N] yaks-ee0a  p2 task     CLI affordances for sheds and threads: what a human and an agent need to ask and do across checkouts [cli,design]
+  [N] yaks-eeba  p3 feature  Render preserved unknown frontmatter fields in TUI detail [ui]
+  [N] yaks-eee7  p3 task     docs follow-ups: family-scope h key + herd/tracker mapping [docs]
+  [N] yaks-ef3b  p2 feature  Run-on filter: yaks whose markdown has lines that join into one paragraph [cli,markdown]
+  [N] yaks-ef11  p1 task     De novo repo: rewrite README/docs as the canonical yaks, remove port framing + python/perf cruft [docs]
+  [N] yaks-ef82  p3 feature  Human-friendly timestamp rendering
+  [N] yaks-efa9  p2 bug      Single-line editors don't have a vi mode
+  [N] yaks-efc0  p3 task     Indent shed contents a bit [sheds,tui]
+  [N] yaks-f0db  p2 feature  TUI: auto-sync the farm on an interval [tui,doks]
+  [N] yaks-f1e6  p3 idea     Sheds view: More like list/tree views [tui]
+  [N] yaks-f2aa  p1 bug      Pasting into description *very* slow [ui]
+  [N] yaks-f2cf  p4 task     Detail pane: emoji status glyphs in deps/blocks/parent/children (match list) [rust,tui,parity]
+  [N] yaks-f04d  p3 feature  Known labels in configuration [config,labels]
+  [N] yaks-f4ea  p3 feature  YAKS_THREAD: a harness-neutral thread id for moves and session notes [cli,doks]
+  [N] yaks-f5e3  p3 feature  Color yak herds differently so they stand out [herds,tui]
+  [N] yaks-f6ac  p4 task     TUI slice 5b: detail-pane incremental search [rust,phase2]
+  [N] yaks-f6f8  p3 task     a3a6 PREP: add needs predicate to FilterSpec + matches (coordinator prep commit) [cli]
+  [N] yaks-f6ff  p3 task     Skills pass: wire sheds/changes/inbox --sheds/show --sheds/answer @shed into the coordinating and working skills [skills]
+  [N] yaks-f009  p2 feature  Commits phase 4: writers emit host commit links; yaks update --commit [cli,git] (deps: yaks-274c)
+  [N] yaks-f30c  p2 feature  CLI slice B: verbs take any address; attachment list/rename/promote for every kind [cli]
+  [N] yaks-f49c  p3 task     Probe: a worker's clone, remotes and sibling visibility on a shared-thread machine [delta,agent]
+  [N] yaks-f67e  p2 bug      Fix: markdown link URL target swallows the closing paren [markdown,tui]
+  [N] yaks-f81a  p3 feature  a3a6 CLI: --needs filter flag; inbox = list --needs sugar [cli]
+  [N] yaks-f85f  p3 task     Final docs review pass [docs]
+  [N] yaks-f93a  p3 feature  Starred doks [doks,tui]
+  [N] yaks-f207  p3 bug      Changing priority (or anything that causes a list resort) in detail mode doesn't update selection [ui]
+  [N] yaks-f301  p1 task     Core: the farm data layer (layer 2) [doks]
+  [N] yaks-f313  p3 feature  Some way for agents to get notified of available answers [cli,agent]
+  [N] yaks-f347  p3 feature  yaks answer <id>@<shed>: answer an ask in another shed's copy (the one cross-shed write) [cli,delta]
+  [N] yaks-f433  p3 bug      Yak editing: Crash when shift-tab'ing from description back to labels [bug,ui]
+  [N] yaks-f505  p2 feature  Link resolver and hosting layer: locate.rs, hosting.rs, yaks url [links,cli]
+  [N] yaks-f561  p2 feature  TUI: a Due tab and an overdue chip [tui]
+  [N] yaks-f677  p2 task     Starred TUI batch (2026-11-03): doc links, cursor/nav, filters, sheds, keys [tui]
+  [N] yaks-f800  p2 task     Trim docs/cli.md: short table rows, detail in sections below [docs]
+  [N] yaks-f814  p2 feature  Evidence contract per yak: acceptance criteria set at claim [eval,skills]
+  [N] yaks-f853  p2 feature  request --kind tidy|summarize and bulk --request [cli]
+  [N] yaks-faf2  p3 idea     Ease visual review of attached SVGs (SVG->PNG render helper) [meta]
+  [N] yaks-faf5  p3 task     Yak detail rendering / editing improvements [rendering,editing,tui]
+  [N] yaks-fb15  p3 feature  source list: show part-of and citation status [cli,doks]
+  [N] yaks-fbb0  p2 task     TUI phase 2: a command table for keys; help and hint generated from it [tui]
+  [N] yaks-fc9e  p2 feature  Improved detail cursor/link handling [tui]
+  [N] yaks-fc85  p2 feature  Vi editing ergonomics [ui]
+  [N] yaks-fcdc  p2 feature  Tools an agent layer needs on top of a farm [cli,doks]
+  [N] yaks-fd5e  p3 feature  Pinned yak detail header [ui]
+  [N] yaks-fd7a  p3 bug      attach writes links with unencoded spaces, which markdown does not parse [markdown,doks]
+  [N] yaks-fe00  p3 bug      Dead status is a dead-end in the TUI: drawer offers it but views load include_dead=false [ui]
+  [N] yaks-fe4f  p3 task     Add :q and :wq affordances for vim-friendliness [ui]
+  [N] yaks-fe9b  p2 feature  TUI: one row type, one pane shell, one field renderer and tag style; mixed All list [tui] (deps: yaks-8fb0,yaks-362d)
+  [N] yaks-fe19  p3 feature  Rename attachment [cli,ui]
+  [N] yaks-ff4c  p3 task     Remove import-hearth [doks]
+  [N] yaks-ffa5  p3 feature  TUI auto-attributes comments to the current actor [ui] (deps: yaks-1603,yaks-1edb)
+  [N] yaks-ffae  p3 task     Parity: M adds a comment (timestamped note) to a yak [rust,tui,parity]

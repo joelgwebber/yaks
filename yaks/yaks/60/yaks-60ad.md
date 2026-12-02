@@ -184,3 +184,5 @@ Decision: the TUI's key and meta column widths come from the view's rows before 
 Progress (rows-1): TUI renderer `src/tui/row.rs` in; `render::list_item`, `due_chip`, `doks_tab::{entry_row, DocCols, place_item, dir_item, pad}` and the picker's row loop (and `Candidate::status`) deleted. Frames attached (All mixed, Doks tree, long sources). First gate run: 34 failures, all expected snapshot re-layouts plus two wrong expectations in my own column tests; snapshots reviewed and accepted, full suite re-running.
 
 Decision: the TUI's picker draws the same row (key, meta, title, tags, badges); find-references' relation is a `Note` badge (`[body:L1]`) at the right rather than a yellow chip before the title. Rejected: keeping the chip inline (a second row format, the one this yak removes).
+
+[before-list](yaks-60ad/before-list.txt "CLI before (base 21318005, piped): list")
