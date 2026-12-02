@@ -215,3 +215,26 @@ Joel tested batches 1 and 2 locally (2026-12-02): "looking good". Clicks work in
 *sched-1*
 
 Batch 3 landed on `main` (`477857b8..8fc771d7`, which also carries [yaks-06b1](/yaks/yaks/06/yaks-06b1.md)'s `mv` fix) and is installed. [yaks-abdc](/yaks/yaks/ab/yaks-abdc.md) (`tabs-1`, sonnet) landed as `a7b397cc`; [yaks-9c3e](/yaks/yaks/9c/yaks-9c3e.md) (`arrange-1`, opus) as `8fc771d7`. Full gate 1866 passed, 0 failed. Lines in batch 3 outside tests: +779 net (generic tree, group and CLI arrangement code). The old tree builder, the Sheds focus rule, cursor restore and the flat Doks path are deleted.
+
+#### 2026-12-02T21:18:52Z
+
+*sched-1*
+
+Batches 1–3 pushed to `origin/main` (`477857b8..8fc771d7`) with Joel's go-ahead (2026-12-02: "love seeing these hierarchical views in the doks and sheds. The tab navigation is nice too").
+
+Batch 4 (yakherd `nav-design`), base `21318005`. That is `8fc771d7` plus the yakherd's [yaks-c4a8](/yaks/yaks/c4/yaks-c4a8.md) natural key and title sort; it is unpushed and goes out with this batch's gate.
+
+- `pin-1` → [yaks-a14b](/yaks/yaks/a1/yaks-a14b.md) + [yaks-3a2a](/yaks/yaks/3a/yaks-3a2a.md): Starred becomes Pinned (📌), and the pane header shows the marker (claude-sonnet-5-5). Thread `ksQQBZrtk39kTSCys8m9fFvH2ZLOAJLjZpIBxBCA0aLJyrhJPreUvVwLftHG`.
+- `widen-1` → [yaks-728e](/yaks/yaks/72/yaks-728e.md): `s` widens a search to All as a tree (claude-sonnet-5-5). Thread `ksQQBZrtk39kTSCys8m9fFvH2ZLOAJLoBJIBxBCA0aLJyrhJPreUvVwLftHG`.
+- `rows-1` → [yaks-60ad](/yaks/yaks/60/yaks-60ad.md): one row renderer for every kind, in the CLI and the TUI (claude-opus-5-5: shared rendering and truncation judgement). Thread `ksQQBZrtk39kTSCys8m9fFvH2ZLOAJLriZIBxBCA0aLJyrhJPreUvVwLftHG`.
+- `due-1` → [yaks-bdfb](/yaks/yaks/bd/yaks-bdfb.md): Due shows upcoming regrows, dimmed (claude-sonnet-5-5). Thread `ksQQBZrtk39kTSCys8m9fFvH2ZLOAJLvnpIBxBCA0aLJyrhJPreUvVwLftHG`.
+
+Asked Joel: [yaks-32d1](/yaks/yaks/32/yaks-32d1.md) (highlight instead of hide: which key narrows, and the default mode).
+
+Left after this batch:
+
+- [yaks-0fa8](/yaks/yaks/0f/yaks-0fa8.md): source hierarchy and a directory summary pane.
+- [yaks-c2db](/yaks/yaks/c2/yaks-c2db.md): named views in the CLI.
+- [yaks-befd](/yaks/yaks/be/yaks-befd.md): the property editor.
+- [yaks-6905](/yaks/yaks/69/yaks-6905.md): the decision record, shearable once [yaks-32d1](/yaks/yaks/32/yaks-32d1.md) lands.
+- [yaks-2e3d](/yaks/yaks/2e/yaks-2e3d.md): toque mouse actions.
