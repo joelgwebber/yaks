@@ -69,3 +69,14 @@ Evidence:
 - CLI `list`, `list --kind dok` and `next` before and after;
 - snapshots named;
 - gate and fmt.
+
+#### 2026-12-02T21:18:46Z
+
+*rows-1*
+
+Started (rows-1).
+
+- `date -u`: Wed Dec  2 21:18:29 UTC 2026
+- yak file: `/Users/joel/.local/share/yaks/farms/yaks-539d3edb/yaks/yaks/60/yaks-60ad.md`
+- top-level: `/Users/joel/src/yaks/.delta/worktrees/hden8ec4s21n/yaks`
+- base commit: `21318005`
