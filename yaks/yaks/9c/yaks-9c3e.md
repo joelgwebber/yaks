@@ -136,3 +136,14 @@ Rejected:
 
 - Keeping each shed's yaks in `Shed::rows` order. That needs a per-group comparator outside the lens.
 - Listing a shed with no yaks in this farm. The claim says empty sheds hide. `sheds_tab::tests::a_yak_the_farm_lacks_is_not_listed` and `tab_count_is_sheds_wanting_a_look` are updated to that rule.
+
+#### 2026-12-02T18:51:52Z
+
+*arrange-1*
+
+Decision: a directory in a tree of documents is a row, `tree::Item::Dir(&'static str)` (`Loc::Dir`, `Key::farm(path)`, collapse key `dir:<path>`, `RowKind::Doc`). Directory paths are interned (`lens::intern`), as group header labels are. Enter opens the existing directory view, and `y` copies the path. Directory rows are never counted. A view opens on its first yak or document, past headers and directories. The Doks' `h`/`l`/Space/`F` are bound for `RowKind::Doc`, so the keymap tests that pinned "`h`/`l` do nothing on a dok row" now pin `TreeLeft`/`TreeRight`.
+
+Rejected:
+
+- An owned `String` in `Item`. `Item` is `Copy` and every row builder relies on that.
+- Rendering directories as decoration outside the rows. Cursor, collapse and mouse hit-testing all index rows (the same reason as the Inbox header decision in yaks-41de).
