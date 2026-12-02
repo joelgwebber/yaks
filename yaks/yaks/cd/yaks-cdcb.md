@@ -196,3 +196,16 @@ Gate on the combined tree: `cargo test --workspace`, 1847 passed and 0 failed; `
 Lines in `src/` since `v0.0.43`, outside tests and `lens.rs`: +1987/−1042. The view-key branches went from 26 to 1. The large deletions are expected in [yaks-9c3e](/yaks/yaks/9c/yaks-9c3e.md), when Sheds and Doks move onto the shared tree.
 
 Joel's local test is next, then a release when he says so.
+
+#### 2026-12-02T17:11:46Z
+
+*sched-1*
+
+Batch 3 (yakherd `nav-design`), base `477857b8` (Joel's `origin/main`, which adds his `yaks-eafd` test fix to batches 1 and 2):
+
+- `arrange-1` → [yaks-9c3e](/yaks/yaks/9c/yaks-9c3e.md), phase B: document trees, Sheds as `Group(actor, Tree)`, CLI `--tree`/`--family`/`--group` (claude-opus-5-5: it reshapes the shared row builders). Thread `ksQQBZrtk39kTSCys8m9fFvH2ZLOAJCJO5IBxBCA0aLJyrhJPreUvVwLftHG`.
+- `tabs-1` → [yaks-abdc](/yaks/yaks/ab/yaks-abdc.md): with the pane open, tab switching follows the subject (claude-sonnet-5-5). Thread `ksQQBZrtk39kTSCys8m9fFvH2ZLOAJCLCpIBxBCA0aLJyrhJPreUvVwLftHG`.
+
+Joel tested batches 1 and 2 locally (2026-12-02): "looking good". Clicks work in a real terminal, and the new `list` order is fine. The release waits.
+
+[yaks-a14b](/yaks/yaks/a1/yaks-a14b.md) (Pinned) has an open ask: "pinned" already means a tabbed view and a commit-pinned link.
