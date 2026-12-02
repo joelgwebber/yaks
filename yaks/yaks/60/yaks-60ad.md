@@ -80,3 +80,15 @@ Started (rows-1).
 - yak file: `/Users/joel/.local/share/yaks/farms/yaks-539d3edb/yaks/yaks/60/yaks-60ad.md`
 - top-level: `/Users/joel/src/yaks/.delta/worktrees/hden8ec4s21n/yaks`
 - base commit: `21318005`
+
+#### 2026-12-02T22:19:23Z
+
+*rows-1*
+
+Survey (rows-1). The renderers this replaces, at base `21318005`:
+
+- TUI: `render::list_item` (yaks, 172 lines), `doks_tab::entry_row` + `DocCols` (documents), `doks_tab::place_item` (Starred places), the `#` picker's row loop in `fuzzy::render_fuzzy_results`.
+- CLI: `fmt_row`, `fmt_plain_row` (`next`), `tangled`'s inline `(waiting on: …)` row, `render_mixed`'s document rows, `render_arranged`'s document rows, `print_dok_rows`; `recur::due_mark` only feeds them.
+- `pin-1`'s pin badge constant is not at my base: the star is `"\u{2b50}"` literal in four places. I define `columns::PIN_BADGE` in the column model; `pin-1` can point its constant at it (or the reverse) when landing.
+
+Plan: a library module `src/columns.rs` (key, meta, title, tags, badges; display keys; middle cut; key width; the CLI renderer), and one TUI renderer in a new `src/tui/row.rs`, so the edit to `render.rs`/`doks_tab.rs`/`fuzzy.rs` is mostly deletion (less to collide with `widen-1`, `due-1`).
