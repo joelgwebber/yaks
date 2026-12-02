@@ -70,3 +70,15 @@ Start (widen-1).
 - base commit: `213180052fcdd176ef44bcb7785d0c6300d0451e`
 
 Read the claim note and design §4. Nothing undecided so far; `s` is unbound in every context of `BINDINGS`.
+
+#### 2026-12-02T21:59:21Z
+
+*widen-1*
+
+Decision: the Tree on All is `App.widened: Option<view::View>`, a copy of All with `Arrange::Tree` and family `lone`, read by `App::active_view`; `App.views` is never touched.
+
+- `active_view()` returns it only while its key is the saved active view's key. `set_view` clears it, so `Tab`, the picker and a click on a tab all land on the saved flat All.
+- A `history::Location` carries `widened: bool`; `restore` rebuilds it, so `o`/`i` return to the tree.
+- Rejected: writing the Tree into the saved All view. `Tab` back would show a tree, and `persist_views` would save it.
+- Rejected: a separate `arrange` override map like `family_scope`. It would persist across `Tab` (the opposite of the claim) and needs a second cache key.
+- No change to `view_rows`: the memo key already holds the lens, so the override gets its own cache entries.
