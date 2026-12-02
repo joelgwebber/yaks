@@ -104,6 +104,12 @@ pub(super) struct RowsCache {
 /// the inputs of that view's rows are unchanged ([`RowsKey`]).
 pub(super) type CountCache = HashMap<String, (RowsKey, usize)>;
 
+/// A view's memoized keys, by view key (yaks-abdc): the [`tree::Key`] of every
+/// row it lists but its ghosts, valid while the inputs of its rows are
+/// unchanged ([`RowsKey`]). Asked per tab on every frame while a pane is open,
+/// to dim the views that do not hold the pane's subject.
+pub(super) type HeldCache = HashMap<String, (RowsKey, Rc<HashSet<tree::Key>>)>;
+
 /// Everything `App::build_dlines` reads besides the rows key: which yak is
 /// selected, the layout width, the in-place editor's slot and the clock.
 #[derive(PartialEq)]
@@ -289,6 +295,45 @@ impl App {
         n
     }
 
+    /// Whether view `v` lists `key` (a ghost, dimmed context, is not a
+    /// listing): the test behind the tab strip's dimming and `}`/`{` with a
+    /// pane open. Collapsed rows count, as in a tab's count.
+    pub(super) fn view_holds(&self, v: &view::View, key: &tree::Key) -> bool {
+        self.held_keys(v).contains(key)
+    }
+
+    /// The keys of view `v`'s rows ([`HeldCache`]). Under `cfg(test)` every
+    /// hit is checked against a fresh build.
+    fn held_keys(&self, v: &view::View) -> Rc<HashSet<tree::Key>> {
+        let filter = self.filter_of(v);
+        if let Some((key, set)) = self.held_cache.borrow().get(&v.key) {
+            if key.is_current(self, v, filter) {
+                #[cfg(test)]
+                assert_eq!(
+                    **set,
+                    self.build_held_keys(v),
+                    "stale held keys for {}",
+                    v.key
+                );
+                return set.clone();
+            }
+        }
+        let set = Rc::new(self.build_held_keys(v));
+        self.held_cache.borrow_mut().insert(
+            v.key.clone(),
+            (RowsKey::of_view(self, v, filter), set.clone()),
+        );
+        set
+    }
+
+    fn build_held_keys(&self, v: &view::View) -> HashSet<tree::Key> {
+        self.view_rows(v, self.filter_of(v))
+            .iter()
+            .filter(|r| !r.ghost && !matches!(r.item, tree::Item::Header(_)))
+            .map(|r| r.item.key())
+            .collect()
+    }
+
     fn build_cached_rows(&self) -> Vec<CachedRow> {
         self.build_rows()
             .into_iter()
@@ -410,5 +455,9 @@ mod bench {
         handle_key(&mut app, KeyEvent::new(KeyCode::Esc, KeyModifiers::NONE));
         handle_key(&mut app, KeyEvent::new(KeyCode::Esc, KeyModifiers::NONE));
         time("All tab: Enter (detail)", &mut app, &['\n']);
+        // The tab strip asks every tab whether it holds the pane's subject on
+        // every frame while the pane is open (yaks-abdc).
+        time("pane open: j (detail line)", &mut app, &['j'; 60]);
+        time("pane open: } then {", &mut app, &['}', '{', '}', '{']);
     }
 }

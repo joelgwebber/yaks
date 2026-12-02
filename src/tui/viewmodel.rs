@@ -448,54 +448,142 @@ impl App {
     }
 
     /// Cycle through the pinned views (the visible tabs) only: a jump. With
-    /// the pane open (a yak's detail, a shed, a dok, an image) it stays open,
-    /// on the new view's selected row, as `J`/`K` step rows with it open
-    /// (yaks-7c6e); an empty new view leaves the list.
+    /// the list focused it is a plain view switch. With the pane open (a yak's
+    /// detail, a shed, a dok, an image) the pane keeps its subject and the
+    /// tabs follow it instead ([`App::follow_pane_to_tab`], yaks-abdc).
     pub(crate) fn switch_tab(&mut self, delta: i32) {
         let pinned = self.pinned_indices();
         if pinned.is_empty() {
             return;
         }
+        if self.focus == Focus::Detail {
+            return self.follow_pane_to_tab(&pinned, delta);
+        }
         let cur = pinned.iter().position(|&i| i == self.view).unwrap_or(0);
         let n = pinned.len() as i32;
         let next = pinned[(((cur as i32 + delta) % n + n) % n) as usize];
-        let pane_open = self.focus == Focus::Detail;
+        self.jump_view(next);
+    }
+
+    /// What the open pane is about, by its [`tree::Key`]: the dok, file or
+    /// image in the viewer (a range of it is still it), else the shed or yak
+    /// the detail shows. `None` with the list focused.
+    pub(crate) fn pane_key(&self) -> Option<tree::Key> {
+        if self.focus != Focus::Detail {
+            return None;
+        }
+        if let Some(DocPane { view, .. }) = &self.doc {
+            use crate::links::Link;
+            let mut link = self.doc_link(view)?;
+            if let Link::Farm { anchor, .. }
+            | Link::Code { anchor, .. }
+            | Link::Attachment { anchor, .. } = &mut link
+            {
+                *anchor = None;
+            }
+            return crate::links::dest(&link).map(tree::Key::Dest);
+        }
+        if let Some(s) = self.selected_shed() {
+            return Some(tree::Key::Shed(s.name.clone()));
+        }
+        self.selected().map(|t| tree::Item::Yak(t).key())
+    }
+
+    /// `}`/`{` with the pane open: go to the next (previous) pinned view whose
+    /// rows hold the pane's subject, put the cursor on it there and leave the
+    /// pane as it is, one jump. A view without it is skipped (and drawn dimmed
+    /// in the tab strip); when no other view has it, nothing moves.
+    fn follow_pane_to_tab(&mut self, pinned: &[usize], delta: i32) {
+        let Some(subject) = self.pane_key() else {
+            self.notification = Some("nothing in the pane to follow".into());
+            return;
+        };
+        let n = pinned.len() as i32;
+        // An active view that is not pinned has no place in the strip: start
+        // before the first tab going forward, after the last going back.
+        let from = match pinned.iter().position(|&i| i == self.view) {
+            Some(p) => p as i32,
+            None if delta > 0 => -1,
+            None => 0,
+        };
+        let target = (1..=n)
+            .map(|s| pinned[(from + s * delta).rem_euclid(n) as usize])
+            .find(|&i| i != self.view && self.view_holds(&self.views[i], &subject));
+        let Some(target) = target else {
+            self.notification = Some(format!("no other view has {}", subject.label()));
+            return;
+        };
         self.jump(|app| {
-            app.set_view(next);
-            if pane_open {
-                app.show_selected_row_in_pane();
+            // `set_view` closes the pane: take its state out and put it back.
+            let (doc, detail) = (app.doc.take(), std::mem::take(&mut app.detail));
+            let (pane_yak, focus) = (app.pane_yak.take(), app.focus);
+            app.set_view(target);
+            let landed = app.put_cursor_on(&subject);
+            app.doc = doc;
+            app.detail = detail;
+            app.focus = focus;
+            if landed {
+                // The subject is the cursor's row now, so a yak is no longer
+                // the pane's own, and a dok closes to its row in the list.
+                if let Some(d) = &mut app.doc {
+                    d.from = Focus::List;
+                }
+            } else {
+                app.pane_yak = pane_yak;
             }
         });
     }
 
-    /// Put the pane on the selected row, from its top: a yak's or a shed's
-    /// detail, or a dok in the viewer. Nothing on an empty list.
-    fn show_selected_row_in_pane(&mut self) {
-        match self.selected_row() {
-            Some(tree::Item::Yak(_) | tree::Item::Shed(_)) => {
-                self.focus = Focus::Detail;
-                self.pane_yak = None;
-                self.detail.to_top();
+    /// Put the cursor on the first row of the active view that is `key`,
+    /// opening whatever hides it (collapsed ancestors, a collapsed shed).
+    /// False, the cursor where it was, when no row is.
+    fn put_cursor_on(&mut self, key: &tree::Key) -> bool {
+        let at = |app: &App| {
+            let rows = app.cached_rows();
+            rows.iter()
+                .position(|r| !r.ghost && app.resolve_item(r.loc).key() == *key)
+        };
+        if at(self).is_none() {
+            self.expand_around(key);
+        }
+        match at(self) {
+            Some(i) => {
+                self.cursor = i;
+                true
             }
-            Some(tree::Item::Doc(e)) => {
-                let path = e.path.clone();
-                match self.read_farm_doc(&path, None) {
-                    Ok(v) => {
-                        self.show_doc(DocView::Text(v));
-                    }
-                    Err(msg) => self.notification = Some(msg),
-                }
-            }
-            Some(tree::Item::Place(dest)) => {
-                let place = self.place_of_dest(dest);
-                match self.read_place(&place) {
-                    Ok(v) => {
-                        self.show_doc(v);
-                    }
-                    Err(msg) => self.notification = Some(msg),
-                }
-            }
-            Some(tree::Item::Header(_)) | None => {}
+            None => false,
+        }
+    }
+
+    /// Open what keeps the row `key` out of the active view's visible rows: a
+    /// yak's collapsed ancestors, and the collapsed shed it is listed under.
+    fn expand_around(&mut self, key: &tree::Key) {
+        if let Some(id) = key.yak_id() {
+            self.expand_ancestors(id);
+        }
+        if self.scope() != Scope::Sheds {
+            return;
+        }
+        let rows = self.view_rows(self.active_view(), &self.filter);
+        let shed = rows
+            .iter()
+            .position(|r| !r.ghost && r.item.key() == *key)
+            .and_then(|i| {
+                rows[..i].iter().rev().find_map(|r| match r.item {
+                    tree::Item::Shed(s) => Some((s.name.clone(), s.quiet())),
+                    _ => None,
+                })
+            });
+        drop(rows);
+        let Some((name, quiet)) = shed else { return };
+        // A quiet shed starts collapsed: its key in the set means open.
+        let changed = if quiet {
+            self.collapsed.insert(tree::shed_open_key(&name))
+        } else {
+            self.collapsed.remove(&tree::shed_collapse_key(&name))
+        };
+        if changed {
+            self.save_ui_state();
         }
     }
 

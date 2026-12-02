@@ -6659,7 +6659,7 @@ fn esc_from_a_dok_opened_from_a_yak_detail_returns_to_that_detail() {
 #[test]
 fn switching_view_or_moving_to_another_row_closes_the_dok() {
     let (_dir, mut app) = viewer_on_linked_notes();
-    app.switch_tab(1);
+    app.jump_view(1);
     assert!(app.doc.is_none(), "a view switch closes the dok");
     assert_eq!(app.focus, Focus::List);
     let (_dir, mut app) = viewer_on_linked_notes();
@@ -8674,47 +8674,43 @@ mod keys {
     }
 
     #[test]
-    fn in_the_pane_a_brace_keeps_it_open_on_the_new_views_selected_row() {
+    fn in_the_pane_a_brace_follows_the_yak_to_the_next_view_that_lists_it() {
+        // yaks-abdc: the pane keeps its yak; views without it are skipped.
         let mut app = sample();
         enter_key(&mut app);
         assert_eq!(app.selected_id().as_deref(), Some("a0"));
         press(&mut app, "}");
-        assert!(app.active_view().name.contains("Shaving"));
+        // Shaving and Shorn list no a0; All does.
+        assert!(app.active_view().name.contains("All"));
         assert_eq!(app.focus, Focus::Detail, "the pane stays open");
-        assert_eq!(
-            app.selected_id().as_deref(),
-            Some("b0"),
-            "on the new view's row"
-        );
-        assert!(draw(&app, 100, 14).contains("Root B shaving"));
-        // o goes back to where it was: one jump.
+        assert_eq!(app.selected_id().as_deref(), Some("a0"), "the same yak");
+        assert!(draw(&app, 100, 14).contains("Root A"));
         press(&mut app, "{");
+        assert!(app.active_view().name.contains("Hairy"));
         assert_eq!(app.focus, Focus::Detail);
         assert_eq!(app.selected_id().as_deref(), Some("a0"));
-        // An empty view has nothing to show: the focus returns to the list.
-        press(&mut app, "}}}}"); // Shaving, Shorn, All, Starred (empty)
-        assert!(
-            app.active_view().name.contains("Starred"),
-            "{}",
-            app.active_view().name
-        );
-        assert_eq!(app.focus, Focus::List);
     }
 
     #[test]
-    fn in_a_viewer_braces_close_it_and_open_the_new_views_row() {
+    fn in_a_viewer_braces_stay_put_when_no_other_view_lists_the_file() {
         let (_dir, mut app) = viewer_on_linked_notes();
         assert!(app.attach().is_some());
         press(&mut app, "}");
-        assert!(
-            app.attach().is_none(),
-            "the viewer's dok is not this view's"
+        assert!(app.attach().is_some(), "the viewer stays open");
+        assert!(app.active_view().name.contains("Hairy"));
+        assert_eq!(
+            app.notification.as_deref(),
+            Some("no other view has t0/notes.md")
         );
-        assert!(app.active_view().name.contains("Shaving"));
         let (_dir, mut app) = image_viewer_on(40, 30);
         press(&mut app, "{");
-        assert!(app.image().is_none());
-        assert!(app.doc.is_none());
+        assert!(app.image().is_some());
+        assert!(
+            app.notification
+                .as_deref()
+                .unwrap()
+                .starts_with("no other view has")
+        );
     }
 }
 
@@ -9844,5 +9840,174 @@ mod display_names {
         assert_eq!(label(&farm("yak/yaks/1a/yak-1a2b.md")), "yak-1a2b");
         assert_eq!(label(&farm("doks/x.md")), "doks/x.md");
         assert_eq!(label(&farm("doks/x/sketches/")), "doks/x/sketches/");
+    }
+}
+
+/// `}`/`{` with the pane open follow its subject (yaks-abdc): the next
+/// pinned view that lists it, the pane untouched, the others dimmed.
+mod follow_tabs {
+    use super::*;
+
+    fn go(app: &mut App, key: &str) {
+        let i = app.views.iter().position(|v| v.key == key).unwrap();
+        app.set_view(i);
+    }
+
+    fn cursor_on(app: &mut App, id: &str) {
+        app.cursor = app
+            .rows()
+            .iter()
+            .position(|r| r.yak().is_some_and(|t| t.id == id))
+            .unwrap();
+    }
+
+    /// h1 (hairy), s1 (shaving) and d1 (dead): Hairy lists h1, Shaving s1,
+    /// All all three.
+    fn yaks() -> App {
+        App::new(vec![
+            task("h1", "Hairy one", Status::Hairy, 2, None),
+            task("s1", "Shaving one", Status::Shaving, 2, None),
+            task("d1", "Dead one", Status::Dead, 2, None),
+        ])
+    }
+
+    /// Whether the tab named `name` is drawn dim on the strip.
+    fn tab_dim(app: &App, name: &str) -> bool {
+        let mut term = ratatui::Terminal::new(ratatui::backend::TestBackend::new(130, 6)).unwrap();
+        term.draw(|f| render(app, f)).unwrap();
+        let buf = term.backend().buffer().clone();
+        let cells = |from: u16| -> String {
+            (from..130)
+                .map(|x| buf[(x, 0)].symbol().to_string())
+                .collect()
+        };
+        let x = (0..130u16)
+            .find(|&x| cells(x).starts_with(name))
+            .unwrap_or_else(|| panic!("no tab {name}: {}", cells(0)));
+        buf[(x, 0)].modifier.contains(Modifier::DIM)
+    }
+
+    #[test]
+    fn a_yak_in_the_pane_skips_the_views_that_do_not_list_it() {
+        let mut app = yaks();
+        go(&mut app, "status:hairy");
+        enter_key(&mut app);
+        assert_eq!(app.focus, Focus::Detail);
+        let before = app.history.back.len();
+        press(&mut app, "}");
+        // Shaving and Shorn do not list h1: All does.
+        assert_eq!(app.active_view().key, view::ALL_KEY);
+        assert_eq!(app.focus, Focus::Detail, "the pane stays open");
+        assert_eq!(app.selected_id().as_deref(), Some("h1"), "on the same yak");
+        assert_eq!(app.row_yak().map(|t| t.id.as_str()), Some("h1"));
+        assert_eq!(app.history.back.len(), before + 1, "one jump");
+        // `{` goes back the same way, and `o` undoes one jump at a time.
+        press(&mut app, "{");
+        assert_eq!(app.active_view().key, "status:hairy");
+        assert_eq!(app.selected_id().as_deref(), Some("h1"));
+        press(&mut app, "o");
+        assert_eq!(app.active_view().key, view::ALL_KEY);
+    }
+
+    #[test]
+    fn the_cursor_lands_on_the_subject_not_the_first_row() {
+        let mut app = yaks();
+        go(&mut app, "status:shaving");
+        cursor_on(&mut app, "s1");
+        enter_key(&mut app);
+        press(&mut app, "}");
+        assert_eq!(app.active_view().key, view::ALL_KEY);
+        let row = app
+            .rows()
+            .get(app.cursor)
+            .and_then(|r| r.yak().map(|t| t.id.clone()));
+        assert_eq!(row.as_deref(), Some("s1"));
+        assert!(app.cursor > 0 || app.rows()[0].yak().unwrap().id == "s1");
+    }
+
+    #[test]
+    fn a_followed_yak_the_list_does_not_have_lands_in_the_view_that_does() {
+        let mut app = yaks();
+        go(&mut app, "status:hairy");
+        // A link to a shaving yak: the pane's own yak, not the cursor's row.
+        app.goto_task("s1");
+        assert_eq!(app.pane_yak.as_deref(), Some("s1"));
+        press(&mut app, "}");
+        assert_eq!(app.active_view().key, "status:shaving");
+        assert_eq!(app.pane_yak, None, "now it is the cursor's row");
+        assert_eq!(app.selected_id().as_deref(), Some("s1"));
+        assert_eq!(app.focus, Focus::Detail);
+    }
+
+    #[test]
+    fn a_dok_in_the_pane_follows_to_the_next_view_listing_it() {
+        let (proj, farm) = temp_farm(&[task("yaks-0001", "Search", Status::Hairy, 2, None)]);
+        crate::tui::doks_tab::fixture::write(farm.root());
+        let mut app = App::with_farm(farm).unwrap();
+        go(&mut app, view::DOKS_KEY);
+        enter_key(&mut app);
+        let target = app.attach().unwrap().target.clone();
+        press(&mut app, "{");
+        // Only All lists a dok besides Doks.
+        assert_eq!(app.active_view().key, view::ALL_KEY);
+        assert_eq!(app.attach().unwrap().target, target, "the dok stays open");
+        assert_eq!(
+            app.selected_doc().map(|e| e.path.clone()),
+            Some(target.clone())
+        );
+        press(&mut app, "}");
+        assert_eq!(app.active_view().key, view::DOKS_KEY);
+        assert_eq!(app.selected_doc().map(|e| e.path.clone()), Some(target));
+        let _ = std::fs::remove_dir_all(proj);
+    }
+
+    #[test]
+    fn no_other_view_holding_it_says_so_and_moves_nothing() {
+        let mut app = yaks();
+        go(&mut app, view::ALL_KEY);
+        cursor_on(&mut app, "d1");
+        enter_key(&mut app);
+        let before = app.history.back.len();
+        let cursor = app.cursor;
+        for k in ["}", "{"] {
+            press(&mut app, k);
+            assert_eq!(app.active_view().key, view::ALL_KEY);
+            assert_eq!(app.cursor, cursor);
+            assert_eq!(app.focus, Focus::Detail);
+            assert_eq!(app.notification.as_deref(), Some("no other view has d1"));
+            app.notification = None;
+        }
+        assert_eq!(app.history.back.len(), before, "not a jump");
+    }
+
+    #[test]
+    fn with_the_list_focused_the_keys_cycle_every_view() {
+        let mut app = yaks();
+        go(&mut app, "status:hairy");
+        press(&mut app, "}");
+        assert_eq!(app.active_view().key, "status:shaving");
+        press(&mut app, "}");
+        assert_eq!(app.active_view().key, "status:shorn");
+        tab_key(&mut app);
+        assert_eq!(app.active_view().key, view::ALL_KEY);
+        press(&mut app, "{");
+        assert_eq!(app.active_view().key, "status:shorn");
+    }
+
+    #[test]
+    fn tabs_that_do_not_hold_the_subject_are_dimmed_only_with_the_pane_open() {
+        let mut app = yaks();
+        go(&mut app, "status:hairy");
+        // The list is focused: every tab but the active one is dim.
+        assert!(tab_dim(&app, "Shaving"));
+        assert!(tab_dim(&app, "All"));
+        enter_key(&mut app);
+        assert!(!tab_dim(&app, "Hairy"), "the active tab is reversed");
+        assert!(tab_dim(&app, "Shaving"));
+        assert!(tab_dim(&app, "Shorn"));
+        assert!(!tab_dim(&app, "All"), "All lists h1: it is not dim");
+        // Back on the list, the strip is as it was.
+        esc_key(&mut app);
+        assert!(tab_dim(&app, "All"));
     }
 }

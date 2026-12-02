@@ -431,6 +431,7 @@ pub struct App {
     data_gen: u64,
     rows_cache: RefCell<Option<memo::RowsCache>>,
     count_cache: RefCell<memo::CountCache>,
+    held_cache: RefCell<memo::HeldCache>,
     dlines_cache: RefCell<Option<memo::DlinesCache>>,
 }
 
@@ -497,6 +498,7 @@ impl App {
             data_gen: 0,
             rows_cache: RefCell::new(None),
             count_cache: RefCell::default(),
+            held_cache: RefCell::default(),
             dlines_cache: RefCell::new(None),
         }
     }

@@ -185,7 +185,7 @@ a character).
 
 | Key | Action |
 |---|---|
-| `Tab` / `S-Tab`, `[` / `]`, `}` / `{` | Next / previous view (`}` / `{` work in the detail pane and the viewers too: the pane stays open, on the new view's first row; an empty view returns to the list) |
+| `Tab` / `S-Tab`, `[` / `]`, `}` / `{` | Next / previous view (`}` / `{` work in the detail pane and the viewers too, and follow what the pane shows: they go to the next / previous view that lists that yak, shed or dok, with the cursor on it and the pane unchanged. A view without it is skipped and drawn dim in the tab strip while the pane is open; if no other view lists it, a notification says so and nothing moves. It is one history jump) |
 | `Enter` | Show detail pane |
 | `h` / `←` | Collapse the row if it is an expanded parent, else go to its parent row (nothing on a root, in a flat view or on a dok row) |
 | `l` / `→` | Expand the row if it is a collapsed parent, else go to its first child (nothing on a leaf, in a flat view or on a dok row) |
@@ -213,7 +213,7 @@ those whose title, description or a note mentions its id — each row tagged wit
 how (`[child]`, `[depends]`, `[title]`, `[body:L3]`, `[note:<ts> [actor]]`);
 type to filter, `Enter` goes to one like `#` (it is `yaks refs <id>
 --incoming`); `i`/`o` history forward/back (see *History* below; `o`/`i` work in every
-pane and in the list); `J`/`K` next/prev task; `}`/`{` next/prev view;
+pane and in the list); `J`/`K` next/prev task; `}`/`{` next/prev view that lists what the pane shows;
 `Ctrl-N`/`Ctrl-P` (or `Ctrl-↓`/`Ctrl-↑`) next/prev content block (next scrolls the whole block into view, or puts its header at the top if it is taller than the pane; prev goes to the header of the block the cursor is in, or of the one before when already on it); `v` + `Shift-↑↓` visual-select lines, `y` copy;
 `/` (`Ctrl-F` in standard), `n`/`N` (`F3`/`Shift-F3`) find (see *The search register* below: `/` sets the one
 search register, `Enter` keeps the cursor on the current match, `Esc` restores

@@ -634,6 +634,9 @@ pub(crate) fn render_tabs(app: &App, frame: &mut Frame, area: Rect) {
     // others dim; a trailing filter indicator when the live filter is forked.
     let mut spans: Vec<Span> = Vec::new();
     let mut tab_x = area.x;
+    // With a pane open, `}`/`{` follow its subject: a tab that does not hold
+    // it is the one they skip, so it alone stays dim (yaks-abdc).
+    let subject = app.pane_key();
     for &i in &app.pinned_indices() {
         let v = &app.views[i];
         let mark = if i == app.view && app.is_view_modified() {
@@ -651,6 +654,8 @@ pub(crate) fn render_tabs(app: &App, frame: &mut Frame, area: Rect) {
             // The terminal's own fg/bg swapped: ANSI Black/White are remapped
             // by themes (a black slab on some light ones) (yaks-48e9).
             Style::new().add_modifier(Modifier::REVERSED | Modifier::BOLD)
+        } else if subject.as_ref().is_some_and(|k| app.view_holds(v, k)) {
+            Style::new()
         } else {
             Style::new().add_modifier(Modifier::DIM)
         };

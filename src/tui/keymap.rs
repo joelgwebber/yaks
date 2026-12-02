@@ -721,8 +721,8 @@ static BINDINGS: &[Binding] = &[
 ];
 
 /// The `?` lines of `view.next` / `view.prev` in the pane and the viewers.
-const VIEW_PANE_NEXT: &str = "Next view; the pane stays open on the new view's first row";
-const VIEW_PANE_PREV: &str = "Previous view; the pane stays open on the new view's first row";
+const VIEW_PANE_NEXT: &str = "Next view that lists what the pane shows; the pane stays open";
+const VIEW_PANE_PREV: &str = "Previous view that lists what the pane shows; the pane stays open";
 
 /// The `?` lines of `take.out`: what the menu takes out, by surface. The
 /// menu's own keys are in the [`EXTRAS`].
