@@ -149,3 +149,9 @@ Decision: display keys by kind.
 - session `sessions/2026/10/herd-2026-10-23-0915-pick-an-index.md`: `herd-2026-10-23-0915-pick-an-index`. The kind's root is `sessions/YYYY/MM/`: the month is in the name already.
 - Too wide: cut in the middle with `…` (`verna-end-of-feature-discovery` at 12 is `verna-…overy`), head gets the odd cell.
 - Rejected: `sessions/` as the root (every key starts `2026/11/`, the part a middle cut keeps); dropping the herd of a herd dok (two rows named alike in All).
+
+#### 2026-12-02T23:20:14Z
+
+*rows-1*
+
+Progress (rows-1): library column model `src/columns.rs` written with its tests; the CLI is on it (`list`, `list --kind`, `search`, `next`, `tangled`, `inbox`, `rollup`, `tick`, `--tree/--group`, `dok list`, `dok query`); `fmt_row`, `fmt_plain_row`, `recur::due_mark` and the inline/document row formats deleted. Next: the TUI renderer `src/tui/row.rs`.
