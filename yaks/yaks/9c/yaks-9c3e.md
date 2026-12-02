@@ -109,3 +109,11 @@ CLI next.
 Decision: `family` moves into `Lens` (the view's default); the UI cache keeps only a per-view override, and the family in effect is `Lens::family_in_effect(override)`.
 
 Rejected: leaving it only in the cache (what [yaks-41de](yak-41de) did). Sheds needs a default of lone and the Doks a default of all, which a single global default cannot give. A saved view now stores `family` too, and an old file reads as remaining.
+
+#### 2026-12-02T18:51:49Z
+
+*arrange-1*
+
+Decision: one generic tree, `lens::Forest` + `lens::forest(nodes)` + `lens::tree(items, pool, ...)`, over any item: a yak hangs under its `parent:`, anything else under its directory (`Up::Dir`, a directory a node of its own). The TUI's `tree::tree_of` and the CLI's `--tree` are both thin adapters over it. It replaces `tree::build_with`, `best_match`, `family_descendants` and `flatten`.
+
+Rejected: a second, documents-only tree builder next to the yak one. That is the per-view helper Joel asked to remove, and it would keep two copies of family scope and best-descendant ordering.
