@@ -93,3 +93,5 @@ CLI next.
 ![sheds_lone](yaks-9c3e/sheds_lone.svg "Sheds lone as SVG")
 
 ![sheds_remaining](yaks-9c3e/sheds_remaining.png "Sheds after F: family remaining brings each yak's open descendants along, dimmed (yaks-c2db, yaks-60ad, yaks-0fa8 under yaks-9c3e/cdcb)")
+
+![sheds_remaining](yaks-9c3e/sheds_remaining.svg "Sheds remaining as SVG")
