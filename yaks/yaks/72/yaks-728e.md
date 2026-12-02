@@ -82,3 +82,13 @@ Decision: the Tree on All is `App.widened: Option<view::View>`, a copy of All wi
 - Rejected: writing the Tree into the saved All view. `Tab` back would show a tree, and `persist_views` would save it.
 - Rejected: a separate `arrange` override map like `family_scope`. It would persist across `Tab` (the opposite of the claim) and needs a second cache key.
 - No change to `view_rows`: the memo key already holds the lens, so the override gets its own cache entries.
+
+#### 2026-12-02T21:59:22Z
+
+*widen-1*
+
+Decision: widening starts at family `lone` (a match, its ancestors, nothing below).
+
+- A search answers "where is this and what is above it". `remaining` or `all` would pull in every open descendant of a hit, which is the noise the Shaving and Hairy tabs already show.
+- `F` still cycles it. `family_scope` is keyed by view key, so a user's `F` choice on All is kept across widenings.
+- Rejected: the lens default `remaining`.
