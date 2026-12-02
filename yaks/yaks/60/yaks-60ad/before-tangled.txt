@@ -1,0 +1,6 @@
+Tangled yaks:
+  yaks-4d69  Auto-complete UI enhancements  (waiting on: yaks-fe9e)
+  yaks-5ac3  Show a saved view in a running TUI: an agent hands the user a lens to open  (waiting on: yaks-fe9e)
+  yaks-7fbd  check: code-moved by symbol, flagging a dok only when the cited definition (or line range) changed  (waiting on: yaks-2b9f)
+  yaks-d262  TUI: optimistic saves, run the per-change commit after the saved frame is drawn  (waiting on: yaks-7058,yaks-bcd4,yaks-1ebf)
+  yaks-ff3c  yaks blame: the commits and yaks that shaped a definition or line range  (waiting on: yaks-2b9f)

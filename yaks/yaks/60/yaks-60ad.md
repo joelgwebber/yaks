@@ -196,3 +196,5 @@ Decision: the TUI's picker draws the same row (key, meta, title, tags, badges); 
 [before-next](yaks-60ad/before-next.txt "CLI before (base 21318005, piped): next")
 
 [after-next](yaks-60ad/after-next.txt "CLI after (piped): next")
+
+[before-tangled](yaks-60ad/before-tangled.txt "CLI before (base 21318005, piped): tangled")
