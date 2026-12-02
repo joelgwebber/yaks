@@ -96,3 +96,5 @@ Decision: a viewer on a file no view lists (an attachment, a code file) has nowh
 ![tabs-open](yaks-abdc/tabs-open.png "Pane open on yaks-54e9 (Hairy): Shaving, Shorn, Starred, Doks tabs are dim (do not list it); All and Sheds are lit (they do)")
 
 ![tabs-after](yaks-abdc/tabs-after.png "After }: skipped Shaving/Shorn, landed on All with the cursor on yaks-54e9 and the pane unchanged")
+
+[tabs](yaks-abdc/tabs.txt "Headless text frames: open, }, {, { (frame 4 = wraps back to Sheds, which lists it)")

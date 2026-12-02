@@ -1,0 +1,162 @@
+=== frame 0 · 130x30 · focus=list · view=🦬 Hairy · cursor=0 · rows=104 · sel=yaks-54e9 · blocked=[yaks-0fa8,yaks-4d69,yaks-5ac3,yaks-60ad,yaks-728e,yaks-7fbd,yaks-c2db,yaks-d262,yaks-ff3c] · collapsed=0 · filter=(all) · overlay=none ===
+ 🦬 Hairy (98)   🪒 Shaving (9)   🐑 Shorn (738)   🧺 All (999+)   ⭐ Starred (0)   📖 Doks (134)   🛖 Sheds (7)      ⏰ 4 overdue
+
+ yaks-54e9     p2 feature  🦬 Cross-herd move: yaks export / import (JSON)                                                    #cli
+ yaks-039b     p3 feature  🦬 Sheds from notes, remote work visibility, and structured comments                     #sheds #design
+   yaks-7d57   p2 task     🦬 Trial: cheaper-model workers follow the sync, heartbeat, actor and branch-checkpoint  #skills #agent
+   yaks-19c3   p3 idea     🦬 TUI: an activity log view of the farm (yaks log, newest first, with the shed each entry came fr #tui
+   yaks-8003   p3 idea     🦬 Idea: a stable thread id in harness actor stamps (pending evidence from other harness #sheds #schema
+     yaks-ded9 p3 bug      🦬 Human-created Delta threads get the creator as their name                                     #sheds
+   yaks-59bf   p3 bug      🦬 yaks commits fails on a branch farm with no commits yet                                    #git #cli
+   yaks-9ebe   p3 bug      🦬 Get delta to stop adding noisy thread-ids to comments                                  #agent #sheds
+ yaks-7e32     p2 design   🪒 One document model: yaks, doks, sessions and sources on one set of constructs          #design #doks
+   yaks-0fa7   p2 feature  🦬 Backdate session notes and promotions for imported history                                #cli #doks
+   yaks-5bc9   p3 idea     🦬 Conditional writes on yaks: --if status=, --if-latest note, --if-hash                    #cli #agent
+   yaks-4a0d   p4 idea     🦬 Validated note kinds: schemas for --meta per note kind, advisory                        #doks #agent
+ yaks-1c89     p2 feature  🪒 Upkeep: session notes, session review and housekeeping (Hearth's knowledge procedures  #doks #skills
+   yaks-3f35   p2 task     🪒 Feedback from the schism import: session notes, doks and imports                       #doks #skills
+     yaks-3fc6 p2 bug      🦬 session note records the Delta thread under another --harness                                   #cli
+     yaks-d11e p2 feature  🦬 Generated ## Saved: scope it to the session, not the actor's last 12 hours                #cli #doks
+     yaks-a096 p2 task     🦬 Skills: importing a repo's docs and history into a farm                                #skills #doks
+ yaks-5250     p2 bug      🦬 whoami --set names only the checkout it ran in: the farm worktree, the code check #cli #agent #delta
+ yaks-a1dc     p2 idea     🦬 Act on the No AI Slop findings: review notes, recorded authorship, heartbeats, bu #design #skills ⏳
+ yaks-6a2c     p2 task     🦬 Skills: work that lands through a pull request stays shaving until merge, with the PR in prs #skills
+ yaks-e0cd     p2 task     🦬 Skills: say a running yaks tui syncs every farm commit, so a farm write is published         #skills
+ yaks-ba2f     p2 idea     🦬 Plan files: create a family of yaks with dependencies from one file (create --file)      #cli #agent
+ yaks-7a25     p2 idea     🦬 Exclusive claims on one machine: shave --exclusive, next --claim, take over a stale clai #cli #agent
+ yaks-b1bb     p2 feature  🦬 A coordinator's wait: block on state changes in a family, from a cursor                  #cli #agent
+ yaks-a621     p2 design   🦬 Design: yaks verify runs a command another actor wrote into the farm                    #cli #design
+ yaks-7cd1     p3 feature  🦬 Per-repo agent context for private herds (config + .yaks/ instructions file)          #agent #config
+ yaks-df6b     p3 feature  🦬 In-app settings/config editor                                                        #config #tui ✅
+Tab:view  j/k:move  Enter:detail  F:family  `:views  c/C:new  E:edit  X:del  S:state  D:dep  f:filter  /:search  ?:help
+=== end ===
+=== frame 1 · 130x30 · focus=detail · view=🦬 Hairy · cursor=0 · rows=104 · sel=yaks-54e9 · blocked=[yaks-0fa8,yaks-4d69,yaks-5ac3,yaks-60ad,yaks-728e,yaks-7fbd,yaks-c2db,yaks-d262,yaks-ff3c] · collapsed=0 · filter=(all) · overlay=none · detail_scroll=0 ===
+ 🦬 Hairy (98)   🪒 Shaving (9)   🐑 Shorn (738)   🧺 All (999+)   ⭐ Starred (0)   📖 Doks (134)   🛖 Sheds (7)      ⏰ 4 overdue
+
+◂  🦬 yaks-54e9  feature  p2  Cross-herd move: yaks export / import (JSON)
+│ Title:       Cross-herd move: yaks export / import (JSON)
+│ Status:      🦬 hairy
+│ Type:        feature
+│ Priority:    p2
+│ Created:     Aug 22, 2026 23:43 -04:00
+│ Modified:    just now
+│ Tags:        #cli
+│
+│ yaks export [filters] --json emits full yaks (frontmatter + body + status); yaks import FILE recreates them, with a policy for
+│ id collisions (preserve vs remap). Motivation: porting the Python herd into yaks-rs was cat + re-create + restore-descriptions
+│ by hand; export/import makes moving yaks between herds a two-command operation.
+│
+│ ▸ herd-unify · Monday 13:22 -05:00 ────────────────────────────────────────────────────────────────────────────────────────────
+│ Graduated from yaks-da00 (CLI restructure, done) to the top level by herd-unify: it's a feature of its own. With the document
+│ substrate and the JSON contract (yaks-e3b1, yaks api contract 1), an export can be the contract shapes of any kind, and an
+│ import can rename colliding ids through relocate::run as the sync clash repair does.
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+Esc:list  j/k:move  Tab:link  Enter:follow  p:peek  O:take out  i/o:fwd/back  E:edit  M:comment  D:dep  S:state  f:filter  /:searc
+=== end ===
+=== wrote target/tabs-open.svg ===
+=== frame 2 · 130x30 · focus=detail · view=🧺 All · cursor=189 · rows=1033 · sel=yaks-54e9 · blocked=[yaks-0fa8,yaks-4d69,yaks-5ac3,yaks-60ad,yaks-728e,yaks-7fbd,yaks-c2db,yaks-d262,yaks-ff3c] · collapsed=0 · filter=(all) · overlay=none · detail_scroll=0 ===
+ 🦬 Hairy (98)   🪒 Shaving (9)   🐑 Shorn (738)   🧺 All (999+)   ⭐ Starred (0)   📖 Doks (134)   🛖 Sheds (7)      ⏰ 4 overdue
+
+◂  🦬 yaks-54e9  feature  p2  Cross-herd move: yaks export / import (JSON)
+│ Title:       Cross-herd move: yaks export / import (JSON)
+│ Status:      🦬 hairy
+│ Type:        feature
+│ Priority:    p2
+│ Created:     Aug 22, 2026 23:43 -04:00
+│ Modified:    just now
+│ Tags:        #cli
+│
+│ yaks export [filters] --json emits full yaks (frontmatter + body + status); yaks import FILE recreates them, with a policy for
+│ id collisions (preserve vs remap). Motivation: porting the Python herd into yaks-rs was cat + re-create + restore-descriptions
+│ by hand; export/import makes moving yaks between herds a two-command operation.
+│
+│ ▸ herd-unify · Monday 13:22 -05:00 ────────────────────────────────────────────────────────────────────────────────────────────
+│ Graduated from yaks-da00 (CLI restructure, done) to the top level by herd-unify: it's a feature of its own. With the document
+│ substrate and the JSON contract (yaks-e3b1, yaks api contract 1), an export can be the contract shapes of any kind, and an
+│ import can rename colliding ids through relocate::run as the sync clash repair does.
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+Esc:list  j/k:move  Tab:link  Enter:follow  p:peek  O:take out  i/o:fwd/back  E:edit  M:comment  D:dep  S:state  f:filter  /:searc
+=== end ===
+=== wrote target/tabs-after.svg ===
+=== frame 3 · 130x30 · focus=detail · view=🦬 Hairy · cursor=0 · rows=104 · sel=yaks-54e9 · blocked=[yaks-0fa8,yaks-4d69,yaks-5ac3,yaks-60ad,yaks-728e,yaks-7fbd,yaks-c2db,yaks-d262,yaks-ff3c] · collapsed=0 · filter=(all) · overlay=none · detail_scroll=0 ===
+ 🦬 Hairy (98)   🪒 Shaving (9)   🐑 Shorn (738)   🧺 All (999+)   ⭐ Starred (0)   📖 Doks (134)   🛖 Sheds (7)      ⏰ 4 overdue
+
+◂  🦬 yaks-54e9  feature  p2  Cross-herd move: yaks export / import (JSON)
+│ Title:       Cross-herd move: yaks export / import (JSON)
+│ Status:      🦬 hairy
+│ Type:        feature
+│ Priority:    p2
+│ Created:     Aug 22, 2026 23:43 -04:00
+│ Modified:    just now
+│ Tags:        #cli
+│
+│ yaks export [filters] --json emits full yaks (frontmatter + body + status); yaks import FILE recreates them, with a policy for
+│ id collisions (preserve vs remap). Motivation: porting the Python herd into yaks-rs was cat + re-create + restore-descriptions
+│ by hand; export/import makes moving yaks between herds a two-command operation.
+│
+│ ▸ herd-unify · Monday 13:22 -05:00 ────────────────────────────────────────────────────────────────────────────────────────────
+│ Graduated from yaks-da00 (CLI restructure, done) to the top level by herd-unify: it's a feature of its own. With the document
+│ substrate and the JSON contract (yaks-e3b1, yaks api contract 1), an export can be the contract shapes of any kind, and an
+│ import can rename colliding ids through relocate::run as the sync clash repair does.
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+Esc:list  j/k:move  Tab:link  Enter:follow  p:peek  O:take out  i/o:fwd/back  E:edit  M:comment  D:dep  S:state  f:filter  /:searc
+=== end ===
+=== frame 4 · 130x30 · focus=detail · view=🛖 Sheds · cursor=97 · rows=419 · sel=yaks-54e9 · blocked=[yaks-0fa8,yaks-4d69,yaks-5ac3,yaks-60ad,yaks-728e,yaks-7fbd,yaks-c2db,yaks-d262,yaks-ff3c] · collapsed=0 · filter=(all) · overlay=none · sheds=291 · shed=herd-unify ===
+ 🦬 Hairy (98)   🪒 Shaving (9)   🐑 Shorn (738)   🧺 All (999+)   ⭐ Starred (0)   📖 Doks (134)   🛖 Sheds (7)      ⏰ 4 overdue
+
+◂  🦬 yaks-54e9  feature  p2  Cross-herd move: yaks export / import (JSON)
+│ Title:       Cross-herd move: yaks export / import (JSON)
+│ Status:      🦬 hairy
+│ Type:        feature
+│ Priority:    p2
+│ Created:     Aug 22, 2026 23:43 -04:00
+│ Modified:    just now
+│ Tags:        #cli
+│
+│ yaks export [filters] --json emits full yaks (frontmatter + body + status); yaks import FILE recreates them, with a policy for
+│ id collisions (preserve vs remap). Motivation: porting the Python herd into yaks-rs was cat + re-create + restore-descriptions
+│ by hand; export/import makes moving yaks between herds a two-command operation.
+│
+│ ▸ herd-unify · Monday 13:22 -05:00 ────────────────────────────────────────────────────────────────────────────────────────────
+│ Graduated from yaks-da00 (CLI restructure, done) to the top level by herd-unify: it's a feature of its own. With the document
+│ substrate and the JSON contract (yaks-e3b1, yaks api contract 1), an export can be the contract shapes of any kind, and an
+│ import can rename colliding ids through relocate::run as the sync clash repair does.
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+Esc:list  j/k:move  Tab:link  Enter:follow  p:peek  O:take out  i/o:fwd/back  E:edit  M:comment  D:dep  S:state  f:filter  /:searc
+=== end ===
