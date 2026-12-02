@@ -148,3 +148,9 @@ moved: shaving -> shorn
 *pin-1 · kind: change*
 
 The Starred view is now Pinned: 📌 tab icon and row badge, `*` help and notifications say pin/unpin; the stored view key and saved views files are unchanged
+
+#### 2026-12-02T21:57:03Z
+
+*nav-design · kind: landed · commit: 7b687fe43d8276695190789c121922b2962b6381 · source: d6f748d3478f104307179fa4634a67a4a9c77dc2 · branch: main*
+
+landed: [7b687fe4](https://github.com/joelgwebber/yaks/commit/7b687fe43d8276695190789c121922b2962b6381) yaks-a14b: rename the Starred view to Pinned (📌), and show 📌 in the pane header of a pinned subject
