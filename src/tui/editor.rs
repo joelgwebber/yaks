@@ -673,3 +673,55 @@ mod theme_tests {
         std::fs::write("target/editor-markers-raw.svg", toque::buffer_to_svg(&raw)).unwrap();
     }
 }
+
+#[cfg(test)]
+mod search_after_edit_repro {
+    use super::*;
+    use edtui::Index2;
+
+    fn keys(h: &mut EditorEventHandler, st: &RefCell<EditorState>, s: &str) {
+        for c in s.chars() {
+            let k = KeyEvent::new(KeyCode::Char(c), KeyModifiers::NONE);
+            h.on_key_event(k, &mut st.borrow_mut());
+        }
+    }
+    fn esc(h: &mut EditorEventHandler, st: &RefCell<EditorState>) {
+        h.on_key_event(
+            KeyEvent::new(KeyCode::Esc, KeyModifiers::NONE),
+            &mut st.borrow_mut(),
+        );
+    }
+    fn enter(h: &mut EditorEventHandler, st: &RefCell<EditorState>) {
+        h.on_key_event(
+            KeyEvent::new(KeyCode::Enter, KeyModifiers::NONE),
+            &mut st.borrow_mut(),
+        );
+    }
+
+    /// yaks-76ce: `/foo`, edit so the next hit moves, `n` lands on the moved hit.
+    #[test]
+    fn n_lands_on_the_moved_hit_after_an_edit() {
+        let mut h = make_handler(true);
+        let st = RefCell::new(EditorState::new(Lines::from("foo\nbar foo\nbaz foo")));
+        keys(&mut h, &st, "/foo");
+        enter(&mut h, &st);
+        assert_eq!(st.borrow().cursor, Index2::new(0, 0));
+        keys(&mut h, &st, "n");
+        assert_eq!(st.borrow().cursor, Index2::new(1, 4));
+        // Edit: go to line 1 start, insert "XXXX" so its hit moves to col 8.
+        keys(&mut h, &st, "0iXXXX");
+        esc(&mut h, &st);
+        assert_eq!(st.borrow().lines.to_string(), "foo\nXXXXbar foo\nbaz foo");
+        // From the top, `n` must land on the moved hit (1, 8), not (1, 4).
+        keys(&mut h, &st, "gg");
+        keys(&mut h, &st, "n");
+        assert_eq!(st.borrow().cursor, Index2::new(1, 8));
+        keys(&mut h, &st, "n");
+        assert_eq!(st.borrow().cursor, Index2::new(2, 4));
+        h.on_key_event(
+            KeyEvent::new(KeyCode::Char('N'), KeyModifiers::SHIFT),
+            &mut st.borrow_mut(),
+        );
+        assert_eq!(st.borrow().cursor, Index2::new(1, 8));
+    }
+}
