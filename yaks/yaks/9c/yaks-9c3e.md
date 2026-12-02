@@ -25,3 +25,28 @@ Phase B of [yaks-fe9e](/yaks/yaks/fe/yaks-fe9e.md), after phase A. Design: the [
 *sched-1 · kind: move · from: hairy · to: shaving · thread: ksQQBZrtk39kTSCys8m9fFvH2ZLOAIqr6pIBxBCA0aLJyrhJPreUvVwLftHG*
 
 moved: hairy -> shaving
+
+#### 2026-12-02T17:11:02Z
+
+*sched-1*
+
+Claim (yakherd `nav-design`), batch 3. Owner: worker `arrange-1` (claude-opus-5-5: it reshapes the row builders that the rest of the arc renders through), base `477857b8`.
+
+Scope, the description plus these anchors:
+
+- `src/lens.rs`: `Arrange::Tree` over documents (parent = directory; directories as rows); `Arrange::Group(GroupBy)`, generalized from `Needs` to any field the scope can answer, multi-valued (a document goes under each value), with a header provider per key (default: value plus count; `actor`: the shed summary); `family` moves into `Lens` if that is now the simplest (`lens-1` left it in the UI cache; say which in a `Decision:`).
+- **TUI.** The Doks view becomes a tree by directory, collapsible with the existing collapse machinery, with directory rows opening the existing directory view. This covers [yaks-0fa8](/yaks/yaks/0f/yaks-0fa8.md)'s core; shear that one too if it is fully done, otherwise leave a note on it. Sheds becomes `Group(actor, Tree)`: `F` works there (default lone), sheds with no rows under the scope hide, and the header row opens the shed pane as today. Retire `shed_rows_under`'s own focus rule, `by_id`, its cursor restore and count, and the flat `doks_rows` path, in favour of the shared builder.
+- **Family on a documents-only tree:** only lone and all (a node is finished only if its kind has a lifecycle: `Cap::Lifecycle`). Archived documents are excluded by scope, like dead yaks.
+- **CLI.** `--tree`, `--family lone|remaining|all` and `--group <field>` on `list` and `search` (and `inbox`/`sheds` if they become thin wrappers over a group: `Decision:`), through the same lens code. The text tree indents as the TUI does; `--json` gains `depth`/`parent` (or `group`) fields without breaking existing keys.
+
+Out of scope: `switch_tab` and the tab-strip dimming (worker `tabs-1`); the Pinned rename (waiting on Joel); row rendering and display keys ([yaks-60ad](/yaks/yaks/60/yaks-60ad.md)); widening search ([yaks-728e](/yaks/yaks/72/yaks-728e.md)).
+
+Evidence:
+
+- tests per arrangement and per group key, the multi-valued case included;
+- frames of the Doks tree, Sheds with `F` on lone and on remaining, and an arbitrary group (e.g. `--group tags` in the CLI, and in the TUI if a view can choose it);
+- CLI `list --tree --family remaining` and `--group tags` output on a scratch farm;
+- snapshots named; the line delta (Joel wants red: Sheds and Doks lose their own builders);
+- gate and fmt.
+
+Judge: the yakherd.
