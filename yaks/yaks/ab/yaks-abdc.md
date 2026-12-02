@@ -98,3 +98,9 @@ Decision: a viewer on a file no view lists (an attachment, a code file) has nowh
 ![tabs-after](yaks-abdc/tabs-after.png "After }: skipped Shaving/Shorn, landed on All with the cursor on yaks-54e9 and the pane unchanged")
 
 [tabs](yaks-abdc/tabs.txt "Headless text frames: open, }, {, { (frame 4 = wraps back to Sheds, which lists it)")
+
+#### 2026-12-02T17:34:02Z
+
+*tabs-1 · kind: verify · result: pass*
+
+verify: `cargo test --workspace` -> PASS (exit 0)
