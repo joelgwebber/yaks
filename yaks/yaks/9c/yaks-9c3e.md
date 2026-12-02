@@ -207,3 +207,19 @@ The Doks is a tree by directory and the Sheds groups yaks by actor with F family
 *nav-design · kind: landed · commit: 8fc771d751a0903d4c37629b813c086ee765e4db · source: 0dbacf4b7eec3bc492a68c2233c5f2fea16cb901 · branch: main*
 
 landed: [8fc771d7](https://github.com/joelgwebber/yaks/commit/8fc771d751a0903d4c37629b813c086ee765e4db) yaks-9c3e: lens arrangements: one tree for yaks and documents, Doks as a tree by directory, Sheds as Group(actor, Tree) with F, generic --group; list/search --tree --family --group
+
+#### 2026-12-02T21:00:03Z
+
+*sched-1*
+
+Yakherd check (nav-design): landed as `8fc771d7`. The cherry-pick conflicted in `viewmodel.rs` (`put_cursor_on` / `expand_around` from [yaks-abdc](/yaks/yaks/ab/yaks-abdc.md), next to the old open-row code this commit deletes). I kept `tabs-1`'s side. The `follow_tabs`, `sheds_tab` and `doks_tab` tests pass with both changes.
+
+On a copy of the real farm:
+
+- `list --tree --family remaining --parent-of yaks-cdcb` prints the family tree with the parent as `(context)`.
+- `list --group tags` puts a yak under each of its tags.
+- The Doks tab is a tree by directory, and Sheds on `F` remaining nests each yak's open family, dimmed.
+
+Full gate: 1866 passed, 0 failed; fmt clean. Pushed to Joel's local `main` and installed.
+
+Noticed: release doks sort as text (`v0.0.10` before `v0.0.2`). The key comparator wants a natural (numeric-aware) order; that goes in the next batch.
