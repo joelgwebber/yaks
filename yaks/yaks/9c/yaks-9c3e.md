@@ -1,7 +1,7 @@
 ---
 id: yaks-9c3e
 title: 'Lens arrangements: documents as a tree by directory, Sheds grouped by actor with family scope, CLI tree/family/group'
-status: shaving
+status: shorn
 type: feature
 priority: 3
 created: '2026-12-01T19:58:03Z'
@@ -189,3 +189,15 @@ Done: the gate `yaks verify yaks-9c3e` passed (the farm's verify command, `cargo
 - **Tests**: `lens::tests` (document tree, family on yaks and documents, best descendant, multi-valued group, arrangement names), `doks_tab::tests::{the_doks_are_a_tree_by_directory, a_directory_row_collapses_and_enter_opens_the_directory_view, family_on_the_doks_cycles_lone_and_all}`, `sheds_tab::tests::f_cycles_the_family_of_each_sheds_yaks`, `views_store` round-trip of group and family, `tests/cli.rs` `list_tree_family` and `list_group_tags`.
 - **Snapshots**: changed `doks_tab_list`, `doks_tab_dok`; new `sheds_tab_family_remaining`, `cli__list_tree_remaining`, `cli__list_tree_lone_hairy`, `cli__list_group_tags`, `cli__list_group_tags_json`. Docshots refreshed: `tui-doks*` (5), `tui-sheds*` (3), plus `tui-inbox`, `tui-status-below-tabs`, `tui-yak-peek`, `session-0.svg` and `session.txt`, which were already stale.
 - **Lines outside tests**: +779 net. `lens.rs` +485, `main.rs` +326 (the CLI arrangement), `viewmodel.rs` +118, `doks_tab.rs` +43, `tree.rs` -171, `sheds_tab.rs` -62, the rest +40. Not net red; see the final report.
+
+#### 2026-12-02T18:58:19Z
+
+*arrange-1 · kind: move · from: shaving · to: shorn · thread: ksQQBZrtk39kTSCys8m9fFvH2ZLOAJCJO5IBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: shaving -> shorn
+
+#### 2026-12-02T18:58:19Z
+
+*arrange-1 · kind: change*
+
+The Doks is a tree by directory and the Sheds groups yaks by actor with F family scope; list and search take --tree, --family lone|remaining|all and --group <field>
