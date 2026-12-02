@@ -139,3 +139,9 @@ Progress: the feature is in the tree and `yaks verify yaks-728e` (the gate) is r
 - Tests (module `tui::tests::query`): `s` with a query lands in All as a tree with the query kept, `o` returns, `i` goes forward; Tab back to All is flat; `s` with no query opens `/` and widens on Enter, Esc does not; a click on `N in All`; `s` from the pane. All 14 pass, 765 tui tests pass.
 - Snapshots changed by the new `view.widen` row: `keys_popup` and the help-overlay scroll offset (54 to 55; the test's content did not change).
 - Docs: `docs/tui.md` (chip, key table, family table, Search & filter), `README.md`, the `yaks` skill's query bullet.
+
+#### 2026-12-02T22:11:49Z
+
+*widen-1 · kind: verify · result: pass*
+
+verify: `cargo test -p yaks` -> PASS (exit 0)
