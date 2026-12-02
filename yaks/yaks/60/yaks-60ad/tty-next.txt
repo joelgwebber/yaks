@@ -1,0 +1,87 @@
+Ready to shave (all dependencies met):
+  yaks-00c4  p3 feature  [H]  Affordance for auto-creating a yak from an upstre…
+  yaks-02ac  p3 feature  [H]  Draft yaks  #tui
+  yaks-039b  p3 feature  [H]  Sheds from notes, remote work vis…  #sheds #design
+  yaks-0686  p3 task     [H]  Tidy the doks  #meta  due 2026-11-17 overdue
+  yaks-07bd  p3 feature  [H]  Stack pin comments to the detail header  #tui
+  yaks-0ef9  p3 task     [H]  Per-user yaks state: one home for T…  #cli #design
+  yaks-0f16  p3 task     [H]  Some way to override `needs:` state  #tui #cli
+  yaks-0fa7  p2 feature  [H]  Backdate session notes and promotions…  #cli #doks
+  yaks-0fa8  p3 feature  [H]  Hierarchical display for d…  #tui  deps: yaks-9c3e
+  yaks-1407  p3 idea     [H]  Agent onboarding: a getting-started…  #agent #docs
+  yaks-1588  p3 task     [H]  Cross-farm links
+  yaks-16ef  p3 bug      [H]  Release doks: schema 11's mention linking …  #doks
+  yaks-182f  p3 task     [H]  Integrate merged ed…  deps: yaks-37be, yaks-b3a0,…
+  yaks-190e  p4 idea     [H]  Idea: needs and asks on doks  deps: yaks-e052
+  yaks-19c3  p3 idea     [H]  TUI: an activity log view …  #tui  deps: yaks-9eaa
+  yaks-20ff  p3 task     [H]  Reflect on the week…  ✓ requested (needs:agent)  …
+  yaks-2b9f  p3 feature  [H]  code: links name a symbol: #loc…  #links #tui #cli
+  yaks-2c16  p3 idea     [H]  CLI/MCP affordance to attach to…  #cli #tui #agent
+  yaks-2e3d  p3 feature  [H]  toque headless scripts: a mouse acti…  #tui #toque
+  yaks-329a  p3 bug      [H]  source add: .mdx gets no text; treat …  #cli #doks
+  yaks-3c55  p3 task     [H]  Skills: friction with yaks is always wel…  #skills
+  yaks-3e1d  p3 feature  [H]  Embedded web UI in t…  #web #markdown #images #tui
+  yaks-3fc6  p2 bug      [H]  session note records the Delta thread under…  #cli
+  yaks-43dc  p3 task     [H]  Skills: reconcile pointer-farm shared/pr…  #skills
+  yaks-456c  p3 feature  [H]  Per-herd config: upstream issue tr…  #cli #tracker
+  yaks-4736  p3 task     [H]  Editor parity: audit and f…  #tui  deps: yaks-7c6e
+  yaks-4a0d  p4 idea     [H]  Validated note kinds: schemas for -…  #doks #agent
+  yaks-4ed6  p3 bug      [H]  update --as stamps the note's actor …  #git #agent
+  yaks-50b7  p3 bug      [H]  Flaky test: init_modes uses a fixed temp p…  #test
+  yaks-5250  p2 bug      [H]  whoami --set names only the c…  #cli #agent #delta
+  yaks-54e9  p2 feature  [H]  Cross-herd move: yaks export / import (JSON)  #cli
+  yaks-59bf  p3 bug      [H]  yaks commits fails on a branch farm wi…  #git #cli
+  yaks-5bc2  p4 idea     [H]  Per-herd known tags: let a herd ove…  #config #cli
+  yaks-5bc9  p3 idea     [H]  Conditional writes on yaks: --if sta…  #cli #agent
+  yaks-5f39  p3 feature  [H]  Support sequence-diagram rendering  #tui
+  yaks-62cf  p3 idea     [H]  Consider allowing comment titles
+  yaks-64c4  p4 idea     [H]  Yak archaeology: fast retrieval …  deps: yaks-9bcd
+  yaks-6905  p3 task     [H]  Yak order, filter, and family consistency a…  #tui
+  yaks-6a2c  p2 task     [H]  Skills: work that lands through a pull r…  #skills
+  yaks-755a  p3 bug      [H]  Rendered frames show boxes for the A…  #tui #toque
+  yaks-76a3  p3 chore    [H]  Not-in-a-repo error should name -C  #cli
+  yaks-7a25  p2 idea     [H]  Exclusive claims on one machine: sha…  #cli #agent
+  yaks-7cd1  p3 feature  [H]  Per-repo agent context for privat…  #agent #config
+  yaks-7d57  p2 task     [H]  Trial: cheaper-model workers fol…  deps: yaks-0071
+  yaks-8003  p3 idea     [H]  Idea: a stable thread id in harn…  deps: yaks-5d1c
+  yaks-837d  p3 bug      [H]  A recurring yak sheared after its due day r…  #cli
+  yaks-8a49  p3 bug      [H]  check: leftover .yaks/.activity/ after…  #cli #git
+  yaks-980b  p3 task     [H]  Skills: coordination lessons from…  #skills #agent
+  yaks-9dc2  p3 bug      [H]  check flags a CommonMark email…  #cli #doks #links
+  yaks-9ebe  p3 bug      [H]  Get delta to stop adding noisy thr…  #agent #sheds
+  yaks-a096  p2 task     [H]  Skills: importing a repo's docs an…  #skills #doks
+  yaks-a131  p3 feature  [H]  Affordances for finding, opening, and linki…  #tui
+  yaks-a621  p2 design   [H]  Design: yaks verify runs a command …  #cli #design
+  yaks-a6c5  p3 idea     [H]  Skills: an eval suite for the bund…  #skills #eval
+  yaks-b1bb  p2 feature  [H]  A coordinator's wait: block on state…  #cli #agent
+  yaks-b231  p3 task     [H]  Another round of keyboard updates  #tui #keys
+  yaks-b6e3  p3 bug      [H]  session note: report every missing re…  #cli #doks
+  yaks-b7f4  p3 feature  [H]  Keyboard affordances for start/end of…  #tui #keys
+  yaks-b964  p3 feature  [H]  Mermaid diagram support  #tui
+  yaks-ba2f  p2 idea     [H]  Plan files: create a family of yaks …  #cli #agent
+  yaks-bda5  p3 feature  [H]  What came of a dok: refs --incom…  deps: yaks-045c
+  yaks-bdc3  p3 bug      [H]  Ticks on two machines: one regrow per occur…  #git
+  yaks-befd  p3 feature  [H]  Unified property editor across yaks/d…  #tui #doks
+  yaks-bfee  p3 feature  [H]  CLI affordance for generating changesets  #cli
+  yaks-c059  p4 idea     [H]  Deferred with no yak: list design-…  #doks #search
+  yaks-c2db  p3 feature  [H]  Named views from the CLI: …  #cli  deps: yaks-9c3e
+  yaks-c43b  p3 feature  [H]  TUI: mark the yaks yaks status lists a…  #tui #git
+  yaks-c451  p4 idea     [H]  Animated TUI doc examples via SMIL (S…  #docs #tui
+  yaks-c8be  p3 task     [H]  Ensure doks cover git-hosted markdown web …  #docs
+  yaks-cf2e  p3 feature  [H]  Field: model guidance for each yak
+  yaks-d11e  p2 feature  [H]  Generated ## Saved: scope it to the s…  #cli #doks
+  yaks-d1b7  p3 feature  [H]  Support global, tokenized source search  #tui #src
+  yaks-d426  p3 task     [H]  Skills: sync and rounds, so recurring ag…  #skills
+  yaks-dad8  p3 task     [H]  Review session notes  due 2026-11-11 overdue
+  yaks-ded9  p3 bug      [H]  Human-created Delta threads get the creat…  #sheds
+  yaks-df6b  p3 feature  [H]  In-app settings/config …  ✓ answered (needs:agent)
+  yaks-e0cd  p2 task     [H]  Skills: say a running yaks tui syncs eve…  #skills
+  yaks-e364  p3 bug      [H]  Peek could use some help with various file-…  #tui
+  yaks-eb4b  p3 task     [H]  Document agent interfaces, coordination sk…  #docs
+  yaks-eb5f  p3 feature  [H]  Mechanize remaining validation predicates…  #agent
+  yaks-efd2  p3 bug      [H]  release changelog: a rerun shifts old relea…  #cli
+  yaks-f1e8  p3 idea     [H]  Machine-readable errors: a stable re…  #cli #agent
+  yaks-fe33  p4 task     [H]  Repeatable parallel-run trials, one per e…  #agent
+  yaks-fe5a  p3 idea     [H]  yaks as substrate for blinded skill/prompt…  #eval
+  yaks-feaf  p3 task     [H]  Collect yaks feedba…  ✓ requested (needs:agent)  …
+  yaks-ff8e  p4 idea     [H]  Run notes: make recurring and ski…  #design #agent

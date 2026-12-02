@@ -206,3 +206,5 @@ Decision: the TUI's picker draws the same row (key, meta, title, tags, badges); 
 [after-dok-list](yaks-60ad/after-dok-list.txt "CLI after (piped): dok-list")
 
 [tty-list-dok](yaks-60ad/tty-list-dok.txt "CLI after on an 80-column tty: list --kind dok,source --search agent (display keys, fitted)")
+
+[tty-next](yaks-60ad/tty-next.txt "CLI after on an 80-column tty: next")
