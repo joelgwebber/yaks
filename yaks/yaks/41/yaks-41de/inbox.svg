@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1112" height="560" viewBox="0 0 1112 560" font-family="ui-monospace,'SF Mono','DejaVu Sans Mono',Menlo,Consolas,monospace" font-size="14">
+<style>
+text{white-space:pre}
+.b0{fill:#3a3a3a}
+.s0{fill-opacity:.6}
+.s1{fill:#cc6666}
+.s2{font-weight:bold;fill-opacity:.6}
+.s3{font-weight:bold}
+.s4{fill:#81a2be}
+.s5{fill:#b294bb}
+.s6{fill:#8abeb7}
+.s7{fill:#b294bb;fill-opacity:.6}
+.s8{fill:#f0c674;font-weight:bold}
+.s9{fill:#f0c674}
+.s10{fill:#cc6666;font-weight:bold}
+.s11{fill:#969896}
+</style>
+<rect x="0" y="0" width="1112" height="560" rx="8" fill="#1d1f21"/>
+<rect class="b0" x="10.0" y="64.0" width="202.1" height="18.0"/>
+<rect class="b0" x="220.0" y="64.0" width="874.1" height="18.0"/>
+<g fill="#c5c8c6">
+<text xml:space="preserve" y="23.5"><tspan x="10.0" class="s0"> 🦬</tspan><tspan x="35.2" class="s0"> Hairy (100)</tspan><tspan x="152.8" class="s0"> 🪒</tspan><tspan x="178.0" class="s0"> Shaving (9)</tspan><tspan x="295.6" class="s0"> 🐑</tspan><tspan x="320.8" class="s0"> Shorn (736)</tspan><tspan x="438.4" class="s0"> 🧺</tspan><tspan x="463.6" class="s0"> All (999+)</tspan><tspan x="572.8" class="s0"> ⭐</tspan><tspan x="598.0" class="s0"> Starred (0)</tspan><tspan x="715.6" class="s0"> 📖</tspan><tspan x="740.8" class="s0"> Doks (134)</tspan><tspan x="850.0" class="s0"> 🛖</tspan><tspan x="875.2" class="s0"> Sheds (6)</tspan><tspan x="1001.2" class="s1">⏰</tspan><tspan x="1026.4" class="s1">3 overdue</tspan></text>
+<text xml:space="preserve" y="59.5"><tspan x="10.0" class="s2">⏳</tspan><tspan x="26.8" class="s2"> Awaiting a human</tspan></text>
+<text xml:space="preserve" y="77.5"><tspan x="18.4">yaks-41de p3 feature  🪒</tspan><tspan x="228.4">Lens core: one comparator per sort key, built-in views as one table, Inbox grouped by needs</tspan><tspan x="1001.2" class="s0">#tui #cli</tspan><tspan x="1085.2" class="s3">⏳</tspan></text>
+<text xml:space="preserve" y="95.5"><tspan x="18.4" class="s4">yaks-a1dc</tspan><tspan x="102.4" class="s5">p2</tspan><tspan x="127.6" class="s6">idea</tspan><tspan x="203.2">🦬</tspan><tspan x="228.4">Act on the No AI Slop findings: review notes, recorded authorship, heartbeats, budget</tspan><tspan x="950.8" class="s7">#design #skills</tspan><tspan x="1085.2" class="s8">⏳</tspan></text>
+<text xml:space="preserve" y="113.5"><tspan x="10.0" class="s2">✅</tspan><tspan x="26.8" class="s2"> Awaiting an agent</tspan></text>
+<text xml:space="preserve" y="131.5"><tspan x="18.4" class="s4">yaks-76ce</tspan><tspan x="102.4" class="s9">p3</tspan><tspan x="127.6" class="s6">bug</tspan><tspan x="203.2">🪒</tspan><tspan x="228.4">Editor: search (n)ext doesn't update location after edits</tspan><tspan x="984.4" class="s7">#tui #edtui</tspan><tspan x="1085.2">✅</tspan></text>
+<text xml:space="preserve" y="149.5"><tspan x="18.4" class="s4">yaks-feaf</tspan><tspan x="102.4" class="s9">p3</tspan><tspan x="127.6" class="s6">task</tspan><tspan x="203.2">🦬</tspan><tspan x="228.4">Collect yaks feedback from other farms</tspan><tspan x="875.2" class="s7">#meta #skills</tspan><tspan x="992.8" class="s10">2026-11-26</tspan><tspan x="1085.2">✅</tspan></text>
+<text xml:space="preserve" y="167.5"><tspan x="18.4" class="s4">yaks-20ff</tspan><tspan x="102.4" class="s9">p3</tspan><tspan x="127.6" class="s6">task</tspan><tspan x="203.2">🦬</tspan><tspan x="228.4">Reflect on the week's sessions</tspan><tspan x="942.4" class="s7">#meta</tspan><tspan x="992.8" class="s11">2026-12-01</tspan><tspan x="1085.2">✅</tspan></text>
+<text xml:space="preserve" y="185.5"><tspan x="18.4" class="s4">yaks-df6b</tspan><tspan x="102.4" class="s9">p3</tspan><tspan x="127.6" class="s6">feature</tspan><tspan x="203.2">🦬</tspan><tspan x="228.4">In-app settings/config editor</tspan><tspan x="976.0" class="s7">#config #tui</tspan><tspan x="1085.2">✅</tspan></text>
+<text xml:space="preserve" y="545.5"><tspan x="10.0" class="s11">Tab:view  j/k:move  Enter:detail  F:family  `:views  c/C:new  E:edit  X:del  S:state  D:dep  f:filter  /:search  ?:help</tspan></text>
+</g>
+</svg>

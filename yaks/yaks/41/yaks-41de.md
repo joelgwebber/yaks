@@ -92,3 +92,5 @@ Resumed 02:14Z after the network drop: tree clean (no edits were made before it)
 Progress 02:28Z: `src/lens.rs` (SortKey, Sort, Arrange, Scope, FamilyScope, Lens, Facts, compare) in; built-in views are one table in `view.rs`; `view_rows` dispatches on the lens (Flat/Tree/Group); tree orders by best descendant; Inbox groups with header rows; farm/recur/tick/main use the comparators. Binary builds; fixing tests next.
 
 ![inbox](yaks-41de/inbox.png "Inbox grouped by needs: a dim header per group, awaiting a human then an agent, newest first in each; cursor opens on the first yak (scratch farm copy, yaks-41de asked there only)")
+
+![inbox](yaks-41de/inbox.svg "The same Inbox frame as SVG (tui --headless --size 130x30)")
