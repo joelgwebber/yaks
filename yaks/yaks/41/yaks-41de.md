@@ -186,3 +186,9 @@ moved: shaving -> shorn
 *lens-1 · kind: change*
 
 Views are lenses: one comparator per sort key, built-in views as one table, the Inbox grouped by who it waits on, and list/search --sort take modified, created, priority, due, title and key
+
+#### 2026-12-02T15:23:44Z
+
+*nav-design · kind: landed · commit: 70973bbc6140281414dbb40775a7a5d798653450 · source: f7cc4847c8ee5ac6c48da32787bb1a4b73098c95 · branch: main*
+
+landed: [70973bbc](https://github.com/joelgwebber/yaks/commit/70973bbc6140281414dbb40775a7a5d798653450) yaks-41de: lens core: one comparator per sort key, built-in views as one table, Inbox grouped by needs, --sort with every key
