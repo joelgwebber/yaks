@@ -128,3 +128,12 @@ Decision (revises the badge note): dependencies are one badge, `Deps { ids, wait
 
 - Why: `list` does not hold the farm's statuses for the yaks a row depends on, and loading the farm a second time to say "waiting" doubles the cost of `list`.
 - Rejected: two badges (deps, waiting) for one fact; a second farm load in `list`.
+
+#### 2026-12-02T22:53:19Z
+
+*rows-1*
+
+Decision: a due badge on every yak with a readable `due:` (overdue only while hairy or shaving), the CLI's rule, on both surfaces. The TUI used to hide it on a shorn or dead yak.
+
+- Why: `list --due` lists shorn recurring yaks soonest first, and without the date on the row it orders them by something it does not show.
+- Rejected: the TUI's open-only rule (makes `list --due` unreadable); two rules (this yak exists to remove the second copy).
