@@ -97,3 +97,5 @@ CLI next.
 ![sheds_remaining](yaks-9c3e/sheds_remaining.svg "Sheds remaining as SVG")
 
 [cli](yaks-9c3e/cli.txt "CLI on a scratch farm: list --tree --family remaining|lone, --group tags (multi-valued), --kind dok --tree, --group actor, --tree --json")
+
+![doks_design_collapsed](yaks-9c3e/doks_design_collapsed.png "Doks: k onto design/, Space collapses it (design/ ▶ 11); the earlier doks_collapsed.png shows a document row selected, no collapse")
