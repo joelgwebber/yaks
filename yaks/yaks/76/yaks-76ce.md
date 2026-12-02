@@ -9,7 +9,6 @@ parent: yaks-cdcb
 tags:
 - tui
 - edtui
-needs: agent
 ---
 
 Repro:
@@ -97,3 +96,11 @@ Lean: yes, as a fast-forward of `yaks-integration`. Say no if you'd rather revie
 *sched-1 · kind: answer · needs: agent*
 
 Yes, please. We're likely going to have to keep adding changes to edtui for a while, before I can find time to start trying to land them.
+
+#### 2026-12-02T15:22:14Z
+
+*sched-1 · kind: pickup*
+
+picked up
+
+Joel said yes: publishing 2b40e6f to the fork's yaks-integration, then cargo update -p edtui and the repro test in yaks (nav-design).
