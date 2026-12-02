@@ -126,3 +126,5 @@ Decision: the chip is two spans and the hit map has a `widen` rect, rather than 
 ![widen](yaks-728e/widen.png "Widened search: /widening in Shaving, then s. All as a tree, the query kept: yaks-9c3e under its dimmed parent yaks-fe9e, a dok and a source among the yaks")
 
 ![widen](yaks-728e/widen.svg "Same frame as SVG")
+
+[widen](yaks-728e/widen.txt "Text frame of the same run (last frame: the widened All)")

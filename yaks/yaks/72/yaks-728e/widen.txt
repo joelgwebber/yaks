@@ -1,0 +1,239 @@
+=== frame 0 · 130x32 · focus=list · view=🦬 Hairy · cursor=0 · rows=99 · sel=yaks-54e9 · blocked=[yaks-4d69,yaks-5ac3,yaks-7fbd,yaks-d262,yaks-ff3c] · collapsed=0 · filter=(all) · overlay=none ===
+ 🦬 Hairy (93)   🪒 Shaving (13)   🐑 Shorn (741)   🧺 All (999+)   ⭐ Starred (0)   📖 Doks (134)   🛖 Sheds (10)    ⏰ 4 overdue
+
+ yaks-54e9     p2 feature  🦬 Cross-herd move: yaks export / import (JSON)                                                    #cli
+ yaks-039b     p3 feature  🦬 Sheds from notes, remote work visibility, and structured comments                     #sheds #design
+   yaks-7d57   p2 task     🦬 Trial: cheaper-model workers follow the sync, heartbeat, actor and branch-checkpoint  #skills #agent
+   yaks-19c3   p3 idea     🦬 TUI: an activity log view of the farm (yaks log, newest first, with the shed each entry came fr #tui
+   yaks-8003   p3 idea     🦬 Idea: a stable thread id in harness actor stamps (pending evidence from other harness #sheds #schema
+     yaks-ded9 p3 bug      🦬 Human-created Delta threads get the creator as their name                                     #sheds
+   yaks-59bf   p3 bug      🦬 yaks commits fails on a branch farm with no commits yet                                    #git #cli
+   yaks-9ebe   p3 bug      🦬 Get delta to stop adding noisy thread-ids to comments                                  #agent #sheds
+ yaks-7e32     p2 design   🪒 One document model: yaks, doks, sessions and sources on one set of constructs          #design #doks
+   yaks-0fa7   p2 feature  🦬 Backdate session notes and promotions for imported history                                #cli #doks
+   yaks-5bc9   p3 idea     🦬 Conditional writes on yaks: --if status=, --if-latest note, --if-hash                    #cli #agent
+   yaks-4a0d   p4 idea     🦬 Validated note kinds: schemas for --meta per note kind, advisory                        #doks #agent
+ yaks-1c89     p2 feature  🪒 Upkeep: session notes, session review and housekeeping (Hearth's knowledge procedures  #doks #skills
+   yaks-3f35   p2 task     🪒 Feedback from the schism import: session notes, doks and imports                       #doks #skills
+     yaks-3fc6 p2 bug      🦬 session note records the Delta thread under another --harness                                   #cli
+     yaks-d11e p2 feature  🦬 Generated ## Saved: scope it to the session, not the actor's last 12 hours                #cli #doks
+     yaks-a096 p2 task     🦬 Skills: importing a repo's docs and history into a farm                                #skills #doks
+ yaks-5250     p2 bug      🦬 whoami --set names only the checkout it ran in: the farm worktree, the code check #cli #agent #delta
+ yaks-a1dc     p2 idea     🦬 Act on the No AI Slop findings: review notes, recorded authorship, heartbeats, bu #design #skills ⏳
+ yaks-6a2c     p2 task     🦬 Skills: work that lands through a pull request stays shaving until merge, with the PR in prs #skills
+ yaks-e0cd     p2 task     🦬 Skills: say a running yaks tui syncs every farm commit, so a farm write is published         #skills
+ yaks-ba2f     p2 idea     🦬 Plan files: create a family of yaks with dependencies from one file (create --file)      #cli #agent
+ yaks-7a25     p2 idea     🦬 Exclusive claims on one machine: shave --exclusive, next --claim, take over a stale clai #cli #agent
+ yaks-b1bb     p2 feature  🦬 A coordinator's wait: block on state changes in a family, from a cursor                  #cli #agent
+ yaks-a621     p2 design   🦬 Design: yaks verify runs a command another actor wrote into the farm                    #cli #design
+ yaks-7cd1     p3 feature  🦬 Per-repo agent context for private herds (config + .yaks/ instructions file)          #agent #config
+ yaks-df6b     p3 feature  🦬 In-app settings/config editor                                                        #config #tui ✅
+ yaks-2c16     p3 idea     🦬 CLI/MCP affordance to attach to a running yaks tui                                  #cli #tui #agent
+*  yaks-5ac3   p3 idea     🦬 Show a saved view in a running TUI: an agent hands the user a lens to open          #tui #cli #agent
+Tab:view  j/k:move  Enter:detail  F:family  `:views  c/C:new  E:edit  X:del  S:state  D:dep  f:filter  /:search  ?:help
+=== end ===
+=== frame 1 · 130x32 · focus=list · view=🪒 Shaving · cursor=0 · rows=27 · sel=yaks-1c89 · blocked=[yaks-4d69,yaks-5ac3,yaks-7fbd,yaks-d262,yaks-ff3c] · collapsed=0 · filter=(all) · overlay=none ===
+ 🦬 Hairy (93)   🪒 Shaving (13)   🐑 Shorn (741)   🧺 All (999+)   ⭐ Starred (0)   📖 Doks (134)   🛖 Sheds (10)    ⏰ 4 overdue
+
+ yaks-1c89     p2 feature  🪒 Upkeep: session notes, session review and housekeeping (Hearth's knowledge procedures  #doks #skills
+   yaks-3f35   p2 task     🪒 Feedback from the schism import: session notes, doks and imports                       #doks #skills
+     yaks-3fc6 p2 bug      🦬 session note records the Delta thread under another --harness                                   #cli
+     yaks-d11e p2 feature  🦬 Generated ## Saved: scope it to the session, not the actor's last 12 hours                #cli #doks
+     yaks-a096 p2 task     🦬 Skills: importing a repo's docs and history into a farm                                #skills #doks
+ yaks-7e32     p2 design   🪒 One document model: yaks, doks, sessions and sources on one set of constructs          #design #doks
+   yaks-0fa7   p2 feature  🦬 Backdate session notes and promotions for imported history                                #cli #doks
+   yaks-5bc9   p3 idea     🦬 Conditional writes on yaks: --if status=, --if-latest note, --if-hash                    #cli #agent
+   yaks-4a0d   p4 idea     🦬 Validated note kinds: schemas for --meta per note kind, advisory                        #doks #agent
+ yaks-8697     p2 task     🪒 Refactor README, docs, et al                                                                   #docs
+   yaks-c8be   p3 task     🦬 Ensure doks cover git-hosted markdown web rendering                                            #docs
+   yaks-eb4b   p3 task     🦬 Document agent interfaces, coordination skills, and the sheds view.                            #docs
+ yaks-ec00     p3 task     🪒 Research and plan: cloud runners always run a current yaks binary and current skills  #skills #agent
+ yaks-cdcb     p3 feature  🪒 Unified yak/dok navigation display, search, filtering, ordering.                           #tui #cli
+   yaks-3a2a   p3 task     🪒 Show starred-status in detail view                                                              #tui
+   yaks-a14b   p3 task     🪒 Change "starred" to "pinned"                                                                    #tui
+   yaks-bdfb   p3 feature  🪒 Extend "Due" view to show yaks that will regrow in the future                                   #tui
+   yaks-60ad   p3 task     🪒 Consistent yak/dok row rendering                                                     #tui #cli #doks
+   yaks-728e   p3 feature  🪒 Global search affordance                                                                   #tui #cli
+   yaks-fe9e   p3 feature  🪒 Lens: scope, arrangement, sort and family as data; built-in views as one table; one compar #tui #cli
+     yaks-c4a8 p3 bug      🪒 Sort keys and titles naturally: v0.0.9 before v0.0.10                                      #tui #cli
+     yaks-c2db p3 feature  🦬 Named views from the CLI: yaks view list, show, save, rm and list --view                        #cli
+   yaks-6905   p3 task     🦬 Yak order, filter, and family consistency across sheds, inbox, starred, all                     #tui
+   yaks-0fa8   p3 feature  🦬 Hierarchical display for doks                                                                   #tui
+   yaks-befd   p3 feature  🦬 Unified property editor across yaks/doks                                                  #tui #doks
+   yaks-32d1   p3 feature  🦬 / in a list highlights matches instead of hiding rows; n/N step through matching rows        #tui ⏳
+   yaks-2e3d   p3 feature  🦬 toque headless scripts: a mouse action (click, wheel) so mouse changes get real frames   #tui #toque
+
+
+Tab:view  j/k:move  Enter:detail  F:family  `:views  c/C:new  E:edit  X:del  S:state  D:dep  f:filter  /:search  ?:help
+=== end ===
+=== frame 2 · 130x32 · focus=list · view=🪒 Shaving · cursor=0 · rows=14 · sel=yaks-cdcb · blocked=[yaks-4d69,yaks-5ac3,yaks-7fbd,yaks-d262,yaks-ff3c] · collapsed=0 · filter=(all) · overlay=search ===
+ 🦬 Hairy (1)   🪒 Shaving (5)   🐑 Shorn (9)   🧺 All (17)   ⭐ Starred (0)   📖 Doks (2)   🛖 Sheds (6)   /"widening" · 17 in Al
+
+ yaks-cdcb     p3 feature  🪒 Unified yak/dok navigation display, search, filtering, ordering.                           #tui #cli
+   yaks-3a2a   p3 task     🪒 Show starred-status in detail view                                                              #tui
+   yaks-a14b   p3 task     🪒 Change "starred" to "pinned"                                                                    #tui
+   yaks-bdfb   p3 feature  🪒 Extend "Due" view to show yaks that will regrow in the future                                   #tui
+   yaks-60ad   p3 task     🪒 Consistent yak/dok row rendering                                                     #tui #cli #doks
+   yaks-728e   p3 feature  🪒 Global search affordance                                                                   #tui #cli
+   yaks-fe9e   p3 feature  🪒 Lens: scope, arrangement, sort and family as data; built-in views as one table; one compar #tui #cli
+     yaks-c4a8 p3 bug      🪒 Sort keys and titles naturally: v0.0.9 before v0.0.10                                      #tui #cli
+     yaks-c2db p3 feature  🦬 Named views from the CLI: yaks view list, show, save, rm and list --view                        #cli
+   yaks-6905   p3 task     🦬 Yak order, filter, and family consistency across sheds, inbox, starred, all                     #tui
+   yaks-0fa8   p3 feature  🦬 Hierarchical display for doks                                                                   #tui
+   yaks-befd   p3 feature  🦬 Unified property editor across yaks/doks                                                  #tui #doks
+   yaks-32d1   p3 feature  🦬 / in a list highlights matches instead of hiding rows; n/N step through matching rows        #tui ⏳
+   yaks-2e3d   p3 feature  🦬 toque headless scripts: a mouse action (click, wheel) so mouse changes get real frames   #tui #toque
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/widening
+=== end ===
+=== frame 3 · 130x32 · focus=list · view=🪒 Shaving · cursor=0 · rows=14 · sel=yaks-cdcb · blocked=[yaks-4d69,yaks-5ac3,yaks-7fbd,yaks-d262,yaks-ff3c] · collapsed=0 · filter=(all) · overlay=none ===
+ 🦬 Hairy (1)   🪒 Shaving (5)   🐑 Shorn (9)   🧺 All (17)   ⭐ Starred (0)   📖 Doks (2)   🛖 Sheds (6)   /"widening" · 17 in Al
+
+ yaks-cdcb     p3 feature  🪒 Unified yak/dok navigation display, search, filtering, ordering.                           #tui #cli
+   yaks-3a2a   p3 task     🪒 Show starred-status in detail view                                                              #tui
+   yaks-a14b   p3 task     🪒 Change "starred" to "pinned"                                                                    #tui
+   yaks-bdfb   p3 feature  🪒 Extend "Due" view to show yaks that will regrow in the future                                   #tui
+   yaks-60ad   p3 task     🪒 Consistent yak/dok row rendering                                                     #tui #cli #doks
+   yaks-728e   p3 feature  🪒 Global search affordance                                                                   #tui #cli
+   yaks-fe9e   p3 feature  🪒 Lens: scope, arrangement, sort and family as data; built-in views as one table; one compar #tui #cli
+     yaks-c4a8 p3 bug      🪒 Sort keys and titles naturally: v0.0.9 before v0.0.10                                      #tui #cli
+     yaks-c2db p3 feature  🦬 Named views from the CLI: yaks view list, show, save, rm and list --view                        #cli
+   yaks-6905   p3 task     🦬 Yak order, filter, and family consistency across sheds, inbox, starred, all                     #tui
+   yaks-0fa8   p3 feature  🦬 Hierarchical display for doks                                                                   #tui
+   yaks-befd   p3 feature  🦬 Unified property editor across yaks/doks                                                  #tui #doks
+   yaks-32d1   p3 feature  🦬 / in a list highlights matches instead of hiding rows; n/N step through matching rows        #tui ⏳
+   yaks-2e3d   p3 feature  🦬 toque headless scripts: a mouse action (click, wheel) so mouse changes get real frames   #tui #toque
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Tab:view  j/k:move  Enter:detail  F:family  `:views  c/C:new  E:edit  X:del  S:state  D:dep  f:filter  Esc:clear  ?:help
+=== end ===
+=== frame 4 · 130x32 · focus=list · view=🧺 All · cursor=3 · rows=27 · sel=yaks-cdcb · blocked=[yaks-4d69,yaks-5ac3,yaks-7fbd,yaks-d262,yaks-ff3c] · collapsed=0 · filter=(all) · overlay=none ===
+ 🦬 Hairy (1)   🪒 Shaving (5)   🐑 Shorn (9)   🧺 All (17)   ⭐ Starred (0)   📖 Doks (2)   🛖 Sheds (6)   /"widening" · 17 in Al
+
+ yaks-4e9c       p3 feature  🐑 Display svg attachments in the image viewer                                           #tui #images
+ yaks-688d       p3 feature  🐑 Informal yak-linking affordances                                                        #ui #links
+   yaks-7a92     p3 feature  🐑 Rename config prefix
+ yaks-cdcb       p3 feature  🪒 Unified yak/dok navigation display, search, filtering, ordering.                         #tui #cli
+   yaks-fe9e     p3 feature  🪒 Lens: scope, arrangement, sort and family as data; built-in views as one table; one comp #tui #cli
+     yaks-9c3e   p3 feature  🐑 Lens arrangements: documents as a tree by directory, Sheds grouped by actor with family  #tui #cli
+   yaks-32d1     p3 feature  🦬 / in a list highlights matches instead of hiding rows; n/N step through matching rows      #tui ⏳
+   yaks-60ad     p3 task     🪒 Consistent yak/dok row rendering                                                   #tui #cli #doks
+   yaks-728e     p3 feature  🪒 Global search affordance                                                                 #tui #cli
+   yaks-a14b     p3 task     🪒 Change "starred" to "pinned"                                                                  #tui
+   yaks-bdfb     p3 feature  🪒 Extend "Due" view to show yaks that will regrow in the future                                 #tui
+ yaks-947a       p2 feature  🐑 Implement the unified TUI model (/wiki/design/tui-model.md)                                   #tui
+   yaks-aac1     p2 task     🐑 TUI phase 4: pane subjects; the viewer and image viewer leave Overlay                         #tui
+     yaks-9dec   p2 task     🐑 TUI phase 4b: the detail pane's detail_* fields fold into one LineNav                         #tui
+ yaks-b5a0       p2 task     🐑 Parallel development: finish and harden coordinator/worker skills + tooling (git wo #agent #skills
+   yaks-7149     p2 bug      🐑 Attribution is unreliable in agent flows: silent human fallback, unattributed t #cli #agent #delta
+   yaks-ee0a     p2 task     🐑 CLI affordances for sheds and threads: what a human and an agent need to ask and do a #cli #design
+     yaks-a3d2   p3 task     🐑 Design pass: CLI affordances and skill/workflow changes for agents usi #cli #skills #delta #design
+       yaks-e39c p3 feature  🐑 yaks changes <shed>: what one shed created, moved and noted since it forked, per yak,  #cli #delta
+ yaks-1c89       p2 feature  🪒 Upkeep: session notes, session review and housekeeping (Hearth's knowledge procedure #doks #skills
+   yaks-b6a7     p3 feature  🐑 TUI: following a note link lands on its note                                                  #tui
+ yaks-ca57       p3 feature  🐑 Auto-complete for dok-links                                                             #doks #tui
+ doks/
+   design/
+     Navigation: one model for finding, arranging and  topic   #tui #cli #design  doks/design/navigation.md
+ sources/
+   vercel/board SPEC.md (v1 draft) at 6d49814          source                     sources/2026-11-25-1d5e649b-vercelboard-specmd-v
+
+
+Tab:view  j/k:move  Enter:detail  F:family  `:views  c/C:new  E:edit  X:del  S:state  D:dep  f:filter  Esc:clear  ?:help
+=== end ===
+=== frame 5 · 130x32 · focus=list · view=🧺 All · cursor=0 · rows=27 · sel=yaks-4e9c · blocked=[yaks-4d69,yaks-5ac3,yaks-7fbd,yaks-d262,yaks-ff3c] · collapsed=0 · filter=(all) · overlay=none ===
+ 🦬 Hairy (1)   🪒 Shaving (5)   🐑 Shorn (9)   🧺 All (17)   ⭐ Starred (0)   📖 Doks (2)   🛖 Sheds (6)   /"widening" · 17 in Al
+
+ yaks-4e9c       p3 feature  🐑 Display svg attachments in the image viewer                                           #tui #images
+ yaks-688d       p3 feature  🐑 Informal yak-linking affordances                                                        #ui #links
+   yaks-7a92     p3 feature  🐑 Rename config prefix
+ yaks-cdcb       p3 feature  🪒 Unified yak/dok navigation display, search, filtering, ordering.                         #tui #cli
+   yaks-fe9e     p3 feature  🪒 Lens: scope, arrangement, sort and family as data; built-in views as one table; one comp #tui #cli
+     yaks-9c3e   p3 feature  🐑 Lens arrangements: documents as a tree by directory, Sheds grouped by actor with family  #tui #cli
+   yaks-32d1     p3 feature  🦬 / in a list highlights matches instead of hiding rows; n/N step through matching rows      #tui ⏳
+   yaks-60ad     p3 task     🪒 Consistent yak/dok row rendering                                                   #tui #cli #doks
+   yaks-728e     p3 feature  🪒 Global search affordance                                                                 #tui #cli
+   yaks-a14b     p3 task     🪒 Change "starred" to "pinned"                                                                  #tui
+   yaks-bdfb     p3 feature  🪒 Extend "Due" view to show yaks that will regrow in the future                                 #tui
+ yaks-947a       p2 feature  🐑 Implement the unified TUI model (/wiki/design/tui-model.md)                                   #tui
+   yaks-aac1     p2 task     🐑 TUI phase 4: pane subjects; the viewer and image viewer leave Overlay                         #tui
+     yaks-9dec   p2 task     🐑 TUI phase 4b: the detail pane's detail_* fields fold into one LineNav                         #tui
+ yaks-b5a0       p2 task     🐑 Parallel development: finish and harden coordinator/worker skills + tooling (git wo #agent #skills
+   yaks-7149     p2 bug      🐑 Attribution is unreliable in agent flows: silent human fallback, unattributed t #cli #agent #delta
+   yaks-ee0a     p2 task     🐑 CLI affordances for sheds and threads: what a human and an agent need to ask and do a #cli #design
+     yaks-a3d2   p3 task     🐑 Design pass: CLI affordances and skill/workflow changes for agents usi #cli #skills #delta #design
+       yaks-e39c p3 feature  🐑 yaks changes <shed>: what one shed created, moved and noted since it forked, per yak,  #cli #delta
+ yaks-1c89       p2 feature  🪒 Upkeep: session notes, session review and housekeeping (Hearth's knowledge procedure #doks #skills
+   yaks-b6a7     p3 feature  🐑 TUI: following a note link lands on its note                                                  #tui
+ yaks-ca57       p3 feature  🐑 Auto-complete for dok-links                                                             #doks #tui
+ doks/
+   design/
+     Navigation: one model for finding, arranging and  topic   #tui #cli #design  doks/design/navigation.md
+ sources/
+   vercel/board SPEC.md (v1 draft) at 6d49814          source                     sources/2026-11-25-1d5e649b-vercelboard-specmd-v
+
+
+Tab:view  j/k:move  Enter:detail  F:family  `:views  c/C:new  E:edit  X:del  S:state  D:dep  f:filter  Esc:clear  ?:help
+=== end ===
+=== frame 6 · 130x32 · focus=list · view=🧺 All · cursor=0 · rows=27 · sel=yaks-4e9c · blocked=[yaks-4d69,yaks-5ac3,yaks-7fbd,yaks-d262,yaks-ff3c] · collapsed=0 · filter=(all) · overlay=none ===
+ 🦬 Hairy (1)   🪒 Shaving (5)   🐑 Shorn (9)   🧺 All (17)   ⭐ Starred (0)   📖 Doks (2)   🛖 Sheds (6)   /"widening" · 17 in Al
+
+ yaks-4e9c       p3 feature  🐑 Display svg attachments in the image viewer                                           #tui #images
+ yaks-688d       p3 feature  🐑 Informal yak-linking affordances                                                        #ui #links
+   yaks-7a92     p3 feature  🐑 Rename config prefix
+ yaks-cdcb       p3 feature  🪒 Unified yak/dok navigation display, search, filtering, ordering.                         #tui #cli
+   yaks-fe9e     p3 feature  🪒 Lens: scope, arrangement, sort and family as data; built-in views as one table; one comp #tui #cli
+     yaks-9c3e   p3 feature  🐑 Lens arrangements: documents as a tree by directory, Sheds grouped by actor with family  #tui #cli
+   yaks-32d1     p3 feature  🦬 / in a list highlights matches instead of hiding rows; n/N step through matching rows      #tui ⏳
+   yaks-60ad     p3 task     🪒 Consistent yak/dok row rendering                                                   #tui #cli #doks
+   yaks-728e     p3 feature  🪒 Global search affordance                                                                 #tui #cli
+   yaks-a14b     p3 task     🪒 Change "starred" to "pinned"                                                                  #tui
+   yaks-bdfb     p3 feature  🪒 Extend "Due" view to show yaks that will regrow in the future                                 #tui
+ yaks-947a       p2 feature  🐑 Implement the unified TUI model (/wiki/design/tui-model.md)                                   #tui
+   yaks-aac1     p2 task     🐑 TUI phase 4: pane subjects; the viewer and image viewer leave Overlay                         #tui
+     yaks-9dec   p2 task     🐑 TUI phase 4b: the detail pane's detail_* fields fold into one LineNav                         #tui
+ yaks-b5a0       p2 task     🐑 Parallel development: finish and harden coordinator/worker skills + tooling (git wo #agent #skills
+   yaks-7149     p2 bug      🐑 Attribution is unreliable in agent flows: silent human fallback, unattributed t #cli #agent #delta
+   yaks-ee0a     p2 task     🐑 CLI affordances for sheds and threads: what a human and an agent need to ask and do a #cli #design
+     yaks-a3d2   p3 task     🐑 Design pass: CLI affordances and skill/workflow changes for agents usi #cli #skills #delta #design
+       yaks-e39c p3 feature  🐑 yaks changes <shed>: what one shed created, moved and noted since it forked, per yak,  #cli #delta
+ yaks-1c89       p2 feature  🪒 Upkeep: session notes, session review and housekeeping (Hearth's knowledge procedure #doks #skills
+   yaks-b6a7     p3 feature  🐑 TUI: following a note link lands on its note                                                  #tui
+ yaks-ca57       p3 feature  🐑 Auto-complete for dok-links                                                             #doks #tui
+ doks/
+   design/
+     Navigation: one model for finding, arranging and  topic   #tui #cli #design  doks/design/navigation.md
+ sources/
+   vercel/board SPEC.md (v1 draft) at 6d49814          source                     sources/2026-11-25-1d5e649b-vercelboard-specmd-v
+
+
+Tab:view  j/k:move  Enter:detail  F:family  `:views  c/C:new  E:edit  X:del  S:state  D:dep  f:filter  Esc:clear  ?:help
+=== end ===
+=== wrote target/widen.svg ===
