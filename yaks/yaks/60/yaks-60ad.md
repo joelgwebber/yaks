@@ -137,3 +137,15 @@ Decision: a due badge on every yak with a readable `due:` (overdue only while ha
 
 - Why: `list --due` lists shorn recurring yaks soonest first, and without the date on the row it orders them by something it does not show.
 - Rejected: the TUI's open-only rule (makes `list --due` unreadable); two rules (this yak exists to remove the second copy).
+
+#### 2026-12-02T22:53:19Z
+
+*rows-1*
+
+Decision: display keys by kind.
+
+- dok `doks/design/navigation.md`: flat `design/navigation`, tree `navigation`; a herd dok `yaks/doks/tui-layout.md` is `yaks/tui-layout` flat (its herd kept, so it does not read as a farm dok).
+- source `sources/2026-11-10-30ba3d99-personal-agent-protocol.md`: `personal-agent-protocol` (flat and tree); a slugless `sources/2026-10-22-1a2b3c4d.md` keeps `2026-10-22-1a2b3c4d`.
+- session `sessions/2026/10/herd-2026-10-23-0915-pick-an-index.md`: `herd-2026-10-23-0915-pick-an-index`. The kind's root is `sessions/YYYY/MM/`: the month is in the name already.
+- Too wide: cut in the middle with `…` (`verna-end-of-feature-discovery` at 12 is `verna-…overy`), head gets the odd cell.
+- Rejected: `sessions/` as the root (every key starts `2026/11/`, the part a middle cut keeps); dropping the herd of a herd dok (two rows named alike in All).
