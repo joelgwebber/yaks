@@ -76,3 +76,5 @@ Decision: a regrowing row is a ghost row in the Due view.
 ![due-regrows](yaks-bdfb/due-regrows.svg "Due view (headless, 130x32, copy of the real farm): open dated yaks and two shorn recurring yaks dimmed with 'regrows DATE', mixed by date")
 
 ![due-regrows](yaks-bdfb/due-regrows.png "The same frame rasterized (yaks render): the regrowing rows are dim, the open ones are not")
+
+[due-regrows](yaks-bdfb/due-regrows.txt "Text frame of the Due view (the last frame is the view)")

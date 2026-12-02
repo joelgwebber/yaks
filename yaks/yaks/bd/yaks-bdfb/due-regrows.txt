@@ -1,0 +1,239 @@
+=== frame 0 · 130x32 · focus=list · view=🪒 Shaving · cursor=0 · rows=24 · sel=yaks-1c89 · blocked=[yaks-4d69,yaks-5ac3,yaks-7fbd,yaks-d262,yaks-ff3c] · collapsed=0 · filter=(all) · overlay=none ===
+ 🪒 Shaving (10)   🐑 Shorn (746)   🧺 All (999+)   🦬 Hairy (91)   ⭐ Starred (0)   📖 Doks (134)   🛖 Sheds (10)    ⏰ 1 overdue
+
+ yaks-1c89     p2 feature  🪒 Upkeep: session notes, session review and housekeeping (Hearth's knowledge procedures  #doks #skills
+   yaks-3f35   p2 task     🪒 Feedback from the schism import: session notes, doks and imports                       #doks #skills
+     yaks-3fc6 p2 bug      🦬 session note records the Delta thread under another --harness                                   #cli
+     yaks-d11e p2 feature  🦬 Generated ## Saved: scope it to the session, not the actor's last 12 hours                #cli #doks
+     yaks-a096 p2 task     🦬 Skills: importing a repo's docs and history into a farm                                #skills #doks
+ yaks-7e32     p2 design   🪒 One document model: yaks, doks, sessions and sources on one set of constructs          #design #doks
+   yaks-0fa7   p2 feature  🦬 Backdate session notes and promotions for imported history                                #cli #doks
+   yaks-5bc9   p3 idea     🦬 Conditional writes on yaks: --if status=, --if-latest note, --if-hash                    #cli #agent
+   yaks-4a0d   p4 idea     🦬 Validated note kinds: schemas for --meta per note kind, advisory                        #doks #agent
+ yaks-8697     p2 task     🪒 Refactor README, docs, et al                                                                   #docs
+   yaks-c8be   p3 task     🦬 Ensure doks cover git-hosted markdown web rendering                                            #docs
+   yaks-eb4b   p3 task     🦬 Document agent interfaces, coordination skills, and the sheds view.                            #docs
+ yaks-ec00     p3 task     🪒 Research and plan: cloud runners always run a current yaks binary and current skills  #skills #agent
+ yaks-cdcb     p3 feature  🪒 Unified yak/dok navigation display, search, filtering, ordering.                           #tui #cli
+   yaks-bdfb   p3 feature  🪒 Extend "Due" view to show yaks that will regrow in the future                                   #tui
+   yaks-60ad   p3 task     🪒 Consistent yak/dok row rendering                                                     #tui #cli #doks
+   yaks-fe9e   p3 feature  🪒 Lens: scope, arrangement, sort and family as data; built-in views as one table; one compar #tui #cli
+     yaks-c4a8 p3 bug      🪒 Sort keys and titles naturally: v0.0.9 before v0.0.10                                      #tui #cli
+     yaks-c2db p3 feature  🦬 Named views from the CLI: yaks view list, show, save, rm and list --view                        #cli
+   yaks-6905   p3 task     🦬 Yak order, filter, and family consistency across sheds, inbox, starred, all                     #tui
+   yaks-0fa8   p3 feature  🦬 Hierarchical display for doks                                                                   #tui
+   yaks-befd   p3 feature  🦬 Unified property editor across yaks/doks                                                  #tui #doks
+   yaks-32d1   p3 feature  🦬 / in a list highlights matches instead of hiding rows; n/N step through matching rows        #tui ⏳
+   yaks-2e3d   p3 feature  🦬 toque headless scripts: a mouse action (click, wheel) so mouse changes get real frames   #tui #toque
+
+
+
+
+
+Tab:view  j/k:move  Enter:detail  F:family  `:views  c/C:new  E:edit  X:del  S:state  D:dep  f:filter  /:search  ?:help
+=== end ===
+=== frame 1 · 130x32 · focus=list · view=🪒 Shaving · cursor=0 · rows=24 · sel=yaks-1c89 · blocked=[yaks-4d69,yaks-5ac3,yaks-7fbd,yaks-d262,yaks-ff3c] · collapsed=0 · filter=(all) · overlay=view-picker ===
+ 🪒 Shaving (10)   🐑 Shorn (746)   🧺 All (999+)   🦬 Hairy (91)   ⭐ Starred (0)   📖 Doks (134)   🛖 Sheds (10)    ⏰ 1 overdue
+
+◂ Views
+│ ▸ 📌 🪒 Shaving  (10)  🔒
+│   📌 🐑 Shorn  (746)  🔒
+│   📌 🧺 All  (1035)  🔒
+│      📥 Inbox  (5)  🔒
+│      ⏰ Due  (2)  🔒
+│   📌 🦬 Hairy  (91)  🔒
+│   📌 ⭐ Starred  (0)  🔒
+│   📌 📖 Doks  (134)  🔒
+│   📌 🛖 Sheds  (10)  🔒
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+Enter open · p pin · J/K move · r rename · d delete · Esc close
+=== end ===
+=== frame 2 · 130x32 · focus=list · view=🪒 Shaving · cursor=0 · rows=24 · sel=yaks-1c89 · blocked=[yaks-4d69,yaks-5ac3,yaks-7fbd,yaks-d262,yaks-ff3c] · collapsed=0 · filter=(all) · overlay=view-picker ===
+ 🪒 Shaving (10)   🐑 Shorn (746)   🧺 All (999+)   🦬 Hairy (91)   ⭐ Starred (0)   📖 Doks (134)   🛖 Sheds (10)    ⏰ 1 overdue
+
+◂ Views
+│ ▸ 📌 🪒 Shaving  (10)  🔒
+│   📌 🐑 Shorn  (746)  🔒
+│   📌 🧺 All  (1035)  🔒
+│      📥 Inbox  (5)  🔒
+│      ⏰ Due  (2)  🔒
+│   📌 🦬 Hairy  (91)  🔒
+│   📌 ⭐ Starred  (0)  🔒
+│   📌 📖 Doks  (134)  🔒
+│   📌 🛖 Sheds  (10)  🔒
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+Enter open · p pin · J/K move · r rename · d delete · Esc close
+=== end ===
+=== frame 3 · 130x32 · focus=list · view=🪒 Shaving · cursor=0 · rows=24 · sel=yaks-1c89 · blocked=[yaks-4d69,yaks-5ac3,yaks-7fbd,yaks-d262,yaks-ff3c] · collapsed=0 · filter=(all) · overlay=view-picker ===
+ 🪒 Shaving (10)   🐑 Shorn (746)   🧺 All (999+)   🦬 Hairy (91)   ⭐ Starred (0)   📖 Doks (134)   🛖 Sheds (10)    ⏰ 1 overdue
+
+◂ Views
+│ ▸ 📌 🪒 Shaving  (10)  🔒
+│   📌 🐑 Shorn  (746)  🔒
+│   📌 🧺 All  (1035)  🔒
+│      📥 Inbox  (5)  🔒
+│      ⏰ Due  (2)  🔒
+│   📌 🦬 Hairy  (91)  🔒
+│   📌 ⭐ Starred  (0)  🔒
+│   📌 📖 Doks  (134)  🔒
+│   📌 🛖 Sheds  (10)  🔒
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+Enter open · p pin · J/K move · r rename · d delete · Esc close
+=== end ===
+=== frame 4 · 130x32 · focus=list · view=🪒 Shaving · cursor=0 · rows=24 · sel=yaks-1c89 · blocked=[yaks-4d69,yaks-5ac3,yaks-7fbd,yaks-d262,yaks-ff3c] · collapsed=0 · filter=(all) · overlay=view-picker ===
+ 🪒 Shaving (10)   🐑 Shorn (746)   🧺 All (999+)   🦬 Hairy (91)   ⭐ Starred (0)   📖 Doks (134)   🛖 Sheds (10)    ⏰ 1 overdue
+
+◂ Views
+│ ▸ 📌 🪒 Shaving  (10)  🔒
+│   📌 🐑 Shorn  (746)  🔒
+│   📌 🧺 All  (1035)  🔒
+│      📥 Inbox  (5)  🔒
+│      ⏰ Due  (2)  🔒
+│   📌 🦬 Hairy  (91)  🔒
+│   📌 ⭐ Starred  (0)  🔒
+│   📌 📖 Doks  (134)  🔒
+│   📌 🛖 Sheds  (10)  🔒
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+Enter open · p pin · J/K move · r rename · d delete · Esc close
+=== end ===
+=== frame 5 · 130x32 · focus=list · view=🪒 Shaving · cursor=0 · rows=24 · sel=yaks-1c89 · blocked=[yaks-4d69,yaks-5ac3,yaks-7fbd,yaks-d262,yaks-ff3c] · collapsed=0 · filter=(all) · overlay=view-picker ===
+ 🪒 Shaving (10)   🐑 Shorn (746)   🧺 All (999+)   🦬 Hairy (91)   ⭐ Starred (0)   📖 Doks (134)   🛖 Sheds (10)    ⏰ 1 overdue
+
+◂ Views
+│ ▸ 📌 🪒 Shaving  (10)  🔒
+│   📌 🐑 Shorn  (746)  🔒
+│   📌 🧺 All  (1035)  🔒
+│      📥 Inbox  (5)  🔒
+│      ⏰ Due  (2)  🔒
+│   📌 🦬 Hairy  (91)  🔒
+│   📌 ⭐ Starred  (0)  🔒
+│   📌 📖 Doks  (134)  🔒
+│   📌 🛖 Sheds  (10)  🔒
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+Enter open · p pin · J/K move · r rename · d delete · Esc close
+=== end ===
+=== frame 6 · 130x32 · focus=list · view=⏰ Due · cursor=0 · rows=4 · sel=yaks-feaf · blocked=[yaks-4d69,yaks-5ac3,yaks-7fbd,yaks-d262,yaks-ff3c] · collapsed=0 · filter=(all) · overlay=none ===
+ 🪒 Shaving (10)   🐑 Shorn (746)   🧺 All (999+)   🦬 Hairy (91)   ⭐ Starred (0)   📖 Doks (134)   🛖 Sheds (10)    ⏰ 1 overdue
+
+ yaks-feaf p3 task     🦬 Collect yaks feedback from other farms                                       #meta #skills 2026-11-26 ✅
+ yaks-20ff p3 task     🐑 Reflect on the week's sessions                                               #meta regrows 2026-12-05 ✅
+ yaks-0686 p3 task     🦬 Tidy the doks                                                                           #meta 2026-12-09
+ yaks-dad8 p3 task     🐑 Review session notes                                                            #meta regrows 2026-12-14
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Tab:view  j/k:move  Enter:detail  F:family  `:views  c/C:new  E:edit  X:del  S:state  D:dep  f:filter  /:search  ?:help
+=== end ===
+=== wrote target/due-regrows.svg ===
