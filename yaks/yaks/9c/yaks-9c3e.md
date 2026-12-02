@@ -87,3 +87,5 @@ CLI next.
 ![doks](yaks-9c3e/doks.svg "The Doks tree frame as SVG")
 
 ![doks_collapsed](yaks-9c3e/doks_collapsed.png "Doks: Space on a directory row collapses it, with its hidden-row count")
+
+![sheds_lone](yaks-9c3e/sheds_lone.png "Sheds as Group(actor, Tree), F on lone (the default): each shed's yaks as a tree, ancestors dimmed; sheds with no yak hide")
