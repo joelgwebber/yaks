@@ -121,3 +121,9 @@ moved: shaving -> shorn
 *due-1 · kind: change*
 
 The Due view and `list --due` also list shorn recurring yaks at the date they will regrow (`regrows DATE`; `regrows` in `--json`)
+
+#### 2026-12-02T22:39:14Z
+
+*nav-design · kind: landed · commit: a7a0fc8854308115e4835e8a3d043738c49ea3fd · source: 25e5a218137a68a71a63dac356f82971c1e1246e · branch: main*
+
+landed: [a7a0fc88](https://github.com/joelgwebber/yaks/commit/a7a0fc8854308115e4835e8a3d043738c49ea3fd) yaks-bdfb: Due view and list --due list shorn recurring yaks at their next regrow date
