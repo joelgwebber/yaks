@@ -92,3 +92,13 @@ Decision: widening starts at family `lone` (a match, its ancestors, nothing belo
 - A search answers "where is this and what is above it". `remaining` or `all` would pull in every open descendant of a hit, which is the noise the Shaving and Hairy tabs already show.
 - `F` still cycles it. `family_scope` is keyed by view key, so a user's `F` choice on All is kept across widenings.
 - Rejected: the lens default `remaining`.
+
+#### 2026-12-02T21:59:23Z
+
+*widen-1*
+
+Decision: `s` with no query is a flag on the search box (`SearchBox.widen`), and `Enter` calls `App::widen` once the query is non-empty.
+
+- Esc cancels without widening, an empty Enter clears as before, and a plain `/` never widens.
+- Rejected: a pending-widen field on `App`. It would outlive the overlay and need clearing on every exit path.
+- Rejected: widening live on every keystroke. The jump would push one history entry per letter.
