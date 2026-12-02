@@ -214,3 +214,9 @@ Decision: the TUI's picker draws the same row (key, meta, title, tags, badges); 
 *rows-1 · kind: verify · result: pass*
 
 verify: `cargo test -p yaks` -> PASS (exit 0)
+
+#### 2026-12-02T23:45:37Z
+
+*rows-1*
+
+Decision: on both surfaces the tags give way before a title is cut below 20 cells (`columns::MIN_TITLE`); the badges stay. Rejected: always showing tags (a split Doks pane cut titles to `V…`, an 80-column `yaks list` to 12 cells); dropping badges first (they carry state: needs, due, pinned).
