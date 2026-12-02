@@ -168,3 +168,9 @@ moved: shaving -> shorn
 *widen-1 · kind: change*
 
 Press s in a list to widen a search to everything: All with the query kept, as a tree with each match under its dimmed parents and the doks it matched among the yaks (o goes back; with no query it opens / first; clicking the chip's N in All does the same).
+
+#### 2026-12-02T23:56:27Z
+
+*nav-design · kind: landed · commit: 26b02832de570afabac704aed1f6de3aedad0c27 · source: a09da10c383ed7335715c421caf3731acb3086d2 · branch: main*
+
+landed: [26b02832](https://github.com/joelgwebber/yaks/commit/26b02832de570afabac704aed1f6de3aedad0c27) yaks-728e: s widens a search to All as a tree (query kept, one jump; chip click too)
