@@ -135,3 +135,13 @@ Rejected:
 Decision: `Lens` has three parts, `{ scope, arrange, sort }`. The family scope stays a per-view override in the UI cache (`App::family_scope`), and `FamilyScope` moves to `lens.rs`. `Lens::takes_family()` answers "is this a tree of yaks", which replaces the `is_flat() || key == ...` checks in `cycle_family_scope` and in the tab row.
 
 Rejected: putting a `family` field in `Lens` (the design sketch). The override already lives in the cache, so a second copy in the view would need a rule for which one wins. Phase B can move it into the lens once views save a family.
+
+#### 2026-12-02T02:38:11Z
+
+*lens-1*
+
+Decision: the scopes are `Scope { Yaks, All, Docs, Starred, Sheds }`. Sheds keeps its own builder (`shed_rows_under`) behind `Scope::Sheds` and is `Flat` in the table. Phase B turns it into `Group(actor, Tree)` ([yaks-9c3e](/yaks/yaks/9c/yaks-9c3e.md)), which the claim leaves out of scope.
+
+`SortKey::Star` is skipped on the CLI (`#[value(skip)]`): the CLI has no star order to sort by.
+
+Rejected: a `Kinds(&[Kind])` scope. Only the All, Doks and yak views need a kind set today, and the three named scopes say that without a slice to compare.
