@@ -117,3 +117,11 @@ Rejected: leaving it only in the cache (what [yaks-41de](yak-41de) did). Sheds n
 Decision: one generic tree, `lens::Forest` + `lens::forest(nodes)` + `lens::tree(items, pool, ...)`, over any item: a yak hangs under its `parent:`, anything else under its directory (`Up::Dir`, a directory a node of its own). The TUI's `tree::tree_of` and the CLI's `--tree` are both thin adapters over it. It replaces `tree::build_with`, `best_match`, `family_descendants` and `flatten`.
 
 Rejected: a second, documents-only tree builder next to the yak one. That is the per-view helper Joel asked to remove, and it would keep two copies of family scope and best-descendant ordering.
+
+#### 2026-12-02T18:51:50Z
+
+*arrange-1*
+
+Decision: `Arrange::Group(GroupBy, Inner)` with `Inner::{Flat, Tree}`, and `GroupBy::{Needs, Actor, Field(key)}`. `Field` reads `Subject::values` (multi-valued; none is `(none)`, last). The header provider: `GroupBy::header` gives the value plus a count, Needs gives its label, and Actor's header is the `Item::Shed` row (the shed summary), with the sheds in attention order. Arrangement names: `group:<key>[/tree]`.
+
+Rejected: `Group(GroupBy, Box<Arrange>)` from the design sketch. A group inside a group has no user and would cost `Copy` and allocation for nothing. Also rejected: actors as an index field. The sheds scan already has the actors, and `--group actor` reads note authors directly; indexing actors is left to `log --by`.
