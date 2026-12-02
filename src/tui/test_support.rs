@@ -5,7 +5,7 @@
 //! Kept `pub(crate)` and compiled only under `cfg(test)` (the `mod test_support`
 //! declaration in `tui.rs` is `#[cfg(test)]`), so nothing ships in release.
 
-use super::{App, handle_key, render};
+use super::{App, handle_key, render, tree};
 use crate::farm::Farm;
 use crate::model::{Status, Task};
 use crate::store::{self, SCHEMA};
@@ -144,4 +144,14 @@ pub(crate) fn press(app: &mut App, chars: &str) {
     for c in chars.chars() {
         handle_key(app, key(c));
     }
+}
+
+/// Put the list cursor on the document row at `path` (the Doks is a tree:
+/// directory rows sit between documents).
+pub(crate) fn cursor_to_doc(app: &mut App, path: &str) {
+    app.cursor = app
+        .rows()
+        .iter()
+        .position(|r| matches!(r.item, tree::Item::Doc(e) if e.path == path))
+        .unwrap_or_else(|| panic!("no document row {path}"));
 }

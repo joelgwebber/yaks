@@ -146,22 +146,74 @@ pub fn status_rank(s: Option<Status>) -> u8 {
 }
 
 /// How the rows are laid out.
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+#[derive(Clone, PartialEq, Eq, Debug)]
 pub enum Arrange {
     /// Rows in sort order.
     Flat,
-    /// Each yak under its parent; siblings in sort order, a subtree placed
-    /// by its best descendant.
+    /// Each document under its parent ([`Forest`]): a yak under its
+    /// `parent:`, a dok, source or session note under its directory;
+    /// siblings in sort order, a subtree placed by its best descendant.
     Tree,
-    /// A header row per group, then the group's rows in sort order.
-    Group(GroupBy),
+    /// A header row per value of a field, then the rows with that value,
+    /// arranged flat or as a tree ([`group`]).
+    Group(GroupBy, Inner),
 }
 
-/// What a [`Arrange::Group`] groups by.
+/// How a group's own rows are laid out.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Inner {
+    Flat,
+    Tree,
+}
+
+impl Arrange {
+    /// Whether the rows (or each group's rows) form a tree.
+    pub fn is_tree(&self) -> bool {
+        matches!(self, Arrange::Tree | Arrange::Group(_, Inner::Tree))
+    }
+
+    /// The name a saved view and `--json` use: `flat`, `tree`,
+    /// `group:<key>`, `group:<key>/tree`.
+    pub fn name(&self) -> String {
+        match self {
+            Arrange::Flat => "flat".into(),
+            Arrange::Tree => "tree".into(),
+            Arrange::Group(by, Inner::Flat) => format!("group:{}", by.as_str()),
+            Arrange::Group(by, Inner::Tree) => format!("group:{}/tree", by.as_str()),
+        }
+    }
+
+    /// [`Arrange::name`] read back.
+    pub fn parse(s: &str) -> Option<Arrange> {
+        Some(match s {
+            "flat" => Arrange::Flat,
+            "tree" => Arrange::Tree,
+            _ => {
+                let g = s.strip_prefix("group:")?;
+                let (key, inner) = match g.strip_suffix("/tree") {
+                    Some(k) => (k, Inner::Tree),
+                    None => (g, Inner::Flat),
+                };
+                Arrange::Group(GroupBy::parse(key)?, inner)
+            }
+        })
+    }
+}
+
+/// What a [`Arrange::Group`] groups by: any field a document answers
+/// ([`crate::query::Subject::values`]), single- or multi-valued, and two
+/// keys with their own values and header.
+#[derive(Clone, PartialEq, Eq, Debug)]
 pub enum GroupBy {
-    /// Who the yak waits on: a human, then an agent, then nobody.
+    /// Who the yak waits on: a human, then an agent, then nobody
+    /// ([`NEEDS_GROUPS`]).
     Needs,
+    /// The actors who wrote to the yak (its notes' authors). The caller
+    /// supplies them, and the header is the actor's shed summary.
+    Actor,
+    /// A field by its canonical key (`tags`, `type`, `status`, `herd`,
+    /// `kind`, `priority`, any frontmatter key).
+    Field(String),
 }
 
 /// The groups of [`GroupBy::Needs`], in order, each with its header label.
@@ -171,21 +223,425 @@ pub const NEEDS_GROUPS: [&str; 3] = [
     "Nothing asked",
 ];
 
+/// The group of the documents a field-valued key finds no value on.
+pub const NO_VALUE: &str = "(none)";
+
 impl GroupBy {
-    /// The index of the group `t` is in.
-    pub fn group_of(self, t: &Task) -> usize {
+    /// A key by name: `needs`, `actor`, else a field (`tag` is `tags`).
+    pub fn parse(s: &str) -> Option<GroupBy> {
+        let k = crate::query::canonical_key(s);
+        Some(match k.as_str() {
+            "" => return None,
+            "needs" => GroupBy::Needs,
+            "actor" => GroupBy::Actor,
+            _ => GroupBy::Field(k),
+        })
+    }
+
+    pub fn as_str(&self) -> &str {
         match self {
-            GroupBy::Needs if t.awaiting_human() => 0,
-            GroupBy::Needs if t.awaiting_agent() => 1,
-            GroupBy::Needs => 2,
+            GroupBy::Needs => "needs",
+            GroupBy::Actor => "actor",
+            GroupBy::Field(k) => k,
         }
     }
 
-    pub fn labels(self) -> &'static [&'static str] {
+    /// The values `s` has under this key: its needs group's label, or the
+    /// field's values (none is [`NO_VALUE`]). An actor's are the caller's.
+    pub fn values(&self, s: &dyn crate::query::Subject) -> Vec<String> {
         match self {
-            GroupBy::Needs => &NEEDS_GROUPS,
+            GroupBy::Needs => {
+                let i = match s.task() {
+                    Some(t) if t.awaiting_human() => 0,
+                    Some(t) if t.awaiting_agent() => 1,
+                    _ => 2,
+                };
+                vec![NEEDS_GROUPS[i].to_string()]
+            }
+            GroupBy::Actor => Vec::new(),
+            GroupBy::Field(k) => {
+                let v = s.values(k);
+                if v.is_empty() {
+                    vec![NO_VALUE.to_string()]
+                } else {
+                    v
+                }
+            }
         }
     }
+
+    /// The order of the groups the key fixes itself (the needs groups');
+    /// any other value comes after them, in value order.
+    pub fn order(&self) -> &'static [&'static str] {
+        match self {
+            GroupBy::Needs => &NEEDS_GROUPS,
+            GroupBy::Actor | GroupBy::Field(_) => &[],
+        }
+    }
+
+    /// The default header provider: the value and how many rows it holds.
+    /// (An actor's header is its shed summary, which the caller draws.)
+    pub fn header(&self, value: &str, count: usize) -> String {
+        match self {
+            GroupBy::Needs => value.to_string(),
+            GroupBy::Actor | GroupBy::Field(_) => format!("{value} ({count})"),
+        }
+    }
+
+    /// Whether a list grouped by this key counts its groups rather than its
+    /// rows: the Sheds tab counts the actors that want a look.
+    pub fn counts_groups(&self) -> bool {
+        matches!(self, GroupBy::Actor)
+    }
+}
+
+/// `items` grouped by value: each item under every value `values` gives it
+/// (a yak with two tags is in both groups), groups in `order` first (the
+/// order a key or a caller fixes: [`GroupBy::order`], the sheds'
+/// attention order), the rest by value with [`NO_VALUE`] last. Each group
+/// keeps the items' order. A group with no items is not there.
+pub fn group<T: Clone>(
+    items: Vec<T>,
+    values: impl Fn(&T) -> Vec<String>,
+    order: &[&str],
+) -> Vec<(String, Vec<T>)> {
+    let mut groups: Vec<(String, Vec<T>)> = Vec::new();
+    for item in items {
+        let mut vals = values(&item);
+        vals.dedup();
+        for v in vals {
+            match groups.iter_mut().find(|(g, _)| *g == v) {
+                Some((_, members)) => members.push(item.clone()),
+                None => groups.push((v, vec![item.clone()])),
+            }
+        }
+    }
+    let rank = |v: &str| match order.iter().position(|o| *o == v) {
+        Some(i) => (0, i),
+        None if v == NO_VALUE => (2, 0),
+        None => (1, 0),
+    };
+    groups.sort_by(|(a, _), (b, _)| rank(a).cmp(&rank(b)).then_with(|| a.cmp(b)));
+    groups
+}
+
+/// A label made `'static` for a row that names it ([`GroupBy::header`]'s
+/// values): each distinct label is stored once for the life of the
+/// process, so the rows that show it can be copied freely. Bounded by the
+/// distinct field values a session groups by.
+pub fn intern(s: &str) -> &'static str {
+    use std::collections::HashSet;
+    use std::sync::{Mutex, OnceLock};
+    static SEEN: OnceLock<Mutex<HashSet<&'static str>>> = OnceLock::new();
+    let mut seen = SEEN
+        .get_or_init(Default::default)
+        .lock()
+        .unwrap_or_else(|e| e.into_inner());
+    if let Some(&k) = seen.get(s) {
+        return k;
+    }
+    let k: &'static str = Box::leak(s.to_string().into_boxed_str());
+    seen.insert(k);
+    k
+}
+
+/// The documents a tree can hold, each naming its parent by index: the
+/// one tree of every view and command ([`Forest::arrange`]). A yak's
+/// parent is its `parent:` yak; a dok's, source's or session note's its
+/// directory, a node of its own ([`dir_of`]).
+#[derive(Default, Debug)]
+pub struct Forest {
+    /// Each node's parent.
+    pub parent: Vec<Option<usize>>,
+    /// The matches: what the scope keeps (bright rows).
+    pub focus: Vec<bool>,
+    /// Done: only a kind with a lifecycle (`Cap::Lifecycle`, a yak shorn
+    /// or dead) is ever finished. `remaining` drops finished subtrees.
+    pub finished: Vec<bool>,
+}
+
+/// One row [`Forest::arrange`] placed.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub struct Placed {
+    pub node: usize,
+    pub depth: u16,
+    /// Context, not a match: an ancestor rooting a match, or a descendant
+    /// the family scope brought along.
+    pub ghost: bool,
+    pub has_children: bool,
+}
+
+impl Forest {
+    /// Add a node; its index.
+    pub fn push(&mut self, parent: Option<usize>, focus: bool, finished: bool) -> usize {
+        self.parent.push(parent);
+        self.focus.push(focus);
+        self.finished.push(finished);
+        self.parent.len() - 1
+    }
+
+    /// The rows of the tree: the matches, their ancestors (always, to root
+    /// them) and the descendants `family` brings, each family under its
+    /// root in pre-order. Siblings go in `sort` order over each node's
+    /// `facts`, each placed by the best match in its subtree, so "newest
+    /// first" puts the family with the newest match on top. Which nodes
+    /// show never depends on the sort.
+    pub fn arrange(
+        &self,
+        family: FamilyScope,
+        sort: Sort,
+        facts: &dyn Fn(usize) -> Facts,
+    ) -> Vec<Placed> {
+        let n = self.parent.len();
+        let mut children: Vec<Vec<usize>> = vec![Vec::new(); n];
+        for (i, p) in self.parent.iter().enumerate() {
+            if let Some(p) = *p {
+                children[p].push(i);
+            }
+        }
+        let mut member = self.focus.clone();
+        // Ancestors, walked up once each (a parent cycle stops).
+        for i in (0..n).filter(|&i| self.focus[i]) {
+            let mut seen = vec![i];
+            let mut p = self.parent[i];
+            while let Some(x) = p {
+                if seen.contains(&x) {
+                    break;
+                }
+                seen.push(x);
+                member[x] = true;
+                p = self.parent[x];
+            }
+        }
+        for d in self.family_descendants(family, &children) {
+            member[d] = true;
+        }
+        let mut kids: Vec<Vec<usize>> = vec![Vec::new(); n];
+        let mut roots = Vec::new();
+        for i in (0..n).filter(|&i| member[i]) {
+            match self.parent[i].filter(|&p| member[p]) {
+                Some(p) => kids[p].push(i),
+                None => roots.push(i),
+            }
+        }
+        let facts: Vec<Option<Facts>> = (0..n).map(|i| member[i].then(|| facts(i))).collect();
+        let fact = |i: usize| facts[i].as_ref().expect("a member's facts");
+        let mut best: Vec<Option<usize>> = vec![None; n];
+        for &r in &roots {
+            self.best_match(r, &kids, sort, &fact, &mut best);
+        }
+        let place = |i: usize| fact(best[i].unwrap_or(i));
+        let order = |a: &usize, b: &usize| compare(sort, place(*a), place(*b)).then(a.cmp(b));
+        roots.sort_by(order);
+        for k in &mut kids {
+            k.sort_by(order);
+        }
+        let mut out = Vec::new();
+        let mut stack: Vec<(usize, u16)> = roots.into_iter().rev().map(|r| (r, 0)).collect();
+        while let Some((i, depth)) = stack.pop() {
+            out.push(Placed {
+                node: i,
+                depth,
+                ghost: !self.focus[i],
+                has_children: !kids[i].is_empty(),
+            });
+            stack.extend(kids[i].iter().rev().map(|&c| (c, depth + 1)));
+        }
+        out
+    }
+
+    /// The best match in `i`'s subtree under `sort`, recorded for every
+    /// node that has one. A subtree with no match is placed by its root.
+    fn best_match<'f>(
+        &self,
+        i: usize,
+        kids: &[Vec<usize>],
+        sort: Sort,
+        fact: &dyn Fn(usize) -> &'f Facts,
+        best: &mut Vec<Option<usize>>,
+    ) -> Option<usize> {
+        let mut b = self.focus[i].then_some(i);
+        for &c in &kids[i] {
+            if let Some(x) = self.best_match(c, kids, sort, fact, best) {
+                b = match b {
+                    Some(y) if compare(sort, fact(y), fact(x)).is_le() => Some(y),
+                    _ => Some(x),
+                };
+            }
+        }
+        best[i] = b;
+        b
+    }
+
+    /// The descendants of the matches `family` brings: none (`lone`), every
+    /// one (`all`), or (`remaining`) the unfinished ones and the finished
+    /// nodes that connect them to their match.
+    fn family_descendants(&self, family: FamilyScope, children: &[Vec<usize>]) -> Vec<usize> {
+        if family == FamilyScope::Lone {
+            return Vec::new();
+        }
+        let n = self.parent.len();
+        let mut below = vec![false; n];
+        let mut stack: Vec<usize> = (0..n).filter(|&i| self.focus[i]).collect();
+        while let Some(i) = stack.pop() {
+            for &c in &children[i] {
+                if !self.focus[c] && !below[c] {
+                    below[c] = true;
+                    stack.push(c);
+                }
+            }
+        }
+        if family == FamilyScope::All {
+            return (0..n).filter(|&i| below[i]).collect();
+        }
+        let mut keep: Vec<bool> = (0..n).map(|i| below[i] && !self.finished[i]).collect();
+        let open: Vec<usize> = (0..n).filter(|&i| keep[i]).collect();
+        for open in open {
+            let mut p = self.parent[open];
+            while let Some(x) = p {
+                if self.focus[x] || !below[x] || keep[x] {
+                    break;
+                }
+                keep[x] = true;
+                p = self.parent[x];
+            }
+        }
+        (0..n).filter(|&i| keep[i]).collect()
+    }
+}
+
+/// The directory of farm path `path` (`doks/design/` of
+/// `doks/design/nav.md`, `doks/` of `doks/design/`), `None` at the top.
+/// A directory's path ends in `/`.
+pub fn dir_of(path: &str) -> Option<&str> {
+    let p = path.strip_suffix('/').unwrap_or(path);
+    p.rfind('/').map(|i| &path[..=i])
+}
+
+/// Where a [`Node`] hangs in the tree.
+#[derive(Clone, Copy, Debug)]
+pub enum Up<'a> {
+    /// Under the node keyed so (a yak's `parent:`); a root when no node has
+    /// that key.
+    Parent(Option<&'a str>),
+    /// Under its directory ([`dir_of`] its key, a path).
+    Dir,
+}
+
+/// One document [`forest`] places: its key (a yak's id, a document's
+/// path), where it hangs, whether it is a match and whether it is done.
+#[derive(Clone, Copy, Debug)]
+pub struct Node<'a> {
+    pub key: &'a str,
+    pub up: Up<'a>,
+    pub focus: bool,
+    pub finished: bool,
+}
+
+/// A row of [`tree`]: one of the items, or a directory they hang in.
+#[derive(Clone, Copy, Debug)]
+pub enum Treed<'a, T> {
+    Item(T),
+    Dir(&'a str),
+}
+
+/// `items` as a tree, the one tree of every view and command: a yak (an
+/// item `as_yak` names) under its parent yak, any other item (a document,
+/// keyed by its path) under its directory. `pool` is every yak of the farm
+/// as an item, where a yak's ancestors and family come from (one that is no
+/// item is context); a directory is a match when `dir_focus` says so.
+/// Rows come in pre-order with their [`Placed`] (`node` is the row's index
+/// into neither list: read the row itself).
+#[allow(clippy::too_many_arguments)]
+pub fn tree<'a, T: Copy>(
+    items: &[T],
+    pool: impl IntoIterator<Item = T>,
+    as_yak: impl Fn(T) -> Option<&'a Task>,
+    key: impl Fn(T) -> &'a str,
+    family: FamilyScope,
+    sort: Sort,
+    facts: &dyn Fn(Treed<'a, T>) -> Facts,
+    dir_focus: &dyn Fn(&str) -> bool,
+) -> Vec<(Placed, Option<&'a str>, Treed<'a, T>)> {
+    let matched: std::collections::HashSet<&str> = items
+        .iter()
+        .filter_map(|&i| as_yak(i).map(|t| t.id.as_str()))
+        .collect();
+    let mut all: Vec<T> = if matched.is_empty() {
+        Vec::new()
+    } else {
+        pool.into_iter().collect()
+    };
+    all.extend(items.iter().copied().filter(|&i| as_yak(i).is_none()));
+    let nodes: Vec<Node<'a>> = all
+        .iter()
+        .map(|&i| match as_yak(i) {
+            Some(t) => Node {
+                key: &t.id,
+                up: Up::Parent(t.parent.as_deref()),
+                focus: matched.contains(t.id.as_str()),
+                finished: !t.status.is_open(),
+            },
+            None => Node {
+                key: key(i),
+                up: Up::Dir,
+                focus: true,
+                finished: false,
+            },
+        })
+        .collect();
+    let (forest, dirs) = forest(&nodes, dir_focus);
+    let at = |i: usize| match all.get(i) {
+        Some(&item) => Treed::Item(item),
+        None => Treed::Dir(dirs[i - all.len()]),
+    };
+    let key_at = |i: usize| match all.get(i) {
+        Some(_) => nodes[i].key,
+        None => dirs[i - all.len()],
+    };
+    forest
+        .arrange(family, sort, &|i| facts(at(i)))
+        .into_iter()
+        .map(|p| (p, forest.parent[p.node].map(key_at), at(p.node)))
+        .collect()
+}
+
+/// The [`Forest`] of `nodes` and the directories they hang in: node `i`
+/// is `nodes[i]`, node `nodes.len() + j` is directory `dirs[j]` (a path
+/// ending in `/`, borrowed from a key). A directory is never finished; it
+/// is a match when `dir_focus` says so (a search that names it), else
+/// context rooting the documents in it.
+pub fn forest<'a>(nodes: &[Node<'a>], dir_focus: &dyn Fn(&str) -> bool) -> (Forest, Vec<&'a str>) {
+    use std::collections::HashMap;
+    let mut f = Forest::default();
+    for n in nodes {
+        f.push(None, n.focus, n.finished);
+    }
+    let by_key: HashMap<&str, usize> = nodes.iter().enumerate().map(|(i, n)| (n.key, i)).collect();
+    let mut dirs: Vec<&'a str> = Vec::new();
+    let mut dir_at: HashMap<&str, usize> = HashMap::new();
+    for (i, n) in nodes.iter().enumerate() {
+        match n.up {
+            Up::Parent(p) => f.parent[i] = p.and_then(|p| by_key.get(p).copied()),
+            Up::Dir => {
+                let mut child = i;
+                let mut up = dir_of(n.key);
+                while let Some(d) = up {
+                    if let Some(&node) = dir_at.get(d) {
+                        f.parent[child] = Some(node);
+                        break;
+                    }
+                    let node = f.push(None, dir_focus(d), false);
+                    dirs.push(d);
+                    dir_at.insert(d, node);
+                    f.parent[child] = Some(node);
+                    child = node;
+                    up = dir_of(d);
+                }
+            }
+        }
+    }
+    (f, dirs)
 }
 
 /// Which documents a list draws from (the filter narrows within it).
@@ -227,11 +683,11 @@ impl Scope {
     }
 }
 
-/// How much of an anchor yak's family a tree pulls in *below* the anchor.
-/// (Ancestors are always shown to root the chain; this governs descendants.)
-/// A per-view override of this is persisted in the UI-state cache; the absence
-/// of an override means "auto": inherit [`FamilyScope::DEFAULT`].
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+/// How much of a match's family a tree pulls in *below* it. (Ancestors
+/// are always shown to root the chain; this governs descendants.) A view's
+/// lens has a default ([`Lens::family`]); a per-view override of it is
+/// persisted in the UI-state cache.
+#[derive(Clone, Copy, PartialEq, Eq, Debug, clap::ValueEnum)]
 pub enum FamilyScope {
     /// No non-anchor descendants: just the anchors and the ancestors rooting them.
     Lone,
@@ -243,7 +699,7 @@ pub enum FamilyScope {
 }
 
 impl FamilyScope {
-    /// The global default applied to any view without an explicit override.
+    /// The default of a tree that does not choose one.
     pub const DEFAULT: FamilyScope = FamilyScope::Remaining;
 
     pub fn as_str(self) -> &'static str {
@@ -263,42 +719,71 @@ impl FamilyScope {
         })
     }
 
-    /// The `F`-key cycle over the three scopes: lone -> remaining -> all ->
-    /// lone, from the scope in effect (`cur`, an override, else the default).
-    /// `None` means the next scope is the default: the override is cleared,
-    /// so the view inherits it (shown `~remaining`), rather than the default
-    /// being a fourth state of its own (yaks-59be).
-    pub fn cycle(cur: Option<FamilyScope>) -> Option<FamilyScope> {
-        let next = match cur.unwrap_or(FamilyScope::DEFAULT) {
-            FamilyScope::Lone => FamilyScope::Remaining,
-            FamilyScope::Remaining => FamilyScope::All,
-            FamilyScope::All => FamilyScope::Lone,
-        };
-        (next != FamilyScope::DEFAULT).then_some(next)
+    /// The `F`-key cycle over the scopes `lens` offers ([`Lens::families`]):
+    /// lone -> remaining -> all -> lone, or lone -> all -> lone on a tree of
+    /// documents only, from the scope in effect (`cur`, an override, else
+    /// the lens's default). `None` means the next scope is the default: the
+    /// override is cleared, so the view inherits it (shown `~remaining`),
+    /// rather than the default being a state of its own (yaks-59be).
+    pub fn cycle(lens: &Lens, cur: Option<FamilyScope>) -> Option<FamilyScope> {
+        let offered = lens.families();
+        let now = lens.family_in_effect(cur);
+        let at = offered.iter().position(|&s| s == now).unwrap_or(0);
+        let next = offered[(at + 1) % offered.len()];
+        (next != lens.family_in_effect(None)).then_some(next)
     }
 }
 
 /// A list's four parts. The family scope in effect is the view's override,
-/// else [`FamilyScope::DEFAULT`]; only a tree reads it.
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+/// else the lens's own `family`; only a tree reads it.
+#[derive(Clone, PartialEq, Eq, Debug)]
 pub struct Lens {
     pub scope: Scope,
     pub arrange: Arrange,
     pub sort: Sort,
+    pub family: FamilyScope,
 }
 
 impl Lens {
+    /// A lens with the default family scope ([`FamilyScope::DEFAULT`]).
     pub const fn new(scope: Scope, arrange: Arrange, sort: Sort) -> Lens {
         Lens {
             scope,
             arrange,
             sort,
+            family: FamilyScope::DEFAULT,
         }
     }
 
-    /// Whether the family scope (`F`) means anything here: a tree of yaks.
+    pub fn with_family(self, family: FamilyScope) -> Lens {
+        Lens { family, ..self }
+    }
+
+    /// Whether the family scope (`F`) means anything here: any tree.
     pub fn takes_family(&self) -> bool {
-        self.arrange == Arrange::Tree && matches!(self.scope, Scope::Yaks | Scope::All)
+        self.arrange.is_tree()
+    }
+
+    /// The family scopes `F` cycles through: all three, but on a tree of
+    /// documents only lone and all, since nothing there can be finished
+    /// (so `remaining` would be `all`).
+    pub fn families(&self) -> &'static [FamilyScope] {
+        if self.scope == Scope::Docs {
+            &[FamilyScope::Lone, FamilyScope::All]
+        } else {
+            &[FamilyScope::Lone, FamilyScope::Remaining, FamilyScope::All]
+        }
+    }
+
+    /// The family scope in effect under `override_`: it, else the lens's
+    /// own, read as one the lens offers (`remaining` is `all` on documents).
+    pub fn family_in_effect(&self, override_: Option<FamilyScope>) -> FamilyScope {
+        let f = override_.unwrap_or(self.family);
+        if self.families().contains(&f) {
+            f
+        } else {
+            FamilyScope::All
+        }
     }
 }
 
@@ -648,5 +1133,222 @@ mod tests {
         }
         assert_eq!(SortKey::parse("updated"), Some(SortKey::Modified));
         assert_eq!(SortKey::parse("id"), Some(SortKey::Key));
+    }
+
+    /// The tree's nodes as `key@depth`, ghosts in brackets.
+    fn shape(nodes: &[Node<'_>], family: FamilyScope) -> Vec<String> {
+        let (f, dirs) = forest(nodes, &|_| false);
+        let key = |i: usize| match nodes.get(i) {
+            Some(n) => n.key.to_string(),
+            None => dirs[i - nodes.len()].to_string(),
+        };
+        f.arrange(family, Sort::by(SortKey::Key), &|i| {
+            Facts::doc(KIND_DOK, &key(i), "", None)
+        })
+        .into_iter()
+        .map(|p| {
+            let k = format!("{}@{}", key(p.node), p.depth);
+            if p.ghost { format!("[{k}]") } else { k }
+        })
+        .collect()
+    }
+
+    fn yak_node<'a>(
+        key: &'a str,
+        parent: Option<&'a str>,
+        focus: bool,
+        finished: bool,
+    ) -> Node<'a> {
+        Node {
+            key,
+            up: Up::Parent(parent),
+            focus,
+            finished,
+        }
+    }
+
+    fn doc_node(key: &str, focus: bool) -> Node<'_> {
+        Node {
+            key,
+            up: Up::Dir,
+            focus,
+            finished: false,
+        }
+    }
+
+    /// Documents nest under their directories, which are nodes of their
+    /// own (ghosts unless a search names them); siblings by the sort.
+    #[test]
+    fn a_tree_of_documents_hangs_each_under_its_directory() {
+        let nodes = [
+            doc_node("doks/b.md", true),
+            doc_node("doks/design/nav.md", true),
+            doc_node("doks/a.md", true),
+            doc_node("sessions/2026/12/x.md", true),
+        ];
+        assert_eq!(
+            shape(&nodes, FamilyScope::All),
+            [
+                "[doks/@0]",
+                "doks/a.md@1",
+                "doks/b.md@1",
+                "[doks/design/@1]",
+                "doks/design/nav.md@2",
+                "[sessions/@0]",
+                "[sessions/2026/@1]",
+                "[sessions/2026/12/@2]",
+                "sessions/2026/12/x.md@3",
+            ]
+        );
+        assert_eq!(dir_of("doks/design/nav.md"), Some("doks/design/"));
+        assert_eq!(dir_of("doks/design/"), Some("doks/"));
+        assert_eq!(dir_of("doks/"), None);
+    }
+
+    /// Family on a tree: lone keeps the matches and their ancestors,
+    /// remaining the unfinished descendants and the finished links to them,
+    /// all every descendant. On documents nothing is finished, so the lens
+    /// offers lone and all.
+    #[test]
+    fn family_scope_on_a_tree_of_yaks_and_of_documents() {
+        let nodes = [
+            yak_node("a", None, true, false),
+            yak_node("b", Some("a"), false, true),
+            yak_node("c", Some("b"), false, false),
+            yak_node("d", Some("a"), false, true),
+        ];
+        assert_eq!(shape(&nodes, FamilyScope::Lone), ["a@0"]);
+        assert_eq!(
+            shape(&nodes, FamilyScope::Remaining),
+            ["a@0", "[b@1]", "[c@2]"]
+        );
+        assert_eq!(
+            shape(&nodes, FamilyScope::All),
+            ["a@0", "[b@1]", "[c@2]", "[d@1]"]
+        );
+        // A matching directory brings its documents under `all`.
+        let docs = [doc_node("doks/x/a.md", false), doc_node("doks/y.md", true)];
+        let (f, _) = forest(&docs, &|d| d == "doks/x/");
+        let rows = |fam| {
+            f.arrange(fam, Sort::by(SortKey::Key), &|i| {
+                Facts::doc(KIND_DOK, &i.to_string(), "", None)
+            })
+            .len()
+        };
+        assert_eq!(rows(FamilyScope::Lone), 3, "doks/, doks/x/, doks/y.md");
+        assert_eq!(rows(FamilyScope::All), 4, "and doks/x/a.md");
+        let docs_lens = Lens::new(Scope::Docs, Arrange::Tree, Sort::by(SortKey::Key));
+        assert_eq!(docs_lens.families(), [FamilyScope::Lone, FamilyScope::All]);
+        assert_eq!(
+            docs_lens.family_in_effect(Some(FamilyScope::Remaining)),
+            FamilyScope::All
+        );
+        let docs_lens = docs_lens.with_family(FamilyScope::All);
+        assert_eq!(
+            FamilyScope::cycle(&docs_lens, None),
+            Some(FamilyScope::Lone)
+        );
+        assert_eq!(
+            FamilyScope::cycle(&docs_lens, Some(FamilyScope::Lone)),
+            None
+        );
+        let sheds = Lens::new(
+            Scope::Sheds,
+            Arrange::Group(GroupBy::Actor, Inner::Tree),
+            Sort::by(SortKey::Modified),
+        )
+        .with_family(FamilyScope::Lone);
+        assert!(sheds.takes_family());
+        assert_eq!(
+            FamilyScope::cycle(&sheds, None),
+            Some(FamilyScope::Remaining)
+        );
+        assert_eq!(
+            FamilyScope::cycle(&sheds, Some(FamilyScope::All)),
+            None,
+            "back to the default, lone"
+        );
+        assert!(!Lens::new(Scope::All, Arrange::Flat, Sort::LIST).takes_family());
+    }
+
+    /// A tree places each family by its best match under the sort.
+    #[test]
+    fn a_tree_places_a_family_by_its_best_descendant() {
+        let nodes = [
+            yak_node("a", None, true, false),
+            yak_node("a1", Some("a"), true, false),
+            yak_node("b", None, true, false),
+        ];
+        let (f, _) = forest(&nodes, &|_| false);
+        let at = [1, 9, 5];
+        let order: Vec<&str> = f
+            .arrange(FamilyScope::All, Sort::by(SortKey::Modified), &|i| {
+                Facts::doc(KIND_YAK, nodes[i].key, "", None).modified(Some(at[i]))
+            })
+            .into_iter()
+            .map(|p| nodes[p.node].key)
+            .collect();
+        assert_eq!(order, ["a", "a1", "b"], "a1 (9) puts a's family first");
+    }
+
+    /// Grouping by any field: a document goes under each of its values, the
+    /// groups by value with no-value last; the needs groups keep their own
+    /// order.
+    #[test]
+    fn grouping_is_by_any_field_and_multi_valued() {
+        let items = vec![
+            ("y1", vec!["cli", "tui"]),
+            ("y2", vec!["tui"]),
+            ("y3", vec![]),
+        ];
+        let by = GroupBy::parse("tag").unwrap();
+        assert_eq!(by, GroupBy::Field("tags".into()));
+        let groups = group(
+            items,
+            |(_, tags)| {
+                if tags.is_empty() {
+                    vec![NO_VALUE.to_string()]
+                } else {
+                    tags.iter().map(|t| t.to_string()).collect()
+                }
+            },
+            by.order(),
+        );
+        let shape: Vec<(String, Vec<&str>)> = groups
+            .iter()
+            .map(|(v, m)| (v.clone(), m.iter().map(|(id, _)| *id).collect()))
+            .collect();
+        assert_eq!(
+            shape,
+            [
+                ("cli".to_string(), vec!["y1"]),
+                ("tui".to_string(), vec!["y1", "y2"]),
+                (NO_VALUE.to_string(), vec!["y3"]),
+            ]
+        );
+        assert_eq!(by.header("tui", 2), "tui (2)");
+        // Needs: a human, then an agent, whatever the item order.
+        let needs = group(
+            vec![NEEDS_GROUPS[1], NEEDS_GROUPS[0]],
+            |v| vec![v.to_string()],
+            GroupBy::Needs.order(),
+        );
+        assert_eq!(needs[0].0, NEEDS_GROUPS[0]);
+        assert_eq!(GroupBy::Needs.header(NEEDS_GROUPS[0], 3), NEEDS_GROUPS[0]);
+        assert!(GroupBy::Actor.counts_groups());
+    }
+
+    #[test]
+    fn an_arrangement_reads_back_its_name() {
+        for a in [
+            Arrange::Flat,
+            Arrange::Tree,
+            Arrange::Group(GroupBy::Needs, Inner::Flat),
+            Arrange::Group(GroupBy::Actor, Inner::Tree),
+            Arrange::Group(GroupBy::Field("type".into()), Inner::Flat),
+        ] {
+            assert_eq!(Arrange::parse(&a.name()), Some(a.clone()), "{}", a.name());
+        }
+        assert_eq!(Arrange::parse("bogus"), None);
     }
 }

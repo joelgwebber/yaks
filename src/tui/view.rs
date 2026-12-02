@@ -5,7 +5,9 @@
 //! is just another (removable) filter axis at runtime.
 
 use crate::filter::FilterSpec;
-use crate::lens::{Arrange, GroupBy, Lens, Scope, Sort, SortDir, SortKey};
+use crate::lens::{
+    Arrange, FamilyScope as Family, GroupBy, Inner, Lens, Scope, Sort, SortDir, SortKey,
+};
 use crate::model::Status;
 
 pub use crate::lens::FamilyScope;
@@ -59,10 +61,13 @@ pub const RECENT_KEY: &str = "recent";
 ///   newest change first in each. Not pinned (the tab strip is narrow).
 /// - Due: open yaks with a `due:`, soonest first. Not pinned.
 /// - Starred: the working set: yaks, documents, places, each in star order.
-/// - Doks: doks, sources and session notes by kind then path.
-/// - Sheds: each checkout of the repository and the yaks it touched.
+/// - Doks: doks, sources and session notes as a tree by directory, by kind
+///   then path.
+/// - Sheds: the yaks each actor touched, grouped by actor (a header per
+///   shed, attention first), each group a tree whose family scope starts
+///   lone, shaving first then newest change first.
 pub fn default_views() -> Vec<View> {
-    use Arrange::{Flat, Group, Tree};
+    use Arrange::{Flat, Tree};
     let of = |statuses: &[Status]| FilterSpec {
         statuses: statuses.to_vec(),
         ..Default::default()
@@ -105,7 +110,11 @@ pub fn default_views() -> Vec<View> {
                 needs_only: true,
                 ..Default::default()
             },
-            Lens::new(Scope::Yaks, Group(GroupBy::Needs), newest),
+            Lens::new(
+                Scope::Yaks,
+                Arrange::Group(GroupBy::Needs, Inner::Flat),
+                newest,
+            ),
         ),
         (
             DUE_KEY,
@@ -129,14 +138,22 @@ pub fn default_views() -> Vec<View> {
             "\u{1f4d6} Doks",
             true,
             FilterSpec::default(),
-            Lens::new(Scope::Docs, Flat, Sort::by(SortKey::Key)),
+            Lens::new(Scope::Docs, Tree, Sort::by(SortKey::Key)).with_family(Family::All),
         ),
         (
             SHEDS_KEY,
             "\u{1f6d6} Sheds",
             true,
-            FilterSpec::default(),
-            Lens::new(Scope::Sheds, Flat, newest),
+            of(&[Status::Hairy, Status::Shaving, Status::Shorn, Status::Dead]),
+            Lens::new(
+                Scope::Sheds,
+                Arrange::Group(GroupBy::Actor, Inner::Tree),
+                Sort {
+                    status_first: true,
+                    ..newest
+                },
+            )
+            .with_family(Family::Lone),
         ),
     ];
     table
@@ -191,7 +208,7 @@ pub fn short_hash(s: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::lens::Arrange::{Flat, Group, Tree};
+    use crate::lens::Arrange::{Flat, Tree};
 
     /// Each built-in view's lens, one row per row of the table
     /// (/doks/design/navigation.md \u{a7}3).
@@ -204,7 +221,13 @@ mod tests {
             ("status:shaving", Scope::Yaks, Tree, tree, true),
             ("status:shorn", Scope::Yaks, Tree, newest, true),
             (ALL_KEY, Scope::All, Flat, newest, true),
-            ("inbox", Scope::Yaks, Group(GroupBy::Needs), newest, false),
+            (
+                "inbox",
+                Scope::Yaks,
+                Arrange::Group(GroupBy::Needs, Inner::Flat),
+                newest,
+                false,
+            ),
             (
                 DUE_KEY,
                 Scope::Yaks,
@@ -222,22 +245,40 @@ mod tests {
             (
                 DOKS_KEY,
                 Scope::Docs,
-                Flat,
+                Tree,
                 Sort::of(SortKey::Key, SortDir::Asc),
                 true,
             ),
-            (SHEDS_KEY, Scope::Sheds, Flat, newest, true),
+            (
+                SHEDS_KEY,
+                Scope::Sheds,
+                Arrange::Group(GroupBy::Actor, Inner::Tree),
+                Sort {
+                    status_first: true,
+                    ..newest
+                },
+                true,
+            ),
         ];
         let views = default_views();
         assert_eq!(views.len(), want.len());
         for (v, (key, scope, arrange, sort, pinned)) in views.iter().zip(want) {
             assert_eq!(v.key, key);
-            assert_eq!(v.lens, Lens::new(scope, arrange, sort), "{key}");
+            let family = match key {
+                SHEDS_KEY => Family::Lone,
+                DOKS_KEY => Family::All,
+                _ => Family::DEFAULT,
+            };
+            assert_eq!(
+                v.lens,
+                Lens::new(scope, arrange, sort).with_family(family),
+                "{key}"
+            );
             assert_eq!(v.pinned, pinned, "{key}");
             assert!(v.builtin);
         }
-        // Only the status views carry a status, and only a tree of yaks
-        // takes a family scope.
+        // Only the status views carry a status; every tree takes a family
+        // scope, the Doks and the Sheds' included.
         let status: Vec<_> = views.iter().filter_map(|v| v.status).collect();
         assert_eq!(status, [Status::Hairy, Status::Shaving, Status::Shorn]);
         let family: Vec<_> = views
@@ -245,6 +286,15 @@ mod tests {
             .filter(|v| v.lens.takes_family())
             .map(|v| v.key.as_str())
             .collect();
-        assert_eq!(family, ["status:hairy", "status:shaving", "status:shorn"]);
+        assert_eq!(
+            family,
+            [
+                "status:hairy",
+                "status:shaving",
+                "status:shorn",
+                DOKS_KEY,
+                SHEDS_KEY
+            ]
+        );
     }
 }

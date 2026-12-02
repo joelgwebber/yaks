@@ -2089,7 +2089,7 @@ fn inbox_view_lists_needs_blocked_across_statuses() {
     app.set_view(idx);
     assert_eq!(
         app.active_view().lens.arrange,
-        crate::lens::Arrange::Group(crate::lens::GroupBy::Needs)
+        crate::lens::Arrange::Group(crate::lens::GroupBy::Needs, crate::lens::Inner::Flat)
     );
     let mut ids: Vec<String> = app
         .rows()
@@ -2137,6 +2137,7 @@ fn the_inbox_groups_awaiting_a_human_then_an_agent() {
         .iter()
         .map(|r| match r.item {
             tree::Item::Header(h) => format!("# {h}"),
+            tree::Item::Dir(d) => format!("dir:{d}"),
             _ => r.yak().unwrap().id.clone(),
         })
         .collect();
@@ -4660,7 +4661,10 @@ fn hash_enter_on_a_directory_opens_the_directory_view_and_o_comes_back() {
 #[test]
 fn hash_enter_on_a_shed_shows_it_in_the_sheds_tab_and_o_comes_back() {
     let (_dir, mut app) = goto_files_app();
-    app.apply_sheds_snapshot(crate::tui::sheds_tab::fixture::snapshot());
+    // A shed lists only when a yak of this farm is under it (yaks-9c3e).
+    let mut snap = crate::tui::sheds_tab::fixture::snapshot();
+    snap.report.sheds[1].touched[0].id = "a0".into();
+    app.apply_sheds_snapshot(snap);
     let before = app.active_view().key.clone();
     assert_ne!(before, crate::tui::view::SHEDS_KEY);
     handle_key(&mut app, key('#'));
@@ -7833,6 +7837,7 @@ mod query {
                 tree::Item::Shed(s) => format!("shed:{}", s.name),
                 tree::Item::Place(d) => d.to_string(),
                 tree::Item::Header(h) => format!("header:{h}"),
+                tree::Item::Dir(d) => format!("dir:{d}"),
             })
             .collect()
     }
@@ -8004,7 +8009,8 @@ mod query {
         let mut app = farm();
         search(&mut app, "quarterly");
         go(&mut app, view::DOKS_KEY);
-        assert_eq!(ids(&app), vec!["doks/plan.md"]);
+        // The Doks is a tree: the dok under its directory (yaks-9c3e).
+        assert_eq!(ids(&app), vec!["dir:doks/", "doks/plan.md"]);
         go(&mut app, "all");
         assert_eq!(ids(&app), vec!["doks/plan.md"]);
         // A source is found through its extracted text.
@@ -9520,6 +9526,7 @@ mod place_stars {
                 tree::Item::Doc(e) => e.path.clone(),
                 tree::Item::Place(d) => d.to_string(),
                 tree::Item::Header(h) => format!("header:{h}"),
+                tree::Item::Dir(d) => format!("dir:{d}"),
                 tree::Item::Shed(_) => unreachable!(),
             })
             .collect();

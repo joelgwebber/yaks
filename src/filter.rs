@@ -136,8 +136,8 @@ impl FilterSpec {
         Node::and(vec![self.scope(include_dead), self.content()])
     }
 
-    /// Per-task content predicate (ignores status + parent scope), shared by
-    /// `apply` and the tree's focus computation.
+    /// Per-task content predicate (ignores status + parent scope).
+    #[cfg(test)]
     pub fn matches(&self, t: &Task, resolved: &HashSet<&str>) -> bool {
         self.content().eval(
             t,

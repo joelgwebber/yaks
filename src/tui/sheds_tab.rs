@@ -16,10 +16,12 @@
 //! Scans run at startup, every [`RESCAN_EVERY`] while the tab is shown, and
 //! on `r`; one at a time.
 //!
-//! The tab is a built-in view (`view::sheds_view`) whose rows `build_rows`
-//! takes from [`App::shed_rows_under`]; a yak row there takes every yak key, and a
-//! shed row the shed-kind bindings of `keymap`. A shed's yaks are yaks of this
-//! farm: one the farm no longer has is not listed.
+//! The tab is a built-in view whose lens is `Group(actor, Tree)`: the shared
+//! row builder (`App::view_rows`) groups the farm's yaks by the actors that
+//! touched them, each shed's row the group's header (its summary), its yaks
+//! a tree below it under the family scope (`F`, lone by default). A shed
+//! with no yak under the scope hides. A yak row there takes every yak key,
+//! and a shed row the shed-kind bindings of `keymap`.
 
 use super::*;
 use crate::sheds::{self, Kind, Liveness, Shed};
@@ -167,78 +169,14 @@ impl App {
         self.sheds.age = self.sheds.scanned_at.map(|t| t.elapsed().as_secs());
     }
 
-    /// The Sheds view's rows: a root per shed in display order, and under it
-    /// the yaks it touched that this farm still has, as `Shed::rows` orders
-    /// them. A live content filter (`/`, the drawer) keeps the yaks it matches
-    /// and a shed with any of them or a name the search matches.
-    pub(crate) fn shed_rows_under(&self, filter: &FilterSpec) -> Vec<tree::Row<'_>> {
-        let Some(snap) = &self.sheds.snapshot else {
-            return Vec::new();
-        };
-        let by_id: std::collections::HashMap<&str, &Task> =
-            self.all.iter().map(|t| (t.id.as_str(), t)).collect();
-        let resolved = filter::resolved_ids(&self.all);
-        let active = filter.content_active() || self.query.is_some();
-        let mut out = Vec::new();
-        for shed in snap.sheds() {
-            let kids: Vec<&Task> = shed
-                .rows()
-                .into_iter()
-                .filter_map(|(_, y)| by_id.get(y.id.as_str()).copied())
-                .filter(|t| !active || (filter.matches(t, &resolved) && self.query_keeps(t)))
-                .collect();
-            let named = self.searches_under(filter).next().is_some()
-                && self.search_keeps(tree::Item::Shed(shed), filter);
-            if active && kids.is_empty() && !named {
-                continue;
-            }
-            out.push(tree::Row::shed(shed, !kids.is_empty()));
-            out.extend(kids.into_iter().map(tree::Row::shed_yak));
-        }
-        out
-    }
-
-    /// Swap in a new snapshot. On the Sheds tab the cursor stays on the same
-    /// yak under the same shed (by id and name), else on the shed.
+    /// Swap in a new snapshot, the cursor kept on its row
+    /// ([`App::keeping_cursor`]: the same yak under the same shed, else the
+    /// shed).
     pub(crate) fn apply_sheds_snapshot(&mut self, snap: Snapshot) {
-        let was = (self.scope() == Scope::Sheds).then(|| {
-            (
-                self.cursor_shed().map(|s| s.name.clone()),
-                self.row_yak().map(|t| t.id.clone()),
-            )
+        self.keeping_cursor(|app| {
+            app.sheds.snapshot = Some(snap);
+            app.touch();
         });
-        self.sheds.snapshot = Some(snap);
-        self.touch();
-        let Some((Some(shed), yak)) = was else {
-            return self.clamp_cursor();
-        };
-        let pos = {
-            let rows = self.rows();
-            let mut under = None;
-            let mut shed_at = None;
-            let mut yak_at = None;
-            for (i, r) in rows.iter().enumerate() {
-                match r.item {
-                    tree::Item::Shed(s) => {
-                        under = Some(&s.name);
-                        if s.name == shed {
-                            shed_at = Some(i);
-                        }
-                    }
-                    tree::Item::Yak(t) if yak.as_deref() == Some(t.id.as_str()) => {
-                        if under == Some(&shed) {
-                            yak_at = Some(i);
-                        }
-                    }
-                    _ => {}
-                }
-            }
-            yak_at.or(shed_at)
-        };
-        match pos {
-            Some(i) => self.cursor = i,
-            None => self.clamp_cursor(),
-        }
     }
 
     /// The selected shed, when the cursor is on a shed row (and the pane is
@@ -681,16 +619,6 @@ mod tests {
         app
     }
 
-    #[test]
-    fn tab_count_is_sheds_wanting_a_look() {
-        let app = on_sheds(sample());
-        // tex-1 (asking), walk-1, delta, perf-2 (stale claim); the two idle
-        // actors are not counted.
-        let v = app.active_view().clone();
-        assert_eq!(app.sheds_count_label(&v), "4");
-        assert_eq!(app.view_count(&v), 4);
-    }
-
     /// A farm that has every yak the fixture's sheds touched, on the Sheds tab.
     fn shed_farm() -> App {
         use crate::model::Status::*;
@@ -721,8 +649,21 @@ mod tests {
                 tree::Item::Doc(e) => e.path.clone(),
                 tree::Item::Place(d) => d.to_string(),
                 tree::Item::Header(h) => format!("header:{h}"),
+                tree::Item::Dir(d) => format!("dir:{d}"),
             })
             .collect()
+    }
+
+    #[test]
+    fn tab_count_is_sheds_wanting_a_look() {
+        let app = shed_farm();
+        // tex-1 (asking), walk-1, delta, perf-2 (stale claim); the two idle
+        // actors are not counted.
+        let v = app.active_view().clone();
+        assert_eq!(app.sheds_count_label(&v), "4");
+        assert_eq!(app.view_count(&v), 4);
+        // A farm with none of their yaks lists no shed (yaks-9c3e).
+        assert_eq!(on_sheds(sample()).row_count(), 0);
     }
 
     #[test]
@@ -785,9 +726,10 @@ mod tests {
         assert!(!row_names(&app).contains(&"mem-f13a".to_string()));
     }
 
+    /// A shed with no yak under the scope hides (yaks-9c3e): only mem-f13a
+    /// is in this farm, so walk-1 is the one shed listed.
     #[test]
     fn a_yak_the_farm_lacks_is_not_listed() {
-        // Only mem-f13a is in this farm: tex-1 is a root with nothing below.
         let app = on_sheds(App::new(vec![task(
             "mem-f13a",
             "walk mode",
@@ -795,12 +737,60 @@ mod tests {
             2,
             None,
         )]));
-        let names = row_names(&app);
-        assert_eq!(names[0], "shed:tex-1");
-        assert_eq!(names[1], "shed:walk-1");
-        assert!(!names.contains(&"mem-7aba".to_string()));
-        assert!(names.contains(&"mem-f13a".to_string()));
-        assert!(!app.rows()[0].has_children);
+        assert_eq!(row_names(&app), ["shed:walk-1", "mem-f13a"]);
+    }
+
+    /// yaks-6905 / yaks-9c3e: `F` works on Sheds. Lone (the default) lists
+    /// only the yaks each actor touched; remaining brings their open
+    /// children along, dimmed, under the yak; all brings the finished ones
+    /// too. Lone hides a shed whose yaks a facet removes.
+    #[test]
+    fn f_cycles_the_family_of_each_sheds_yaks() {
+        use crate::model::Status::*;
+        let mut tasks = vec![
+            task("mem-f13a", "Add walk mode", Shaving, 2, None),
+            task("mem-99d0", "Left-button mouse lock", Shorn, 2, None),
+            task("kid-open", "Open child", Hairy, 2, Some("mem-f13a")),
+            task("kid-done", "Done child", Shorn, 2, Some("mem-f13a")),
+        ];
+        tasks.push(task("mem-7aba", "textures", Shaving, 2, None));
+        let mut app = on_sheds(App::new(tasks));
+        let walk = |app: &App| -> Vec<String> {
+            let names = row_names(app);
+            let at = names.iter().position(|n| n == "shed:walk-1").unwrap();
+            names[at..]
+                .iter()
+                .skip(1)
+                .take_while(|n| !n.starts_with("shed:"))
+                .cloned()
+                .collect()
+        };
+        assert_eq!(walk(&app), ["mem-f13a", "mem-99d0"], "lone");
+        press(&mut app, "F");
+        assert_eq!(app.notification.as_deref(), Some("family: remaining"));
+        assert_eq!(walk(&app), ["mem-f13a", "kid-open", "mem-99d0"]);
+        let kid = app
+            .rows()
+            .into_iter()
+            .find(|r| r.yak().is_some_and(|t| t.id == "kid-open"))
+            .unwrap();
+        assert!(
+            kid.ghost && kid.depth == 3,
+            "dim, one level under its parent"
+        );
+        press(&mut app, "F");
+        assert_eq!(app.notification.as_deref(), Some("family: all"));
+        assert_eq!(walk(&app), ["mem-f13a", "kid-open", "kid-done", "mem-99d0"]);
+        press(&mut app, "F");
+        assert_eq!(app.notification.as_deref(), Some("family: ~lone"));
+        // A shed with no row under the scope hides: Shaving alone keeps
+        // walk-1 (its shaving yak) and tex-1, not the others.
+        app.filter.statuses = vec![Shaving];
+        let sheds: Vec<String> = row_names(&app)
+            .into_iter()
+            .filter(|n| n.starts_with("shed:"))
+            .collect();
+        assert_eq!(sheds, ["shed:tex-1", "shed:walk-1"]);
     }
 
     #[test]
@@ -1054,5 +1044,31 @@ mod tests {
         insta::assert_snapshot!("sheds_tab_detail", draw(&app, 120, 14));
         press(&mut app, "J"); // its first yak, in the same pane
         insta::assert_snapshot!("sheds_tab_yak_detail", draw(&app, 120, 14));
+    }
+
+    /// The Sheds with `F` on remaining: a shed's yak with an open child.
+    #[test]
+    fn sheds_tab_family_remaining_frame() {
+        use crate::model::Status::*;
+        let mut app = shed_farm();
+        let mut tasks = app.all.clone();
+        tasks.push(task(
+            "mem-c001",
+            "Strafe while walking",
+            Hairy,
+            2,
+            Some("mem-f13a"),
+        ));
+        tasks.push(task(
+            "mem-c002",
+            "Walk speed setting",
+            Shorn,
+            3,
+            Some("mem-f13a"),
+        ));
+        app.all = tasks;
+        app.touch();
+        press(&mut app, "F");
+        insta::assert_snapshot!("sheds_tab_family_remaining", draw(&app, 120, 22));
     }
 }

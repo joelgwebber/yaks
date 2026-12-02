@@ -681,12 +681,16 @@ static BINDINGS: &[Binding] = &[
     // -- the list: document rows (the Doks view). Its movement, view and farm
     // -- keys are the list's; `` ` ``, `?` and `q` repeat theirs only so that the
     // -- bottom hint is the Doks's own, not the yak list's.
-    bind_row(Doc, &[k(Enter)], PaneOpen, "Open in the viewer: frontmatter above the body", hint("Enter:open")),
+    bind_row(Doc, &[k(Enter)], PaneOpen, "Open in the viewer: frontmatter above the body; a directory row: the directory view", hint("Enter:open")),
+    bind_row(Doc, &[c(' ')], TreeToggle, "Collapse / expand a directory", NoHint),
+    bind_row(Doc, &[c('h'), k(Left)], TreeLeft, "Collapse the directory, else go to the one holding the row", NoHint),
+    bind_row(Doc, &[c('l'), k(Right)], TreeRight, "Expand the directory, else go to its first row", NoHint),
+    bind_row(Doc, &[c('F')], FamilyCycle, "Cycle the family scope: lone (a match and its directories), all (a matching directory's whole subtree)", NoHint),
     bind_row(Doc, &[c('E')], DokEdit, "Edit the dok: frontmatter (YAML) and body; Ctrl-S saves", hint("E:edit")),
     bind_row(Doc, &[c('c')], DokNew, "New dok: type its path (doks/... or <herd>/doks/...), then its body", hint("c:new dok")),
     bind_row(Doc, &[c('/'), ctrl('f')], SearchOpen, "Search every view; Esc clears", hint("/:search")),
     bind_row(Doc, &[c('*')], YakStar, "Star / unstar the document (Starred view)", NoHint),
-    bind_row(Doc, &[c('y')], RowCopy, "Copy the path", hint("y:copy path")),
+    bind_row(Doc, &[c('y')], RowCopy, "Copy the path (a directory's too)", hint("y:copy path")),
     bind_row(Doc, &[c('O')], TakeOut, TAKE_OUT_ROW, hint("O:take out")),
     bind_row(Doc, &[ctrl('r')], ListRefresh, "Reread the doks (also on any farm change)", NoHint),
     bind_row(Doc, &[c('`')], ViewPick, "", NoHint),
@@ -712,6 +716,7 @@ static BINDINGS: &[Binding] = &[
     bind_row(Shed, &[c('h'), k(Left)], TreeLeft, "Collapse the shed's yaks", NoHint),
     bind_row(Shed, &[c('l'), k(Right)], TreeRight, "Expand the shed's yaks, else go to the first", NoHint),
     bind_row(Shed, &[c(' ')], TreeToggle, "Collapse / expand the shed's yaks (idle sheds start collapsed)", NoHint),
+    bind_row(Shed, &[c('F')], FamilyCycle, "Cycle the family scope of the sheds' yaks: lone (the default), remaining, all; a shed with no yak under it hides", NoHint),
     bind_row(Shed, &[c('/'), ctrl('f')], SearchOpen, "Search every view; Esc clears", hint("/:search")),
     bind_row(Shed, &[c('y')], RowCopy, "Copy the shed's name", hint("y:copy name")),
     bind_row(Shed, &[ctrl('r')], ListRefresh, "Rescan now (auto every 10 s)", NoHint),
@@ -1030,6 +1035,7 @@ impl App {
             TreeRight => self.tree_right(),
             PaneOpen => match ctx {
                 Ctx::List if self.selected_doc().is_some() => self.open_doks_entry(),
+                Ctx::List if self.selected_dir().is_some() => self.open_selected_dir(),
                 Ctx::List if self.selected_place().is_some() => self.open_selected_place(),
                 _ => self.open_detail_pane(),
             },
@@ -1042,7 +1048,9 @@ impl App {
                 self.scroll_block(1);
             }
             RowCopy => match ctx {
-                Ctx::List if self.selected_doc().is_some() => self.copy_doks_path(),
+                Ctx::List if self.selected_doc().is_some() || self.selected_dir().is_some() => {
+                    self.copy_doks_path()
+                }
                 _ if self.selected_shed().is_some() => self.copy_shed_name(),
                 _ => self.copy_selected_id(),
             },
@@ -1383,7 +1391,8 @@ mod tests {
         // `h` is back / left; the family scope is `F`.
         assert_eq!(lookup(l, yak, &key('h')), Some(TreeLeft));
         assert_eq!(lookup(l, shed, &key('h')), Some(TreeLeft));
-        assert_eq!(lookup(l, doc, &key('h')), None);
+        // Documents are a tree by directory (yaks-9c3e): `h` there too.
+        assert_eq!(lookup(l, doc, &key('h')), Some(TreeLeft));
         assert_eq!(lookup(Ctx::Detail, yak, &key('h')), Some(PaneScrollLeft));
         assert_eq!(lookup(Ctx::Viewer, None, &key('h')), Some(PaneScrollLeft));
         assert_eq!(lookup(Ctx::Image, None, &key('h')), Some(ImagePanLeft));
@@ -1685,11 +1694,15 @@ mod tests {
             lookup(Ctx::List, Some(Yak), &plain(KeyCode::Char('l'))),
             Some(TreeRight)
         );
+        // The Doks tree (yaks-9c3e): `l` expands a directory, never opens.
         assert_eq!(
             lookup(Ctx::List, Some(Doc), &plain(KeyCode::Char('l'))),
-            None
+            Some(TreeRight)
         );
-        assert_eq!(lookup(Ctx::List, Some(Doc), &plain(KeyCode::Right)), None);
+        assert_eq!(
+            lookup(Ctx::List, Some(Doc), &plain(KeyCode::Right)),
+            Some(TreeRight)
+        );
         for kind in [Some(Yak), Some(Doc), Some(Shed)] {
             assert_eq!(
                 lookup(Ctx::List, kind, &plain(KeyCode::Enter)),

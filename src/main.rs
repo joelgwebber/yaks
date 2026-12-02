@@ -175,6 +175,51 @@ struct NoteFlags {
     note_file: Option<String>,
 }
 
+/// How `list` and `search` lay their rows out (the lens's arrangement,
+/// shared with the TUI's views: `lens::forest`, `lens::group`).
+#[derive(Args, Default)]
+struct ArrangeFlags {
+    /// Arrange as a tree: a yak under its parent, a dok, source or session
+    /// note under its directory (a row of its own), indented as in the TUI;
+    /// non-matching ancestors and family rows are marked `(context)`.
+    #[arg(long, help_heading = OUTPUT)]
+    tree: bool,
+    /// With `--tree`: how much of a match's family comes along below it:
+    /// lone, remaining (open descendants; the default), all. On documents
+    /// only, remaining is all (nothing there is finished).
+    #[arg(long, value_enum, value_name = "SCOPE", help_heading = OUTPUT)]
+    family: Option<lens::FamilyScope>,
+    /// Group the rows by a field (`tags`, `type`, `status`, `herd`, `kind`,
+    /// `priority`, any frontmatter key), `needs` or `actor` (the yak's note
+    /// authors, headed by their shed summary): a header per value, a row
+    /// under each value it has. With `--tree` each group is a tree.
+    #[arg(long, value_name = "FIELD", help_heading = OUTPUT)]
+    group: Option<String>,
+}
+
+impl ArrangeFlags {
+    fn active(&self) -> bool {
+        self.tree || self.group.is_some() || self.family.is_some()
+    }
+
+    /// The arrangement asked for; `--family` needs a tree.
+    fn arrange(&self) -> Result<lens::Arrange> {
+        use lens::{Arrange, GroupBy, Inner};
+        if self.family.is_some() && !self.tree {
+            anyhow::bail!("--family scopes a tree: add --tree");
+        }
+        let inner = if self.tree { Inner::Tree } else { Inner::Flat };
+        Ok(match &self.group {
+            Some(g) => Arrange::Group(
+                GroupBy::parse(g).ok_or_else(|| anyhow::anyhow!("--group: name a field"))?,
+                inner,
+            ),
+            None if self.tree => Arrange::Tree,
+            None => Arrange::Flat,
+        })
+    }
+}
+
 /// Shared narrowing flags (AND across fields; OR within a repeated field).
 #[derive(Args, Default)]
 struct FilterFlags {
@@ -293,6 +338,11 @@ enum Command {
     /// flags: `--where`, `--search`, `--tag`, `--type` and `--status` read
     /// any document's fields; the yak relations (`--ready`, `--tangled`,
     /// `--parent-of`) hold only for yaks.
+    ///
+    /// `--tree` nests each row under its parent (a document under its
+    /// directory), `--family lone|remaining|all` says how much family comes
+    /// along, and `--group <field>` puts a header over each value of a field
+    /// (`tags`, `type`, `needs`, `actor`, ...), as the TUI's views do.
     List {
         #[command(flatten)]
         filter: FilterFlags,
@@ -313,7 +363,11 @@ enum Command {
         /// status and id; ties fall back to the id or path.
         #[arg(long, value_enum, conflicts_with = "due", help_heading = OUTPUT)]
         sort: Option<lens::SortKey>,
-        /// Machine output: each row has a `modified` time (UTC, RFC 3339).
+        #[command(flatten)]
+        arrange: ArrangeFlags,
+        /// Machine output: each row has a `modified` time (UTC, RFC 3339);
+        /// with `--tree` a `depth` and the `parent` row's key, with
+        /// `--group` the row's `group`.
         #[arg(long, help_heading = OUTPUT)]
         json: bool,
     },
@@ -582,7 +636,8 @@ enum Command {
     /// matches in the title, tags, then elsewhere. `--kind` searches doks,
     /// session notes or sources too (`yaks find` reports matching lines).
     /// `--sort <key>` orders the matches by that key instead (`list --sort`'s
-    /// keys, and `rank`, the default). Which
+    /// keys, and `rank`, the default); `--tree`, `--family` and `--group`
+    /// arrange them as `list` does. Which
     /// files are read comes from the derived index when there is one
     /// (`yaks index`); the answer is the same without it.
     Search {
@@ -597,7 +652,11 @@ enum Command {
         /// (`rank`).
         #[arg(long, value_enum)]
         sort: Option<lens::SortKey>,
-        /// Machine output: each row has a `modified` time (UTC, RFC 3339).
+        #[command(flatten)]
+        arrange: ArrangeFlags,
+        /// Machine output: each row has a `modified` time (UTC, RFC 3339);
+        /// with `--tree` a `depth` and the `parent` row's key, with
+        /// `--group` the row's `group`.
         #[arg(long, help_heading = OUTPUT)]
         json: bool,
     },
@@ -2723,11 +2782,28 @@ fn main() -> Result<()> {
             due,
             before,
             sort,
+            arrange,
             json,
         } => {
             let kinds = parse_kinds(&kind)?;
             let spec = build_spec(filter)?;
             let narrow = narrow_for(&farm, spec.search.as_deref());
+            if arrange.active() {
+                if due {
+                    anyhow::bail!("--due is its own order; drop --tree, --family and --group");
+                }
+                let rows = if kinds.contains(&query::Kind::Yak) {
+                    farm.list_narrowed(spec.clone(), all, narrow.as_ref())?
+                } else {
+                    Vec::new()
+                };
+                let docs = query_docs(&farm, &spec, &kinds, all, narrow.as_ref())?;
+                let sort = sort.map_or(lens::Sort::LIST, lens::Sort::by);
+                let pool = farm.list(FilterSpec::default(), true)?;
+                return render_arranged(
+                    &farm, &pool, &rows, &docs, &kinds, &arrange, sort, None, json, zone,
+                );
+            }
             if kinds != [query::Kind::Yak] {
                 if due {
                     anyhow::bail!("--due lists yaks; drop --kind");
@@ -2769,12 +2845,36 @@ fn main() -> Result<()> {
             filter,
             kind,
             sort,
+            arrange,
             json,
         } => {
             let kinds = parse_kinds(&kind)?;
             let mut spec = build_spec(filter)?;
             spec.search = Some(q.clone());
             let text = query::text(&q, false);
+            if arrange.active() {
+                let narrow = narrow_for(&farm, Some(&q));
+                let rows = if kinds.contains(&query::Kind::Yak) {
+                    farm.list_narrowed(spec.clone(), true, narrow.as_ref())?
+                } else {
+                    Vec::new()
+                };
+                let docs = query_docs(&farm, &spec, &kinds, true, narrow.as_ref())?;
+                let sort = lens::Sort::by(sort.unwrap_or(lens::SortKey::Rank));
+                let pool = farm.list(FilterSpec::default(), true)?;
+                return render_arranged(
+                    &farm,
+                    &pool,
+                    &rows,
+                    &docs,
+                    &kinds,
+                    &arrange,
+                    sort,
+                    Some(&text),
+                    json,
+                    zone,
+                );
+            }
             let narrow = narrow_for(&farm, Some(&q));
             let rows = if kinds.contains(&query::Kind::Yak) {
                 farm.list_narrowed(spec.clone(), true, narrow.as_ref())?
@@ -5764,6 +5864,232 @@ fn render_mixed(
             d.dok.kind(),
             d.dok.title()
         );
+    }
+    Ok(())
+}
+
+/// A row of an arranged listing: a yak, a document, or a directory of a
+/// tree of documents.
+#[derive(Clone, Copy)]
+enum Listed<'a> {
+    Yak(&'a Task),
+    Doc(&'a query::Doc),
+    Dir(&'a str),
+}
+
+impl<'a> Listed<'a> {
+    /// The row's key: a yak's id, a document's or directory's path.
+    fn key(&self) -> &'a str {
+        match *self {
+            Listed::Yak(t) => &t.id,
+            Listed::Doc(d) => &d.dok.path,
+            Listed::Dir(p) => p,
+        }
+    }
+}
+
+/// One line of an arranged listing.
+struct ListedRow<'a> {
+    item: Listed<'a>,
+    depth: u16,
+    /// Context, not a match (an ancestor, a family row).
+    ghost: bool,
+    parent: Option<&'a str>,
+}
+
+/// `list`/`search` with `--tree`, `--family` or `--group`: the rows (and
+/// documents) laid out by the lens, as the TUI's views are. Text: a header
+/// line per group, each row indented two spaces per level. `--json`: the
+/// usual rows, each with its `depth` and `parent` (a tree) or `group`.
+/// `pool` is every yak of the farm: where a tree's ancestors and family
+/// and the actors' sheds come from.
+#[allow(clippy::too_many_arguments)]
+fn render_arranged<'a>(
+    farm: &Farm,
+    pool: &'a [Task],
+    rows: &'a [Task],
+    docs: &'a [query::Doc],
+    kinds: &[query::Kind],
+    how: &ArrangeFlags,
+    sort: lens::Sort,
+    text: Option<&query::Node>,
+    json: bool,
+    zone: zone::Zone,
+) -> Result<()> {
+    use lens::{Arrange, GroupBy, Inner};
+    let arrange = how.arrange()?;
+    let scope = if kinds.contains(&query::Kind::Yak) {
+        lens::Scope::All
+    } else {
+        lens::Scope::Docs
+    };
+    let lens = lens::Lens::new(scope, arrange.clone(), sort);
+    let family = lens.family_in_effect(how.family);
+    let times = index::lookup::times(farm.root());
+    let at = |p: &str| times.get(p).copied();
+    let facts = |l: Listed<'_>| match l {
+        Listed::Yak(t) => lens::Facts::yak(t, zone)
+            .modified(at(&query::yak_path(&t.id)))
+            .rank(text.map(|n| query::rank(n, t))),
+        Listed::Doc(d) => lens::Facts::query_doc(d)
+            .modified(at(&d.dok.path))
+            .rank(text.map(|n| query::rank(n, d))),
+        Listed::Dir(p) => lens::Facts::doc(lens::KIND_DOK, p, p, None),
+    };
+    let items: Vec<Listed<'a>> = rows
+        .iter()
+        .map(Listed::Yak)
+        .chain(docs.iter().map(Listed::Doc))
+        .collect();
+    let lay = |members: Vec<Listed<'a>>| -> Vec<ListedRow<'a>> {
+        if arrange.is_tree() {
+            let listed = |t: lens::Treed<'a, Listed<'a>>| match t {
+                lens::Treed::Item(i) => i,
+                lens::Treed::Dir(d) => Listed::Dir(d),
+            };
+            lens::tree(
+                &members,
+                pool.iter().map(Listed::Yak),
+                |l| match l {
+                    Listed::Yak(t) => Some(t),
+                    _ => None,
+                },
+                |l| l.key(),
+                family,
+                sort,
+                &|t| facts(listed(t)),
+                &|_| false,
+            )
+            .into_iter()
+            .map(|(p, parent, t)| ListedRow {
+                item: listed(t),
+                depth: p.depth,
+                ghost: p.ghost,
+                parent,
+            })
+            .collect()
+        } else {
+            lens::sorted(members, sort, |&l| facts(l))
+                .into_iter()
+                .map(|item| ListedRow {
+                    item,
+                    depth: 0,
+                    ghost: false,
+                    parent: None,
+                })
+                .collect()
+        }
+    };
+    // (group value, header) and the rows under it.
+    let mut groups: Vec<(Option<(String, String)>, Vec<ListedRow<'_>>)> = Vec::new();
+    match &arrange {
+        Arrange::Group(by, _) => {
+            // The actors: each yak's note authors, in the sheds' attention
+            // order, each headed by its shed summary.
+            let report = (*by == GroupBy::Actor).then(|| sheds::collect_from(farm.root(), pool));
+            let order: Vec<&str> = match &report {
+                Some(r) => r.sheds.iter().map(|s| s.name.as_str()).collect(),
+                None => by.order().to_vec(),
+            };
+            let values = |l: &Listed<'_>| match (*by == GroupBy::Actor, l) {
+                (true, Listed::Yak(t)) => {
+                    let mut a: Vec<String> = store::parse_notes(&t.body)
+                        .into_iter()
+                        .filter_map(|n| n.actor)
+                        .collect();
+                    a.sort();
+                    a.dedup();
+                    if a.is_empty() {
+                        vec![lens::NO_VALUE.to_string()]
+                    } else {
+                        a
+                    }
+                }
+                (true, _) => vec![lens::NO_VALUE.to_string()],
+                (false, Listed::Yak(t)) => by.values(*t),
+                (false, Listed::Doc(d)) => by.values(*d),
+                (false, Listed::Dir(_)) => vec![lens::NO_VALUE.to_string()],
+            };
+            for (value, members) in lens::group(items, values, &order) {
+                let shed = report
+                    .as_ref()
+                    .and_then(|r| r.sheds.iter().find(|s| s.name == value).map(|s| (s, r.now)));
+                let header = match shed {
+                    Some((s, now)) => format!("{}  {}", s.name, sheds::status_text(s, now)),
+                    None => by.header(&value, members.len()),
+                };
+                groups.push((Some((value, header)), lay(members)));
+            }
+        }
+        Arrange::Flat | Arrange::Tree => groups.push((None, lay(items))),
+    }
+    let tree = matches!(&arrange, Arrange::Tree | Arrange::Group(_, Inner::Tree));
+    if json {
+        let mut out = Vec::new();
+        for (group, lines) in &groups {
+            for r in lines {
+                let mut v = match r.item {
+                    Listed::Yak(t) => with_modified(
+                        json::task_value(t, zone),
+                        Some(&times),
+                        &query::yak_path(&t.id),
+                    ),
+                    Listed::Doc(d) => {
+                        with_modified(json::dok_value(&d.dok, false), Some(&times), &d.dok.path)
+                    }
+                    Listed::Dir(p) => serde_json::json!({"kind": "dir", "path": p}),
+                };
+                if let serde_json::Value::Object(m) = &mut v {
+                    if tree {
+                        m.insert("depth".into(), r.depth.into());
+                        m.insert("parent".into(), r.parent.into());
+                        m.insert("context".into(), r.ghost.into());
+                    }
+                    if let Some((value, _)) = group {
+                        m.insert("group".into(), value.clone().into());
+                    }
+                }
+                out.push(v);
+            }
+        }
+        return json::print(&serde_json::Value::Array(out));
+    }
+    if groups.iter().all(|(_, lines)| lines.is_empty()) {
+        println!("Nothing found.");
+        return Ok(());
+    }
+    let name = |p: &str| {
+        let p = p.trim_end_matches('/');
+        p.rsplit('/').next().unwrap_or(p).to_string()
+    };
+    for (group, lines) in &groups {
+        if let Some((_, header)) = group {
+            println!("{header}:");
+        }
+        for r in lines {
+            let indent = "  ".repeat(r.depth as usize);
+            let context = if r.ghost && !matches!(r.item, Listed::Dir(_)) {
+                "  (context)"
+            } else {
+                ""
+            };
+            match r.item {
+                Listed::Yak(t) => println!("{indent}{}{context}", fmt_row(t, zone)),
+                Listed::Doc(d) => {
+                    let shown = if tree {
+                        name(&d.dok.path)
+                    } else {
+                        d.dok.path.clone()
+                    };
+                    println!(
+                        "  {indent}{shown}  {}  {}{context}",
+                        d.kind.name(),
+                        d.dok.title()
+                    )
+                }
+                Listed::Dir(p) => println!("  {indent}{}/", name(p)),
+            }
+        }
     }
     Ok(())
 }

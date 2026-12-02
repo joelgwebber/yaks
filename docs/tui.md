@@ -15,9 +15,10 @@ interchangeable.
   requested and awaiting an agent), **Due** (every open yak with a `due:`, soonest first, so
   the overdue ones lead; unpinned, from the view picker, `` ` ``) and
   **Starred** (what you starred with `*`: yaks, then doks, then other files, directories and commits, see [Starred](#starred)); you can save the current filter as a named view. The
-  **Doks** tab lists the farm's doks, sources and session notes (see [Doks tab](#doks-tab)),
-  and the **Sheds** tab is a tree of the farm's workers (actors) with the yaks
-  each one touched (see [Sheds tab](#sheds-tab)).
+  **Doks** tab is a tree of the farm's doks, sources and session notes by
+  directory (see [Doks tab](#doks-tab)), and the **Sheds** tab groups the yaks
+  by the workers (actors) who touched them, each worker's yaks a tree (see
+  [Sheds tab](#sheds-tab)).
 
   Each view is a scope (which documents), an arrangement (flat, a tree, or
   grouped under header rows) and a sort, independently. The status views are
@@ -107,10 +108,12 @@ interchangeable.
 - The dependency-blocked marker (`*`) and the multi-select marker (`●`) are
   distinct axes and can co-occur.
 - The tab row's right edge shows the active **family scope** for tree views
-  (`family: remaining`; a leading `~` means it inherits the global default).
-  Cycle it with `F`: lone → remaining → all → lone, where remaining, the
-  default, is shown and stored as `~remaining` (no override), not as a
-  fourth state.
+  (`family: remaining`; a leading `~` means it is the view's own default).
+  Cycle it with `F`: lone → remaining → all → lone, where the default is
+  shown and stored as `~remaining` (no override), not as a state of its
+  own. Every tree takes it: the status views (default remaining), the Sheds
+  (default lone) and the Doks, where nothing is ever finished, so `F` offers
+  lone and all only (default all).
 - In a **multi-herd farm** (one farm holding several id prefixes / herds),
   each row's id prefix is tinted by herd so herds are easy to scan, the create
   form's header shows which herd a new yak will join, and the detail pane gains a
@@ -121,7 +124,8 @@ interchangeable.
 
 **Movement** — `j`/`k` or `↓`/`↑` move; `d`/`u` (or `Ctrl-D`/`Ctrl-U`)
 half-page; `PgDn`/`PgUp` full-page; `g`/`G` (or `Home`/`End`) top/bottom. The
-Doks tab's rows move the same way (they are rows of the same list). `h` and `l`
+Doks tab's rows move the same way (they are rows of the same list, a tree by
+directory). `h` and `l`
 (and `←`/`→`) never move between the list and the pane: in the list they walk
 the tree, in the pane they only scroll a wide block. **`Enter` goes in and
 `Esc` comes out.**
@@ -187,9 +191,9 @@ a character).
 |---|---|
 | `Tab` / `S-Tab`, `[` / `]`, `}` / `{` | Next / previous view (`}` / `{` work in the detail pane and the viewers too, and follow what the pane shows: they go to the next / previous view that lists that yak, shed or dok, with the cursor on it and the pane unchanged. A view without it is skipped and drawn dim in the tab strip while the pane is open; if no other view lists it, a notification says so and nothing moves. It is one history jump) |
 | `Enter` | Show detail pane |
-| `h` / `←` | Collapse the row if it is an expanded parent, else go to its parent row (nothing on a root, in a flat view or on a dok row) |
-| `l` / `→` | Expand the row if it is a collapsed parent, else go to its first child (nothing on a leaf, in a flat view or on a dok row) |
-| `F` | Cycle **family scope** — how much of each tree shows: lone → remaining → all; remaining is the default (`~remaining`) |
+| `h` / `←` | Collapse the row if it is an expanded parent (a yak, a shed, a directory), else go to its parent row (nothing on a root or in a flat view) |
+| `l` / `→` | Expand the row if it is a collapsed parent, else go to its first child (nothing on a leaf or in a flat view) |
+| `F` | Cycle **family scope** — how much of each tree shows: lone → remaining → all (the status views default to remaining, `~remaining`; the Sheds to lone; the Doks offer lone and all) |
 | `Space` | Collapse / expand subtree |
 | `m` | Mark / unmark row (multi-select) |
 | `S` (with marks) | Bulk state transition over the marked set (shearing asks for one optional comment for the set, a plain note on each) |
@@ -476,19 +480,22 @@ find box opens seeded with the register; `Enter` keeps it, `Esc` restores the
 register from before, an empty box clears it, and `Esc` in the pane (after a
 selection) clears it too.
 
-**Doks tab** — its rows are documents, not yaks: the movement keys above work,
-and a document row has its own keys (the yak keys do nothing there):
+**Doks tab** — its rows are documents and their directories, not yaks: the
+movement keys above work, and a document row has its own keys (the yak keys do
+nothing there):
 
 | Key | Action |
 |---|---|
-| `Enter` | Open the dok or source in the viewer (it navigates like the detail pane; `l`/`→` do nothing on a document row) |
-| `J` / `K` | (viewer) Open the next / previous row's dok in place, as `J`/`K` step yaks |
+| `Enter` | Open the dok or source in the viewer (it navigates like the detail pane); on a directory row, open the directory view |
+| `Space`, `h` / `l` | Collapse / expand a directory row (`h` on a document goes to its directory) |
+| `F` | Family scope: lone (a match and its directories) or all (a matching directory's whole subtree, the default) |
+| `J` / `K` | (viewer) Open the next / previous document row's dok in place (past the directory rows), as `J`/`K` step yaks |
 | `/` | Search every view (a dok's body and a source's text too); `Esc` clears it |
 | `E` | Edit the dok in place (also `E` in its viewer): frontmatter and body in one editor, `Ctrl-S` saves |
 | `M` | (viewer) Add a note to the dok, when its kind has a note log (a dok, a release dok): an empty editor under a `Note on <path> · <you>` header, `Ctrl-S` appends it as `yaks update <path> --note` does. Elsewhere it says the kind has no log |
 | `c` | New dok: type its path, then write its body (`C` does nothing here) |
 | `*` | Star / unstar the dok, source or session note (also `*` in its viewer) |
-| `y` | Copy the path (also `y` in its viewer with nothing selected, as a yak's pane copies its id; `v` then `y` copies lines) |
+| `y` | Copy the path, a directory's too (also `y` in its viewer with nothing selected, as a yak's pane copies its id; `v` then `y` copies lines) |
 | `Ctrl-R` | Reread the doks now |
 
 **Sheds tab** — the list's keys; a yak row takes every yak key, a shed row
@@ -1108,13 +1115,23 @@ under `doks/` and each herd's `<herd>/doks/`, then every saved source under
 `sources/`, then every session note under `sessions/` (the same files `yaks
 dok list`, `yaks source list` and `yaks session list` read).
 
-- **One row per dok**, sorted by path, then the sources, then the session
-  notes (oldest first): the title, the kind (`note`, `topic`, `howto`,
-  `summary` or a typed kind; `source` for a source, `session` for a session
-  note), the tags (`#tag`, a source's too), then the path dimmed. The list is flat; the path shows the
-  folder.
-- **The tab count** is the number of rows the list shows (doks, sources and
-  session notes) under the query and the drawer's search.
+- **A tree by directory** (yaks-0fa8): each directory is a row of its own
+  (`doks/`, `design/`, in blue), and under it its directories and documents,
+  doks first, then the sources, then the session notes (oldest first), each
+  by path. A document row shows the title, the kind (`note`, `topic`,
+  `howto`, `summary` or a typed kind; `source` for a source, `session` for a
+  session note), the tags (`#tag`, a source's too), then the path dimmed. The
+  view opens on the first document.
+- **Directories fold**: `Space` (or `h` / `l`) collapses a directory row into
+  a `▶ N` count, remembered like a yak's; `Enter` on it opens the
+  [directory view](#browsing-a-directory) in the pane.
+- **Search** keeps the matching documents and the directories above them.
+  The family scope (`F`) is lone or all: all (the default) also keeps a
+  directory's whole subtree when the search names the directory itself.
+  Archived documents (`.archive/`) are never listed.
+- **The tab count** is the number of documents the list shows (doks, sources
+  and session notes, not the directories) under the query and the drawer's
+  search.
 - **`*` stars the dok, source or session note** (also with it open in the
   viewer): a ⭐ ends the row and shows in the viewer's header, and the
   **Starred** view lists it (see [Starred](#starred)).
@@ -1195,8 +1212,8 @@ one that is gone says so.
 
 ## Sheds tab
 
-The **🛖 Sheds** tab is `yaks sheds` on screen: a tree whose roots are the
-**actors**, the workers in the farm (the `[actor]` stamp on notes and moves),
+The **🛖 Sheds** tab is `yaks sheds` on screen: the yaks grouped by the
+**actors** who touched them, the workers in the farm (the `[actor]` stamp on notes and moves),
 live, so you can see what each worker is doing without opening a terminal. It
 is read from the farm alone (no git checkouts, no Delta), so it shows the same
 on every machine once the farm is synced. The text is the CLI's own (the same
@@ -1212,11 +1229,16 @@ functions produce it).
   fetch, then when the upstream last changed and when this farm last fetched:
   `· origin/yaks changed 37m ago · fetched just now`), and is left out when
   the farm has no upstream.
-- **Its yaks are the children**: every yak the shed wrote, as an ordinary yak
-  row, indented clear of the shed names: the ones it holds the claim on (`shaving`), those waiting
-  on a human (`asking`), then the `recent` ones, newest first. That part is
-  dimmed at the right edge of the row when the title leaves room. A yak the
-  farm no longer has is not listed. Because they are yak rows, every yak key
+- **Its yaks are a tree under it**: every yak the shed wrote, as an ordinary
+  yak row, indented clear of the shed names, each under its parent yak (an
+  ancestor it did not write is dimmed context), shaving first, then newest
+  change first. Whether it holds the claim (`shaving`), waits on a human
+  (`asking`) or is `recent` is dimmed at the right edge of the row when the
+  title leaves room. A yak the farm no longer has is not listed.
+- **Family scope** (`F`): lone, the default, lists only the yaks the shed
+  wrote; remaining also brings their open descendants along, dimmed; all
+  every descendant. **A shed with no yak left** under the scope and the
+  filter (the drawer's status chips, a search) **is hidden**. Because they are yak rows, every yak key
   works on them, `U`, `W` and `J`/`K` included, and `l` / `Enter` shows the yak
   in the pane with the tree still beside it.
 - **Collapse**: `Space` folds a shed's yaks into a `▶ N` count on its row;
@@ -1225,7 +1247,9 @@ functions produce it).
   is remembered too (a busy shed is keyed `shed:<name>` when folded, an idle
   one `shed-open:<name>` when opened).
 - **Search**: `/` keeps the yaks that match and the sheds that have one, or
-  whose name matches (then with no yaks below it unless some match).
+  whose name matches (then with no yaks below it unless some match). The
+  drawer's facets narrow the yaks the same way, every status included by
+  default.
 - **The tab count** is the number of sheds that want a look now (active, stale,
   or asking) among the rows the query and the drawer keep.
 - **The shed's pane** (`l` on a shed row) starts with where the shed's code is,

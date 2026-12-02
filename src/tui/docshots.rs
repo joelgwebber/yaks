@@ -289,8 +289,8 @@ fn docshots() {
     press(&mut app, 'J');
     write_svg("tui-sheds-yak", &app, sw, sh);
 
-    // 9. Doks tab (yaks-ebb2): the farm's doks then its sources, with kind
-    //    and tags; then a dok open in the viewer, its frontmatter as field
+    // 9. Doks tab (yaks-ebb2, yaks-0fa8): the farm's doks, sources and
+    //    session notes as a tree by directory, with kind and tags; then a dok open in the viewer, its frontmatter as field
     //    rows above the rendered body. A scratch farm holds the fixture
     //    doks, since the viewer reads the dok from disk.
     let (ww, wh) = (150u16, 30u16);
@@ -302,8 +302,7 @@ fn docshots() {
     HeadlessApp::on_resize(&mut app, ww, wh);
     view_to(&mut app, crate::tui::view::DOKS_KEY);
     write_svg("tui-doks", &app, ww, wh);
-    press(&mut app, 'j');
-    press(&mut app, 'j');
+    crate::tui::test_support::cursor_to_doc(&mut app, "doks/topics/vector-search.md");
     press_key(&mut app, KeyCode::Enter);
     write_svg("tui-doks-dok", &app, ww, wh);
     // 10. Following links (yaks-7395): Tab to the dok's link to another

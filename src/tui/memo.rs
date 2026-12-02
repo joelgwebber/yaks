@@ -34,6 +34,7 @@ pub(super) enum Loc {
     Shed(usize),
     Star(usize),
     Header(&'static str),
+    Dir(&'static str),
 }
 
 /// A `tree::Row` with its `Item` replaced by a [`Loc`].
@@ -71,7 +72,7 @@ impl RowsKey {
         RowsKey {
             data_gen: app.data_gen,
             view_key: v.key.clone(),
-            lens: v.lens,
+            lens: v.lens.clone(),
             limit: v.limit,
             filter: filter.clone(),
             query: app.query.clone(),
@@ -240,6 +241,7 @@ impl App {
                 None => unreachable!("row place {d} is not starred"),
             },
             tree::Item::Header(label) => Loc::Header(label),
+            tree::Item::Dir(path) => Loc::Dir(path),
         }
     }
 
@@ -254,6 +256,7 @@ impl App {
             }
             Loc::Star(i) => tree::Item::Place(&self.working_set[i]),
             Loc::Header(label) => tree::Item::Header(label),
+            Loc::Dir(path) => tree::Item::Dir(path),
         }
     }
 

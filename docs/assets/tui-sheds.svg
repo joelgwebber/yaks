@@ -9,14 +9,17 @@ text{white-space:pre}
 .s3{fill:#f0c674}
 .s4{font-weight:bold}
 .s5{fill:#b5bd68}
-.s6{fill:#81a2be}
-.s7{fill:#b294bb}
-.s8{fill:#8abeb7}
+.s6{fill:#81a2be;fill-opacity:.6}
+.s7{fill:#cc6666;font-weight:bold;fill-opacity:.6}
+.s8{fill:#8abeb7;fill-opacity:.6}
 .s9{fill:#b294bb;fill-opacity:.6}
-.s10{fill:#f0c674;font-weight:bold}
-.s11{fill:#cc6666;font-weight:bold}
-.s12{fill:#b294bb;font-weight:bold}
-.s13{fill:#969896;fill-opacity:.6}
+.s10{fill:#81a2be}
+.s11{fill:#b294bb}
+.s12{fill:#8abeb7}
+.s13{fill:#f0c674;font-weight:bold}
+.s14{fill:#cc6666;font-weight:bold}
+.s15{fill:#b294bb;font-weight:bold}
+.s16{fill:#969896;fill-opacity:.6}
 </style>
 <rect x="0" y="0" width="1280" height="344" rx="8" fill="#1d1f21"/>
 <rect class="b0" x="774.4" y="10.0" width="17.3" height="18.0"/>
@@ -26,16 +29,18 @@ text{white-space:pre}
 <g fill="#c5c8c6">
 <text xml:space="preserve" y="23.5"><tspan x="10.0" class="s0"> 🦬</tspan><tspan x="35.2" class="s0"> Hairy (2)</tspan><tspan x="136.0" class="s0"> 🪒</tspan><tspan x="161.2" class="s0"> Shaving (3)</tspan><tspan x="278.8" class="s0"> 🐑</tspan><tspan x="304.0" class="s0"> Shorn (1)</tspan><tspan x="404.8" class="s0"> 🧺</tspan><tspan x="430.0" class="s0"> All (6)</tspan><tspan x="514.0" class="s0"> ⭐</tspan><tspan x="539.2" class="s0"> Starred (0)</tspan><tspan x="656.8" class="s0"> 📖</tspan><tspan x="682.0" class="s0"> Doks (0)</tspan><tspan x="774.4" class="s1"> 🛖</tspan><tspan x="799.6" class="s1"> Sheds (4)</tspan><tspan x="1152.4" class="s2">scanned 4s ago</tspan></text>
 <text xml:space="preserve" y="59.5"><tspan x="10.0" class="s3">⏳</tspan><tspan x="35.2" class="s4">tex-1</tspan><tspan x="253.6" class="s5">active</tspan><tspan x="312.4">14m ago      shaving: yaks-b517</tspan></text>
-<text xml:space="preserve" y="77.5"><tspan x="52.0" class="s6">yaks-b517</tspan><tspan x="136.0" class="s7">p2</tspan><tspan x="161.2" class="s8">feature</tspan><tspan x="236.8">🪒</tspan><tspan x="262.0">HITL: needs-human frontmatter + inbox surfacing</tspan><tspan x="1110.4" class="s0">shaving</tspan><tspan x="1177.6" class="s9">#cli #ui</tspan><tspan x="1253.2" class="s10">⏳</tspan></text>
-<text xml:space="preserve" y="95.5"><tspan x="35.2" class="s4">walk-1</tspan><tspan x="253.6" class="s5">active</tspan><tspan x="312.4">9m ago       shaving: yaks-3677</tspan></text>
-<text xml:space="preserve" y="113.5"><tspan x="52.0" class="s6">yaks-3677</tspan><tspan x="136.0" class="s3">p3</tspan><tspan x="161.2" class="s8">feature</tspan><tspan x="236.8">🪒</tspan><tspan x="262.0">TUI doc screenshots via headless buffer-&gt;SVG</tspan><tspan x="1127.2" class="s0">shaving</tspan><tspan x="1194.4" class="s9">#ui #docs</tspan></text>
-<text xml:space="preserve" y="131.5"><tspan x="52.0" class="s6">yaks-865d</tspan><tspan x="136.0" class="s7">p2</tspan><tspan x="161.2" class="s8">task</tspan><tspan x="236.8">🐑</tspan><tspan x="262.0">Normalize skill names to yaks[-*]</tspan><tspan x="1219.6" class="s0">recent</tspan></text>
-<text xml:space="preserve" y="149.5"><tspan x="35.2" class="s4">delta:Set up remote yak</tspan><tspan x="253.6" class="s5">active</tspan><tspan x="312.4">12m ago      shaving: yaks-3901</tspan></text>
-<text xml:space="preserve" y="167.5"><tspan x="52.0" class="s6">yaks-3901</tspan><tspan x="136.0" class="s11">p1</tspan><tspan x="161.2" class="s8">task</tspan><tspan x="236.8">🪒</tspan><tspan x="262.0">Coordination substrate for parallel yak-shaving</tspan><tspan x="1110.4" class="s0">shaving</tspan><tspan x="1177.6" class="s9">#coord #git</tspan></text>
-<text xml:space="preserve" y="185.5"><tspan x="35.2" class="s4">perf-2</tspan><tspan x="253.6" class="s3">stale</tspan><tspan x="312.4">5h ago       shaving: yaks-70e5</tspan></text>
-<text xml:space="preserve" y="203.5"><tspan x="10.0" class="s12">*</tspan><tspan x="52.0" class="s6">yaks-70e5</tspan><tspan x="136.0" class="s3">p3</tspan><tspan x="161.2" class="s8">feature</tspan><tspan x="236.8">🦬</tspan><tspan x="262.0">yaks diff &lt;refA&gt; &lt;refB&gt;: ref-generic farm diff</tspan><tspan x="1169.2" class="s0">shaving</tspan><tspan x="1236.4" class="s9">#cli</tspan></text>
-<text xml:space="preserve" y="221.5"><tspan x="35.2" class="s0">mig-2</tspan><tspan x="253.6" class="s0">idle   1d ago       last: yaks-10fb Coordination follow-ups (post-3901)</tspan><tspan x="1228.0" class="s13"> ▶ 1</tspan></text>
-<text xml:space="preserve" y="239.5"><tspan x="35.2" class="s0">gone-1</tspan><tspan x="253.6" class="s0">idle   30d ago      last: mem-0002 Old spike</tspan></text>
+<text xml:space="preserve" y="77.5"><tspan x="18.4" class="s6">    yaks-3901</tspan><tspan x="152.8" class="s7">p1</tspan><tspan x="178.0" class="s8">task</tspan><tspan x="253.6" class="s0">🪒</tspan><tspan x="270.4" class="s0"> Coordination substrate for parallel yak-shaving</tspan><tspan x="1177.6" class="s9">#coord #git</tspan></text>
+<text xml:space="preserve" y="95.5"><tspan x="68.8" class="s10">yaks-b517</tspan><tspan x="152.8" class="s11">p2</tspan><tspan x="178.0" class="s12">feature</tspan><tspan x="253.6">🪒</tspan><tspan x="278.8">HITL: needs-human frontmatter + inbox surfacing</tspan><tspan x="1110.4" class="s0">shaving</tspan><tspan x="1177.6" class="s9">#cli #ui</tspan><tspan x="1253.2" class="s13">⏳</tspan></text>
+<text xml:space="preserve" y="113.5"><tspan x="35.2" class="s4">walk-1</tspan><tspan x="253.6" class="s5">active</tspan><tspan x="312.4">9m ago       shaving: yaks-3677</tspan></text>
+<text xml:space="preserve" y="131.5"><tspan x="18.4" class="s6">    yaks-3901</tspan><tspan x="152.8" class="s7">p1</tspan><tspan x="178.0" class="s8">task</tspan><tspan x="253.6" class="s0">🪒</tspan><tspan x="270.4" class="s0"> Coordination substrate for parallel yak-shaving</tspan><tspan x="1177.6" class="s9">#coord #git</tspan></text>
+<text xml:space="preserve" y="149.5"><tspan x="68.8" class="s10">yaks-3677</tspan><tspan x="152.8" class="s3">p3</tspan><tspan x="178.0" class="s12">feature</tspan><tspan x="253.6">🪒</tspan><tspan x="278.8">TUI doc screenshots via headless buffer-&gt;SVG</tspan><tspan x="1127.2" class="s0">shaving</tspan><tspan x="1194.4" class="s9">#ui #docs</tspan></text>
+<text xml:space="preserve" y="167.5"><tspan x="68.8" class="s10">yaks-865d</tspan><tspan x="152.8" class="s11">p2</tspan><tspan x="178.0" class="s12">task</tspan><tspan x="253.6">🐑</tspan><tspan x="278.8">Normalize skill names to yaks[-*]</tspan><tspan x="1219.6" class="s0">recent</tspan></text>
+<text xml:space="preserve" y="185.5"><tspan x="35.2" class="s4">delta:Set up remote yak</tspan><tspan x="253.6" class="s5">active</tspan><tspan x="312.4">12m ago      shaving: yaks-3901</tspan></text>
+<text xml:space="preserve" y="203.5"><tspan x="52.0" class="s10">yaks-3901</tspan><tspan x="152.8" class="s14">p1</tspan><tspan x="178.0" class="s12">task</tspan><tspan x="253.6">🪒</tspan><tspan x="278.8">Coordination substrate for parallel yak-shaving</tspan><tspan x="1110.4" class="s0">shaving</tspan><tspan x="1177.6" class="s9">#coord #git</tspan></text>
+<text xml:space="preserve" y="221.5"><tspan x="35.2" class="s4">perf-2</tspan><tspan x="253.6" class="s3">stale</tspan><tspan x="312.4">5h ago       shaving: yaks-70e5</tspan></text>
+<text xml:space="preserve" y="239.5"><tspan x="18.4" class="s6">    yaks-3901</tspan><tspan x="152.8" class="s7">p1</tspan><tspan x="178.0" class="s8">task</tspan><tspan x="253.6" class="s0">🪒</tspan><tspan x="270.4" class="s0"> Coordination substrate for parallel yak-shaving</tspan><tspan x="1177.6" class="s9">#coord #git</tspan></text>
+<text xml:space="preserve" y="257.5"><tspan x="10.0" class="s15">*</tspan><tspan x="68.8" class="s10">yaks-70e5</tspan><tspan x="152.8" class="s3">p3</tspan><tspan x="178.0" class="s12">feature</tspan><tspan x="253.6">🦬</tspan><tspan x="278.8">yaks diff &lt;refA&gt; &lt;refB&gt;: ref-generic farm diff</tspan><tspan x="1169.2" class="s0">shaving</tspan><tspan x="1236.4" class="s9">#cli</tspan></text>
+<text xml:space="preserve" y="275.5"><tspan x="35.2" class="s0">mig-2</tspan><tspan x="253.6" class="s0">idle   1d ago       last: yaks-10fb Coordination follow-ups (post-3901)</tspan><tspan x="1228.0" class="s16"> ▶ 1</tspan></text>
 <text xml:space="preserve" y="311.5"><tspan x="10.0" class="s0">   farm: up to date with origin/yaks</tspan></text>
 <text xml:space="preserve" y="329.5"><tspan x="10.0" class="s2">Tab:view  j/k:move  Enter:detail  /:search  y:copy name  `:views  ?:help  q:quit</tspan></text>
 </g>

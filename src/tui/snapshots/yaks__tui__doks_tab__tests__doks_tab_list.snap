@@ -1,17 +1,25 @@
 ---
 source: src/tui/doks_tab.rs
-assertion_line: 1261
-expression: "draw(&app, 120, 12)"
+assertion_line: 1404
+expression: "draw(&app, 120, 20)"
 ---
- 🦬  Hairy (1)   🪒  Shaving (0)   🐑  Shorn (0)   🧺  All (7)   ⭐  Starred (0)   📖  Doks (6)   🛖  Sheds (…)
+ 🦬  Hairy (1)   🪒  Shaving (0)   🐑  Shorn (0)   🧺  All (7)   ⭐  Starred (0)   📖  Doks (6)   🛖  Sheds (…)    family: ~all
 
- Cut a release              howto                        doks/howto/release.md
- Full-text search           topic    #search             doks/topics/full-text-search.md
- Vector search in Postgres  topic    #databases #search  doks/topics/vector-search.md
- TUI layout                 note     #tui                yaks/doks/tui-layout.md
- pgvector README            source                       sources/2026-10-22-1a2b3c4d.md
- Pick an index              session                      sessions/2026/10/herd-2026-10-23-0915-pick-an-index.md
-
+ doks/
+   howto/
+     Cut a release          howto                        doks/howto/release.md
+   topics/
+     Full-text search       topic    #search             doks/topics/full-text-search.md
+     Vector search in Post  topic    #databases #search  doks/topics/vector-search.md
+ yaks/
+   doks/
+     TUI layout             note     #tui                yaks/doks/tui-layout.md
+ sources/
+   pgvector README          source                       sources/2026-10-22-1a2b3c4d.md
+ sessions/
+   2026/
+     10/
+       Pick an index        session                      sessions/2026/10/herd-2026-10-23-0915-pick-an-index.md
 
 
 Tab:view  j/k:move  Enter:open  E:edit  c:new dok  /:search  y:copy path  O:take out  ?:help  q:quit

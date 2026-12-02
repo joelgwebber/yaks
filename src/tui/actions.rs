@@ -318,7 +318,7 @@ impl App {
             return;
         }
         let active = self.active_view();
-        let (lens, limit) = (active.lens, active.limit);
+        let (lens, limit) = (active.lens.clone(), active.limit);
         let seed = views_store::custom_key_seed(&name, &self.views);
         let v = view::custom_view(name.clone(), clone_spec(&self.filter), lens, limit, &seed);
         self.views.push(v);

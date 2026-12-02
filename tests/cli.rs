@@ -113,6 +113,35 @@ fn headless_state_header_tracks_focus() {
 fn list() {
     snap!("list", &["list"]);
 }
+/// yaks-9c3e: `--tree` nests a yak under its parent (fix-0004 under
+/// fix-0003, which is shorn: `remaining` keeps it as context, `lone` too,
+/// as the ancestor rooting a match).
+#[test]
+fn list_tree_family() {
+    snap!(
+        "list_tree_remaining",
+        &["list", "--tree", "--family", "remaining", "--all"]
+    );
+    snap!(
+        "list_tree_lone_hairy",
+        &["list", "--tree", "--family", "lone", "--status", "hairy"]
+    );
+    let json = run_untimed(&["list", "--tree", "--json", "--status", "hairy"]);
+    assert!(
+        json.contains("\"depth\": 1") && json.contains("\"parent\": \"fix-0003\""),
+        "{json}"
+    );
+}
+/// `--group <field>` is multi-valued: fix-0002 has two tags and is under
+/// both; a yak with none is under `(none)`.
+#[test]
+fn list_group_tags() {
+    snap!("list_group_tags", &["list", "--group", "tags", "--all"]);
+    insta::assert_snapshot!(
+        "list_group_tags_json",
+        run_untimed(&["list", "--group", "tag", "--json", "--status", "shaving"])
+    );
+}
 #[test]
 fn list_all() {
     snap!("list_all", &["list", "--all"]);

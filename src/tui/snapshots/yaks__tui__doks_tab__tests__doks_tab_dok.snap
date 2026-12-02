@@ -1,25 +1,25 @@
 ---
 source: src/tui/doks_tab.rs
-assertion_line: 1264
+assertion_line: 1420
 expression: "draw(&app, 150, 26)"
 ---
- 🦬  Hairy (1)   🪒  Shaving (0)   🐑  Shorn (0)   🧺  All (7)   ⭐  Starred (0)   📖  Doks (6)   🛖  Sheds (…)
+ 🦬  Hairy (1)   🪒  Shaving (0)   🐑  Shorn (0)   🧺  All (7)   ⭐  Starred (0)   📖  Doks (6)   🛖  Sheds (…)                                  family: ~all
 
- Cut a release         howto                  doks/│  📖  doks/topics/vector-search.md  topic
- Full-text search      topic    #search       doks/│ type:        topic
- Vector search in Pos  topic    #databases #  doks/│ title:       Vector search in Postgres
- TUI layout            note     #tui          yaks/│ description: pgvector, indexes and when to use them.
- pgvector README       source                 sourc│ tags:        #databases #search
- Pick an index         session                sessi│ sources:     sources/2026-10-22-1a2b3c4d.md
-                                                   │
-                                                   │ Vector search
-                                                   │
-                                                   │ Store embeddings in a vector column and index them with HNSW.
-                                                   │
-                                                   │ Indexes
-                                                   │
-                                                   │ • HNSW: fast queries, slow builds.
-                                                   │ • IVFFlat: quick to build.
+ doks/                                             │  📖  doks/topics/vector-search.md  topic
+   howto/                                          │ type:        topic
+     Cut a release     howto                  doks/│ title:       Vector search in Postgres
+   topics/                                         │ description: pgvector, indexes and when to use them.
+     Full-text search  topic    #search       doks/│ tags:        #databases #search
+     Vector search in  topic    #databases #  doks/│ sources:     sources/2026-10-22-1a2b3c4d.md
+ yaks/                                             │
+   doks/                                           │ Vector search
+     TUI layout        note     #tui          yaks/│
+ sources/                                          │ Store embeddings in a vector column and index them with HNSW.
+   pgvector README     source                 sourc│
+ sessions/                                         │ Indexes
+   2026/                                           │
+     10/                                           │ • HNSW: fast queries, slow builds.
+       Pick an index   session                sessi│ • IVFFlat: quick to build.
                                                    │
                                                    │ ── peek ────────────────────────────────────────────────────────────────────────────────────────
                                                    │

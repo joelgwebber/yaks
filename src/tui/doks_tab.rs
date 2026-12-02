@@ -14,8 +14,11 @@
 //! ([`tree::Item::Doc`], from [`App::build_rows`]): the list's own cursor,
 //! rendering and key dispatch serve it, and its keys are the `Doc` bindings of
 //! `keymap`. Yak keys find no yak there and do nothing. `/` is the yak tabs'
-//! inline search: it edits the global query, which [`App::doks_rows`] matches
-//! against a document's title, path, kind and tags and its text.
+//! inline search: it edits the global query, which the shared row builder
+//! matches against a document's title, path, kind and tags and its text.
+//! The rows are a tree by directory (`lens::Arrange::Tree`): a directory is
+//! a row of its own ([`tree::Item::Dir`]), collapsible, and Enter on it
+//! opens the directory view.
 
 #[cfg(test)]
 use super::handlers::DocKind;
@@ -134,21 +137,15 @@ impl App {
         self.request_index_refresh();
     }
 
-    /// Swap in a new list of entries, keeping the cursor on the same path.
+    /// Swap in a new list of entries, the cursor kept on its row
+    /// ([`App::keeping_cursor`]).
     pub(crate) fn set_doks_entries(&mut self, entries: Vec<DoksEntry>) {
-        let at = self.selected_doc().map(|e| e.path.clone());
-        self.doks.entries = Some(entries);
-        self.doks.error = None;
-        // The rows index the entries: rebuild them.
-        self.touch();
-        // Only the Doks view's cursor means a document.
-        if self.scope() == Scope::Docs {
-            let rows = self.doks_rows();
-            self.cursor = at
-                .and_then(|p| rows.iter().position(|e| e.path == p))
-                .unwrap_or(self.cursor)
-                .min(rows.len().saturating_sub(1));
-        }
+        self.keeping_cursor(|app| {
+            app.doks.entries = Some(entries);
+            app.doks.error = None;
+            // The rows index the entries: rebuild them.
+            app.touch();
+        });
     }
 
     /// The searches a row must match: the query, and the view's own search
@@ -171,20 +168,19 @@ impl App {
             .all(|q| self.matches_query(item, q))
     }
 
-    /// The entries the live searches keep, in display order: the Doks view's
-    /// rows ([`App::build_rows`] wraps each in a [`tree::Row`]).
-    pub(crate) fn doks_rows(&self) -> Vec<&DoksEntry> {
-        self.doks_rows_under(&self.filter)
+    /// The directory under the cursor in a tree of documents.
+    pub(crate) fn selected_dir(&self) -> Option<&'static str> {
+        match self.selected_row()? {
+            tree::Item::Dir(d) => Some(d),
+            _ => None,
+        }
     }
 
-    /// [`App::doks_rows`] under `filter`'s search rather than the live one.
-    pub(crate) fn doks_rows_under(&self, filter: &FilterSpec) -> Vec<&DoksEntry> {
-        self.doks
-            .entries
-            .iter()
-            .flatten()
-            .filter(|e| self.search_keeps(tree::Item::Doc(e), filter))
-            .collect()
+    /// Enter on a directory row: open it in the directory view, a jump.
+    pub(crate) fn open_selected_dir(&mut self) {
+        if let Some(d) = self.selected_dir() {
+            self.open_dir(d.trim_end_matches('/'));
+        }
     }
 
     /// Enter / l: open the selected dok or source in the viewer. A dok has
@@ -244,7 +240,11 @@ impl App {
         }
         self.reload_doks();
         self.refresh_farm_sync();
-        if let Some(i) = self.doks_rows().iter().position(|e| e.path == path) {
+        if let Some(i) = self
+            .rows()
+            .iter()
+            .position(|r| matches!(r.item, tree::Item::Doc(e) if e.path == path))
+        {
             self.cursor = i;
         }
         match self.read_farm_doc(&path, None) {
@@ -267,7 +267,11 @@ impl App {
 
     /// y: copy the selected entry's path.
     pub(crate) fn copy_doks_path(&mut self) {
-        let Some(path) = self.selected_doc().map(|e| e.shown_path().to_string()) else {
+        let path = self
+            .selected_doc()
+            .map(|e| e.shown_path().to_string())
+            .or_else(|| self.selected_dir().map(String::from));
+        let Some(path) = path else {
             return;
         };
         self.notification = Some(if crate::clipboard::copy_text(&path) {
@@ -282,7 +286,8 @@ impl App {
         let at = self
             .selected_doc()
             .map_or_else(|| "-".into(), |e| e.path.clone());
-        format!("doks={} \u{b7} entry={at}", self.doks_rows().len())
+        let n = self.view_count(&self.active_view().clone());
+        format!("doks={n} \u{b7} entry={at}")
     }
 
     /// `r`: read the doks again.
@@ -304,9 +309,10 @@ fn pad(s: &str, w: usize) -> String {
     format!("{t}{}", " ".repeat(fill))
 }
 
-/// One list row: title, kind, tags, then the path dimmed, padded to the
-/// full width so the cursor highlight spans the row.
+/// One list row: indent, title, kind, tags, then the path dimmed, padded
+/// to the full width so the cursor highlight spans the row.
 fn entry_row(
+    depth: u16,
     e: &DoksEntry,
     title_w: usize,
     kind_w: usize,
@@ -320,10 +326,11 @@ fn entry_row(
         DocGroup::Session => Style::new().fg(Color::Green),
     };
     let tags = crate::model::tags_display(&e.tags);
+    let indent = "  ".repeat(depth as usize);
     let mut spans = vec![
-        Span::raw(" "),
+        Span::raw(format!(" {indent}")),
         Span::styled(
-            pad(&e.title, title_w),
+            pad(&e.title, title_w.saturating_sub(indent.len()).max(5)),
             Style::new().add_modifier(Modifier::BOLD),
         ),
         Span::raw("  "),
@@ -425,11 +432,47 @@ impl DocCols {
     }
 
     /// The list item of a document row.
-    pub(crate) fn item(&self, e: &DoksEntry, width: u16, starred: bool) -> ListItem<'static> {
+    pub(crate) fn item(
+        &self,
+        row: &tree::Row<'_>,
+        e: &DoksEntry,
+        width: u16,
+        starred: bool,
+    ) -> ListItem<'static> {
         ListItem::new(entry_row(
-            e, self.title, self.kind, self.tags, width, starred,
+            row.depth, e, self.title, self.kind, self.tags, width, starred,
         ))
     }
+}
+
+/// The list item of a directory row in a tree of documents: its name with
+/// a trailing `/`, indented by depth, and when it is collapsed the count of
+/// the rows hidden under it, padded to the full width.
+pub(crate) fn dir_item(row: &tree::Row<'_>, path: &str, width: u16) -> ListItem<'static> {
+    let name = path
+        .trim_end_matches('/')
+        .rsplit('/')
+        .next()
+        .unwrap_or(path);
+    let indent = "  ".repeat(row.depth as usize);
+    let style = Style::new().fg(Color::Blue).add_modifier(Modifier::BOLD);
+    let style = if row.ghost {
+        style
+    } else {
+        style.remove_modifier(Modifier::DIM)
+    };
+    let badge = if row.collapsed && row.hidden > 0 {
+        format!(" \u{25b6} {} ", row.hidden)
+    } else {
+        String::new()
+    };
+    let head = format!(" {indent}{name}/");
+    let room = (width as usize).saturating_sub(disp_width(&head) + disp_width(&badge));
+    ListItem::new(Line::from(vec![
+        Span::styled(head, style),
+        Span::raw(" ".repeat(room)),
+        Span::styled(badge, dim().fg(Color::DarkGray)),
+    ]))
 }
 
 /// A small doks for tests and doc shots: two farm-wide doks in folders,
@@ -479,6 +522,17 @@ mod tests {
     use super::*;
     use crate::tui::test_support::*;
 
+    /// The document rows of the list, in order (directories left out).
+    fn doc_rows(app: &App) -> Vec<DoksEntry> {
+        app.rows()
+            .iter()
+            .filter_map(|r| match r.item {
+                tree::Item::Doc(e) => Some(e.clone()),
+                _ => None,
+            })
+            .collect()
+    }
+
     /// A live app on a temp farm holding the fixture doks and one yak,
     /// switched to the Doks tab.
     pub(crate) fn on_doks() -> (PathBuf, App) {
@@ -508,22 +562,128 @@ mod tests {
         assert_eq!(keys[doks + 1], view::SHEDS_KEY);
     }
 
+    /// The rows as `dir:<path>` / `<path>`, each indented two spaces per
+    /// level.
+    fn tree_names(app: &App) -> Vec<String> {
+        app.rows()
+            .iter()
+            .map(|r| {
+                let name = match r.item {
+                    tree::Item::Dir(d) => format!("dir:{d}"),
+                    tree::Item::Doc(e) => e.path.clone(),
+                    _ => "?".into(),
+                };
+                format!("{}{name}", "  ".repeat(r.depth as usize))
+            })
+            .collect()
+    }
+
+    /// yaks-0fa8: the Doks is a tree by directory. Each directory is a row,
+    /// a dok sits under its directory, and the view opens on the first
+    /// document, not the first directory.
     #[test]
-    fn j_moves_the_lists_cursor_and_the_selected_document_follows() {
+    fn the_doks_are_a_tree_by_directory() {
         let (proj, mut app) = on_doks();
-        assert_eq!(app.cursor, 0);
+        assert_eq!(
+            tree_names(&app),
+            [
+                "dir:doks/",
+                "  dir:doks/howto/",
+                "    doks/howto/release.md",
+                "  dir:doks/topics/",
+                "    doks/topics/full-text-search.md",
+                "    doks/topics/vector-search.md",
+                "dir:yaks/",
+                "  dir:yaks/doks/",
+                "    yaks/doks/tui-layout.md",
+                "dir:sources/",
+                "  sources/2026-10-22-1a2b3c4d.md",
+                "dir:sessions/",
+                "  dir:sessions/2026/",
+                "    dir:sessions/2026/10/",
+                "      sessions/2026/10/herd-2026-10-23-0915-pick-an-index.md",
+            ]
+        );
         assert_eq!(app.selected_doc().unwrap().path, "doks/howto/release.md");
         press(&mut app, "j");
-        assert_eq!(app.cursor, 1);
+        assert_eq!(app.selected_dir(), Some("doks/topics/"));
+        press(&mut app, "j");
         assert_eq!(
             app.selected_doc().unwrap().path,
             "doks/topics/full-text-search.md"
         );
         press(&mut app, "G");
-        assert_eq!(app.cursor, 5);
         assert_eq!(app.selected_doc().unwrap().group, DocGroup::Session);
-        press(&mut app, "g");
-        assert_eq!(app.cursor, 0);
+        // The count is the documents, not the directories.
+        let v = app.active_view().clone();
+        assert_eq!(app.view_count(&v), 6);
+        let _ = std::fs::remove_dir_all(proj);
+    }
+
+    /// A directory row collapses (Space, `h`) and expands (`l`) as a yak
+    /// family does, and Enter opens it in the directory view.
+    #[test]
+    fn a_directory_row_collapses_and_enter_opens_the_directory_view() {
+        let (proj, mut app) = on_doks();
+        press(&mut app, "j"); // doks/topics/
+        press(&mut app, " ");
+        assert!(
+            app.collapsed
+                .contains(&tree::dir_collapse_key("doks/topics/"))
+        );
+        let topics = app.rows()[app.cursor].hidden;
+        assert_eq!(topics, 2, "its two doks hidden");
+        assert!(draw(&app, 120, 20).contains("topics/"), "the row stays");
+        press(&mut app, "l");
+        assert!(
+            !app.collapsed
+                .contains(&tree::dir_collapse_key("doks/topics/"))
+        );
+        press(&mut app, "h");
+        assert!(
+            app.collapsed
+                .contains(&tree::dir_collapse_key("doks/topics/"))
+        );
+        press(&mut app, "l");
+        enter_key(&mut app);
+        assert_eq!(app.dir().expect("the directory view").rel, "doks/topics");
+        press(&mut app, "o");
+        assert!(app.doc.is_none());
+        assert_eq!(app.selected_dir(), Some("doks/topics/"), "back on the row");
+        let _ = std::fs::remove_dir_all(proj);
+    }
+
+    /// Family on a tree of documents offers lone and all only (nothing there
+    /// is finished): all, the default, brings a matching directory's whole
+    /// subtree; lone only the matches and their directories.
+    #[test]
+    fn family_on_the_doks_cycles_lone_and_all() {
+        let (proj, mut app) = on_doks();
+        app.query = Some("topics".into());
+        // `topics` names the directory (its path) and both doks under it.
+        let all = tree_names(&app);
+        press(&mut app, "F");
+        assert_eq!(app.notification.as_deref(), Some("family: lone"));
+        let lone = tree_names(&app);
+        assert!(all.contains(&"  dir:doks/topics/".to_string()), "{all:?}");
+        assert!(lone.len() <= all.len());
+        press(&mut app, "F");
+        assert_eq!(app.notification.as_deref(), Some("family: ~all"));
+        // A search only a dok's body matches: lone keeps its directories.
+        app.query = Some("hnsw".into());
+        press(&mut app, "F");
+        assert_eq!(
+            tree_names(&app),
+            [
+                "dir:doks/",
+                "  dir:doks/topics/",
+                "    doks/topics/vector-search.md",
+                "dir:sessions/",
+                "  dir:sessions/2026/",
+                "    dir:sessions/2026/10/",
+                "      sessions/2026/10/herd-2026-10-23-0915-pick-an-index.md",
+            ]
+        );
         let _ = std::fs::remove_dir_all(proj);
     }
 
@@ -569,7 +729,8 @@ mod tests {
     #[test]
     fn it_lists_doks_then_sources_then_sessions_and_counts_doks() {
         let (proj, app) = on_doks();
-        let paths: Vec<&str> = app.doks_rows().iter().map(|e| e.path.as_str()).collect();
+        let rows = doc_rows(&app);
+        let paths: Vec<&str> = rows.iter().map(|e| e.path.as_str()).collect();
         assert_eq!(
             paths,
             vec![
@@ -608,7 +769,8 @@ mod tests {
         let (proj, mut app) = on_doks();
         press(&mut app, "/search");
         enter_key(&mut app);
-        let titles: Vec<&str> = app.doks_rows().iter().map(|e| e.title.as_str()).collect();
+        let rows = doc_rows(&app);
+        let titles: Vec<&str> = rows.iter().map(|e| e.title.as_str()).collect();
         assert_eq!(
             titles,
             // The source's text says "search" too, and so does the
@@ -629,16 +791,16 @@ mod tests {
         esc_key(&mut app);
         press(&mut app, "/tui");
         enter_key(&mut app);
-        assert_eq!(app.doks_rows().len(), 1);
+        assert_eq!(doc_rows(&app).len(), 1);
         esc_key(&mut app);
-        assert_eq!(app.doks_rows().len(), 6);
+        assert_eq!(doc_rows(&app).len(), 6);
         let _ = std::fs::remove_dir_all(proj);
     }
 
     #[test]
     fn enter_opens_a_dok_with_its_frontmatter_above_the_body() {
         let (proj, mut app) = on_doks();
-        press(&mut app, "jj");
+        cursor_to_doc(&mut app, "doks/topics/vector-search.md");
         assert_eq!(
             app.selected_doc().unwrap().title,
             "Vector search in Postgres"
@@ -677,8 +839,7 @@ mod tests {
     #[test]
     fn a_source_opens_as_one_page_with_its_provenance_and_its_text() {
         let (proj, mut app) = on_doks();
-        press(&mut app, "G");
-        press(&mut app, "k");
+        cursor_to_doc(&mut app, "sources/2026-10-22-1a2b3c4d.md");
         enter_key(&mut app);
         let frame = draw(&app, 140, 30);
         assert!(
@@ -707,8 +868,7 @@ mod tests {
             VIEWER_ROWS_CALLS.with(|c| c.get()) - before
         };
         let (proj, mut app) = on_doks();
-        press(&mut app, "G");
-        press(&mut app, "k");
+        cursor_to_doc(&mut app, "sources/2026-10-22-1a2b3c4d.md");
         enter_key(&mut app);
         assert_eq!(builds(&mut || drop(draw(&app, 140, 30))), 1, "first frame");
         let n = builds(&mut || {
@@ -758,8 +918,8 @@ mod tests {
         let root = app.farm.as_ref().unwrap().root().to_path_buf();
         std::fs::write(root.join("doks/new.md"), "---\ntitle: Brand new\n---\n").unwrap();
         app.reload_preserving_selection();
-        assert!(app.doks_rows().iter().any(|e| e.title == "Brand new"));
-        assert_eq!(app.row_count(), 7, "six entries and the new one");
+        assert!(doc_rows(&app).iter().any(|e| e.title == "Brand new"));
+        assert_eq!(doc_rows(&app).len(), 7, "six entries and the new one");
         let _ = std::fs::remove_dir_all(proj);
     }
 
@@ -787,7 +947,7 @@ mod tests {
     fn e_edits_a_dok_as_raw_frontmatter_and_body_and_saves_it() {
         let (proj, mut app) = on_doks();
         let root = app.farm.as_ref().unwrap().root().to_path_buf();
-        press(&mut app, "j"); // Full-text search
+        cursor_to_doc(&mut app, "doks/topics/full-text-search.md");
         enter_key(&mut app);
         press(&mut app, "E");
         let text = editor_text(&app);
@@ -812,8 +972,7 @@ mod tests {
             "---\ntype: topic\ntitle: Full-text search in Postgres\ntags: [search, postgres]\n---\n\nUse `tsvector`.\n"
         );
         // The list shows the new title and tag.
-        let e = app
-            .doks_rows()
+        let e = doc_rows(&app)
             .into_iter()
             .find(|e| e.path.ends_with("full-text-search.md"))
             .unwrap();
@@ -859,8 +1018,7 @@ mod tests {
     #[test]
     fn a_source_is_read_only() {
         let (proj, mut app) = on_doks();
-        press(&mut app, "G");
-        press(&mut app, "k");
+        cursor_to_doc(&mut app, "sources/2026-10-22-1a2b3c4d.md");
         enter_key(&mut app);
         press(&mut app, "E");
         assert!(app.attach().is_some());
@@ -918,7 +1076,7 @@ mod tests {
             app.selected_doc().unwrap().path,
             "doks/topics/hnsw-tuning.md"
         );
-        assert_eq!(app.row_count(), 7, "six entries and the new one");
+        assert_eq!(doc_rows(&app).len(), 7, "six entries and the new one");
         // The editor is open on it; type a body and save.
         let text = editor_text(&app);
         set_editor_text(&mut app, &format!("{text}\nRaise ef_search for recall.\n"));
@@ -1020,7 +1178,7 @@ mod tests {
             })
         };
         let before = count();
-        press(&mut app, "j");
+        cursor_to_doc(&mut app, "doks/topics/full-text-search.md");
         press(&mut app, "E");
         set_editor_text(
             &mut app,
@@ -1068,7 +1226,7 @@ mod tests {
             .position(|v| v.key == view::DOKS_KEY)
             .unwrap();
         app.set_view(i);
-        press(&mut app, "j");
+        cursor_to_doc(&mut app, "doks/topics/full-text-search.md");
         press(&mut app, "E");
         set_editor_text(
             &mut app,
@@ -1127,6 +1285,7 @@ mod tests {
                 tree::Item::Shed(s) => s.name.clone(),
                 tree::Item::Place(d) => d.to_string(),
                 tree::Item::Header(h) => format!("header:{h}"),
+                tree::Item::Dir(d) => format!("dir:{d}"),
             })
             .collect()
     }
@@ -1186,7 +1345,7 @@ mod tests {
         let session = app.selected_doc().unwrap().path.clone();
         assert_eq!(app.working_set, [format!("/{session}")]);
         assert_eq!(app.notification, Some(format!("starred /{session}")));
-        press(&mut app, "k"); // the source above it
+        cursor_to_doc(&mut app, "sources/2026-10-22-1a2b3c4d.md");
         assert_eq!(app.selected_doc().unwrap().group, DocGroup::Source);
         press(&mut app, "*");
         let source = app.selected_doc().unwrap().path.clone();
@@ -1255,8 +1414,8 @@ mod tests {
     #[test]
     fn doks_tab_frames() {
         let (proj, mut app) = on_doks();
-        insta::assert_snapshot!("doks_tab_list", draw(&app, 120, 12));
-        press(&mut app, "jj");
+        insta::assert_snapshot!("doks_tab_list", draw(&app, 120, 20));
+        cursor_to_doc(&mut app, "doks/topics/vector-search.md");
         enter_key(&mut app);
         insta::assert_snapshot!("doks_tab_dok", draw(&app, 150, 26));
         let _ = std::fs::remove_dir_all(proj);

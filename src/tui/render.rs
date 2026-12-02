@@ -755,7 +755,7 @@ pub(crate) fn render_tabs(app: &App, frame: &mut Frame, area: Rect) {
         if av.lens.takes_family() {
             let (marker, val) = match app.family_scope.get(&av.key) {
                 Some(s) => ("", s.as_str()),
-                None => ("~", view::FamilyScope::DEFAULT.as_str()),
+                None => ("~", av.lens.family.as_str()),
             };
             let label = format!("family: {marker}{val}");
             // The indicator yields rather than overwrite tabs when the strip is
@@ -851,7 +851,11 @@ pub(crate) fn render_list(app: &App, frame: &mut Frame, area: Rect) {
     let plain_row = matches!(
         rows.get(app.cursor).map(|r| r.item),
         Some(
-            tree::Item::Doc(_) | tree::Item::Shed(_) | tree::Item::Place(_) | tree::Item::Header(_)
+            tree::Item::Doc(_)
+                | tree::Item::Shed(_)
+                | tree::Item::Place(_)
+                | tree::Item::Header(_)
+                | tree::Item::Dir(_)
         )
     );
     // The list reads as focused only while it has focus.
@@ -893,7 +897,8 @@ pub(crate) fn render_list(app: &App, frame: &mut Frame, area: Rect) {
                     .find(|(_, y): &&(crate::sheds::Kind, &crate::sheds::Touched)| y.id == t.id)
                     .map(|(k, _)| k.label()),
             ),
-            tree::Item::Doc(e) => doc_cols.item(e, area.width, app.is_starred(&e.path)),
+            tree::Item::Doc(e) => doc_cols.item(r, e, area.width, app.is_starred(&e.path)),
+            tree::Item::Dir(d) => super::doks_tab::dir_item(r, d, area.width),
             tree::Item::Place(dest) => {
                 super::doks_tab::place_item(&app.place_label(dest), area.width)
             }

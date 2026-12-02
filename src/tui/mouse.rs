@@ -759,8 +759,7 @@ mod tests {
             .position(|v| v.key == crate::tui::view::DOKS_KEY)
             .unwrap();
         app.set_view(i);
-        press(&mut app, "j");
-        press(&mut app, "j");
+        cursor_to_doc(&mut app, "doks/topics/vector-search.md");
         enter_key(&mut app);
         assert_eq!(app.attach().unwrap().target, "doks/topics/vector-search.md");
         (proj, app)

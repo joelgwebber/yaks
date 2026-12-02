@@ -5,7 +5,7 @@
 //! scope; the methods are `pub(crate)` so the rest of the crate can call them.
 
 use super::*;
-use crate::lens::{self, Arrange};
+use crate::lens::{self, Arrange, GroupBy, Inner};
 
 impl App {
     /// Persist the (rebuildable) UI state — collapsed rows and family-scope
@@ -22,19 +22,18 @@ impl App {
         }
     }
 
-    /// The family scope in effect for `v`: its persisted override, else the global
-    /// default. Only meaningful for tree views.
+    /// The family scope in effect for `v`: its persisted override, else its
+    /// lens's own ([`lens::Lens::family_in_effect`]). Only a tree reads it.
     pub(crate) fn resolved_family_scope(&self, v: &view::View) -> view::FamilyScope {
-        self.family_scope
-            .get(&v.key)
-            .copied()
-            .unwrap_or(view::FamilyScope::DEFAULT)
+        v.lens
+            .family_in_effect(self.family_scope.get(&v.key).copied())
     }
 
-    /// Cycle the active view's family scope (the `F` key): lone -> remaining
-    /// -> all -> lone, with remaining, the default, kept as no override (so it
-    /// reads `~remaining`). Only a tree of yaks has a family to scope; elsewhere
-    /// it's a no-op with a hint.
+    /// Cycle the active view's family scope (the `F` key) over the scopes
+    /// its lens offers (lone, remaining, all; lone and all on a tree of
+    /// documents), the lens's default kept as no override (so it reads
+    /// `~remaining`). Any tree has a family to scope, Sheds included;
+    /// elsewhere it's a no-op with a hint.
     pub(crate) fn cycle_family_scope(&mut self) {
         let v = self.active_view();
         if !v.lens.takes_family() {
@@ -42,7 +41,8 @@ impl App {
             return;
         }
         let key = v.key.clone();
-        let next = view::FamilyScope::cycle(self.family_scope.get(&key).copied());
+        let default = v.lens.family;
+        let next = view::FamilyScope::cycle(&v.lens, self.family_scope.get(&key).copied());
         match next {
             Some(s) => {
                 self.family_scope.insert(key, s);
@@ -54,7 +54,7 @@ impl App {
         self.save_ui_state();
         self.notification = Some(match next {
             Some(s) => format!("family: {}", s.as_str()),
-            None => format!("family: ~{}", view::FamilyScope::DEFAULT.as_str()),
+            None => format!("family: ~{}", default.as_str()),
         });
     }
 
@@ -98,24 +98,63 @@ impl App {
     }
 
     /// Re-read the farm from disk (external change) while keeping the cursor on
-    /// the same task by id. Silent: it must not clobber a mutation's own
-    /// notification, and the event loop only calls it while idle (no overlay).
+    /// the same row ([`App::keeping_cursor`]). Silent: it must not clobber a
+    /// mutation's own notification, and the event loop only calls it while
+    /// idle (no overlay).
     pub(crate) fn reload_preserving_selection(&mut self) {
-        let sel = self.row_yak().map(|t| t.id.clone());
-        if let Some(h) = &self.farm {
-            if let Ok(all) = h.list(FilterSpec::default(), true) {
-                self.all = all;
-                self.touch();
+        self.keeping_cursor(|app| {
+            if let Some(h) = &app.farm {
+                if let Ok(all) = h.list(FilterSpec::default(), true) {
+                    app.all = all;
+                    app.touch();
+                }
+            }
+            app.refresh_farm_sync();
+            app.reload_doks();
+        });
+    }
+
+    /// Run `change` (new data under the rows) and keep the cursor on the row
+    /// it was on, by its key: under the same group header when the row is
+    /// listed under several (a yak under two sheds), else anywhere, else on
+    /// that group's header, else clamped. The one cursor keeper of every
+    /// view.
+    pub(crate) fn keeping_cursor(&mut self, change: impl FnOnce(&mut App)) {
+        let at = |app: &App| {
+            let rows = app.cached_rows();
+            let row = rows.get(app.cursor)?;
+            let group = rows[..=app.cursor]
+                .iter()
+                .rev()
+                .find(|r| matches!(r.loc, memo::Loc::Shed(_) | memo::Loc::Header(_)))
+                .map(|r| app.resolve_item(r.loc).key());
+            Some((app.resolve_item(row.loc).key(), group))
+        };
+        let was = at(self);
+        change(self);
+        let Some((key, group)) = was else {
+            return self.clamp_cursor();
+        };
+        let rows = self.cached_rows();
+        let mut under = None;
+        let (mut same, mut anywhere, mut head) = (None, None, None);
+        for (i, r) in rows.iter().enumerate() {
+            let k = self.resolve_item(r.loc).key();
+            if matches!(r.loc, memo::Loc::Shed(_) | memo::Loc::Header(_)) {
+                under = Some(k.clone());
+                if group.as_ref() == Some(&k) {
+                    head = head.or(Some(i));
+                }
+            }
+            if k == key {
+                anywhere = anywhere.or(Some(i));
+                if under == group {
+                    same = same.or(Some(i));
+                }
             }
         }
-        self.refresh_farm_sync();
-        self.reload_doks();
-        match sel.and_then(|id| {
-            self.rows()
-                .iter()
-                .position(|r| r.yak().is_some_and(|t| t.id == id))
-        }) {
-            Some(pos) => self.cursor = pos,
+        match same.or(anywhere).or(head) {
+            Some(i) => self.cursor = i,
             None => self.clamp_cursor(),
         }
     }
@@ -151,15 +190,16 @@ impl App {
 
     /// The uncached [`App::view_count`]: the rows a person would see with
     /// nothing collapsed, less the ghosts (dimmed context a tree keeps to root
-    /// its matches). The Sheds tab counts the busy sheds, not the yaks under
-    /// them.
+    /// its matches), the headers and the directories. A list grouped by
+    /// actor counts its groups that want a look (the busy sheds) instead.
     pub(super) fn count_rows(&self, v: &view::View) -> usize {
+        let groups = matches!(&v.lens.arrange, Arrange::Group(by, _) if by.counts_groups());
         self.view_rows(v, self.filter_of(v))
             .iter()
             .filter(|r| match r.item {
                 tree::Item::Shed(s) => !s.quiet(),
-                tree::Item::Header(_) => false,
-                _ => !r.ghost && v.lens.scope != Scope::Sheds,
+                tree::Item::Header(_) | tree::Item::Dir(_) => false,
+                _ => !r.ghost && !groups,
             })
             .count()
     }
@@ -213,6 +253,7 @@ impl App {
                 lens::Facts::doc(kind, &e.path, &e.title, None)
             }
             tree::Item::Place(d) => lens::Facts::doc(lens::KIND_PLACE, d, d, None),
+            tree::Item::Dir(d) => lens::Facts::doc(lens::KIND_DOK, d, d, None),
             tree::Item::Shed(_) | tree::Item::Header(_) => lens::Facts::default(),
         };
         let f = f.modified(self.modified_at(item));
@@ -228,9 +269,11 @@ impl App {
     /// What view `v` lists under `filter`, before it is arranged: the yaks
     /// the one scope evaluator keeps ([`filter::mask`], as the CLI's `list`:
     /// the status chips, or with none lit every status but dead, the
-    /// `parent` facet and the content facets) and the query keeps; All's
-    /// documents too while no yak facet is narrowed (a document has none of
-    /// a yak's, so it would not match); the starred places that resolve.
+    /// `parent` facet and the content facets) and the query keeps; the
+    /// documents the searches keep (All's only while no yak facet is
+    /// narrowed: a document has none of a yak's, so it would not match);
+    /// the starred places that resolve. Sheds lists yaks: the actors are
+    /// its groups.
     fn scoped_items(&self, v: &view::View, filter: &FilterSpec) -> Vec<tree::Item<'_>> {
         let yaks = || {
             self.all
@@ -240,12 +283,15 @@ impl App {
                 .map(|(t, _)| tree::Item::Yak(t))
         };
         let docs = || {
-            self.doks_rows_under(filter)
-                .into_iter()
+            self.doks
+                .entries
+                .iter()
+                .flatten()
                 .map(tree::Item::Doc)
+                .filter(|&d| self.search_keeps(d, filter))
         };
         match v.lens.scope {
-            Scope::Yaks => yaks().collect(),
+            Scope::Yaks | Scope::Sheds => yaks().collect(),
             Scope::All if facets_are_the_views(filter, &v.spec) => yaks().chain(docs()).collect(),
             Scope::All => yaks().collect(),
             Scope::Docs => docs().collect(),
@@ -257,8 +303,75 @@ impl App {
                     .filter(|&item| q.is_none_or(|q| self.matches_query(item, q)))
                     .collect()
             }
-            Scope::Sheds => Vec::new(),
         }
+    }
+
+    /// `items` as a tree ([`tree::tree_of`]): the farm's yaks are the pool
+    /// a family comes from; a directory is a match when every search names
+    /// it.
+    fn tree_rows<'a>(
+        &'a self,
+        v: &view::View,
+        items: &[tree::Item<'a>],
+        filter: &FilterSpec,
+    ) -> Vec<tree::Row<'a>> {
+        let searching = self.searches_under(filter).next().is_some();
+        tree::tree_of(
+            items,
+            &self.all,
+            self.resolved_family_scope(v),
+            v.lens.sort,
+            &|i| self.facts(i),
+            &|d| searching && self.search_keeps(tree::Item::Dir(lens::intern(d)), filter),
+        )
+    }
+
+    /// The groups of `items` under `by`, each with its header row: the
+    /// header provider. An actor's header is its shed (the Sheds summary),
+    /// the sheds in attention order, each holding the yaks it touched; a
+    /// shed with none of them hides unless every search names it. Any other
+    /// key's header is its value and count ([`GroupBy::header`]), an item
+    /// under each value it has ([`lens::group`]).
+    fn groups<'a>(
+        &'a self,
+        by: &GroupBy,
+        items: Vec<tree::Item<'a>>,
+        filter: &FilterSpec,
+    ) -> Vec<(tree::Item<'a>, Vec<tree::Item<'a>>)> {
+        if *by == GroupBy::Actor {
+            let Some(snap) = &self.sheds.snapshot else {
+                return Vec::new();
+            };
+            let searching = self.searches_under(filter).next().is_some();
+            return snap
+                .sheds()
+                .iter()
+                .filter_map(|shed| {
+                    let mine: Vec<tree::Item<'a>> = items
+                        .iter()
+                        .copied()
+                        .filter(|i| {
+                            matches!(i, tree::Item::Yak(t) if shed.touched.iter().any(|y| y.id == t.id))
+                        })
+                        .collect();
+                    let head = tree::Item::Shed(shed);
+                    (!mine.is_empty() || (searching && self.search_keeps(head, filter)))
+                        .then_some((head, mine))
+                })
+                .collect();
+        }
+        let values = |i: &tree::Item<'_>| match i {
+            tree::Item::Yak(t) => by.values(*t),
+            tree::Item::Doc(e) => by.values(&tree::doc_subject(e)),
+            _ => vec![lens::NO_VALUE.to_string()],
+        };
+        lens::group(items, values, by.order())
+            .into_iter()
+            .map(|(value, members)| {
+                let label = lens::intern(&by.header(&value, members.len()));
+                (tree::Item::Header(label), members)
+            })
+            .collect()
     }
 
     /// `items` flat in `v`'s order, cut at its limit.
@@ -308,33 +421,33 @@ impl App {
     /// counts. It reads the view's lens: the scope picks the documents, the
     /// arrangement lays them out, the sort orders them.
     pub(super) fn view_rows(&self, v: &view::View, filter: &FilterSpec) -> Vec<tree::Row<'_>> {
-        if v.lens.scope == Scope::Sheds {
-            return self.shed_rows_under(filter);
-        }
-        match v.lens.arrange {
-            Arrange::Flat => self.flat_rows(v, self.scoped_items(v, filter)),
-            Arrange::Tree => tree::build_with(
-                &self.all,
-                filter,
-                self.query.as_deref(),
-                self.resolved_family_scope(v),
-                &|t, q| self.matches_query(tree::Item::Yak(t), q),
-                v.lens.sort,
-                &|t| self.facts(tree::Item::Yak(t)),
-            ),
-            Arrange::Group(by) => {
-                let mut groups: Vec<Vec<tree::Item<'_>>> = vec![Vec::new(); by.labels().len()];
-                for item in self.scoped_items(v, filter) {
-                    if let tree::Item::Yak(t) = item {
-                        groups[by.group_of(t)].push(item);
-                    }
-                }
+        let items = self.scoped_items(v, filter);
+        match &v.lens.arrange {
+            Arrange::Flat => self.flat_rows(v, items),
+            Arrange::Tree => self.tree_rows(v, &items, filter),
+            Arrange::Group(by, inner) => {
                 let mut rows = Vec::new();
-                for (label, items) in by.labels().iter().zip(groups) {
-                    if !items.is_empty() {
-                        rows.push(tree::Row::of(tree::Item::Header(label)));
-                        rows.extend(self.flat_rows(v, items));
-                    }
+                for (head, members) in self.groups(by, items, filter) {
+                    let below = match inner {
+                        Inner::Flat => self.flat_rows(v, members),
+                        Inner::Tree => self.tree_rows(v, &members, filter),
+                    };
+                    // A shed's name starts three columns in (after its `⏳`
+                    // mark), so its rows sit two levels in, clear of the
+                    // names (yaks-efc0).
+                    let indent = if matches!(head, tree::Item::Shed(_)) {
+                        2
+                    } else {
+                        0
+                    };
+                    rows.push(tree::Row {
+                        has_children: !below.is_empty(),
+                        ..tree::Row::of(head)
+                    });
+                    rows.extend(below.into_iter().map(|r| tree::Row {
+                        depth: r.depth + indent,
+                        ..r
+                    }));
                 }
                 rows
             }
@@ -426,11 +539,16 @@ impl App {
         self.close_doc();
         self.view = i;
         self.filter = clone_spec(&self.views[i].spec);
-        // A grouped view opens on its first row, not on the first header.
-        self.cursor = usize::from(matches!(
-            self.selected_row_at(0),
-            Some(tree::Item::Header(_))
-        ));
+        // A view opens on its first subject: past a group's header and a
+        // tree's directories, onto the first yak or document.
+        self.cursor = (0..self.row_count())
+            .find(|&i| {
+                !matches!(
+                    self.selected_row_at(i),
+                    Some(tree::Item::Header(_) | tree::Item::Dir(_))
+                )
+            })
+            .unwrap_or(0);
         self.detail.scroll = 0;
         self.back_to_list();
         self.clamp_cursor();

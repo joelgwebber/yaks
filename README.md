@@ -207,10 +207,12 @@ sources by their text too, and shows on the tab row with its count in the
 **All** view (every yak, dok and source, newest change first);
 and an **Inbox** view lists every yak with a `needs` value, each flagged inline
 with a ⏳ badge and a warning accent (awaiting a human) or a ✅ badge (answered or
-requested, awaiting an agent). A **Doks** tab lists the farm's doks and
-sources, opens them rendered (links between doks followed, with a peek of the
-target), and edits or creates doks in place, and a **Sheds** tab is a tree of each worker (actor) in the farm with the
-yaks it has been writing below it (`yaks sheds`, refreshed in the background).
+requested, awaiting an agent). A **Doks** tab is a tree of the farm's doks,
+sources and session notes by directory, opens them rendered (links between doks
+followed, with a peek of the target), and edits or creates doks in place, and a
+**Sheds** tab groups the yaks by each worker (actor) in the farm that has been
+writing them, each worker's yaks a tree that `F` widens to their families
+(`yaks sheds`, refreshed in the background).
 
 ![The yaks TUI list view: a parent yak with children across statuses, tags, a dependency, and a ⏳ needs badge](docs/assets/tui-list.svg)
 

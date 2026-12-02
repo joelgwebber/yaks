@@ -1,9 +1,9 @@
-=== frame 0 · 96x32 · focus=list · view=🦬 Hairy · cursor=0 · rows=3 · sel=yaks-3901 · blocked=[yaks-70e5] · collapsed=0 · filter=(all) · overlay=none ===
+=== frame 0 · 96x32 · focus=list · view=🦬 Hairy · cursor=0 · rows=3 · sel=yaks-10fb · blocked=[yaks-70e5] · collapsed=0 · filter=(all) · overlay=none ===
  🦬 Hairy (2)   🪒 Shaving (3)   🐑 Shorn (1)   🧺 All (6)   ⭐ Starred (0)   📖 Doks (0)   🛖 S
 
+ yaks-10fb   p3 idea     🦬 Coordination follow-ups (post-3901)                           #agent
  yaks-3901   p1 task     🪒 Coordination substrate for parallel yak-shaving          #coord #git
 *  yaks-70e5 p3 feature  🦬 yaks diff <refA> <refB>: ref-generic farm diff                  #cli
- yaks-10fb   p3 idea     🦬 Coordination follow-ups (post-3901)                           #agent
 
 
 

@@ -9,9 +9,7 @@
 
 use std::collections::{HashMap, HashSet};
 
-use crate::filter::{self, FilterSpec};
-use crate::lens::{self, Facts, FamilyScope, Sort};
-use crate::model::{Status, Task};
+use crate::model::Task;
 use crate::sheds::Shed;
 use crate::tui::doks_tab::DoksEntry;
 
@@ -29,6 +27,9 @@ pub enum Item<'a> {
     /// A group's header (`lens::Arrange::Group`): its label. Dim context,
     /// like a tree's ghost rows: never counted, never acted on.
     Header(&'static str),
+    /// A farm directory holding documents in a tree of them (`doks/design/`,
+    /// with its trailing `/`): Enter opens it in the directory view.
+    Dir(&'static str),
 }
 
 /// An [`Item`]'s kind, without the data: what a key binding names to apply to
@@ -106,6 +107,8 @@ impl Item<'_> {
     pub fn kind(&self) -> RowKind {
         match (self, self.doc_kind()) {
             (Item::Shed(_), _) => RowKind::Shed,
+            // A directory of documents takes the document keys.
+            (Item::Dir(_), _) => RowKind::Doc,
             // A header takes the keys of an empty list of its rows' kind.
             (Item::Header(_), _) => RowKind::Yak,
             (_, Some(k)) if k.has(crate::kinds::Cap::Lifecycle) => RowKind::Yak,
@@ -122,6 +125,7 @@ impl Item<'_> {
             Item::Place(d) => Key::Dest(d.to_string()),
             Item::Shed(s) => Key::Shed(s.name.clone()),
             Item::Header(label) => Key::Group(label),
+            Item::Dir(path) => Key::farm(path),
         }
     }
 
@@ -133,9 +137,31 @@ impl Item<'_> {
         match self {
             Item::Yak(_) => Some(&crate::kinds::YAK),
             Item::Doc(e) => Some(e.doc_kind()),
-            Item::Shed(_) | Item::Place(_) | Item::Header(_) => None,
+            Item::Shed(_) | Item::Place(_) | Item::Header(_) | Item::Dir(_) => None,
         }
     }
+}
+
+/// A document row as the shared query reads it ([`crate::query::Doc`]): its
+/// file, with the entry's own title and tags winning, as read.
+pub fn doc_subject(e: &DoksEntry) -> crate::query::Doc {
+    use crate::query::Kind;
+    let kind = match e.group {
+        crate::tui::doks_tab::DocGroup::Dok => Kind::Dok,
+        crate::tui::doks_tab::DocGroup::Source => Kind::Source,
+        crate::tui::doks_tab::DocGroup::Session => Kind::Session,
+    };
+    // `text` is the file, lowercased (the matcher folds case anyway).
+    let mut dok = crate::doks::Dok::parse(&e.path, &e.text);
+    dok.path = e.path.clone();
+    dok.fields
+        .set("title", &crate::fields::Value::Str(e.title.clone()));
+    if !e.tags.is_empty() {
+        let tags = e.tags.iter().cloned().map(crate::fields::Value::Str);
+        dok.fields
+            .set("tags", &crate::fields::Value::List(tags.collect()));
+    }
+    crate::query::Doc { kind, dok }
 }
 
 /// Whether `item` matches the query `q`, the one rule every view applies:
@@ -151,10 +177,10 @@ impl Item<'_> {
 ///   body ([`DoksEntry::text`], the file as `yaks find` reads it);
 /// - a shed: its name. A shed also stays when a yak of it matches; that is the
 ///   tree rule, applied where the shed's rows are built;
-/// - a place: its link destination (which holds the file's name).
+/// - a place or a directory: its path (which holds the file's name).
 pub fn query_matches(item: Item<'_>, q: &str) -> bool {
     use crate::matcher::Field;
-    use crate::query::{self, Ctx, Doc, Kind, Loose};
+    use crate::query::{self, Ctx, Kind, Loose};
     let node = query::text(q, true);
     if node.is_all() {
         return true;
@@ -170,23 +196,7 @@ pub fn query_matches(item: Item<'_>, q: &str) -> bool {
             if node.text().is_some_and(|q| !query::may_match(q, &raw)) {
                 return false;
             }
-            let kind = match e.group {
-                crate::tui::doks_tab::DocGroup::Dok => Kind::Dok,
-                crate::tui::doks_tab::DocGroup::Source => Kind::Source,
-                crate::tui::doks_tab::DocGroup::Session => Kind::Session,
-            };
-            // `text` is the file, lowercased (the matcher folds case
-            // anyway); the entry's own title and tags win, as read.
-            let mut dok = crate::doks::Dok::parse(&e.path, &e.text);
-            dok.path = e.path.clone();
-            dok.fields
-                .set("title", &crate::fields::Value::Str(e.title.clone()));
-            if !e.tags.is_empty() {
-                let tags = e.tags.iter().cloned().map(crate::fields::Value::Str);
-                dok.fields
-                    .set("tags", &crate::fields::Value::List(tags.collect()));
-            }
-            node.eval(&Doc { kind, dok }, &cx)
+            node.eval(&doc_subject(e), &cx)
         }
         Item::Shed(s) => node.eval(
             &Loose {
@@ -197,7 +207,11 @@ pub fn query_matches(item: Item<'_>, q: &str) -> bool {
             &cx,
         ),
         Item::Header(_) => false,
-        Item::Place(dest) => {
+        Item::Place(_) | Item::Dir(_) => {
+            let dest = match item {
+                Item::Place(d) | Item::Dir(d) => d,
+                _ => unreachable!(),
+            };
             let path = crate::links::percent_decode(dest).to_string();
             node.eval(
                 &Loose {
@@ -225,6 +239,11 @@ pub fn shed_open_key(name: &str) -> String {
     format!("shed-open:{name}")
 }
 
+/// The key of a directory row in the `collapsed` set.
+pub fn dir_collapse_key(path: &str) -> String {
+    format!("dir:{path}")
+}
+
 pub struct Row<'a> {
     pub item: Item<'a>,
     pub depth: u16,
@@ -246,12 +265,14 @@ impl<'a> Row<'a> {
     }
 
     /// What this row is called in the `collapsed` set, if it can collapse: a
-    /// yak by its id, a shed by [`shed_collapse_key`]; a document never does.
+    /// yak by its id, a shed by [`shed_collapse_key`], a directory by
+    /// [`dir_collapse_key`]; a document never does.
     pub fn collapse_key(&self) -> Option<String> {
         match self.item {
             Item::Yak(t) => Some(t.id.clone()),
             Item::Shed(s) if s.quiet() => Some(shed_open_key(&s.name)),
             Item::Shed(s) => Some(shed_collapse_key(&s.name)),
+            Item::Dir(p) => Some(dir_collapse_key(p)),
             Item::Doc(_) | Item::Place(_) | Item::Header(_) => None,
         }
     }
@@ -260,24 +281,6 @@ impl<'a> Row<'a> {
     /// quiet shed. Toggling flips the key's presence either way.
     pub fn collapsed_by_default(&self) -> bool {
         matches!(self.item, Item::Shed(s) if s.quiet())
-    }
-
-    /// A shed row, with `has_children` set when it has yaks below it.
-    pub fn shed(shed: &'a Shed, has_children: bool) -> Row<'a> {
-        Row {
-            has_children,
-            ..Row::of(Item::Shed(shed))
-        }
-    }
-
-    /// A non-ghost, childless yak row below a shed. Depth 2, not 1: a shed's
-    /// name starts three columns in (after its `⏳` mark), so one level of
-    /// indent would line its yaks' ids up under the names (yaks-efc0).
-    pub fn shed_yak(task: &'a Task) -> Row<'a> {
-        Row {
-            depth: 2,
-            ..Row::of(Item::Yak(task))
-        }
     }
 
     /// A depth-0, non-ghost, childless row of any kind.
@@ -292,224 +295,50 @@ impl<'a> Row<'a> {
         }
     }
 }
-
-/// Build the pre-ordered tree rows for `tab`'s scope over `all`, honoring the
-/// live `spec`. With no content filter, the tab's own tasks are the focus and
-/// their family is dimmed context. With a content filter, matches anywhere in
-/// that family become the focus and non-matching ancestors are dimmed to root
-/// them; everything else is pruned. Mirrors Python `tree.build_tree`.
-/// The global `query`, when set, is one more content filter: a yak must match
-/// it as well as the spec.
-#[cfg(test)]
-pub fn build<'a>(
-    all: &'a [Task],
-    spec: &FilterSpec,
-    query: Option<&str>,
-    farm: FamilyScope,
+/// `items` as a tree ([`crate::lens::tree`], the CLI's too): a yak under
+/// its parent yak (`pool`, the farm's yaks, is where ancestors and family
+/// come from), a document under its directory, the directories rows of
+/// their own ([`Item::Dir`]); `dir_focus` says which directories match.
+pub fn tree_of<'a>(
+    items: &[Item<'a>],
+    pool: &'a [Task],
+    family: crate::lens::FamilyScope,
+    sort: crate::lens::Sort,
+    facts: &dyn Fn(Item<'a>) -> crate::lens::Facts,
+    dir_focus: &dyn Fn(&str) -> bool,
 ) -> Vec<Row<'a>> {
-    build_with(
-        all,
-        spec,
-        query,
-        farm,
-        &|t, q| query_matches(Item::Yak(t), q),
-        Sort::TREE,
-        &|t| Facts::yak(t, crate::zone::Zone::default()),
-    )
-}
-
-/// [`build`] with the rule that keeps a yak for the query chosen (the TUI's
-/// puts the index's narrowing in front of [`query_matches`]) and the order:
-/// siblings by `sort` over each yak's `facts`, each placed by the best match
-/// in its subtree ([`best_match`]).
-pub fn build_with<'a>(
-    all: &'a [Task],
-    spec: &FilterSpec,
-    query: Option<&str>,
-    farm: FamilyScope,
-    matches: &dyn Fn(&Task, &str) -> bool,
-    sort: Sort,
-    facts: &dyn Fn(&Task) -> Facts,
-) -> Vec<Row<'a>> {
-    let by_id: HashMap<&str, &Task> = all.iter().map(|t| (t.id.as_str(), t)).collect();
-
-    let mut children_of: HashMap<&str, Vec<&str>> = HashMap::new();
-    for t in all {
-        if let Some(p) = &t.parent {
-            if by_id.contains_key(p.as_str()) {
-                children_of
-                    .entry(p.as_str())
-                    .or_default()
-                    .push(t.id.as_str());
-            }
-        }
-    }
-
-    let ancestors_of = |start: &str| -> Vec<&'a str> {
-        let mut out = Vec::new();
-        let mut seen: HashSet<&str> = HashSet::new();
-        let mut pid = by_id.get(start).and_then(|t| t.parent.as_deref());
-        while let Some(p) = pid {
-            if !seen.insert(p) {
-                break;
-            }
-            if let Some(t) = by_id.get(p) {
-                out.push(t.id.as_str());
-            }
-            pid = by_id.get(p).and_then(|t| t.parent.as_deref());
-        }
-        out
+    use crate::lens::Treed;
+    let item = |t: Treed<'a, Item<'a>>| match t {
+        Treed::Item(i) => i,
+        Treed::Dir(d) => Item::Dir(crate::lens::intern(d)),
     };
-
-    // Seeds (the bright focus): the yaks the one scope evaluator keeps
-    // (`filter::mask`: status scope, `--parent-of` scope and the content
-    // facets, as the CLI's `list`) that the global query keeps too. A match
-    // must be in the status scope: a herd or a search on the Hairy view must
-    // not bring shorn and dead descendants in bright (yaks-b608); family scope
-    // below decides which descendants come along, dimmed.
-    let focus: HashSet<&str> = all
-        .iter()
-        .zip(filter::mask(all, spec, false))
-        .filter(|(t, keep)| *keep && query.is_none_or(|q| matches(t, q)))
-        .map(|(t, _)| t.id.as_str())
-        .collect();
-
-    // members = seeds + ancestors (always, to root the chain) + family-scoped
-    // descendants. One rule for both the filtered and unfiltered paths, so
-    // turning on a filter no longer silently drops descendant context.
-    let mut members: HashSet<&str> = focus.clone();
-    for &s in &focus {
-        members.extend(ancestors_of(s));
-    }
-    members.extend(family_descendants(&focus, farm, &children_of, &by_id));
-
-    // roots = members whose parent is not itself a member.
-    let mut roots: Vec<&str> = members
-        .iter()
-        .copied()
-        .filter(|id| match by_id[id].parent.as_deref() {
-            Some(p) => !members.contains(p),
-            None => true,
-        })
-        .collect();
-    let mut kids: HashMap<&str, Vec<&str>> = HashMap::new();
-    for &id in &members {
-        if let Some(p) = by_id[id].parent.as_deref().filter(|p| members.contains(p)) {
-            kids.entry(by_id[p].id.as_str()).or_default().push(id);
-        }
-    }
-    let facts: HashMap<&str, Facts> = members.iter().map(|&id| (id, facts(by_id[id]))).collect();
-    let mut best = HashMap::new();
-    for &r in &roots {
-        best_match(r, &kids, &focus, sort, &facts, &mut best);
-    }
-    let place = |id: &str| &facts[best.get(id).copied().unwrap_or(id)];
-    let order = |a: &&str, b: &&str| lens::compare(sort, place(a), place(b)).then(a.cmp(b));
-    roots.sort_by(order);
-    for v in kids.values_mut() {
-        v.sort_by(order);
-    }
-
-    let mut out = Vec::new();
-    for r in roots {
-        flatten(r, 0, &by_id, &kids, &focus, &mut out);
-    }
-    out
-}
-
-/// The best match (a `focus` yak) in `id`'s subtree under `sort`, recorded
-/// in `best` for every node that has one: what places the subtree among its
-/// siblings, so the family with the newest (soonest, most urgent) match leads.
-/// A subtree with no match (dimmed family) is placed by its own root.
-fn best_match<'a>(
-    id: &'a str,
-    kids: &HashMap<&'a str, Vec<&'a str>>,
-    focus: &HashSet<&str>,
-    sort: Sort,
-    facts: &HashMap<&str, Facts>,
-    best: &mut HashMap<&'a str, &'a str>,
-) -> Option<&'a str> {
-    let mut b = focus.contains(id).then_some(id);
-    for &c in kids.get(id).into_iter().flatten() {
-        if let Some(x) = best_match(c, kids, focus, sort, facts, best) {
-            b = match b {
-                Some(y) if lens::compare(sort, &facts[y], &facts[x]).is_le() => Some(y),
-                _ => Some(x),
-            };
-        }
-    }
-    if let Some(x) = b {
-        best.insert(id, x);
-    }
-    b
-}
-
-/// The descendant rows a tree view pulls in under its `seeds`, per family scope.
-/// `Lone` yields nothing; `All` yields the full descendant closure; `Remaining`
-/// keeps descendants with open work (hairy/shaving) plus the completed nodes
-/// that connect them back to a seed, dropping fully-shorn subtrees.
-fn family_descendants<'a>(
-    seeds: &HashSet<&'a str>,
-    farm: FamilyScope,
-    children_of: &HashMap<&'a str, Vec<&'a str>>,
-    by_id: &HashMap<&'a str, &'a Task>,
-) -> HashSet<&'a str> {
-    if farm == FamilyScope::Lone {
-        return HashSet::new();
-    }
-    // Full descendant closure of the seeds (any status).
-    let mut full: HashSet<&str> = HashSet::new();
-    let mut stack: Vec<&str> = seeds.iter().copied().collect();
-    while let Some(cur) = stack.pop() {
-        if let Some(kids) = children_of.get(cur) {
-            for &c in kids {
-                if !seeds.contains(c) && full.insert(c) {
-                    stack.push(c);
-                }
-            }
-        }
-    }
-    if farm == FamilyScope::All {
-        return full;
-    }
-    // Remaining: start from the open descendants, then walk each one up toward
-    // its seed, keeping the completed nodes in between as (dim) connectors.
-    let is_open = |id: &str| matches!(by_id[id].status, Status::Hairy | Status::Shaving);
-    let mut keep: HashSet<&str> = full.iter().copied().filter(|&d| is_open(d)).collect();
-    let open: Vec<&str> = keep.iter().copied().collect();
-    for od in open {
-        let mut pid = by_id[od].parent.as_deref();
-        while let Some(p) = pid {
-            if seeds.contains(p) || !full.contains(p) || !keep.insert(p) {
-                break;
-            }
-            pid = by_id[p].parent.as_deref();
-        }
-    }
-    keep
-}
-
-/// `id` and its (already ordered) member children, depth first.
-fn flatten<'a>(
-    id: &'a str,
-    depth: u16,
-    by_id: &HashMap<&'a str, &'a Task>,
-    kids: &HashMap<&'a str, Vec<&'a str>>,
-    focus: &HashSet<&str>,
-    out: &mut Vec<Row<'a>>,
-) {
-    let children = kids.get(id).map(Vec::as_slice).unwrap_or_default();
-    out.push(Row {
-        item: Item::Yak(by_id[id]),
-        depth,
-        ghost: !focus.contains(id),
-        has_children: !children.is_empty(),
+    crate::lens::tree(
+        items,
+        pool.iter().map(Item::Yak),
+        |i| match i {
+            Item::Yak(t) => Some(t),
+            _ => None,
+        },
+        |i| match i {
+            Item::Doc(e) => e.path.as_str(),
+            Item::Place(d) => d,
+            _ => "",
+        },
+        family,
+        sort,
+        &|t| facts(item(t)),
+        dir_focus,
+    )
+    .into_iter()
+    .map(|(p, _, t)| Row {
+        item: item(t),
+        depth: p.depth,
+        ghost: p.ghost,
+        has_children: p.has_children,
         collapsed: false,
         hidden: 0,
-    });
-    for &c in children {
-        flatten(c, depth + 1, by_id, kids, focus, out);
-    }
+    })
+    .collect()
 }
 
 /// Drop descendants of collapsed ids; annotate collapsed parents with their
@@ -554,6 +383,43 @@ pub fn apply_collapse<'a>(flat: Vec<Row<'a>>, collapsed: &HashSet<String>) -> Ve
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::filter::{self, FilterSpec};
+    use crate::lens::{self, Facts, FamilyScope, Sort};
+    use crate::model::Status;
+
+    /// The tree of the yaks `spec` and `query` keep, as the TUI's status
+    /// views build it ([`tree_of`] over [`filter::mask`]).
+    fn build<'a>(
+        all: &'a [Task],
+        spec: &FilterSpec,
+        query: Option<&str>,
+        family: FamilyScope,
+    ) -> Vec<Row<'a>> {
+        build_sorted(all, spec, query, family, Sort::TREE, &|t| {
+            Facts::yak(t, crate::zone::Zone::default())
+        })
+    }
+
+    fn build_sorted<'a>(
+        all: &'a [Task],
+        spec: &FilterSpec,
+        query: Option<&str>,
+        family: FamilyScope,
+        sort: Sort,
+        facts: &dyn Fn(&Task) -> Facts,
+    ) -> Vec<Row<'a>> {
+        let items: Vec<Item<'a>> = all
+            .iter()
+            .zip(filter::mask(all, spec, false))
+            .filter(|(t, keep)| *keep && query.is_none_or(|q| query_matches(Item::Yak(t), q)))
+            .map(|(t, _)| Item::Yak(t))
+            .collect();
+        let facts = |i: Item<'_>| match i {
+            Item::Yak(t) => facts(t),
+            _ => Facts::default(),
+        };
+        tree_of(&items, all, family, sort, &facts, &|_| false)
+    }
 
     fn t(id: &str, status: Status, parent: Option<&str>) -> Task {
         Task {
@@ -767,15 +633,9 @@ mod tests {
             ..Default::default()
         };
         let ids = |sort| -> Vec<String> {
-            build_with(
-                &all,
-                &spec,
-                None,
-                FamilyScope::All,
-                &|_, _| true,
-                sort,
-                &|t| Facts::yak(t, crate::zone::Zone::default()).modified(Some(at(t))),
-            )
+            build_sorted(&all, &spec, None, FamilyScope::All, sort, &|t| {
+                Facts::yak(t, crate::zone::Zone::default()).modified(Some(at(t)))
+            })
             .iter()
             .map(|r| r.yak().unwrap().id.clone())
             .collect()

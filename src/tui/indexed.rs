@@ -77,7 +77,9 @@ fn path_of(item: tree::Item<'_>) -> Option<String> {
     match item {
         tree::Item::Yak(t) => Some(crate::query::yak_path(&t.id)),
         tree::Item::Doc(e) => Some(e.path.clone()),
-        tree::Item::Shed(_) | tree::Item::Place(_) | tree::Item::Header(_) => None,
+        tree::Item::Shed(_) | tree::Item::Place(_) | tree::Item::Header(_) | tree::Item::Dir(_) => {
+            None
+        }
     }
 }
 

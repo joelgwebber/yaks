@@ -200,7 +200,7 @@ Every command has `--help`, which lists all its flags; `yaks --help` groups the 
 
 | Command | What it does |
 |---|---|
-| `list` / `next` / `tangled` / `search` | Query (shared filters, below); `next` = hairy with deps met, `tangled` = blocked on deps; `list`/`search` take `--sort modified|created|priority|due|title|key` (ties by id; `search` defaults to `rank`) and their `--json` rows a `modified` time |
+| `list` / `next` / `tangled` / `search` | Query (shared filters, below); `next` = hairy with deps met, `tangled` = blocked on deps; `list`/`search` take `--sort modified|created|priority|due|title|key` (ties by id; `search` defaults to `rank`), `--tree [--family lone|remaining|all]` and `--group <field>`, and their `--json` rows a `modified` time |
 | `find <pattern>` | Full-text search over yak bodies and notes, doks, sources' text and sessions (`--path <prefix>`, `--kind yaks\|doks\|sources\|sessions`, `--regex`, `-i`, `--json`); `path:line: text` per match, exit 1 when none. `search` takes the same query and lists matching documents, best first, rather than lines |
 | `show <id-or-path>` | A yak's full details, parent and children; given a farm path (`doks/x.md`, `sessions/...`, `sources/<id>`), the document and its `hash:` |
 | `inbox` | Yaks awaiting a human or an agent (above); `--for human\|agent` |
@@ -256,6 +256,7 @@ Every command has `--help`, which lists all its flags; `yaks --help` groups the 
 
 - **A query** (`--search`, `yaks search`, `yaks find`, the TUI `/`): words ANDed, whole words (`earch` does not find `search`), case and accents ignored, `"a phrase"` (across line breaks), `-word`, `field:value` (`title:crash`, `source:123`, any frontmatter key; `tag:` `status:` `type:` `kind:` `herd:` test equality). Frontmatter is searched too. `yaks search` includes dead yaks and ranks an id prefix first.
 - **`--where key=[op]value`** tests any frontmatter key: `=x` equals, `=~x` contains, `=<x` `=>=x` compare (dates as `YYYY-MM-DD`), `=!x` not equal (missing matches), `=` missing or empty. Fields are flat: a dotted key is an error.
+- **Arranging:** `list`/`search --tree` nests a yak under its parent and a document under its directory (non-matching ancestors and family rows end `(context)`); `--family lone|remaining|all` says how much family below a match comes along (only yaks finish, so on documents remaining is all); `--group <field>` heads each value of a field (`tags`, `type`, `needs`, `actor`, any key), a row under every value it has. `--json` adds `depth`/`parent`/`group`.
 - **Any kind:** `list --kind dok|session|source` and `search --kind ...` take the same filters; `bulk --kind dok` edits doks; `session list --since <date>` is a reflection round's notes.
 
 ```sh
@@ -264,6 +265,8 @@ yaks next --tag auth
 yaks bulk --parent-of yak-c3d4 --add-tag spike --yes
 yaks list --where 'due=<2026-12-01' --where tags=!wip
 yaks list --kind dok --type topic --search 'vector -draft'
+yaks list --tree --family remaining --tag tui
+yaks list --group tags --status shaving
 ```
 
 **Large farms.** Don't summarize yak files through `ls <farm>/... | xargs`: past a few thousand paths `xargs` splits the list and a total like `xargs wc -l | tail -1` is silently wrong, and an absolute glob fails with "argument list too long". List with `yaks list --json` or `yaks path <filters>` (one path per line); to total, feed one stream to one counter (`yaks path --status shorn | xargs cat | wc -l`, never `xargs wc` or `find -exec wc {} +`, which print a total per batch).

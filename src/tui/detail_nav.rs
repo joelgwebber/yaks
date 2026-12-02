@@ -507,15 +507,24 @@ impl App {
         }
     }
 
-    /// `J`/`K` in the viewer on the Doks: move the list cursor and open that
-    /// row's dok in place. Not a history jump (as yak `J`/`K` is not); the
+    /// `J`/`K` in the viewer on the Doks: move the list cursor to the next
+    /// document row and open its dok in place. Not a history jump (as yak `J`/`K` is not); the
     /// dok keeps where focus returns to when it closes.
     fn viewer_next_doc(&mut self, delta: i32) {
-        let len = self.row_count();
-        let next = (self.cursor as i32 + delta).clamp(0, len.saturating_sub(1) as i32) as usize;
-        if next == self.cursor {
+        // The next document row, past the directory rows of the tree.
+        let rows = self.rows();
+        let mut at = self.cursor as i32 + delta;
+        let next = loop {
+            match rows.get(usize::try_from(at).unwrap_or(usize::MAX)) {
+                Some(r) if matches!(r.item, tree::Item::Doc(_)) => break Some(at as usize),
+                Some(_) => at += delta.signum(),
+                None => break None,
+            }
+        };
+        drop(rows);
+        let Some(next) = next else {
             return;
-        }
+        };
         self.cursor = next;
         let Some(path) = self.selected_doc().map(|e| e.path.clone()) else {
             return;

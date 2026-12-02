@@ -14,7 +14,7 @@ use crate::filter::FilterSpec;
 use crate::model::Status;
 
 use super::view::{self, View, default_views, short_hash};
-use crate::lens::{Arrange, GroupBy, Lens, Scope, Sort, SortDir, SortKey};
+use crate::lens::{Arrange, FamilyScope, Lens, Scope, Sort, SortDir, SortKey};
 
 const VERSION: u64 = 2;
 
@@ -193,7 +193,8 @@ fn view_to_json(v: &View) -> Value {
         "pinned": v.pinned,
         "spec": spec_to_json(&v.spec),
         "scope": v.lens.scope.as_str(),
-        "arrange": arrange_name(v.lens.arrange),
+        "arrange": v.lens.arrange.name(),
+        "family": v.lens.family.as_str(),
         "sort_by": v.lens.sort.key.as_str(),
         "sort_dir": match v.lens.sort.dir { SortDir::Asc => "asc", SortDir::Desc => "desc" },
         "sort_status": v.lens.sort.status_first,
@@ -201,25 +202,15 @@ fn view_to_json(v: &View) -> Value {
     })
 }
 
-fn arrange_name(a: Arrange) -> &'static str {
-    match a {
-        Arrange::Flat => "flat",
-        Arrange::Tree => "tree",
-        Arrange::Group(GroupBy::Needs) => "group:needs",
-    }
-}
-
 /// A saved view's lens. A file from before the lens has only `sort_by` and
 /// `sort_dir`: a sort meant flat, none a tree in the status views' order.
 fn lens_from_json(d: &Value) -> Lens {
     let s = |k: &str| d.get(k).and_then(|x| x.as_str());
     let key = s("sort_by").and_then(SortKey::parse);
-    let arrange = match s("arrange") {
-        Some("flat") => Arrange::Flat,
-        Some("tree") => Arrange::Tree,
-        Some("group:needs") => Arrange::Group(GroupBy::Needs),
-        _ if key.is_some() => Arrange::Flat,
-        _ => Arrange::Tree,
+    let arrange = match s("arrange").and_then(Arrange::parse) {
+        Some(a) => a,
+        None if key.is_some() => Arrange::Flat,
+        None => Arrange::Tree,
     };
     let Some(key) = key else {
         return Lens::default();
@@ -238,6 +229,11 @@ fn lens_from_json(d: &Value) -> Lens {
                 .unwrap_or(false),
             ..Sort::of(key, dir)
         },
+    )
+    .with_family(
+        s("family")
+            .and_then(FamilyScope::parse)
+            .unwrap_or(FamilyScope::DEFAULT),
     )
 }
 
@@ -468,13 +464,30 @@ mod tests {
     /// (only `sort_by`/`sort_dir`) reads a sort as flat and none as a tree.
     #[test]
     fn a_saved_view_keeps_its_lens_and_old_files_still_read() {
-        let lens = Lens::new(
-            Scope::All,
-            Arrange::Group(GroupBy::Needs),
-            Sort::of(SortKey::Priority, SortDir::Desc),
-        );
-        let v = view::custom_view("p".into(), Default::default(), lens, None, "p");
-        assert_eq!(view_from_json(&view_to_json(&v)).unwrap().lens, lens);
+        use crate::lens::{GroupBy, Inner};
+        for (arrange, family) in [
+            (
+                Arrange::Group(GroupBy::Needs, Inner::Flat),
+                FamilyScope::DEFAULT,
+            ),
+            (
+                Arrange::Group(GroupBy::Field("tags".into()), Inner::Tree),
+                FamilyScope::Lone,
+            ),
+            (
+                Arrange::Group(GroupBy::Actor, Inner::Tree),
+                FamilyScope::All,
+            ),
+        ] {
+            let lens = Lens::new(
+                Scope::All,
+                arrange,
+                Sort::of(SortKey::Priority, SortDir::Desc),
+            )
+            .with_family(family);
+            let v = view::custom_view("p".into(), Default::default(), lens.clone(), None, "p");
+            assert_eq!(view_from_json(&view_to_json(&v)).unwrap().lens, lens);
+        }
         let old = |extra: Value| {
             let mut d = json!({"name": "x", "key": "view:1"});
             d.as_object_mut()

@@ -549,7 +549,7 @@ mod tests {
         crate::tui::doks_tab::fixture::write(farm.root());
         let mut app = App::with_farm(farm).unwrap();
         goto_view(&mut app, view::DOKS_KEY);
-        press(&mut app, "j");
+        cursor_to_doc(&mut app, "doks/topics/full-text-search.md");
         let row = app.cursor;
         enter_key(&mut app);
         assert!(app.attach().is_some());
@@ -596,7 +596,11 @@ mod tests {
         let stops = app.history.back.len();
         press(&mut app, "J");
         assert_eq!(app.attach().unwrap().target, paths[1]);
-        assert_eq!(app.cursor, 1, "the list cursor moves with it");
+        assert_eq!(
+            app.selected_doc().map(|e| e.path.as_str()),
+            Some(paths[1].as_str()),
+            "the list cursor moves with it, past the directory between"
+        );
         press(&mut app, "K");
         assert_eq!(app.attach().unwrap().target, paths[0]);
         assert_eq!(app.history.back.len(), stops, "not jumps");
