@@ -47,3 +47,28 @@ Start (due-1).
 - yak path: `/Users/joel/.local/share/yaks/farms/yaks-539d3edb/yaks/yaks/bd/yaks-bdfb.md`
 - top-level: `/Users/joel/src/yaks/.delta/worktrees/xcknqempjg3z/yaks`
 - base commit: `213180052fcdd176ef44bcb7785d0c6300d0451e` (main)
+
+#### 2026-12-02T22:08:39Z
+
+*due-1*
+
+Decision: the predicate is `Rel::Due` itself, fed by a precomputed map.
+
+- `Rel::Due` (query.rs) becomes "open with a readable `due:`, or in `Ctx::regrows`". `Ctx` gains `regrows: &recur::Regrows` (yak id to its next occurrence).
+- `recur::upcoming` builds that map from `recur::plan`, so the date is exactly the one `regrow-due` reopens at: `Verdict::Waiting` now carries the occurrence it waits for; an occurrence that has arrived but has not been regrown yet is `Plan::occurrence`.
+- Rejected: a loose `Rel::Due` (shorn with any `every:`) plus a per-surface precise filter, which is two predicates. Also rejected: copying `plan`'s anchor rules to compute a date.
+
+Decision: `list --due` sets `spec.due_only` like the Due view does.
+
+- Before, the CLI filtered with `due_rows` after listing, so it also listed shorn yaks that merely had a `due:`. The TUI never did. One predicate means a shorn yak with no `every:` leaves `list --due`; the TUI behaviour is unchanged.
+- Rejected: keeping the CLI wider than the TUI.
+
+Decision: JSON field is `regrows`, not `next_due`.
+
+- `list --due --json` rows of a shorn recurring yak carry `"regrows": "<occurrence as When::render>"`. Absent on every other row.
+- It is a different fact from `due` (a shorn yak's `due:` may be the deadline of the round just shorn, in the past). `next_due` would read as a second `due`; the text mark and the TUI label say `regrows` too.
+
+Decision: a regrowing row is a ghost row in the Due view.
+
+- It is dimmed like a tree's context rows, and so not counted in the tab count (the count stays "open dated yaks"), and it carries the label `regrows 2026-12-08` where the date goes.
+- Rejected: a new row style or badge (out of scope: row layout).
