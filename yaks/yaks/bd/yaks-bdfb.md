@@ -98,3 +98,14 @@ Milestone: implemented, targeted tests pass, frames and CLI output attached. Gat
 *due-1 · kind: verify · result: pass*
 
 verify: `cargo test --workspace` -> PASS (exit 0)
+
+#### 2026-12-02T22:38:27Z
+
+*due-1*
+
+Done: `yaks verify yaks-bdfb` PASS (`cargo test --workspace`), `cargo fmt --check` clean.
+
+- The Due view and `list --due` (and `--before`) list shorn yaks with `every:` at the date `regrow-due` reopens them, by one predicate (`Rel::Due` over `recur::next_due`).
+- TUI rows are dimmed and say `regrows DATE`; CLI rows say ` regrows DATE`; `--json` has `regrows`.
+- Behaviour change to note: `list --due` no longer lists a shorn yak that has a `due:` but no `every:` (it used to, the TUI never did).
+- Not done, out of scope: row layout, keymap, Pinned, widening.
