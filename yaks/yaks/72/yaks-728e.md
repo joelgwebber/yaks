@@ -57,3 +57,16 @@ Scope:
 Out of scope: the highlight-vs-narrow change ([yaks-32d1](/yaks/yaks/32/yaks-32d1.md), awaiting Joel; today's query narrows, so widening narrows too); row rendering (`rows-1`); the Pinned rename (`pin-1`); the lens and builders beyond what Tree-on-All needs (ask if you must change `view_rows`).
 
 Evidence: tests (`s` with a query lands in All as a tree with the query kept; `o` returns; Tab back to All shows it flat); a frame of a widened search showing a child under its dimmed parent, a dok among them (attach); gate; fmt.
+
+#### 2026-12-02T21:24:59Z
+
+*widen-1*
+
+Start (widen-1).
+
+- `date -u`: Wed Dec  2 21:18:10 UTC 2026
+- farm file: `/Users/joel/.local/share/yaks/farms/yaks-539d3edb/yaks/yaks/72/yaks-728e.md`
+- top-level: `/Users/joel/src/yaks/.delta/worktrees/jm05d75vspqz/yaks`
+- base commit: `213180052fcdd176ef44bcb7785d0c6300d0451e`
+
+Read the claim note and design §4. Nothing undecided so far; `s` is unbound in every context of `BINDINGS`.
