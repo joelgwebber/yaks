@@ -175,3 +175,17 @@ Correction: the first Decision note's link should read [yaks-41de](/yaks/yaks/41
 *arrange-1 · kind: verify · result: pass*
 
 verify: `cargo test -p yaks` -> PASS (exit 0)
+
+#### 2026-12-02T18:58:17Z
+
+*arrange-1*
+
+Done: the gate `yaks verify yaks-9c3e` passed (the farm's verify command, `cargo test -p yaks`, the only package in the workspace), and `cargo fmt --check` is clean.
+
+- **Library** (`src/lens.rs`): one tree for yaks and documents (`Forest`, `forest`, `tree`); `Arrange::Group(GroupBy, Inner)` with `Needs`, `Actor` and `Field(key)`, a document under each of its values; a header provider per key; `Lens.family`, with the families a lens offers (lone and all on documents).
+- **TUI**: the Doks is a tree by directory (`Item::Dir` rows: collapse, Enter opens the directory view, `y` copies the path). The Sheds is `Group(actor, Tree)`: `F` works there, lone by default, and a shed with no yak hides. One row builder (`view_rows`), one count, one cursor keeper.
+- **Deleted**: `tree::build_with`, `best_match`, `family_descendants`, `flatten`, `build` (tests use a local helper), `Row::shed`, `Row::shed_yak`, `App::shed_rows_under`, its `by_id`/focus rule and the cursor restore in `apply_sheds_snapshot`, `App::doks_rows`/`doks_rows_under`, the cursor restore in `set_doks_entries`, `arrange_name`. `FilterSpec::matches` is now test-only.
+- **CLI**: `--tree`, `--family` and `--group` on `list` and `search` (`ArrangeFlags`, through `lens::tree`/`lens::group`); `--json` adds `depth`, `parent`, `context` and `group`.
+- **Tests**: `lens::tests` (document tree, family on yaks and documents, best descendant, multi-valued group, arrangement names), `doks_tab::tests::{the_doks_are_a_tree_by_directory, a_directory_row_collapses_and_enter_opens_the_directory_view, family_on_the_doks_cycles_lone_and_all}`, `sheds_tab::tests::f_cycles_the_family_of_each_sheds_yaks`, `views_store` round-trip of group and family, `tests/cli.rs` `list_tree_family` and `list_group_tags`.
+- **Snapshots**: changed `doks_tab_list`, `doks_tab_dok`; new `sheds_tab_family_remaining`, `cli__list_tree_remaining`, `cli__list_tree_lone_hairy`, `cli__list_group_tags`, `cli__list_group_tags_json`. Docshots refreshed: `tui-doks*` (5), `tui-sheds*` (3), plus `tui-inbox`, `tui-status-below-tabs`, `tui-yak-peek`, `session-0.svg` and `session.txt`, which were already stale.
+- **Lines outside tests**: +779 net. `lens.rs` +485, `main.rs` +326 (the CLI arrangement), `viewmodel.rs` +118, `doks_tab.rs` +43, `tree.rs` -171, `sheds_tab.rs` -62, the rest +40. Not net red; see the final report.
