@@ -122,3 +122,5 @@ Decision: the chip is two spans and the hit map has a `widen` rect, rather than 
 
 - `query_chip` returns `(/"query", " · N in All ")`; `render_tabs` records the second part's rect in `HitMap::widen`, and `handle_mouse_inner` checks it after the tabs.
 - Rejected: the whole chip clickable. A click on the query text suggests editing it, and `/` does that.
+
+![widen](yaks-728e/widen.png "Widened search: /widening in Shaving, then s. All as a tree, the query kept: yaks-9c3e under its dimmed parent yaks-fe9e, a dok and a source among the yaks")
