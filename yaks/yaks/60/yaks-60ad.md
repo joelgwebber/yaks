@@ -45,3 +45,27 @@ They do at least share many of the basic fields in common -- id, title, type, ta
 *sched-1 · kind: move · from: hairy · to: shaving · thread: ksQQBZrtk39kTSCys8m9fFvH2ZLOAIqr6pIBxBCA0aLJyrhJPreUvVwLftHG*
 
 moved: hairy -> shaving
+
+#### 2026-12-02T21:17:18Z
+
+*sched-1*
+
+Claim (yakherd `nav-design`), batch 4. Owner: worker `rows-1` (claude-opus-5-5: shared rendering across the CLI and TUI, with judgement on truncation), base `21318005`. Design: [navigation design](/doks/design/navigation.md) §5 (Joel agreed Q6; the key-column width is a parameter, not a constant).
+
+Scope:
+
+- **One column model in the library**: key, meta, title, tags, badges, built once per row from `lens::Facts` or the documents themselves.
+- **One display key per document**, in a tree its file name without `.md`; flat, its path minus the kind's root; a source drops its `YYYY-MM-DD-<hash>-` prefix. Too long means cut in the middle with `…`.
+- **TUI**: one row renderer replaces `render::list_item` (yaks), `doks_tab::entry_row` (documents), the place row, and the `#` picker's row in `fuzzy.rs`. Sheds' header row stays its own, because it is a group header (`lens` header provider). The key column width is fixed per view (from the view's whole source, clamped near 24, a parameter), so it never jumps while scrolling. Tags in one style (`#a #b`); badges in one ordered list, using `pin-1`'s badge constant for the pin.
+- **CLI**: `fmt_row`, `fmt_plain_row`, `tangled`'s inline row, `render_mixed`'s document rows and `print_dok_rows` use the same columns. Unpadded when piped, fitted to the terminal on a tty. `--json` unchanged.
+- Delete what it replaces. This is where the arc should show red: report the line delta.
+
+Out of scope: the Pinned rename (`pin-1`); widening (`widen-1`); Due (`due-1`); the property editor. `pin-1` touches the badge glyph constant, and `widen-1` touches keymap and viewmodel: stay off those.
+
+Evidence:
+
+- tests for display keys (dok, source with a hash prefix, session, long names cut in the middle) and the fixed key width;
+- frames of All mixing yaks and doks with aligned columns, the Doks tree, and a long source name (attach);
+- CLI `list`, `list --kind dok` and `next` before and after;
+- snapshots named;
+- gate and fmt.
