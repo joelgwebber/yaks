@@ -145,3 +145,13 @@ Decision: the scopes are `Scope { Yaks, All, Docs, Starred, Sheds }`. Sheds keep
 `SortKey::Star` is skipped on the CLI (`#[value(skip)]`): the CLI has no star order to sort by.
 
 Rejected: a `Kinds(&[Kind])` scope. Only the All, Doks and yak views need a kind set today, and the three named scopes say that without a slice to compare.
+
+#### 2026-12-02T02:38:12Z
+
+*lens-1*
+
+Decision: a saved view now stores its `scope`, `arrange` and `sort_status` beside `sort_by`/`sort_dir` (`views_store`). A file from before this change reads as follows: a `sort_by` means flat, none means the default tree. So an old saved view looks exactly as it did.
+
+Rejected: bumping the views file `VERSION`. Old files still read correctly, so there is nothing to migrate.
+
+`search` defaults to `--sort rank`, and the `rank` comparator now breaks ties by id. It used to be a stable sort over `list` order, so equal-rank yaks were in status order; now they are in id order.
