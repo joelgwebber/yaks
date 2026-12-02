@@ -1,7 +1,7 @@
 ---
 id: yaks-a14b
 title: Change "starred" to "pinned"
-status: hairy
+status: shaving
 type: task
 priority: 3
 created: '2026-11-13T15:58:10Z'
@@ -53,3 +53,9 @@ Lean: **1**. The tab-bar wording is plainer anyway. The rename and the 📌 mark
 picked up
 
 Joel chose option 2: rename Starred to Pinned and leave the other two uses of 'pinned' as they are. Queued for the next batch with yaks-3a2a (nav-design).
+
+#### 2026-12-02T21:17:13Z
+
+*sched-1 · kind: move · from: hairy · to: shaving · thread: ksQQBZrtk39kTSCys8m9fFvH2ZLOAIqr6pIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: hairy -> shaving
