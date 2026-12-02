@@ -77,3 +77,18 @@ Evidence: tests (skip to the next view holding a yak; a dok; none holds it; list
 *tabs-1*
 
 Start: Wed Dec  2 17:11:41 UTC 2026. Farm file: /Users/joel/.local/share/yaks/farms/yaks-539d3edb/yaks/yaks/ab/yaks-abdc.md. Top-level: /Users/joel/src/yaks/.delta/worktrees/5je9qz0w2sgm/yaks. Reading code now.
+
+#### 2026-12-02T17:23:25Z
+
+*tabs-1*
+
+Milestone: implemented and unit-tested; docs/help and frame evidence next.
+
+- `switch_tab` (viewmodel.rs): list focus is unchanged (one `jump_view`). Pane open goes to `follow_pane_to_tab`: next/prev pinned view whose rows hold the pane's `tree::Key` (`pane_key`: yak, shed, or the viewer's dok/file/image by its link dest, anchor dropped), cursor put on it (collapsed ancestors / collapsed shed opened), pane state preserved, all inside one `App::jump`.
+- Cheap membership: `App::view_holds` in memo.rs, a per-view `HeldCache` (set of `tree::Key`, keyed by the same `RowsKey` as `count_cache`, checked against a fresh build under cfg(test)). Calls `view_rows`; does not change it. Ghost rows do not count as holding.
+- `render_tabs`: while a pane is open a tab that holds the subject is drawn normal, others dim; active stays reversed.
+- No view holds it: notification "no other view has <subject>", nothing moves, no history entry.
+
+Decision: `show_selected_row_in_pane` is removed (its only caller was the pane branch of `switch_tab`); the "empty new view leaves the list" case no longer exists since we only ever land on a view holding the subject.
+Decision: a ghost row (dimmed context in a tree) does not count as the view holding the subject; tab counts exclude ghosts too, so dim/lit matches the tab's own count.
+Decision: a viewer on a file no view lists (an attachment, a code file) has nowhere to follow: it says so and stays, rather than closing as before.
