@@ -127,3 +127,13 @@ The Due view and `list --due` also list shorn recurring yaks at the date they wi
 *nav-design · kind: landed · commit: a7a0fc8854308115e4835e8a3d043738c49ea3fd · source: 25e5a218137a68a71a63dac356f82971c1e1246e · branch: main*
 
 landed: [a7a0fc88](https://github.com/joelgwebber/yaks/commit/a7a0fc8854308115e4835e8a3d043738c49ea3fd) yaks-bdfb: Due view and list --due list shorn recurring yaks at their next regrow date
+
+#### 2026-12-02T22:41:15Z
+
+*sched-1*
+
+Yakherd check (nav-design): landed as `a7a0fc88`. There was a prose-only conflict in `docs/tui.md` with [yaks-a14b](/yaks/yaks/a1/yaks-a14b.md)'s Pinned rename; I merged both.
+
+I looked at `due-regrows.png` (a scratch farm with two recurring yaks sheared): the shorn ones are dim and read `regrows 2026-12-05` / `2026-12-14`, mixed by date with the open ones. On the real farm, `list --due` is unchanged because all four recurring yaks are open now. fmt is clean.
+
+User-visible change to flag in the changelog: `list --due` no longer lists a shorn yak that has `due:` but no `every:`. The TUI never did; one predicate now serves both.
