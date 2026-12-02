@@ -80,3 +80,15 @@ Decision: a regrowing row is a ghost row in the Due view.
 [due-regrows](yaks-bdfb/due-regrows.txt "Text frame of the Due view (the last frame is the view)")
 
 [list-due-scratch](yaks-bdfb/list-due-scratch.txt "yaks list --due, --before, --json and regrow-due --dry-run on a scratch farm (UTC, dates relative to 2026-12-02)")
+
+#### 2026-12-02T22:28:02Z
+
+*due-1*
+
+Milestone: implemented, targeted tests pass, frames and CLI output attached. Gate running next.
+
+- Library: `recur::{Regrows, upcoming, regrow_at, next_due, regrows_mark}`. `Verdict::Waiting` now carries the occurrence, so the date is `plan`'s own, not a second calculation. `Rel::Due` reads `Ctx::regrows`; `filter::mask_with` and `Farm::regrows` feed it. `lens::Facts::due_at` orders by the occurrence.
+- CLI: `list --due` sets `spec.due_only` (the Due view's flag), then `recur::due_rows`; rows carry ` regrows DATE`, `--json` carries `regrows`.
+- TUI: `App::regrows_of` (Due filter only), flat rows of a regrowing yak are ghosts (dimmed, not counted), `due_chip` says `regrows DATE`.
+- Tests: `recur` units (shorn weekly at its next date; shorn without `every:` absent; open ones unchanged; arrived-not-regrown occurrence equals `regrow-due`'s), TUI Due view + snapshot, `tests/recur.rs` through the binary (text, `--before`, `--json`).
+- Docs: `docs/tui.md`, `docs/cli.md`, `README.md`, clap help of `list --due/--before`, `yaks` and `yaks-scheduling` skills.
