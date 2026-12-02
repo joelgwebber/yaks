@@ -1,7 +1,7 @@
 ---
 id: yaks-06b1
 title: Crash on renaming a yak to a different herd
-status: hairy
+status: shorn
 type: bug
 priority: 3
 created: '2026-12-02T17:56:52Z'
@@ -51,3 +51,15 @@ Fixed (nav-mv) in commit `yaks-06b1: link spans come back in text order ...`, in
 - New test `links::tests::dest_ranges_are_in_text_order_for_a_linked_image`: it fails before the fix (ranges come back as `b, a.png`) and passes after.
 - On Joel's farm with the fixed build: `yaks mv sightmap-5381 fullstory-5381 --dry-run` prints the plan instead of panicking.
 - Gate: `cargo test --workspace` passed 1855 with 0 failed; `cargo fmt --check` is clean.
+
+#### 2026-12-02T18:10:06Z
+
+*sched-1 · kind: move · from: hairy · to: shorn · thread: ksQQBZrtk39kTSCys8m9fFvH2ZLOAJDZCZIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: hairy -> shorn
+
+#### 2026-12-02T18:10:06Z
+
+*sched-1 · kind: change*
+
+yaks mv no longer crashes on a farm with a linked image ([![alt](a)](b)) in any document
