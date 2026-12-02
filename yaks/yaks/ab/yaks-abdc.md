@@ -104,3 +104,18 @@ Decision: a viewer on a file no view lists (an attachment, a code file) has nowh
 *tabs-1 · kind: verify · result: pass*
 
 verify: `cargo test --workspace` -> PASS (exit 0)
+
+#### 2026-12-02T17:37:14Z
+
+*tabs-1*
+
+Done. `yaks verify` PASS (`cargo test --workspace`; lib 1521 passed, 0 failed); `cargo fmt --check` clean.
+
+What shipped:
+- `}`/`{` with a pane open follow the pane's subject (`tree::Key`): next/prev pinned view that lists it, cursor on it (collapsed ancestors / collapsed shed opened), pane untouched, one `App::jump`. No view holds it: "no other view has <subject>", nothing moves, no history entry. List focus and Tab/`[`/`]` unchanged.
+- Tab strip: with the pane open, tabs that don't list the subject are dim; the active tab stays reversed.
+- Membership is `App::view_holds` over a per-view `HeldCache` (memo.rs, same `RowsKey` as `count_cache`, asserted against a fresh build under cfg(test)); `view_rows` is called, not changed.
+- Docs: `docs/tui.md` (two places), `VIEW_PANE_NEXT`/`VIEW_PANE_PREV` help lines.
+- Tests: new `follow_tabs` module (yak skip, cursor lands on subject, followed yak not in list, dok, none holds it, list focus unchanged, dim only with pane open); two old brace tests and one `switch_tab` call rewritten for the new rule.
+- Frame cost (release `keystroke_bench`, 800 yaks, 200x100): pane open `j` 4.65 ms/key vs All-tab `j` 4.68 ms, so dimming adds nothing measurable. I added two bench lines (pane open `j`, `}`/`{`).
+- Frames attached: tabs-open.png (Shaving, Shorn, Starred, Doks dim), tabs-after.png (after `}`: on All, cursor on the same yak), tabs.txt.
