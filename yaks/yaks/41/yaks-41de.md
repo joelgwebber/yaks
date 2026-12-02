@@ -1,7 +1,7 @@
 ---
 id: yaks-41de
 title: 'Lens core: one comparator per sort key, built-in views as one table, Inbox grouped by needs'
-status: shaving
+status: shorn
 type: feature
 priority: 3
 created: '2026-12-01T19:58:02Z'
@@ -174,3 +174,15 @@ Done: gate `yaks verify yaks-41de` PASS (`cargo test --workspace`), and `cargo f
 - CLI: `list`/`search --sort` take modified, created, priority, due, title, key and rank, all through `lens::sorted`. `farm.rs`'s two copies of `rank` and the sorts in `recur::due_rows` and `tick` use the comparators.
 - Branch sites: 26 before, 1 after (`render::query_chip` finds the All view by key to count its matches, a lookup rather than a branch).
 - Lines outside tests: +402 net. `lens.rs` is +478 including its docs, `view.rs` -150, everything else +74. Not net negative: see the final report.
+
+#### 2026-12-02T02:44:56Z
+
+*lens-1 · kind: move · from: shaving · to: shorn · thread: ksQQBZrtk39kTSCys8m9fFvH2ZLOAIvrjJIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: shaving -> shorn
+
+#### 2026-12-02T02:44:56Z
+
+*lens-1 · kind: change*
+
+Views are lenses: one comparator per sort key, built-in views as one table, the Inbox grouped by who it waits on, and list/search --sort take modified, created, priority, due, title and key
