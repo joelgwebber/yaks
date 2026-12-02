@@ -164,3 +164,5 @@ Decision: the TUI's key and meta column widths come from the view's rows before 
 
 - Rejected: widths from the visible rows (the old yak rule: a collapse moved every title); a second `view_rows` per frame (a full row build, 1.5-3.5 ms on this farm per `memo`'s notes).
 - The cap is `columns::KEY_W` (24), passed as a parameter, so a setting can widen it later.
+
+![all-mixed](yaks-60ad/all-mixed.png "All with /changelog: yaks and doks in one column layout, key column fixed at 24 (after)")
