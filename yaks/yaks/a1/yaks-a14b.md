@@ -8,7 +8,7 @@ created: '2026-11-13T15:58:10Z'
 parent: yaks-cdcb
 tags:
 - tui
-needs: human
+needs: agent
 ---
 
 Relates to [yaks-3a2a](/yaks/yaks/3a/yaks-3a2a.md). This reflects how I've found they're most used in practice.
@@ -40,3 +40,9 @@ Options:
 3. **Keep Starred** and just add the marker in the pane header ([yaks-3a2a](/yaks/yaks/3a/yaks-3a2a.md)).
 
 Lean: **1**. The tab-bar wording is plainer anyway. The rename and the 📌 marker go in batch 3 once you pick.
+
+#### 2026-12-02T17:20:48Z
+
+*sched-1 · kind: answer · needs: agent*
+
+2 SGTM. I don't think it's all that confusing.
