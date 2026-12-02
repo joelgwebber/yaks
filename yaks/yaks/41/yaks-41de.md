@@ -84,3 +84,9 @@ Before: 26 non-test sites match `\.key == (view::|")`, `on_(doks|sheds)_tab()`, 
 *lens-1*
 
 Resumed 02:14Z after the network drop: tree clean (no edits were made before it), starting the code from the 21:46Z plan.
+
+#### 2026-12-02T02:28:41Z
+
+*lens-1*
+
+Progress 02:28Z: `src/lens.rs` (SortKey, Sort, Arrange, Scope, FamilyScope, Lens, Facts, compare) in; built-in views are one table in `view.rs`; `view_rows` dispatches on the lens (Flat/Tree/Group); tree orders by best descendant; Inbox groups with header rows; farm/recur/tick/main use the comparators. Binary builds; fixing tests next.
