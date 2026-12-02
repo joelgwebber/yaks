@@ -92,3 +92,12 @@ Survey (rows-1). The renderers this replaces, at base `21318005`:
 - `pin-1`'s pin badge constant is not at my base: the star is `"\u{2b50}"` literal in four places. I define `columns::PIN_BADGE` in the column model; `pin-1` can point its constant at it (or the reverse) when landing.
 
 Plan: a library module `src/columns.rs` (key, meta, title, tags, badges; display keys; middle cut; key width; the CLI renderer), and one TUI renderer in a new `src/tui/row.rs`, so the edit to `render.rs`/`doks_tab.rs`/`fuzzy.rs` is mostly deletion (less to collide with `widen-1`, `due-1`).
+
+#### 2026-12-02T22:19:24Z
+
+*rows-1*
+
+Decision: the CLI's piped document key is the full farm path in a flat listing (`doks/design/navigation.md`), the display key (`design/navigation`, middle-cut) only on a tty and in a tree.
+
+- Why: piped output is what agents and scripts read, and the display key is not addressable (`yaks show design/navigation` fails: "not a yak id or the farm path of a document"). A row an agent cannot act on is a regression. The tree already printed bare file names, so a tree keeps them.
+- Rejected: the display key everywhere (the design's letter, but it breaks `dok list` as the agents' index); making display keys resolvable (a new address form, out of scope, [yaks-7ed9](/yaks/yaks/7e/yaks-7ed9.md)'s naming question).
