@@ -1,7 +1,7 @@
 ---
 id: yaks-3a2a
 title: Show starred-status in detail view
-status: hairy
+status: shaving
 type: task
 priority: 3
 created: '2026-11-13T15:56:55Z'
@@ -17,3 +17,9 @@ Makes it easier to see whether you've already starred it.
 *sched-1*
 
 Moved under [yaks-cdcb](/yaks/yaks/cd/yaks-cdcb.md) by the [navigation design](/doks/design/navigation.md) pass (nav-design, 2026-12-01).
+
+#### 2026-12-02T21:17:14Z
+
+*sched-1 · kind: move · from: hairy · to: shaving · thread: ksQQBZrtk39kTSCys8m9fFvH2ZLOAIqr6pIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: hairy -> shaving
