@@ -1673,16 +1673,48 @@ fn full_detail_header_shows_the_status_emoji() {
 // -- view substrate (6b-i) --------------------------------------------
 
 #[test]
-fn starred_marker_and_tab_bar() {
+fn pinned_marker_and_tab_bar() {
     let mut app = sample();
-    handle_key(&mut app, key('*')); // star a0
+    handle_key(&mut app, key('*')); // pin a0
     insta::assert_snapshot!(draw(&app, 72, 14));
+}
+
+/// yaks-3a2a: a pinned yak's pane header ends in the pin marker, an unpinned
+/// one's does not.
+#[test]
+fn a_pinned_yaks_pane_header_shows_the_marker() {
+    let mut app = sample(); // cursor on a0
+    enter_key(&mut app); // open its pane
+    let header = |app: &App| {
+        draw(app, 100, 14)
+            .lines()
+            .find(|l| l.contains("a0") && l.contains("task"))
+            .map(str::to_string)
+            .expect("the pane header names the yak")
+    };
+    assert!(
+        !header(&app).contains(super::render::PIN),
+        "{}",
+        header(&app)
+    );
+    handle_key(&mut app, key('*'));
+    assert!(
+        header(&app).contains(super::render::PIN),
+        "{}",
+        header(&app)
+    );
+    handle_key(&mut app, key('*'));
+    assert!(
+        !header(&app).contains(super::render::PIN),
+        "{}",
+        header(&app)
+    );
 }
 
 #[test]
 fn default_views_and_tab_cycling() {
     let mut app = sample();
-    assert_eq!(app.views.len(), 9); // 3 status + All + Inbox + Due + Starred + Doks + Sheds
+    assert_eq!(app.views.len(), 9); // 3 status + All + Inbox + Due + Pinned + Doks + Sheds
     assert_eq!(app.view, 0);
     assert_eq!(app.filter.statuses, vec![Status::Hairy]);
     tab_key(&mut app); // -> Shaving
@@ -7575,9 +7607,10 @@ fn the_overdue_chip_counts_open_late_yaks_on_every_tab() {
     // The same on another tab: it counts the farm, not the view's rows.
     app.set_view(3);
     assert!(chip(&app, 130).contains("2 overdue"));
-    // Too narrow for the words, it shortens like the git chip does (118
-    // columns here); with no room at all it is left out rather than cut.
-    let narrow = chip(&app, 118);
+    // Too narrow for the words, it shortens like the git chip does (117
+    // columns here; "Pinned" is a letter shorter than "Starred"); with no
+    // room at all it is left out rather than cut.
+    let narrow = chip(&app, 117);
     assert!(
         narrow.contains('\u{23f0}') && !narrow.contains("overdue"),
         "{narrow}"
@@ -9414,7 +9447,7 @@ mod place_stars {
         app.open_dest(dest);
         assert!(app.doc.is_some(), "{dest} opened in the pane");
         press(app, "*");
-        assert_eq!(app.notification, Some(format!("starred {dest}")));
+        assert_eq!(app.notification, Some(format!("pinned {dest}")));
         esc_key(app);
         assert!(app.doc.is_none());
         starred_view(app);
@@ -9464,7 +9497,10 @@ mod place_stars {
                 .find(|l| l.contains(icon) && l.contains(name))
                 .unwrap_or_else(|| panic!("{dest}: no row with {icon} {name}:\n{frame}"));
             assert!(row.contains(whence), "{dest}: {row}");
-            assert!(row.contains('\u{2b50}'), "{dest}: starred row: {row}");
+            assert!(
+                row.contains(super::render::PIN),
+                "{dest}: pinned row: {row}"
+            );
             assert_eq!(app.row_kind(), tree::RowKind::Place, "{dest}");
             // Enter opens it, a jump: `o` comes back to the list row.
             enter_key(&mut app);

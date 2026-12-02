@@ -1,9 +1,8 @@
 ---
 source: src/tui/tests.rs
-assertion_line: 4708
 expression: "draw(&app, 100, 20)"
 ---
- 🦬  Hairy (1)   🪒  Shaving (0)   🐑  Shorn (0)   🧺  All (1)   ⭐  Starred (0)   📖  Doks (0)   🛖  Sheds
+ 🦬  Hairy (1)   🪒  Shaving (0)   🐑  Shorn (0)   🧺  All (1)   📌  Pinned (0)   📖  Doks (0)   🛖  Sheds
 
 ◂  🦬  t0  task     p3  Pick a cache
 │ Title:       Pick a cache

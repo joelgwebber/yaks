@@ -1,0 +1,18 @@
+---
+source: src/tui/tests.rs
+expression: "draw(&app, 72, 14)"
+---
+ 🦬  Hairy (2)   🪒  Shaving (1)   🐑  Shorn (1)   🧺  All (4)   📌  Pinned (
+pinned a0
+ a0   p2 task     🦬  Root A                                           📌
+   a1 p3 task     🦬  Child A1
+
+
+
+
+
+
+
+
+
+Tab:view  j/k:move  Enter:detail  F:family  `:views  c/C:new  E:edit  X:

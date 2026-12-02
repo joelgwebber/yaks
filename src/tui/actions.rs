@@ -31,14 +31,14 @@ impl App {
     /// document (a file, an image, a directory, a commit: its link
     /// destination), else the selected yak, else the selected row (a dok, a
     /// source or session note, a starred place). `Err` says why there is
-    /// nothing to star; "nothing to star" is not worth a notification.
+    /// nothing to star; "nothing to pin" is not worth a notification.
     fn star_target(&self) -> Result<String, &'static str> {
         if let Some(pane) = &self.doc {
             return self
                 .doc_link(&pane.view)
                 .and_then(|l| crate::links::dest(&l))
                 .map(|d| self.star_key(&d))
-                .ok_or("this document has no name to star");
+                .ok_or("this document has no name to pin");
         }
         if let Some(id) = self.selected_id() {
             return Ok(id);
@@ -46,7 +46,7 @@ impl App {
         // A row's star is its key: the one name of every farm document.
         match self.selected_row().map(|item| item.key()) {
             Some(tree::Key::Dest(dest)) => Ok(self.star_key(&dest)),
-            Some(tree::Key::Shed(_) | tree::Key::Group(_)) | None => Err("nothing to star"),
+            Some(tree::Key::Shed(_) | tree::Key::Group(_)) | None => Err("nothing to pin"),
         }
     }
 
@@ -59,7 +59,7 @@ impl App {
             Err(why) => {
                 // A yak command with no yak under the cursor stays silent
                 // (the Doks tab's yak keys do nothing).
-                if why != "nothing to star" {
+                if why != "nothing to pin" {
                     self.notification = Some(why.into());
                 }
                 return;
@@ -72,9 +72,9 @@ impl App {
         }
         self.clamp_cursor();
         self.notification = Some(if was {
-            format!("unstarred {key}")
+            format!("unpinned {key}")
         } else {
-            format!("starred {key}")
+            format!("pinned {key}")
         });
     }
 

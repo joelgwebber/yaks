@@ -1,9 +1,8 @@
 ---
 source: src/tui/doks_tab.rs
-assertion_line: 1404
 expression: "draw(&app, 120, 20)"
 ---
- 🦬  Hairy (1)   🪒  Shaving (0)   🐑  Shorn (0)   🧺  All (7)   ⭐  Starred (0)   📖  Doks (6)   🛖  Sheds (…)    family: ~all
+ 🦬  Hairy (1)   🪒  Shaving (0)   🐑  Shorn (0)   🧺  All (7)   📌  Pinned (0)   📖  Doks (6)   🛖  Sheds (…)     family: ~all
 
  doks/
    howto/

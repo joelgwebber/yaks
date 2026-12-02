@@ -299,7 +299,7 @@ pub struct App {
     views: Vec<view::View>,
     /// Index into `views` of the active view.
     view: usize,
-    /// Ordered starred ids backing the built-in Starred (working-set) view.
+    /// Ordered pinned ids backing the built-in Pinned (working-set) view.
     working_set: Vec<String>,
     cursor: usize,
     focus: Focus,

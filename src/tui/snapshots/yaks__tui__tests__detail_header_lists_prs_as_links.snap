@@ -1,9 +1,8 @@
 ---
 source: src/tui/tests.rs
-assertion_line: 689
 expression: "draw(&app, 72, 24)"
 ---
- 🦬  Hairy (1)   🪒  Shaving (0)   🐑  Shorn (0)   🧺  All (1)   ⭐  Starred
+ 🦬  Hairy (1)   🪒  Shaving (0)   🐑  Shorn (0)   🧺  All (1)   📌  Pinned (
 
 ◂  🦬  c0  task     p3  Commented
 │ Title:       Commented

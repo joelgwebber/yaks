@@ -1,9 +1,8 @@
 ---
 source: src/tui/tests.rs
-assertion_line: 8444
 expression: "draw(&app, 72, 14)"
 ---
- 🦬  Hairy (2)   🪒  Shaving (0)   🐑  Shorn (0)   🧺  All (2)   ⭐  Starred
+ 🦬  Hairy (2)   🪒  Shaving (0)   🐑  Shorn (0)   🧺  All (2)   📌  Pinned (
 
 ◂ Insert tag  (1 matches)
 │ rust  2 yaks

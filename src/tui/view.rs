@@ -60,7 +60,7 @@ pub const RECENT_KEY: &str = "recent";
 /// - Inbox: yaks with a `needs`, grouped awaiting a human, then an agent,
 ///   newest change first in each. Not pinned (the tab strip is narrow).
 /// - Due: open yaks with a `due:`, soonest first. Not pinned.
-/// - Starred: the working set: yaks, documents, places, each in star order.
+/// - Pinned: the working set: yaks, documents, places, each in pin order.
 /// - Doks: doks, sources and session notes as a tree by directory, by kind
 ///   then path.
 /// - Sheds: the yaks each actor touched, grouped by actor (a header per
@@ -128,7 +128,7 @@ pub fn default_views() -> Vec<View> {
         ),
         (
             "working-set",
-            "\u{2b50} Starred",
+            "\u{1f4cc} Pinned",
             true,
             FilterSpec::default(),
             Lens::new(Scope::Starred, Flat, Sort::by(SortKey::Star)),

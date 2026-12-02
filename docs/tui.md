@@ -14,7 +14,7 @@ interchangeable.
   **Inbox** (yaks with a `needs` value, grouped: awaiting a human, then answered or
   requested and awaiting an agent), **Due** (every open yak with a `due:`, soonest first, so
   the overdue ones lead; unpinned, from the view picker, `` ` ``) and
-  **Starred** (what you starred with `*`: yaks, then doks, then other files, directories and commits, see [Starred](#starred)); you can save the current filter as a named view. The
+  **Pinned** (what you pinned with `*`: yaks, then doks, then other files, directories and commits, see [Pinned](#pinned)); you can save the current filter as a named view. The
   **Doks** tab is a tree of the farm's doks, sources and session notes by
   directory (see [Doks tab](#doks-tab)), and the **Sheds** tab groups the yaks
   by the workers (actors) who touched them, each worker's yaks a tree (see
@@ -198,7 +198,7 @@ a character).
 | `m` | Mark / unmark row (multi-select) |
 | `S` (with marks) | Bulk state transition over the marked set (shearing asks for one optional comment for the set, a plain note on each) |
 | `` ` `` / `V` | View picker / save filter as a view |
-| `*` | Star / unstar what the pane shows (any file, image, directory or commit), else the yak or the document row under the cursor, else a Starred place row (see [Starred](#starred)) |
+| `*` | Pin / unpin what the pane shows (any file, image, directory or commit), else the yak or the document row under the cursor, else a Pinned place row (see [Pinned](#pinned)); a pinned subject shows 📌 at the right end of its pane header and its list row |
 | `W` | Commit the farm (`yaks commit`; also in the detail pane). The result is the notification: `committed <sha> <message>`, `nothing to commit`, or the error |
 | `U` | Sync the farm (`yaks sync`: commit, pull, push; also in the detail pane). Shows `syncing…` while it runs (it touches the network, so the TUI waits; the interval sync does the same in the background), then the sync report's last line, or the error |
 
@@ -494,7 +494,7 @@ nothing there):
 | `E` | Edit the dok in place (also `E` in its viewer): frontmatter and body in one editor, `Ctrl-S` saves |
 | `M` | (viewer) Add a note to the dok, when its kind has a note log (a dok, a release dok): an empty editor under a `Note on <path> · <you>` header, `Ctrl-S` appends it as `yaks update <path> --note` does. Elsewhere it says the kind has no log |
 | `c` | New dok: type its path, then write its body (`C` does nothing here) |
-| `*` | Star / unstar the dok, source or session note (also `*` in its viewer) |
+| `*` | Pin / unpin the dok, source or session note (also `*` in its viewer) |
 | `y` | Copy the path, a directory's too (also `y` in its viewer with nothing selected, as a yak's pane copies its id; `v` then `y` copies lines) |
 | `Ctrl-R` | Reread the doks now |
 
@@ -1132,9 +1132,9 @@ dok list`, `yaks source list` and `yaks session list` read).
 - **The tab count** is the number of documents the list shows (doks, sources
   and session notes, not the directories) under the query and the drawer's
   search.
-- **`*` stars the dok, source or session note** (also with it open in the
-  viewer): a ⭐ ends the row and shows in the viewer's header, and the
-  **Starred** view lists it (see [Starred](#starred)).
+- **`*` pins the dok, source or session note** (also with it open in the
+  viewer): a 📌 ends the row and shows in the viewer's header, and the
+  **Pinned** view lists it (see [Pinned](#pinned)).
 - **`Enter` opens the dok** in the text viewer, next to the list (a jump:
   `o` closes it again, back on its row). Its
   frontmatter shows as field rows (`type:`, `title:`, `tags:`, ...) above the
@@ -1185,27 +1185,27 @@ dok list`, `yaks source list` and `yaks session list` read).
 
 ![yaks TUI Doks tab with a dok open](assets/tui-doks-dok.svg)
 
-## Starred
+## Pinned
 
-`*` stars **whatever the pane shows**: a text file (a dok, a source, an
+`*` pins **whatever the pane shows**: a text file (a dok, a source, an
 attachment, a file inside an attached directory, a code file), an image, a
 directory (in the directory view) or a commit (in the commit view). With nothing
-open in the pane it stars the yak under the cursor, or the document row (a dok,
-a source or a session note) on the Doks tab; on a Starred row it unstars it.
-A star is a **link destination**, the name the history and the links use
+open in the pane it pins the yak under the cursor, or the document row (a dok,
+a source or a session note) on the Doks tab; on a Pinned row it unpins it.
+A pin is a **link destination**, the name the history and the links use
 (`yaks-1a2b`, `/doks/x.md`, `t0/proj/src/a.rs`, `t0/proj/`, `code:src/a.rs@<sha>`,
 `commit:<sha>`), kept per user in `working_set.json` (a yak is its bare id). A
-file written by an older yaks (`doks/x.md`) is read as the same star, so it
+file written by an older yaks (`doks/x.md`) is read as the same pin, so it
 needs no migration.
 
-The **Starred** view lists yaks first, then documents, then every other place,
-each in the order you starred them. A yak and a document keep their own rows. Any
-other star is one generic row: an icon for its kind (📎 an attachment, 🖼 an
+The **Pinned** view lists yaks first, then documents, then every other place,
+each in the order you pinned them. A yak and a document keep their own rows. Any
+other pin is one generic row: an icon for its kind (📎 an attachment, 🖼 an
 image, 📁 a directory, 📄 a file, 🔀 a commit), the file's name, then dim where it
 lives (the yak's id and title for an attachment, the directory for a farm file,
 `code:<dir>` for a code file, `commit:` for a commit). `Enter` opens it as a
-followed link does (a jump: `o` comes back), `*` unstars it, `O` takes it out
-(its file's menu), and `/` filters the list by name. A star that no longer
+followed link does (a jump: `o` comes back), `*` unpins it, `O` takes it out
+(its file's menu), and `/` filters the list by name. A pin that no longer
 resolves (a deleted file, a gone yak or dok) is skipped; a commit or code file
 is not looked up when the list is drawn (that is a git call per row), so opening
 one that is gone says so.

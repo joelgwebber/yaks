@@ -1,9 +1,8 @@
 ---
 source: src/tui/tests.rs
-assertion_line: 4391
 expression: "draw(&app, 72, 14)"
 ---
- 🦬  Hairy (2)   🪒  Shaving (1)   🐑  Shorn (1)   🧺  All (4)   ⭐  Starred
+ 🦬  Hairy (2)   🪒  Shaving (1)   🐑  Shorn (1)   🧺  All (4)   📌  Pinned (
 → b0
 ◂  🪒  b0  task     p1  Root B shaving  not in this list
 │ Title:       Root B shaving

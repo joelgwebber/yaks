@@ -343,8 +343,12 @@ fn entry_row(
     }
     let used: usize = spans.iter().map(|sp| disp_width(&sp.content)).sum();
     // A starred dok ends in the star the yak rows show (two cells and a space).
-    let star = if starred { " \u{2b50}" } else { "" };
-    let room = (width as usize).saturating_sub(used + disp_width(star));
+    let star = if starred {
+        format!(" {}", super::render::PIN)
+    } else {
+        String::new()
+    };
+    let room = (width as usize).saturating_sub(used + disp_width(&star));
     spans.push(Span::styled(pad(e.shown_path(), room), dim()));
     if starred {
         spans.push(Span::raw(star));
@@ -365,8 +369,8 @@ pub(crate) fn place_item(label: &super::actions::PlaceLabel, width: u16) -> List
         Span::raw("  "),
     ];
     let used: usize = spans.iter().map(|sp| disp_width(&sp.content)).sum();
-    let star = " \u{2b50}";
-    let room = (width as usize).saturating_sub(used + disp_width(star));
+    let star = format!(" {}", super::render::PIN);
+    let room = (width as usize).saturating_sub(used + disp_width(&star));
     spans.push(Span::styled(pad(&label.whence, room), dim()));
     spans.push(Span::raw(star));
     ListItem::new(Line::from(spans))
@@ -1298,7 +1302,7 @@ mod tests {
         assert!(app.is_starred("doks/howto/release.md"));
         assert_eq!(
             app.notification.as_deref(),
-            Some("starred /doks/howto/release.md")
+            Some("pinned /doks/howto/release.md")
         );
         // Yaks first, then doks: star the yak after the dok.
         let doks = app.view;
@@ -1344,7 +1348,7 @@ mod tests {
         press(&mut app, "*");
         let session = app.selected_doc().unwrap().path.clone();
         assert_eq!(app.working_set, [format!("/{session}")]);
-        assert_eq!(app.notification, Some(format!("starred /{session}")));
+        assert_eq!(app.notification, Some(format!("pinned /{session}")));
         cursor_to_doc(&mut app, "sources/2026-10-22-1a2b3c4d.md");
         assert_eq!(app.selected_doc().unwrap().group, DocGroup::Source);
         press(&mut app, "*");

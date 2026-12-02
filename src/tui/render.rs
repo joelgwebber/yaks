@@ -149,7 +149,7 @@ fn render_keys_popup(app: &App, frame: &mut Frame, mid: Rect) {
             tree::RowKind::Yak => " · yak rows",
             tree::RowKind::Doc => " · document rows",
             tree::RowKind::Shed => " · shed rows",
-            tree::RowKind::Place => " · starred place rows",
+            tree::RowKind::Place => " · pinned place rows",
         },
         _ => "",
     };
@@ -1095,8 +1095,8 @@ pub(crate) fn list_item<'a>(
             right_plain.push(' ');
             right_spans.push(Span::raw(" "));
         }
-        right_plain.push('\u{2b50}');
-        right_spans.push(Span::raw("\u{2b50}"));
+        right_plain.push_str(PIN);
+        right_spans.push(Span::raw(PIN));
     }
     if !badge.is_empty() {
         right_plain.push_str(&badge);
@@ -1187,6 +1187,11 @@ pub(crate) struct PaneHeader {
     pub not_listed: bool,
 }
 
+/// The pinned marker: the Pinned tab's icon, the row badge and the pane
+/// header's mark. The one definition; each surface that marks a pinned subject
+/// uses it.
+pub(crate) const PIN: &str = "\u{1f4cc}";
+
 /// The header for yak `task`: status emoji, id, type, priority, title.
 pub(crate) fn yak_header(task: &Task, starred: bool) -> PaneHeader {
     PaneHeader {
@@ -1240,7 +1245,11 @@ pub(crate) fn pane_header(h: &PaneHeader, width: u16) -> Line<'static> {
     let bg = toque::theme::band();
     let band = Style::new().bg(bg);
     let w = width as usize;
-    let star = if h.starred { " \u{2b50}" } else { "" };
+    let star = if h.starred {
+        format!(" {PIN}")
+    } else {
+        String::new()
+    };
     let note = if h.not_listed {
         "  not in this list"
     } else {
@@ -1259,7 +1268,7 @@ pub(crate) fn pane_header(h: &PaneHeader, width: u16) -> Line<'static> {
             .map(|s| Span::styled(s.content.clone(), s.style.bg(bg))),
     );
     let used: usize = spans.iter().map(|s| disp_width(&s.content)).sum();
-    let right_w = disp_width(star) + disp_width(note);
+    let right_w = disp_width(&star) + disp_width(note);
     if let Some(title) = &h.title {
         let title = truncate_disp(title, w.saturating_sub(used + right_w));
         spans.push(Span::styled(title, band.add_modifier(Modifier::BOLD)));
@@ -1268,7 +1277,7 @@ pub(crate) fn pane_header(h: &PaneHeader, width: u16) -> Line<'static> {
         spans.push(Span::styled(note, band.fg(Color::DarkGray)));
     }
     let used: usize = spans.iter().map(|s| disp_width(&s.content)).sum();
-    let pad = w.saturating_sub(used + disp_width(star));
+    let pad = w.saturating_sub(used + disp_width(&star));
     if pad > 0 {
         spans.push(Span::styled(" ".repeat(pad), band));
     }

@@ -1,9 +1,8 @@
 ---
 source: src/tui/sheds_tab.rs
-assertion_line: 1057
 expression: "draw(&app, 120, 22)"
 ---
- 🦬  Hairy (1)   🪒  Shaving (4)   🐑  Shorn (3)   🧺  All (9)   ⭐  Starred (0)   📖  Doks (0)   🛖  Sheds (4)
+ 🦬  Hairy (1)   🪒  Shaving (4)   🐑  Shorn (3)   🧺  All (9)   📌  Pinned (0)   📖  Doks (0)   🛖  Sheds (4)
 family: remaining
 ⏳  tex-1                     active 14m ago      shaving: mem-7aba
      mem-7aba   p2 task     🪒  Add open-source textures                                                          shaving
