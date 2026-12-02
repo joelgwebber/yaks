@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1112" height="596" viewBox="0 0 1112 596" font-family="ui-monospace,'SF Mono','DejaVu Sans Mono',Menlo,Consolas,monospace" font-size="14">
+<style>
+text{white-space:pre}
+.b0{fill:#c5c8c6}
+.b1{fill:#3a3a3a}
+.s0{fill-opacity:.6}
+.s1{fill:#1d1f21;font-weight:bold}
+.s2{fill:#8abeb7}
+.s3{font-weight:bold}
+.s4{fill:#81a2be}
+.s5{fill:#b294bb}
+.s6{fill:#b294bb;fill-opacity:.6}
+.s7{fill:#b5bd68}
+.s8{fill:#f0c674}
+.s9{fill:#cc6666;font-weight:bold}
+.s10{fill:#969896}
+</style>
+<rect x="0" y="0" width="1112" height="596" rx="8" fill="#1d1f21"/>
+<rect class="b0" x="413.2" y="10.0" width="17.3" height="18.0"/>
+<rect class="b0" x="438.4" y="10.0" width="84.5" height="18.0"/>
+<rect class="b1" x="10.0" y="46.0" width="336.5" height="18.0"/>
+<rect class="b1" x="354.4" y="46.0" width="748.1" height="18.0"/>
+<g fill="#c5c8c6">
+<text xml:space="preserve" y="23.5"><tspan x="10.0" class="s0"> 🦬</tspan><tspan x="35.2" class="s0"> Hairy (5)</tspan><tspan x="136.0" class="s0"> 🪒</tspan><tspan x="161.2" class="s0"> Shaving (0)</tspan><tspan x="278.8" class="s0"> 🐑</tspan><tspan x="304.0" class="s0"> Shorn (16)</tspan><tspan x="413.2" class="s1"> 🧺</tspan><tspan x="438.4" class="s1"> All (40)</tspan><tspan x="530.8" class="s0"> ⭐</tspan><tspan x="556.0" class="s0"> Starred (0)</tspan><tspan x="673.6" class="s0"> 📖</tspan><tspan x="698.8" class="s0"> Doks (19)</tspan><tspan x="799.6" class="s0"> 🛖</tspan><tspan x="824.8" class="s0"> Sheds (4)</tspan><tspan x="934.0" class="s2">/&quot;changelog&quot; · 40 in</tspan></text>
+<text xml:space="preserve" y="59.5"><tspan x="18.4">yaks-3b08</tspan><tspan x="236.8" class="s3">p1</tspan><tspan x="262.0">bug      🐑</tspan><tspan x="371.2">Path-form yak links are invisible to refs, backrefs and rename; rewriters …</tspan><tspan x="1009.6" class="s0">#links #cli</tspan></text>
+<text xml:space="preserve" y="77.5"><tspan x="18.4" class="s4">yaks-045c</tspan><tspan x="236.8" class="s5">p2</tspan><tspan x="262.0" class="s2">feature</tspan><tspan x="337.6">🐑</tspan><tspan x="371.2">yaks release changes: compute a release's yaks from its commit rang…</tspan><tspan x="950.8" class="s6">#cli #release #git</tspan></text>
+<text xml:space="preserve" y="95.5"><tspan x="18.4" class="s4">yaks-64c4</tspan><tspan x="236.8" class="s7">p4</tspan><tspan x="262.0" class="s2">idea</tspan><tspan x="337.6">🦬</tspan><tspan x="371.2">Yak archaeology: fast retrieval of past reasoning &amp; provenance stitching</tspan><tspan x="1001.2" class="s6">#cli #search</tspan></text>
+<text xml:space="preserve" y="113.5"><tspan x="18.4" class="s4">yaks-3479</tspan><tspan x="236.8" class="s8">p3</tspan><tspan x="262.0" class="s2">task</tspan><tspan x="337.6">🐑</tspan><tspan x="371.2">Release v0.0.13</tspan><tspan x="1034.8" class="s6">#release</tspan></text>
+<text xml:space="preserve" y="131.5"><tspan x="18.4" class="s4">yaks-3696</tspan><tspan x="236.8" class="s8">p3</tspan><tspan x="262.0" class="s2">task</tspan><tspan x="337.6">🐑</tspan><tspan x="371.2">Backfill release doks for v0.0.1 to v0.0.40, best effort</tspan><tspan x="934.0" class="s6">#release #doks #meta</tspan></text>
+<text xml:space="preserve" y="149.5"><tspan x="18.4" class="s4">yaks-7278</tspan><tspan x="236.8" class="s8">p3</tspan><tspan x="262.0" class="s2">feature</tspan><tspan x="337.6">🐑</tspan><tspan x="371.2">CHANGELOG.md projection: yaks release changelog, per branch, farm links …</tspan><tspan x="992.8" class="s6">#cli #release</tspan></text>
+<text xml:space="preserve" y="167.5"><tspan x="18.4" class="s4">yaks-a4d8</tspan><tspan x="236.8" class="s8">p3</tspan><tspan x="262.0" class="s2">feature</tspan><tspan x="337.6">🐑</tspan><tspan x="371.2">Yaks changelog</tspan></text>
+<text xml:space="preserve" y="185.5"><tspan x="18.4" class="s4">yaks-b6e3</tspan><tspan x="236.8" class="s8">p3</tspan><tspan x="262.0" class="s2">bug</tspan><tspan x="337.6">🦬</tspan><tspan x="371.2">session note: report every missing required section at once, not one per run</tspan><tspan x="1018.0" class="s6">#cli #doks</tspan></text>
+<text xml:space="preserve" y="203.5"><tspan x="18.4" class="s4">yaks-bcb8</tspan><tspan x="236.8" class="s5">p2</tspan><tspan x="262.0" class="s2">feature</tspan><tspan x="337.6">🐑</tspan><tspan x="371.2">Change lines: yaks shorn --change/--no-change, a kind: change note per yak</tspan><tspan x="1001.2" class="s6">#cli #skills</tspan></text>
+<text xml:space="preserve" y="221.5"><tspan x="18.4" class="s4">yaks-bda5</tspan><tspan x="236.8" class="s8">p3</tspan><tspan x="262.0" class="s2">feature</tspan><tspan x="337.6">🦬</tspan><tspan x="371.2">What came of a dok: refs --incoming with each yak's status, closing…</tspan><tspan x="950.8" class="s6">#cli #doks #search</tspan></text>
+<text xml:space="preserve" y="239.5"><tspan x="18.4" class="s4">yaks-bdfb</tspan><tspan x="236.8" class="s8">p3</tspan><tspan x="262.0" class="s2">feature</tspan><tspan x="337.6">🐑</tspan><tspan x="371.2">Extend &quot;Due&quot; view to show yaks that will regrow in the future</tspan><tspan x="1068.4" class="s6">#tui</tspan></text>
+<text xml:space="preserve" y="257.5"><tspan x="18.4" class="s4">yaks-bfb2</tspan><tspan x="236.8" class="s8">p3</tspan><tspan x="262.0" class="s2">task</tspan><tspan x="337.6">🐑</tspan><tspan x="371.2">release changelog: one web_url costs ~12 git calls; cache per-ru…</tspan><tspan x="925.6" class="s6">#perf #release #links</tspan></text>
+<text xml:space="preserve" y="275.5"><tspan x="18.4" class="s4">yaks-c019</tspan><tspan x="236.8" class="s5">p2</tspan><tspan x="262.0" class="s2">chore</tspan><tspan x="337.6">🐑</tspan><tspan x="371.2">Fix /doks/releases/v0.0.41.md's hero image: drop the @sha pin</tspan><tspan x="967.6" class="s6">#release #images</tspan></text>
+<text xml:space="preserve" y="293.5"><tspan x="18.4" class="s4">yaks-c059</tspan><tspan x="236.8" class="s7">p4</tspan><tspan x="262.0" class="s2">idea</tspan><tspan x="337.6">🦬</tspan><tspan x="371.2">Deferred with no yak: list design-dok lines that defer something and lin…</tspan><tspan x="992.8" class="s6">#doks #search</tspan></text>
+<text xml:space="preserve" y="311.5"><tspan x="18.4" class="s4">yaks-c708</tspan><tspan x="236.8" class="s5">p2</tspan><tspan x="262.0" class="s2">feature</tspan><tspan x="337.6">🐑</tspan><tspan x="371.2">Release doks: yaks release dok &lt;tag&gt; writes doks/releases/&lt;tag&gt;.md…</tspan><tspan x="942.4" class="s6">#cli #doks #release</tspan></text>
+<text xml:space="preserve" y="329.5"><tspan x="18.4" class="s4">yaks-c955</tspan><tspan x="236.8" class="s5">p2</tspan><tspan x="262.0" class="s2">bug</tspan><tspan x="337.6">🐑</tspan><tspan x="371.2">@rev links read LFS files: smudge the pointer so a pinned image sh…</tspan><tspan x="942.4" class="s6">#links #images #git</tspan></text>
+<text xml:space="preserve" y="347.5"><tspan x="18.4" class="s4">yaks-cc40</tspan><tspan x="236.8" class="s5">p2</tspan><tspan x="262.0" class="s2">task</tspan><tspan x="337.6">🐑</tspan><tspan x="371.2">Rename wiki pages to doks: the whole thing, one pass (schema 7)</tspan><tspan x="976.0" class="s6">#cli #tui #doks</tspan></text>
+<text xml:space="preserve" y="365.5"><tspan x="18.4" class="s4">yaks-d3df</tspan><tspan x="236.8" class="s9">p1</tspan><tspan x="262.0" class="s2">task</tspan><tspan x="337.6">🐑</tspan><tspan x="371.2">Cut v0.0.41</tspan><tspan x="1034.8" class="s6">#release</tspan></text>
+<text xml:space="preserve" y="383.5"><tspan x="18.4" class="s4">yaks-d19c</tspan><tspan x="236.8" class="s8">p3</tspan><tspan x="262.0" class="s2">task</tspan><tspan x="337.6">🐑</tspan><tspan x="371.2">source add: --text for converted text; no temp paths in provenance; HTML is…</tspan><tspan x="1018.0" class="s6">#cli #doks</tspan></text>
+<text xml:space="preserve" y="401.5"><tspan x="18.4" class="s4">yaks-e387</tspan><tspan x="236.8" class="s5">p2</tspan><tspan x="262.0" class="s2">task</tspan><tspan x="337.6">🐑</tspan><tspan x="371.2">Images and links resolve the same in the TUI and on GitHub</tspan><tspan x="942.4" class="s6">#links #images #tui</tspan></text>
+<text xml:space="preserve" y="419.5"><tspan x="18.4" class="s4">yaks-efd2</tspan><tspan x="236.8" class="s8">p3</tspan><tspan x="262.0" class="s2">bug</tspan><tspan x="337.6">🦬</tspan><tspan x="371.2">release changelog: a rerun shifts old release dates by a day and repins old images</tspan><tspan x="1068.4" class="s6">#cli</tspan></text>
+<text xml:space="preserve" y="437.5"><tspan x="18.4" class="s4">design/changelog</tspan><tspan x="236.8" class="s2">topic</tspan><tspan x="371.2">Changelog: release notes that read breadth-first into the …</tspan><tspan x="875.2" class="s6">#design #release #changelog</tspan></text>
+<text xml:space="preserve" y="455.5"><tspan x="18.4" class="s4">releases/v0.0.13</tspan><tspan x="236.8" class="s2">release</tspan><tspan x="371.2">yaks v0.0.13</tspan></text>
+<text xml:space="preserve" y="473.5"><tspan x="18.4" class="s4">releases/v0.0.41</tspan><tspan x="236.8" class="s2">release</tspan><tspan x="371.2">yaks v0.0.41</tspan></text>
+<text xml:space="preserve" y="491.5"><tspan x="18.4" class="s4">releases/v0.0.42</tspan><tspan x="236.8" class="s2">release</tspan><tspan x="371.2">yaks v0.0.42</tspan></text>
+<text xml:space="preserve" y="509.5"><tspan x="18.4" class="s4">research/age…and-t3-code</tspan><tspan x="236.8" class="s2">topic</tspan><tspan x="371.2">Agent harnesses: Amp, T3 Code, and two views of how people work with …</tspan><tspan x="967.6" class="s6">#research #agent</tspan></text>
+<text xml:space="preserve" y="527.5"><tspan x="18.4" class="s4">research/changelogs</tspan><tspan x="236.8" class="s2">topic</tspan><tspan x="371.2">Changelogs: how existing tools do it, and what yaks can …</tspan><tspan x="858.4" class="s6">#research #changelog #release</tspan></text>
+<text xml:space="preserve" y="545.5"><tspan x="18.4" class="s4">research/spe…-the-course</tspan><tspan x="236.8" class="s2">topic</tspan><tspan x="371.2">Spec-driven development: YASS and the DeepLearning.AI course</tspan><tspan x="900.4" class="s6">#research #design #agent</tspan></text>
+<text xml:space="preserve" y="563.5"><tspan x="18.4" class="s4">geminis-summ…development</tspan><tspan x="236.8" class="s5">source</tspan><tspan x="371.2">Gemini's summary of the Spec-Driven Development course video (via Joel)</tspan></text>
+<text xml:space="preserve" y="581.5"><tspan x="10.0" class="s10">Tab:view  j/k:move  Enter:detail  F:family  `:views  c/C:new  E:edit  X:del  S:state  D:dep  f:filter  Esc:clear  ?:help</tspan></text>
+</g>
+</svg>

@@ -166,3 +166,5 @@ Decision: the TUI's key and meta column widths come from the view's rows before 
 - The cap is `columns::KEY_W` (24), passed as a parameter, so a setting can widen it later.
 
 ![all-mixed](yaks-60ad/all-mixed.png "All with /changelog: yaks and doks in one column layout, key column fixed at 24 (after)")
+
+![all-mixed](yaks-60ad/all-mixed.svg "All mixing yaks and doks (SVG)")
