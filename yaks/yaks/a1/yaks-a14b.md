@@ -87,3 +87,5 @@ Start (pin-1).
 - yak file: `/Users/joel/.local/share/yaks/farms/yaks-539d3edb/yaks/yaks/a1/yaks-a14b.md`
 - top-level: `/Users/joel/src/yaks/.delta/worktrees/py8t5n1z2epr/yaks`
 - base commit: `213180052fcdd176ef44bcb7785d0c6300d0451e`
+
+![pin-tab](yaks-a14b/pin-tab.png "Pinned tab (130x32): tab bar 📌 Pinned (1), one pinned yak, row ends in 📌")
