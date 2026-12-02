@@ -1,7 +1,7 @@
 ---
 id: yaks-a14b
 title: Change "starred" to "pinned"
-status: shaving
+status: shorn
 type: task
 priority: 3
 created: '2026-11-13T15:58:10Z'
@@ -136,3 +136,15 @@ Summary (pin-1): the Starred view is now Pinned.
 - After the PASS I changed only three doc comments (`tui.rs`, `view.rs`) and one test comment (`tests.rs`), then re-ran `cargo build --release`, `cargo fmt --check` and the pinned tests.
 - Test: `a_pinned_yaks_pane_header_shows_the_marker`. Frames attached (Pinned tab, pinned yak's pane).
 - Snapshots changed: `pinned_marker_and_tab_bar` (renamed), every tab-bar `.snap` in `src/tui/snapshots/`, `tests/snapshots/cli__headless_session.snap`; `docs/assets/*.svg` and `session.txt` regenerated.
+
+#### 2026-12-02T21:56:36Z
+
+*pin-1 · kind: move · from: shaving · to: shorn · thread: ksQQBZrtk39kTSCys8m9fFvH2ZLOAJLjZpIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: shaving -> shorn
+
+#### 2026-12-02T21:56:36Z
+
+*pin-1 · kind: change*
+
+The Starred view is now Pinned: 📌 tab icon and row badge, `*` help and notifications say pin/unpin; the stored view key and saved views files are unchanged
