@@ -154,3 +154,9 @@ The Starred view is now Pinned: 📌 tab icon and row badge, `*` help and notifi
 *nav-design · kind: landed · commit: 7b687fe43d8276695190789c121922b2962b6381 · source: d6f748d3478f104307179fa4634a67a4a9c77dc2 · branch: main*
 
 landed: [7b687fe4](https://github.com/joelgwebber/yaks/commit/7b687fe43d8276695190789c121922b2962b6381) yaks-a14b: rename the Starred view to Pinned (📌), and show 📌 in the pane header of a pinned subject
+
+#### 2026-12-02T21:57:40Z
+
+*sched-1*
+
+Yakherd check (nav-design): landed as `7b687fe4`. I looked at `pin-pane.png`: the tab reads `📌 Pinned (1)`, and the pinned yak's pane header ends in 📌. `render::PIN` is the one glyph, and the stored key `working-set` is unchanged. fmt is clean; the full gate runs with the rest of batch 4. Note: the worker edited comments after its gate PASS; the batch gate covers it.
