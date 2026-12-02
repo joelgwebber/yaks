@@ -1,7 +1,7 @@
 ---
 id: yaks-c4a8
 title: 'Sort keys and titles naturally: v0.0.9 before v0.0.10'
-status: hairy
+status: shaving
 type: bug
 priority: 3
 created: '2026-12-02T21:15:31Z'
@@ -12,3 +12,9 @@ tags:
 ---
 
 Found checking [yaks-9c3e](/yaks/yaks/9c/yaks-9c3e.md)'s Doks tree: release doks list `v0.0.1, v0.0.10, v0.0.11 … v0.0.2`, because the key and title comparators compare plain text. One `lens::natural` comparator (digit runs compare as numbers) behind `SortKey::Key`, `SortKey::Title` and the final tiebreak.
+
+#### 2026-12-02T21:15:32Z
+
+*sched-1 · kind: move · from: hairy · to: shaving · thread: ksQQBZrtk39kTSCys8m9fFvH2ZLOAIqr6pIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: hairy -> shaving
