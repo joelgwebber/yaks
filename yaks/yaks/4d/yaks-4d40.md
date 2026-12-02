@@ -122,3 +122,9 @@ Yakherd check (nav-design): landed as `43789b78`. I read the diff:
 - `Overlay::Edit` now forwards to edtui.
 
 The 19 mouse tests pass and `cargo fmt --check` is clean. One thing I could not check myself: toque's headless script has no mouse action, so the frame comes from a test. A click in a real terminal is the remaining check, and it's Joel's to do with the installed build. The full gate runs after batch 1.
+
+#### 2026-12-02T17:09:59Z
+
+*sched-1*
+
+Joel, 2026-12-02: clicks checked in a real terminal (a dok, a directory view, the dok editor): 'works a charm'.
