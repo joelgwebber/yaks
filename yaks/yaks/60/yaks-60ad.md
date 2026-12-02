@@ -155,3 +155,12 @@ Decision: display keys by kind.
 *rows-1*
 
 Progress (rows-1): library column model `src/columns.rs` written with its tests; the CLI is on it (`list`, `list --kind`, `search`, `next`, `tangled`, `inbox`, `rollup`, `tick`, `--tree/--group`, `dok list`, `dok query`); `fmt_row`, `fmt_plain_row`, `recur::due_mark` and the inline/document row formats deleted. Next: the TUI renderer `src/tui/row.rs`.
+
+#### 2026-12-02T23:20:15Z
+
+*rows-1*
+
+Decision: the TUI's key and meta column widths come from the view's rows before collapsing, computed with the memoized rows (one more field on `memo::RowsCache`), so collapsing or expanding a subtree never moves the columns, and a frame costs no extra row build.
+
+- Rejected: widths from the visible rows (the old yak rule: a collapse moved every title); a second `view_rows` per frame (a full row build, 1.5-3.5 ms on this farm per `memo`'s notes).
+- The cap is `columns::KEY_W` (24), passed as a parameter, so a setting can widen it later.
