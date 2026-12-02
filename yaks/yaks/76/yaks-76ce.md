@@ -104,3 +104,14 @@ Yes, please. We're likely going to have to keep adding changes to edtui for a wh
 picked up
 
 Joel said yes: publishing 2b40e6f to the fork's yaks-integration, then cargo update -p edtui and the repro test in yaks (nav-design).
+
+#### 2026-12-02T15:23:05Z
+
+*sched-1*
+
+Published with Joel's OK (nav-design): the fork's `yaks-integration` fast-forwarded `c49afd9..2b40e6f`. In yaks, commit `yaks-76ce: bump edtui ...`:
+
+- `cargo update -p edtui` (the lock also prunes `windows-sys 0.60` entries nothing referenced);
+- `edtui-1`'s repro test as `tui::editor::search_after_edit_repro`, which passes against the published fork.
+
+It lands on `main` with the batch-2 gate.
