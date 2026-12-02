@@ -1,7 +1,7 @@
 ---
 id: yaks-abdc
 title: Reconsider design for moving among tabs while in detail mode
-status: hairy
+status: shaving
 type: idea
 priority: 3
 created: '2026-11-14T16:12:26Z'
@@ -46,3 +46,9 @@ Strong +1 to (1). That feels clearer and actively more useful to me.
 picked up
 
 Option 1 agreed; recorded in the navigation design section 6, ready to build.
+
+#### 2026-12-02T17:11:02Z
+
+*sched-1 · kind: move · from: hairy · to: shaving · thread: ksQQBZrtk39kTSCys8m9fFvH2ZLOAIqr6pIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: hairy -> shaving
