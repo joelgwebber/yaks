@@ -83,3 +83,5 @@ Progress 18:5xZ: TUI side done and `cargo test --bin yaks tui::` green (752 pass
 CLI next.
 
 ![doks](yaks-9c3e/doks.png "Doks as a tree by directory: directory rows (blue), documents under them, opens on the first document (scratch farm copy, own release binary, tui --headless 130x30)")
+
+![doks](yaks-9c3e/doks.svg "The Doks tree frame as SVG")
