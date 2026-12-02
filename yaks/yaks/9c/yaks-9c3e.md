@@ -81,3 +81,5 @@ Progress 18:5xZ: TUI side done and `cargo test --bin yaks tui::` green (752 pass
 - Deleted: `tree::build_with`/`best_match`/`family_descendants`/`flatten`, `shed_rows_under`, `Row::shed`/`shed_yak`, `doks_rows`/`doks_rows_under`, the two cursor restores (one `keeping_cursor`).
 
 CLI next.
+
+![doks](yaks-9c3e/doks.png "Doks as a tree by directory: directory rows (blue), documents under them, opens on the first document (scratch farm copy, own release binary, tui --headless 130x30)")
