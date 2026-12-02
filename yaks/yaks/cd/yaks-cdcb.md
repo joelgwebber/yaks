@@ -209,3 +209,9 @@ Batch 3 (yakherd `nav-design`), base `477857b8` (Joel's `origin/main`, which add
 Joel tested batches 1 and 2 locally (2026-12-02): "looking good". Clicks work in a real terminal, and the new `list` order is fine. The release waits.
 
 [yaks-a14b](/yaks/yaks/a1/yaks-a14b.md) (Pinned) has an open ask: "pinned" already means a tabbed view and a commit-pinned link.
+
+#### 2026-12-02T21:00:04Z
+
+*sched-1*
+
+Batch 3 landed on `main` (`477857b8..8fc771d7`, which also carries [yaks-06b1](/yaks/yaks/06/yaks-06b1.md)'s `mv` fix) and is installed. [yaks-abdc](/yaks/yaks/ab/yaks-abdc.md) (`tabs-1`, sonnet) landed as `a7b397cc`; [yaks-9c3e](/yaks/yaks/9c/yaks-9c3e.md) (`arrange-1`, opus) as `8fc771d7`. Full gate 1866 passed, 0 failed. Lines in batch 3 outside tests: +779 net (generic tree, group and CLI arrangement code). The old tree builder, the Sheds focus rule, cursor restore and the flat Doks path are deleted.
