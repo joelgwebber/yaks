@@ -59,3 +59,13 @@ Start: Wed Dec  2 17:11:29 UTC 2026
 
 - yak file: /Users/joel/.local/share/yaks/farms/yaks-539d3edb/yaks/yaks/9c/yaks-9c3e.md
 - checkout: /Users/joel/src/yaks/.delta/worktrees/e7kebj0nv75k/yaks (base 477857b8)
+
+#### 2026-12-02T18:07:49Z
+
+*arrange-1*
+
+Plan (read the claim, the parent, yaks-41de's decisions, yaks-0fa8, navigation.md §2, §3, §7).
+
+- `src/lens.rs`: one generic tree, `Forest` (nodes by parent index; `arrange(focus, finished, family, sort, facts)` returns placed rows: matches, ancestors as context, family-scoped descendants, siblings by the sort, subtrees by best descendant). It replaces `tree.rs`'s yak-only `build_with`, `best_match`, `family_descendants`, `flatten`. `Arrange::{Flat, Tree, Group(GroupBy, Inner)}`, `GroupBy::{Needs, Actor, Field(key)}` with a header provider; `lens::group` puts a multi-valued item under each value. `Lens` gains `family` (the view's default).
+- TUI: `view_rows` is one Flat/Tree/Group path over scoped items. Doks = `Tree` by directory (`Item::Dir` rows, collapsible, Enter opens the directory view). Sheds = `Group(actor, Tree)`, family lone by default, empty sheds hidden. One cursor keeper (by row key under its group) replaces the three restores; one count.
+- CLI: `--tree`, `--family`, `--group <field>` on `list` and `search` through the same `Forest`/`group`.
