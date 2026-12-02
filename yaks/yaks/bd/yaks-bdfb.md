@@ -36,3 +36,14 @@ Scope:
 Out of scope: row layout (`rows-1`; use the existing row and add only the regrow marker); keymap; the Pinned rename; widening.
 
 Evidence: tests (a shorn weekly yak appears at its next date, a shorn yak without `every:` does not, an open one stays as is); a frame of Due with a dimmed regrowing yak (attach); `list --due` output on a scratch farm; `docs/tui.md`, `docs/cli.md` and the scheduling skill's mention of Due; gate; fmt.
+
+#### 2026-12-02T21:18:47Z
+
+*due-1*
+
+Start (due-1).
+
+- date: Wed Dec  2 21:18:44 UTC 2026
+- yak path: `/Users/joel/.local/share/yaks/farms/yaks-539d3edb/yaks/yaks/bd/yaks-bdfb.md`
+- top-level: `/Users/joel/src/yaks/.delta/worktrees/xcknqempjg3z/yaks`
+- base commit: `213180052fcdd176ef44bcb7785d0c6300d0451e` (main)
