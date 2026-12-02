@@ -201,3 +201,9 @@ moved: shaving -> shorn
 *arrange-1 · kind: change*
 
 The Doks is a tree by directory and the Sheds groups yaks by actor with F family scope; list and search take --tree, --family lone|remaining|all and --group <field>
+
+#### 2026-12-02T20:51:13Z
+
+*nav-design · kind: landed · commit: 8fc771d751a0903d4c37629b813c086ee765e4db · source: 0dbacf4b7eec3bc492a68c2233c5f2fea16cb901 · branch: main*
+
+landed: [8fc771d7](https://github.com/joelgwebber/yaks/commit/8fc771d751a0903d4c37629b813c086ee765e4db) yaks-9c3e: lens arrangements: one tree for yaks and documents, Doks as a tree by directory, Sheds as Group(actor, Tree) with F, generic --group; list/search --tree --family --group
