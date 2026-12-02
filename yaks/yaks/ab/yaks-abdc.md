@@ -52,3 +52,22 @@ Option 1 agreed; recorded in the navigation design section 6, ready to build.
 *sched-1 · kind: move · from: hairy · to: shaving · thread: ksQQBZrtk39kTSCys8m9fFvH2ZLOAIqr6pIBxBCA0aLJyrhJPreUvVwLftHG*
 
 moved: hairy -> shaving
+
+#### 2026-12-02T17:11:03Z
+
+*sched-1*
+
+Claim (yakherd `nav-design`), batch 3. Owner: worker `tabs-1` (claude-sonnet-5-5), base `477857b8`. Joel chose option 1 (2026-12-01T12:14Z).
+
+Scope (`src/tui/viewmodel.rs` `switch_tab` and `show_selected_row_in_pane`, plus tab-strip rendering in `render.rs`):
+
+- With the pane open, `}`/`{` go to the next or previous pinned view whose rows contain the pane's subject (`tree::Key`), put the cursor on it there, and leave the pane as it is.
+- Views without the subject are skipped, and drawn dimmed in the tab strip while the pane is open.
+- If no other view holds it, a notification says so and nothing moves.
+- With the list focused, `}`/`{`/Tab behave as today.
+- Use the memoised `view_rows` per view, which [yaks-3ac6](/yaks/yaks/3a/yaks-3ac6.md) added for counts, so the "does it hold this key" test is cheap.
+- It stays one history jump.
+
+Out of scope: everything `arrange-1` owns (`lens.rs`, `view.rs`, `view_rows` and the builders in `viewmodel.rs`, `sheds_tab.rs`, `doks_tab.rs`, `tree.rs`). Touch only `switch_tab`, `show_selected_row_in_pane`, the tab-strip code and the help lines (`VIEW_PANE_NEXT`/`VIEW_PANE_PREV` in `keymap.rs`).
+
+Evidence: tests (skip to the next view holding a yak; a dok; none holds it; list focus unchanged); a frame with the pane open and the tabs dimmed (attach); `docs/tui.md`; gate; fmt.
