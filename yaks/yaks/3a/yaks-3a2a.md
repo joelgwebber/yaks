@@ -23,3 +23,9 @@ Moved under [yaks-cdcb](/yaks/yaks/cd/yaks-cdcb.md) by the [navigation design](/
 *sched-1 · kind: move · from: hairy · to: shaving · thread: ksQQBZrtk39kTSCys8m9fFvH2ZLOAIqr6pIBxBCA0aLJyrhJPreUvVwLftHG*
 
 moved: hairy -> shaving
+
+#### 2026-12-02T21:17:17Z
+
+*sched-1*
+
+Claim: covered by `pin-1` under [yaks-a14b](/yaks/yaks/a1/yaks-a14b.md) (batch 4).
