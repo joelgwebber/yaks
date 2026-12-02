@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1112" height="596" viewBox="0 0 1112 596" font-family="ui-monospace,'SF Mono','DejaVu Sans Mono',Menlo,Consolas,monospace" font-size="14">
+<style>
+text{white-space:pre}
+.b0{fill:#c5c8c6}
+.b1{fill:#3a3a3a}
+.s0{fill-opacity:.6}
+.s1{fill:#1d1f21;font-weight:bold}
+.s2{fill:#cc6666}
+.s3{fill:#81a2be;font-weight:bold;fill-opacity:.6}
+.s4{fill:#81a2be}
+.s5{fill:#8abeb7}
+.s6{fill:#b294bb;fill-opacity:.6}
+.s7{fill:#969896}
+</style>
+<rect x="0" y="0" width="1112" height="596" rx="8" fill="#1d1f21"/>
+<rect class="b0" x="707.2" y="10.0" width="17.3" height="18.0"/>
+<rect class="b0" x="732.4" y="10.0" width="101.3" height="18.0"/>
+<rect class="b1" x="10.0" y="82.0" width="1092.5" height="18.0"/>
+<g fill="#c5c8c6">
+<text xml:space="preserve" y="23.5"><tspan x="10.0" class="s0"> 🦬</tspan><tspan x="35.2" class="s0"> Hairy (93)</tspan><tspan x="144.4" class="s0"> 🪒</tspan><tspan x="169.6" class="s0"> Shaving (9)</tspan><tspan x="287.2" class="s0"> 🐑</tspan><tspan x="312.4" class="s0"> Shorn (745)</tspan><tspan x="430.0" class="s0"> 🧺</tspan><tspan x="455.2" class="s0"> All (999+)</tspan><tspan x="564.4" class="s0"> ⭐</tspan><tspan x="589.6" class="s0"> Starred (0)</tspan><tspan x="707.2" class="s1"> 📖</tspan><tspan x="732.4" class="s1"> Doks (134)</tspan><tspan x="841.6" class="s0"> 🛖</tspan><tspan x="866.8" class="s0"> Sheds (10)</tspan><tspan x="1001.2" class="s2">⏰</tspan><tspan x="1026.4" class="s2">4 overdue</tspan></text>
+<text xml:space="preserve" y="59.5"><tspan x="18.4" class="s3">doks/</tspan></text>
+<text xml:space="preserve" y="77.5"><tspan x="35.2" class="s3">design/</tspan></text>
+<text xml:space="preserve" y="95.5"><tspan x="52.0">changelog             topic    Changelog: release notes that read breadth-first into the farm</tspan><tspan x="875.2" class="s0">#design #release #changelog</tspan></text>
+<text xml:space="preserve" y="113.5"><tspan x="52.0" class="s4">farm-layou…and-links</tspan><tspan x="236.8" class="s5">topic</tspan><tspan x="312.4">Farm layout and links: making the farm browsable on GitHub</tspan><tspan x="984.4" class="s6">#links #design</tspan></text>
+<text xml:space="preserve" y="131.5"><tspan x="52.0" class="s4">files-dire…-archives</tspan><tspan x="236.8" class="s5">topic</tspan><tspan x="312.4">Files, directories and archives: one way to name, list and open them</tspan><tspan x="942.4" class="s6">#links #tui #design</tspan></text>
+<text xml:space="preserve" y="149.5"><tspan x="52.0" class="s4">knowledge-store</tspan><tspan x="236.8" class="s5">topic</tspan><tspan x="312.4">The farm as a knowledge store</tspan><tspan x="992.8" class="s6">#doks #design</tspan></text>
+<text xml:space="preserve" y="167.5"><tspan x="52.0" class="s4">navigation</tspan><tspan x="236.8" class="s5">topic</tspan><tspan x="312.4">Navigation: one model for finding, arranging and showing farm documents</tspan><tspan x="959.2" class="s6">#tui #cli #design</tspan></text>
+<text xml:space="preserve" y="185.5"><tspan x="52.0" class="s4">note-format</tspan><tspan x="236.8" class="s5">topic</tspan><tspan x="312.4">Note format: anchors that render on GitHub</tspan><tspan x="984.4" class="s6">#links #design</tspan></text>
+<text xml:space="preserve" y="203.5"><tspan x="52.0" class="s4">one-document-model</tspan><tspan x="236.8" class="s5">topic</tspan><tspan x="312.4">One document model: yaks, doks, sessions and sources on one set of const…</tspan><tspan x="934.0" class="s6">#design #doks #links</tspan></text>
+<text xml:space="preserve" y="221.5"><tspan x="52.0" class="s4">scheduling</tspan><tspan x="236.8" class="s5">topic</tspan><tspan x="312.4">Scheduling: ticks, recurring yaks and watchers</tspan><tspan x="934.0" class="s6">#design #cli #skills</tspan></text>
+<text xml:space="preserve" y="239.5"><tspan x="52.0" class="s4">session-reflection</tspan><tspan x="236.8" class="s5">topic</tspan><tspan x="312.4">Reflecting on sessions</tspan><tspan x="992.8" class="s6">#design #doks</tspan></text>
+<text xml:space="preserve" y="257.5"><tspan x="52.0" class="s4">tui-keys</tspan><tspan x="236.8" class="s5">topic</tspan><tspan x="312.4">TUI keys: organizing principles</tspan><tspan x="1001.2" class="s6">#tui #design</tspan></text>
+<text xml:space="preserve" y="275.5"><tspan x="52.0" class="s4">tui-model</tspan><tspan x="236.8" class="s5">topic</tspan><tspan x="312.4">TUI design: one model for views, panes, history, search and keys</tspan><tspan x="1001.2" class="s6">#tui #design</tspan></text>
+<text xml:space="preserve" y="293.5"><tspan x="35.2" class="s4">feedback-triage</tspan><tspan x="236.8" class="s5">topic</tspan><tspan x="312.4">Feedback triage ledger</tspan></text>
+<text xml:space="preserve" y="311.5"><tspan x="35.2" class="s3">howto/</tspan></text>
+<text xml:space="preserve" y="329.5"><tspan x="52.0" class="s4">fetching-w…x-sources</tspan><tspan x="236.8" class="s5">howto</tspan><tspan x="312.4">Fetching web pages, X posts, repos and videos to save as sources</tspan><tspan x="967.6" class="s6">#research #agent</tspan></text>
+<text xml:space="preserve" y="347.5"><tspan x="52.0" class="s4">migrate-a-farm</tspan><tspan x="236.8" class="s5">howto</tspan><tspan x="312.4">Migrate a farm to a new schema</tspan><tspan x="1060.0" class="s6">#wiki</tspan></text>
+<text xml:space="preserve" y="365.5"><tspan x="35.2" class="s4">lessons</tspan><tspan x="236.8" class="s5">topic</tspan><tspan x="312.4">Lessons: how to work in this project</tspan><tspan x="992.8" class="s6">#skills #meta</tspan></text>
+<text xml:space="preserve" y="383.5"><tspan x="35.2" class="s3">releases/</tspan></text>
+<text xml:space="preserve" y="401.5"><tspan x="52.0" class="s4">v0.0.1</tspan><tspan x="236.8" class="s5">release</tspan><tspan x="312.4">yaks v0.0.1</tspan></text>
+<text xml:space="preserve" y="419.5"><tspan x="52.0" class="s4">v0.0.2</tspan><tspan x="236.8" class="s5">release</tspan><tspan x="312.4">yaks v0.0.2</tspan></text>
+<text xml:space="preserve" y="437.5"><tspan x="52.0" class="s4">v0.0.3</tspan><tspan x="236.8" class="s5">release</tspan><tspan x="312.4">yaks v0.0.3</tspan></text>
+<text xml:space="preserve" y="455.5"><tspan x="52.0" class="s4">v0.0.4</tspan><tspan x="236.8" class="s5">release</tspan><tspan x="312.4">yaks v0.0.4</tspan></text>
+<text xml:space="preserve" y="473.5"><tspan x="52.0" class="s4">v0.0.5</tspan><tspan x="236.8" class="s5">release</tspan><tspan x="312.4">yaks v0.0.5</tspan></text>
+<text xml:space="preserve" y="491.5"><tspan x="52.0" class="s4">v0.0.6</tspan><tspan x="236.8" class="s5">release</tspan><tspan x="312.4">yaks v0.0.6</tspan></text>
+<text xml:space="preserve" y="509.5"><tspan x="52.0" class="s4">v0.0.7</tspan><tspan x="236.8" class="s5">release</tspan><tspan x="312.4">yaks v0.0.7</tspan></text>
+<text xml:space="preserve" y="527.5"><tspan x="52.0" class="s4">v0.0.8</tspan><tspan x="236.8" class="s5">release</tspan><tspan x="312.4">yaks v0.0.8</tspan></text>
+<text xml:space="preserve" y="545.5"><tspan x="52.0" class="s4">v0.0.9</tspan><tspan x="236.8" class="s5">release</tspan><tspan x="312.4">yaks v0.0.9</tspan></text>
+<text xml:space="preserve" y="563.5"><tspan x="52.0" class="s4">v0.0.10</tspan><tspan x="236.8" class="s5">release</tspan><tspan x="312.4">yaks v0.0.10</tspan></text>
+<text xml:space="preserve" y="581.5"><tspan x="10.0" class="s7">Tab:view  j/k:move  Enter:open  E:edit  c:new dok  /:search  y:copy path  O:take out  ?:help  q:quit</tspan></text>
+</g>
+</svg>

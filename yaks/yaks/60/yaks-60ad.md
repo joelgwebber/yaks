@@ -170,3 +170,5 @@ Decision: the TUI's key and meta column widths come from the view's rows before 
 ![all-mixed](yaks-60ad/all-mixed.svg "All mixing yaks and doks (SVG)")
 
 ![tab5](yaks-60ad/tab5.png "Doks tree: file names as keys, middle cuts, kind column (after)")
+
+![tab5](yaks-60ad/tab5.svg "Doks tree (SVG)")
