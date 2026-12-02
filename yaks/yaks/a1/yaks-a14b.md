@@ -93,3 +93,23 @@ Start (pin-1).
 ![pin-pane](yaks-a14b/pin-pane.png "A pinned yak's pane: 📌 at the right end of the pane header, tab 📌 Pinned (1)")
 
 ![pin-pane](yaks-a14b/pin-pane.svg "SVG source of the pinned yak's pane frame")
+
+#### 2026-12-02T21:26:05Z
+
+*pin-1*
+
+Progress (pin-1): code, docs and snapshots done; gate running.
+
+- `render::PIN` (`\u{1f4cc}`) is the one pinned marker: tab icon text lives in `view.rs` (`📌 Pinned`), row badge (`render.rs` yak row, `doks_tab::entry_row`/`place_item`) and `pane_header` all use the constant.
+- `*` help lines, notifications (`pinned x` / `unpinned x`), `docs/tui.md` (section renamed `## Pinned`) updated. README and the skills had no "star" text.
+- Stored view key `working-set` and `working_set.json` unchanged; `Scope::Starred` stays as a code identifier (its stored string `"starred"` in saved views is untouched).
+- Test: `a_pinned_yaks_pane_header_shows_the_marker`.
+- Snapshots: `pinned_marker_and_tab_bar` (renamed from `starred_marker_and_tab_bar`), all tab-bar snapshots in `src/tui/snapshots/` (⭐ Starred -> 📌 Pinned), `tests/snapshots/cli__headless_session.snap`, `docs/assets/*.svg` and `session.txt` regenerated with docshots.
+
+Decision: kept the `Cmd::YakStar` name, `toggle_star`, `is_starred`, `Scope::Starred`, `SortKey::Star` and `working_set` as code identifiers; renaming them is churn in files `rows-1`/`widen-1` are editing and changes no user-visible text. Rejected: a full identifier rename.
+
+Decision: the stored `Scope` string `"starred"` stays, because renaming it would break saved custom views that use that scope. Rejected: renaming plus a read-alias.
+
+Decision: one constant `render::PIN` in `render.rs`, used by the pane header, yak row, and Doks rows; rejected a separate constant per surface.
+
+Decision: one existing test (`the_overdue_chip_counts_open_late_yaks_on_every_tab`) now uses width 117 instead of 118 for the "narrow" case, because "Pinned" is a letter shorter than "Starred"; it checks the same behaviour at the shifted threshold.
