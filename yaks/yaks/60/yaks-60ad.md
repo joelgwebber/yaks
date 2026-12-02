@@ -220,3 +220,19 @@ verify: `cargo test -p yaks` -> PASS (exit 0)
 *rows-1*
 
 Decision: on both surfaces the tags give way before a title is cut below 20 cells (`columns::MIN_TITLE`); the badges stay. Rejected: always showing tags (a split Doks pane cut titles to `V…`, an 80-column `yaks list` to 12 cells); dropping badges first (they carry state: needs, due, pinned).
+
+#### 2026-12-02T23:45:38Z
+
+*rows-1*
+
+Done (rows-1). `yaks verify yaks-60ad`: PASS (`cargo test --workspace`, 54 test binaries ok); `cargo fmt --check` clean.
+
+- **Library**: `src/columns.rs`, the one column model (`Columns`: key, meta, title, tags, badges; `Badge` in one order), display keys (`display_key`: tree name, flat path minus the kind's root, source without date-hash, session without `YYYY/MM/`), `cut_middle`, `key_width` (cap a parameter, default `KEY_W` = 24), the CLI `Layout` (piped: unpadded; tty: fitted). `PIN_BADGE` lives here, since `pin-1`'s constant was not at my base.
+- **TUI**: `src/tui/row.rs`, one renderer for yak, document, directory, starred-place and `#`-picker rows; key and meta widths per view from all its rows before collapse, memoized with the rows (`App::column_widths`). Sheds headers and group headers keep their own rows.
+- **CLI**: `list`, `search`, `next`, `tangled`, `inbox`, `rollup`, `tick`, `--tree`/`--group`, `dok list`, `dok query` print the same columns; `--json` untouched.
+- **Deleted**: `fmt_row`, `fmt_plain_row`, `tangled`'s inline row, `render_mixed`'s and `render_arranged`'s document rows, `print_dok_rows`' padding, `recur::due_mark`, `render::list_item`, `render::due_chip`, `doks_tab::{entry_row, DocCols, place_item, dir_item, pad}`, the picker's row loop, `Candidate::status`, `App::build_rows`.
+- **Line delta outside tests**: existing code files +272 −577; new `src/columns.rs` 471 (plus 130 of tests) and `src/tui/row.rs` 346. So the existing renderers lost 305 net lines; the new shared code is 817.
+- **Tests**: display keys (dok, herd dok, source with a hash prefix and without a slug, session, middle cut, wide characters), key width clamp and cap, a yak key never cut, badge order, piped and fitted CLI rows, `the_key_column_holds_its_width_when_a_subtree_folds`.
+- **Snapshots changed**: TUI 34 (`doks_tab_list`, `doks_tab_dok`, `sheds_tab_list`, `sheds_tab_family_remaining`, the pickers `dep`/`reparent`/`backrefs`/`goto_*`/`dok_picker_over_editor`, every list frame); CLI `cli__list`, `list_all`, `list_filtered`, `list_group_tags`, `list_tree_lone_hairy`, `list_tree_remaining`, `next`, `parent_of`, `rollup`, `search`, `tangled`, `headless_session`. Docshots: 32 `docs/assets` files re-rendered (all list frames: `tui-list`, `tui-doks*`, `tui-sheds*`, `tui-inbox`, `tui-surfaces`, `session-*`, and every frame with a list beside the pane).
+- **Docs**: `docs/cli.md` gains "Rows" (and `next`, `tangled`, `request`, `dok list`, `list --kind` lines updated); `docs/tui.md` gains "Rows" under the list pane, Doks and Starred rows updated.
+- **Landing**: `due-1`'s regrow marker belongs in `Badge` (a new variant ranked beside `Due`), drawn in `row::right_spans` and `Badge::text`; `pin-1` should point its constant at `columns::PIN_BADGE` (or move it), the only star in the row code.
