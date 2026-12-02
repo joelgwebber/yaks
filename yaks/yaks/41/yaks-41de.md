@@ -98,3 +98,13 @@ Progress 02:28Z: `src/lens.rs` (SortKey, Sort, Arrange, Scope, FamilyScope, Lens
 [inbox](yaks-41de/inbox.txt "The Inbox frame as text: state header shows view=Inbox cursor=1 sel=yaks-41de")
 
 [cli](yaks-41de/cli.txt "list --sort priority|due|title on a scratch farm (own release binary)")
+
+#### 2026-12-02T02:38:09Z
+
+*lens-1*
+
+Decision: `yaks list` (no `--sort`) now orders shaving, hairy, shorn, dead, then id: the one status order (`lens::status_rank`, what `cmp_child` used), replacing `farm.rs`'s hairy-first `rank`.
+
+Rejected: keeping hairy-first for the CLI, which would leave two status orders, the duplication the claim removes.
+
+Snapshot changes this causes: `tests/snapshots/cli__list.snap`, `cli__list_all.snap`, `cli__list_filtered.snap`, `cli__list_json.snap` (the shaving yak `fix-0002` moves first), and `farm::tests::backrefs_find_children_deps_and_mentions_but_not_lookalikes` (the shaving `yak-0003` moves first, because backrefs follow `list` order).
