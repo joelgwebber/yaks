@@ -119,3 +119,12 @@ Decision: one badge list, in this order: note (view context: a shed's part, a fi
 - TUI: `⏳`, `✅`, the due day (red when overdue), `⭐`; "waiting" stays the `*` gutter it always was.
 - CLI: `⚠ needs:human`, `✓ answered (needs:agent)`, `due 2026-11-15 overdue`, `waiting on: a, b`. `next` loses its own `✓ answered, awaiting pickup` wording for the shared `✓ answered (needs:agent)`, and `list` shows unresolved dependencies (`waiting on:`) rather than every `(deps: …)`, which is `tangled`'s rule and the TUI's `*`.
 - Rejected: per-command badge texts (the duplication this yak removes); listing resolved dependencies (noise: a shorn dependency waits on nothing).
+
+#### 2026-12-02T22:37:21Z
+
+*rows-1*
+
+Decision (revises the badge note): dependencies are one badge, `Deps { ids, waiting }`. A row built from the yak alone lists its `depends_on` (`deps: a, b`, as `list` did); `tangled` passes the unresolved ones and it reads `waiting on: a, b`; the TUI draws a waiting row's badge as the `*` gutter it always had.
+
+- Why: `list` does not hold the farm's statuses for the yaks a row depends on, and loading the farm a second time to say "waiting" doubles the cost of `list`.
+- Rejected: two badges (deps, waiting) for one fact; a second farm load in `list`.
