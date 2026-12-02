@@ -1,7 +1,7 @@
 ---
 id: yaks-abdc
 title: Reconsider design for moving among tabs while in detail mode
-status: shaving
+status: shorn
 type: idea
 priority: 3
 created: '2026-11-14T16:12:26Z'
@@ -119,3 +119,15 @@ What shipped:
 - Tests: new `follow_tabs` module (yak skip, cursor lands on subject, followed yak not in list, dok, none holds it, list focus unchanged, dim only with pane open); two old brace tests and one `switch_tab` call rewritten for the new rule.
 - Frame cost (release `keystroke_bench`, 800 yaks, 200x100): pane open `j` 4.65 ms/key vs All-tab `j` 4.68 ms, so dimming adds nothing measurable. I added two bench lines (pane open `j`, `}`/`{`).
 - Frames attached: tabs-open.png (Shaving, Shorn, Starred, Doks dim), tabs-after.png (after `}`: on All, cursor on the same yak), tabs.txt.
+
+#### 2026-12-02T17:37:15Z
+
+*tabs-1 · kind: move · from: shaving · to: shorn · thread: ksQQBZrtk39kTSCys8m9fFvH2ZLOAJCLCpIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: shaving -> shorn
+
+#### 2026-12-02T17:37:15Z
+
+*tabs-1 · kind: change*
+
+}/{ with the pane open follow its subject: next/prev view listing it, skipped tabs dimmed, one jump
