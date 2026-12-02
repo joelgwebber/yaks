@@ -85,3 +85,5 @@ CLI next.
 ![doks](yaks-9c3e/doks.png "Doks as a tree by directory: directory rows (blue), documents under them, opens on the first document (scratch farm copy, own release binary, tui --headless 130x30)")
 
 ![doks](yaks-9c3e/doks.svg "The Doks tree frame as SVG")
+
+![doks_collapsed](yaks-9c3e/doks_collapsed.png "Doks: Space on a directory row collapses it, with its hidden-row count")
