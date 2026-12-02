@@ -1,7 +1,7 @@
 ---
 id: yaks-728e
 title: Global search affordance
-status: hairy
+status: shaving
 type: feature
 priority: 3
 created: '2026-12-01T14:55:40Z'
@@ -32,3 +32,9 @@ I just noticed we claimed in yaks-c7ba to have implemented the standard `/` as a
 On the earlier question about [yaks-c7ba](/yaks/yaks/c7/yaks-c7ba.md) (nav-design, 2026-12-01): nothing was lost in a commit. `cd753ad8` is on `main`, and what it built is still there. `/` is one global *query* that every view applies and that persists across tabs, and the chip shows `N in All`. What it never did was show matches outside the current view's scope, or show them with their parents. The query is global, but the view you see it through is not.
 
 The [navigation design](/doks/design/navigation.md#4-search-and-opening) proposes the missing piece: one key from any list widens to All, keeping the query, and arranges the results as a tree. Sort and arrangement are independent; a tree sorted by time puts the most recently active families first.
+
+#### 2026-12-02T21:17:15Z
+
+*sched-1 · kind: move · from: hairy · to: shaving · thread: ksQQBZrtk39kTSCys8m9fFvH2ZLOAIqr6pIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: hairy -> shaving
