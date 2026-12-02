@@ -92,3 +92,9 @@ Milestone: implemented, targeted tests pass, frames and CLI output attached. Gat
 - TUI: `App::regrows_of` (Due filter only), flat rows of a regrowing yak are ghosts (dimmed, not counted), `due_chip` says `regrows DATE`.
 - Tests: `recur` units (shorn weekly at its next date; shorn without `every:` absent; open ones unchanged; arrived-not-regrown occurrence equals `regrow-due`'s), TUI Due view + snapshot, `tests/recur.rs` through the binary (text, `--before`, `--json`).
 - Docs: `docs/tui.md`, `docs/cli.md`, `README.md`, clap help of `list --due/--before`, `yaks` and `yaks-scheduling` skills.
+
+#### 2026-12-02T22:35:19Z
+
+*due-1 · kind: verify · result: pass*
+
+verify: `cargo test --workspace` -> PASS (exit 0)
