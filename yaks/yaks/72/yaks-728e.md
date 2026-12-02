@@ -113,3 +113,12 @@ Decision: `s` is bound in `List` (every row kind) and in `Detail`, one `Cmd::Vie
 - Both families get it: it is not in `VIM_ONLY` or `STANDARD_ONLY`.
 - Not bound in the viewers, image, directory and commit views: those close to the list first.
 - With the pane focused, the pane stays open on its subject (same mechanism as `}`/`{`, now `moving_with_pane`); with the list focused, the cursor goes to the row it was on when the tree lists it, else the first match.
+
+#### 2026-12-02T21:59:26Z
+
+*widen-1*
+
+Decision: the chip is two spans and the hit map has a `widen` rect, rather than the whole chip being one button.
+
+- `query_chip` returns `(/"query", " · N in All ")`; `render_tabs` records the second part's rect in `HitMap::widen`, and `handle_mouse_inner` checks it after the tabs.
+- Rejected: the whole chip clickable. A click on the query text suggests editing it, and `/` does that.
