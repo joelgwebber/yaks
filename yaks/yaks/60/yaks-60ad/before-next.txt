@@ -1,0 +1,87 @@
+Ready to shave (all dependencies met):
+  yaks-00c4  p3 feature  Affordance for auto-creating a yak from an upstream issue
+  yaks-02ac  p3 feature  Draft yaks
+  yaks-039b  p3 feature  Sheds from notes, remote work visibility, and structured comments
+  yaks-0686  p3 task     Tidy the doks due 2026-11-17 overdue
+  yaks-07bd  p3 feature  Stack pin comments to the detail header
+  yaks-0ef9  p3 task     Per-user yaks state: one home for TUI views, the stale-skills marker and a repo-to-farm registry (config vs data vs state dirs)
+  yaks-0f16  p3 task     Some way to override `needs:` state
+  yaks-0fa7  p2 feature  Backdate session notes and promotions for imported history
+  yaks-0fa8  p3 feature  Hierarchical display for doks
+  yaks-1407  p3 idea     Agent onboarding: a getting-started playbook page and an orientation command
+  yaks-1588  p3 task     Cross-farm links
+  yaks-16ef  p3 bug      Release doks: schema 11's mention linking makes old release doks' generated blocks look out of date; e61e's change line lands in v0.0.21's range
+  yaks-182f  p3 task     Integrate merged edtui features: git-dep, then swap to release + delete yaks shims
+  yaks-190e  p4 idea     Idea: needs and asks on doks
+  yaks-19c3  p3 idea     TUI: an activity log view of the farm (yaks log, newest first, with the shed each entry came from)
+  yaks-20ff  p3 task     Reflect on the week's sessions due 2026-12-01 overdue ✓ requested, awaiting pickup
+  yaks-2b9f  p3 feature  code: links name a symbol: #lock / #Farm::transition resolves to its current line range
+  yaks-2c16  p3 idea     CLI/MCP affordance to attach to a running yaks tui
+  yaks-2e3d  p3 feature  toque headless scripts: a mouse action (click, wheel) so mouse changes get real frames
+  yaks-329a  p3 bug      source add: .mdx gets no text; treat it (and other markdown dialects) as prose
+  yaks-3c55  p3 task     Skills: friction with yaks is always welcome; append it to feedback-to-yaks when you hit it
+  yaks-3e1d  p3 feature  Embedded web UI in the TUI
+  yaks-3fc6  p2 bug      session note records the Delta thread under another --harness
+  yaks-43dc  p3 task     Skills: reconcile pointer-farm shared/private and commit-message id rules
+  yaks-456c  p3 feature  Per-herd config: upstream issue tracker
+  yaks-4736  p3 task     Editor parity: audit and fill edtui's emacs/standard bindings against its vim set
+  yaks-4a0d  p4 idea     Validated note kinds: schemas for --meta per note kind, advisory
+  yaks-4ed6  p3 bug      update --as stamps the note's actor but the farm commit's Yaks-Actor trailer comes from the environment
+  yaks-50b7  p3 bug      Flaky test: init_modes uses a fixed temp path for its worktree
+  yaks-5250  p2 bug      whoami --set names only the checkout it ran in: the farm worktree, the code checkout and Delta clones each need their own
+  yaks-54e9  p2 feature  Cross-herd move: yaks export / import (JSON)
+  yaks-59bf  p3 bug      yaks commits fails on a branch farm with no commits yet
+  yaks-5bc2  p4 idea     Per-herd known tags: let a herd override the farm's tag list
+  yaks-5bc9  p3 idea     Conditional writes on yaks: --if status=, --if-latest note, --if-hash
+  yaks-5f39  p3 feature  Support sequence-diagram rendering
+  yaks-62cf  p3 idea     Consider allowing comment titles
+  yaks-64c4  p4 idea     Yak archaeology: fast retrieval of past reasoning & provenance stitching
+  yaks-6905  p3 task     Yak order, filter, and family consistency across sheds, inbox, starred, all
+  yaks-6a2c  p2 task     Skills: work that lands through a pull request stays shaving until merge, with the PR in prs: and linked notes
+  yaks-755a  p3 bug      Rendered frames show boxes for the All tab icon and the dead-yak glyph (embedded font lacks them)
+  yaks-76a3  p3 chore    Not-in-a-repo error should name -C
+  yaks-7a25  p2 idea     Exclusive claims on one machine: shave --exclusive, next --claim, take over a stale claim
+  yaks-7cd1  p3 feature  Per-repo agent context for private herds (config + .yaks/ instructions file)
+  yaks-7d57  p2 task     Trial: cheaper-model workers follow the sync, heartbeat, actor and branch-checkpoint conventions
+  yaks-8003  p3 idea     Idea: a stable thread id in harness actor stamps (pending evidence from other harnesses)
+  yaks-837d  p3 bug      A recurring yak sheared after its due day regrows at the next tick for an occurrence the late round covered
+  yaks-8a49  p3 bug      check: leftover .yaks/.activity/ after the schema 9 move gets a git mv that cannot work
+  yaks-980b  p3 task     Skills: coordination lessons from Vercel Board's swarm guide
+  yaks-9dc2  p3 bug      check flags a CommonMark email autolink (<a@b.com>) as a broken farm link
+  yaks-9ebe  p3 bug      Get delta to stop adding noisy thread-ids to comments
+  yaks-a096  p2 task     Skills: importing a repo's docs and history into a farm
+  yaks-a131  p3 feature  Affordances for finding, opening, and linking source files.
+  yaks-a621  p2 design   Design: yaks verify runs a command another actor wrote into the farm
+  yaks-a6c5  p3 idea     Skills: an eval suite for the bundled yaks skills, run through an outside harness
+  yaks-b1bb  p2 feature  A coordinator's wait: block on state changes in a family, from a cursor
+  yaks-b231  p3 task     Another round of keyboard updates
+  yaks-b6e3  p3 bug      session note: report every missing required section at once, not one per run
+  yaks-b7f4  p3 feature  Keyboard affordances for start/end of horizontally scrollable blocks
+  yaks-b964  p3 feature  Mermaid diagram support
+  yaks-ba2f  p2 idea     Plan files: create a family of yaks with dependencies from one file (create --file)
+  yaks-bda5  p3 feature  What came of a dok: refs --incoming with each yak's status, closing note and release
+  yaks-bdc3  p3 bug      Ticks on two machines: one regrow per occurrence after a merge
+  yaks-befd  p3 feature  Unified property editor across yaks/doks
+  yaks-bfee  p3 feature  CLI affordance for generating changesets
+  yaks-c059  p4 idea     Deferred with no yak: list design-dok lines that defer something and link no yak
+  yaks-c2db  p3 feature  Named views from the CLI: yaks view list, show, save, rm and list --view
+  yaks-c43b  p3 feature  TUI: mark the yaks yaks status lists as dirty (uncommitted)
+  yaks-c451  p4 idea     Animated TUI doc examples via SMIL (SVG animation)
+  yaks-c8be  p3 task     Ensure doks cover git-hosted markdown web rendering
+  yaks-cf2e  p3 feature  Field: model guidance for each yak
+  yaks-d11e  p2 feature  Generated ## Saved: scope it to the session, not the actor's last 12 hours
+  yaks-d1b7  p3 feature  Support global, tokenized source search
+  yaks-d426  p3 task     Skills: sync and rounds, so recurring agent yaks run without being asked
+  yaks-dad8  p3 task     Review session notes due 2026-11-11 overdue
+  yaks-ded9  p3 bug      Human-created Delta threads get the creator as their name
+  yaks-df6b  p3 feature  In-app settings/config editor ✓ answered, awaiting pickup
+  yaks-e0cd  p2 task     Skills: say a running yaks tui syncs every farm commit, so a farm write is published
+  yaks-e364  p3 bug      Peek could use some help with various file-types
+  yaks-eb4b  p3 task     Document agent interfaces, coordination skills, and the sheds view.
+  yaks-eb5f  p3 feature  Mechanize remaining validation predicates (commit-names-id, worker-scope-adherence)
+  yaks-efd2  p3 bug      release changelog: a rerun shifts old release dates by a day and repins old images
+  yaks-f1e8  p3 idea     Machine-readable errors: a stable reason and next commands with --json
+  yaks-fe33  p4 task     Repeatable parallel-run trials, one per environment
+  yaks-fe5a  p3 idea     yaks as substrate for blinded skill/prompt-change eval
+  yaks-feaf  p3 task     Collect yaks feedback from other farms due 2026-11-26 overdue ✓ requested, awaiting pickup
+  yaks-ff8e  p4 idea     Run notes: make recurring and skill-driven jobs reviewable from the farm

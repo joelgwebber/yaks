@@ -192,3 +192,5 @@ Decision: the TUI's picker draws the same row (key, meta, title, tags, badges); 
 [before-list-dok](yaks-60ad/before-list-dok.txt "CLI before (base 21318005, piped): list-dok")
 
 [after-list-dok](yaks-60ad/after-list-dok.txt "CLI after (piped): list-dok")
+
+[before-next](yaks-60ad/before-next.txt "CLI before (base 21318005, piped): next")
