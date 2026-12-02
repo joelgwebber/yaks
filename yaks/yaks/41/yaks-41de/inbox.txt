@@ -1,0 +1,14 @@
+=== frame 6 · 130x30 · focus=list · view=📥 Inbox · cursor=1 · rows=8 · sel=yaks-41de · blocked=[yaks-0fa8,yaks-4d69,yaks-5ac3,yaks-60ad,yaks-728e,yaks-7fbd,yaks-9c3e,yaks-bdfb,yaks-c2db,yaks-d262,yaks-ff3c] · collapsed=0 · filter=inbox · overlay=none ===
+ 🦬 Hairy (100)   🪒 Shaving (9)   🐑 Shorn (736)   🧺 All (999+)   ⭐ Starred (0)   📖 Doks (134)   🛖 Sheds (6)     ⏰ 3 overdue
+
+⏳ Awaiting a human
+ yaks-41de p3 feature  🪒 Lens core: one comparator per sort key, built-in views as one table, Inbox grouped by needs #tui #cli ⏳
+ yaks-a1dc p2 idea     🦬 Act on the No AI Slop findings: review notes, recorded authorship, heartbeats, budget #design #skills ⏳
+✅ Awaiting an agent
+ yaks-76ce p3 bug      🪒 Editor: search (n)ext doesn't update location after edits                                 #tui #edtui ✅
+ yaks-feaf p3 task     🦬 Collect yaks feedback from other farms                                       #meta #skills 2026-11-26 ✅
+ yaks-20ff p3 task     🦬 Reflect on the week's sessions                                                       #meta 2026-12-01 ✅
+ yaks-df6b p3 feature  🦬 In-app settings/config editor                                                            #config #tui ✅
+
+
+
