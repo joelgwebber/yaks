@@ -127,3 +127,11 @@ Rejected:
 
 - Rendering headers outside the row list (as a frame decoration). Cursor, scroll and mouse hit-testing all index rows, so every one of them would need offsets.
 - Reusing ghost yak rows as headers. A header has no yak.
+
+#### 2026-12-02T02:38:11Z
+
+*lens-1*
+
+Decision: `Lens` has three parts, `{ scope, arrange, sort }`. The family scope stays a per-view override in the UI cache (`App::family_scope`), and `FamilyScope` moves to `lens.rs`. `Lens::takes_family()` answers "is this a tree of yaks", which replaces the `is_flat() || key == ...` checks in `cycle_family_scope` and in the tab row.
+
+Rejected: putting a `family` field in `Lens` (the design sketch). The override already lives in the cache, so a second copy in the view would need a rule for which one wins. Phase B can move it into the lens once views save a family.
