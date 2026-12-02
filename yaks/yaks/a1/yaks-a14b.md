@@ -91,3 +91,5 @@ Start (pin-1).
 ![pin-tab](yaks-a14b/pin-tab.png "Pinned tab (130x32): tab bar 📌 Pinned (1), one pinned yak, row ends in 📌")
 
 ![pin-pane](yaks-a14b/pin-pane.png "A pinned yak's pane: 📌 at the right end of the pane header, tab 📌 Pinned (1)")
+
+![pin-pane](yaks-a14b/pin-pane.svg "SVG source of the pinned yak's pane frame")
