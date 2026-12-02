@@ -208,3 +208,9 @@ Decision: the TUI's picker draws the same row (key, meta, title, tags, badges); 
 [tty-list-dok](yaks-60ad/tty-list-dok.txt "CLI after on an 80-column tty: list --kind dok,source --search agent (display keys, fitted)")
 
 [tty-next](yaks-60ad/tty-next.txt "CLI after on an 80-column tty: next")
+
+#### 2026-12-02T23:45:05Z
+
+*rows-1 · kind: verify · result: pass*
+
+verify: `cargo test -p yaks` -> PASS (exit 0)
