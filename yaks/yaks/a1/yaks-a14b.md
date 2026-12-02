@@ -125,3 +125,14 @@ verify: `cargo test --workspace` -> FAIL (exit 101)
 *pin-1 · kind: verify · result: pass*
 
 verify: `cargo test --workspace` -> PASS (exit 0)
+
+#### 2026-12-02T21:56:29Z
+
+*pin-1*
+
+Summary (pin-1): the Starred view is now Pinned.
+
+- `yaks verify yaks-a14b`: PASS (second run; the first failed only on `cli__headless_session.snap`, whose 72-column tab bar now fits one more character of `Pinned (`, snapshot updated).
+- After the PASS I changed only three doc comments (`tui.rs`, `view.rs`) and one test comment (`tests.rs`), then re-ran `cargo build --release`, `cargo fmt --check` and the pinned tests.
+- Test: `a_pinned_yaks_pane_header_shows_the_marker`. Frames attached (Pinned tab, pinned yak's pane).
+- Snapshots changed: `pinned_marker_and_tab_bar` (renamed), every tab-bar `.snap` in `src/tui/snapshots/`, `tests/snapshots/cli__headless_session.snap`; `docs/assets/*.svg` and `session.txt` regenerated.
