@@ -109,3 +109,13 @@ Decision: the CLI's piped document key is the full farm path in a flat listing (
 Decision: "unpadded when piped" is taken literally: a piped row is its non-empty fields joined by two spaces (`  fix-0001  p2 task [H]  Alpha task  #core`), nothing aligned, nothing cut; on a tty the key column is fixed (widest key, capped at `columns::KEY_W` = 24, a document key cut in the middle), meta padded, and the title cut so the row fits the terminal.
 
 - Rejected: keeping the old piped alignment (`{:8}` type, widest-path column): it pads every yak row of a mixed listing to the longest document path, and the claim says unpadded.
+
+#### 2026-12-02T22:19:26Z
+
+*rows-1*
+
+Decision: one badge list, in this order: note (view context: a shed's part, a find-references tag), needs (awaiting a human), agent (answered/requested), due, waiting (unresolved dependencies of a hairy yak), pinned. Each surface draws each badge its way.
+
+- TUI: `⏳`, `✅`, the due day (red when overdue), `⭐`; "waiting" stays the `*` gutter it always was.
+- CLI: `⚠ needs:human`, `✓ answered (needs:agent)`, `due 2026-11-15 overdue`, `waiting on: a, b`. `next` loses its own `✓ answered, awaiting pickup` wording for the shared `✓ answered (needs:agent)`, and `list` shows unresolved dependencies (`waiting on:`) rather than every `(deps: …)`, which is `tangled`'s rule and the TUI's `*`.
+- Rejected: per-command badge texts (the duplication this yak removes); listing resolved dependencies (noise: a shorn dependency waits on nothing).
