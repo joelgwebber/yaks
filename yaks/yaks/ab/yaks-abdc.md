@@ -92,3 +92,5 @@ Milestone: implemented and unit-tested; docs/help and frame evidence next.
 Decision: `show_selected_row_in_pane` is removed (its only caller was the pane branch of `switch_tab`); the "empty new view leaves the list" case no longer exists since we only ever land on a view holding the subject.
 Decision: a ghost row (dimmed context in a tree) does not count as the view holding the subject; tab counts exclude ghosts too, so dim/lit matches the tab's own count.
 Decision: a viewer on a file no view lists (an attachment, a code file) has nowhere to follow: it says so and stays, rather than closing as before.
+
+![tabs-open](yaks-abdc/tabs-open.png "Pane open on yaks-54e9 (Hairy): Shaving, Shorn, Starred, Doks tabs are dim (do not list it); All and Sheds are lit (they do)")
