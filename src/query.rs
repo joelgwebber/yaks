@@ -251,7 +251,8 @@ pub enum Rel {
     Tangled,
     /// A `needs` value is set (any kind that has the field).
     Needs,
-    /// Open, with a readable `due:`.
+    /// Due: open with a readable `due:`, or shorn and about to regrow
+    /// ([`crate::recur::next_due`]).
     Due,
     /// The description has run-on lines ([`crate::markdown_lint`]).
     RunOn,
@@ -283,15 +284,20 @@ pub struct Ctx<'a> {
     pub resolved: &'a HashSet<&'a str>,
     /// The `--parent-of` descendant set, when there is one.
     pub scope: Option<&'a HashSet<String>>,
+    /// The shorn yaks that will regrow, for [`Rel::Due`]; empty when the
+    /// caller has no clock to ask ([`crate::recur::upcoming`]).
+    pub regrows: &'a crate::recur::Regrows,
 }
 
 impl Ctx<'_> {
     /// For subjects that are not yaks: no relation can hold.
     pub fn empty() -> Ctx<'static> {
         static EMPTY: std::sync::OnceLock<HashSet<&'static str>> = std::sync::OnceLock::new();
+        static NONE: std::sync::OnceLock<crate::recur::Regrows> = std::sync::OnceLock::new();
         Ctx {
             resolved: EMPTY.get_or_init(HashSet::new),
             scope: None,
+            regrows: NONE.get_or_init(Default::default),
         }
     }
 }
@@ -426,7 +432,7 @@ fn rel(r: &Rel, s: &dyn Subject, cx: &Ctx) -> bool {
         Rel::Needs => s.values("needs").iter().any(|v| !v.trim().is_empty()),
         Rel::Due => s
             .task()
-            .is_some_and(|t| t.status.is_open() && crate::recur::due(t).is_some()),
+            .is_some_and(|t| crate::recur::next_due(t, cx.regrows).is_some()),
         Rel::RunOn => crate::markdown_lint::has_run_on(s.body()),
         Rel::InScope => match (s.task(), cx.scope) {
             (Some(t), Some(scope)) => scope.contains(&t.id),
@@ -940,11 +946,13 @@ mod tests {
         let cx = Ctx {
             resolved: &resolved,
             scope: None,
+            regrows: &Default::default(),
         };
         assert!(ready.eval(&a, &cx) && !tangled.eval(&a, &cx));
         let cx = Ctx {
             resolved: &none,
             scope: None,
+            regrows: &Default::default(),
         };
         assert!(!ready.eval(&a, &cx) && tangled.eval(&a, &cx));
         a.needs = Some("human".into());
@@ -952,7 +960,8 @@ mod tests {
             &a,
             &Ctx {
                 resolved: &resolved,
-                scope: None
+                scope: None,
+                regrows: &Default::default()
             }
         ));
         assert!(ok(&Node::Rel(Rel::Needs), &a));
@@ -968,6 +977,7 @@ mod tests {
         let cx = Ctx {
             resolved: &none,
             scope: Some(&scope),
+            regrows: &Default::default(),
         };
         assert!(Node::Rel(Rel::InScope).eval(&a, &cx));
         assert!(!Node::Rel(Rel::InScope).eval(&d, &cx));

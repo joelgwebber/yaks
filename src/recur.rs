@@ -154,15 +154,86 @@ pub fn is_overdue(t: &Task, now: DateTime<Utc>, zone: Zone) -> bool {
     t.status.is_open() && due(t).is_some_and(|d| now >= d.deadline(zone))
 }
 
-/// `list --due`: keep the yaks that have a `due:` (before `before`, when
-/// given), soonest first ([`crate::lens::SortKey::Due`], ties by id).
-pub fn due_rows(rows: Vec<Task>, before: Option<DateTime<Utc>>, zone: Zone) -> Vec<Task> {
+/// The shorn yaks that will regrow, each at the occurrence `regrow-due` reopens
+/// it for (yaks-bdfb): the Due view and `list --due` list them beside the open
+/// dated yaks. Built by [`upcoming`], read through [`next_due`].
+#[derive(Debug, Default, Clone, PartialEq, Eq)]
+pub struct Regrows(std::collections::HashMap<String, When>);
+
+impl Regrows {
+    /// The occurrence yak `id` regrows at, when it is a shorn recurring yak.
+    pub fn get(&self, id: &str) -> Option<When> {
+        self.0.get(id).copied()
+    }
+}
+
+/// The yaks among `tasks` that will regrow, from [`plan`] (so the date is the
+/// one `regrow-due` uses, not a second calculation): a shorn yak with a
+/// readable `every:`, at the occurrence it waits for, or at the one that has
+/// arrived and not been regrown yet. `modified` is the yak file's modified
+/// time, asked only for a shorn recurring yak.
+pub fn upcoming(
+    tasks: &[Task],
+    now: DateTime<Utc>,
+    zone: Zone,
+    modified: &dyn Fn(&Task) -> Option<DateTime<Utc>>,
+) -> Regrows {
+    Regrows(
+        tasks
+            .iter()
+            .filter(|t| t.status == Status::Shorn && t.fields.contains(EVERY))
+            .filter_map(|t| Some((t.id.clone(), regrow_at(t, modified(t), now, zone)?)))
+            .collect(),
+    )
+}
+
+/// The occurrence one yak regrows at: [`upcoming`] for a single yak. `None`
+/// unless it is shorn with a readable `every:`.
+pub fn regrow_at(
+    t: &Task,
+    modified: Option<DateTime<Utc>>,
+    now: DateTime<Utc>,
+    zone: Zone,
+) -> Option<When> {
+    match plan(t, modified, now, zone) {
+        Verdict::Waiting(at) => Some(at),
+        Verdict::Regrow(p) => Some(p.occurrence),
+        Verdict::NotRecurring | Verdict::Invalid(_) => None,
+    }
+}
+
+/// When the yak is next due: its `due:` while it is open, the occurrence it
+/// regrows at while it is shorn and recurring, else never. The one predicate
+/// behind the Due view and `list --due` ([`crate::query::Rel::Due`]): a
+/// finished yak with no recurrence is never due.
+pub fn next_due(t: &Task, regrows: &Regrows) -> Option<When> {
+    regrows
+        .get(&t.id)
+        .or_else(|| due(t).filter(|_| t.status.is_open()))
+}
+
+/// `list --due`: keep the rows that are due ([`next_due`]) before `before`
+/// when given, soonest first ([`crate::lens::SortKey::Due`], ties by id).
+pub fn due_rows(
+    rows: Vec<Task>,
+    regrows: &Regrows,
+    before: Option<DateTime<Utc>>,
+    zone: Zone,
+) -> Vec<Task> {
     use crate::lens::{Facts, Sort, SortKey};
+    let at = |t: &Task| next_due(t, regrows).map(|d| d.instant(zone));
     let rows = rows
         .into_iter()
-        .filter(|t| due(t).is_some_and(|d| before.is_none_or(|b| d.instant(zone) < b)))
+        .filter(|t| at(t).is_some_and(|d| before.is_none_or(|b| d < b)))
         .collect();
-    crate::lens::sorted(rows, Sort::by(SortKey::Due), |t| Facts::yak(t, zone))
+    crate::lens::sorted(rows, Sort::by(SortKey::Due), |t| {
+        Facts::yak(t, zone).due_at(at(t))
+    })
+}
+
+/// What a CLI row says of a yak that will regrow: ` regrows 2026-12-08`.
+pub fn regrows_mark(at: When, zone: Zone) -> String {
+    format!(" regrows {}", at.day(zone))
 }
 
 /// What a CLI row says about the due date: ` due 2026-11-15`, with ` overdue`
@@ -322,8 +393,8 @@ pub struct Plan {
 pub enum Verdict {
     /// Not a shorn yak with `every:`: nothing to do.
     NotRecurring,
-    /// Recurring, but its next occurrence has not arrived.
-    Waiting,
+    /// Recurring, but its next occurrence (this one) has not arrived.
+    Waiting(When),
     /// `every:`, `due:` or `regrown:` does not read.
     Invalid(String),
     Regrow(Plan),
@@ -406,7 +477,10 @@ pub fn plan(t: &Task, modified: Option<DateTime<Utc>>, now: DateTime<Utc>, zone:
         },
     };
     let Some((at, k)) = every.latest(start, first, now, zone) else {
-        return Verdict::Waiting;
+        return match every.after(start, first, zone) {
+            Some(next) => Verdict::Waiting(next),
+            None => Verdict::Invalid("the next occurrence is out of range".into()),
+        };
     };
     let Some(next) = every.after(at, 1, zone) else {
         return Verdict::Invalid("the next deadline is out of range".into());
@@ -642,6 +716,7 @@ mod tests {
     fn due_rows_keep_dated_yaks_in_date_order() {
         let mk = |id: &str, due: Option<&str>| {
             let mut t = shorn(&[]);
+            t.status = Status::Hairy;
             t.id = id.into();
             if let Some(d) = due {
                 t.fields.set("due", &Value::Plain(d.into()));
@@ -654,16 +729,83 @@ mod tests {
             mk("c", Some("2026-11-01")),
             mk("a", Some("2026-11-20")),
         ];
+        let none = Regrows::default();
         let ids = |v: Vec<Task>| v.into_iter().map(|t| t.id).collect::<Vec<_>>();
-        assert_eq!(ids(due_rows(rows.clone(), None, utc())), ["c", "a", "b"]);
+        assert_eq!(
+            ids(due_rows(rows.clone(), &none, None, utc())),
+            ["c", "a", "b"]
+        );
         // `before` is exclusive.
         assert_eq!(
-            ids(due_rows(rows.clone(), Some(at(2026, 11, 20)), utc())),
+            ids(due_rows(rows.clone(), &none, Some(at(2026, 11, 20)), utc())),
             ["c"]
         );
         assert_eq!(
-            ids(due_rows(rows, Some(at(2026, 11, 21)), utc())),
+            ids(due_rows(rows, &none, Some(at(2026, 11, 21)), utc())),
             ["c", "a", "b"]
+        );
+    }
+
+    /// yaks-bdfb: a shorn yak with `every:` is due at its next occurrence,
+    /// mixed in by date with the open dated yaks; a shorn yak without `every:`
+    /// and an undated open one are not due; an open one stays as it is.
+    #[test]
+    fn a_shorn_recurring_yak_is_due_at_its_next_occurrence() {
+        let mk = |id: &str, status: Status, extra: &[(&str, &str)]| {
+            let mut t = shorn(extra);
+            t.id = id.into();
+            t.status = status;
+            t
+        };
+        let rows = vec![
+            // Shorn weekly, deadline of the round just shorn Nov 1: next Nov 8.
+            mk(
+                "weekly",
+                Status::Shorn,
+                &[("every", "P1W"), ("due", "2026-11-01")],
+            ),
+            mk("open-early", Status::Hairy, &[("due", "2026-11-05")]),
+            mk("open-late", Status::Shaving, &[("due", "2026-11-12")]),
+            // Shorn with a stale `due:` and no recurrence: not due.
+            mk("plain", Status::Shorn, &[("due", "2026-11-03")]),
+            mk("undated", Status::Hairy, &[]),
+            // An unreadable `every:` has no next date.
+            mk("bad", Status::Shorn, &[("every", "weekly")]),
+            mk(
+                "dead",
+                Status::Dead,
+                &[("every", "P1W"), ("due", "2026-11-01")],
+            ),
+        ];
+        let now = at(2026, 11, 4);
+        let regrows = upcoming(&rows, now, utc(), &|_| None);
+        assert_eq!(
+            regrows.get("weekly").map(When::render).as_deref(),
+            Some("2026-11-08")
+        );
+        for id in ["open-early", "plain", "bad", "dead"] {
+            assert!(regrows.get(id).is_none(), "{id}");
+        }
+        let ids: Vec<String> = due_rows(rows, &regrows, None, utc())
+            .into_iter()
+            .map(|t| t.id)
+            .collect();
+        assert_eq!(ids, ["open-early", "weekly", "open-late"]);
+    }
+
+    #[test]
+    fn an_arrived_occurrence_is_still_the_one_it_regrows_at() {
+        // Nov 8 and Nov 15 have arrived and nothing regrew them yet: the date
+        // is the one `regrow-due` reopens at (the latest), not a later one.
+        let t = shorn(&[("every", "P1W"), ("due", "2026-11-01")]);
+        let regrows = upcoming(std::slice::from_ref(&t), at(2026, 11, 16), utc(), &|_| None);
+        assert_eq!(
+            regrows.get(&t.id).map(When::render).as_deref(),
+            Some("2026-11-15")
+        );
+        assert_eq!(
+            regrows.get(&t.id),
+            Some(regrow(&t, at(2026, 11, 16)).occurrence)
         );
     }
 
@@ -687,7 +829,10 @@ mod tests {
         let t = shorn(&[("every", "P1W"), ("due", "2026-11-01")]);
         let p = regrow(&t, at(2026, 11, 9));
         assert_eq!((p.occurrence.render(), p.skipped), ("2026-11-08".into(), 0));
-        assert_eq!(plan(&t, None, at(2026, 11, 7), utc()), Verdict::Waiting);
+        assert_eq!(
+            plan(&t, None, at(2026, 11, 7), utc()),
+            Verdict::Waiting(When::Day(NaiveDate::from_ymd_opt(2026, 11, 8).unwrap()))
+        );
         // The occurrence itself counts: it is not in the future.
         assert!(matches!(
             plan(&t, None, at(2026, 11, 8), utc()),
@@ -724,7 +869,10 @@ mod tests {
             ("due", "2026-11-22"),
             ("regrown", "2026-11-16T14:03:00Z"),
         ]);
-        assert_eq!(plan(&t, None, at(2026, 11, 21), utc()), Verdict::Waiting);
+        assert_eq!(
+            plan(&t, None, at(2026, 11, 21), utc()),
+            Verdict::Waiting(When::Day(NaiveDate::from_ymd_opt(2026, 11, 22).unwrap()))
+        );
         let p = regrow(&t, at(2026, 11, 22));
         assert_eq!(p.occurrence.render(), "2026-11-22");
         assert_eq!(p.skipped, 0);
@@ -736,7 +884,10 @@ mod tests {
     #[test]
     fn regrown_alone_is_an_anchor_counted_from_one() {
         let t = shorn(&[("every", "P1W"), ("regrown", "2026-11-10T08:00:00Z")]);
-        assert_eq!(plan(&t, None, at(2026, 11, 17), utc()), Verdict::Waiting);
+        let Verdict::Waiting(w) = plan(&t, None, at(2026, 11, 17), utc()) else {
+            panic!("expected to wait");
+        };
+        assert_eq!(w.render(), "2026-11-17T08:00:00Z");
         let p = regrow(&t, at(2026, 11, 18));
         assert_eq!(p.occurrence.render(), "2026-11-17T08:00:00Z");
         assert_eq!(p.due.render(), "2026-11-24T08:00:00Z");

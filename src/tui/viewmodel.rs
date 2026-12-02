@@ -6,6 +6,7 @@
 
 use super::*;
 use crate::lens::{self, Arrange, GroupBy, Inner};
+use crate::recur;
 
 impl App {
     /// Persist the (rebuildable) UI state — collapsed rows and family-scope
@@ -241,9 +242,16 @@ impl App {
     /// yak's fields, a document's path and title, a place's destination, each
     /// with its modified time (the index's) and, for a star, its place in the
     /// working set.
-    fn facts(&self, item: tree::Item<'_>) -> lens::Facts {
+    fn facts(&self, item: tree::Item<'_>, regrows: &recur::Regrows) -> lens::Facts {
         let f = match item {
-            tree::Item::Yak(t) => lens::Facts::yak(t, self.clock.zone()),
+            tree::Item::Yak(t) => {
+                let zone = self.clock.zone();
+                let f = lens::Facts::yak(t, zone);
+                match regrows.get(&t.id) {
+                    Some(at) => f.due_at(Some(at.instant(zone))),
+                    None => f,
+                }
+            }
             tree::Item::Doc(e) => {
                 let kind = match e.group {
                     doks_tab::DocGroup::Dok => lens::KIND_DOK,
@@ -266,6 +274,20 @@ impl App {
         }
     }
 
+    /// The shorn yaks that will regrow, each at its next occurrence
+    /// ([`recur::upcoming`]), when `filter` is the Due view's: the yaks it
+    /// lists beside the open dated ones ([`recur::next_due`]). Nothing for any
+    /// other filter, which never lists them.
+    pub(crate) fn regrows_of(&self, filter: &FilterSpec) -> recur::Regrows {
+        if !filter.due_only {
+            return recur::Regrows::default();
+        }
+        recur::upcoming(&self.all, self.clock.now(), self.clock.zone(), &|t| {
+            let secs = self.modified_at_path(&crate::store::yak_rel(&t.id))?;
+            chrono::DateTime::from_timestamp(secs, 0)
+        })
+    }
+
     /// What view `v` lists under `filter`, before it is arranged: the yaks
     /// the one scope evaluator keeps ([`filter::mask`], as the CLI's `list`:
     /// the status chips, or with none lit every status but dead, the
@@ -274,11 +296,16 @@ impl App {
     /// narrowed: a document has none of a yak's, so it would not match);
     /// the starred places that resolve. Sheds lists yaks: the actors are
     /// its groups.
-    fn scoped_items(&self, v: &view::View, filter: &FilterSpec) -> Vec<tree::Item<'_>> {
+    fn scoped_items(
+        &self,
+        v: &view::View,
+        filter: &FilterSpec,
+        regrows: &recur::Regrows,
+    ) -> Vec<tree::Item<'_>> {
         let yaks = || {
             self.all
                 .iter()
-                .zip(filter::mask(&self.all, filter, false))
+                .zip(filter::mask_with(&self.all, filter, false, regrows))
                 .filter(|(t, keep)| *keep && self.query_keeps(t))
                 .map(|(t, _)| tree::Item::Yak(t))
         };
@@ -314,6 +341,7 @@ impl App {
         v: &view::View,
         items: &[tree::Item<'a>],
         filter: &FilterSpec,
+        regrows: &recur::Regrows,
     ) -> Vec<tree::Row<'a>> {
         let searching = self.searches_under(filter).next().is_some();
         tree::tree_of(
@@ -321,7 +349,7 @@ impl App {
             &self.all,
             self.resolved_family_scope(v),
             v.lens.sort,
-            &|i| self.facts(i),
+            &|i| self.facts(i, regrows),
             &|d| searching && self.search_keeps(tree::Item::Dir(lens::intern(d)), filter),
         )
     }
@@ -374,13 +402,26 @@ impl App {
             .collect()
     }
 
-    /// `items` flat in `v`'s order, cut at its limit.
-    fn flat_rows<'a>(&'a self, v: &view::View, items: Vec<tree::Item<'a>>) -> Vec<tree::Row<'a>> {
-        let mut items = lens::sorted(items, v.lens.sort, |&i| self.facts(i));
+    /// `items` flat in `v`'s order, cut at its limit. A yak that will
+    /// regrow is context, dimmed like a tree's ghost rows: not one of the
+    /// view's own rows, so not in its count.
+    fn flat_rows<'a>(
+        &'a self,
+        v: &view::View,
+        items: Vec<tree::Item<'a>>,
+        regrows: &recur::Regrows,
+    ) -> Vec<tree::Row<'a>> {
+        let mut items = lens::sorted(items, v.lens.sort, |&i| self.facts(i, regrows));
         if let Some(lim) = v.limit {
             items.truncate(lim);
         }
-        items.into_iter().map(tree::Row::of).collect()
+        items
+            .into_iter()
+            .map(|item| tree::Row {
+                ghost: matches!(item, tree::Item::Yak(t) if regrows.get(&t.id).is_some()),
+                ..tree::Row::of(item)
+            })
+            .collect()
     }
 
     /// Visible rows for the active view (dispatch: working-set / flat / tree),
@@ -421,16 +462,17 @@ impl App {
     /// counts. It reads the view's lens: the scope picks the documents, the
     /// arrangement lays them out, the sort orders them.
     pub(super) fn view_rows(&self, v: &view::View, filter: &FilterSpec) -> Vec<tree::Row<'_>> {
-        let items = self.scoped_items(v, filter);
+        let regrows = self.regrows_of(filter);
+        let items = self.scoped_items(v, filter, &regrows);
         match &v.lens.arrange {
-            Arrange::Flat => self.flat_rows(v, items),
-            Arrange::Tree => self.tree_rows(v, &items, filter),
+            Arrange::Flat => self.flat_rows(v, items, &regrows),
+            Arrange::Tree => self.tree_rows(v, &items, filter, &regrows),
             Arrange::Group(by, inner) => {
                 let mut rows = Vec::new();
                 for (head, members) in self.groups(by, items, filter) {
                     let below = match inner {
-                        Inner::Flat => self.flat_rows(v, members),
-                        Inner::Tree => self.tree_rows(v, &members, filter),
+                        Inner::Flat => self.flat_rows(v, members, &regrows),
+                        Inner::Tree => self.tree_rows(v, &members, filter, &regrows),
                     };
                     // A shed's name starts three columns in (after its `⏳`
                     // mark), so its rows sit two levels in, clear of the

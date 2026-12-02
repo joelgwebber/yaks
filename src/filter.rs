@@ -14,6 +14,7 @@ use std::collections::{HashMap, HashSet};
 
 use crate::model::{Status, Task};
 use crate::query::{self, Ctx, Node, Rel, Where};
+use crate::recur;
 
 #[derive(Default, Clone, PartialEq)]
 pub struct FilterSpec {
@@ -41,8 +42,10 @@ pub struct FilterSpec {
     /// Keep only yaks whose own `source:` is this URL (a yak does not
     /// inherit it for this filter, unlike `rollup`).
     pub source: Option<String>,
-    /// Keep only open (hairy or shaving) yaks that have a readable `due:`:
-    /// the Due view's predicate (yaks-f561). A finished yak is never due.
+    /// Keep only the due yaks ([`crate::recur::next_due`]): open ones with a
+    /// readable `due:`, and shorn ones with `every:` (at the occurrence they
+    /// regrow at). The Due view's predicate (yaks-f561, yaks-bdfb); `list
+    /// --due` is the same one.
     pub due_only: bool,
     /// `--where key=[op]value` field predicates, ANDed (CLI-only).
     pub wheres: Vec<Where>,
@@ -144,6 +147,7 @@ impl FilterSpec {
             &Ctx {
                 resolved,
                 scope: None,
+                regrows: &Default::default(),
             },
         )
     }
@@ -227,6 +231,17 @@ pub fn apply<'a>(tasks: &'a [Task], spec: &FilterSpec, include_dead: bool) -> Ve
 /// [`apply`] as one flag per task, in order: what a caller that owns the
 /// tasks uses to keep the matching ones without cloning them.
 pub fn mask(tasks: &[Task], spec: &FilterSpec, include_dead: bool) -> Vec<bool> {
+    mask_with(tasks, spec, include_dead, &Default::default())
+}
+
+/// [`mask`] that knows which shorn yaks will regrow ([`recur::upcoming`]), for
+/// `spec.due_only`. Without them a due-only spec keeps open dated yaks alone.
+pub fn mask_with(
+    tasks: &[Task],
+    spec: &FilterSpec,
+    include_dead: bool,
+    regrows: &recur::Regrows,
+) -> Vec<bool> {
     let resolved = resolved_ids(tasks);
     let scope = spec.parent.as_ref().map(|p| {
         let dead_rows = if spec.statuses.is_empty() {
@@ -240,6 +255,7 @@ pub fn mask(tasks: &[Task], spec: &FilterSpec, include_dead: bool) -> Vec<bool> 
     let cx = Ctx {
         resolved: &resolved,
         scope: scope.as_ref(),
+        regrows,
     };
     tasks.iter().map(|t| node.eval(t, &cx)).collect()
 }

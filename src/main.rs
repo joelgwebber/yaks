@@ -353,10 +353,13 @@ enum Command {
         /// Include dead yaks.
         #[arg(long, help_heading = FILTER)]
         all: bool,
-        /// Only yaks with a `due:`, sorted by it (soonest first).
+        /// Only due yaks, soonest first: open yaks with a `due:`, and shorn
+        /// recurring yaks (`every:`) at the date they regrow (marked `regrows
+        /// DATE`; `--json` adds `regrows`).
         #[arg(long)]
         due: bool,
-        /// With `--due`: only yaks due before this date or datetime.
+        /// With `--due`: only yaks due (or regrowing) before this date or
+        /// datetime.
         #[arg(long, value_name = "DATE", requires = "due")]
         before: Option<String>,
         /// Order the rows (each kind's group) by one key instead of by
@@ -2786,7 +2789,10 @@ fn main() -> Result<()> {
             json,
         } => {
             let kinds = parse_kinds(&kind)?;
-            let spec = build_spec(filter)?;
+            let mut spec = build_spec(filter)?;
+            // `--due` is the Due view's predicate (open dated yaks, and shorn
+            // recurring ones at their next occurrence).
+            spec.due_only = due;
             let narrow = narrow_for(&farm, spec.search.as_deref());
             if arrange.active() {
                 if due {
@@ -2825,6 +2831,12 @@ fn main() -> Result<()> {
             if let Some(key) = sort {
                 (rows, _) = sort_by_key(rows, Vec::new(), key, times.as_ref(), None, zone);
             }
+            // The shorn yaks that will regrow: only `--due` lists them.
+            let regrows = if due {
+                farm.regrows(&rows)
+            } else {
+                recur::Regrows::default()
+            };
             if due {
                 let before = before
                     .as_deref()
@@ -2836,9 +2848,16 @@ fn main() -> Result<()> {
                         })
                     })
                     .transpose()?;
-                rows = recur::due_rows(rows, before, zone);
+                rows = recur::due_rows(rows, &regrows, before, zone);
             }
-            render_rows(&rows, json, "No tasks found.", zone, times.as_ref())?;
+            render_rows(
+                &rows,
+                &regrows,
+                json,
+                "No tasks found.",
+                zone,
+                times.as_ref(),
+            )?;
         }
         Command::Search {
             query: q,
@@ -2891,7 +2910,14 @@ fn main() -> Result<()> {
             let key = sort.unwrap_or(lens::SortKey::Rank);
             let (rows, docs) = sort_by_key(rows, docs, key, times.as_ref(), Some(&text), zone);
             if kinds == [query::Kind::Yak] {
-                render_rows(&rows, json, "No tasks found.", zone, times.as_ref())?;
+                render_rows(
+                    &rows,
+                    &recur::Regrows::default(),
+                    json,
+                    "No tasks found.",
+                    zone,
+                    times.as_ref(),
+                )?;
             } else {
                 render_mixed(&rows, &docs, json, zone, times.as_ref())?;
             }
@@ -6096,6 +6122,7 @@ fn render_arranged<'a>(
 
 fn render_rows(
     rows: &[Task],
+    regrows: &recur::Regrows,
     json: bool,
     empty_msg: &str,
     zone: zone::Zone,
@@ -6104,14 +6131,24 @@ fn render_rows(
     if json {
         let out = rows
             .iter()
-            .map(|t| with_modified(json::task_value(t, zone), times, &query::yak_path(&t.id)))
+            .map(|t| {
+                let mut v =
+                    with_modified(json::task_value(t, zone), times, &query::yak_path(&t.id));
+                if let (Some(at), Some(m)) = (regrows.get(&t.id), v.as_object_mut()) {
+                    m.insert("regrows".into(), serde_json::json!(at.render()));
+                }
+                v
+            })
             .collect();
         json::print(&serde_json::Value::Array(out))?;
     } else if rows.is_empty() {
         println!("{empty_msg}");
     } else {
         for t in rows {
-            println!("{}", fmt_row(t, zone));
+            let regrows = regrows
+                .get(&t.id)
+                .map_or(String::new(), |at| recur::regrows_mark(at, zone));
+            println!("{}{regrows}", fmt_row(t, zone));
         }
     }
     Ok(())

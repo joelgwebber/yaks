@@ -869,6 +869,8 @@ pub(crate) fn render_list(app: &App, frame: &mut Frame, area: Rect) {
         .max(4);
     let id_field_w = max_id_len + 2;
     let blocked = app.blocked_ids();
+    // The Due view's shorn yaks that will regrow, each at its next date.
+    let regrows = app.regrows_of(&app.filter);
     // Hoisted: it walks every yak, so asked per row it is quadratic.
     let multi_herd = app.is_multi_herd();
     let doc_cols = super::doks_tab::DocCols::of(&rows, area.width);
@@ -891,7 +893,7 @@ pub(crate) fn render_list(app: &App, frame: &mut Frame, area: Rect) {
                 app.is_starred(&t.id),
                 area.width,
                 multi_herd,
-                due_chip(t, app.clock.now(), app.clock.zone()),
+                due_chip(t, &regrows, app.clock.now(), app.clock.zone()),
                 shed_kinds
                     .iter()
                     .find(|(_, y): &&(crate::sheds::Kind, &crate::sheds::Touched)| y.id == t.id)
@@ -984,12 +986,17 @@ pub(crate) fn herd_color(prefix: &str) -> Color {
 }
 
 /// A hairy or shaving yak's due day and whether it is overdue, for the list
-/// row; `None` for a yak with no readable `due:` or a finished one.
+/// row; `None` for a yak with no readable `due:` or a finished one. A shorn
+/// yak that will regrow says when (`regrows 2026-12-08`), never overdue.
 fn due_chip(
     t: &Task,
+    regrows: &crate::recur::Regrows,
     now: chrono::DateTime<chrono::Utc>,
     zone: crate::zone::Zone,
 ) -> Option<(String, bool)> {
+    if let Some(at) = regrows.get(&t.id) {
+        return Some((format!("regrows {}", at.day(zone)), false));
+    }
     let d = crate::recur::due(t).filter(|_| t.status.is_open())?;
     Some((d.day(zone), crate::recur::is_overdue(t, now, zone)))
 }

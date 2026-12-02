@@ -1192,13 +1192,31 @@ impl Farm {
         };
         // The matching rows are moved out of the load, not cloned: the TUI
         // lists the whole farm at startup.
-        let keep = filter::mask(&tasks, &spec, include_dead);
+        let regrows = if spec.due_only {
+            self.regrows(&tasks)
+        } else {
+            Default::default()
+        };
+        let keep = filter::mask_with(&tasks, &spec, include_dead, &regrows);
         let rows: Vec<Task> = tasks
             .into_iter()
             .zip(keep)
             .filter_map(|(t, k)| k.then_some(t))
             .collect();
         Ok(list_order(rows))
+    }
+
+    /// The shorn yaks among `tasks` that will regrow, each at the occurrence
+    /// `regrow-due` reopens it for ([`crate::recur::upcoming`], read at the
+    /// clock's now): what `list --due` lists beside the open dated yaks.
+    pub fn regrows(&self, tasks: &[Task]) -> crate::recur::Regrows {
+        let times = std::cell::OnceCell::new();
+        crate::recur::upcoming(tasks, chrono::Utc::now(), self.zone(), &|t| {
+            let times = times.get_or_init(|| crate::index::lookup::times(&self.root));
+            times
+                .get(&store::yak_rel(&t.id))
+                .and_then(|s| chrono::DateTime::from_timestamp(*s, 0))
+        })
     }
 
     /// Hairy tasks with all dependencies resolved. `ready` implies hairy in
@@ -3286,7 +3304,7 @@ impl Farm {
                     report.held.push((id, why));
                     continue;
                 }
-                Verdict::NotRecurring | Verdict::Waiting => continue,
+                Verdict::NotRecurring | Verdict::Waiting(_) => continue,
             };
             // Ancestors, nearest first, to the root (cycle-safe).
             let mut ancestors: Vec<&Task> = Vec::new();

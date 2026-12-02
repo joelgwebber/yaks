@@ -200,6 +200,67 @@ fn due_lists_sorts_marks_overdue_and_refuses_bad_values() {
 }
 
 #[test]
+fn due_lists_shorn_recurring_yaks_at_their_next_occurrence() {
+    let f = Farm::new("regrows");
+    let open_soon = f.create(&["--due", &days_ahead(2)]);
+    let open_late = f.create(&["--due", &days_ahead(20)]);
+    // Shorn weekly, due three days ago: it regrows four days from now.
+    let weekly = f.create(&["--every", "P1W", "--due", &days_ago(3)]);
+    // Shorn with a stale `due:` and no `every:`, and a recurring one left hairy.
+    let plain = f.create(&["--due", &days_ahead(1)]);
+    let hairy = f.create(&["--every", "P1W", "--due", &days_ahead(30)]);
+    f.run(&["shorn", &weekly, &plain]);
+
+    let out = f.run(&["list", "--due"]);
+    let rows: Vec<&str> = out.lines().collect();
+    assert_eq!(rows.len(), 4, "{out}");
+    // Soonest first, the open yaks as they were, the shorn one in by its date.
+    for (row, id) in rows.iter().zip([&open_soon, &weekly, &open_late, &hairy]) {
+        assert!(row.contains(id.as_str()), "{out}");
+    }
+    assert!(!out.contains(&plain), "{out}");
+    assert!(
+        rows[1].contains(&format!("regrows {}", days_ahead(4))) && !rows[1].contains("overdue"),
+        "{out}"
+    );
+    assert!(
+        rows.iter().filter(|r| r.contains("regrows")).count() == 1,
+        "{out}"
+    );
+
+    // `--before` takes it by that date.
+    let before = f.run(&["list", "--due", "--before", &days_ahead(5)]);
+    assert!(
+        before.contains(&weekly) && !before.contains(&open_late),
+        "{before}"
+    );
+    let before = f.run(&["list", "--due", "--before", &days_ahead(4)]);
+    assert!(
+        !before.contains(&weekly) && before.contains(&open_soon),
+        "{before}"
+    );
+
+    // JSON: `regrows` on that row alone, the same date `regrow-due` waits for.
+    let json: Value = serde_json::from_str(&f.run(&["list", "--due", "--json"])).unwrap();
+    let json = json.as_array().unwrap();
+    assert_eq!(json.len(), 4);
+    for r in json {
+        let want = (r["id"] == weekly.as_str()).then(|| days_ahead(4));
+        assert_eq!(
+            r.get("regrows").and_then(Value::as_str).map(String::from),
+            want
+        );
+    }
+    assert_eq!(
+        f.run(&["regrow-due", "--dry-run"]).trim(),
+        "Nothing to regrow."
+    );
+
+    // A plain list says nothing of regrowing.
+    assert!(!f.run(&["list"]).contains("regrows"));
+}
+
+#[test]
 fn dead_yaks_never_regrow_and_a_shorn_parent_reopens_with_its_child() {
     let f = Farm::new("family");
     let parent = f.create(&[]);

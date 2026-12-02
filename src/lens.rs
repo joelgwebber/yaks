@@ -865,6 +865,12 @@ impl Facts {
         )
     }
 
+    /// The facts with another due date: the occurrence a shorn recurring yak
+    /// regrows at ([`crate::recur::next_due`]).
+    pub fn due_at(self, due: Option<DateTime<Utc>>) -> Facts {
+        Facts { due, ..self }
+    }
+
     pub fn modified(self, at: Option<i64>) -> Facts {
         Facts {
             modified: at,

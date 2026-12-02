@@ -7588,6 +7588,66 @@ fn the_due_view_lists_open_dated_yaks_soonest_first() {
     insta::assert_snapshot!(draw(&app, 72, 10));
 }
 
+/// yaks-bdfb. The test clock is 2026-09-10: a weekly yak shorn with `due:`
+/// 09-05 regrows 09-12, between a yak due 09-09 and one due 09-30.
+fn regrow_sample() -> App {
+    let weekly = |id: &str, title: &str, status: Status, due: &str, every: Option<&str>| {
+        let mut t = with_due(task(id, title, status, 3, None), due);
+        if let Some(e) = every {
+            t.fields
+                .set("every", &crate::fields::Value::Plain(e.into()));
+        }
+        t
+    };
+    App::new(vec![
+        weekly("t0", "late a day", Status::Hairy, "2026-09-09", None),
+        weekly("t1", "next month", Status::Hairy, "2026-09-30", None),
+        weekly(
+            "t2",
+            "sweep the queue",
+            Status::Shorn,
+            "2026-09-05",
+            Some("P1W"),
+        ),
+        weekly("t3", "shorn, no every", Status::Shorn, "2026-09-11", None),
+        weekly(
+            "t4",
+            "monthly tidy",
+            Status::Shorn,
+            "2026-09-01",
+            Some("P1M"),
+        ),
+    ])
+}
+
+#[test]
+fn the_due_view_mixes_in_yaks_that_will_regrow_dimmed() {
+    let mut app = regrow_sample();
+    let i = app.views.iter().position(|v| v.key == "due").unwrap();
+    app.set_view(i);
+    let rows = app.rows();
+    let seen: Vec<(&str, bool)> = rows
+        .iter()
+        .map(|r| (r.yak().unwrap().id.as_str(), r.ghost))
+        .collect();
+    // By date: 09-09, the weekly's 09-12, 09-30, the monthly's 10-01; the
+    // shorn yak with no `every:` is not there. The regrowing rows are dim
+    // context, so the tab counts only the two open ones.
+    assert_eq!(
+        seen,
+        [("t0", false), ("t2", true), ("t1", false), ("t4", true)]
+    );
+    drop(rows);
+    assert_eq!(app.view_count(&app.views[i]), 2);
+    let frame = draw(&app, 72, 10);
+    assert!(frame.contains("regrows 2026-09-12"), "{frame}");
+    assert!(frame.contains("regrows 2026-10-01"), "{frame}");
+    insta::assert_snapshot!(draw(&app, 72, 10));
+    // No other view lists them as due: Shorn lists them as shorn yaks only.
+    app.set_view(2);
+    assert!(!draw(&app, 72, 10).contains("regrows"));
+}
+
 #[test]
 fn the_overdue_chip_counts_open_late_yaks_on_every_tab() {
     let mut app = due_sample();

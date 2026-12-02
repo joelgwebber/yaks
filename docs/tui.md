@@ -13,7 +13,9 @@ interchangeable.
   Recent, and a saved view list that named Recent keeps its place as All),
   **Inbox** (yaks with a `needs` value, grouped: awaiting a human, then answered or
   requested and awaiting an agent), **Due** (every open yak with a `due:`, soonest first, so
-  the overdue ones lead; unpinned, from the view picker, `` ` ``) and
+  the overdue ones lead, with the shorn recurring yaks that will regrow mixed in
+  by date, dimmed, each saying `regrows 2026-12-08`; unpinned, from the view
+  picker, `` ` ``) and
   **Pinned** (what you pinned with `*`: yaks, then doks, then other files, directories and commits, see [Pinned](#pinned)); you can save the current filter as a named view. The
   **Doks** tab is a tree of the farm's doks, sources and session notes by
   directory (see [Doks tab](#doks-tab)), and the **Sheds** tab groups the yaks
@@ -103,8 +105,11 @@ interchangeable.
 - A hairy or shaving yak with a `due:` shows the date at the right of its row,
   dim, and **red once it is overdue**; the detail view shows `Due:` (in the
   warning accent when overdue), `Every:`, `Wakes:` and `Regrown:` rows. A shorn yak is
-  never overdue. See [Due dates and recurring
-  yaks](cli.md#due-dates-and-recurring-yaks).
+  never overdue. In the **Due** view a shorn yak with `every:` is listed too, at
+  the date `regrow-due` will reopen it (`regrows 2026-12-08` where the date
+  goes): dimmed like a tree's context rows, so the tab's count stays the open
+  dated yaks. A shorn yak without `every:` is not due. See [Due dates and
+  recurring yaks](cli.md#due-dates-and-recurring-yaks).
 - The dependency-blocked marker (`*`) and the multi-select marker (`●`) are
   distinct axes and can co-occur.
 - The tab row's right edge shows the active **family scope** for tree views
