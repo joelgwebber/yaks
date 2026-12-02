@@ -69,3 +69,15 @@ Plan (read the claim, the parent, yaks-41de's decisions, yaks-0fa8, navigation.m
 - `src/lens.rs`: one generic tree, `Forest` (nodes by parent index; `arrange(focus, finished, family, sort, facts)` returns placed rows: matches, ancestors as context, family-scoped descendants, siblings by the sort, subtrees by best descendant). It replaces `tree.rs`'s yak-only `build_with`, `best_match`, `family_descendants`, `flatten`. `Arrange::{Flat, Tree, Group(GroupBy, Inner)}`, `GroupBy::{Needs, Actor, Field(key)}` with a header provider; `lens::group` puts a multi-valued item under each value. `Lens` gains `family` (the view's default).
 - TUI: `view_rows` is one Flat/Tree/Group path over scoped items. Doks = `Tree` by directory (`Item::Dir` rows, collapsible, Enter opens the directory view). Sheds = `Group(actor, Tree)`, family lone by default, empty sheds hidden. One cursor keeper (by row key under its group) replaces the three restores; one count.
 - CLI: `--tree`, `--family`, `--group <field>` on `list` and `search` through the same `Forest`/`group`.
+
+#### 2026-12-02T18:39:39Z
+
+*arrange-1*
+
+Progress 18:5xZ: TUI side done and `cargo test --bin yaks tui::` green (752 passed).
+
+- `src/lens.rs`: `Forest` + `forest(nodes)` (one tree for yaks and documents: parent or directory), `Arrange::Group(GroupBy, Inner)`, `GroupBy::{Needs, Actor, Field}`, `group()` (multi-valued), header provider, `Lens.family`.
+- Doks is a tree by directory (`Item::Dir` rows, collapsible, Enter opens the directory view); Sheds is `Group(actor, Tree)`, family lone, empty sheds hidden, `F` works.
+- Deleted: `tree::build_with`/`best_match`/`family_descendants`/`flatten`, `shed_rows_under`, `Row::shed`/`shed_yak`, `doks_rows`/`doks_rows_under`, the two cursor restores (one `keeping_cursor`).
+
+CLI next.
