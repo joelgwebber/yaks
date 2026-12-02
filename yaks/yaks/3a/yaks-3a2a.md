@@ -1,7 +1,7 @@
 ---
 id: yaks-3a2a
 title: Show starred-status in detail view
-status: shaving
+status: shorn
 type: task
 priority: 3
 created: '2026-11-13T15:56:55Z'
@@ -29,3 +29,15 @@ moved: hairy -> shaving
 *sched-1*
 
 Claim: covered by `pin-1` under [yaks-a14b](/yaks/yaks/a1/yaks-a14b.md) (batch 4).
+
+#### 2026-12-02T21:56:37Z
+
+*pin-1 · kind: move · from: shaving · to: shorn · thread: ksQQBZrtk39kTSCys8m9fFvH2ZLOAJLjZpIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: shaving -> shorn
+
+#### 2026-12-02T21:56:37Z
+
+*pin-1 · kind: change*
+
+A pinned yak, dok or place shows 📌 at the right end of its pane header
