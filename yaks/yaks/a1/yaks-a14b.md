@@ -113,3 +113,9 @@ Decision: the stored `Scope` string `"starred"` stays, because renaming it would
 Decision: one constant `render::PIN` in `render.rs`, used by the pane header, yak row, and Doks rows; rejected a separate constant per surface.
 
 Decision: one existing test (`the_overdue_chip_counts_open_late_yaks_on_every_tab`) now uses width 117 instead of 118 for the "narrow" case, because "Pinned" is a letter shorter than "Starred"; it checks the same behaviour at the shifted threshold.
+
+#### 2026-12-02T21:27:42Z
+
+*pin-1 · kind: verify · result: fail*
+
+verify: `cargo test --workspace` -> FAIL (exit 101)
