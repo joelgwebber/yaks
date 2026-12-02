@@ -8,7 +8,6 @@ created: '2026-11-13T15:58:10Z'
 parent: yaks-cdcb
 tags:
 - tui
-needs: agent
 ---
 
 Relates to [yaks-3a2a](/yaks/yaks/3a/yaks-3a2a.md). This reflects how I've found they're most used in practice.
@@ -46,3 +45,11 @@ Lean: **1**. The tab-bar wording is plainer anyway. The rename and the 📌 mark
 *sched-1 · kind: answer · needs: agent*
 
 2 SGTM. I don't think it's all that confusing.
+
+#### 2026-12-02T20:49:30Z
+
+*sched-1 · kind: pickup*
+
+picked up
+
+Joel chose option 2: rename Starred to Pinned and leave the other two uses of 'pinned' as they are. Queued for the next batch with yaks-3a2a (nav-design).
