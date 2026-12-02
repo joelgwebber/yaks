@@ -145,3 +145,14 @@ Progress: the feature is in the tree and `yaks verify yaks-728e` (the gate) is r
 *widen-1 · kind: verify · result: pass*
 
 verify: `cargo test -p yaks` -> PASS (exit 0)
+
+#### 2026-12-02T22:12:03Z
+
+*widen-1*
+
+Summary: `s` widens a search to All as a tree; `yaks verify yaks-728e` PASS (the yak's configured `cargo test -p yaks`, 2026-12-02 21:59 to 22:11 UTC).
+
+- `s` (list and pane) and a click on `N in All`: one `App::jump` to All, query kept, Tree with family `lone`, parents dimmed, doks and sources among the yaks. With no query, `/` opens first and `Enter` widens.
+- The tree is `App.widened`, not the saved All view: `Tab` to All is flat; `o`/`i` restore the tree through `Location.widened`.
+- Help line (`view.widen`, group Find), `?` popup snapshot, `docs/tui.md`, `README.md` and the `yaks` skill's query bullet updated.
+- Not done, by scope: highlight-vs-narrow ([yaks-32d1](/yaks/yaks/32/yaks-32d1.md)), so a widened search still narrows; no change to `view_rows`.
