@@ -889,6 +889,10 @@ fn raw_spans(text: &str) -> Vec<RawSpan> {
             image,
         });
     }
+    // A linked image (`[![alt](a)](b)`) starts the outer link first, though
+    // its destination comes after the inner one's: callers walk the text
+    // between destinations, so hand them back in text order (yaks-06b1).
+    out.sort_by_key(|s| (s.dest.start, s.dest.end));
     out
 }
 
@@ -1642,6 +1646,26 @@ mod tests {
 
     fn yak(s: &str) -> bool {
         s.starts_with("yaks-")
+    }
+
+    /// yaks-06b1: a linked image (`[![alt](a)](b)`) is a link whose source
+    /// holds another; the parser reports the outer one first, whose
+    /// destination comes later in the text. The ranges come back in text
+    /// order anyway, so a scan between them (`relocate`'s prose pass, the
+    /// mention masking) never steps backwards.
+    #[test]
+    fn dest_ranges_are_in_text_order_for_a_linked_image() {
+        let text = "yaks-0001 [![alt](https://x/a.png)](https://x/b) yaks-0001";
+        let rs = dest_ranges(text);
+        let dests: Vec<&str> = rs.iter().map(|r| &text[r.clone()]).collect();
+        assert_eq!(dests, ["https://x/a.png", "https://x/b"]);
+        assert!(rs.windows(2).all(|w| w[0].end <= w[1].start), "{rs:?}");
+        // The mention scan around them still sees both bare ids.
+        let ids: Vec<String> = yak_mentions(text, From::Cli, yak)
+            .into_iter()
+            .map(|(_, id)| id)
+            .collect();
+        assert_eq!(ids, ["yaks-0001"]);
     }
 
     fn farm(path: &str, rev: Option<&str>, anchor: Option<Anchor>) -> Link {
