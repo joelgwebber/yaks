@@ -1,7 +1,7 @@
 ---
 id: yaks-76ce
 title: 'Editor: search (n)ext doesn''t update location after edits'
-status: shaving
+status: shorn
 type: bug
 priority: 3
 created: '2026-11-15T05:06:19Z'
@@ -115,3 +115,15 @@ Published with Joel's OK (nav-design): the fork's `yaks-integration` fast-forwar
 - `edtui-1`'s repro test as `tui::editor::search_after_edit_repro`, which passes against the published fork.
 
 It lands on `main` with the batch-2 gate.
+
+#### 2026-12-02T15:23:06Z
+
+*sched-1 · kind: move · from: shaving · to: shorn · thread: ksQQBZrtk39kTSCys8m9fFvH2ZLOAIqr6pIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: shaving -> shorn
+
+#### 2026-12-02T15:23:06Z
+
+*sched-1 · kind: change*
+
+TUI editors: n/N after an edit land on the moved search hit, stepping from the cursor
