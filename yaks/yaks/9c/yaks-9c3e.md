@@ -169,3 +169,9 @@ Rejected: rewriting `inbox` and `sheds` over the group. Their extra output would
 *arrange-1*
 
 Correction: the first Decision note's link should read [yaks-41de](/yaks/yaks/41/yaks-41de.md).
+
+#### 2026-12-02T18:57:46Z
+
+*arrange-1 · kind: verify · result: pass*
+
+verify: `cargo test -p yaks` -> PASS (exit 0)
