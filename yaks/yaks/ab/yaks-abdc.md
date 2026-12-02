@@ -71,3 +71,9 @@ Scope (`src/tui/viewmodel.rs` `switch_tab` and `show_selected_row_in_pane`, plus
 Out of scope: everything `arrange-1` owns (`lens.rs`, `view.rs`, `view_rows` and the builders in `viewmodel.rs`, `sheds_tab.rs`, `doks_tab.rs`, `tree.rs`). Touch only `switch_tab`, `show_selected_row_in_pane`, the tab-strip code and the help lines (`VIEW_PANE_NEXT`/`VIEW_PANE_PREV` in `keymap.rs`).
 
 Evidence: tests (skip to the next view holding a yak; a dok; none holds it; list focus unchanged); a frame with the pane open and the tabs dimmed (attach); `docs/tui.md`; gate; fmt.
+
+#### 2026-12-02T17:11:58Z
+
+*tabs-1*
+
+Start: Wed Dec  2 17:11:41 UTC 2026. Farm file: /Users/joel/.local/share/yaks/farms/yaks-539d3edb/yaks/yaks/ab/yaks-abdc.md. Top-level: /Users/joel/src/yaks/.delta/worktrees/5je9qz0w2sgm/yaks. Reading code now.
