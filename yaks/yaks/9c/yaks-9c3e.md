@@ -125,3 +125,14 @@ Rejected: a second, documents-only tree builder next to the yak one. That is the
 Decision: `Arrange::Group(GroupBy, Inner)` with `Inner::{Flat, Tree}`, and `GroupBy::{Needs, Actor, Field(key)}`. `Field` reads `Subject::values` (multi-valued; none is `(none)`, last). The header provider: `GroupBy::header` gives the value plus a count, Needs gives its label, and Actor's header is the `Item::Shed` row (the shed summary), with the sheds in attention order. Arrangement names: `group:<key>[/tree]`.
 
 Rejected: `Group(GroupBy, Box<Arrange>)` from the design sketch. A group inside a group has no user and would cost `Copy` and allocation for nothing. Also rejected: actors as an index field. The sheds scan already has the actors, and `--group actor` reads note authors directly; indexing actors is left to `log --by`.
+
+#### 2026-12-02T18:51:51Z
+
+*arrange-1*
+
+Decision: Sheds is `Scope::Sheds` + `Group(actor, Tree)` with family lone, its scope being every yak (the view's spec lists all four statuses, so the drawer's status chips narrow it). A shed with no yak under the scope and filter hides. A shed whose name matches the search stays, as before. Siblings sort shaving first, then newest change first (`Sort { status_first, ..Modified }`). This keeps the old "claimed first" order without the hand-written `Shed::rows` order.
+
+Rejected:
+
+- Keeping each shed's yaks in `Shed::rows` order. That needs a per-group comparator outside the lens.
+- Listing a shed with no yaks in this farm. The claim says empty sheds hide. `sheds_tab::tests::a_yak_the_farm_lacks_is_not_listed` and `tab_count_is_sheds_wanting_a_look` are updated to that rule.
