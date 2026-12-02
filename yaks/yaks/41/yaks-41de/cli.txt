@@ -1,0 +1,15 @@
+$ yaks list --sort priority
+  [H] yak-4811  p1 task     apple tree
+  [H] yak-c75f  p1 task     banana split due 2026-12-10
+  [H] yak-5a5d  p2 task     Mango crate due 2026-12-05
+  [H] yak-bf3b  p3 task     Zebra fence due 2026-12-20
+$ yaks list --sort due
+  [H] yak-5a5d  p2 task     Mango crate due 2026-12-05
+  [H] yak-c75f  p1 task     banana split due 2026-12-10
+  [H] yak-bf3b  p3 task     Zebra fence due 2026-12-20
+  [H] yak-4811  p1 task     apple tree
+$ yaks list --sort title
+  [H] yak-4811  p1 task     apple tree
+  [H] yak-c75f  p1 task     banana split due 2026-12-10
+  [H] yak-5a5d  p2 task     Mango crate due 2026-12-05
+  [H] yak-bf3b  p3 task     Zebra fence due 2026-12-20

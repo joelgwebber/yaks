@@ -96,3 +96,5 @@ Progress 02:28Z: `src/lens.rs` (SortKey, Sort, Arrange, Scope, FamilyScope, Lens
 ![inbox](yaks-41de/inbox.svg "The same Inbox frame as SVG (tui --headless --size 130x30)")
 
 [inbox](yaks-41de/inbox.txt "The Inbox frame as text: state header shows view=Inbox cursor=1 sel=yaks-41de")
+
+[cli](yaks-41de/cli.txt "list --sort priority|due|title on a scratch farm (own release binary)")
