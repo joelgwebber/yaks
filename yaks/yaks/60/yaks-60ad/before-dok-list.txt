@@ -1,0 +1,132 @@
+  doks/design/changelog.md                                      topic    Changelog: release notes that read breadth-first into the farm
+                                                                         How yaks records change lines, computes release membership and generates release doks and CHANGELOG.md; read before changing any of them
+  doks/design/farm-layout-and-links.md                          topic    Farm layout and links: making the farm browsable on GitHub
+                                                                         Plan for dropping the .yaks root and changing stored link forms so yaks, doks, sessions and sources work on GitHub and similar hosts; read before changing the layout or the link grammar
+  doks/design/files-directories-archives.md                     topic    Files, directories and archives: one way to name, list and open them
+                                                                         How links, the TUI openers and listers should handle files, directories and archive members through one container and one resolver; read before adding a new kind of link target or file lister
+  doks/design/knowledge-store.md                                topic    The farm as a knowledge store
+                                                                         What the farm holds (yaks, doks, sources, schemas, session notes), the rules that keep it coherent, and why
+  doks/design/navigation.md                                     topic    Navigation: one model for finding, arranging and showing farm documents
+                                                                         How scope, arrangement (flat, tree, grouped), sort and family scope become one lens shared by the CLI and TUI, with views as named lenses; read before changing views, sorting, filtering, search, the # picker or row rendering
+  doks/design/note-format.md                                    topic    Note format: anchors that render on GitHub
+                                                                         Design for a note format whose notes have stable anchors on GitHub and other hosts; read before changing how notes are written or parsed
+  doks/design/one-document-model.md                             topic    One document model: yaks, doks, sessions and sources on one set of constructs
+                                                                         Design for building every farm document (yak, dok, session, source, release) from one set of constructs: fields, schemas, links, notes, attachments, queries and an index; read before changing how any of them is parsed, linked, queried, searched, shown or laid out
+  doks/design/scheduling.md                                     topic    Scheduling: ticks, recurring yaks and watchers
+  doks/design/session-reflection.md                             topic    Reflecting on sessions
+                                                                         Why and how the weekly reflection round keeps /doks/lessons.md: what it writes, its budget, how lessons leave.
+  doks/design/tui-keys.md                                       topic    TUI keys: organizing principles
+  doks/design/tui-model.md                                      topic    TUI design: one model for views, panes, history, search and keys
+                                                                         How the TUI's views, pane, history, search and keys fit one model (yaks-9c3c)
+  doks/feedback-triage.md                                       topic    Feedback triage ledger
+                                                                         Which feedback-to-yaks entries from other farms have been triaged, and to what: read before collecting feedback, so no entry is triaged twice
+  doks/howto/fetching-web-and-x-sources.md                      howto    Fetching web pages, X posts, repos and videos to save as sources
+  doks/howto/migrate-a-farm.md                                  howto    Migrate a farm to a new schema
+                                                                         Rehearse on a clone, migrate, check, then publish
+  doks/lessons.md                                               topic    Lessons: how to work in this project
+                                                                         Read at every session start: short rules learned across sessions, kept by the weekly reflection round.
+  doks/releases/v0.0.1.md                                       release  yaks v0.0.1
+                                                                         What changed in v0.0.1: the headlines, then every change by section
+  doks/releases/v0.0.10.md                                      release  yaks v0.0.10
+                                                                         What changed in v0.0.10: the headlines, then every change by section
+  doks/releases/v0.0.11.md                                      release  yaks v0.0.11
+                                                                         What changed in v0.0.11: the headlines, then every change by section
+  doks/releases/v0.0.12.md                                      release  yaks v0.0.12
+                                                                         What changed in v0.0.12: the headlines, then every change by section
+  doks/releases/v0.0.13.md                                      release  yaks v0.0.13
+                                                                         What changed in v0.0.13: the headlines, then every change by section
+  doks/releases/v0.0.14.md                                      release  yaks v0.0.14
+                                                                         What changed in v0.0.14: the headlines, then every change by section
+  doks/releases/v0.0.15.md                                      release  yaks v0.0.15
+                                                                         What changed in v0.0.15: the headlines, then every change by section
+  doks/releases/v0.0.16.md                                      release  yaks v0.0.16
+                                                                         What changed in v0.0.16: the headlines, then every change by section
+  doks/releases/v0.0.17.md                                      release  yaks v0.0.17
+                                                                         What changed in v0.0.17: the headlines, then every change by section
+  doks/releases/v0.0.18.md                                      release  yaks v0.0.18
+                                                                         What changed in v0.0.18: the headlines, then every change by section
+  doks/releases/v0.0.19.md                                      release  yaks v0.0.19
+                                                                         What changed in v0.0.19: the headlines, then every change by section
+  doks/releases/v0.0.2.md                                       release  yaks v0.0.2
+                                                                         What changed in v0.0.2: the headlines, then every change by section
+  doks/releases/v0.0.20.md                                      release  yaks v0.0.20
+                                                                         What changed in v0.0.20: the headlines, then every change by section
+  doks/releases/v0.0.21.md                                      release  yaks v0.0.21
+                                                                         What changed in v0.0.21: the headlines, then every change by section
+  doks/releases/v0.0.22.md                                      release  yaks v0.0.22
+                                                                         What changed in v0.0.22: the headlines, then every change by section
+  doks/releases/v0.0.23.md                                      release  yaks v0.0.23
+                                                                         What changed in v0.0.23: the headlines, then every change by section
+  doks/releases/v0.0.24.md                                      release  yaks v0.0.24
+                                                                         What changed in v0.0.24: the headlines, then every change by section
+  doks/releases/v0.0.25.md                                      release  yaks v0.0.25
+                                                                         What changed in v0.0.25: the headlines, then every change by section
+  doks/releases/v0.0.26.md                                      release  yaks v0.0.26
+                                                                         What changed in v0.0.26: the headlines, then every change by section
+  doks/releases/v0.0.27.md                                      release  yaks v0.0.27
+                                                                         What changed in v0.0.27: the headlines, then every change by section
+  doks/releases/v0.0.28.md                                      release  yaks v0.0.28
+                                                                         What changed in v0.0.28: the headlines, then every change by section
+  doks/releases/v0.0.29.md                                      release  yaks v0.0.29
+                                                                         What changed in v0.0.29: the headlines, then every change by section
+  doks/releases/v0.0.3.md                                       release  yaks v0.0.3
+                                                                         What changed in v0.0.3: the headlines, then every change by section
+  doks/releases/v0.0.30.md                                      release  yaks v0.0.30
+                                                                         What changed in v0.0.30: the headlines, then every change by section
+  doks/releases/v0.0.31.md                                      release  yaks v0.0.31
+                                                                         What changed in v0.0.31: the headlines, then every change by section
+  doks/releases/v0.0.32.md                                      release  yaks v0.0.32
+                                                                         What changed in v0.0.32: the headlines, then every change by section
+  doks/releases/v0.0.33.md                                      release  yaks v0.0.33
+                                                                         What changed in v0.0.33: the headlines, then every change by section
+  doks/releases/v0.0.34.md                                      release  yaks v0.0.34
+                                                                         What changed in v0.0.34: the headlines, then every change by section
+  doks/releases/v0.0.35.md                                      release  yaks v0.0.35
+                                                                         What changed in v0.0.35: the headlines, then every change by section
+  doks/releases/v0.0.36.md                                      release  yaks v0.0.36
+                                                                         What changed in v0.0.36: the headlines, then every change by section
+  doks/releases/v0.0.37.md                                      release  yaks v0.0.37
+                                                                         What changed in v0.0.37: the headlines, then every change by section
+  doks/releases/v0.0.38.md                                      release  yaks v0.0.38
+                                                                         What changed in v0.0.38: the headlines, then every change by section
+  doks/releases/v0.0.39.md                                      release  yaks v0.0.39
+                                                                         What changed in v0.0.39: the headlines, then every change by section
+  doks/releases/v0.0.4.md                                       release  yaks v0.0.4
+                                                                         What changed in v0.0.4: the headlines, then every change by section
+  doks/releases/v0.0.40.md                                      release  yaks v0.0.40
+                                                                         What changed in v0.0.40: the headlines, then every change by section
+  doks/releases/v0.0.41.md                                      release  yaks v0.0.41
+                                                                         What changed in v0.0.41: the headlines, then every change by section
+  doks/releases/v0.0.42.md                                      release  yaks v0.0.42
+                                                                         What changed in v0.0.42: the headlines, then every change by section
+  doks/releases/v0.0.43.md                                      release  yaks v0.0.43
+                                                                         What changed in v0.0.43: the headlines, then every change by section
+  doks/releases/v0.0.5.md                                       release  yaks v0.0.5
+                                                                         What changed in v0.0.5: the headlines, then every change by section
+  doks/releases/v0.0.6.md                                       release  yaks v0.0.6
+                                                                         What changed in v0.0.6: the headlines, then every change by section
+  doks/releases/v0.0.7.md                                       release  yaks v0.0.7
+                                                                         What changed in v0.0.7: the headlines, then every change by section
+  doks/releases/v0.0.8.md                                       release  yaks v0.0.8
+                                                                         What changed in v0.0.8: the headlines, then every change by section
+  doks/releases/v0.0.9.md                                       release  yaks v0.0.9
+                                                                         What changed in v0.0.9: the headlines, then every change by section
+  doks/research/agent-harnesses-amp-and-t3-code.md              topic    Agent harnesses: Amp, T3 Code, and two views of how people work with agents
+  doks/research/agent-memory-dreaming.md                        topic    Agent memory and "dreaming": what to take for doks and lessons
+                                                                         What Anthropic's agent-memory article ("dreaming", the transcripts-notes-representations-context stack) suggests for how the farm keeps doks and lessons current; read before changing the upkeep procedures.
+  doks/research/changelogs.md                                   topic    Changelogs: how existing tools do it, and what yaks can take
+                                                                         Survey of changelog tools (Keep a Changelog, Changesets, towncrier, reno, git-cliff, GitHub release notes), this repo release history and an LFS-at-commit probe; read before changing how yaks records or generates release notes
+  doks/research/deltadb-for-yaks.md                             topic    DeltaDB (Zed/Delta): what it is, what is open, and whether yaks can use it
+                                                                         What DeltaDB (the CRDT version control under Zed's Delta) is, what infrastructure it runs on, what is open source (only the AGPL Claude plugin), and why it is not yet a store or sync layer for a farm; read before considering CRDT or live sync for yaks.
+  doks/research/graphicle.md                                    topic    Graphicle: a code graph and model-written wiki, and what yaks takes from it
+                                                                         What Graphicle (a Rust code graph, memory and model-written wiki for agents) is, how it ran on yaks, and why yaks takes its symbol-level drift idea but not its code; read before symbol links, archaeology or source search.
+  doks/research/haks-orchestration-layer.md                     topic    Haks: an orchestration layer over yaks
+  doks/research/no-ai-slop-manifesto.md                         topic    The No AI Slop manifesto, read against yaks
+                                                                         What the No AI Slop manifesto asks of a tool like yaks, where yaks already does it, where it falls short (review, authorship, reader cost, outcome measures), and proposals; read before changing review, attribution or note conventions.
+  doks/research/notion-new-shape-for-work.md                    topic    Notion's "A New Shape for Work": context systems and factories, read against yaks
+                                                                         What Notion's guide says about shared context systems and agent factories, how much of it a farm already does, which ideas were filed as yaks and which are out of scope; read before designing evals, run history or recurring agent work.
+  doks/research/spec-driven-development-yass-and-the-course.md  topic    Spec-driven development: YASS and the DeepLearning.AI course
+  doks/research/tui-style-eval.md                               note     Encoding TUI snapshots for LLMs: a style-encoding evaluation
+                                                                         Archived research behind toque's retired text style-encodings
+  doks/research/vercel-board.md                                 topic    Vercel Board compared with yaks: a hosted message board for agents
+                                                                         What Vercel Board (a hosted message board and task queue for agents) does, how it maps onto yaks, which of its ideas were filed as yaks and which are out of scope; read before designing claims, waits, plan files or agent onboarding.
