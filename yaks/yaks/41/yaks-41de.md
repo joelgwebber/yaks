@@ -192,3 +192,9 @@ Views are lenses: one comparator per sort key, built-in views as one table, the 
 *nav-design · kind: landed · commit: 70973bbc6140281414dbb40775a7a5d798653450 · source: f7cc4847c8ee5ac6c48da32787bb1a4b73098c95 · branch: main*
 
 landed: [70973bbc](https://github.com/joelgwebber/yaks/commit/70973bbc6140281414dbb40775a7a5d798653450) yaks-41de: lens core: one comparator per sort key, built-in views as one table, Inbox grouped by needs, --sort with every key
+
+#### 2026-12-02T17:10:00Z
+
+*sched-1*
+
+Joel, 2026-12-02: the new default `yaks list` order (shaving, hairy, shorn, dead) is fine; one status order everywhere stands.
