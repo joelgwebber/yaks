@@ -101,3 +101,11 @@ CLI next.
 ![doks_design_collapsed](yaks-9c3e/doks_design_collapsed.png "Doks: k onto design/, Space collapses it (design/ ▶ 11); the earlier doks_collapsed.png shows a document row selected, no collapse")
 
 [doks_collapsed](yaks-9c3e/doks_collapsed.txt "Text frame of the collapse: design/ ▶ 11")
+
+#### 2026-12-02T18:51:48Z
+
+*arrange-1*
+
+Decision: `family` moves into `Lens` (the view's default); the UI cache keeps only a per-view override, and the family in effect is `Lens::family_in_effect(override)`.
+
+Rejected: leaving it only in the cache (what [yaks-41de](yak-41de) did). Sheds needs a default of lone and the Doks a default of all, which a single global default cannot give. A saved view now stores `family` too, and an old file reads as remaining.
