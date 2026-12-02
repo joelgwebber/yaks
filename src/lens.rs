@@ -894,7 +894,44 @@ pub fn compare(sort: Sort, a: &Facts, b: &Facts) -> Ordering {
     };
     lead.then_with(|| by_key(sort.key, sort.dir, a, b))
         .then(a.kind.cmp(&b.kind))
-        .then_with(|| a.key.cmp(&b.key))
+        .then_with(|| natural(&a.key, &b.key))
+}
+
+/// Text in the order a person reads it: runs of digits compare as numbers, so
+/// `v0.0.9` comes before `v0.0.10` and `yaks-2` before `yaks-10`. Anything
+/// else compares byte by byte; a tie on value (`07` against `7`) falls back to
+/// the plain text, so the order is total.
+pub fn natural(a: &str, b: &str) -> Ordering {
+    let (mut x, mut y) = (a.as_bytes(), b.as_bytes());
+    loop {
+        match (x.first(), y.first()) {
+            (None, None) => return a.cmp(b),
+            (None, Some(_)) => return Ordering::Less,
+            (Some(_), None) => return Ordering::Greater,
+            (Some(c), Some(d)) if c.is_ascii_digit() && d.is_ascii_digit() => {
+                let run = |s: &[u8]| s.iter().take_while(|c| c.is_ascii_digit()).count();
+                let (n, m) = (run(x), run(y));
+                // Compare the runs as numbers without parsing (no overflow):
+                // leading zeros off, then length, then digits.
+                let trim = |s: &[u8]| {
+                    let z = s.iter().take_while(|&&c| c == b'0').count();
+                    s[z.min(s.len().saturating_sub(1))..].to_vec()
+                };
+                let (p, q) = (trim(&x[..n]), trim(&y[..m]));
+                let o = p.len().cmp(&q.len()).then_with(|| p.cmp(&q));
+                if o != Ordering::Equal {
+                    return o;
+                }
+                (x, y) = (&x[n..], &y[m..]);
+            }
+            (Some(c), Some(d)) => {
+                if c != d {
+                    return c.cmp(d);
+                }
+                (x, y) = (&x[1..], &y[1..]);
+            }
+        }
+    }
 }
 
 /// A value against another where a missing one sorts last in both
@@ -929,9 +966,9 @@ fn by_key(key: SortKey, dir: SortDir, a: &Facts, b: &Facts) -> Ordering {
         SortKey::Due => present_first(dir, &a.due, &b.due),
         SortKey::Title => {
             let fold = |s: &str| s.chars().flat_map(char::to_lowercase).collect::<String>();
-            dir.apply(fold(&a.title).cmp(&fold(&b.title)))
+            dir.apply(natural(&fold(&a.title), &fold(&b.title)))
         }
-        SortKey::Key => dir.apply(a.kind.cmp(&b.kind).then_with(|| a.key.cmp(&b.key))),
+        SortKey::Key => dir.apply(a.kind.cmp(&b.kind).then_with(|| natural(&a.key, &b.key))),
         SortKey::Rank => present_first(dir, &a.rank, &b.rank),
         SortKey::Star => star_group(a.kind)
             .cmp(&star_group(b.kind))
@@ -1055,6 +1092,27 @@ mod tests {
         let mut b = yak("b", Status::Hairy, 3);
         b.title = "Alpha".into();
         assert_eq!(order(Sort::by(SortKey::Title), &[a, b]), ["b", "a"]);
+    }
+
+    #[test]
+    fn keys_and_titles_sort_numbers_as_numbers() {
+        let rows = [
+            Facts::doc(KIND_DOK, "doks/releases/v0.0.10.md", "yaks v0.0.10", None),
+            Facts::doc(KIND_DOK, "doks/releases/v0.0.9.md", "yaks v0.0.9", None),
+            Facts::doc(KIND_DOK, "doks/releases/v0.0.2.md", "yaks v0.0.2", None),
+        ];
+        let want = [
+            "doks/releases/v0.0.2.md",
+            "doks/releases/v0.0.9.md",
+            "doks/releases/v0.0.10.md",
+        ];
+        assert_eq!(order(Sort::by(SortKey::Key), &rows), want);
+        assert_eq!(order(Sort::by(SortKey::Title), &rows), want);
+        assert_eq!(natural("yaks-2", "yaks-10"), Ordering::Less);
+        assert_eq!(natural("a07", "a7"), "a07".cmp("a7"));
+        assert_eq!(natural("x", "x"), Ordering::Equal);
+        assert_eq!(natural("abc", "abd"), Ordering::Less);
+        assert_eq!(natural("9", "10"), Ordering::Less);
     }
 
     #[test]
