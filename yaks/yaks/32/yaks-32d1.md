@@ -141,3 +141,20 @@ Decision: `z` is `search.narrow` in the Find group, a List binding only (lowerca
 *hl-1 · kind: verify · result: pass*
 
 verify: `cargo test --workspace` -> PASS (exit 0)
+
+#### 2026-12-03T01:16:20Z
+
+*hl-1*
+
+Done: `yaks verify yaks-32d1` PASS (`cargo test --workspace`, exit 0; the bin's suite 1558 passed, 0 failed). `cargo fmt --check` is clean.
+
+- `/` now highlights the matching rows' titles and keeps every row, in every view but All. All starts narrowed, and so does `s` (widen).
+- `z` toggles highlight and narrow; the chip reads `/"tui" · narrowed`.
+- `n`/`N` in the list step through matching rows. In the yak pane with no find of its own they show each matching yak, through the same `App::step_row` the register's cross-yak step uses.
+- The mode is in `Location` (`o`/`i`). Tab counts are the matches in either mode.
+
+Tests are new in `tui::tests::highlight` (8). Older tests that read narrowed rows now press `z` or set narrowed. Snapshots changed only where expected: the `?` popup and help gain `z`, and a search-commit frame now keeps its row.
+
+Docs: `docs/tui.md` (Search & filter, the list key table, the query chip, the families table, Pinned, following links), `README.md`, and the `yaks` skill's query line.
+
+For the yakherd's dok edit of the [navigation design](/doks/design/navigation.md) §4: the Decision notes above (per-view mode, the highlight style, the cursor seeks a match, the pane's `n`, the `z` binding).
