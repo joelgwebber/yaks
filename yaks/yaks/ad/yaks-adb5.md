@@ -114,3 +114,15 @@ Rejected: rewriting pinned links, which would point the rev at a path that did n
 ![doks-sources-by-month](yaks-adb5/doks-sources-by-month.svg "Doks tab on the migrated copy of the real farm (/kind:source, z, Space): sources/ -> 2026/ -> 11/, the generic directory tree with no special case")
 
 [doks-sources-by-month](yaks-adb5/doks-sources-by-month.txt "Doks tab on the migrated copy of the real farm (/kind:source, z, Space): sources/ -> 2026/ -> 11/, the generic directory tree with no special case")
+
+#### 2026-12-03T06:32:05Z
+
+*src12-1*
+
+Progress: implementation, tests and docs are done; the gate is running.
+
+- New `src/migrate12.rs` (plan/apply, three `Mechanical:` commits: move, links, marker), wired into `migrate::run` after schema 11. `store::SCHEMA` = 12.
+- The writer (`source add`) and the readers (`sources::{list, stems, dirs_named, find, resolve_dir, is_source_path, split_path}`, `locate::farm_file{,_in}`, `check::source_refs` and the uncited finding, `index::lookup::links_to`, `archive`, `find`, `columns::display_key`, `sessions` changed-paths, TUI `files_of`) know only `sources/YYYY/MM/`.
+- Tests: `migrate12::tests` (a farm branch with sources, an attachment dir, links from a yak, its evidence doc, a dok and a session note; three commits; 100% renames; links rewritten, pins kept; citations still counted; idempotent re-run), the same outside git with an interrupted run, a clashing destination refused before any move. Existing fixtures moved to the dated layout. The doks-tab snapshots now show `sources/2026/10/`.
+- Rehearsal on copies of the real farm: [migrate-report.md](/yaks/yaks/ad/yaks-adb5/migrate-report.md). 50 files and 11 dirs moved (233 R100), 129 refs in 29 files; `check` and `doctor` output identical before and after; the re-run is a no-op. Frame: [doks-sources-by-month.png](/yaks/yaks/ad/yaks-adb5/doks-sources-by-month.png).
+- Docs: `docs/cli.md` (source, migrate schema 12, links, check, archive), `docs/tui.md`, `README.md`, the `yaks` and `yaks-research` skills, clap help (`migrate`, `source`, `archive`). CHANGELOG is generated from release doks, so it is not hand-edited; the changelog line goes in `shorn --change`.
