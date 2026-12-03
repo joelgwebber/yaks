@@ -118,3 +118,13 @@ Decision: the views file is written through a temp file and a rename, and a writ
 *views-1 · kind: verify · result: pass*
 
 verify: `cargo test -p yaks` -> PASS (exit 0)
+
+#### 2026-12-03T01:45:56Z
+
+*views-1*
+
+Summary (views-1): `yaks view list|show|save|rm` and `yaks list --view NAME` are in, on one store in `src/views.rs` that the TUI also calls (same file, same place, no migration).
+
+- Gate: `yaks verify yaks-c2db` PASS (its recorded command is `cargo test -p yaks`, all unit and integration tests, including the new `tests/views.rs`). `cargo fmt --check` clean.
+- Evidence: unit tests in `src/views.rs` and `src/filter.rs`; `tests/views.rs` (save then `list --view` equals the flags as text and `--json`; flag overrides; built-ins listed and refused by `rm`/`save`; show/save/rm; the headless TUI loads a CLI-saved pinned view as a tab and the picker lists an unpinned one). Attached: a CLI transcript on a scratch farm and a 130x32 headless frame (text, SVG, PNG) with CLI-saved `cli-bugs` and `cli-tree` as tabs.
+- Not done, by scope: a running TUI does not see a CLI save until restart, and writes its own list back when tabs change (documented in `docs/cli.md`; yaks-5ac3); the file's location (yaks-0ef9); pre-existing clippy warnings in code that moved are untouched.
