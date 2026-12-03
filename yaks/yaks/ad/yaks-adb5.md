@@ -49,3 +49,16 @@ Evidence:
 - gate and fmt.
 
 Judge: the yakherd, then Joel runs the real migration.
+
+#### 2026-12-03T04:48:15Z
+
+*src12-1*
+
+Started (worker `src12-1`): `date -u` Thu Dec  3 04:34:04 UTC 2026.
+
+- yak file: `/Users/joel/.local/share/yaks/farms/yaks-539d3edb/yaks/yaks/ad/yaks-adb5.md`
+- top-level: `/Users/joel/src/yaks/.delta/worktrees/2jfegv0kwbrm/yaks`
+- base commit: `7de4d7ad`
+- installed yaks does not ask for `yaks migrate` (real farm is at schema 11).
+
+Real-farm copy (archive of `yaks` HEAD): 61 entries in `sources/` (50 `.md` + 11 sibling dirs), every name date-prefixed.
