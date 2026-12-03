@@ -135,3 +135,9 @@ Decision: in the yak pane, `n`/`N` with no pane find (no register) but a list qu
 *hl-1*
 
 Decision: `z` is `search.narrow` in the Find group, a List binding only (lowercase looks, no write), in both families (plain `z`). The overrides test that used `z` as a free key now uses `x`. Rejected: binding it in the pane too, because the pane cannot see the list, and `}`/`{` already dim views.
+
+#### 2026-12-03T01:16:03Z
+
+*hl-1 · kind: verify · result: pass*
+
+verify: `cargo test --workspace` -> PASS (exit 0)
