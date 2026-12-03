@@ -1,7 +1,7 @@
 ---
 id: yaks-32d1
 title: / in a list highlights matches instead of hiding rows; n/N step through matching rows
-status: hairy
+status: shaving
 type: feature
 priority: 3
 created: '2026-12-01T17:55:05Z'
@@ -40,3 +40,9 @@ If you're happy with both leans, "leans" is enough.
 *sched-1 · kind: answer · needs: agent*
 
 Yup, that SGTM. I hadn't considered the "narrow" idea, but it seems worthwhile.
+
+#### 2026-12-03T00:39:21Z
+
+*sched-1 · kind: move · from: hairy · to: shaving · thread: ksQQBZrtk39kTSCys8m9fFvH2ZLOAIqr6pIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: hairy -> shaving
