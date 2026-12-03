@@ -35,3 +35,9 @@ v0.0.43 released: run 46684668140 (the x86_64-apple-darwin job needed one rerun,
 *delta:Investigate missing 0.0.43 release on np · kind: move · from: shaving · to: shorn · thread: ksQQZNh5wx2ESzq6cI44ZihvEJLOAIqgw5IBxBCA0aLJyrhJPreUvVwLftHG*
 
 moved: shaving -> shorn
+
+#### 2026-12-03T17:46:32Z
+
+*sched-1 · kind: change · section: none*
+
+No user-facing change: e316f98d fixed a test's actor assertion for CI.
