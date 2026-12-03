@@ -105,3 +105,9 @@ Started: Thu Dec  3 00:39:47 UTC 2026. Farm file: `/Users/joel/.local/share/yaks
 Progress: implemented and the TUI tests pass (777). Frames attached (Hairy highlighted, the same after `z`, All). Full gate (`yaks verify`) running.
 
 Shape: `App::view_rows(v, filter, narrow)` is still the one row builder. Narrowed, it passes the query into the scope (today's path). Highlighted, it builds without the query and marks each non-ghost, non-header row that `App::matches_query` accepts (`tree::Row::matched`, carried through `memo::CachedRow`). Counts always build narrowed, so a tab shows the matches in either mode. `App.narrowed` holds the live mode, reset by `set_view` to `starts_narrowed(v)` (All). `Location.narrowed` restores it on `o`/`i`, and `RowsKey` keys the caches on it.
+
+#### 2026-12-03T01:10:33Z
+
+*hl-1*
+
+Decision: the mode is per view switch, not global. `set_view` resets it to the view's default (All narrowed, the rest highlight), so `z` on Hairy does not follow you to Shaving, and `Esc` (clear query) resets it too. Rejected: a global sticky mode, because Tab-ing into All would then highlight among 600 rows, or carry All's narrowing to Hairy, which is the opposite of what the decision asked for. Rejected: a per-view remembered mode, which adds state for no asked-for gain. Inside one view the mode is part of the location, so `o`/`i` bring it back.
