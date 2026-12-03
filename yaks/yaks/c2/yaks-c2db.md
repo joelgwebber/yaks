@@ -76,3 +76,9 @@ Progress (views-1): library move and CLI are in; docs, gate and the final commit
 *views-1*
 
 Decision: the store moves with `View` into `src/views.rs` (a `git mv` of `src/tui/view.rs`), not into a store module that imports `tui::view`. Rejected: a new `src/views.rs` beside `tui/view.rs` (the CLI would depend on `tui`, and the built-in table and the store are one concept); a `Lens`-only store (the file holds names, pins and order too).
+
+#### 2026-12-03T01:39:02Z
+
+*views-1*
+
+Decision: `list --view` takes the view's parts and each flag given replaces its own part: a facet's list or text replaces (`FilterSpec::over`), a switch only turns on, `--tree`/`--group` replace the arrangement, `--sort` the sort, `--family` the family of the view's tree. Rejected: flags that add to the view's facets (no way to widen a view); an error when a flag and a view disagree (an agent would not know which wins).
