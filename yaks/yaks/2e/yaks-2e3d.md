@@ -9,7 +9,6 @@ parent: yaks-cdcb
 tags:
 - tui
 - toque
-needs: agent
 ---
 
 From click-1 on [yaks-4d40](/yaks/yaks/4d/yaks-4d40.md): `yaks tui --headless` scripts cannot click or scroll the wheel, so the frame for a mouse fix had to come from a throwaway test that drives `App::handle_mouse`. Add `click <x> <y>` and `wheel <x> <y> <delta>` (or similar) to toque's script protocol, then `cargo update -p toque`.
@@ -117,3 +116,11 @@ Lean: yes. Or tell me to skip the `Up` change if canon cares.
 *sched-1 · kind: answer · needs: agent*
 
 Groovy, please do!
+
+#### 2026-12-03T04:32:39Z
+
+*sched-1 · kind: pickup*
+
+picked up
+
+Joel said yes: publishing 34668901 to toque main, then the yaks side (nav-design).
