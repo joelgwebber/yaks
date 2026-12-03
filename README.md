@@ -202,8 +202,9 @@ auto-refreshes when the files change underneath it, so it stays in sync if you
 (or an agent) edit yaks from elsewhere. It takes the mouse too (wheel scroll,
 click to select / open / switch view). Mark rows with `m` for a bulk state
 change over the selection; `a` answers a yak awaiting a human, or else requests agent work on it (both hand it to an agent: `needs: agent`), and `Q` asks a question;
-`/` is one global query: it follows you from tab to tab, matches doks and
-sources by their text too, and shows on the tab row with its count in the
+`/` is one global query: it follows you from tab to tab, highlights the
+matching rows (`n`/`N` step through them; `z` narrows the list to them, as All
+does from the start), matches doks and sources by their text too, and shows on the tab row with its count in the
 **All** view (every yak, dok and source, newest change first); `s` (or a click on that count) widens the search to All as a tree, each match under its parents;
 and an **Inbox** view lists every yak with a `needs` value, each flagged inline
 with a ⏳ badge and a warning accent (awaiting a human) or a ✅ badge (answered or

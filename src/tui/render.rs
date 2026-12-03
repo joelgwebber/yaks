@@ -905,6 +905,8 @@ pub(crate) fn render_list(app: &App, frame: &mut Frame, area: Rect) {
                     ghost: r.ghost,
                     hidden: if r.collapsed { r.hidden } else { 0 },
                     quiet_title: matches!(r.item, tree::Item::Place(_)),
+                    // Narrowed, every row is a match: nothing to pick out.
+                    matched: r.matched && !app.narrowed,
                 };
                 ListItem::new(super::row::line(&c, frame_cols, marks))
             }
@@ -1719,19 +1721,21 @@ fn link_hint(app: &App, width: usize) -> Option<String> {
 }
 
 /// The tab row's query chip, apart from the facets' `filter:` chip:
-/// `/"widget"` and ` · 14 in All `, where 14 is what the All view holds that
+/// `/"widget"` (with ` · narrowed` when `z` narrowed the list to the
+/// matches) and ` · 14 in All `, where 14 is what the All view holds that
 /// matches; the second part is what a click widens to ([`HitMap::widen`]).
 /// `None` without a query.
 fn query_chip(app: &App) -> Option<(String, String)> {
     let q = app.query.as_deref()?;
     let shown = truncate_disp(q, 30);
+    let mode = if app.narrowed { " \u{b7} narrowed" } else { "" };
     let in_all = app
         .views
         .iter()
         .find(|v| v.key == view::ALL_KEY)
         .map(|v| format!(" \u{b7} {} in All", format_count(app.view_count(v))))
         .unwrap_or_default();
-    Some((format!(" /\"{shown}\""), format!("{in_all} ")))
+    Some((format!(" /\"{shown}\"{mode}"), format!("{in_all} ")))
 }
 
 /// One-line description of the active content facets (for the status line).

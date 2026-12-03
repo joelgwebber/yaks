@@ -928,6 +928,7 @@ mod tests {
     fn the_query_filters_the_rows_and_the_count_of_busy_sheds() {
         let mut app = shed_farm();
         app.query = Some("mouse".into());
+        app.narrowed = true;
         assert_eq!(row_names(&app), ["shed:walk-1", "mem-99d0"]);
         let v = app.active_view().clone();
         // walk-1 is busy and has the matching yak; no other shed has one.
@@ -946,6 +947,7 @@ mod tests {
         press(&mut app, "/");
         press(&mut app, "mouse");
         enter_key(&mut app);
+        press(&mut app, "z");
         assert_eq!(row_names(&app), ["shed:walk-1", "mem-99d0"]);
     }
 

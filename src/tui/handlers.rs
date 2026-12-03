@@ -1297,16 +1297,17 @@ impl App {
         out
     }
 
-    /// n / N on a list: with no query, the search register becomes the query;
-    /// with one, nothing (the list has no matches to step through).
-    pub(crate) fn list_find(&mut self) {
+    /// n / N on a list: with a query, the next (previous) matching row
+    /// ([`App::list_step`]); with none, the search register becomes the
+    /// query.
+    pub(crate) fn list_find(&mut self, delta: i32) {
         if self.query.is_some() {
-            return;
+            return self.list_step(delta);
         }
         match self.register.clone() {
             Some(q) => {
                 self.query = Some(q);
-                self.clamp_cursor();
+                self.query_changed();
             }
             None => self.notification = Some("nothing to find: / sets the search".into()),
         }
@@ -1441,7 +1442,10 @@ impl App {
     /// active view's facets.
     pub(crate) fn revert_list_view(&mut self) {
         if self.query.take().is_some() {
-            self.clamp_cursor();
+            // The next `/` starts in the view's own mode again.
+            self.keeping_cursor(|app| {
+                app.narrowed = viewmodel::starts_narrowed(app.active_view());
+            });
             self.notification = Some("search cleared".into());
         } else if self.is_view_modified() {
             self.revert_filter_to_view();
@@ -2630,7 +2634,7 @@ impl App {
                     _ => String::new(),
                 };
                 self.query = if q.is_empty() { None } else { Some(q) };
-                self.clamp_cursor();
+                self.query_changed();
             }
             return;
         }

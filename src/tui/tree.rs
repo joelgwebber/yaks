@@ -248,6 +248,9 @@ pub struct Row<'a> {
     pub item: Item<'a>,
     pub depth: u16,
     pub ghost: bool,
+    /// One of the view's own rows (not a ghost) that matches the query:
+    /// what `/` highlights and `n`/`N` step through (`App::view_rows`).
+    pub matched: bool,
     pub has_children: bool,
     /// Set by `apply_collapse` when this row is a collapsed parent.
     pub collapsed: bool,
@@ -289,6 +292,7 @@ impl<'a> Row<'a> {
             item,
             depth: 0,
             ghost: false,
+            matched: false,
             has_children: false,
             collapsed: false,
             hidden: 0,
@@ -334,6 +338,7 @@ pub fn tree_of<'a>(
         item: item(t),
         depth: p.depth,
         ghost: p.ghost,
+        matched: false,
         has_children: p.has_children,
         collapsed: false,
         hidden: 0,

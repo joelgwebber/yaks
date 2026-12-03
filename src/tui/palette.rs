@@ -55,6 +55,16 @@ pub fn tag() -> Style {
     Style::new().fg(Color::Magenta).add_modifier(Modifier::DIM)
 }
 
+/// A list row's title that matches the query `/` highlights (yaks-32d1): the
+/// pane's text-match colours, black on yellow, and bold, which the cursor's
+/// band (it resets the colours) leaves on.
+pub fn list_match() -> Style {
+    Style::new()
+        .fg(Color::Black)
+        .bg(Color::Yellow)
+        .add_modifier(Modifier::BOLD)
+}
+
 // -- headings -------------------------------------------------------------
 
 /// ATX/setext heading text for `level` 1..=6 (clamped).

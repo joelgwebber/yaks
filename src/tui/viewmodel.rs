@@ -170,11 +170,96 @@ impl App {
             .unwrap_or(saved)
     }
 
-    /// Whether a yak passes the query (all of them without one).
-    pub(crate) fn query_keeps(&self, t: &Task) -> bool {
-        self.query
-            .as_deref()
-            .is_none_or(|q| self.matches_query(tree::Item::Yak(t), q))
+    /// Whether the query narrows view `v`'s rows to its matches, rather than
+    /// highlighting them among the others: the live mode (`z`,
+    /// [`App::narrowed`]) for the active view, else the view's own default
+    /// ([`starts_narrowed`]).
+    pub(crate) fn narrows(&self, v: &view::View) -> bool {
+        if v.key == self.active_view().key {
+            self.narrowed
+        } else {
+            starts_narrowed(v)
+        }
+    }
+
+    /// `z`: switch the active view between highlighting the query's matches
+    /// and narrowing to them, the cursor kept on its row (or, narrowing
+    /// from a row that does not match, the nearest match).
+    pub(crate) fn toggle_narrow(&mut self) {
+        if self.query.is_none() {
+            self.notification = Some("nothing to narrow: / sets the search".into());
+            return;
+        }
+        self.keeping_cursor(|app| app.narrowed = !app.narrowed);
+        if self.narrowed {
+            self.seek_match();
+        }
+        self.notification = Some(
+            if self.narrowed {
+                "narrowed to the matches (z: show every row)"
+            } else {
+                "every row, the matches highlighted (z: narrow)"
+            }
+            .into(),
+        );
+    }
+
+    /// The next row from the cursor, in the direction of `delta`, that
+    /// `hit` accepts: the one stepping rule of `n`/`N` in the list and, past
+    /// a yak's last match, in the pane. `None` past the last (first) row.
+    pub(crate) fn step_row(
+        &self,
+        delta: i32,
+        hit: impl Fn(&tree::Row<'_>) -> bool,
+    ) -> Option<usize> {
+        let rows = self.rows();
+        if delta >= 0 {
+            (self.cursor + 1..rows.len()).find(|&i| hit(&rows[i]))
+        } else {
+            (0..self.cursor.min(rows.len()))
+                .rev()
+                .find(|&i| hit(&rows[i]))
+        }
+    }
+
+    /// `n`/`N` in the list with a query: the cursor to the next (previous)
+    /// row that matches it.
+    pub(crate) fn list_step(&mut self, delta: i32) {
+        match self.step_row(delta, |r| r.matched) {
+            Some(i) => self.cursor = i,
+            None => {
+                let q = self.query.as_deref().unwrap_or_default();
+                self.notification = Some(format!("no more matches for \"{q}\""));
+            }
+        }
+    }
+
+    /// After the query changed: narrowed, the cursor kept in range; else on
+    /// a match ([`App::seek_match`]), as a search box puts it while you type.
+    pub(crate) fn query_changed(&mut self) {
+        if self.narrowed {
+            self.clamp_cursor();
+        } else {
+            self.seek_match();
+        }
+    }
+
+    /// Keep the cursor on a match: when its row does not match, the next
+    /// row that does (from the top past the last). Nothing moves when no
+    /// row matches.
+    pub(crate) fn seek_match(&mut self) {
+        self.clamp_cursor();
+        let rows = self.cached_rows();
+        if rows.get(self.cursor).is_none_or(|r| r.matched) {
+            return;
+        }
+        let n = rows.len();
+        if let Some(i) = (1..n)
+            .map(|s| (self.cursor + s) % n)
+            .find(|&i| rows[i].matched)
+        {
+            self.cursor = i;
+        }
     }
 
     /// The filter a view's rows are built under: the live one for the active
@@ -199,9 +284,12 @@ impl App {
     /// nothing collapsed, less the ghosts (dimmed context a tree keeps to root
     /// its matches), the headers and the directories. A list grouped by
     /// actor counts its groups that want a look (the busy sheds) instead.
+    ///
+    /// It counts the rows narrowed to the query's matches, whatever the
+    /// view's mode: highlighted, the same rows are the marked ones.
     pub(super) fn count_rows(&self, v: &view::View) -> usize {
         let groups = matches!(&v.lens.arrange, Arrange::Group(by, _) if by.counts_groups());
-        self.view_rows(v, self.filter_of(v))
+        self.view_rows(v, self.filter_of(v), true)
             .iter()
             .filter(|r| match r.item {
                 tree::Item::Shed(s) => !s.quiet(),
@@ -297,22 +385,24 @@ impl App {
     /// What view `v` lists under `filter`, before it is arranged: the yaks
     /// the one scope evaluator keeps ([`filter::mask`], as the CLI's `list`:
     /// the status chips, or with none lit every status but dead, the
-    /// `parent` facet and the content facets) and the query keeps; the
-    /// documents the searches keep (All's only while no yak facet is
-    /// narrowed: a document has none of a yak's, so it would not match);
-    /// the starred places that resolve. Sheds lists yaks: the actors are
-    /// its groups.
+    /// `parent` facet and the content facets) and the query `q` keeps (the
+    /// query when it narrows, else `None`); the documents the searches keep
+    /// (All's only while no yak facet is narrowed: a document has none of a
+    /// yak's, so it would not match); the starred places that resolve.
+    /// Sheds lists yaks: the actors are its groups.
     fn scoped_items(
         &self,
         v: &view::View,
+        q: Option<&str>,
         filter: &FilterSpec,
         regrows: &recur::Regrows,
     ) -> Vec<tree::Item<'_>> {
+        let keeps = |item: tree::Item<'_>| q.is_none_or(|q| self.matches_query(item, q));
         let yaks = || {
             self.all
                 .iter()
                 .zip(filter::mask_with(&self.all, filter, false, regrows))
-                .filter(|(t, keep)| *keep && self.query_keeps(t))
+                .filter(|(t, keep)| *keep && keeps(tree::Item::Yak(t)))
                 .map(|(t, _)| tree::Item::Yak(t))
         };
         let docs = || {
@@ -321,21 +411,19 @@ impl App {
                 .iter()
                 .flatten()
                 .map(tree::Item::Doc)
-                .filter(|&d| self.search_keeps(d, filter))
+                .filter(|&d| self.search_keeps(d, q, filter))
         };
         match v.lens.scope {
             Scope::Yaks | Scope::Sheds => yaks().collect(),
             Scope::All if facets_are_the_views(filter, &v.spec) => yaks().chain(docs()).collect(),
             Scope::All => yaks().collect(),
             Scope::Docs => docs().collect(),
-            Scope::Starred => {
-                let q = self.query.as_deref();
-                self.working_set
-                    .iter()
-                    .filter_map(|s| self.resolve_star(s))
-                    .filter(|&item| q.is_none_or(|q| self.matches_query(item, q)))
-                    .collect()
-            }
+            Scope::Starred => self
+                .working_set
+                .iter()
+                .filter_map(|s| self.resolve_star(s))
+                .filter(|&item| keeps(item))
+                .collect(),
         }
     }
 
@@ -346,17 +434,18 @@ impl App {
         &'a self,
         v: &view::View,
         items: &[tree::Item<'a>],
+        q: Option<&'a str>,
         filter: &FilterSpec,
         regrows: &recur::Regrows,
     ) -> Vec<tree::Row<'a>> {
-        let searching = self.searches_under(filter).next().is_some();
+        let searching = self.searches_under(q, filter).next().is_some();
         tree::tree_of(
             items,
             &self.all,
             self.resolved_family_scope(v),
             v.lens.sort,
             &|i| self.facts(i, regrows),
-            &|d| searching && self.search_keeps(tree::Item::Dir(lens::intern(d)), filter),
+            &|d| searching && self.search_keeps(tree::Item::Dir(lens::intern(d)), q, filter),
         )
     }
 
@@ -370,13 +459,14 @@ impl App {
         &'a self,
         by: &GroupBy,
         items: Vec<tree::Item<'a>>,
+        q: Option<&str>,
         filter: &FilterSpec,
     ) -> Vec<(tree::Item<'a>, Vec<tree::Item<'a>>)> {
         if *by == GroupBy::Actor {
             let Some(snap) = &self.sheds.snapshot else {
                 return Vec::new();
             };
-            let searching = self.searches_under(filter).next().is_some();
+            let searching = self.searches_under(q, filter).next().is_some();
             return snap
                 .sheds()
                 .iter()
@@ -389,7 +479,7 @@ impl App {
                         })
                         .collect();
                     let head = tree::Item::Shed(shed);
-                    (!mine.is_empty() || (searching && self.search_keeps(head, filter)))
+                    (!mine.is_empty() || (searching && self.search_keeps(head, q, filter)))
                         .then_some((head, mine))
                 })
                 .collect();
@@ -443,6 +533,7 @@ impl App {
                 item: self.resolve_item(c.loc),
                 depth: c.depth,
                 ghost: c.ghost,
+                matched: c.matched,
                 has_children: c.has_children,
                 collapsed: c.collapsed,
                 hidden: c.hidden,
@@ -458,19 +549,48 @@ impl App {
     /// The rows of view `v` under `filter`, nothing collapsed: the one row
     /// builder, which [`App::build_rows`] collapses and [`App::count_rows`]
     /// counts. It reads the view's lens: the scope picks the documents, the
-    /// arrangement lays them out, the sort orders them.
-    pub(super) fn view_rows(&self, v: &view::View, filter: &FilterSpec) -> Vec<tree::Row<'_>> {
+    /// arrangement lays them out, the sort orders them. With a query, each
+    /// of the view's own rows that matches it is marked
+    /// ([`tree::Row::matched`]); `narrow` drops the rows that do not, as the
+    /// facets do (a tree keeps their ancestors as ghosts), else they stay.
+    pub(super) fn view_rows(
+        &self,
+        v: &view::View,
+        filter: &FilterSpec,
+        narrow: bool,
+    ) -> Vec<tree::Row<'_>> {
+        let query = self.query.as_deref();
+        let q = query.filter(|_| narrow);
+        let mut rows = self.arranged_rows(v, q, filter);
+        if let Some(query) = query {
+            for r in &mut rows {
+                r.matched = !r.ghost
+                    && !matches!(r.item, tree::Item::Header(_))
+                    && self.matches_query(r.item, query);
+            }
+        }
+        rows
+    }
+
+    /// [`App::view_rows`] before the matches are marked: what the view's
+    /// lens lists under `filter` and the narrowing query `q`.
+    fn arranged_rows<'a>(
+        &'a self,
+        v: &view::View,
+        q: Option<&'a str>,
+        filter: &FilterSpec,
+    ) -> Vec<tree::Row<'a>> {
         let regrows = self.regrows_of(filter);
-        let items = self.scoped_items(v, filter, &regrows);
+        let items = self.scoped_items(v, q, filter, &regrows);
         match &v.lens.arrange {
             Arrange::Flat => self.flat_rows(v, items, &regrows),
-            Arrange::Tree => self.tree_rows(v, &items, filter, &regrows),
+            Arrange::Tree => self.tree_rows(v, &items, q, filter, &regrows),
             Arrange::Group(by, inner) => {
                 let mut rows = Vec::new();
-                for (head, members) in self.groups(by, items, filter) {
+                for (head, members) in self.groups(by, items, q, filter) {
                     let below = match inner {
                         Inner::Flat => self.flat_rows(v, members, &regrows),
-                        Inner::Tree => self.tree_rows(v, &members, filter, &regrows),
+                        Inner::Tree => self.tree_rows(v, &members, q, filter, &regrows),
                     };
                     // A shed's name starts three columns in (after its `⏳`
                     // mark), so its rows sit two levels in, clear of the
@@ -579,6 +699,7 @@ impl App {
         self.close_doc();
         self.view = i;
         self.widened = None;
+        self.narrowed = starts_narrowed(&self.views[i]);
         self.filter = clone_spec(&self.views[i].spec);
         // A view opens on its first subject: past a group's header and a
         // tree's directories, onto the first yak or document.
@@ -776,7 +897,7 @@ impl App {
         if self.scope() != Scope::Sheds {
             return;
         }
-        let rows = self.view_rows(self.active_view(), &self.filter);
+        let rows = self.view_rows(self.active_view(), &self.filter, self.narrowed);
         let shed = rows
             .iter()
             .position(|r| !r.ghost && r.item.key() == *key)
@@ -807,11 +928,19 @@ impl App {
     /// Esc: revert the live filter to the active view's saved spec.
     pub(crate) fn revert_filter_to_view(&mut self) {
         if self.is_view_modified() {
-            let (i, widened) = (self.view, self.widened.take());
+            let (i, widened, narrowed) = (self.view, self.widened.take(), self.narrowed);
             self.set_view(i);
             self.widened = widened;
+            self.narrowed = narrowed;
         }
     }
+}
+
+/// Whether the query narrows view `v` when it is switched to: All, whose
+/// every row of the farm would bury the matches, starts narrowed; every
+/// other view keeps its rows and highlights the matches (yaks-32d1).
+pub(super) fn starts_narrowed(v: &view::View) -> bool {
+    v.key == view::ALL_KEY
 }
 
 /// All as a tree: its own scope and sort, arranged so each match shows its

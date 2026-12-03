@@ -341,6 +341,11 @@ pub struct App {
     /// and apart from the view's facets, so it never marks a tab modified.
     /// `Esc` on a list clears it before it reverts the facets. Never `Some("")`.
     query: Option<String>,
+    /// Whether the query narrows the active view's rows to its matches
+    /// (`z`) rather than highlighting them among the others (yaks-32d1).
+    /// Each view switch resets it to the view's default
+    /// ([`viewmodel::starts_narrowed`]: All narrows); part of a location.
+    narrowed: bool,
     /// The search register (vim's `@/`, design §4): what `/` in the pane
     /// edits, highlighted in every text subject (a yak's detail, a dok, a
     /// source, an attachment) and stepped by `n`/`N`. It outlives the subject
@@ -471,6 +476,7 @@ impl App {
             family_scope: HashMap::new(),
             filter,
             query: None,
+            narrowed: false,
             register: None,
             page: 10,
             detail_page: 10,

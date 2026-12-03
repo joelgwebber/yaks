@@ -148,23 +148,30 @@ impl App {
         });
     }
 
-    /// The searches a row must match: the query, and the view's own search
-    /// when it has one (the drawer's search row, a saved view's) in `filter`.
-    /// Documents and sheds have no other content facet; a yak's own search is
-    /// the filter's.
+    /// The searches a row must match: the query `q` when it narrows the list
+    /// ([`App::narrows`]), and the view's own search when it has one (the
+    /// drawer's search row, a saved view's) in `filter`. Documents and sheds
+    /// have no other content facet; a yak's own search is the filter's.
     pub(crate) fn searches_under<'a>(
         &'a self,
+        q: Option<&'a str>,
         filter: &'a FilterSpec,
     ) -> impl Iterator<Item = &'a str> {
-        [self.query.as_deref(), filter.search.as_deref()]
+        [q, filter.search.as_deref()]
             .into_iter()
             .flatten()
             .filter(|q| !q.is_empty())
     }
 
-    /// Whether `item` (a document or a shed) matches every search of `filter`.
-    pub(crate) fn search_keeps(&self, item: tree::Item<'_>, filter: &FilterSpec) -> bool {
-        self.searches_under(filter)
+    /// Whether `item` (a document or a shed) matches every search: `q` and
+    /// `filter`'s.
+    pub(crate) fn search_keeps(
+        &self,
+        item: tree::Item<'_>,
+        q: Option<&str>,
+        filter: &FilterSpec,
+    ) -> bool {
+        self.searches_under(q, filter)
             .all(|q| self.matches_query(item, q))
     }
 
@@ -507,6 +514,7 @@ mod tests {
     fn family_on_the_doks_cycles_lone_and_all() {
         let (proj, mut app) = on_doks();
         app.query = Some("topics".into());
+        app.narrowed = true;
         // `topics` names the directory (its path) and both doks under it.
         let all = tree_names(&app);
         press(&mut app, "F");
@@ -616,6 +624,9 @@ mod tests {
         let (proj, mut app) = on_doks();
         press(&mut app, "/search");
         enter_key(&mut app);
+        // Highlighted, every row stays (yaks-32d1); `z` narrows to the matches.
+        assert_eq!(doc_rows(&app).len(), 6);
+        press(&mut app, "z");
         let rows = doc_rows(&app);
         let titles: Vec<&str> = rows.iter().map(|e| e.title.as_str()).collect();
         assert_eq!(
@@ -638,6 +649,7 @@ mod tests {
         esc_key(&mut app);
         press(&mut app, "/tui");
         enter_key(&mut app);
+        press(&mut app, "z");
         assert_eq!(doc_rows(&app).len(), 1);
         esc_key(&mut app);
         assert_eq!(doc_rows(&app).len(), 6);

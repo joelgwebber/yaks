@@ -7939,14 +7939,18 @@ mod query {
     fn go(app: &mut App, key: &str) {
         let i = app.views.iter().position(|v| v.key == key).unwrap();
         app.set_view(i);
+        // These tests read the rows a query keeps: narrowed (`z`).
+        app.narrowed = true;
     }
 
-    /// `/q` Enter, replacing any query (`/` opens seeded with it).
+    /// `/q` Enter, replacing any query (`/` opens seeded with it), narrowed
+    /// to its matches (`z`), as these tests read the rows a query keeps.
     fn search(app: &mut App, q: &str) {
         app.query = None;
         handle_key(app, key('/'));
         typ(app, q);
         enter_key(app);
+        app.narrowed = true;
     }
 
     fn ids(app: &App) -> Vec<String> {
@@ -8268,6 +8272,7 @@ mod query {
         let mut app = family();
         go(&mut app, "status:shaving");
         search(&mut app, "widget");
+        app.narrowed = false; // the status view's own mode: highlight
         let frame = draw(&app, 130, 8);
         let chip = app.hits.borrow().widen.expect("the chip has a hit area");
         let tabs = frame.lines().next().unwrap();
@@ -8298,6 +8303,7 @@ mod query {
         let before = draw(&app, 130, 8);
         assert!(!before.lines().next().unwrap().contains(" in All"));
         search(&mut app, "widget");
+        app.narrowed = false; // the status view's own mode: highlight
         // w1, w2 (body), w3 (dead), the dok and the source.
         assert_eq!(count(&app, "all"), 5);
         let frame = draw(&app, 130, 8);
@@ -8313,6 +8319,212 @@ mod query {
         let tabs = tabs.lines().next().unwrap();
         assert!(tabs.contains("/\"widget\" \u{b7} 5 in All"), "{tabs}");
         assert!(tabs.contains("filter: \u{201c}shave\u{201d}"), "{tabs}");
+    }
+}
+
+// -- `/` highlights, `z` narrows, `n`/`N` step through matches (yaks-32d1) ---
+
+mod highlight {
+    use super::*;
+
+    /// Four hairy roots; the first and third say `needle` (in the title and
+    /// the body), and one shaving yak says it too.
+    fn farm() -> App {
+        let mut b = task("h2", "Bravo", Status::Hairy, 2, None);
+        b.body = "a needle in the body".into();
+        App::new(vec![
+            task("h0", "Alpha needle", Status::Hairy, 2, None),
+            task("h1", "Plain", Status::Hairy, 2, None),
+            b,
+            task("h3", "Other", Status::Hairy, 2, None),
+            task("s0", "Shaving needle", Status::Shaving, 2, None),
+        ])
+    }
+
+    fn search(app: &mut App, q: &str) {
+        handle_key(app, key('/'));
+        typ(app, q);
+        enter_key(app);
+    }
+
+    fn ids(app: &App) -> Vec<String> {
+        app.rows()
+            .iter()
+            .filter_map(|r| r.yak().map(|t| t.id.clone()))
+            .collect()
+    }
+
+    fn matched(app: &App) -> Vec<String> {
+        app.rows()
+            .iter()
+            .filter(|r| r.matched)
+            .filter_map(|r| r.yak().map(|t| t.id.clone()))
+            .collect()
+    }
+
+    fn cursor_id(app: &App) -> Option<String> {
+        app.row_yak().map(|t| t.id.clone())
+    }
+
+    fn go(app: &mut App, key: &str) {
+        let i = app.views.iter().position(|v| v.key == key).unwrap();
+        app.jump_view(i);
+    }
+
+    fn count(app: &App, key: &str) -> usize {
+        let v = app.views.iter().find(|v| v.key == key).unwrap();
+        app.view_count(v)
+    }
+
+    #[test]
+    fn slash_keeps_every_row_and_marks_the_matches() {
+        let mut app = farm();
+        search(&mut app, "needle");
+        assert!(!app.narrowed);
+        assert_eq!(ids(&app), ["h0", "h1", "h2", "h3"], "no row hidden");
+        assert_eq!(matched(&app), ["h0", "h2"]);
+        // The match is drawn in the highlight style; the other rows are not.
+        let mut term = Terminal::new(ratatui::backend::TestBackend::new(80, 8)).unwrap();
+        term.draw(|f| render(&app, f)).unwrap();
+        let buf = term.backend().buffer().clone();
+        // The style of the cell that starts `text` (titles are ASCII here).
+        let style_of = |text: &str| {
+            let first = text.chars().next().unwrap().to_string();
+            let (x, y) = (0..buf.area.height)
+                .flat_map(|y| (0..buf.area.width).map(move |x| (x, y)))
+                .find(|&(x, y)| {
+                    buf[(x, y)].symbol() == first
+                        && (0..text.len() as u16)
+                            .all(|i| buf[(x + i, y)].symbol() == &text[i as usize..i as usize + 1])
+                })
+                .unwrap();
+            buf[(x, y)].style()
+        };
+        assert_eq!(style_of("Bravo").bg, Some(Color::Yellow));
+        assert!(style_of("Bravo").add_modifier.contains(Modifier::BOLD));
+        assert_ne!(style_of("Other").bg, Some(Color::Yellow));
+    }
+
+    #[test]
+    fn typing_a_search_puts_the_cursor_on_a_match() {
+        let mut app = farm();
+        app.cursor = 1; // h1, no match
+        search(&mut app, "needle");
+        assert_eq!(cursor_id(&app).as_deref(), Some("h2"), "the next match");
+    }
+
+    #[test]
+    fn z_narrows_and_back_and_the_chip_says_so() {
+        let mut app = farm();
+        search(&mut app, "needle");
+        let tabs = |app: &App| draw(app, 130, 8).lines().next().unwrap().to_string();
+        assert!(!tabs(&app).contains("narrowed"), "{}", tabs(&app));
+        handle_key(&mut app, key('z'));
+        assert!(app.narrowed);
+        assert_eq!(ids(&app), ["h0", "h2"]);
+        assert!(
+            tabs(&app).contains("/\"needle\" \u{b7} narrowed"),
+            "{}",
+            tabs(&app)
+        );
+        handle_key(&mut app, key('z'));
+        assert!(!app.narrowed);
+        assert_eq!(ids(&app), ["h0", "h1", "h2", "h3"]);
+        // No query, nothing to narrow.
+        esc_key(&mut app);
+        handle_key(&mut app, key('z'));
+        assert!(!app.narrowed);
+        assert_eq!(
+            app.notification.as_deref(),
+            Some("nothing to narrow: / sets the search")
+        );
+    }
+
+    #[test]
+    fn all_starts_narrowed_and_the_others_highlight() {
+        let mut app = farm();
+        search(&mut app, "needle");
+        go(&mut app, view::ALL_KEY);
+        assert!(app.narrowed, "All narrows");
+        assert_eq!(app.row_count(), 3, "only the matches: h0, h2, s0");
+        go(&mut app, "status:shaving");
+        assert!(!app.narrowed, "a status view highlights");
+        // `z` on Hairy does not carry to the next view: each starts in its own.
+        go(&mut app, "status:hairy");
+        handle_key(&mut app, key('z'));
+        go(&mut app, "status:shaving");
+        assert!(!app.narrowed);
+    }
+
+    #[test]
+    fn tab_counts_are_the_matches_in_either_mode() {
+        let mut app = farm();
+        search(&mut app, "needle");
+        assert_eq!(count(&app, "status:hairy"), 2);
+        assert_eq!(count(&app, "status:shaving"), 1);
+        assert_eq!(count(&app, view::ALL_KEY), 3);
+        handle_key(&mut app, key('z'));
+        assert_eq!(count(&app, "status:hairy"), 2);
+        assert!(
+            draw(&app, 130, 8)
+                .lines()
+                .next()
+                .unwrap()
+                .contains("Hairy (2)")
+        );
+    }
+
+    #[test]
+    fn n_steps_across_matching_rows_and_into_the_pane() {
+        let mut app = farm();
+        search(&mut app, "needle");
+        app.cursor = 0;
+        handle_key(&mut app, key('n'));
+        assert_eq!(cursor_id(&app).as_deref(), Some("h2"), "past h1");
+        handle_key(&mut app, key('n'));
+        assert_eq!(cursor_id(&app).as_deref(), Some("h2"), "no more");
+        assert_eq!(
+            app.notification.as_deref(),
+            Some("no more matches for \"needle\"")
+        );
+        handle_key(&mut app, key('N'));
+        assert_eq!(cursor_id(&app).as_deref(), Some("h0"));
+        // With the pane open (and no find of its own), n shows each match.
+        enter_key(&mut app);
+        assert_eq!(app.focus, Focus::Detail);
+        handle_key(&mut app, key('n'));
+        assert_eq!(app.focus, Focus::Detail, "the pane stays open");
+        assert_eq!(app.selected_id().as_deref(), Some("h2"));
+        // A pane find steps its own matches, then the next row by the same
+        // rule: past h2's last `needle`, nothing further on Hairy.
+        handle_key(&mut app, key('N'));
+        assert_eq!(app.selected_id().as_deref(), Some("h0"));
+    }
+
+    #[test]
+    fn the_mode_survives_o_and_i() {
+        let mut app = farm();
+        search(&mut app, "needle");
+        handle_key(&mut app, key('z'));
+        assert!(app.narrowed);
+        go(&mut app, "status:shaving");
+        assert!(!app.narrowed);
+        handle_key(&mut app, key('o'));
+        assert_eq!(app.active_view().key, "status:hairy");
+        assert!(app.narrowed, "back to Hairy, still narrowed");
+        assert_eq!(ids(&app), ["h0", "h2"]);
+        handle_key(&mut app, key('i'));
+        assert!(!app.narrowed, "forward to Shaving, highlighting");
+    }
+
+    #[test]
+    fn widening_narrows() {
+        let mut app = farm();
+        search(&mut app, "needle");
+        handle_key(&mut app, key('s'));
+        assert_eq!(app.active_view().key, view::ALL_KEY);
+        assert!(app.narrowed);
+        assert_eq!(ids(&app).len(), 3);
     }
 }
 
@@ -8516,8 +8728,10 @@ fn n_in_a_list_with_no_query_applies_the_register_as_the_query() {
     app.register = Some("second".into());
     press(&mut app, "n");
     assert_eq!(app.query.as_deref(), Some("second"));
-    assert_eq!(app.row_count(), 1, "only a2 mentions it");
-    // With a query set, n and N do nothing.
+    let matched = |app: &App| app.rows().iter().filter(|r| r.matched).count();
+    assert_eq!(matched(&app), 1, "only a2 mentions it");
+    assert_eq!(app.row_yak().map(|t| t.id.as_str()), Some("a2"), "on it");
+    // With a query set, n and N step through its matches, not the register.
     app.register = Some("again".into());
     press(&mut app, "n");
     press(&mut app, "N");
@@ -9813,6 +10027,7 @@ mod place_stars {
         assert_eq!(app.view_count(app.active_view()), 4);
         // The query matches a place by its name.
         app.query = Some("proj".into());
+        app.narrowed = true;
         assert_eq!(app.row_count(), 1);
         assert_eq!(app.selected_place().as_deref(), Some("t0/proj"));
         let _ = std::fs::remove_dir_all(proj);

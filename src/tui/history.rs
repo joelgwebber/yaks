@@ -80,6 +80,8 @@ pub(crate) struct Location {
     pub(crate) filter: FilterSpec,
     /// The query (part of a location, decision 1 of the design).
     pub(crate) query: Option<String>,
+    /// Whether the query narrows the list or highlights its matches (`z`).
+    pub(crate) narrowed: bool,
     /// The cursor's row; `None` on an empty list.
     pub(crate) cursor: Option<tree::Key>,
     /// Its index: where the cursor goes when the row is not found.
@@ -176,6 +178,7 @@ impl App {
             widened: self.widened.is_some(),
             filter: self.filter.clone(),
             query: self.query.clone(),
+            narrowed: self.narrowed,
             cursor,
             cursor_idx: self.cursor,
             list_offset: self.list_offset.get(),
@@ -278,6 +281,7 @@ impl App {
             self.filter = loc.filter.clone();
         }
         self.query = loc.query.clone();
+        self.narrowed = loc.narrowed;
 
         // The cursor, by key (at its index first: a row can be listed twice,
         // as a yak under two sheds), else clamped to its index.

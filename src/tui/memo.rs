@@ -43,6 +43,7 @@ pub(super) struct CachedRow {
     pub loc: Loc,
     pub depth: u16,
     pub ghost: bool,
+    pub matched: bool,
     pub has_children: bool,
     pub collapsed: bool,
     pub hidden: usize,
@@ -56,6 +57,8 @@ pub(super) struct RowsKey {
     limit: Option<usize>,
     filter: FilterSpec,
     query: Option<String>,
+    /// Whether the query narrows the rows ([`App::narrows`]).
+    narrowed: bool,
     collapsed: HashSet<String>,
     family_scope: HashMap<String, view::FamilyScope>,
     working_set: Vec<String>,
@@ -76,6 +79,7 @@ impl RowsKey {
             limit: v.limit,
             filter: filter.clone(),
             query: app.query.clone(),
+            narrowed: app.narrows(v),
             collapsed: app.collapsed.clone(),
             family_scope: app.family_scope.clone(),
             working_set: app.working_set.clone(),
@@ -90,6 +94,7 @@ impl RowsKey {
             && self.limit == v.limit
             && self.filter == *filter
             && self.query == app.query
+            && self.narrowed == app.narrows(v)
             && self.collapsed == app.collapsed
             && self.family_scope == app.family_scope
             && self.working_set == app.working_set
@@ -345,7 +350,7 @@ impl App {
     }
 
     fn build_held_keys(&self, v: &view::View) -> HashSet<tree::Key> {
-        self.view_rows(v, self.filter_of(v))
+        self.view_rows(v, self.filter_of(v), self.narrows(v))
             .iter()
             .filter(|r| !r.ghost && !matches!(r.item, tree::Item::Header(_)))
             .map(|r| r.item.key())
@@ -354,7 +359,7 @@ impl App {
 
     fn build_cached_rows(&self) -> (Vec<CachedRow>, (usize, usize)) {
         let v = self.active_view();
-        let all = self.view_rows(v, &self.filter);
+        let all = self.view_rows(v, &self.filter, self.narrowed);
         let form = super::row::key_form(v.lens.arrange.is_tree());
         let widths = super::row::widths(self, &all, form, crate::columns::KEY_W);
         let rows = tree::apply_collapse(all, &self.collapsed)
@@ -363,6 +368,7 @@ impl App {
                 loc: self.locate(r.item),
                 depth: r.depth,
                 ghost: r.ghost,
+                matched: r.matched,
                 has_children: r.has_children,
                 collapsed: r.collapsed,
                 hidden: r.hidden,

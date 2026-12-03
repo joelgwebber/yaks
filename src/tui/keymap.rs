@@ -142,6 +142,7 @@ commands! {
     RowCopy => "row.copy",
     ListRefresh => "list.refresh",
     SearchOpen => "search.open",
+    SearchNarrow => "search.narrow",
     FilterDrawer => "filter.drawer",
     NavGoto => "nav.goto",
     NavBack => "nav.back",
@@ -240,9 +241,8 @@ impl Cmd {
             }
             PaneOpen | PaneEnter | PanePeel | PaneClose | NavBack | NavForward | TakeOut
             | PeekToggle => Group::Open,
-            SearchOpen | ViewWiden | FindOpen | FindNext | FindPrev | NavGoto | YakBackrefs => {
-                Group::Find
-            }
+            SearchOpen | SearchNarrow | ViewWiden | FindOpen | FindNext | FindPrev | NavGoto
+            | YakBackrefs => Group::Find,
             YakMark | YakState | YakPriority | YakType | YakTags | YakSlaughter | YakNew
             | YakNewChild | YakEdit | YakDep | YakReparent | YakHerd | YakStar | YakComment
             | YakAttach | YakAnswer | YakAsk | YakSnooze | AttachmentRename | DokNew | DokEdit
@@ -270,12 +270,12 @@ impl Cmd {
             | MoveHalfUp | MovePageDown | MovePageUp | ItemNext | ItemPrev | ViewNext
             | ViewPrev | ViewPick | ViewRevert | FamilyCycle | TreeToggle | TreeLeft
             | TreeRight | PaneOpen | PaneEnter | PanePeel | PaneClose | PaneScrollLeft
-            | PaneScrollRight | RowCopy | ListRefresh | SearchOpen | ViewWiden | FilterDrawer
-            | NavGoto | NavBack | NavForward | LinkNext | LinkPrev | TakeOut | ImageZoomIn
-            | ImageZoomOut | ImageZoomActual | ImageFitWidth | ImageFit | ImagePanLeft
-            | ImagePanRight | ImagePanUp | ImagePanDown | FindOpen | FindNext | FindPrev
-            | SelectVisual | SelectExtendDown | SelectExtendUp | SelectYank | BlockNext
-            | BlockPrev | PeekToggle | YakBackrefs | DocWiden => false,
+            | PaneScrollRight | RowCopy | ListRefresh | SearchOpen | SearchNarrow | ViewWiden
+            | FilterDrawer | NavGoto | NavBack | NavForward | LinkNext | LinkPrev | TakeOut
+            | ImageZoomIn | ImageZoomOut | ImageZoomActual | ImageFitWidth | ImageFit
+            | ImagePanLeft | ImagePanRight | ImagePanUp | ImagePanDown | FindOpen | FindNext
+            | FindPrev | SelectVisual | SelectExtendDown | SelectExtendUp | SelectYank
+            | BlockNext | BlockPrev | PeekToggle | YakBackrefs | DocWiden => false,
         }
     }
 }
@@ -490,10 +490,11 @@ static BINDINGS: &[Binding] = &[
     bind_row(Yak, &[c('*')], YakStar, "Pin / unpin (Pinned view)", NoHint),
     bind_row(Yak, &[c('y')], RowCopy, "Copy yak id to clipboard", NoHint),
     bind_row(Yak, &[c('O')], TakeOut, TAKE_OUT_ROW, NoHint),
-    bind_row(Yak, &[c('/'), ctrl('f')], SearchOpen, "Search every view; Esc clears", NoHint),
+    bind_row(Yak, &[c('/'), ctrl('f')], SearchOpen, "Search every view: the matching rows highlighted (All narrows to them); Esc clears", NoHint),
+    bind(List, &[c('z')], SearchNarrow, "Narrow the list to the search's matches, and back to every row with them highlighted", NoHint),
     bind(List, &[c('s')], ViewWiden, WIDEN_LINE, NoHint),
-    bind(List, &[c('n'), k(F(3))], FindNext, "Search again: the pane's last find becomes the query (no query set)", NoHint),
-    bind(List, &[c('N'), shift(F(3))], FindPrev, "Search again, as n", NoHint),
+    bind(List, &[c('n'), k(F(3))], FindNext, "Next row matching the search; with none set, the pane's last find becomes it", NoHint),
+    bind(List, &[c('N'), shift(F(3))], FindPrev, "Previous row matching the search", NoHint),
     bind(List, &[c('#')], NavGoto, "Go to any yak, dok, file, directory or shed", NoHint),
     bind(List, &[c('i')], NavForward, "History forward: a jump you went back from", NoHint),
     bind(List, &[c('o')], NavBack, "History back: where the last jump left (a link, a view switch, #), position restored", NoHint),
@@ -537,7 +538,7 @@ static BINDINGS: &[Binding] = &[
     bind_pane(Yak, &[c('y')], SelectYank, "Copy the selection, else the yak id", NoHint),
     bind(Detail, &[c('s')], ViewWiden, WIDEN_LINE, NoHint),
     bind_pane(Yak, &[c('/'), ctrl('f')], FindOpen, "Find in the pane (sets the search for every dok and yak)", NoHint),
-    bind_pane(Yak, &[c('n'), k(F(3))], FindNext, "Next match after the cursor; past the last, the next matching yak", NoHint),
+    bind_pane(Yak, &[c('n'), k(F(3))], FindNext, "Next match after the cursor; past the last, the next matching yak (no find: the next row matching the list's search)", NoHint),
     bind_pane(Yak, &[c('N'), shift(F(3))], FindPrev, "Previous match before the cursor; before the first, the previous yak", NoHint),
     bind(Detail, &[c('#')], NavGoto, "Go to any yak, dok, file, directory or shed", NoHint),
     bind_pane(Yak, &[c('B')], YakBackrefs, "Find references: yaks that point at this one", NoHint),
@@ -1067,6 +1068,7 @@ impl App {
                 _ => self.reread_doks(),
             },
             SearchOpen => self.open_search(),
+            SearchNarrow => self.toggle_narrow(),
             ViewWiden => self.widen(),
             FilterDrawer => self.open_drawer(),
             NavGoto => self.open_goto_picker(),
@@ -1079,7 +1081,7 @@ impl App {
             FindNext | FindPrev => {
                 let delta = if cmd == FindNext { 1 } else { -1 };
                 match ctx {
-                    Ctx::List => self.list_find(),
+                    Ctx::List => self.list_find(delta),
                     _ => self.detail_find_jump(delta),
                 }
             }

@@ -39,6 +39,9 @@ pub(crate) struct Marks {
     pub hidden: usize,
     /// The title is context (a starred place's whereabouts): dim.
     pub quiet_title: bool,
+    /// It matches the query the list highlights (`/`, not narrowed): its
+    /// title in the pane's match colour.
+    pub matched: bool,
 }
 
 /// The widest a meta column grows (a long document kind is cut).
@@ -212,7 +215,9 @@ pub(crate) fn line(c: &Columns, f: Frame, m: Marks) -> Line<'static> {
     let rw: usize = right.iter().map(|s| width(&s.content)).sum::<usize>() + width(&collapse);
     let room = f.width.saturating_sub(left + rw + usize::from(rw > 0));
     let title = cut_end(&c.title, room);
-    let title_style = if m.quiet_title {
+    let title_style = if m.matched {
+        palette::list_match()
+    } else if m.quiet_title {
         Style::new().add_modifier(Modifier::DIM)
     } else {
         Style::new()

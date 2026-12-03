@@ -5,6 +5,7 @@ expression: "draw(&app, 100, 20)"
  🦬  Hairy (2)   🪒  Shaving (1)   🐑  Shorn (1)   🧺  All (4)   📌  Pinned (0)   📖  Doks (0)   🛖  Sheds
 
 ◂ Help — keys
+│   Esc             Peel back: selection, then the search, then the list
 │   h / ←           Scroll the code block / table under the cursor left
 │   l / →           Scroll the code block / table under the cursor right
 │   j / ↓           Move the line cursor down
@@ -20,5 +21,4 @@ expression: "draw(&app, 100, 20)"
 │   Enter           Yank the selection, else follow the link / footnote / source file / farm dok (s
 │   p               Show / hide the peek pane under the lines (what the farm link, source or code r
 │   O               Take out the link on the line (or the yak): a menu to open it in your editor, w
-│   i               History forward: a jump you went back from (any pane)
 j/k scroll · d/u page · g/G top/bottom · ?/q/Esc close

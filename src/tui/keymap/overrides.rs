@@ -71,7 +71,7 @@ mod tests {
     #[test]
     fn an_override_replaces_the_commands_keys_in_every_context() {
         let (km, problems) = Keymap::from_config(
-            "keys:\n  view.next: [\"Ctrl-L\"]\n  move.down: [\"z\"]\n",
+            "keys:\n  view.next: [\"Ctrl-L\"]\n  move.down: [\"x\"]\n",
             Family::Vim,
         );
         assert!(problems.is_empty(), "{problems:?}");
@@ -84,7 +84,7 @@ mod tests {
         assert_eq!(km.lookup(Ctx::List, yak, &key('l')), Some(TreeRight));
         // move.down is bound in the list, the pane and the viewer.
         for ctx in [Ctx::List, Ctx::Detail, Ctx::Viewer] {
-            assert_eq!(km.lookup(ctx, yak, &key('z')), Some(MoveDown), "{ctx:?}");
+            assert_eq!(km.lookup(ctx, yak, &key('x')), Some(MoveDown), "{ctx:?}");
             assert_eq!(km.lookup(ctx, yak, &key('j')), None, "{ctx:?}");
         }
     }

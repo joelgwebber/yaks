@@ -293,9 +293,22 @@ impl App {
 
     /// n / N in a yak's detail: the next / previous match of the register.
     /// Past the last (first) one, to the next (previous) row whose yak
-    /// matches it, landing on that yak's first (last) match.
+    /// matches it, landing on that yak's first (last) match: the list's
+    /// stepping rule ([`App::step_row`]). With no register but a list
+    /// query, the pane steps through the query's matching rows as `n` in
+    /// the list does, showing each.
     pub(crate) fn detail_find_jump(&mut self, delta: i32) {
         let Some(q) = self.register.clone() else {
+            if self.query.is_some() {
+                match self.step_row(delta, |r| r.matched && r.yak().is_some()) {
+                    Some(to) => self.show_row(to),
+                    None => {
+                        let q = self.query.as_deref().unwrap_or_default();
+                        self.notification = Some(format!("no more matches for \"{q}\""));
+                    }
+                }
+                return;
+            }
             self.notification = Some("nothing to find: / sets the search".into());
             return;
         };
@@ -306,20 +319,10 @@ impl App {
         }
         // The next row, in the direction of travel, whose yak matches the
         // register by the list query's rule.
-        let to = {
-            let rows = self.rows();
-            let ahead: Box<dyn Iterator<Item = usize>> = if delta >= 0 {
-                Box::new(self.cursor + 1..rows.len())
-            } else {
-                Box::new((0..self.cursor).rev())
-            };
-            let mut ahead = ahead;
-            ahead.find(|&i| {
-                rows[i]
-                    .yak()
-                    .is_some_and(|t| tree::query_matches(tree::Item::Yak(t), &q))
-            })
-        };
+        let to = self.step_row(delta, |r| {
+            r.yak()
+                .is_some_and(|t| tree::query_matches(tree::Item::Yak(t), &q))
+        });
         let Some(to) = to else {
             self.notification = Some(format!("no more matches for \"{q}\""));
             return;

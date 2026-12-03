@@ -70,7 +70,8 @@ interchangeable.
   its own indicator), only clearing it does (`search cleared`).
 - **Query chip** — while a `/` search is kept, the tab row shows it beside the
   tabs, in cyan and apart from the facets' `filter:` chip:
-  `/"widget" · 14 in All`, where 14 is what the All view holds that matches.
+  `/"widget" · 14 in All`, where 14 is what the All view holds that matches
+  (`/"widget" · narrowed · 14 in All` while `z` narrows the list to them).
   Clicking the `14 in All` widens the search, as `s` does ([Search &
   filter](#keys), below).
 - **Recurring yaks** — on load and on each sync tick (`sync_interval`, also
@@ -151,7 +152,7 @@ keys: standard
 | | `vim` | `standard` |
 |---|---|---|
 | move | `j` `k` `h` `l`, `d` `u`, `g` `G`, `Ctrl-N` `Ctrl-P` (blocks) and the keys below | arrows, `PgUp`/`PgDn`, `Home`/`End`, `Ctrl-D`/`Ctrl-U`; `h` `j` `k` `l` `d` `u` `g` `G` and `Ctrl-N`/`Ctrl-P` are off |
-| find | `/`, `n`/`N`, `s` (widen) | `/` or `Ctrl-F`, `n`/`N`, `s` |
+| find | `/`, `n`/`N`, `z` (narrow), `s` (widen) | `/` or `Ctrl-F`, `n`/`N`, `z`, `s` |
 | editors | edtui's vim mode (`Esc` for Normal, `:w`) | edtui's emacs-style keys |
 
 Both families: `F3` / `Shift-F3` next / previous match; `Ctrl-↓` / `Ctrl-↑` next /
@@ -200,6 +201,8 @@ a character).
 | `Enter` | Show detail pane |
 | `h` / `←` | Collapse the row if it is an expanded parent (a yak, a shed, a directory), else go to its parent row (nothing on a root or in a flat view) |
 | `l` / `→` | Expand the row if it is a collapsed parent, else go to its first child (nothing on a leaf or in a flat view) |
+| `n` / `N` | Next / previous row matching the search (`/`); with none set, the last in-pane search becomes it |
+| `z` | Narrow the list to the search's matches, and back to every row with them highlighted (All starts narrowed); the chip reads `· narrowed` |
 | `s` | **Widen** the search to everything: jump to All with the query kept and the rows arranged as a tree, so each match shows the chain of its parents (dimmed) with the doks and sources it matched among the yaks. It is one history jump (`o` goes back) and works in the detail pane too (the pane stays on its yak). With no query it opens `/` first and widens on `Enter`. The tree is for this location only: `Tab` to All shows it flat, as saved. Its family scope starts at `lone`; `F` widens it |
 | `F` | Cycle **family scope** — how much of each tree shows: lone → remaining → all (the status views default to remaining, `~remaining`; the Sheds to lone; the Doks offer lone and all) |
 | `Space` | Collapse / expand subtree |
@@ -443,8 +446,15 @@ single-line fields. A paste with no text field focused is ignored.
 
 **Search & filter** — `/` searches every view: the **query** is global, not
 part of a view's filter. It stays when you switch tabs (it never puts the `*`
-on one), every tab's count and list apply it, and it is what a saved view's own
-search (the drawer's search row) must also match. It is the
+on one), every tab's count is its matches, and it is what a saved view's own
+search (the drawer's search row) must also match. A list **highlights** the
+matching rows (the title black on yellow, the pane's match colours) and keeps
+every other row, so the whole view is still there with the pane open; as you
+type, the cursor goes to the next match. **All narrows** instead: it lists only
+the matches, since the whole farm would bury them. `z` switches the list
+between the two (the chip then reads `/"widget" · narrowed`); each view
+switch starts in that view's own mode, and the mode is part of a location, so
+`o`/`i` bring it back. It is the
 [query](cli.md#queries) `yaks search` and `yaks find` run, as you type: whole
 words, case and accents ignored (`cafe` finds `café`), the last word a prefix
 (`rend` finds `renderer`, `ender` does not), `"a phrase"` across line breaks,
@@ -452,11 +462,14 @@ words, case and accents ignored (`cafe` finds `café`), the last word a prefix
 `kind:dok`, `title:crash`, any frontmatter key). It looks at a yak's id, title,
 tags, frontmatter and body (notes included); a document's path, title, kind,
 tags, frontmatter and body (a source's file holds its provenance and its text);
-a shed's name, or one of its yaks (a tree keeps the ancestors of a match). In a list, `n`/`N` with no query set make the last
-in-pane search the query (with one set they do nothing; `N` is the previous
-match on every row). `Esc` on a list clears the query first; the next `Esc`
+a shed's name, or one of its yaks (narrowed, a tree keeps the ancestors of a
+match, dimmed). In a list, `n`/`N` step to the next / previous matching row;
+with the pane open on a yak and no in-pane search, they show each matching yak
+in turn, by the same rule that takes an in-pane `n` past a yak's last match to
+the next matching row. With no query set, `n`/`N` make the last in-pane search
+the query. `Esc` on a list clears the query first; the next `Esc`
 reverts the facets to the view. `s` (or a click on the chip's `N in All`)
-widens the search: All, the query kept, as a tree with each match under its
+widens the search: All, narrowed, the query kept, as a tree with each match under its
 dimmed parents, one jump that `o` undoes (the saved All view stays flat, so
 `Tab` back to All shows it flat). `V` saves the facets (the drawer's search row),
 not the query. `#` go to anything (list or detail pane, the viewers and the
@@ -849,7 +862,7 @@ every tab. `o` goes back and `i` forward, in any pane and in the list.
 - **Following a link to a yak leaves the list where it is.** If the current
   list has the yak the cursor moves to it (collapsed ancestors expand);
   otherwise the pane shows it from outside the list (another state, a facet
-  or the query hides it; a dead yak; any yak from the Doks or Sheds view) and
+  or the narrowed query hides it; a dead yak; any yak from the Doks or Sheds view) and
   its header says `not in this list`. Moving the cursor, `J`/`K`, `Esc`, `h`
   and switching view show the list's own row again.
 - **A note link** (`yaks-1a2b#2026-11-04T22:13:03Z`, as `yaks update --note`
@@ -1236,7 +1249,7 @@ kind as its meta (📎 an attachment, 🖼 an image, 📁 a directory, 📄 a fi
 commit), then dim where it lives (the yak's id and title for an attachment, the directory for a farm file,
 `code:<dir>` for a code file, `commit:` for a commit). `Enter` opens it as a
 followed link does (a jump: `o` comes back), `*` unpins it, `O` takes it out
-(its file's menu), and `/` filters the list by name. A pin that no longer
+(its file's menu), and `/` finds a pin by name (highlighted; `z` narrows). A pin that no longer
 resolves (a deleted file, a gone yak or dok) is skipped; a commit or code file
 is not looked up when the list is drawn (that is a git call per row), so opening
 one that is gone says so.
