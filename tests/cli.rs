@@ -109,6 +109,22 @@ fn headless_state_header_tracks_focus() {
     assert!(out.contains("focus=detail"));
 }
 
+/// yaks-2e3d: a headless script's mouse actions reach the TUI's own mouse
+/// handler. Row 0 is the tabs and row 1 a gap, so the list starts at row 2:
+/// a click on its second row moves the cursor there, as `key j` does.
+#[test]
+fn headless_click_moves_the_cursor() {
+    let out = run_headless(
+        &["tui", "--headless", "--size", "72x12"],
+        "click 10 3\nquit\n",
+    );
+    assert!(out.contains("cursor=0"), "{out}");
+    assert!(
+        out.contains("cursor=1"),
+        "no cursor move after the click:\n{out}"
+    );
+}
+
 #[test]
 fn list() {
     snap!("list", &["list"]);

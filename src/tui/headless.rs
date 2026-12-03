@@ -9,7 +9,7 @@
 //! widening their visibility.
 
 use ratatui::Frame;
-use ratatui::crossterm::event::KeyEvent;
+use ratatui::crossterm::event::{KeyEvent, MouseEvent};
 use toque::HeadlessApp;
 
 use super::{App, handle_key, render};
@@ -21,6 +21,12 @@ impl HeadlessApp for App {
 
     fn handle_key(&mut self, key: KeyEvent) {
         handle_key(self, key);
+    }
+
+    /// A script's `click`, `dclick`, `drag` and `scroll` reach the same
+    /// handler the terminal's mouse does (yaks-2e3d).
+    fn handle_mouse(&mut self, event: MouseEvent) {
+        App::handle_mouse(self, event);
     }
 
     /// Derive the paging basis from the viewport instead of having the driver
