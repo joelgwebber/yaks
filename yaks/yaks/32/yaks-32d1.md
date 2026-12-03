@@ -8,7 +8,6 @@ created: '2026-12-01T17:55:05Z'
 parent: yaks-cdcb
 tags:
 - tui
-needs: agent
 ---
 
 Joel, 2026-12-01 (answer on [yaks-cdcb](/yaks/yaks/cd/yaks-cdcb.md)): while the query is set, the list hides every non-matching row. There is no way to see the whole view again with the pane still open. The workaround is to star the yak and `Esc` out.
@@ -46,3 +45,11 @@ Yup, that SGTM. I hadn't considered the "narrow" idea, but it seems worthwhile.
 *sched-1 · kind: move · from: hairy · to: shaving · thread: ksQQBZrtk39kTSCys8m9fFvH2ZLOAIqr6pIBxBCA0aLJyrhJPreUvVwLftHG*
 
 moved: hairy -> shaving
+
+#### 2026-12-03T00:39:22Z
+
+*sched-1 · kind: pickup*
+
+picked up
+
+Joel agreed both leans (z narrows; highlight by default everywhere but All). Building it in batch 5, worker hl-1 (nav-design).
