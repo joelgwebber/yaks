@@ -33,3 +33,9 @@ Scope:
 - Show it in yaks with a throwaway `[patch]` in a copy of the yaks checkout (never the real `Cargo.toml`): a headless script that clicks a dok row and a link, rendered to a frame (attach), replacing [yaks-4d40](/yaks/yaks/4d/yaks-4d40.md)'s test-only evidence.
 
 Leave the yak shaving with "ready to publish: <sha> on <path>".
+
+#### 2026-12-03T02:41:11Z
+
+*mouse-1*
+
+Started 2026-12-03 02:41 UTC (`date -u`). farm path: see `yaks path yaks-2e3d` (shown below). My top-level: /Users/joel/src/yaks/.delta/worktrees/4ys01z14tq9v/yaks. toque clone: /tmp/mouse-1/toque, branch `headless-mouse`. Yaks try-copy will be /tmp/mouse-1/yaks-try.
