@@ -174,3 +174,9 @@ Press s in a list to widen a search to everything: All with the query kept, as a
 *nav-design · kind: landed · commit: 26b02832de570afabac704aed1f6de3aedad0c27 · source: a09da10c383ed7335715c421caf3731acb3086d2 · branch: main*
 
 landed: [26b02832](https://github.com/joelgwebber/yaks/commit/26b02832de570afabac704aed1f6de3aedad0c27) yaks-728e: s widens a search to All as a tree (query kept, one jump; chip click too)
+
+#### 2026-12-03T00:13:16Z
+
+*sched-1*
+
+Yakherd (nav-design): landed as `26b02832` (a `src/tui.rs` field-comment conflict with [yaks-a14b](/yaks/yaks/a1/yaks-a14b.md), resolved to the Pinned wording). I looked at `widen.png`: `/widening`, then `s`, puts All as a tree, matches under dimmed parents, with doks and sources under their directories. The full batch-4 gate passed (1886).
