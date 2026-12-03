@@ -97,3 +97,11 @@ Started: Thu Dec  3 00:39:47 UTC 2026. Farm file: `/Users/joel/.local/share/yaks
 ![hl-all](yaks-32d1/hl-all.png "Tab to All with /tui: starts narrowed (only matches, no highlight), chip says narrowed")
 
 ![hl-all](yaks-32d1/hl-all.svg "SVG of the All frame")
+
+#### 2026-12-03T01:10:32Z
+
+*hl-1*
+
+Progress: implemented and the TUI tests pass (777). Frames attached (Hairy highlighted, the same after `z`, All). Full gate (`yaks verify`) running.
+
+Shape: `App::view_rows(v, filter, narrow)` is still the one row builder. Narrowed, it passes the query into the scope (today's path). Highlighted, it builds without the query and marks each non-ghost, non-header row that `App::matches_query` accepts (`tree::Row::matched`, carried through `memo::CachedRow`). Counts always build narrowed, so a tab shows the matches in either mode. `App.narrowed` holds the live mode, reset by `set_view` to `starts_narrowed(v)` (All). `Location.narrowed` restores it on `o`/`i`, and `RowsKey` keys the caches on it.
