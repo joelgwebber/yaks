@@ -1,7 +1,7 @@
 ---
 id: yaks-07ff
 title: yaks sync catches a farm up to a schema another machine migrated (no git command to copy)
-status: hairy
+status: shaving
 type: feature
 priority: 3
 created: '2026-12-03T17:33:22Z'
@@ -20,3 +20,9 @@ Decided: `yaks sync` does it, with no new command.
 - The refusal every other command prints names `yaks sync` instead of the git command lines.
 
 The farm-too-new case, where this yaks is older than the farm, is unchanged: you have to upgrade.
+
+#### 2026-12-03T17:33:23Z
+
+*sched-1 · kind: move · from: hairy · to: shaving · thread: ksQQBZrtk39kTSCys8m9fFvH2ZLOAIqr6pIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: hairy -> shaving
