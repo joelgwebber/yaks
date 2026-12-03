@@ -106,3 +106,9 @@ Decision: `view save` of an existing name replaces that view in place (key, plac
 *views-1*
 
 Decision: `view show` prints the view as `list` flags (the All view's every-status filter reads as `--all`, which `list --view` and `view save --all` honour), with a `note:` for what no flag says (the Pinned working set, the status order, a direction against the key's default). Rejected: printing the raw stored JSON (not what an agent can paste) and inventing flags for the star order.
+
+#### 2026-12-03T01:39:08Z
+
+*views-1*
+
+Decision: the views file is written through a temp file and a rename, and a write failure is an error in the CLI (`let _ =` in the TUI, as before). Rejected: keeping the TUI's in-place `fs::write` (a CLI run racing a TUI save could leave half a file). Known limit, in `docs/cli.md`: a running TUI holds its own list and rewrites the file when the tabs change, so save from the CLI while no TUI is open; showing a view in a running TUI is yaks-5ac3.
