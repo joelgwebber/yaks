@@ -9,7 +9,6 @@ parent: yaks-cdcb
 tags:
 - tui
 - doks
-needs: agent
 ---
 
 Yaks' properties get structured editing, but doks still just get raw frontmatter with the text editor. We should unify these around a single, structured, schema-based editor UI:
@@ -50,3 +49,11 @@ Questions:
 
 1. Oh yeah, that's no problem. It got lumped into this arc a bit by accident.
 2. Agreed, I think that's important.
+
+#### 2026-12-03T04:32:41Z
+
+*sched-1 · kind: pickup*
+
+picked up
+
+Joel agreed: its own arc, and custom fields without a schema are allowed. Graduating it to the top level (nav-design).
