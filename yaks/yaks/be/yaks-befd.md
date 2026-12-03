@@ -57,3 +57,9 @@ Questions:
 picked up
 
 Joel agreed: its own arc, and custom fields without a schema are allowed. Graduating it to the top level (nav-design).
+
+#### 2026-12-03T04:32:50Z
+
+*sched-1*
+
+Graduated from [yaks-cdcb](/yaks/yaks/cd/yaks-cdcb.md) to the top level (Joel, 2026-12-03: 'it got lumped into this arc a bit by accident'). Decided: its own arc, and custom fields without a governing schema can be added from the TUI as plain text. The proposal in the ask above is the starting design: write it up as `doks/design/property-editor.md` when this is picked up.
