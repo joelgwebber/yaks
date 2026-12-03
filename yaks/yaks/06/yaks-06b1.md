@@ -75,3 +75,9 @@ landed: [8cf8f4ed](https://github.com/joelgwebber/yaks/commit/8cf8f4edd5dcdd4f12
 *sched-1*
 
 Yakherd (nav-design): landed as `8cf8f4ed` on Joel's local `main`, which is now `origin/main` plus `a7b397cc` ([yaks-abdc](/yaks/yaks/ab/yaks-abdc.md)) plus this fix. Full gate: 1855 passed, 0 failed; fmt clean. Installed with `cargo install --path .`. I reproduced it on a scratch farm with `[![b](..)](..)` and a yak link in a dok: the previous install panicked with `byte range starts at 43 but ends at 14`, and the new one prints the plan.
+
+#### 2026-12-03T17:48:41Z
+
+*sched-1 · kind: change*
+
+yaks mv no longer crashes on a farm with a linked image (`[![alt](a)](b)`) in any document
