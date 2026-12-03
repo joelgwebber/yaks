@@ -10,7 +10,6 @@ depends_on:
 - yaks-9c3e
 tags:
 - tui
-needs: agent
 ---
 
 The flat view just isn't all that useful, and no choice of sorting makes much of a difference.
@@ -62,3 +61,11 @@ If you take the leans, I'll build (a), file (2) on its own, and shear this.
 
 1. Let's go ahead and migrate them on disk. Minor pain, but better than accumulating yet another special case in the display code.
 2. SGTM, that's an easy fast follow.
+
+#### 2026-12-03T04:32:40Z
+
+*sched-1 · kind: pickup*
+
+picked up
+
+Joel chose to move sources on disk to dated directories, and to defer the summary pane as a fast follow. Scoping the move next (nav-design).
