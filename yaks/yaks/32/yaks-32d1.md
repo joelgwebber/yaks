@@ -182,3 +182,9 @@ landed: [1755a1b5](https://github.com/joelgwebber/yaks/commit/1755a1b50fcc49f92d
 *sched-1*
 
 Yakherd check (nav-design): landed as `1755a1b5` with no conflicts. I looked at `hl-hairy.png`: `/tui` on Hairy keeps the whole tree, with matching titles in bold on yellow and the tab counts showing matches. The decisions are recorded here: the mode resets per view switch, only the title is highlighted, the cursor seeks the next match while you type, and pane `n`/`N` steps rows when no pane find is set. fmt is clean; the full gate runs with [yaks-c2db](/yaks/yaks/c2/yaks-c2db.md).
+
+#### 2026-12-03T02:37:27Z
+
+*sched-1*
+
+Joel tested it (2026-12-03): 'works a charm'. Pushed to origin in `ca51198b`.
