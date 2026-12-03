@@ -94,3 +94,15 @@ Rejected: a fallback in the resolver for the flat form. It would be the alias de
 Decision: the schema-11 stage now writes its own number (`migrate11::SCHEMA = 11`) as the marker instead of `store::SCHEMA`, and schema 12 writes 12 in a third commit of its own. So an interrupted run from schema 10 never leaves a farm claiming 12 with its sources still flat, and a farm already at 11 skips stage 11 entirely.
 
 Rejected: folding the marker into the links commit, which would leave no commit at all on a farm whose sources have no references (the marker must still move).
+
+#### 2026-12-03T06:24:32Z
+
+*src12-1*
+
+Decision: what the link rewrite touches. Link destinations and the `sources:`/`part_of:`/`superseded_by:` frontmatter in yaks, their markdown attachments, doks (live and archived), schemas and session notes; plus the frontmatter of each source's own file. Never a source's body (a snapshot; its relative links to its own sibling directory still resolve, since the directory moved with it), code spans, prose mentions or pinned `@rev` links (they name the path as it was at that commit).
+
+Archived sources (`.archive/sources/<name>`) move to `.archive/sources/YYYY/MM/` too, since `archive` keeps the live path under `.archive/`.
+
+To keep pinned flat links from showing as broken, `links::exists` now asks git (`git cat-file -e rev:./path`) when a pinned path is not on disk. The real farm has exactly one (`yaks-c955` L19, `...manifesto-2.png@33f5db7f`). Without this, `doctor` would have reported a new broken link after the migration.
+
+Rejected: rewriting pinned links, which would point the rev at a path that did not exist then.
