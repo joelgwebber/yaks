@@ -22,3 +22,9 @@ moved: hairy -> shaving
 *sched-1*
 
 Tagged v0.0.44 at f798f00d (pushed to origin/main and the tag). Gate: cargo test --workspace --locked 1914/0; launcher mapping test ok; installed locally (yaks 0.0.44). Release workflow run 47167995883 in progress.
+
+#### 2026-12-03T18:09:12Z
+
+*sched-1*
+
+v0.0.44 released: run 47167995883 green (test, five builds, publish), all six @j15r packages at 0.0.44 on npm with provenance.
