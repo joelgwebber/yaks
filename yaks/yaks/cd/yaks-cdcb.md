@@ -269,3 +269,9 @@ Left in this family after batch 5:
 - [yaks-befd](/yaks/yaks/be/yaks-befd.md): the property editor.
 - [yaks-2e3d](/yaks/yaks/2e/yaks-2e3d.md): toque mouse actions.
 - [yaks-6905](/yaks/yaks/69/yaks-6905.md): the decision record. Shear it with [yaks-32d1](/yaks/yaks/32/yaks-32d1.md).
+
+#### 2026-12-03T02:37:27Z
+
+*sched-1*
+
+Batches 4 and 5 pushed to `origin/main` (`8fc771d7..ca51198b`), with Joel's go-ahead after testing both. Installed. Gate: 1905 passed, 0 failed.
