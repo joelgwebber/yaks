@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1112" height="596" viewBox="0 0 1112 596" font-family="ui-monospace,'SF Mono','DejaVu Sans Mono',Menlo,Consolas,monospace" font-size="14">
+<style>
+text{white-space:pre}
+.b0{fill:#c5c8c6}
+.b1{fill:#3a3a3a}
+.s0{fill-opacity:.6}
+.s1{fill:#1d1f21;font-weight:bold}
+.s2{fill:#8abeb7}
+.s3{fill:#81a2be}
+.s4{fill:#b294bb}
+.s5{fill:#b294bb;fill-opacity:.6}
+.s6{fill:#f0c674}
+.s7{fill:#b5bd68}
+.s8{fill:#cc6666;font-weight:bold}
+.s9{fill:#969896}
+</style>
+<rect x="0" y="0" width="1112" height="596" rx="8" fill="#1d1f21"/>
+<rect class="b0" x="438.4" y="10.0" width="17.3" height="18.0"/>
+<rect class="b0" x="463.6" y="10.0" width="92.9" height="18.0"/>
+<rect class="b1" x="10.0" y="46.0" width="336.5" height="18.0"/>
+<rect class="b1" x="354.4" y="46.0" width="748.1" height="18.0"/>
+<g fill="#c5c8c6">
+<text xml:space="preserve" y="23.5"><tspan x="10.0" class="s0"> 🦬</tspan><tspan x="35.2" class="s0"> Hairy (38)</tspan><tspan x="144.4" class="s0"> 🪒</tspan><tspan x="169.6" class="s0"> Shaving (10)</tspan><tspan x="295.6" class="s0"> 🐑</tspan><tspan x="320.8" class="s0"> Shorn (477)</tspan><tspan x="438.4" class="s1"> 🧺</tspan><tspan x="463.6" class="s1"> All (602)</tspan><tspan x="564.4" class="s0"> 📌</tspan><tspan x="589.6" class="s0"> Pinned (0)</tspan><tspan x="698.8" class="s0"> 📖</tspan><tspan x="724.0" class="s0"> Doks (55)</tspan><tspan x="824.8" class="s0"> 🛖</tspan><tspan x="850.0" class="s0"> Sheds (9)</tspan><tspan x="959.2" class="s2">/&quot;tui&quot; · narrowed</tspan></text>
+<text xml:space="preserve" y="59.5"><tspan x="18.4">yaks-0a87                 p2 task     🐑</tspan><tspan x="371.2">Checkpoint footgun: commit human drift before squash-merge; never reset …</tspan><tspan x="992.8" class="s0">#meta #skills</tspan></text>
+<text xml:space="preserve" y="77.5"><tspan x="18.4" class="s3">yaks-0a93</tspan><tspan x="236.8" class="s4">p2</tspan><tspan x="262.0" class="s2">task</tspan><tspan x="337.6">🐑</tspan><tspan x="371.2">TUI parity with the Python original (differential pass)</tspan><tspan x="950.8" class="s5">#rust #tui #parity</tspan></text>
+<text xml:space="preserve" y="95.5"><tspan x="18.4" class="s3">yaks-0ac1</tspan><tspan x="236.8" class="s6">p3</tspan><tspan x="262.0" class="s2">task</tspan><tspan x="337.6">🐑</tspan><tspan x="371.2">Have a big rethink about keyboard bindings</tspan><tspan x="1068.4" class="s5">#tui</tspan></text>
+<text xml:space="preserve" y="113.5"><tspan x="18.4" class="s3">yaks-000b</tspan><tspan x="236.8" class="s6">p3</tspan><tspan x="262.0" class="s2">task</tspan><tspan x="337.6">🐑</tspan><tspan x="371.2">Mouse tweaks</tspan><tspan x="1068.4" class="s5">#tui</tspan></text>
+<text xml:space="preserve" y="131.5"><tspan x="18.4" class="s3">yaks-0b10</tspan><tspan x="236.8" class="s4">p2</tspan><tspan x="262.0" class="s2">bug</tspan><tspan x="337.6">🐑</tspan><tspan x="371.2">Two machines can mint the same yak id; the merge driver then merges two yaks into…</tspan><tspan x="1068.4" class="s5">#git</tspan></text>
+<text xml:space="preserve" y="149.5"><tspan x="18.4" class="s3">yaks-0bf0</tspan><tspan x="236.8" class="s6">p3</tspan><tspan x="262.0" class="s2">feature</tspan><tspan x="337.6">🐑</tspan><tspan x="371.2">Show images inline in yak bodies and comments</tspan><tspan x="917.2" class="s5">#tui #images #markdown</tspan></text>
+<text xml:space="preserve" y="167.5"><tspan x="18.4" class="s3">yaks-00c4</tspan><tspan x="236.8" class="s6">p3</tspan><tspan x="262.0" class="s2">feature</tspan><tspan x="337.6">🦬</tspan><tspan x="371.2">Affordance for auto-creating a yak from an upstream issue</tspan></text>
+<text xml:space="preserve" y="185.5"><tspan x="18.4" class="s3">yaks-0cfb</tspan><tspan x="236.8" class="s6">p3</tspan><tspan x="262.0" class="s2">chore</tspan><tspan x="337.6">💀</tspan><tspan x="371.2">Docshots: regenerate every doc SVG once to absorb toque renderer drift; ref…</tspan><tspan x="1018.0" class="s5">#docs #tui</tspan></text>
+<text xml:space="preserve" y="203.5"><tspan x="18.4" class="s3">yaks-0e15</tspan><tspan x="236.8" class="s6">p3</tspan><tspan x="262.0" class="s2">task</tspan><tspan x="337.6">🐑</tspan><tspan x="371.2">Links from documents to yaks failing</tspan><tspan x="1068.4" class="s5">#tui</tspan></text>
+<text xml:space="preserve" y="221.5"><tspan x="18.4" class="s3">yaks-0ef9</tspan><tspan x="236.8" class="s6">p3</tspan><tspan x="262.0" class="s2">task</tspan><tspan x="337.6">🦬</tspan><tspan x="371.2">Per-user yaks state: one home for TUI views, the stale-skills marker and …</tspan><tspan x="1001.2" class="s5">#cli #design</tspan></text>
+<text xml:space="preserve" y="239.5"><tspan x="18.4" class="s3">yaks-0f16</tspan><tspan x="236.8" class="s6">p3</tspan><tspan x="262.0" class="s2">task</tspan><tspan x="337.6">🦬</tspan><tspan x="371.2">Some way to override `needs:` state</tspan><tspan x="1026.4" class="s5">#tui #cli</tspan></text>
+<text xml:space="preserve" y="257.5"><tspan x="18.4" class="s3">yaks-0fa8</tspan><tspan x="236.8" class="s6">p3</tspan><tspan x="262.0" class="s2">feature</tspan><tspan x="337.6">🦬</tspan><tspan x="371.2">Hierarchical display for doks</tspan><tspan x="1068.4" class="s5">#tui</tspan></text>
+<text xml:space="preserve" y="275.5"><tspan x="18.4" class="s3">yaks-1a5f</tspan><tspan x="236.8" class="s6">p3</tspan><tspan x="262.0" class="s2">task</tspan><tspan x="337.6">🐑</tspan><tspan x="371.2">Regenerate the docs/assets docshots in one commit</tspan><tspan x="1018.0" class="s5">#tui #docs</tspan></text>
+<text xml:space="preserve" y="293.5"><tspan x="18.4" class="s3">yaks-1a16</tspan><tspan x="236.8" class="s6">p3</tspan><tspan x="262.0" class="s2">task</tspan><tspan x="337.6">🐑</tspan><tspan x="371.2">Keyboard tweaks for tag auto-completion</tspan><tspan x="1068.4" class="s5">#tui</tspan></text>
+<text xml:space="preserve" y="311.5"><tspan x="18.4" class="s3">yaks-1a96</tspan><tspan x="236.8" class="s7">p4</tspan><tspan x="262.0" class="s2">idea</tspan><tspan x="337.6">🐑</tspan><tspan x="371.2">TUI-snapshot evidence: emit toque LLM-text vs SVG?</tspan><tspan x="1026.4" class="s5">#ui #docs</tspan></text>
+<text xml:space="preserve" y="329.5"><tspan x="18.4" class="s3">yaks-1b9e</tspan><tspan x="236.8" class="s6">p3</tspan><tspan x="262.0" class="s2">feature</tspan><tspan x="337.6">🐑</tspan><tspan x="371.2">Generalize `#` (open-by-id)</tspan><tspan x="1068.4" class="s5">#tui</tspan></text>
+<text xml:space="preserve" y="347.5"><tspan x="18.4" class="s3">yaks-1b39</tspan><tspan x="236.8" class="s6">p3</tspan><tspan x="262.0" class="s2">bug</tspan><tspan x="337.6">🐑</tspan><tspan x="371.2">yaks lanes: ahead/behind are unknown (?) when there is no merge-base</tspan><tspan x="1009.6" class="s5">#cli #delta</tspan></text>
+<text xml:space="preserve" y="365.5"><tspan x="18.4" class="s3">yaks-1bbb</tspan><tspan x="236.8" class="s6">p3</tspan><tspan x="262.0" class="s2">task</tspan><tspan x="337.6">🐑</tspan><tspan x="371.2">GFM extras: task lists, alerts, footnotes</tspan><tspan x="984.4" class="s5">#markdown #tui</tspan></text>
+<text xml:space="preserve" y="383.5"><tspan x="18.4" class="s3">yaks-1bbd</tspan><tspan x="236.8" class="s6">p3</tspan><tspan x="262.0" class="s2">feature</tspan><tspan x="337.6">🐑</tspan><tspan x="371.2">Carry search context through the UI globally</tspan><tspan x="1001.2" class="s5">#search #tui</tspan></text>
+<text xml:space="preserve" y="401.5"><tspan x="18.4" class="s3">yaks-1c5c</tspan><tspan x="236.8" class="s8">p1</tspan><tspan x="262.0" class="s2">task</tspan><tspan x="337.6">🐑</tspan><tspan x="371.2">Eval fixtures + programmatic gold Q&amp;A battery</tspan><tspan x="1018.0" class="s5">#tui #eval</tspan></text>
+<text xml:space="preserve" y="419.5"><tspan x="18.4" class="s3">yaks-1c89</tspan><tspan x="236.8" class="s4">p2</tspan><tspan x="262.0" class="s2">feature</tspan><tspan x="337.6">🪒</tspan><tspan x="371.2">Upkeep: session notes, session review and housekeeping (Hearth's knowled…</tspan><tspan x="992.8" class="s5">#doks #skills</tspan></text>
+<text xml:space="preserve" y="437.5"><tspan x="18.4" class="s3">yaks-1d2b</tspan><tspan x="236.8" class="s6">p3</tspan><tspan x="262.0" class="s2">bug</tspan><tspan x="337.6">🐑</tspan><tspan x="371.2">Links to a dok's or source's directory (x/sketches/, /doks/x/sketches/) a…</tspan><tspan x="1001.2" class="s5">#links #doks</tspan></text>
+<text xml:space="preserve" y="455.5"><tspan x="18.4" class="s3">yaks-1d98</tspan><tspan x="236.8" class="s4">p2</tspan><tspan x="262.0" class="s2">feature</tspan><tspan x="337.6">🐑</tspan><tspan x="371.2">discover an out-of-tree farm (symlink now, pointer file next)</tspan><tspan x="1068.4" class="s5">#cli</tspan></text>
+<text xml:space="preserve" y="473.5"><tspan x="18.4" class="s3">yaks-1ea3</tspan><tspan x="236.8" class="s4">p2</tspan><tspan x="262.0" class="s2">feature</tspan><tspan x="337.6">🐑</tspan><tspan x="371.2">TUI overlay: the Inbox includes other sheds' open asks, a answers them in p…</tspan><tspan x="1018.0" class="s5">#ui #delta</tspan></text>
+<text xml:space="preserve" y="491.5"><tspan x="18.4" class="s3">yaks-1ebf</tspan><tspan x="236.8" class="s6">p3</tspan><tspan x="262.0" class="s2">bug</tspan><tspan x="337.6">🐑</tspan><tspan x="371.2">TUI reloads twice per own save (apply_edit, then the watcher)</tspan><tspan x="1018.0" class="s5">#tui #perf</tspan></text>
+<text xml:space="preserve" y="509.5"><tspan x="18.4" class="s3">yaks-1edb</tspan><tspan x="236.8" class="s4">p2</tspan><tspan x="262.0" class="s2">bug</tspan><tspan x="337.6">🐑</tspan><tspan x="371.2">TUI comment parser must understand the [actor] stamp (unify with store::parse_note…</tspan><tspan x="1076.8" class="s5">#ui</tspan></text>
+<text xml:space="preserve" y="527.5"><tspan x="18.4" class="s3">yaks-1f34</tspan><tspan x="236.8" class="s8">p1</tspan><tspan x="262.0" class="s2">feature</tspan><tspan x="337.6">🐑</tspan><tspan x="371.2">Frontmatter field model: ordered fields, YAML-subset values, exact round…</tspan><tspan x="992.8" class="s5">#schema #doks</tspan></text>
+<text xml:space="preserve" y="545.5"><tspan x="18.4" class="s3">yaks-1f84</tspan><tspan x="236.8" class="s6">p3</tspan><tspan x="262.0" class="s2">feature</tspan><tspan x="337.6">🐑</tspan><tspan x="371.2">Editor: auto-continue lists and quotes on Enter (edtui fork)</tspan><tspan x="984.4" class="s5">#markdown #tui</tspan></text>
+<text xml:space="preserve" y="563.5"><tspan x="18.4" class="s3">yaks-2a25</tspan><tspan x="236.8" class="s6">p3</tspan><tspan x="262.0" class="s2">task</tspan><tspan x="337.6">🐑</tspan><tspan x="371.2">TUI slice 5a: structured navigable detail pane + jumplist</tspan><tspan x="992.8" class="s5">#rust #phase2</tspan></text>
+<text xml:space="preserve" y="581.5"><tspan x="10.0" class="s9">Tab:view  j/k:move  Enter:detail  F:family  `:views  c/C:new  E:edit  X:del  S:state  D:dep  f:filter  Esc:clear  ?:help</tspan></text>
+</g>
+</svg>

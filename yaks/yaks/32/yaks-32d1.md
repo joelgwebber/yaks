@@ -95,3 +95,5 @@ Started: Thu Dec  3 00:39:47 UTC 2026. Farm file: `/Users/joel/.local/share/yaks
 ![hl-narrowed](yaks-32d1/hl-narrowed.svg "SVG of the narrowed frame")
 
 ![hl-all](yaks-32d1/hl-all.png "Tab to All with /tui: starts narrowed (only matches, no highlight), chip says narrowed")
+
+![hl-all](yaks-32d1/hl-all.svg "SVG of the All frame")
