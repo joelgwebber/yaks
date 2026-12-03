@@ -1,7 +1,7 @@
 ---
 id: yaks-75f7
 title: Release v0.0.44 (navigation design, schema 12)
-status: shaving
+status: shorn
 type: task
 priority: 3
 created: '2026-12-03T17:56:56Z'
@@ -28,3 +28,15 @@ Tagged v0.0.44 at f798f00d (pushed to origin/main and the tag). Gate: cargo test
 *sched-1*
 
 v0.0.44 released: run 47167995883 green (test, five builds, publish), all six @j15r packages at 0.0.44 on npm with provenance.
+
+#### 2026-12-03T18:09:13Z
+
+*sched-1 · kind: move · from: shaving · to: shorn · thread: ksQQBZrtk39kTSCys8m9fFvH2ZLOAIqr6pIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: shaving -> shorn
+
+#### 2026-12-03T18:09:13Z
+
+*sched-1 · kind: change · section: none*
+
+No user-facing change.
