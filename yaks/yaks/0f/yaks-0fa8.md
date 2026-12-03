@@ -10,7 +10,7 @@ depends_on:
 - yaks-9c3e
 tags:
 - tui
-needs: agent
+needs: human
 ---
 
 The flat view just isn't all that useful, and no choice of sorting makes much of a difference.
@@ -37,3 +37,21 @@ Not covered, so this yak is left open for the yakherd to judge: sources are stil
 requested: needs agent
 
 It would be nice to have the sources scoped as well, rather than the flat yyyy-mm-dd prefixes. But I also realize this will require another migration. I think it's worth it, but if there are any other potential migrations brewing we should consider rolling them together.
+
+#### 2026-12-03T02:40:13Z
+
+*sched-1 · kind: ask · needs: human*
+
+asked: needs human
+
+Most of this shipped with [yaks-9c3e](/yaks/yaks/9c/yaks-9c3e.md) (yakherd `nav-design`): the Doks tab and `list --kind dok --tree` are a collapsible tree by directory. Enter on a directory opens the directory view, and `F` is lone or all. Two pieces of the description are left. Keep, defer, or drop each?
+
+1. **A hierarchy for sources.** `sources/` is one flat directory of 50 date-prefixed files on this farm (with [yaks-60ad](/yaks/yaks/60/yaks-60ad.md) the row already hides the date-and-hash prefix). Options:
+   - (a) group them in the tree by month, as virtual directories (`2026-11/`), with no files moved;
+   - (b) move to `sources/YYYY/MM/` on disk, as sessions do. That changes the farm layout and needs a migration and link rewrites;
+   - (c) leave them flat.
+
+   Lean: **(a)**: one line in the tree's parent rule and no format change, and (b) can follow if it's ever wanted for GitHub browsing.
+2. **A summary pane for a directory row**: when the cursor is on `doks/design/`, the pane shows a short listing (count, newest change, titles) instead of nothing until Enter. Lean: **defer**, as its own small yak. Enter already opens the full directory view, so this is polish, not a gap.
+
+If you take the leans, I'll build (a), file (2) on its own, and shear this.
