@@ -132,3 +132,13 @@ Progress: implementation, tests and docs are done; the gate is running.
 *src12-1 · kind: verify · result: pass*
 
 verify: `cargo test --workspace` -> PASS (exit 0)
+
+#### 2026-12-03T06:37:36Z
+
+*src12-1*
+
+Summary: `yaks verify yaks-adb5` PASS (`cargo test --workspace`, exit 0); `cargo fmt --check` clean.
+
+Schema 12 files every source by the month of its id, `sources/YYYY/MM/<id>-<slug>.md`, with its directory beside it. `yaks migrate` does it as three `Mechanical:` commits: a pure move, the links, the marker. The writer and every reader know only the dated path, and the flat path is read by the migration alone. On copies of the real farm: 50 files and 11 dirs moved as 233 R100 renames, 129 references rewritten in 29 files, `check` and `doctor` output identical before and after, and a re-run is a no-op ([report](/yaks/yaks/ad/yaks-adb5/migrate-report.md), [frame](/yaks/yaks/ad/yaks-adb5/doks-sources-by-month.png)).
+
+For Joel: the real farm is still at schema 11. Running the migration is your call, after every machine has this build.
