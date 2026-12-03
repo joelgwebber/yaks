@@ -160,3 +160,18 @@ Schema 12 (run `yaks migrate` once per farm, after every machine has this yaks):
 *nav-design · kind: landed · commit: 2c309af11ea1370a0961ba64f0f8896f70dbc92c · source: df39f58d6ab2fc06eecbeb09dd1a9ce29162d13c · branch: main*
 
 landed: [2c309af1](https://github.com/joelgwebber/yaks/commit/2c309af11ea1370a0961ba64f0f8896f70dbc92c) yaks-adb5: schema 12, sources filed by month (sources/YYYY/MM/), with every link and citation rewritten by yaks migrate
+
+#### 2026-12-03T15:36:35Z
+
+*sched-1*
+
+Yakherd check (nav-design): landed as `2c309af1`. Full gate: 1913 passed, 0 failed; fmt clean.
+
+I reproduced the migration on a `git clone --branch yaks` of the real farm (with LFS):
+
+- `migrate --dry-run`: 50 files and 11 dirs to move, 129 references in 29 files;
+- `migrate`: three `Mechanical: migrate` commits, the move at 233 R100;
+- `doctor` and `check` give byte-identical output before and after;
+- a second run reports "nothing to migrate".
+
+Not run on the real farm: Joel runs that.
