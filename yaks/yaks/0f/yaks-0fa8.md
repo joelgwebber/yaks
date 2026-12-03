@@ -10,7 +10,7 @@ depends_on:
 - yaks-9c3e
 tags:
 - tui
-needs: human
+needs: agent
 ---
 
 The flat view just isn't all that useful, and no choice of sorting makes much of a difference.
@@ -55,3 +55,10 @@ Most of this shipped with [yaks-9c3e](/yaks/yaks/9c/yaks-9c3e.md) (yakherd `nav-
 2. **A summary pane for a directory row**: when the cursor is on `doks/design/`, the pane shows a short listing (count, newest change, titles) instead of nothing until Enter. Lean: **defer**, as its own small yak. Enter already opens the full directory view, so this is polish, not a gap.
 
 If you take the leans, I'll build (a), file (2) on its own, and shear this.
+
+#### 2026-12-03T04:19:14Z
+
+*sched-1 · kind: answer · needs: agent*
+
+1. Let's go ahead and migrate them on disk. Minor pain, but better than accumulating yet another special case in the display code.
+2. SGTM, that's an easy fast follow.
