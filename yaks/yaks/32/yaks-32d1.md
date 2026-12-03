@@ -129,3 +129,9 @@ Decision: while you type a `/` (highlight mode) the cursor jumps to the next mat
 *hl-1*
 
 Decision: in the yak pane, `n`/`N` with no pane find (no register) but a list query step the query's matching rows and show each (the claim: "opening each if the pane is open"). With a register, the pane keeps stepping its own text matches first, then the next row whose yak matches the register (unchanged), both through one `App::step_row`. Rejected: making the pane's `n` use the list query always, because it would break the register's in-yak stepping (yaks-c215). In the text viewer `n`/`N` still wrap inside the dok, unchanged.
+
+#### 2026-12-03T01:10:37Z
+
+*hl-1*
+
+Decision: `z` is `search.narrow` in the Find group, a List binding only (lowercase looks, no write), in both families (plain `z`). The overrides test that used `z` as a free key now uses `x`. Rejected: binding it in the pane too, because the pane cannot see the list, and `}`/`{` already dim views.
