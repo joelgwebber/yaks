@@ -39,3 +39,12 @@ Leave the yak shaving with "ready to publish: <sha> on <path>".
 *mouse-1*
 
 Started 2026-12-03 02:41 UTC (`date -u`). farm path: see `yaks path yaks-2e3d` (shown below). My top-level: /Users/joel/src/yaks/.delta/worktrees/4ys01z14tq9v/yaks. toque clone: /tmp/mouse-1/toque, branch `headless-mouse`. Yaks try-copy will be /tmp/mouse-1/yaks-try.
+
+#### 2026-12-03T02:42:52Z
+
+*mouse-1*
+
+Progress: toque `origin/main` (3575652, "mouse actions and a hit map") ALREADY has `click`, `dclick`, `scroll up|down` and `HeadlessApp::handle_mouse` (default no-op); yaks' lock pins 640993f, before it. So the yaks-side gap is a lock bump plus a `handle_mouse` forward in `src/tui/headless.rs`. I built on top of 3575652: commit 3466890 on /tmp/mouse-1/toque branch `headless-mouse` adds `drag`, `scroll left|right`, `scroll ... [n]`, and `click`/`dclick` now also send `Up(Left)`. toque tests pass (54 + doc).
+Decision: coordinates 0-based (col, row), matching what 3575652 documents and crossterm's `MouseEvent`.
+Decision: kept the existing `scroll up|down <c> <r>` spelling (not `wheel`): already on toque main; the count is a trailing [n]; left/right added because yaks handles ScrollLeft/Right.
+Decision: `click` now sends Down then Up (a terminal does); canon's handler ignoring Up is unaffected, one that acts on release now works. Flagging for the yakherd since canon shares toque.
