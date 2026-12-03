@@ -288,3 +288,9 @@ Remaining in this family (nav-design, 2026-12-03), after batches 1–5 were push
 - [yaks-befd](/yaks/yaks/be/yaks-befd.md): asked Joel whether the property editor becomes its own arc (lean: yes, which lets this one close).
 
 [yaks-fe9e](/yaks/yaks/fe/yaks-fe9e.md) (the lens) is shorn.
+
+#### 2026-12-03T17:33:23Z
+
+*sched-1*
+
+Joel, 2026-12-03: on the sources display, file it, no migration ([yaks-66af](/yaks/yaks/66/yaks-66af.md), back-burner). Build `yaks sync` catching up to a migrated farm ([yaks-07ff](/yaks/yaks/07/yaks-07ff.md)) now; then cut a release.
