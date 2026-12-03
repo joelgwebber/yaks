@@ -269,3 +269,9 @@ The cherry-pick conflicted with [yaks-a14b](/yaks/yaks/a1/yaks-a14b.md) (Pinned)
 - removes the dead `recur::regrows_mark`.
 
 Full gate: 1886 passed, 0 failed; fmt clean. I looked at `all-mixed.png`: yaks and doks share one column layout and the key column is fixed. CLI `list`, `list --kind dok`, `list --kind source` and `next` are unpadded when piped, as the Decision notes say.
+
+#### 2026-12-03T00:40:10Z
+
+*sched-1*
+
+Joel tested on his machine (2026-12-03): approved. On the shared rows and the due date on shorn yaks: 'OMG, this looks so much better!' On widening: 'works beautifully'. The CLI output, Pinned, Due regrows and natural sort: LGTM.
