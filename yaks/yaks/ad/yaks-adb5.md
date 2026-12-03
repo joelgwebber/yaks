@@ -25,3 +25,27 @@ Never run `yaks migrate` on the real farm: that is Joel's call (the skill's rule
 *sched-1 · kind: move · from: hairy · to: shaving · thread: ksQQBZrtk39kTSCys8m9fFvH2ZLOAIqr6pIBxBCA0aLJyrhJPreUvVwLftHG*
 
 moved: hairy -> shaving
+
+#### 2026-12-03T04:33:44Z
+
+*sched-1*
+
+Claim (yakherd `nav-design`). Owner: worker `src12-1` (claude-opus-5-5: a farm format change and a migration, where a mistake costs a human's data), base `7de4d7ad`.
+
+Scope: as the description says. A new `src/migrate12.rs`, modelled on `src/migrate11.rs` (plan/apply, `Mechanical:` commits, idempotent, a farm outside git edited in place). `store::SCHEMA` goes to 12. The source writer and readers in `src/sources.rs`, link resolution in `src/links.rs`/`src/address.rs`, `check`, and the index all learn the dated path; grep for `SOURCES_DIR` and `"sources/"`. Docs: `docs/cli.md` (sources, migrate), the `yaks-research` skill (it cites `sources/<id>.md` paths), the `yaks` skill's link section, and `CHANGELOG`/release notes where the schema bump is described.
+
+Decide in `Decision:` notes:
+
+- whether a citation's link form stays `/sources/<id>.md` (an id-addressed alias the resolver maps to the dated file) or becomes the full dated path. Lean: the full dated path, since that is what a host follows; an alias would be a second address;
+- what `source add --refresh` does with an existing source.
+
+Out of scope: running `migrate` on the real farm (never); the summary pane ([yaks-65ef](/yaks/yaks/65/yaks-65ef.md)); display code beyond what the move needs. The tree should need no special case.
+
+Evidence:
+
+- tests: plan/apply on a scratch farm with sources, attachment directories and links from yaks, doks and session notes; idempotent re-run; renames at 100%; a citation still counted after the move;
+- a dry run of `yaks migrate --dry-run` against a COPY of the real farm, with its report attached;
+- the Doks tree frame on the migrated copy, showing `sources/2026/11/` (attach);
+- gate and fmt.
+
+Judge: the yakherd, then Joel runs the real migration.
