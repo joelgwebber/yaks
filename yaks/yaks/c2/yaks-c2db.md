@@ -70,3 +70,9 @@ Progress (views-1): library move and CLI are in; docs, gate and the final commit
 - Attached: headless frame with a CLI-saved pinned view as a tab.
 
 [transcript](yaks-c2db/transcript.txt "CLI transcript on a scratch farm (config/data/cache dirs in a temp dir): view list/save/show/rm, list --view equal to the flags, overrides, built-ins refused.")
+
+#### 2026-12-03T01:39:01Z
+
+*views-1*
+
+Decision: the store moves with `View` into `src/views.rs` (a `git mv` of `src/tui/view.rs`), not into a store module that imports `tui::view`. Rejected: a new `src/views.rs` beside `tui/view.rs` (the CLI would depend on `tui`, and the built-in table and the store are one concept); a `Lens`-only store (the file holds names, pins and order too).
