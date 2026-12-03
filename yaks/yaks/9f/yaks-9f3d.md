@@ -1,7 +1,7 @@
 ---
 id: yaks-9f3d
 title: 'TUI: the filter chip describes every facet (parent, herd, path, where, source, due, run-on show as (all) today)'
-status: shaving
+status: shorn
 type: bug
 priority: 3
 created: '2026-12-03T02:38:11Z'
@@ -28,3 +28,15 @@ Done (nav-design), commit `7de4d7ad`, pushed to origin.
 - `query::Where::arg` is now the one `--where` spelling, used by the chip and by `views::as_flags`, which had its own copy of the operator table.
 
 Evidence: test `the_filter_chip_names_every_facet`; the views tests round-trip `--where`; full gate 1906 passed, 0 failed; `docs/tui.md` gains a "Filter chip" line.
+
+#### 2026-12-03T02:48:14Z
+
+*sched-1 · kind: move · from: shaving · to: shorn · thread: ksQQBZrtk39kTSCys8m9fFvH2ZLOAIqr6pIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: shaving -> shorn
+
+#### 2026-12-03T02:48:14Z
+
+*sched-1 · kind: change*
+
+TUI: the filter chip names every facet in force (parent, herd, path, --where, source, due, run-on) instead of reading (all)
