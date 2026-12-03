@@ -79,3 +79,9 @@ Evidence:
 - tests: highlight keeps every row and marks matches; `z` narrows and back; All starts narrowed; `n` steps across rows and into the pane; the mode survives `o`/`i`; counts;
 - frames: Hairy with a highlighted query, the same after `z`, and All (attach);
 - gate and fmt.
+
+#### 2026-12-03T00:39:52Z
+
+*hl-1*
+
+Started: Thu Dec  3 00:39:47 UTC 2026. Farm file: `/Users/joel/.local/share/yaks/farms/yaks-539d3edb/yaks/yaks/32/yaks-32d1.md`. Top-level: `/Users/joel/src/yaks/.delta/worktrees/q9vcxgnyat8g/yaks`. Base commit `5e48975c44cb57f235061af61bb123b08e6959d2`.
