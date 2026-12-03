@@ -154,3 +154,9 @@ moved: shaving -> shorn
 *src12-1 · kind: change*
 
 Schema 12 (run `yaks migrate` once per farm, after every machine has this yaks): sources are filed by month, `sources/YYYY/MM/<id>-<slug>.md`, like session notes; the migration moves them as pure renames and rewrites every link, `sources:`, `part_of:` and `superseded_by:` to the dated path
+
+#### 2026-12-03T15:28:42Z
+
+*nav-design · kind: landed · commit: 2c309af11ea1370a0961ba64f0f8896f70dbc92c · source: df39f58d6ab2fc06eecbeb09dd1a9ce29162d13c · branch: main*
+
+landed: [2c309af1](https://github.com/joelgwebber/yaks/commit/2c309af11ea1370a0961ba64f0f8896f70dbc92c) yaks-adb5: schema 12, sources filed by month (sources/YYYY/MM/), with every link and citation rewritten by yaks migrate
