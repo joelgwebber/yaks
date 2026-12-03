@@ -48,3 +48,5 @@ Progress: toque `origin/main` (3575652, "mouse actions and a hit map") ALREADY h
 Decision: coordinates 0-based (col, row), matching what 3575652 documents and crossterm's `MouseEvent`.
 Decision: kept the existing `scroll up|down <c> <r>` spelling (not `wheel`): already on toque main; the count is a trailing [n]; left/right added because yaks handles ScrollLeft/Right.
 Decision: `click` now sends Down then Up (a terminal does); canon's handler ignoring Up is unaffected, one that acts on release now works. Flagging for the yakherd since canon shares toque.
+
+![2-dok-open](yaks-2e3d/2-dok-open.png)
