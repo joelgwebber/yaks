@@ -248,3 +248,9 @@ moved: shaving -> shorn
 *rows-1 · kind: change*
 
 Yak and document rows are one five-column row (key, meta, title, tags, badges) in every TUI list and CLI listing; documents show short display keys cut in the middle, columns hold still while scrolling, and piped CLI rows are unpadded.
+
+#### 2026-12-03T00:00:06Z
+
+*nav-design · kind: landed · commit: 880ed67e2ade50e816a6d9670a8f795d7bfa5c59 · source: 3a0d5071f83a13a039cfe2e5a03326b6fce0800e · branch: main*
+
+landed: [880ed67e](https://github.com/joelgwebber/yaks/commit/880ed67e2ade50e816a6d9670a8f795d7bfa5c59) yaks-60ad: one row for yaks and documents: a library column model (key, meta, title, tags, badges) drawn by one TUI renderer and one CLI layout; display keys cut in the middle; fixed key column per view
