@@ -24,3 +24,9 @@ moved: hairy -> shaving
 *sched-1*
 
 Joel tested on his machine (2026-12-03): approved. On the shared rows and the due date on shorn yaks: 'OMG, this looks so much better!' On widening: 'works beautifully'. The CLI output, Pinned, Due regrows and natural sort: LGTM.
+
+#### 2026-12-03T02:37:41Z
+
+*sched-1*
+
+Done (nav-design): `lens::natural` drives `SortKey::Key`, `SortKey::Title` and the final tiebreak. Test: `keys_and_titles_sort_numbers_as_numbers`. Commit `21318005`, pushed in `ca51198b`. Joel tested it: 'Beautiful.'
