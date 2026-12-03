@@ -8,7 +8,7 @@ created: '2026-12-01T17:55:05Z'
 parent: yaks-cdcb
 tags:
 - tui
-needs: human
+needs: agent
 ---
 
 Joel, 2026-12-01 (answer on [yaks-cdcb](/yaks/yaks/cd/yaks-cdcb.md)): while the query is set, the list hides every non-matching row. There is no way to see the whole view again with the pane still open. The workaround is to star the yak and `Esc` out.
@@ -34,3 +34,9 @@ Ready to build once you've confirmed two choices (yakherd `nav-design`). The pro
 2. **Which mode `/` starts in.** Lean: **highlight everywhere**, with All's huge list as the one exception: highlight there would mean scrolling 1000 rows to find a match. Alternatively, highlight everywhere with no exception, and `z` is one key away on All.
 
 If you're happy with both leans, "leans" is enough.
+
+#### 2026-12-03T00:10:31Z
+
+*sched-1 · kind: answer · needs: agent*
+
+Yup, that SGTM. I hadn't considered the "narrow" idea, but it seems worthwhile.
