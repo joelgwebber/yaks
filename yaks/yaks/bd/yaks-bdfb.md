@@ -137,3 +137,9 @@ Yakherd check (nav-design): landed as `a7a0fc88`. There was a prose-only conflic
 I looked at `due-regrows.png` (a scratch farm with two recurring yaks sheared): the shorn ones are dim and read `regrows 2026-12-05` / `2026-12-14`, mixed by date with the open ones. On the real farm, `list --due` is unchanged because all four recurring yaks are open now. fmt is clean.
 
 User-visible change to flag in the changelog: `list --due` no longer lists a shorn yak that has `due:` but no `every:`. The TUI never did; one predicate now serves both.
+
+#### 2026-12-03T00:40:11Z
+
+*sched-1*
+
+Joel tested on his machine (2026-12-03): approved. On the shared rows and the due date on shorn yaks: 'OMG, this looks so much better!' On widening: 'works beautifully'. The CLI output, Pinned, Due regrows and natural sort: LGTM.
