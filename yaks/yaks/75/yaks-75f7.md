@@ -16,3 +16,9 @@ Cut v0.0.44: the yaks-cdcb navigation arc, schema 12 (sources by month) and sync
 *sched-1 · kind: move · from: hairy · to: shaving · thread: ksQQBZrtk39kTSCys8m9fFvH2ZLOAIqr6pIBxBCA0aLJyrhJPreUvVwLftHG*
 
 moved: hairy -> shaving
+
+#### 2026-12-03T17:56:57Z
+
+*sched-1*
+
+Tagged v0.0.44 at f798f00d (pushed to origin/main and the tag). Gate: cargo test --workspace --locked 1914/0; launcher mapping test ok; installed locally (yaks 0.0.44). Release workflow run 47167995883 in progress.
