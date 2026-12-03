@@ -200,7 +200,8 @@ Every command has `--help`, which lists all its flags; `yaks --help` groups the 
 
 | Command | What it does |
 |---|---|
-| `list` / `next` / `tangled` / `search` | Query (shared filters, below); `next` = hairy with deps met, `tangled` = blocked on deps; `list`/`search` take `--sort modified|created|priority|due|title|key` (ties by id; `search` defaults to `rank`), `--tree [--family lone|remaining|all]` and `--group <field>`, and their `--json` rows a `modified` time |
+| `list` / `next` / `tangled` / `search` | Query (shared filters, below); `next` = hairy with deps met, `tangled` = blocked on deps; `list`/`search` take `--sort modified|created|priority|due|title|key` (ties by id; `search` defaults to `rank`), `--tree [--family lone|remaining|all]` and `--group <field>`, and their `--json` rows a `modified` time; `list --view <name>` starts from a saved view |
+| `view list` / `show` / `save` / `rm` | Named views, the TUI's tabs: `view save <name> <list's filter, --sort, --tree/--group, --family flags> [--pin]` (a tab; same name replaces), `view show <name>` prints one as flags, built-ins are read-only (`rm` refuses them); `--json` on `list`/`show`. Saved per user, outside the farm |
 | `find <pattern>` | Full-text search over yak bodies and notes, doks, sources' text and sessions (`--path <prefix>`, `--kind yaks\|doks\|sources\|sessions`, `--regex`, `-i`, `--json`); `path:line: text` per match, exit 1 when none. `search` takes the same query and lists matching documents, best first, rather than lines |
 | `show <id-or-path>` | A yak's full details, parent and children; given a farm path (`doks/x.md`, `sessions/...`, `sources/<id>`), the document and its `hash:` |
 | `inbox` | Yaks awaiting a human or an agent (above); `--for human\|agent` |
@@ -266,6 +267,8 @@ yaks bulk --parent-of yak-c3d4 --add-tag spike --yes
 yaks list --where 'due=<2026-12-01' --where tags=!wip
 yaks list --kind dok --type topic --search 'vector -draft'
 yaks list --tree --family remaining --tag tui
+yaks view save tui-plan --tag tui --tree --pin   # a view, here and as a TUI tab
+yaks list --view tui-plan --family lone
 yaks list --group tags --status shaving
 ```
 

@@ -190,12 +190,12 @@ impl Store {
     /// directory in the OS temp dir, so no test touches the real config.
     pub(crate) fn for_root(root: &Path) -> Store {
         #[cfg(not(test))]
-        let base = views_store::config_dir(root);
+        let base = crate::views::config_dir(root);
         #[cfg(test)]
         let base = std::env::temp_dir()
             .join(format!("yaks-test-config-{}", std::process::id()))
             .join(
-                views_store::config_dir(root)
+                crate::views::config_dir(root)
                     .file_name()
                     .unwrap_or_default(),
             );

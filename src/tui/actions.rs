@@ -319,11 +319,11 @@ impl App {
         }
         let active = self.active_view();
         let (lens, limit) = (active.lens.clone(), active.limit);
-        let seed = views_store::custom_key_seed(&name, &self.views);
+        let seed = view::custom_key_seed(&name, &self.views);
         let v = view::custom_view(name.clone(), clone_spec(&self.filter), lens, limit, &seed);
         self.views.push(v);
         if let Some(h) = &self.farm {
-            views_store::save_views(h.root(), &self.views);
+            let _ = view::save_views(h.root(), &self.views);
         }
         self.set_view(self.views.len() - 1);
         self.notification = Some(format!("saved view: {name}"));
@@ -331,7 +331,7 @@ impl App {
 
     pub(crate) fn persist_views(&self) {
         if let Some(h) = &self.farm {
-            views_store::save_views(h.root(), &self.views);
+            let _ = view::save_views(h.root(), &self.views);
         }
     }
 

@@ -253,6 +253,52 @@ yaks list --kind dok --tree --path doks/design
 yaks search lens --group type
 ```
 
+### Named views
+
+A view is a name for a lens: a filter, the kinds it lists, an arrangement
+(flat, `--tree`, `--group`), a sort and a family scope, the flags of `list`.
+The TUI's tabs are views (Hairy, Shaving, Shorn, All, Inbox, Due, Pinned, Doks,
+Sheds, and any the user saves), and the CLI reads and writes the same file,
+so a view saved here is in the TUI's view picker (`` ` ``) and, with `--pin`,
+on its tab bar the next time it starts. A running TUI reads the file only at
+start-up and writes its own list back when you change the tabs, so save views
+from the CLI while no TUI is open, or the TUI's list replaces yours. The file is per-user, outside the farm
+(`$XDG_CONFIG_HOME/yaks/<farm>/views.json`; `~/.config` by default), so views
+are not shared by `sync`.
+
+```sh
+yaks view save cli-bugs --tag cli --type bug --sort priority --pin
+yaks view save plan --tag cli --tree --family all
+yaks list --view cli-bugs                 # the rows those flags list
+yaks list --view plan --family lone       # a flag given replaces that part
+yaks view show cli-bugs                   # name, lens and the flags that make it
+yaks view list --json
+yaks view rm plan
+```
+
+- `view save <name>` takes `list`'s filter flags, `--kind`, `--due`,
+  `--sort`, `--tree`, `--group`, `--family` and `--all`, plus `--pin` (a tab; a
+  view saved again keeps the tab it has). The same name replaces the view in
+  place, keeping its place in the list. A view's scope is yaks, every kind or
+  the documents (`--kind dok --kind session --kind source`), so other `--kind`
+  sets are refused. `--all` is every status, dead included (as the All view).
+- `list --view <name>` takes the view's filter, kinds, arrangement, sort and
+  family scope; each flag given beside it replaces that part (a filter flag
+  its facet, `--tree`/`--group` the arrangement, `--sort` the sort, `--family`
+  the scope of the view's tree). A name is matched ignoring case and a
+  built-in's icon (`hairy` is the Hairy view), or by key (`status:hairy`).
+- The built-ins are listed and shown, never changed: `view rm` and `view save`
+  refuse them. The Pinned view is the TUI's working set, which no `list` flag
+  selects, so `list --view pinned` refuses it; `view show` says so in a `note:`.
+- `view show` prints `name`, `key`, `kind` (built-in or saved), `tab`, `scope`,
+  `arrange`, `family`, `sort`, `flags` (paste them after `yaks list` or `yaks
+  view save <name>`) and a `note:` for what no flag says. `--json` is
+  `{name, key, builtin, pinned, scope, arrange, family, sort: {by, dir,
+  status_first}, filter, flags, notes}`; `view list --json` is an array of
+  them. The `filter` object holds `statuses`, `types`, `priorities`, `tags`,
+  `herds`, `search`, `ready_only`, `tangled_only`, `needs_only`, `due_only`,
+  `run_on`, `parent`, `source`, `wheres` and `paths`.
+
 ### Rows
 
 Every listing (`list`, `search`, `next`, `tangled`, `inbox`, `rollup`, `tick`,
@@ -608,11 +654,12 @@ Reading the farm: lists, queries, text search, references and the inbox.
 
 | Command | What it does |
 |---|---|
-| `list` | List tasks (non-dead by default; `--all` includes dead), by status (shaving, hairy, shorn, dead) then id. `--sort modified\|created\|priority\|due\|title\|key` orders by one key instead: `modified` (the most recently changed first) and `created` newest first, `priority` p1 first, `due` soonest first (undated last), `title`, `key` (id or path); ties fall back to the id or path, and a file with no time counts as the newest. `--json` rows carry a `modified` time ([modified time](#modified-time)). Rows are the [one row](#rows) every listing prints; status renders as `[H]`/`[S]`/`[N]`/`[X]` — hairy / shaving / shor**n** / dead. `--due [--before <date>]` keeps the yaks with a `due:`, soonest first; a hairy or shaving one past it reads `overdue`. `--kind dok\|session\|source` (repeatable, or `--kind yak,dok`) lists those documents through the same filter flags, one [row](#rows) each (`path  kind  title`, then tags) (`--json`: the yaks, then each document as `show <path> --json` gives it plus `kind`); the yak relations (`--ready`, `--tangled`, `--parent-of`) hold only for yaks. `--tree` nests each row under its parent (a yak under its `parent:`, a document under its directory, a row of its own), indented two spaces a level as in the TUI; ancestors and family rows that are not matches end in `(context)`. `--family lone\|remaining\|all` (with `--tree`) says how much of a match's family comes along below it (default remaining; on documents only, remaining is all). `--group <field>` puts a `value (count):` header over each value of a field (`tags`, `type`, `status`, `herd`, `kind`, `priority`, any frontmatter key, `needs`, or `actor`: the note authors, headed by their shed summary); a row with two values is under both, one with none under `(none)`; with `--tree` each group is a tree. `--json` keeps every key and adds `depth`, `parent` and `context` (a tree) and `group`. [Arrangements](#arrangements) · [Due dates](#due-dates-and-recurring-yaks) · [Queries](#queries) |
+| `list` | List tasks (non-dead by default; `--all` includes dead), by status (shaving, hairy, shorn, dead) then id. `--sort modified\|created\|priority\|due\|title\|key` orders by one key instead: `modified` (the most recently changed first) and `created` newest first, `priority` p1 first, `due` soonest first (undated last), `title`, `key` (id or path); ties fall back to the id or path, and a file with no time counts as the newest. `--json` rows carry a `modified` time ([modified time](#modified-time)). Rows are the [one row](#rows) every listing prints; status renders as `[H]`/`[S]`/`[N]`/`[X]` — hairy / shaving / shor**n** / dead. `--due [--before <date>]` keeps the yaks with a `due:`, soonest first; a hairy or shaving one past it reads `overdue`. `--kind dok\|session\|source` (repeatable, or `--kind yak,dok`) lists those documents through the same filter flags, one [row](#rows) each (`path  kind  title`, then tags) (`--json`: the yaks, then each document as `show <path> --json` gives it plus `kind`); the yak relations (`--ready`, `--tangled`, `--parent-of`) hold only for yaks. `--tree` nests each row under its parent (a yak under its `parent:`, a document under its directory, a row of its own), indented two spaces a level as in the TUI; ancestors and family rows that are not matches end in `(context)`. `--family lone\|remaining\|all` (with `--tree`) says how much of a match's family comes along below it (default remaining; on documents only, remaining is all). `--group <field>` puts a `value (count):` header over each value of a field (`tags`, `type`, `status`, `herd`, `kind`, `priority`, any frontmatter key, `needs`, or `actor`: the note authors, headed by their shed summary); a row with two values is under both, one with none under `(none)`; with `--tree` each group is a tree. `--json` keeps every key and adds `depth`, `parent` and `context` (a tree) and `group`. `--view <name>` starts from a [saved view](#named-views). [Arrangements](#arrangements) · [Due dates](#due-dates-and-recurring-yaks) · [Queries](#queries) |
 | `show <id-or-path> [--json]` | Show one yak: fields, references, children, body + notes; or any farm document by its path (`doks/x.md`, a session note, `sources/<id>`): its file and its hash. [Details](#show) |
 | `next` (alias `ready`) | Hairy yaks whose dependencies are all resolved — the work queue. Leaves out `needs: human`; includes answered yaks (`needs: agent`), marked `✓ answered (needs:agent)`. [Details](#next) |
 | `tangled` (alias `blocked`) | Hairy yaks with at least one unresolved dependency, each row ending `waiting on: <ids>`. |
 | `search <query>` | Search with a [query](#queries), best match first: an id prefix, then title, tag and other hits. Dead yaks are included (narrow with `--status` or `-status:dead`); `--kind dok\|session\|source` searches documents too; `--sort <key>` (any of `list`'s keys; `rank`, best match, is the default) orders them by that key instead; `--tree`, `--family` and `--group` arrange them as `list` does. |
+| `view list\|show\|save\|rm` | Named views, the saved lenses the TUI's tabs and `list --view` share. `view list [--json]` lists the built-ins (read-only), then the saved ones; `view show <name> [--json]` prints one as the `list` flags that make it; `view save <name> [filter flags] [--kind] [--sort] [--tree\|--group] [--family] [--all] [--pin]` saves one (the same name replaces it in place); `view rm <name>` deletes a saved one and refuses a built-in. [Details](#named-views) |
 | `tags [--json]` | The farm's tag vocabulary, each tag with its description and how many yaks, doks, session notes and sources carry it. [Details](#tags) |
 | `log` | Timestamped notes and status moves (`moved: <from> -> <to>` entries) across a filtered set, oldest first (`--since <2h\|3d\|date>`, `--by <actor>`). |
 | `refs <id>` | The yaks a task points at (parent, deps, and in its title and body every link to a yak in any form, path links included, and every bare id mention), flagging danglers. |

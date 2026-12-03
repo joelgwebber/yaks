@@ -32,7 +32,7 @@ use super::*;
 /// `default` family (the farm's `vim_mode`) when there is no file. The notice
 /// says what was left out, in one line.
 pub(crate) fn load_user(default: Family) -> (Keymap, Option<String>) {
-    let path = views_store::config_home().join("yaks").join("config.yaml");
+    let path = crate::views::config_home().join("yaks").join("config.yaml");
     Keymap::load(&path, default)
 }
 

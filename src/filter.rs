@@ -16,7 +16,7 @@ use crate::model::{Status, Task};
 use crate::query::{self, Ctx, Node, Rel, Where};
 use crate::recur;
 
-#[derive(Default, Clone, PartialEq)]
+#[derive(Default, Clone, PartialEq, Debug)]
 pub struct FilterSpec {
     /// Empty = unconstrained (caller's default scope applies).
     pub statuses: Vec<Status>,
@@ -55,6 +55,33 @@ pub struct FilterSpec {
 }
 
 impl FilterSpec {
+    /// `self` laid over `base`, facet by facet: a facet `self` sets
+    /// (a list with items, a text, a switch turned on) replaces `base`'s;
+    /// one it leaves unset keeps `base`'s. `list --view` puts the flags over
+    /// a saved view's filter with it.
+    pub fn over(self, base: FilterSpec) -> FilterSpec {
+        fn pick<T>(set: Vec<T>, base: Vec<T>) -> Vec<T> {
+            if set.is_empty() { base } else { set }
+        }
+        FilterSpec {
+            statuses: pick(self.statuses, base.statuses),
+            types: pick(self.types, base.types),
+            priorities: pick(self.priorities, base.priorities),
+            tags: pick(self.tags, base.tags),
+            herds: pick(self.herds, base.herds),
+            paths: pick(self.paths, base.paths),
+            wheres: pick(self.wheres, base.wheres),
+            search: self.search.or(base.search),
+            source: self.source.or(base.source),
+            parent: self.parent.or(base.parent),
+            ready_only: self.ready_only || base.ready_only,
+            tangled_only: self.tangled_only || base.tangled_only,
+            needs_only: self.needs_only || base.needs_only,
+            due_only: self.due_only || base.due_only,
+            run_on: self.run_on || base.run_on,
+        }
+    }
+
     /// True when any content predicate is set (status/parent scope excluded).
     /// Drives the tree's re-coloring: an active content filter makes matches
     /// the focus and demotes the rest to context.
@@ -263,6 +290,31 @@ pub fn mask_with(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// `over` puts a spec's set facets over a base: a list or text replaces,
+    /// a switch only turns on, an unset facet keeps the base's.
+    #[test]
+    fn a_spec_laid_over_a_base_replaces_what_it_sets() {
+        let base = FilterSpec {
+            tags: vec!["cli".into()],
+            types: vec!["bug".into()],
+            search: Some("crash".into()),
+            needs_only: true,
+            ..Default::default()
+        };
+        let top = FilterSpec {
+            tags: vec!["docs".into()],
+            parent: Some("yak-1".into()),
+            ..Default::default()
+        };
+        let got = top.over(base.clone());
+        assert_eq!(got.tags, ["docs"]);
+        assert_eq!(got.types, ["bug"]);
+        assert_eq!(got.search.as_deref(), Some("crash"));
+        assert_eq!(got.parent.as_deref(), Some("yak-1"));
+        assert!(got.needs_only);
+        assert_eq!(FilterSpec::default().over(base.clone()), base);
+    }
 
     fn t(id: &str, status: Status, deps: &[&str], parent: Option<&str>) -> Task {
         Task {

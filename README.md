@@ -113,7 +113,8 @@ with no JSON form).
 
 | Command | What it does |
 |---------|--------------|
-| `yaks list` | List tasks; filter by `--status/--type/--priority/--tag/--search`, `--where key=[op]value`, `--ready`, `--tangled`, `--parent-of`, `--all`; `--kind dok\|session\|source` lists those documents through the same filters |
+| `yaks list` | List tasks; filter by `--status/--type/--priority/--tag/--search`, `--where key=[op]value`, `--ready`, `--tangled`, `--parent-of`, `--all`; `--kind dok\|session\|source` lists those documents through the same filters; `--view <name>` starts from a saved view |
+| `yaks view list\|show\|save\|rm` | Named views, shared with the TUI's tabs: `view save <name>` takes `list`'s filter, `--sort`, `--tree`/`--group`, `--family` flags and `--pin` (a tab); `view show <name>` prints one as those flags; built-ins are listed read-only; `yaks list --view <name>` applies one |
 | `yaks show <id>` | Full detail for one task, with parent + children |
 | `yaks refs <id>` | List what a task points at (parent, deps, and in its text every link to a yak, short or path form, and bare id mention), flagging any that dangle; `--incoming` lists what points AT it instead (children, dependents, mentions in titles/descriptions/notes, each saying how; then the doks and session notes that link it; `--json`) |
 | `yaks inbox` | The `needs` queue, two sections: awaiting a human (`replied` marks a plain-note reply that skipped `answer`) and awaiting an agent (marked `answered` or `requested`); `--for human\|agent`, `--json` |

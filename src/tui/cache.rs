@@ -11,7 +11,7 @@ use std::collections::{HashMap, HashSet};
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use crate::tui::view::FamilyScope;
+use crate::views::FamilyScope;
 
 /// The full rebuildable UI state persisted per farm. Fields are independent;
 /// both are written together so neither clobbers the other.

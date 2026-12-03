@@ -760,7 +760,7 @@ mod tests {
         let i = app
             .views
             .iter()
-            .position(|v| v.key == crate::tui::view::DOKS_KEY)
+            .position(|v| v.key == crate::views::DOKS_KEY)
             .unwrap();
         app.set_view(i);
         cursor_to_doc(&mut app, "doks/topics/vector-search.md");

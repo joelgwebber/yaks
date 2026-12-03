@@ -80,6 +80,7 @@ table only to exclude the local `.edtui` clone.
   no own `json` arg).
 - `src/help.rs` — the grouped `yaks --help` (`GROUPS`): a new visible command
   goes in exactly one group (a test enforces it).
+- `src/views.rs` — named views: `View`, the built-in table (`default_views`) and the user's saved ones (`load_views`, `save_views`, `upsert`, `remove`, `find`) in `$XDG_CONFIG_HOME/yaks/<hash>/views.json`, the one store `yaks view`, `list --view` and the TUI (`src/tui/views_store.rs` keeps only the working set and the picker's list edits) share; `as_flags` prints a view as the `list` flags that make it. A new facet of a view goes in its `spec_to_json`/`spec_from_json`, once.
 - `src/farm.rs` — the core facade the CLI and TUI both call.
 - `src/tui/keymap.rs` — the TUI's command table: `Cmd` (dotted names), `Ctx` (a key's
   surface), the static `BINDINGS`, `lookup` and `App::run_cmd`. The non-modal surfaces'
@@ -107,7 +108,7 @@ table only to exclude the local `.edtui` clone.
   pickers), `viewmodel`/`detail_nav`/`actions`/`handlers` (the `impl App` split by
   concern, each an `impl App` block using `use super::*`), and `runtime`
   (`run`/event loop/terminal setup) — alongside the existing
-  `detail`/`tree`/`content`/`markdown`/`view`/`views_store`/`cache` models +
+  `detail`/`tree`/`content`/`markdown`/`views_store`/`cache` models +
   persistence. `src/tui/headless.rs` is a thin adapter implementing
   `toque::HeadlessApp` for `App`; `src/tui/docshots.rs` renders doc SVGs. The
   whole-frame integration tests + their insta snapshots are central in

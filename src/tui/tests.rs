@@ -4726,7 +4726,7 @@ fn hash_enter_on_a_shed_shows_it_in_the_sheds_tab_and_o_comes_back() {
     snap.report.sheds[1].touched[0].id = "a0".into();
     app.apply_sheds_snapshot(snap);
     let before = app.active_view().key.clone();
-    assert_ne!(before, crate::tui::view::SHEDS_KEY);
+    assert_ne!(before, crate::views::SHEDS_KEY);
     handle_key(&mut app, key('#'));
     press(&mut app, "walk-1");
     assert_eq!(
@@ -4734,7 +4734,7 @@ fn hash_enter_on_a_shed_shows_it_in_the_sheds_tab_and_o_comes_back() {
         (crate::tui::fuzzy::PickKind::Shed, "walk-1".to_string())
     );
     enter_key(&mut app);
-    assert_eq!(app.active_view().key, crate::tui::view::SHEDS_KEY);
+    assert_eq!(app.active_view().key, crate::views::SHEDS_KEY);
     assert_eq!(app.focus, Focus::Detail);
     assert_eq!(app.selected_shed().map(|s| s.name.as_str()), Some("walk-1"));
     handle_key(&mut app, key('o'));
@@ -7720,7 +7720,7 @@ fn the_due_view_survives_a_saved_views_file_that_predates_it() {
         .iter()
         .map(|k| serde_json::json!({"key": k, "name": null, "pinned": true}))
         .collect();
-    let out = views_store::reconcile(&entries, view::default_views());
+    let out = crate::views::reconcile(&entries, view::default_views());
     let keys: Vec<&str> = out.iter().map(|v| v.key.as_str()).collect();
     let at = keys
         .iter()

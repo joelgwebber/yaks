@@ -29,7 +29,7 @@ interchangeable.
   by its best member, so under "newest first" the family with the latest change
   leads, and siblings follow the same order. Ties always fall back to the id
   (or a document's path); a file with no time yet (uncommitted, not indexed)
-  counts as the newest. A saved view keeps its scope, arrangement and sort.
+  counts as the newest. A saved view keeps its scope, arrangement and sort; `yaks view save` ([CLI](cli.md#named-views)) writes the same file, so a view saved there is a tab here (`--pin`) or in the picker.
 - **Detail pane** — the selected yak, or the document open in it. Every
   subject shares one shell: a header row its kind supplies, fixed at the top
   (a yak's status, id, type, priority and title; a document's path and kind;

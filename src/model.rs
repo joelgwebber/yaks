@@ -20,6 +20,9 @@ pub enum Status {
 }
 
 impl Status {
+    /// Every status, in life order.
+    pub const ALL: [Status; 4] = [Status::Hairy, Status::Shaving, Status::Shorn, Status::Dead];
+
     /// The status's name (`hairy`, `shaving`, `shorn`, `dead`): what the
     /// `status:` field holds.
     pub fn as_str(self) -> &'static str {

@@ -62,6 +62,7 @@ mod store;
 mod sync;
 mod tick;
 mod tui;
+mod views;
 mod wait;
 mod weight;
 mod yakcommits;
@@ -221,6 +222,25 @@ impl ArrangeFlags {
     }
 }
 
+/// What `list` and `view save` pick besides the filter: the kinds, the due
+/// predicate and the order (a view stores them as its scope, filter and sort).
+#[derive(Args, Default)]
+struct ShapeFlags {
+    /// The kinds to list: yak (the default), dok, session, source.
+    /// Repeatable.
+    #[arg(long, value_name = "KIND")]
+    kind: Vec<String>,
+    /// Only due yaks, soonest first: open yaks with a `due:`, and shorn
+    /// recurring yaks (`every:`) at the date they regrow (marked `regrows
+    /// DATE`; `--json` adds `regrows`).
+    #[arg(long)]
+    due: bool,
+    /// Order the rows (each kind's group) by one key instead of by
+    /// status and id; ties fall back to the id or path.
+    #[arg(long, value_enum, conflicts_with = "due", help_heading = OUTPUT)]
+    sort: Option<lens::SortKey>,
+}
+
 /// Shared narrowing flags (AND across fields; OR within a repeated field).
 #[derive(Args, Default)]
 struct FilterFlags {
@@ -347,26 +367,20 @@ enum Command {
     List {
         #[command(flatten)]
         filter: FilterFlags,
-        /// The kinds to list: yak (the default), dok, session, source.
-        /// Repeatable.
-        #[arg(long, value_name = "KIND")]
-        kind: Vec<String>,
+        #[command(flatten)]
+        shape: ShapeFlags,
         /// Include dead yaks.
         #[arg(long, help_heading = FILTER)]
         all: bool,
-        /// Only due yaks, soonest first: open yaks with a `due:`, and shorn
-        /// recurring yaks (`every:`) at the date they regrow (marked `regrows
-        /// DATE`; `--json` adds `regrows`).
-        #[arg(long)]
-        due: bool,
         /// With `--due`: only yaks due (or regrowing) before this date or
         /// datetime.
         #[arg(long, value_name = "DATE", requires = "due")]
         before: Option<String>,
-        /// Order the rows (each kind's group) by one key instead of by
-        /// status and id; ties fall back to the id or path.
-        #[arg(long, value_enum, conflicts_with = "due", help_heading = OUTPUT)]
-        sort: Option<lens::SortKey>,
+        /// Start from a saved view (`yaks view list`): its filter, kinds,
+        /// arrangement, sort and family scope. Any flag given here replaces
+        /// that part of the view.
+        #[arg(long, value_name = "NAME", help_heading = FILTER)]
+        view: Option<String>,
         #[command(flatten)]
         arrange: ArrangeFlags,
         /// Machine output: each row has a `modified` time (UTC, RFC 3339);
@@ -1361,6 +1375,18 @@ enum Command {
         #[arg(long, help_heading = OUTPUT)]
         json: bool,
     },
+    /// Named views: the saved lenses `list --view` and the TUI's tabs share.
+    ///
+    /// A view is a name for a filter, the kinds it lists, an arrangement
+    /// (flat, `--tree`, `--group`), a sort and a family scope: the flags of
+    /// `list`. The TUI's built-in tabs (Hairy, All, Inbox, ...) are views too,
+    /// read-only here. `view save` writes the user's own to the file the TUI's
+    /// view picker uses (per-user, outside the farm), so a view saved here is
+    /// a tab there when `--pin`ned.
+    View {
+        #[command(subcommand)]
+        action: ViewAction,
+    },
     /// The derived search index: where it is, what it holds, rebuild or drop it.
     ///
     /// A per-user cache outside the farm (`$XDG_CACHE_HOME/yaks/index/`,
@@ -2101,6 +2127,62 @@ enum ReleaseCmd {
 }
 
 #[derive(Subcommand)]
+enum ViewAction {
+    /// List the views: the built-ins first as the TUI orders its tabs, then
+    /// the saved ones.
+    ///
+    /// Each line is the name, `tab` for a pinned view (`built-in` for one
+    /// the TUI ships) and the flags that make it.
+    List {
+        /// Machine output: an array of the views as `view show --json` has them.
+        #[arg(long, help_heading = OUTPUT)]
+        json: bool,
+    },
+    /// Print a view as the flags that make it.
+    ///
+    /// The name, whether it is a built-in and on the tab bar, its lens (scope,
+    /// arrangement, family, sort) and the `list` flags that rebuild it: paste
+    /// them after `yaks list` or `yaks view save NAME`. What no flag can say
+    /// (the Pinned view's working set, the status order) is a `note:`.
+    Show {
+        /// A view's name (ignoring case and a built-in's icon) or key.
+        name: String,
+        /// Machine output: `{name, key, builtin, pinned, scope, arrange,
+        /// family, sort: {by, dir, status_first}, filter, flags, notes}`.
+        #[arg(long, help_heading = OUTPUT)]
+        json: bool,
+    },
+    /// Save a filter, arrangement and sort as the view NAME.
+    ///
+    /// Takes the flags `list` takes. The same name again replaces the view
+    /// in place (its tab kept); a built-in's name is refused. A view stores
+    /// yaks, every kind, or the documents (`--kind dok --kind session --kind
+    /// source`) as its scope, so other `--kind` sets are refused. Without
+    /// `--pin` it is in the TUI's view picker but not on the tab bar.
+    Save {
+        /// The view's name.
+        name: String,
+        #[command(flatten)]
+        filter: FilterFlags,
+        #[command(flatten)]
+        shape: ShapeFlags,
+        #[command(flatten)]
+        arrange: ArrangeFlags,
+        /// Keep dead yaks too: the view has every status (as `list --all`).
+        #[arg(long, help_heading = FILTER)]
+        all: bool,
+        /// Give the view a tab in the TUI.
+        #[arg(long)]
+        pin: bool,
+    },
+    /// Delete a saved view. A built-in view is refused.
+    Rm {
+        /// The view's name or key.
+        name: String,
+    },
+}
+
+#[derive(Subcommand)]
 enum IndexAction {
     /// Show where this farm's index is, how big it is, and how much it holds.
     ///
@@ -2781,34 +2863,93 @@ fn main() -> Result<()> {
     match cli.command {
         Command::List {
             filter,
-            kind,
+            shape,
             all,
-            due,
             before,
-            sort,
+            view,
             arrange,
             json,
         } => {
-            let kinds = parse_kinds(&kind)?;
+            let ShapeFlags { kind, due, sort } = shape;
+            let mut include_dead = all;
+            let mut kinds = parse_kinds(&kind)?;
             let mut spec = build_spec(filter)?;
             // `--due` is the Due view's predicate (open dated yaks, and shorn
             // recurring ones at their next occurrence).
             spec.due_only = due;
+            let mut sort_by_flag = sort.map(lens::Sort::by);
+            let mut family = arrange.family;
+            // `--family` alone scopes the tree another source gives: a saved
+            // view's. Without a view it is an error, as it always was.
+            let mut arrangement = if arrange.tree
+                || arrange.group.is_some()
+                || (arrange.family.is_some() && view.is_none())
+            {
+                Some(arrange.arrange()?)
+            } else {
+                None
+            };
+            // A saved view is the base; each flag given replaces its part.
+            if let Some(name) = &view {
+                let v = named_view(farm.root(), name)?;
+                if kind.is_empty() {
+                    kinds = views::kinds_of(v.lens.scope);
+                    if kinds.is_empty() {
+                        anyhow::bail!(
+                            "{:?} shows the pinned working set, which `list` cannot select",
+                            v.name
+                        );
+                    }
+                }
+                let mut base = v.spec.clone();
+                // Every status is no status filter but dead included (a
+                // status filter would leave the documents out).
+                if views::every_status(&base) {
+                    base.statuses.clear();
+                    include_dead = true;
+                }
+                spec = spec.over(base);
+                sort_by_flag = sort_by_flag.or(Some(v.lens.sort));
+                if arrangement.is_none() {
+                    if arrange.family.is_some() && !v.lens.arrange.is_tree() {
+                        anyhow::bail!("--family scopes a tree, and {:?} is not one", v.name);
+                    }
+                    arrangement = Some(v.lens.arrange.clone());
+                }
+                family = family.or(Some(v.lens.family));
+            }
+            // Flat is no arrangement: the plain listing.
+            let arrangement = arrangement.filter(|a| *a != lens::Arrange::Flat);
+            let due = spec.due_only;
+            if due && sort.is_some() {
+                anyhow::bail!("--due is its own order; drop --sort");
+            }
+            // `--due` and the default order need no sort pass.
+            let sort = sort_by_flag.filter(|s| !due && *s != lens::Sort::LIST);
             let narrow = narrow_for(&farm, spec.search.as_deref());
-            if arrange.active() {
+            if let Some(arrangement) = arrangement {
                 if due {
                     anyhow::bail!("--due is its own order; drop --tree, --family and --group");
                 }
                 let rows = if kinds.contains(&query::Kind::Yak) {
-                    farm.list_narrowed(spec.clone(), all, narrow.as_ref())?
+                    farm.list_narrowed(spec.clone(), include_dead, narrow.as_ref())?
                 } else {
                     Vec::new()
                 };
-                let docs = query_docs(&farm, &spec, &kinds, all, narrow.as_ref())?;
-                let sort = sort.map_or(lens::Sort::LIST, lens::Sort::by);
+                let docs = query_docs(&farm, &spec, &kinds, include_dead, narrow.as_ref())?;
                 let pool = farm.list(FilterSpec::default(), true)?;
                 return render_arranged(
-                    &farm, &pool, &rows, &docs, &kinds, &arrange, sort, None, json, zone,
+                    &farm,
+                    &pool,
+                    &rows,
+                    &docs,
+                    &kinds,
+                    arrangement,
+                    family,
+                    sort.unwrap_or(lens::Sort::LIST),
+                    None,
+                    json,
+                    zone,
                 );
             }
             if kinds != [query::Kind::Yak] {
@@ -2816,21 +2957,21 @@ fn main() -> Result<()> {
                     anyhow::bail!("--due lists yaks; drop --kind");
                 }
                 let mut rows = if kinds.contains(&query::Kind::Yak) {
-                    farm.list_narrowed(spec.clone(), all, narrow.as_ref())?
+                    farm.list_narrowed(spec.clone(), include_dead, narrow.as_ref())?
                 } else {
                     Vec::new()
                 };
-                let mut docs = query_docs(&farm, &spec, &kinds, all, narrow.as_ref())?;
+                let mut docs = query_docs(&farm, &spec, &kinds, include_dead, narrow.as_ref())?;
                 let times = (json || sort.is_some()).then(|| index::lookup::times(farm.root()));
-                if let Some(key) = sort {
-                    (rows, docs) = sort_by_key(rows, docs, key, times.as_ref(), None, zone);
+                if let Some(sort) = sort {
+                    (rows, docs) = sort_by(rows, docs, sort, times.as_ref(), None, zone);
                 }
                 return render_mixed(&rows, &docs, json, zone, times.as_ref());
             }
-            let mut rows = farm.list_narrowed(spec, all, narrow.as_ref())?;
+            let mut rows = farm.list_narrowed(spec, include_dead, narrow.as_ref())?;
             let times = (json || sort.is_some()).then(|| index::lookup::times(farm.root()));
-            if let Some(key) = sort {
-                (rows, _) = sort_by_key(rows, Vec::new(), key, times.as_ref(), None, zone);
+            if let Some(sort) = sort {
+                (rows, _) = sort_by(rows, Vec::new(), sort, times.as_ref(), None, zone);
             }
             // The shorn yaks that will regrow: only `--due` lists them.
             let regrows = if due {
@@ -2888,7 +3029,8 @@ fn main() -> Result<()> {
                     &rows,
                     &docs,
                     &kinds,
-                    &arrange,
+                    arrange.arrange()?,
+                    arrange.family,
                     sort,
                     Some(&text),
                     json,
@@ -2909,7 +3051,14 @@ fn main() -> Result<()> {
             let times = (json || sort.is_some()).then(|| index::lookup::times(farm.root()));
             // Best match first unless told otherwise; ties by id or path.
             let key = sort.unwrap_or(lens::SortKey::Rank);
-            let (rows, docs) = sort_by_key(rows, docs, key, times.as_ref(), Some(&text), zone);
+            let (rows, docs) = sort_by(
+                rows,
+                docs,
+                lens::Sort::by(key),
+                times.as_ref(),
+                Some(&text),
+                zone,
+            );
             if kinds == [query::Kind::Yak] {
                 render_rows(
                     &rows,
@@ -3152,6 +3301,7 @@ fn main() -> Result<()> {
             }
         }
         Command::Index { action } => run_index(farm.root(), action)?,
+        Command::View { action } => run_view(farm.root(), action)?,
         Command::Lfs => match weight::enable_lfs(farm.root())? {
             weight::LfsOutcome::Enabled { commit, converted } => println!(
                 "lfs: binary originals under .yaks/ now go to Git LFS (commit {commit}: \
@@ -5661,6 +5811,132 @@ fn render_inbox(
     Ok(())
 }
 
+/// The saved or built-in view `name` names (`yaks view list`), from the file
+/// the TUI shares.
+fn named_view(farm: &Path, name: &str) -> Result<views::View> {
+    views::adopt_legacy_config(farm);
+    let all = views::load_views(farm);
+    match views::find(&all, name) {
+        Some(i) => Ok(all.into_iter().nth(i).expect("find returns an index")),
+        None => anyhow::bail!("no such view: {name} (`yaks view list` names them)"),
+    }
+}
+
+/// `yaks view list|show|save|rm`: the views the TUI's tabs and picker keep
+/// ([`views`]), read and written through the one store.
+fn run_view(farm: &Path, action: ViewAction) -> Result<()> {
+    use unicode_width::UnicodeWidthStr;
+    views::adopt_legacy_config(farm);
+    let write = |all: &[views::View]| {
+        views::save_views(farm, all)
+            .with_context(|| format!("writing {}", views::views_path(farm).display()))
+    };
+    match action {
+        ViewAction::List { json } => {
+            let all = views::load_views(farm);
+            if json {
+                let rows: Vec<_> = all.iter().map(views::describe).collect();
+                return json::print(&serde_json::Value::Array(rows));
+            }
+            let width = all.iter().map(|v| v.name.width()).max().unwrap_or(0);
+            for v in &all {
+                let (flags, _) = views::as_flags(v);
+                let kind = match (v.builtin, v.pinned) {
+                    (true, true) => "built-in, tab",
+                    (true, false) => "built-in",
+                    (false, true) => "saved, tab",
+                    (false, false) => "saved",
+                };
+                let pad = " ".repeat(width - v.name.width());
+                let line = format!("{}{pad}  {kind:<13}  {flags}", v.name);
+                println!("{}", line.trim_end());
+            }
+        }
+        ViewAction::Show { name, json } => {
+            let v = named_view(farm, &name)?;
+            if json {
+                return json::print(&views::describe(&v));
+            }
+            let (flags, notes) = views::as_flags(&v);
+            let sort = v.lens.sort;
+            let dir = if sort.dir == lens::SortDir::Asc {
+                "asc"
+            } else {
+                "desc"
+            };
+            println!("name:    {}", v.name);
+            println!("key:     {}", v.key);
+            println!("kind:    {}", if v.builtin { "built-in" } else { "saved" });
+            println!("tab:     {}", if v.pinned { "yes" } else { "no" });
+            println!("scope:   {}", v.lens.scope.as_str());
+            println!("arrange: {}", v.lens.arrange.name());
+            if v.lens.takes_family() {
+                println!("family:  {}", v.lens.family.as_str());
+            }
+            println!("sort:    {} {dir}", sort.key.as_str());
+            println!("flags:   {flags}");
+            for n in notes {
+                println!("note:    {n}");
+            }
+        }
+        ViewAction::Save {
+            name,
+            filter,
+            shape,
+            arrange,
+            all,
+            pin,
+        } => {
+            let ShapeFlags { kind, due, sort } = shape;
+            let kinds = parse_kinds(&kind)?;
+            let scope = views::scope_of(&kinds).ok_or_else(|| {
+                anyhow::anyhow!(
+                    "a view lists yaks, every kind, or the documents: --kind dok --kind session --kind source"
+                )
+            })?;
+            let mut spec = build_spec(filter)?;
+            spec.due_only = due;
+            if all && !spec.statuses.is_empty() {
+                anyhow::bail!("--all is every status; drop --status");
+            }
+            if all {
+                spec.statuses = Status::ALL.to_vec();
+            }
+            let arrangement = arrange.arrange()?;
+            if due && (arrangement != lens::Arrange::Flat || kinds != [query::Kind::Yak]) {
+                anyhow::bail!(
+                    "--due is its own order and lists yaks; drop --tree, --group and --kind"
+                );
+            }
+            let sort = match sort {
+                Some(k) => lens::Sort::by(k),
+                None if due => lens::Sort::of(lens::SortKey::Due, lens::SortDir::Asc),
+                None => lens::Sort::LIST,
+            };
+            let lens = lens::Lens::new(scope, arrangement, sort)
+                .with_family(arrange.family.unwrap_or(lens::FamilyScope::DEFAULT));
+            let mut all = views::load_views(farm);
+            let existed = views::find(&all, &name).is_some_and(|i| !all[i].builtin);
+            let at = views::upsert(&mut all, &name, spec, lens, pin).map_err(anyhow::Error::msg)?;
+            write(&all)?;
+            let v = &all[at];
+            println!(
+                "{} view {}{}",
+                if existed { "replaced" } else { "saved" },
+                v.name,
+                if v.pinned { " (tab)" } else { "" }
+            );
+        }
+        ViewAction::Rm { name } => {
+            let mut all = views::load_views(farm);
+            let gone = views::remove(&mut all, &name).map_err(anyhow::Error::msg)?;
+            write(&all)?;
+            println!("removed view {}", gone.name);
+        }
+    }
+    Ok(())
+}
+
 /// `yaks index status|rebuild|clear`.
 fn run_index(farm: &Path, action: IndexAction) -> Result<()> {
     let dir = index::dir_of(farm);
@@ -5804,15 +6080,14 @@ fn dok_rows_json(farm: &Farm, rows: &[&doks::Dok]) -> serde_json::Value {
 /// The yaks and (separately) the documents in `key` order, through the
 /// lens's comparators ([`lens::compare`]): `times` gives the modified
 /// times, `text` (a search) the match rank.
-fn sort_by_key(
+fn sort_by(
     rows: Vec<Task>,
     docs: Vec<query::Doc>,
-    key: lens::SortKey,
+    sort: lens::Sort,
     times: Option<&Times>,
     text: Option<&query::Node>,
     zone: zone::Zone,
 ) -> (Vec<Task>, Vec<query::Doc>) {
-    let sort = lens::Sort::by(key);
     let at = |p: &str| times.and_then(|t| t.get(p).copied());
     let rank = |s: &dyn query::Subject| text.map(|n| query::rank(n, s));
     let rows = lens::sorted(rows, sort, |t| {
@@ -5947,21 +6222,21 @@ fn render_arranged<'a>(
     rows: &'a [Task],
     docs: &'a [query::Doc],
     kinds: &[query::Kind],
-    how: &ArrangeFlags,
+    arrange: lens::Arrange,
+    family: Option<lens::FamilyScope>,
     sort: lens::Sort,
     text: Option<&query::Node>,
     json: bool,
     zone: zone::Zone,
 ) -> Result<()> {
     use lens::{Arrange, GroupBy, Inner};
-    let arrange = how.arrange()?;
     let scope = if kinds.contains(&query::Kind::Yak) {
         lens::Scope::All
     } else {
         lens::Scope::Docs
     };
     let lens = lens::Lens::new(scope, arrange.clone(), sort);
-    let family = lens.family_in_effect(how.family);
+    let family = lens.family_in_effect(family);
     let times = index::lookup::times(farm.root());
     let at = |p: &str| times.get(p).copied();
     let facts = |l: Listed<'_>| match l {

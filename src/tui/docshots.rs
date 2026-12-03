@@ -278,7 +278,7 @@ fn docshots() {
     let (sw, sh) = (150u16, 18u16);
     let mut app = app_at(sw, sh);
     app.apply_sheds_snapshot(sheds_of_this_farm());
-    view_to(&mut app, crate::tui::view::SHEDS_KEY);
+    view_to(&mut app, crate::views::SHEDS_KEY);
     app.sheds.age = Some(4);
     write_svg("tui-sheds", &app, sw, sh);
     press(&mut app, 'j');
@@ -300,7 +300,7 @@ fn docshots() {
     app.apply_sheds_snapshot(crate::tui::sheds_tab::fixture::snapshot());
     app.farm_sync = None;
     HeadlessApp::on_resize(&mut app, ww, wh);
-    view_to(&mut app, crate::tui::view::DOKS_KEY);
+    view_to(&mut app, crate::views::DOKS_KEY);
     write_svg("tui-doks", &app, ww, wh);
     crate::tui::test_support::cursor_to_doc(&mut app, "doks/topics/vector-search.md");
     press_key(&mut app, KeyCode::Enter);

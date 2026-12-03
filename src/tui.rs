@@ -48,7 +48,7 @@ mod test_support;
 #[cfg(test)]
 mod tests;
 mod tree;
-mod view;
+pub(crate) use crate::views as view;
 mod viewmodel;
 mod views_store;
 mod when;
@@ -548,7 +548,7 @@ impl App {
         let cfg = farm.config();
         views_store::adopt_legacy_state(farm.root());
         let ui = cache::load(farm.root());
-        let views = views_store::load_views(farm.root());
+        let views = view::load_views(farm.root());
         let working_set = views_store::load_working_set(farm.root());
         let mut app = App::new(all);
         app.inline_images = cfg.inline_images;
