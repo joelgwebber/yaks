@@ -170,3 +170,9 @@ moved: shaving -> shorn
 *hl-1 · kind: change*
 
 TUI: / highlights matching rows instead of hiding the rest (All starts narrowed); z narrows to the matches and back; n/N step through matching rows, into the pane
+
+#### 2026-12-03T01:39:41Z
+
+*nav-design · kind: landed · commit: 1755a1b50fcc49f92dd311435e450e4d611c7efa · source: fba7454a1b6dc7ff19e1fdea6292d37cb2ff0ee4 · branch: main*
+
+landed: [1755a1b5](https://github.com/joelgwebber/yaks/commit/1755a1b50fcc49f92dd311435e450e4d611c7efa) yaks-32d1: / highlights matching rows (All narrows), z toggles narrow, n/N step through matches
