@@ -9,7 +9,7 @@ parent: yaks-cdcb
 tags:
 - tui
 - doks
-needs: human
+needs: agent
 ---
 
 Yaks' properties get structured editing, but doks still just get raw frontmatter with the text editor. We should unify these around a single, structured, schema-based editor UI:
@@ -43,3 +43,10 @@ Questions:
 
 1. **Run it as its own arc**, a new top-level yak with a short design dok, and close [yaks-cdcb](/yaks/yaks/cd/yaks-cdcb.md) without it? Lean: yes. It touches editors, forms and schemas, not the lens, and [yaks-cdcb](/yaks/yaks/cd/yaks-cdcb.md) has delivered what it set out to.
 2. **Custom fields without a schema:** allow adding them from the TUI? Lean: yes, as plain text, since the CLI's `--set key=value` already allows it.
+
+#### 2026-12-03T04:29:43Z
+
+*sched-1 · kind: answer · needs: agent*
+
+1. Oh yeah, that's no problem. It got lumped into this arc a bit by accident.
+2. Agreed, I think that's important.
