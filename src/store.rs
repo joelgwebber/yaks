@@ -3007,14 +3007,15 @@ pub fn migration_refusal(root: &Path) -> Option<String> {
     Some(match theirs {
         Some(r) if r > v => format!(
             "{} is on schema {v}, but `{name}` is already on schema {r}: this checkout of the \
-             farm is behind, not unmigrated, so don't migrate it. Fast-forward it: \
-             `git -C {top} pull --ff-only` (if that refuses, this checkout has commits of its \
-             own on the old schema: ask a human), then use this yaks again",
+             farm is behind, not unmigrated, so don't migrate it. Run `yaks sync` to catch it \
+             up (it fast-forwards; if this checkout has commits of its own on the old schema \
+             it says so and touches nothing), then use this yaks again",
             root.display()
         ),
         _ => format!(
-            "{migrate}. Fetch first (`git -C {top} fetch`): if another machine already \
-             migrated the farm, this message then says to fast-forward instead"
+            "{migrate}. First run `yaks sync`: if another machine already migrated the farm, \
+             it catches this checkout up instead (the upstream {top} last fetched is on the \
+             same schema)"
         ),
     })
 }
@@ -4515,10 +4516,10 @@ mod discover_tests {
             &["remote", "add", "origin", &remote.display().to_string()],
         );
         git(&wt, &["push", "-q", "-u", "origin", "yaks"]);
-        // Upstream on the same old schema: migrate, but fetch first.
+        // Upstream on the same old schema: migrate, but sync first.
         let msg = migration_refusal(&root).unwrap();
         assert!(
-            msg.contains("yaks migrate") && msg.contains("fetch"),
+            msg.contains("yaks migrate") && msg.contains("yaks sync"),
             "{msg}"
         );
         // Another machine migrated and pushed; this checkout is behind.
@@ -4528,10 +4529,11 @@ mod discover_tests {
         git(&wt, &["reset", "-q", "--hard", "HEAD~1"]);
         let msg = migration_refusal(&root).unwrap();
         assert!(
-            msg.contains("origin/yaks") && msg.contains("pull --ff-only"),
+            msg.contains("origin/yaks") && msg.contains("yaks sync"),
             "{msg}"
         );
         assert!(msg.contains("don't migrate"), "{msg}");
+        assert!(!msg.contains("git -C"), "no git command to copy: {msg}");
         let _ = fs::remove_dir_all(&base);
     }
 
@@ -4671,9 +4673,57 @@ mod discover_tests {
         git(&wt, &["reset", "-q", "--hard", "HEAD~1"]);
         let msg = migration_refusal(&wt).unwrap();
         assert!(
-            msg.contains("origin/yaks") && msg.contains("pull --ff-only"),
+            msg.contains("origin/yaks") && msg.contains("yaks sync"),
             "{msg}"
         );
+        let _ = fs::remove_dir_all(&base);
+    }
+
+    /// yaks-07ff: `yaks sync` on a checkout behind an upstream another
+    /// machine migrated fast-forwards to it; with commits of its own on the
+    /// old schema, or with the upstream not yet migrated, it refuses and
+    /// touches nothing.
+    #[test]
+    fn sync_catches_a_stale_farm_up_to_its_migrated_upstream() {
+        let (base, _code, wt) = root_branch_repo();
+        fs::write(wt.join("schema"), "7\n").unwrap();
+        git(&wt, &["commit", "-q", "-am", "schema 7"]);
+        let remote = base.join("remote.git");
+        git(
+            &base,
+            &["init", "-q", "--bare", &remote.display().to_string()],
+        );
+        git(
+            &wt,
+            &["remote", "add", "origin", &remote.display().to_string()],
+        );
+        git(&wt, &["push", "-q", "-u", "origin", "yaks"]);
+        let opts = crate::sync::Opts::default();
+        // Nobody has migrated yet: it needs `yaks migrate`, nothing moves.
+        let err = format!("{:#}", crate::sync::run(&wt, &opts).unwrap_err());
+        assert!(err.contains("yaks migrate"), "{err}");
+        assert_eq!(fs::read_to_string(wt.join("schema")).unwrap(), "7\n");
+        // Another machine migrates and pushes; this checkout is behind.
+        fs::write(wt.join("schema"), format!("{SCHEMA}\n")).unwrap();
+        git(&wt, &["commit", "-q", "-am", "migrated"]);
+        git(&wt, &["push", "-q", "origin", "yaks"]);
+        git(&wt, &["reset", "-q", "--hard", "HEAD~1"]);
+        // A commit of its own on the old schema: refused, nothing moves.
+        fs::write(wt.join("note.md"), "mine\n").unwrap();
+        git(&wt, &["add", "note.md"]);
+        git(&wt, &["commit", "-q", "-m", "mine"]);
+        let err = format!("{:#}", crate::sync::run(&wt, &opts).unwrap_err());
+        assert!(err.contains("1 commit(s) of its own"), "{err}");
+        assert_eq!(fs::read_to_string(wt.join("schema")).unwrap(), "7\n");
+        // Without it, sync fast-forwards to the migrated upstream.
+        git(&wt, &["reset", "-q", "--hard", "HEAD~1"]);
+        let report = crate::sync::run(&wt, &opts).unwrap().render();
+        assert!(report.contains("caught up"), "{report}");
+        assert_eq!(
+            fs::read_to_string(wt.join("schema")).unwrap(),
+            format!("{SCHEMA}\n")
+        );
+        assert!(migration_refusal(&wt).is_none());
         let _ = fs::remove_dir_all(&base);
     }
 

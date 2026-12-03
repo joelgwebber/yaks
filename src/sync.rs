@@ -341,9 +341,18 @@ fn unpublished(top: &Path, remote: &str, branch: &str) -> usize {
 
 /// Sync the farm at `root`: register the merge driver, commit, pull
 /// (fetch + rebase), push; each step as `opts` allows.
+///
+/// A farm behind this yaks' schema is only caught up ([`catch_up`]): it is
+/// either behind its upstream, which another machine migrated, or it needs
+/// `yaks migrate`. Nothing is committed, rebased or pushed in the old shape.
 pub fn run(root: &Path, opts: &Opts) -> Result<Report> {
     let (top, branch) = farm_worktree(root)?;
     let mut r = Report::default();
+    if let store::SchemaStatus::Older(v) = store::schema_status(root) {
+        catch_up(root, &top, &branch, v, &mut r)?;
+        r.state = status::sync_state(root);
+        return Ok(r);
+    }
 
     // The driver must be in place before anything merges, and its
     // `.gitattributes` rule is committed on the branch below so every clone
@@ -463,6 +472,72 @@ fn commit_gitattributes(top: &Path, r: &mut Report) -> Result<()> {
     let args: Vec<&str> = args.iter().map(String::as_str).collect();
     ok(top, &args)?;
     r.say("committed .gitattributes (the yak merge-driver rule)");
+    Ok(())
+}
+
+/// The schema marker of `<remote>/<branch>` as last fetched (either layout:
+/// `schema` at the root, else `.yaks/schema`).
+fn upstream_schema(top: &Path, upstream: &str) -> Option<u32> {
+    ["schema", ".yaks/schema"].iter().find_map(|file| {
+        line(top, &["show", &format!("{upstream}:{file}")])
+            .and_then(|s| s.trim().parse::<u32>().ok())
+    })
+}
+
+/// `yaks sync` on a farm at schema `v`, behind this yaks (yaks-07ff): fetch,
+/// and when the upstream is already on a newer schema (another machine ran
+/// `yaks migrate`) fast-forward to it. Refuses, touching nothing, when the
+/// farm has uncommitted changes or commits of its own on the old schema
+/// (they cannot be replayed onto the migrated shape), and when the upstream
+/// is not newer (the farm needs `yaks migrate`, a human's call).
+fn catch_up(root: &Path, top: &Path, branch: &str, v: u32, r: &mut Report) -> Result<()> {
+    let migrate = format!(
+        "this farm is on schema {v} and this yaks writes schema {}: it needs `yaks migrate` \
+         (`--dry-run` shows what changes; a human decides when, see the yaks skill)",
+        store::SCHEMA
+    );
+    let Some(remote) = remote_of(top, branch) else {
+        bail!("{migrate}; there is no remote to catch up from");
+    };
+    if !fetch(top, &remote, branch)? {
+        bail!("{migrate}; {remote} has no {branch} branch to catch up from");
+    }
+    let upstream = format!("{remote}/{branch}");
+    let theirs = match upstream_schema(top, &upstream) {
+        Some(theirs) if theirs > v => theirs,
+        _ => bail!("{migrate}; {upstream} is on the same schema, so nobody has migrated it yet"),
+    };
+    let dirty = !ok(
+        top,
+        &["status", "--porcelain", "--", ".", ":(exclude).agents"],
+    )?
+    .is_empty();
+    let own = unpublished(top, &remote, branch);
+    if dirty || own > 0 {
+        let (what, how) = if dirty {
+            ("uncommitted changes".to_string(), "status".to_string())
+        } else {
+            (
+                format!("{own} commit(s) of its own"),
+                format!("log {upstream}.."),
+            )
+        };
+        bail!(
+            "{upstream} is already migrated, but this farm has {what} on the old schema, which \
+             cannot be replayed onto it: ask a human (`git -C {} {how}` shows them)",
+            top.display()
+        );
+    }
+    // Writers wait while the files move under them.
+    let _lock = store::lock_uncommitted(root)?;
+    let behind = line(top, &["rev-list", "--count", &format!("HEAD..{upstream}")])
+        .and_then(|n| n.parse::<usize>().ok())
+        .unwrap_or(0);
+    ok(top, &["merge", "--ff-only", "-q", &upstream])?;
+    r.say(format!(
+        "caught up: fast-forwarded {behind} commit(s) from {upstream}, which another machine \
+         migrated to schema {theirs}"
+    ));
     Ok(())
 }
 

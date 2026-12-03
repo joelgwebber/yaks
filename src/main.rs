@@ -1861,7 +1861,11 @@ enum Command {
     /// `config.yaml`) is aborted, leaving the branch as it was, and names the
     /// files. When both machines minted the same id for different yaks, the
     /// local yak is renamed to a fresh id (every reference follows) in its own
-    /// commit before the remote comes in, and the report says so. The CLI never syncs by itself; the TUI does, every `sync_interval`
+    /// commit before the remote comes in, and the report says so. On a farm
+    /// behind this yaks' schema it only catches up: when another machine has
+    /// already migrated the upstream, it fast-forwards to it and does nothing
+    /// else (refused when the farm has changes of its own on the old schema).
+    /// The CLI never syncs by itself; the TUI does, every `sync_interval`
     /// in `config.yaml` (default 5m, `off` disables).
     Sync {
         /// Do not commit first (a dirty farm then skips the pull too).
@@ -2825,8 +2829,10 @@ fn main() -> Result<()> {
         }
     }
 
-    // `migrate` is the one command that opens a farm behind the current schema.
-    let open = if matches!(cli.command, Command::Migrate { .. }) {
+    // `migrate` opens a farm behind the current schema to migrate it, and
+    // `sync` to catch it up to an upstream another machine migrated
+    // (yaks-07ff); every other command is refused it.
+    let open = if matches!(cli.command, Command::Migrate { .. } | Command::Sync { .. }) {
         Farm::open_for_migration
     } else {
         Farm::open

@@ -1172,7 +1172,9 @@ Then the named fixups over every yak file: **`labels-become-tags`** (schema 7) r
 
 Idempotent: a current farm says `nothing to migrate`.
 
-Every OTHER command refuses an older farm, naming `yaks migrate` (`yaks sheds` is no exception). A farm branch's worktree whose upstream (as last fetched) is already on the newer schema is only behind, because another machine migrated it: the refusal then says so and names `git -C <farm worktree> pull --ff-only` instead of `yaks migrate`. Otherwise it reminds you to fetch before migrating, so a farm is never migrated twice.
+Every OTHER command refuses an older farm, naming `yaks migrate` (`yaks sheds` is no exception). A farm branch's worktree whose upstream (as last fetched) is already on the newer schema is only behind, because another machine migrated it: the refusal then says so and names `yaks sync` instead of `yaks migrate`. Otherwise it reminds you to run `yaks sync` before migrating, so a farm is never migrated twice.
+
+`yaks sync` (with `migrate`, the one command that opens a farm behind this yaks' schema) only catches such a farm up: it fetches and, when the upstream is already on a newer schema, fast-forwards to it (`caught up: fast-forwarded N commit(s) ...`). It never commits, rebases or pushes in the old shape. It refuses, touching nothing, when the farm has uncommitted changes or commits of its own on the old schema (they cannot be replayed onto the migrated shape: ask a human), and when the upstream is on the same schema (the farm needs `yaks migrate`).
 
 **Schema 9** (yaks-1151) makes the farm readable on GitHub and similar hosts, in one step run last, on a farm that is a farm branch: **`farm-at-branch-root`** moves everything from `.yaks/` to the root of the branch with `git mv` (every path a 100% rename, so `git log --follow` and `git blame` reach back through it), rewrites the `.gitattributes` merge-driver and LFS rules to the root form, writes a landing `README.md`, and leaves a stub `.yaks/schema` holding `9` so an older yaks says "upgrade" and not "restore `.yaks/`" (delete it once every machine is upgraded). Then the content: **links** become paths a host follows (a yak as `/<herd>/yaks/<id>.md`, a note as `/<herd>/yaks/<id>.md#<slug>`, `/doks/sessions/…` as `/sessions/…`, a source as its slugged directory); **sources** are renamed `<date>-<sha8>-<slug>/`; **notes** go to the `#### <timestamp>` heading plus an italic `actor · key: value` line (see [Notes](#note-metadata)), except in a yak whose note headers are not timestamps (hand-written ones such as `▸ 2026-08-12 E2E VERIFIED`), which keep their shape and are listed in the report. `--dry-run` prints the same numbers the real run produces (one plan feeds both) and lists what would stop it.
 
@@ -1354,6 +1356,8 @@ Sync the farm branch with its remote, in the farm worktree whatever the cwd: (1)
 Each step can be skipped: `--no-commit` (a dirty farm then skips the pull too, leaving its edits local), `--no-pull`, `--no-push`.
 
 A private farm (`yaks private`) commits and pulls but is never pushed.
+
+**A farm another machine migrated.** On a farm behind this yaks' schema, `sync` only catches up: it fetches, and when the upstream is already on the newer schema it fast-forwards to it and stops (`caught up: fast-forwarded N commit(s) from origin/yaks, which another machine migrated to schema 12`). It refuses, touching nothing, when the farm has uncommitted changes or commits of its own on the old schema, and when nobody has migrated the upstream yet (see [`migrate`](#migrate)).
 
 A rebase that stops on a conflict the driver cannot settle (a non-yak file such as `config.yaml`) is aborted, leaving the branch exactly as it was, and the files are named. Refuses a `YAKS_DIR` farm that is not a farm branch.
 
