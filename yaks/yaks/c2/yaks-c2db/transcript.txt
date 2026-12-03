@@ -1,0 +1,136 @@
+$ export XDG_CONFIG_HOME=<temp dir>   # never the real config
+$ yaks view list
+🦬 Hairy    built-in, tab  --status hairy --tree --sort priority
+🪒 Shaving  built-in, tab  --status shaving --tree --sort priority
+🐑 Shorn    built-in, tab  --status shorn --tree --sort modified
+🧺 All      built-in, tab  --status hairy --status shaving --status shorn --status dead --kind yak --kind dok --kind session --kind source --sort modified
+📥 Inbox    built-in       --needs --group needs --sort modified
+⏰ Due      built-in       --due
+📌 Pinned   built-in, tab
+📖 Doks     built-in, tab  --kind dok --kind session --kind source --tree --family all --sort key
+🛖 Sheds    built-in, tab  --status hairy --status shaving --status shorn --status dead --tree --group actor --family lone --sort modified
+
+$ yaks view save cli-bugs --tag cli --type bug --sort priority --pin
+saved view cli-bugs (tab)
+
+$ yaks view save cli-tree --tag cli --tree --family all
+saved view cli-tree
+
+$ yaks view list   # saved ones last; "tab" = pinned
+🛖 Sheds    built-in, tab  --status hairy --status shaving --status shorn --status dead --tree --group actor --family lone --sort modified
+cli-bugs    saved, tab     --type bug --tag cli --sort priority
+cli-tree    saved          --tag cli --tree --family all
+
+$ yaks view show cli-bugs
+name:    cli-bugs
+key:     view:d0437b00
+kind:    saved
+tab:     yes
+scope:   yaks
+arrange: flat
+sort:    priority asc
+flags:   --type bug --tag cli --sort priority
+
+$ yaks view show Hairy
+name:    🦬 Hairy
+key:     status:hairy
+kind:    built-in
+tab:     yes
+scope:   yaks
+arrange: tree
+family:  remaining
+sort:    priority asc
+flags:   --status hairy --tree --sort priority
+note:    rows lead with the status order (shaving, hairy, shorn, dead)
+
+$ yaks list --view cli-bugs
+  yak-15e6  p2 bug      [H]  Fix crash  #cli  due 2026-12-10
+  yak-2a6a  p3 bug      [H]  Fix typo  #cli
+
+$ yaks list --type bug --tag cli --sort priority   # the same rows from flags
+  yak-15e6  p2 bug      [H]  Fix crash  #cli  due 2026-12-10
+  yak-2a6a  p3 bug      [H]  Fix typo  #cli
+
+$ yaks list --view cli-tree
+  yak-2a6a  p3 bug      [H]  Fix typo  #cli
+  yak-15e6  p2 bug      [H]  Fix crash  #cli  due 2026-12-10
+  yak-74c1  p1 feature  [H]  Wire the parser  #cli
+    yak-6c69  p3 task     [H]  Parser docs  #docs  (context)
+
+$ yaks list --view cli-tree --family lone   # an explicit flag overrides that part
+  yak-2a6a  p3 bug      [H]  Fix typo  #cli
+  yak-15e6  p2 bug      [H]  Fix crash  #cli  due 2026-12-10
+  yak-74c1  p1 feature  [H]  Wire the parser  #cli
+
+$ yaks list --view cli-bugs --type task --tag docs   # flags replace the view parts
+  yak-6c69  p3 task     [H]  Parser docs  #docs
+
+$ yaks list --view due ; yaks list --view all ; yaks list --view doks
+  yak-15e6  p2 bug      [H]  Fix crash  #cli  due 2026-12-10
+--
+  yak-15d1  p4 task     [H]  Unrelated
+  yak-2a6a  p3 bug      [H]  Fix typo  #cli
+  yak-15e6  p2 bug      [H]  Fix crash  #cli  due 2026-12-10
+  yak-6c69  p3 task     [H]  Parser docs  #docs
+  yak-74c1  p1 feature  [H]  Wire the parser  #cli
+--
+  doks/
+    notes  note  Notes
+
+$ yaks view rm hairy
+Error: "🦬 Hairy" is a built-in view; it cannot be removed
+exit 1
+
+$ yaks view save Hairy --tag x
+Error: "🦬 Hairy" is a built-in view; pick another name
+exit 1
+
+$ yaks list --view pinned
+Error: "📌 Pinned" shows the pinned working set, which `list` cannot select
+exit 1
+
+$ yaks view rm cli-tree
+removed view cli-tree
+
+$ yaks list --view cli-tree
+Error: no such view: cli-tree (`yaks view list` names them)
+exit 1
+
+$ yaks view show cli-bugs --json
+{
+  "name": "cli-bugs",
+  "key": "view:d0437b00",
+  "builtin": false,
+  "pinned": true,
+  "scope": "yaks",
+  "arrange": "flat",
+  "family": "remaining",
+  "sort": {
+    "by": "priority",
+    "dir": "asc",
+    "status_first": false
+  },
+  "filter": {
+    "statuses": [],
+    "types": [
+      "bug"
+    ],
+    "priorities": [],
+    "tags": [
+      "cli"
+    ],
+    "herds": [],
+    "search": null,
+    "ready_only": false,
+    "tangled_only": false,
+    "needs_only": false,
+    "due_only": false,
+    "run_on": false,
+    "parent": null,
+    "source": null,
+    "wheres": [],
+    "paths": []
+  },
+  "flags": "--type bug --tag cli --sort priority",
+  "notes": []
+}

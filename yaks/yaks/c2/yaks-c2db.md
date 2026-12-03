@@ -68,3 +68,5 @@ Progress (views-1): library move and CLI are in; docs, gate and the final commit
 - `yaks view list|show|save|rm`, `yaks list --view NAME` (new `ShapeFlags` carries `--kind/--due/--sort` so `list` and `view save` share them).
 - Tests: `src/views.rs` unit tests (facet round trip, upsert/find/remove, flags, file round trip) and `tests/views.rs` (save then `list --view` equals the flags as text and JSON; flag override; built-ins read-only; show/save/rm; the headless TUI loads a CLI-saved view).
 - Attached: headless frame with a CLI-saved pinned view as a tab.
+
+[transcript](yaks-c2db/transcript.txt "CLI transcript on a scratch farm (config/data/cache dirs in a temp dir): view list/save/show/rm, list --view equal to the flags, overrides, built-ins refused.")
