@@ -176,3 +176,9 @@ TUI: / highlights matching rows instead of hiding the rest (All starts narrowed)
 *nav-design · kind: landed · commit: 1755a1b50fcc49f92dd311435e450e4d611c7efa · source: fba7454a1b6dc7ff19e1fdea6292d37cb2ff0ee4 · branch: main*
 
 landed: [1755a1b5](https://github.com/joelgwebber/yaks/commit/1755a1b50fcc49f92dd311435e450e4d611c7efa) yaks-32d1: / highlights matching rows (All narrows), z toggles narrow, n/N step through matches
+
+#### 2026-12-03T01:40:24Z
+
+*sched-1*
+
+Yakherd check (nav-design): landed as `1755a1b5` with no conflicts. I looked at `hl-hairy.png`: `/tui` on Hairy keeps the whole tree, with matching titles in bold on yellow and the tab counts showing matches. The decisions are recorded here: the mode resets per view switch, only the title is highlighted, the cursor seeks the next match while you type, and pane `n`/`N` steps rows when no pane find is set. fmt is clean; the full gate runs with [yaks-c2db](/yaks/yaks/c2/yaks-c2db.md).
