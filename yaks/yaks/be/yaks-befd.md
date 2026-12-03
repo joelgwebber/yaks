@@ -5,7 +5,6 @@ status: hairy
 type: feature
 priority: 3
 created: '2026-12-01T14:30:08Z'
-parent: yaks-cdcb
 tags:
 - tui
 - doks
