@@ -51,3 +51,5 @@ Start (views-1, claude-sonnet-5-5).
 - base commit: `5e48975c44cb57f235061af61bb123b08e6959d2`
 
 Read the claim and §7 of the navigation design. Plan: `git mv src/tui/view.rs src/views.rs` (the `View` type and the built-in table are what the store reads and writes, so they go with it) and fold the store's read/write, paths and legacy-key adoption in; `src/tui/views_store.rs` keeps the working set, the picker's list mutations and a call to the shared adoption. The TUI keeps its `view::` paths through `use crate::views as view`. Parallel worker `hl-1`: I do not touch `keymap`, `history`, `row.rs` or the query code.
+
+![c2db-tab](yaks-c2db/c2db-tab.png "Headless TUI, 130x32 (scratch farm, XDG_CONFIG_HOME in a temp dir): cli-bugs and cli-tree were saved with 'yaks view save ... --pin' and are tabs after the built-ins; cli-tree is active and shows the same 4 rows as 'yaks list --view cli-tree'.")
