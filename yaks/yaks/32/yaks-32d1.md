@@ -123,3 +123,9 @@ Decision: the highlight style is the row's title black on yellow and bold (the p
 *hl-1*
 
 Decision: while you type a `/` (highlight mode) the cursor jumps to the next matching row (`App::seek_match`, wrapping), and `z` into narrow does the same, so the cursor is never left on a row you cannot tell from the rest. Narrowed typing just clamps, as before. Rejected: leaving the cursor where it was, because with every row kept, Enter on a non-match after `/x` would surprise.
+
+#### 2026-12-03T01:10:35Z
+
+*hl-1*
+
+Decision: in the yak pane, `n`/`N` with no pane find (no register) but a list query step the query's matching rows and show each (the claim: "opening each if the pane is open"). With a register, the pane keeps stepping its own text matches first, then the next row whose yak matches the register (unchanged), both through one `App::step_row`. Rejected: making the pane's `n` use the list query always, because it would break the register's in-yak stepping (yaks-c215). In the text viewer `n`/`N` still wrap inside the dok, unchanged.
