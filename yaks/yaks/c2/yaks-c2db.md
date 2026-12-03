@@ -100,3 +100,9 @@ Decision: a view's scope is yaks, every kind or the documents, so `view save --k
 *views-1*
 
 Decision: `view save` of an existing name replaces that view in place (key, place and tab kept; `--pin` only adds a tab), and a built-in's name is refused, as is `rm` on one. Rejected: erroring on a duplicate (agents re-run `save`), and letting `save` rename or overlay a built-in (the store keeps only name and pin for a built-in, so the flags would be dropped).
+
+#### 2026-12-03T01:39:07Z
+
+*views-1*
+
+Decision: `view show` prints the view as `list` flags (the All view's every-status filter reads as `--all`, which `list --view` and `view save --all` honour), with a `note:` for what no flag says (the Pinned working set, the status order, a direction against the key's default). Rejected: printing the raw stored JSON (not what an agent can paste) and inventing flags for the star order.
