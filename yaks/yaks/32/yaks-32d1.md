@@ -111,3 +111,9 @@ Shape: `App::view_rows(v, filter, narrow)` is still the one row builder. Narrowe
 *hl-1*
 
 Decision: the mode is per view switch, not global. `set_view` resets it to the view's default (All narrowed, the rest highlight), so `z` on Hairy does not follow you to Shaving, and `Esc` (clear query) resets it too. Rejected: a global sticky mode, because Tab-ing into All would then highlight among 600 rows, or carry All's narrowing to Hairy, which is the opposite of what the decision asked for. Rejected: a per-view remembered mode, which adds state for no asked-for gain. Inside one view the mode is part of the location, so `o`/`i` bring it back.
+
+#### 2026-12-03T01:10:34Z
+
+*hl-1*
+
+Decision: the highlight style is the row's title black on yellow and bold (the pane's own text-match colours, `palette::list_match`). Only the title, not the whole row, so key/meta/tag colours still read. Under the cursor the band resets fg/bg, but bold stays, so the cursor's match still shows. Narrowed, no row is highlighted (every row is a match). Rejected: a gutter mark (the gutter already carries `●` marked and `*` blocked), and whole-row reverse video (it clashes with the cursor band).
