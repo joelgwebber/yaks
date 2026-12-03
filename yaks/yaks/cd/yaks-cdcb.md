@@ -275,3 +275,16 @@ Left in this family after batch 5:
 *sched-1*
 
 Batches 4 and 5 pushed to `origin/main` (`8fc771d7..ca51198b`), with Joel's go-ahead after testing both. Installed. Gate: 1905 passed, 0 failed.
+
+#### 2026-12-03T02:41:09Z
+
+*sched-1*
+
+Remaining in this family (nav-design, 2026-12-03), after batches 1–5 were pushed:
+
+- [yaks-9f3d](/yaks/yaks/9f/yaks-9f3d.md): the filter chip names every facet. Done by the yakherd as `7de4d7ad`; the gate is running.
+- [yaks-2e3d](/yaks/yaks/2e/yaks-2e3d.md): toque headless mouse actions. Worker `mouse-1` (claude-sonnet-5-5), thread `ksQQBZrtk39kTSCys8m9fFvH2ZLOAJTHTpIBxBCA0aLJyrhJPreUvVwLftHG`. It is unpublished, and publishing toque's shared `main` needs Joel's OK.
+- [yaks-0fa8](/yaks/yaks/0f/yaks-0fa8.md): asked Joel about source grouping (lean: virtual month directories) and the directory summary pane (lean: defer).
+- [yaks-befd](/yaks/yaks/be/yaks-befd.md): asked Joel whether the property editor becomes its own arc (lean: yes, which lets this one close).
+
+[yaks-fe9e](/yaks/yaks/fe/yaks-fe9e.md) (the lens) is shorn.
