@@ -1,7 +1,7 @@
 ---
 id: yaks-adb5
 title: 'Schema 12: sources move to sources/YYYY/MM/, with every link and citation rewritten'
-status: hairy
+status: shaving
 type: feature
 priority: 3
 created: '2026-12-03T04:33:30Z'
@@ -19,3 +19,9 @@ Sources are one flat `sources/` directory today (50 files and 11 attachment dire
 **Pattern:** follow [schema 11](/yaks/yaks/48/yaks-48b6.md) (`src/migrate11.rs`): a byte-identical move commit (100% renames), then the link-rewrite commit, then the `schema` marker, each stamped `Mechanical:`. The writer (`source add`) and every reader (`sources::list`, `ref_path`, the `/sources/<id>` resolver, `is_source_path`, `check`'s uncited list, the index) learn the dated path in the same change. Old flat paths are recognised by `migrate` only.
 
 Never run `yaks migrate` on the real farm: that is Joel's call (the skill's rule).
+
+#### 2026-12-03T04:33:43Z
+
+*sched-1 · kind: move · from: hairy · to: shaving · thread: ksQQBZrtk39kTSCys8m9fFvH2ZLOAIqr6pIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: hairy -> shaving

@@ -1,7 +1,7 @@
 ---
 id: yaks-0fa8
 title: Hierarchical display for doks
-status: hairy
+status: shaving
 type: feature
 priority: 3
 created: '2026-12-01T14:10:24Z'
@@ -69,3 +69,9 @@ If you take the leans, I'll build (a), file (2) on its own, and shear this.
 picked up
 
 Joel chose to move sources on disk to dated directories, and to defer the summary pane as a fast follow. Scoping the move next (nav-design).
+
+#### 2026-12-03T04:33:43Z
+
+*sched-1 · kind: move · from: hairy · to: shaving · child: yaks-adb5 · thread: ksQQBZrtk39kTSCys8m9fFvH2ZLOAIqr6pIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: hairy -> shaving
