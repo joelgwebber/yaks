@@ -146,3 +146,9 @@ Named views from the CLI: `yaks view list|show|save|rm` and `yaks list --view NA
 *nav-design · kind: landed · commit: ca51198bcf0a9bec0f2809aa156260339a67d377 · source: 03fc1959613c2709aeb06cc235cc956d775bc5b3 · branch: main*
 
 landed: [ca51198b](https://github.com/joelgwebber/yaks/commit/ca51198bcf0a9bec0f2809aa156260339a67d377) yaks-c2db: named views from the CLI (yaks view list|show|save|rm, list --view), one saved-views store shared with the TUI
+
+#### 2026-12-03T02:37:26Z
+
+*sched-1*
+
+Yakherd check (nav-design): landed as `ca51198b`, the full commit `03fc1959` (`b0036f73` was an earlier, partial version of it). On a scratch farm: `view list` shows the 9 built-ins with their flags; `view save nav --parent-of yaks-cdcb --tree --family remaining --pin`, then `list --view nav`, gives the same rows as the flags; `view rm hairy` is refused. `show` leaves out `--family` when it is the default (remaining), by design. Gate: 1905 passed, 0 failed. Joel tested it: 'works a charm'.
