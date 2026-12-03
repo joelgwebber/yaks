@@ -294,3 +294,9 @@ Remaining in this family (nav-design, 2026-12-03), after batches 1–5 were push
 *sched-1*
 
 Joel, 2026-12-03: on the sources display, file it, no migration ([yaks-66af](/yaks/yaks/66/yaks-66af.md), back-burner). Build `yaks sync` catching up to a migrated farm ([yaks-07ff](/yaks/yaks/07/yaks-07ff.md)) now; then cut a release.
+
+#### 2026-12-03T17:45:53Z
+
+*sched-1*
+
+Done (nav-design): every child is shorn. The arc delivered one lens (scope, arrangement, sort, family as data, built-in views as one table), one comparator per sort key with natural sort, shared yak/dok rows for the CLI and TUI, search that highlights (z narrows, s widens into All), Pinned, Due with regrows, named views from the CLI, headless mouse actions, schema 12 (sources by month) and sync catching up a migrated farm. Follow-ups outside the arc: [yaks-befd](/yaks/yaks/be/yaks-befd.md) (property editor, its own arc), [yaks-65ef](/yaks/yaks/65/yaks-65ef.md), [yaks-66af](/yaks/yaks/66/yaks-66af.md), and the docs restructure under [yaks-8697](/yaks/yaks/86/yaks-8697.md) ([yaks-73ca](/yaks/yaks/73/yaks-73ca.md), [yaks-baaa](/yaks/yaks/ba/yaks-baaa.md)).
