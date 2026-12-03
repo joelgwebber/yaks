@@ -9,6 +9,7 @@ parent: yaks-cdcb
 tags:
 - tui
 - toque
+needs: human
 ---
 
 From click-1 on [yaks-4d40](/yaks/yaks/4d/yaks-4d40.md): `yaks tui --headless` scripts cannot click or scroll the wheel, so the frame for a mouse fix had to come from a throwaway test that drives `App::handle_mouse`. Add `click <x> <y>` and `wheel <x> <y> <delta>` (or similar) to toque's script protocol, then `cargo update -p toque`.
@@ -82,3 +83,31 @@ Yaks-side change needed (`src/tui/headless.rs`) plus `cargo update -p toque` onc
 ```
 Note: yaks' lock pins 640993f, which predates toque main's `click`/`scroll` (3575652), so the yaks lock bump alone brings those too. Without the forward, the actions are silently ignored (default no-op).
 Friction: `yaks path`/`yaks attach` need cwd inside a checkout (not $TMPDIR); the farm is not a dir in the TUI tab layout so finding click coordinates took a few snapshots.
+
+#### 2026-12-03T02:49:00Z
+
+*sched-1 · kind: ask · needs: human*
+
+asked: needs human
+
+Publish to toque's shared `main`? (yakherd `nav-design`)
+
+`mouse-1`'s commit is `34668901` on a local branch, a fast-forward over toque `main` at `3575652`. Your toque `main` already had `click`, `dclick`, `scroll` and `HeadlessApp::handle_mouse` (from canon's work, yak-f352). yaks pins the older `640993f`, which is why its headless scripts couldn't click.
+
+The commit adds:
+
+- `drag c1 r1 c2 r2`;
+- left and right `scroll` with a notch count;
+- a release (`Up`) after each `click` / `dclick`, as a real terminal sends. **This is the one behaviour change canon would see**: an app that acted on a bare `Down` is unaffected, but one that counts `Up` events would now get them;
+- 54 tests passing.
+
+If you say yes, I'll do four things:
+
+1. push `34668901` to toque `main` (a fast-forward);
+2. in yaks, run `cargo update -p toque`;
+3. add `HeadlessApp::handle_mouse` → `App::handle_mouse` in `src/tui/headless.rs` (four lines);
+4. turn `mouse-1`'s script into a docshot or test, run the gate, land and push.
+
+The frames are attached: a click moves the cursor in a dok, and a second click follows a link.
+
+Lean: yes. Or tell me to skip the `Up` change if canon cares.
