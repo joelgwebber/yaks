@@ -1,7 +1,7 @@
 ---
 id: yaks-2e3d
 title: 'toque headless scripts: a mouse action (click, wheel) so mouse changes get real frames'
-status: shaving
+status: shorn
 type: feature
 priority: 3
 created: '2026-12-01T19:15:23Z'
@@ -137,3 +137,15 @@ Done (nav-design): toque was published with Joel's OK (`3575652..34668901`). yak
 - `docs/tui.md` and `README.md` list the mouse actions.
 
 Full gate: 1907 passed, 0 failed. `mouse-1`'s frames (above) show a click moving the line cursor in a dok and a second click following a link.
+
+#### 2026-12-03T04:44:31Z
+
+*sched-1 · kind: move · from: shaving · to: shorn · thread: ksQQBZrtk39kTSCys8m9fFvH2ZLOAIqr6pIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: shaving -> shorn
+
+#### 2026-12-03T04:44:31Z
+
+*sched-1 · kind: change*
+
+Headless TUI scripts can click, double-click, drag and scroll (yaks tui --headless), so mouse behaviour gets real frames and tests
