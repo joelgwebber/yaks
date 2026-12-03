@@ -19,3 +19,22 @@ Phase C of [yaks-fe9e](/yaks/yaks/fe/yaks-fe9e.md), after phase B. See §7 of th
 *sched-1 · kind: move · from: hairy · to: shaving · thread: ksQQBZrtk39kTSCys8m9fFvH2ZLOAIqr6pIBxBCA0aLJyrhJPreUvVwLftHG*
 
 moved: hairy -> shaving
+
+#### 2026-12-03T00:39:23Z
+
+*sched-1*
+
+Claim (yakherd `nav-design`), batch 5. Owner: worker `views-1` (claude-sonnet-5-5), base `5e48975c`. Joel agreed (Q7 on [yaks-cdcb](/yaks/yaks/cd/yaks-cdcb.md)): the CLI can create and edit saved views; showing one in a running TUI is [yaks-5ac3](/yaks/yaks/5a/yaks-5ac3.md), later.
+
+Scope:
+
+- **Move the views store into the library.** `src/tui/views_store.rs`'s read/write of saved views (with lens: scope, arrange, sort, family, every facet) goes to a module the CLI can use (`src/views.rs`), and the TUI calls it. It is the same file in the same place (`$XDG_CONFIG_HOME/yaks/<hash>/`), so no migration. Moving it to per-user state is [yaks-0ef9](/yaks/yaks/0e/yaks-0ef9.md), not this.
+- **`yaks view list|show|save|rm`.** `save <name>` takes the same filter, `--sort`, `--tree`/`--group` and `--family` flags as `list`, plus `--pin` (it gets a tab). `show` prints the view as flags.
+- **`yaks list --view <name>`** applies a saved view's lens; explicit flags override its parts.
+- Built-in views are listed (read-only; `rm` refuses them).
+- `--json` on `view list`/`show`.
+- A new command group entry in `src/help.rs`; `docs/cli.md`, `README.md`, the `yaks` skill.
+
+Out of scope: the TUI's query, highlight and keymap (worker `hl-1`); the property editor; where the file lives.
+
+Evidence: tests (save then `list --view` gives the same rows as the flags; the TUI loads a CLI-saved view, through the shared store; `rm` refuses a built-in); a CLI transcript on a scratch farm; a headless frame showing a CLI-saved pinned view as a tab (attach); gate; fmt.
