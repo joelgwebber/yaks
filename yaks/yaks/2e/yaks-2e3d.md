@@ -124,3 +124,16 @@ Groovy, please do!
 picked up
 
 Joel said yes: publishing 34668901 to toque main, then the yaks side (nav-design).
+
+#### 2026-12-03T04:44:31Z
+
+*sched-1*
+
+Done (nav-design): toque was published with Joel's OK (`3575652..34668901`). yaks commit `026ef24e`, pushed to origin:
+
+- `cargo update -p toque`;
+- `HeadlessApp::handle_mouse` forwards to `App::handle_mouse` (`src/tui/headless.rs`);
+- `tests/cli.rs` `headless_click_moves_the_cursor` drives `click 10 3` through `yaks tui --headless`. It fails without the hook ("no cursor move after the click") and passes with it;
+- `docs/tui.md` and `README.md` list the mouse actions.
+
+Full gate: 1907 passed, 0 failed. `mouse-1`'s frames (above) show a click moving the line cursor in a dok and a second click following a link.
