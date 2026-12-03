@@ -1,7 +1,7 @@
 ---
 id: yaks-32d1
 title: / in a list highlights matches instead of hiding rows; n/N step through matching rows
-status: shaving
+status: shorn
 type: feature
 priority: 3
 created: '2026-12-01T17:55:05Z'
@@ -158,3 +158,15 @@ Tests are new in `tui::tests::highlight` (8). Older tests that read narrowed row
 Docs: `docs/tui.md` (Search & filter, the list key table, the query chip, the families table, Pinned, following links), `README.md`, and the `yaks` skill's query line.
 
 For the yakherd's dok edit of the [navigation design](/doks/design/navigation.md) §4: the Decision notes above (per-view mode, the highlight style, the cursor seeks a match, the pane's `n`, the `z` binding).
+
+#### 2026-12-03T01:16:20Z
+
+*hl-1 · kind: move · from: shaving · to: shorn · thread: ksQQBZrtk39kTSCys8m9fFvH2ZLOAJQBXJIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: shaving -> shorn
+
+#### 2026-12-03T01:16:20Z
+
+*hl-1 · kind: change*
+
+TUI: / highlights matching rows instead of hiding the rest (All starts narrowed); z narrows to the matches and back; n/N step through matching rows, into the pane
