@@ -785,16 +785,7 @@ pub fn as_flags(v: &View) -> (String, Vec<String>) {
         valued("--search", q);
     }
     for w in &s.wheres {
-        let op = match w.op {
-            Op::Ne => "!",
-            Op::Contains => "~",
-            Op::Lt => "<",
-            Op::Le => "<=",
-            Op::Gt => ">",
-            Op::Ge => ">=",
-            Op::Eq | Op::Empty | Op::Prefix => "",
-        };
-        valued("--where", &format!("{}={op}{}", w.key, w.value));
+        valued("--where", &w.arg());
     }
     if let Some(u) = &s.source {
         valued("--source", u);

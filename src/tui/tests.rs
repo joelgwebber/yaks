@@ -10145,6 +10145,36 @@ mod scope {
             .collect()
     }
 
+    /// yaks-9f3d: the tab row's `filter:` chip names every facet in force, so
+    /// it never reads `(all)` while rows are filtered.
+    #[test]
+    fn the_filter_chip_names_every_facet() {
+        use super::super::render::filter_summary;
+        assert_eq!(filter_summary(&FilterSpec::default()), "(all)");
+        let f = FilterSpec {
+            parent: Some("yak-0001".into()),
+            herds: vec!["fix".into()],
+            paths: vec!["doks/design".into()],
+            wheres: vec![crate::query::Where::parse("due=<2026-12-01").unwrap()],
+            source: Some("https://x/1".into()),
+            due_only: true,
+            run_on: true,
+            ..FilterSpec::default()
+        };
+        let s = filter_summary(&f);
+        for part in [
+            "under yak-0001",
+            "herd fix",
+            "doks/design",
+            "due=<2026-12-01",
+            "source https://x/1",
+            "due",
+            "run-on",
+        ] {
+            assert!(s.contains(part), "{part:?} missing from {s:?}");
+        }
+    }
+
     /// The drawer's `parent` row is the sixth (index 5): type it and apply.
     fn set_drawer_parent(app: &mut App, id: &str) {
         handle_key(app, key('f'));

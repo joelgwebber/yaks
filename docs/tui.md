@@ -74,6 +74,11 @@ interchangeable.
   (`/"widget" · narrowed · 14 in All` while `z` narrows the list to them).
   Clicking the `14 in All` widens the search, as `s` does ([Search &
   filter](#keys), below).
+- **Filter chip** — while the drawer's facets differ from the view's own,
+  the tab row shows them in yellow, `filter: tui · p1|p2 · under yaks-cdcb`:
+  every facet in force (search, type, priority, tags, ready, tangled, inbox,
+  parent, herd, path, `--where` predicates, source, due, run-on), so it never
+  reads `(all)` while rows are filtered.
 - **Recurring yaks** — on load and on each sync tick (`sync_interval`, also
   when there is no remote to sync) the TUI runs `yaks regrow-due`: a shorn yak
   with `every:` whose next occurrence has arrived is hairy again, with a

@@ -1768,6 +1768,29 @@ pub(crate) fn filter_summary(f: &FilterSpec) -> String {
     if f.needs_only {
         parts.push("inbox".into());
     }
+    // Every other facet, so the chip never reads `(all)` while rows are
+    // filtered (yaks-9f3d): the words `yaks list` takes for them.
+    if let Some(p) = &f.parent {
+        parts.push(format!("under {p}"));
+    }
+    if !f.herds.is_empty() {
+        parts.push(format!("herd {}", f.herds.join("|")));
+    }
+    if !f.paths.is_empty() {
+        parts.push(f.paths.join("|"));
+    }
+    for w in &f.wheres {
+        parts.push(w.arg());
+    }
+    if let Some(s) = &f.source {
+        parts.push(format!("source {s}"));
+    }
+    if f.due_only {
+        parts.push("due".into());
+    }
+    if f.run_on {
+        parts.push("run-on".into());
+    }
     if parts.is_empty() {
         "(all)".into()
     } else {

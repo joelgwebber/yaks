@@ -122,6 +122,22 @@ impl Where {
     pub fn test(&self, values: &[String]) -> bool {
         test_values(self.op, &self.value, values)
     }
+
+    /// The predicate as `--where` takes it, `key=[op]value`: what
+    /// [`Where::parse`] reads back (a `Prefix`, which has no `--where`
+    /// spelling, reads as equality).
+    pub fn arg(&self) -> String {
+        let op = match self.op {
+            Op::Ne => "!",
+            Op::Contains => "~",
+            Op::Lt => "<",
+            Op::Le => "<=",
+            Op::Gt => ">",
+            Op::Ge => ">=",
+            Op::Eq | Op::Empty | Op::Prefix => "",
+        };
+        format!("{}={op}{}", self.key, self.value)
+    }
 }
 
 /// Why `key` cannot be a `--where` key, if it cannot.
