@@ -75,3 +75,9 @@ Joel chose to move sources on disk to dated directories, and to defer the summar
 *sched-1 · kind: move · from: hairy · to: shaving · child: yaks-adb5 · thread: ksQQBZrtk39kTSCys8m9fFvH2ZLOAIqr6pIBxBCA0aLJyrhJPreUvVwLftHG*
 
 moved: hairy -> shaving
+
+#### 2026-12-03T17:45:52Z
+
+*sched-1*
+
+Done (nav-design): the Doks tree covers the hierarchy; sources are filed by month on disk (schema 12, [yaks-adb5](/yaks/yaks/ad/yaks-adb5.md)), and Joel migrated this farm on 2026-12-03. The directory summary pane is its own fast follow, [yaks-65ef](/yaks/yaks/65/yaks-65ef.md); titled source links in field rows are [yaks-66af](/yaks/yaks/66/yaks-66af.md).
