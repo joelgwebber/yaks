@@ -78,3 +78,11 @@ Rejected: keeping `/sources/<id>.md` as an id-addressed alias the resolver maps 
 Decision: `source add --refresh` keeps the existing source's stem, month directory included, and rewrites it in place, exactly as before (the same `dir`, the same id, the same slug).
 
 Rejected: re-filing a refreshed source under the month it was refreshed in. Its id carries the date it was first saved, and the month directory is derived from the id ([`sources::month_dir`]), so moving it would make the path disagree with the name and break every link to it. Nothing about refresh needed to change: `prior.dir` is already the dated stem.
+
+#### 2026-12-03T06:24:30Z
+
+*src12-1*
+
+Decision: the old flat paths are recognised nowhere but `src/migrate12.rs` (and `sources::flat_list`, which only the schema-11 stage calls, because it must read flat sources before schema 12 files them). `is_source_path`, `farm_file`, `check`'s citation scan and the index's `links_to` all require `sources/YYYY/MM/<name>` where the month is the name's own; `sources/<id>.md` is no longer a source path, and a month that disagrees with the name (`sources/2026/10/2026-11-...`) is not one either.
+
+Rejected: a fallback in the resolver for the flat form. It would be the alias decision above by another name.
