@@ -30,3 +30,9 @@ From the [yaks-3ac6](/yaks/yaks/3a/yaks-3ac6.md) check: the tab-row filter chip 
 *sched-1 · kind: move · from: hairy · to: shaving · child: yaks-41de · thread: ksQQBZrtk39kTSCys8m9fFvH2ZLOAIqr6pIBxBCA0aLJyrhJPreUvVwLftHG*
 
 moved: hairy -> shaving
+
+#### 2026-12-03T02:37:35Z
+
+*sched-1*
+
+Done (nav-design): all three phases are built and pushed. [yaks-41de](/yaks/yaks/41/yaks-41de.md) is the core (comparators, view table, grouped Inbox), [yaks-9c3e](/yaks/yaks/9c/yaks-9c3e.md) the arrangements (document trees, Sheds grouped, CLI `--tree`/`--family`/`--group`), [yaks-c2db](/yaks/yaks/c2/yaks-c2db.md) named views from the CLI, and [yaks-c4a8](/yaks/yaks/c4/yaks-c4a8.md) the natural sort. The filter chip that leaves out `parent` (noted from [yaks-3ac6](/yaks/yaks/3a/yaks-3ac6.md)) is still open and moves to [yaks-cdcb](/yaks/yaks/cd/yaks-cdcb.md)'s remaining list.
