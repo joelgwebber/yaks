@@ -41,3 +41,9 @@ moved: shaving -> shorn
 *pin-1 · kind: change*
 
 A pinned yak, dok or place shows 📌 at the right end of its pane header
+
+#### 2026-12-03T00:40:13Z
+
+*sched-1*
+
+Joel tested on his machine (2026-12-03): approved. On the shared rows and the due date on shorn yaks: 'OMG, this looks so much better!' On widening: 'works beautifully'. The CLI output, Pinned, Due regrows and natural sort: LGTM.
