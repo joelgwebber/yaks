@@ -53,3 +53,29 @@ moved: hairy -> shaving
 picked up
 
 Joel agreed both leans (z narrows; highlight by default everywhere but All). Building it in batch 5, worker hl-1 (nav-design).
+
+#### 2026-12-03T00:39:22Z
+
+*sched-1*
+
+Claim (yakherd `nav-design`), batch 5. Owner: worker `hl-1` (claude-opus-5-5: it changes what the query does in every view, and touches the row builder, the tree's ghost logic and stepping), base `5e48975c`.
+
+Decided (Joel, 2026-12-03):
+
+- `/` highlights matching rows instead of hiding the others, in every view but All. All starts narrowed.
+- `z` toggles between highlight and narrow. The chip shows `/"widget" · narrowed` when narrowed.
+- `n`/`N` in a list step through matching rows, opening each if the pane is open. In the pane, stepping past the last match continues to the next matching row by the same rule.
+- `s` (widen) narrows, as today, since a widened All is a search result.
+- The query stays global and part of a location (`Location` gains the mode). Tab counts show the number of matches in either mode.
+
+Scope: the query's effect in `view_rows`/the lens builder (narrow is today's path; highlight keeps rows and marks matches); one "matches the query" mark per row (`tree::Row` gains a flag, drawn by `tui/row.rs` as a highlight style); stepping in `handlers.rs`/`detail_nav.rs`; keymap (`z` in lists; check `BINDINGS` and the case rule); the chip in `render.rs`; history; `docs/tui.md` §Search & filter; the `?` group.
+
+Then record the decision in the [navigation design](/doks/design/navigation.md) §4. That is mine, the yakherd's: write a `Decision:` note on this yak and I'll edit the dok.
+
+Out of scope: views storage and the CLI (worker `views-1` on [yaks-c2db](/yaks/yaks/c2/yaks-c2db.md)); row columns beyond the highlight style.
+
+Evidence:
+
+- tests: highlight keeps every row and marks matches; `z` narrows and back; All starts narrowed; `n` steps across rows and into the pane; the mode survives `o`/`i`; counts;
+- frames: Hairy with a highlighted query, the same after `z`, and All (attach);
+- gate and fmt.
