@@ -106,3 +106,5 @@ Archived sources (`.archive/sources/<name>`) move to `.archive/sources/YYYY/MM/`
 To keep pinned flat links from showing as broken, `links::exists` now asks git (`git cat-file -e rev:./path`) when a pinned path is not on disk. The real farm has exactly one (`yaks-c955` L19, `...manifesto-2.png@33f5db7f`). Without this, `doctor` would have reported a new broken link after the migration.
 
 Rejected: rewriting pinned links, which would point the rev at a path that did not exist then.
+
+[migrate-report](yaks-adb5/migrate-report.md "yaks migrate --dry-run and real run on copies of the real farm: 50 files + 11 dirs moved (233 R100), 129 refs in 29 files, check/doctor unchanged, re-run no-op")
