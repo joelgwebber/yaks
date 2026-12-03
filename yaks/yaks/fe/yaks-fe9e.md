@@ -1,7 +1,7 @@
 ---
 id: yaks-fe9e
 title: 'Lens: scope, arrangement, sort and family as data; built-in views as one table; one comparator per sort key'
-status: shaving
+status: shorn
 type: feature
 priority: 3
 created: '2026-12-01T16:51:34Z'
@@ -36,3 +36,15 @@ moved: hairy -> shaving
 *sched-1*
 
 Done (nav-design): all three phases are built and pushed. [yaks-41de](/yaks/yaks/41/yaks-41de.md) is the core (comparators, view table, grouped Inbox), [yaks-9c3e](/yaks/yaks/9c/yaks-9c3e.md) the arrangements (document trees, Sheds grouped, CLI `--tree`/`--family`/`--group`), [yaks-c2db](/yaks/yaks/c2/yaks-c2db.md) named views from the CLI, and [yaks-c4a8](/yaks/yaks/c4/yaks-c4a8.md) the natural sort. The filter chip that leaves out `parent` (noted from [yaks-3ac6](/yaks/yaks/3a/yaks-3ac6.md)) is still open and moves to [yaks-cdcb](/yaks/yaks/cd/yaks-cdcb.md)'s remaining list.
+
+#### 2026-12-03T02:37:49Z
+
+*sched-1 · kind: move · from: shaving · to: shorn · thread: ksQQBZrtk39kTSCys8m9fFvH2ZLOAIqr6pIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: shaving -> shorn
+
+#### 2026-12-03T02:37:49Z
+
+*sched-1 · kind: change · section: none*
+
+No user-facing change.
