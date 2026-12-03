@@ -38,3 +38,16 @@ Scope:
 Out of scope: the TUI's query, highlight and keymap (worker `hl-1`); the property editor; where the file lives.
 
 Evidence: tests (save then `list --view` gives the same rows as the flags; the TUI loads a CLI-saved view, through the shared store; `rm` refuses a built-in); a CLI transcript on a scratch farm; a headless frame showing a CLI-saved pinned view as a tab (attach); gate; fmt.
+
+#### 2026-12-03T00:52:57Z
+
+*views-1*
+
+Start (views-1, claude-sonnet-5-5).
+
+- date -u: Thu Dec  3 00:40:02 UTC 2026
+- yak file: `/Users/joel/.local/share/yaks/farms/yaks-539d3edb/yaks/yaks/c2/yaks-c2db.md`
+- checkout (top-level): `/Users/joel/src/yaks/.delta/worktrees/vhk2w4d3px3p/yaks`, branch `main`
+- base commit: `5e48975c44cb57f235061af61bb123b08e6959d2`
+
+Read the claim and §7 of the navigation design. Plan: `git mv src/tui/view.rs src/views.rs` (the `View` type and the built-in table are what the store reads and writes, so they go with it) and fold the store's read/write, paths and legacy-key adoption in; `src/tui/views_store.rs` keeps the working set, the picker's list mutations and a call to the shared adoption. The TUI keeps its `view::` paths through `use crate::views as view`. Parallel worker `hl-1`: I do not touch `keymap`, `history`, `row.rs` or the query code.
