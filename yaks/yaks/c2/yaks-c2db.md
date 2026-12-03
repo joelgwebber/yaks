@@ -1,7 +1,7 @@
 ---
 id: yaks-c2db
 title: 'Named views from the CLI: yaks view list, show, save, rm and list --view'
-status: shaving
+status: shorn
 type: feature
 priority: 3
 created: '2026-12-01T19:58:03Z'
@@ -128,3 +128,15 @@ Summary (views-1): `yaks view list|show|save|rm` and `yaks list --view NAME` are
 - Gate: `yaks verify yaks-c2db` PASS (its recorded command is `cargo test -p yaks`, all unit and integration tests, including the new `tests/views.rs`). `cargo fmt --check` clean.
 - Evidence: unit tests in `src/views.rs` and `src/filter.rs`; `tests/views.rs` (save then `list --view` equals the flags as text and `--json`; flag overrides; built-ins listed and refused by `rm`/`save`; show/save/rm; the headless TUI loads a CLI-saved pinned view as a tab and the picker lists an unpinned one). Attached: a CLI transcript on a scratch farm and a 130x32 headless frame (text, SVG, PNG) with CLI-saved `cli-bugs` and `cli-tree` as tabs.
 - Not done, by scope: a running TUI does not see a CLI save until restart, and writes its own list back when tabs change (documented in `docs/cli.md`; yaks-5ac3); the file's location (yaks-0ef9); pre-existing clippy warnings in code that moved are untouched.
+
+#### 2026-12-03T01:45:57Z
+
+*views-1 · kind: move · from: shaving · to: shorn · thread: ksQQBZrtk39kTSCys8m9fFvH2ZLOAJQCp5IBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: shaving -> shorn
+
+#### 2026-12-03T01:45:57Z
+
+*views-1 · kind: change*
+
+Named views from the CLI: `yaks view list|show|save|rm` and `yaks list --view NAME`, sharing one saved-views store with the TUI's tabs.
