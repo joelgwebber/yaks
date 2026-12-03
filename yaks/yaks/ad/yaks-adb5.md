@@ -1,7 +1,7 @@
 ---
 id: yaks-adb5
 title: 'Schema 12: sources move to sources/YYYY/MM/, with every link and citation rewritten'
-status: shaving
+status: shorn
 type: feature
 priority: 3
 created: '2026-12-03T04:33:30Z'
@@ -142,3 +142,15 @@ Summary: `yaks verify yaks-adb5` PASS (`cargo test --workspace`, exit 0); `cargo
 Schema 12 files every source by the month of its id, `sources/YYYY/MM/<id>-<slug>.md`, with its directory beside it. `yaks migrate` does it as three `Mechanical:` commits: a pure move, the links, the marker. The writer and every reader know only the dated path, and the flat path is read by the migration alone. On copies of the real farm: 50 files and 11 dirs moved as 233 R100 renames, 129 references rewritten in 29 files, `check` and `doctor` output identical before and after, and a re-run is a no-op ([report](/yaks/yaks/ad/yaks-adb5/migrate-report.md), [frame](/yaks/yaks/ad/yaks-adb5/doks-sources-by-month.png)).
 
 For Joel: the real farm is still at schema 11. Running the migration is your call, after every machine has this build.
+
+#### 2026-12-03T06:37:37Z
+
+*src12-1 · kind: move · from: shaving · to: shorn · thread: ksQQBZrtk39kTSCys8m9fFvH2ZLOAJUrZJIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: shaving -> shorn
+
+#### 2026-12-03T06:37:37Z
+
+*src12-1 · kind: change*
+
+Schema 12 (run `yaks migrate` once per farm, after every machine has this yaks): sources are filed by month, `sources/YYYY/MM/<id>-<slug>.md`, like session notes; the migration moves them as pure renames and rewrites every link, `sources:`, `part_of:` and `superseded_by:` to the dated path
