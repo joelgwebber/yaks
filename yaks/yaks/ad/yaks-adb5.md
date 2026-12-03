@@ -86,3 +86,11 @@ Rejected: re-filing a refreshed source under the month it was refreshed in. Its 
 Decision: the old flat paths are recognised nowhere but `src/migrate12.rs` (and `sources::flat_list`, which only the schema-11 stage calls, because it must read flat sources before schema 12 files them). `is_source_path`, `farm_file`, `check`'s citation scan and the index's `links_to` all require `sources/YYYY/MM/<name>` where the month is the name's own; `sources/<id>.md` is no longer a source path, and a month that disagrees with the name (`sources/2026/10/2026-11-...`) is not one either.
 
 Rejected: a fallback in the resolver for the flat form. It would be the alias decision above by another name.
+
+#### 2026-12-03T06:24:31Z
+
+*src12-1*
+
+Decision: the schema-11 stage now writes its own number (`migrate11::SCHEMA = 11`) as the marker instead of `store::SCHEMA`, and schema 12 writes 12 in a third commit of its own. So an interrupted run from schema 10 never leaves a farm claiming 12 with its sources still flat, and a farm already at 11 skips stage 11 entirely.
+
+Rejected: folding the marker into the links commit, which would leave no commit at all on a farm whose sources have no references (the marker must still move).
