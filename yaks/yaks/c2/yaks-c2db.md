@@ -88,3 +88,9 @@ Decision: `list --view` takes the view's parts and each flag given replaces its 
 *views-1*
 
 Decision: the saved spec gains `source`, `wheres`, `paths` and `run_on` (the design says "every facet"); a file without them reads them as unset, so there is no migration, and the TUI drawer already keeps `wheres`/`paths` and drops `source`/`run_on` as before. Rejected: dropping them on save (a CLI-saved view would silently lose its `--where`).
+
+#### 2026-12-03T01:39:04Z
+
+*views-1*
+
+Decision: a view's scope is yaks, every kind or the documents, so `view save --kind dok` alone is refused with the one accepted set spelled out. Rejected: adding a kind list to the lens (a new facet in the TUI model, hl-1's area and out of scope) or mapping `--kind dok` to Docs (it would silently list sources and sessions too).
