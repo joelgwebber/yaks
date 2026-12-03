@@ -12,7 +12,7 @@ const SVG_MAX_BYTES: u64 = 4 << 20;
 
 /// Where the SVG named `arg` is: a file path as given (relative to the
 /// current directory) wins; else, with a farm, a farm path (`/doks/x.svg`,
-/// `sources/<id>/shot.svg`) or an attachment (`<id>/<file>`).
+/// `sources/YYYY/MM/<id>/shot.svg`) or an attachment (`<id>/<file>`).
 pub fn resolve(arg: &str, cwd: &Path, farm_root: Option<&Path>) -> Result<PathBuf> {
     let direct = cwd.join(arg);
     if direct.is_file() {

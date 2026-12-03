@@ -32,7 +32,7 @@ use ratatui::widgets::Paragraph;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum DocGroup {
     Dok,
-    /// A saved source (`sources/<id>.md`).
+    /// A saved source (`sources/YYYY/MM/<id>.md`).
     Source,
     /// A session note (`sessions/YYYY/MM/...md`).
     Session,
@@ -42,7 +42,7 @@ pub(crate) enum DocGroup {
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) struct DoksEntry {
     /// Farm-relative path of the file the viewer opens: the dok, a source's
-    /// file (`sources/<name>.md`), or the session note.
+    /// file (`sources/YYYY/MM/<name>.md`), or the session note.
     pub path: String,
     pub title: String,
     /// The dok's kind (`note`, `topic`, a typed kind), `source` or `session`.
@@ -340,7 +340,7 @@ pub(crate) mod fixture {
         let files: &[(&str, &str)] = &[
             (
                 "doks/topics/vector-search.md",
-                "---\ntype: topic\ntitle: Vector search in Postgres\ndescription: pgvector, indexes and when to use them.\ntags: [databases, search]\nsources:\n  - sources/2026-10-22-1a2b3c4d.md\n---\n\n# Vector search\n\nStore embeddings in a `vector` column and index them with **HNSW**.\n\n## Indexes\n\n- HNSW: fast queries, slow builds.\n- IVFFlat: quick to build.\n\nSee [full-text search](full-text-search.md) and yaks-0001.\n",
+                "---\ntype: topic\ntitle: Vector search in Postgres\ndescription: pgvector, indexes and when to use them.\ntags: [databases, search]\nsources:\n  - sources/2026/10/2026-10-22-1a2b3c4d.md\n---\n\n# Vector search\n\nStore embeddings in a `vector` column and index them with **HNSW**.\n\n## Indexes\n\n- HNSW: fast queries, slow builds.\n- IVFFlat: quick to build.\n\nSee [full-text search](full-text-search.md) and yaks-0001.\n",
             ),
             (
                 "doks/topics/full-text-search.md",
@@ -355,7 +355,7 @@ pub(crate) mod fixture {
                 "---\ntitle: TUI layout\ntags: [tui]\n---\n\nThe list on the left, the detail on the right.\n",
             ),
             (
-                "sources/2026-10-22-1a2b3c4d.md",
+                "sources/2026/10/2026-10-22-1a2b3c4d.md",
                 "---\ntype: source\ntitle: pgvector README\nmedia_type: text/markdown\nsources:\n  - resource: https://github.com/pgvector/pgvector\n---\n\n# pgvector\n\nOpen-source vector similarity search for Postgres.\n",
             ),
             (
@@ -451,7 +451,9 @@ mod tests {
                 "  dir:yaks/doks/",
                 "    yaks/doks/tui-layout.md",
                 "dir:sources/",
-                "  sources/2026-10-22-1a2b3c4d.md",
+                "  dir:sources/2026/",
+                "    dir:sources/2026/10/",
+                "      sources/2026/10/2026-10-22-1a2b3c4d.md",
                 "dir:sessions/",
                 "  dir:sessions/2026/",
                 "    dir:sessions/2026/10/",
@@ -593,7 +595,7 @@ mod tests {
                 "doks/topics/full-text-search.md",
                 "doks/topics/vector-search.md",
                 "yaks/doks/tui-layout.md",
-                "sources/2026-10-22-1a2b3c4d.md",
+                "sources/2026/10/2026-10-22-1a2b3c4d.md",
                 "sessions/2026/10/herd-2026-10-23-0915-pick-an-index.md",
             ]
         );
@@ -676,7 +678,7 @@ mod tests {
         );
         assert!(frame.contains("tags:        #databases #search"), "{frame}");
         assert!(
-            frame.contains("sources:     sources/2026-10-22-1a2b3c4d.md"),
+            frame.contains("sources:     sources/2026/10/2026-10-22-1a2b3c4d.md"),
             "{frame}"
         );
         // The body is rendered: heading markers hidden, bold drawn.
@@ -698,11 +700,11 @@ mod tests {
     #[test]
     fn a_source_opens_as_one_page_with_its_provenance_and_its_text() {
         let (proj, mut app) = on_doks();
-        cursor_to_doc(&mut app, "sources/2026-10-22-1a2b3c4d.md");
+        cursor_to_doc(&mut app, "sources/2026/10/2026-10-22-1a2b3c4d.md");
         enter_key(&mut app);
         let frame = draw(&app, 140, 30);
         assert!(
-            frame.contains("sources/2026-10-22-1a2b3c4d.md  source"),
+            frame.contains("sources/2026/10/2026-10-22-1a2b3c4d.md  source"),
             "{frame}"
         );
         // The frontmatter and the text are one document: no second section.
@@ -727,7 +729,7 @@ mod tests {
             VIEWER_ROWS_CALLS.with(|c| c.get()) - before
         };
         let (proj, mut app) = on_doks();
-        cursor_to_doc(&mut app, "sources/2026-10-22-1a2b3c4d.md");
+        cursor_to_doc(&mut app, "sources/2026/10/2026-10-22-1a2b3c4d.md");
         enter_key(&mut app);
         assert_eq!(builds(&mut || drop(draw(&app, 140, 30))), 1, "first frame");
         let n = builds(&mut || {
@@ -877,7 +879,7 @@ mod tests {
     #[test]
     fn a_source_is_read_only() {
         let (proj, mut app) = on_doks();
-        cursor_to_doc(&mut app, "sources/2026-10-22-1a2b3c4d.md");
+        cursor_to_doc(&mut app, "sources/2026/10/2026-10-22-1a2b3c4d.md");
         enter_key(&mut app);
         press(&mut app, "E");
         assert!(app.attach().is_some());
@@ -1204,7 +1206,7 @@ mod tests {
         let session = app.selected_doc().unwrap().path.clone();
         assert_eq!(app.working_set, [format!("/{session}")]);
         assert_eq!(app.notification, Some(format!("pinned /{session}")));
-        cursor_to_doc(&mut app, "sources/2026-10-22-1a2b3c4d.md");
+        cursor_to_doc(&mut app, "sources/2026/10/2026-10-22-1a2b3c4d.md");
         assert_eq!(app.selected_doc().unwrap().group, DocGroup::Source);
         press(&mut app, "*");
         let source = app.selected_doc().unwrap().path.clone();

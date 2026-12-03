@@ -129,7 +129,7 @@ with no JSON form).
 | Command | What it does |
 |---------|--------------|
 | `yaks path [<id>…]` / `path <filters>` | each yak's (or document's, by farm path) current absolute file path (for a precise `git add`); no arguments: the farm root in use |
-| `yaks show\|update\|mv\|refs <id-or-path>` | the verbs take a yak id or any document's farm path (`doks/x.md`, `sessions/…`, `sources/<id>`): `show <path>` prints the document and its hash, `update <dok>` edits its fields and body (`--set`, `--old/--new`, `--if-hash`; `dok set` is the old spelling), `mv <id> <new-id>` renames a yak (old: `rename`) and `mv <dok> <path>` moves a dok, links following |
+| `yaks show\|update\|mv\|refs <id-or-path>` | the verbs take a yak id or any document's farm path (`doks/x.md`, `sessions/…`, `sources/YYYY/MM/<id>`): `show <path>` prints the document and its hash, `update <dok>` edits its fields and body (`--set`, `--old/--new`, `--if-hash`; `dok set` is the old spelling), `mv <id> <new-id>` renames a yak (old: `rename`) and `mv <dok> <path>` moves a dok, links following |
 | `yaks attachment list\|rename\|promote <owner>` | the attachments of a yak, dok or session note: list them, rename one (links follow), make one a source (old: `rename-attachment`, `promote`) |
 | `yaks archive <path>…` / `unarchive` | take doks and sources out of search, listings and agent context into `.archive/`, keeping them readable by path; bring them back |
 | `yaks peek <link>` / `url <link>` | print just what a link names (lines, a section, a dok's head); its web URL on the repository's host |

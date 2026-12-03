@@ -33,6 +33,9 @@ use anyhow::{Context, Result};
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 
+/// The schema this stage brings a farm to.
+pub const SCHEMA: u32 = 11;
+
 /// What the schema-11 stage did (or would do).
 #[derive(Debug, Default, Clone)]
 pub struct Report {
@@ -472,7 +475,8 @@ fn plan_fields(root: &Path, r: &mut Report) -> Result<Vec<(PathBuf, String)>> {
             .into_iter()
             .map(|p| (root.join(p), FieldKind::LinksOnly)),
     );
-    files.extend(crate::sources::list(root).into_iter().map(|s| {
+    // The sources are still flat here: schema 12 files them by month after.
+    files.extend(crate::sources::flat_list(root).into_iter().map(|s| {
         (
             root.join(crate::sources::source_file(&s.dir)),
             FieldKind::LinksOnly,
@@ -564,15 +568,16 @@ pub fn apply(root: &Path) -> Result<Report> {
     for (path, text) in &writes {
         store::write::atomic_write(path, text)?;
     }
-    let marker = format!("{}\n", store::SCHEMA);
+    // This stage's own number, not `store::SCHEMA`: the stages after it
+    // write theirs, so an interrupted run never claims a layout it lacks.
+    let marker = format!("{SCHEMA}\n");
     store::write::atomic_write(&root.join("schema"), &marker)?;
     let stub = root.join(".yaks").join("schema");
     if stub.is_file() {
         store::write::atomic_write(&stub, &marker)?;
     }
     r.fields_commit = commit(&format!(
-        "yaks: migrate the farm to schema {} (sources as links, updated: retired, canonical frontmatter: {} file(s))",
-        store::SCHEMA,
+        "yaks: migrate the farm to schema {SCHEMA} (sources as links, updated: retired, canonical frontmatter: {} file(s))",
         writes.len()
     ))?;
     Ok(r)

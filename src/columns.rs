@@ -331,14 +331,15 @@ pub fn key_width(widths: impl IntoIterator<Item = usize>, cap: usize) -> usize {
 ///
 /// - in a tree ([`KeyForm::Tree`]), its file name without `.md`;
 /// - flat, the path minus the kind's root: `doks/` (a herd dok keeps its
-///   herd: `yaks/doks/x.md` is `yaks/x`), `sources/`, `sessions/YYYY/MM/`;
+///   herd: `yaks/doks/x.md` is `yaks/x`), `sources/YYYY/MM/`,
+///   `sessions/YYYY/MM/`;
 /// - a source drops its `YYYY-MM-DD-<hash>-` prefix when a slug follows.
 pub fn display_key(path: &str, form: KeyForm) -> String {
     if form == KeyForm::Path {
         return path.to_string();
     }
     let stem = path.strip_suffix(".md").unwrap_or(path);
-    if let Some(name) = stem.strip_prefix("sources/").filter(|n| !n.contains('/')) {
+    if let Some((name, "")) = crate::sources::split_path(stem) {
         return source_slug(name).to_string();
     }
     if form == KeyForm::Tree {
@@ -489,7 +490,7 @@ mod tests {
     use super::*;
 
     const LONG_SOURCE: &str =
-        "sources/2026-11-10-30ba3d99-personal-agent-protocol-draft-04-operations-text.md";
+        "sources/2026/11/2026-11-10-30ba3d99-personal-agent-protocol-draft-04-operations-text.md";
 
     #[test]
     fn a_dok_is_its_path_minus_doks_flat_and_its_name_in_a_tree() {
@@ -509,10 +510,10 @@ mod tests {
         assert_eq!(display_key(LONG_SOURCE, KeyForm::Flat), want);
         assert_eq!(display_key(LONG_SOURCE, KeyForm::Tree), want);
         // Nothing after the hash: the name is all there is.
-        let bare = "sources/2026-10-22-1a2b3c4d.md";
+        let bare = "sources/2026/10/2026-10-22-1a2b3c4d.md";
         assert_eq!(display_key(bare, KeyForm::Flat), "2026-10-22-1a2b3c4d");
         // Not a hash after the date: kept whole.
-        let odd = "sources/2026-10-22-notes-on-x.md";
+        let odd = "sources/2026/10/2026-10-22-notes-on-x.md";
         assert_eq!(display_key(odd, KeyForm::Flat), "2026-10-22-notes-on-x");
     }
 

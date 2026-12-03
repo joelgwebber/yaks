@@ -264,8 +264,8 @@ fn url_refuses_with_a_reason() {
 #[test]
 fn a_source_link_peeks_and_doctor_flags_a_broken_one() {
     let f = Farm::new("sources");
-    // A source is its one file, `sources/<name>.md`.
-    let sources = f.root().join("sources");
+    // A source is its one file, `sources/YYYY/MM/<name>.md`.
+    let sources = f.root().join("sources/2026/11");
     std::fs::create_dir_all(&sources).unwrap();
     std::fs::write(
         sources.join("2026-11-03-81364278.md"),
@@ -277,11 +277,11 @@ fn a_source_link_peeks_and_doctor_flags_a_broken_one() {
         "new",
         "doks/a.md",
         "--body",
-        "[ok](/sources/2026-11-03-81364278) [bad](/sources/nope) [old](/doks/sessions/x/y.md)",
+        "[ok](/sources/2026/11/2026-11-03-81364278) [bad](/sources/nope) [old](/doks/sessions/x/y.md)",
     ]);
-    let peek = f.run(&["peek", "/sources/2026-11-03-81364278"]);
+    let peek = f.run(&["peek", "/sources/2026/11/2026-11-03-81364278"]);
     assert!(
-        peek.starts_with("── sources/2026-11-03-81364278\n"),
+        peek.starts_with("── sources/2026/11/2026-11-03-81364278\n"),
         "{peek}"
     );
     assert!(peek.contains("title: A source"), "{peek}");

@@ -674,6 +674,8 @@ pub struct Report {
     pub s10: crate::migrate10::Report,
     /// The schema-11 stage: shards, links, fields ([`crate::migrate11`]).
     pub s11: crate::migrate11::Report,
+    /// The schema-12 stage: sources filed by month ([`crate::migrate12`]).
+    pub s12: crate::migrate12::Report,
 }
 
 impl Report {
@@ -686,6 +688,7 @@ impl Report {
             && self.s9.is_empty()
             && self.s10.is_empty()
             && self.s11.is_empty()
+            && self.s12.is_empty()
             && self.from.is_none_or(|v| v == store::SCHEMA)
     }
 }
@@ -970,6 +973,7 @@ pub fn run(root: &Path, dry_run: bool) -> Result<Report> {
         s9: Schema9::default(),
         s10: crate::migrate10::Report::default(),
         s11: crate::migrate11::Report::default(),
+        s12: crate::migrate12::Report::default(),
     };
     if dry_run {
         // Earlier schemas' steps are not applied, so the farm is read as it
@@ -989,8 +993,13 @@ pub fn run(root: &Path, dry_run: bool) -> Result<Report> {
             report.s10 = crate::migrate10::dry_run(root)?;
         }
         // The schema-11 stage reads the farm in the schema-10 layout.
-        if from.is_none_or(|v| v >= 10) {
+        if from.is_none_or(|v| (10..crate::migrate11::SCHEMA).contains(&v)) {
             report.s11 = crate::migrate11::plan(root)?;
+        }
+        // The schema-12 stage files the sources by month; its plan reads a
+        // reference from its own text, so it holds before schema 11's edits.
+        if from.is_none_or(|v| v >= 10) {
+            report.s12 = crate::migrate12::plan(root)?;
         }
         return Ok(report);
     }
@@ -1000,7 +1009,7 @@ pub fn run(root: &Path, dry_run: bool) -> Result<Report> {
     for (path, text) in writes.iter().chain(&doc_writes) {
         store::write::atomic_write(path, text)?;
     }
-    (report.s9, report.s10, report.s11) = apply_schema9(root, from)?;
+    (report.s9, report.s10, report.s11, report.s12) = apply_schema9(root, from)?;
     Ok(report)
 }
 
@@ -1020,7 +1029,12 @@ pub fn run(root: &Path, dry_run: bool) -> Result<Report> {
 fn apply_schema9(
     root: &Path,
     from: Option<u32>,
-) -> Result<(Schema9, crate::migrate10::Report, crate::migrate11::Report)> {
+) -> Result<(
+    Schema9,
+    crate::migrate10::Report,
+    crate::migrate11::Report,
+    crate::migrate12::Report,
+)> {
     // A farm at 9 or later has had this stage: straight to the later ones
     // (its link rule now writes the schema-11 path, which is schema 11's to
     // write, after the move).
@@ -1037,8 +1051,14 @@ fn apply_schema9(
                 ),
             )?);
         }
-        let s11 = crate::migrate11::apply(root)?;
-        return Ok((s9, s10, s11));
+        // A farm already at 11 has had that stage too: straight to 12.
+        let s11 = if from.is_some_and(|v| v >= crate::migrate11::SCHEMA) {
+            crate::migrate11::Report::default()
+        } else {
+            crate::migrate11::apply(root)?
+        };
+        let s12 = crate::migrate12::apply(root)?;
+        return Ok((s9, s10, s11, s12));
     }
     // Plan against the farm as it is, with the source renames the second
     // commit's links point at. Nothing is written until it is known to apply.
@@ -1091,10 +1111,11 @@ fn apply_schema9(
             &format!("yaks: migrate the farm to schema 10 (links, notes, sources: {n} file(s))"),
         )?);
     }
-    // Schema 11 writes the `schema` marker last, so an interrupted run is run
-    // again.
+    // Schema 11, then 12, which writes the `schema` marker last, so an
+    // interrupted run is run again.
     let s11 = crate::migrate11::apply(&now)?;
-    Ok((s9, s10, s11))
+    let s12 = crate::migrate12::apply(&now)?;
+    Ok((s9, s10, s11, s12))
 }
 
 /// Whether the farm branch's worktree holding `root` has anything to commit.
@@ -1708,7 +1729,7 @@ mod tests {
         assert!(read("sessions/s.md").contains("(/doks/topics/a.md)"));
         // A source is a snapshot: byte for byte as it was.
         assert_eq!(
-            std::fs::read(root.join("sources/2026-01-01-abcd1234/extracted.md")).unwrap(),
+            std::fs::read(root.join("sources/2026/01/2026-01-01-abcd1234/extracted.md")).unwrap(),
             src_before
         );
 
@@ -1969,24 +1990,44 @@ mod tests {
             done.s11.move_commit.clone().expect("the shard commit"),
             done.s11.fields_commit.clone().expect("the fields commit"),
         ];
+        // Then schema 12: the sources filed by month, their links, the marker.
+        let s12 = [
+            done.s12
+                .move_commit
+                .clone()
+                .expect("the sources-by-month commit"),
+            done.s12
+                .links_commit
+                .clone()
+                .expect("the source links commit"),
+            done.s12.marker_commit.clone().expect("the marker commit"),
+        ];
         assert_eq!(
             git(&wt, &["rev-list", "--count", "HEAD"])
                 .trim()
                 .parse::<usize>()
                 .unwrap(),
-            commits_before.parse::<usize>().unwrap() + 4,
-            "exactly four commits"
+            commits_before.parse::<usize>().unwrap() + 7,
+            "exactly seven commits"
         );
-        assert_eq!(
-            git(&wt, &["rev-parse", "--short", "HEAD~2"]).trim(),
-            rewrite
+        let at = |n: usize| git(&wt, &["rev-parse", "--short", &format!("HEAD~{n}")]);
+        assert_eq!(at(6).trim(), mv);
+        assert_eq!(at(5).trim(), rewrite);
+        assert_eq!(at(4).trim(), s11[0]);
+        assert_eq!(at(3).trim(), s11[1]);
+        assert_eq!(at(2).trim(), s12[0]);
+        assert_eq!(at(1).trim(), s12[1]);
+        assert_eq!(at(0).trim(), s12[2]);
+        // The sources move changes no bytes either.
+        let by_month = git(&wt, &["show", "-M", "--name-status", "--format=", &s12[0]]);
+        assert!(
+            !by_month.is_empty() && by_month.lines().all(|l| l.starts_with("R100")),
+            "{by_month}"
         );
-        assert_eq!(git(&wt, &["rev-parse", "--short", "HEAD~3"]).trim(), mv);
-        assert_eq!(git(&wt, &["rev-parse", "--short", "HEAD"]).trim(), s11[1]);
         // Every commit is mechanical; it names the actor when one resolves
         // (a CI runner has no git identity, so none does there: yaks-eafd).
         let actor = crate::actor::resolve_detail(None).map(|(n, _)| n);
-        for sha in [&mv, &rewrite].into_iter().chain(&s11) {
+        for sha in [&mv, &rewrite].into_iter().chain(&s11).chain(&s12) {
             let msg = git(&wt, &["log", "-1", "--format=%B", sha]);
             assert!(msg.contains("Mechanical: migrate"), "{msg}");
             match &actor {
@@ -2090,7 +2131,7 @@ mod tests {
         // file each (schema 10): the page is a snapshot, and nothing of the
         // old two-file layout is left.
         assert!(
-            wt.join("sources/2026-01-01-abcd1234-a-saved-page.md")
+            wt.join("sources/2026/01/2026-01-01-abcd1234-a-saved-page.md")
                 .is_file()
         );
         assert!(!wt.join("sources/2026-01-01-abcd1234").exists());

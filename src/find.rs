@@ -340,10 +340,12 @@ fn title_of(root: &Path, kind: Kind, rel: &str, text: &str) -> String {
             .unwrap_or_default(),
         Kind::Doks | Kind::Sessions => doks::Dok::parse(rel, text).title(),
         Kind::Sources => {
-            // `sources/<name>.md`, or `sources/<name>/<path>` beside it.
-            let source_md = match rel.strip_prefix("sources/").and_then(|r| r.split_once('/')) {
-                Some((name, _)) => sources::source_file(&format!("sources/{name}")),
-                None => rel.to_string(),
+            // `sources/YYYY/MM/<name>.md`, or `.../<name>/<path>` beside it.
+            let source_md = match sources::split_path(rel) {
+                Some((name, tail)) if !tail.is_empty() => {
+                    sources::source_file(&sources::stem_for(name).unwrap_or_default())
+                }
+                _ => rel.to_string(),
             };
             match std::fs::read_to_string(root.join(&source_md)) {
                 Ok(t) => doks::Dok::parse(&source_md, &t).title(),

@@ -343,7 +343,7 @@ fn source_mark_sets_and_clears_what_check_honours() {
     assert_eq!(finding(&v, "uncited").len(), 2);
 
     // `--uncited` takes the bare id, `--superseded-by` a path.
-    let id = kept.strip_prefix("sources/").unwrap();
+    let id = kept.rsplit('/').next().unwrap();
     let out = f.run(&["source", "mark", id, "--uncited", "kept: a reference"]);
     assert!(out.contains(&format!("{kept}.md")), "{out}");
     f.run(&[
@@ -391,7 +391,15 @@ fn source_mark_refuses_what_it_cannot_honour() {
         assert!(!out.status.success(), "{args:?} should fail");
         String::from_utf8(out.stderr).unwrap()
     };
-    assert!(fails(&["source", "mark", "sources/nope", "--clear"]).contains("no such source"));
+    assert!(
+        fails(&[
+            "source",
+            "mark",
+            "sources/2026/01/2026-01-01-00000000",
+            "--clear"
+        ])
+        .contains("no such source")
+    );
     assert!(
         fails(&["source", "mark", &a, "--superseded-by", "sources/nope.md"])
             .contains("--superseded-by")
@@ -486,11 +494,12 @@ fn uncited_reads_a_slugged_source_by_its_id() {
     let lone = f.source("lone.md", "# Lone\n", &["--title", "Nobody Cites Me"]);
     assert!(named.ends_with("-a-named-page"), "{named}");
     assert!(lone.ends_with("-nobody-cites-me"), "{lone}");
-    let bare_id = &bare["sources/".len().."sources/".len() + 19];
+    let bare_month = &bare[..bare.rfind('/').unwrap()];
+    let bare_id = &bare.rsplit('/').next().unwrap()[..19];
     f.write(
         "doks/cites.md",
         &format!(
-            "---\ntype: note\ntitle: Cites\ndescription: d.\nsources:\n  - {named}.md\n---\n\nAlso [it](/sources/{bare_id}.md).\n"
+            "---\ntype: note\ntitle: Cites\ndescription: d.\nsources:\n  - {named}.md\n---\n\nAlso [it](/{bare_month}/{bare_id}.md).\n"
         ),
     );
     let (_, json) = f.check(&["--json"]);

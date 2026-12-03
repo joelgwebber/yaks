@@ -1160,7 +1160,7 @@ pub fn exists(root: &Path, link: &Link) -> Option<bool> {
     // Placeholder syntax in prose (`[x]({id}/{name})`, `[a](path)`) is an
     // example, not a link: a destination is checked when it names a file
     // (has an extension) or sits in a namespace that holds directories and
-    // files without one (`/sources/<id>`, `/sessions/...`, and the wrong
+    // files without one (`/sources/YYYY/MM/<id>`, `/sessions/...`, and the wrong
     // `/doks/sources/<id>` spelling); any other extensionless path is prose.
     let checkable = |p: &str| {
         let ns = |s: &str| matches!(s, "sources" | "sessions" | "schemas");
@@ -1194,12 +1194,16 @@ pub fn exists(root: &Path, link: &Link) -> Option<bool> {
             Some(found)
         }
         Link::Attachment { name: path, .. } if path.contains(['{', '}', '<', '>']) => None,
-        Link::Farm { path, .. } => Some(
+        Link::Farm { path, rev, .. } => Some(
             root.join(&*crate::locate::farm_file_in(root, path))
                 .exists()
                 // A directory or file inside an archive (yaks-93ee).
                 || crate::locate::dir_of(root, link).is_some()
-                || crate::locate::member_of(root, link).is_some(),
+                || crate::locate::member_of(root, link).is_some()
+                // A pinned link names the path as it was at its revision (a
+                // file a migration has since moved, schema 12's flat sources):
+                // asked of git only when the path is not there now.
+                || rev.as_deref().is_some_and(|r| exists_at(root, path, r)),
         ),
         Link::Attachment { id, name, .. } => Some(
             crate::locate::dir_of(root, link).is_some()
@@ -1222,6 +1226,20 @@ pub fn exists(root: &Path, link: &Link) -> Option<bool> {
         | Link::Local(_)
         | Link::Yak { .. } => None,
     }
+}
+
+/// Whether `path` existed at `rev` in the git repository holding `root`
+/// (`git cat-file -e`, the farm-relative path as the pinned reader reads it).
+fn exists_at(root: &Path, path: &str, rev: &str) -> bool {
+    is_rev(rev)
+        && Command::new("git")
+            .arg("-C")
+            .arg(root)
+            .args(["cat-file", "-e", &format!("{rev}:./{path}")])
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .status()
+            .is_ok_and(|s| s.success())
 }
 
 /// The farm-relative path a link names, for matching incoming links to a
@@ -1539,7 +1557,7 @@ pub fn peek(link: &Link, bases: &Bases, context: u32) -> Result<Peek> {
             note_text(path, &text, &note_fragment(h).unwrap_or_default())?
         }
         Link::Farm { path, rev, anchor } => {
-            // `/sources/<id>` names a source: its file is `sources/<id>.md`.
+            // `/sources/YYYY/MM/<id>` names a source: its file is `sources/YYYY/MM/<id>.md`.
             let path = &*crate::locate::farm_file_in(bases.farm, path);
             let text = match rev {
                 // A farm path at a commit: the farm root is `.yaks/` in its
@@ -2393,18 +2411,30 @@ mod tests {
     fn exists_checks_directories_and_extensionless_paths_but_not_placeholders() {
         let root = std::env::temp_dir().join(format!("yaks-exists-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
-        std::fs::create_dir_all(root.join("sources/2026-11-03-81364278")).unwrap();
-        std::fs::write(root.join("sources/2026-11-03-81364278.md"), "x").unwrap();
-        std::fs::write(root.join("sources/2026-11-03-81364278/shot.png"), "x").unwrap();
+        std::fs::create_dir_all(root.join("sources/2026/11/2026-11-03-81364278")).unwrap();
+        std::fs::write(root.join("sources/2026/11/2026-11-03-81364278.md"), "x").unwrap();
+        std::fs::write(
+            root.join("sources/2026/11/2026-11-03-81364278/shot.png"),
+            "x",
+        )
+        .unwrap();
         std::fs::create_dir_all(root.join("doks")).unwrap();
         let check = |dest: &str| exists(&root, &parse(dest, From::Cli, yak));
-        // `/sources/<id>` is its `.md` file, `/sources/<id>/<file>` a file of
+        // `/sources/YYYY/MM/<id>` is its `.md` file, `/sources/YYYY/MM/<id>/<file>` a file of
         // its sibling directory; a wrong id or a wrong namespace is broken.
-        assert_eq!(check("/sources/2026-11-03-81364278"), Some(true));
-        assert_eq!(check("/sources/2026-11-03-81364278.md"), Some(true));
-        assert_eq!(check("/sources/2026-11-03-81364278/shot.png"), Some(true));
-        assert_eq!(check("/sources/2026-11-03-81364278/nope.png"), Some(false));
+        assert_eq!(check("/sources/2026/11/2026-11-03-81364278"), Some(true));
+        assert_eq!(check("/sources/2026/11/2026-11-03-81364278.md"), Some(true));
+        assert_eq!(
+            check("/sources/2026/11/2026-11-03-81364278/shot.png"),
+            Some(true)
+        );
+        assert_eq!(
+            check("/sources/2026/11/2026-11-03-81364278/nope.png"),
+            Some(false)
+        );
         assert_eq!(check("/sources/nope"), Some(false));
+        // The flat path of schemas 10 and 11 names nothing.
+        assert_eq!(check("/sources/2026-11-03-81364278.md"), Some(false));
         assert_eq!(check("/doks/sources/2026-11-03-81364278"), Some(false));
         assert_eq!(check("/doks/sessions/2026/11/x"), Some(false));
         // Prose placeholders and one bare word are examples, not links.

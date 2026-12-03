@@ -53,19 +53,19 @@ fn assert_names_real_root(root: &Path, stub_schema: &str) {
 
 #[test]
 fn a_stub_under_a_current_root_names_the_root() {
-    let root = farm_with_stub("plain", "11", "11");
-    assert_names_real_root(&root, "11");
+    let root = farm_with_stub("plain", "12", "12");
+    assert_names_real_root(&root, "12");
 }
 
 #[test]
 fn an_old_stub_under_a_current_root_gives_no_schema_advice() {
-    let root = farm_with_stub("old", "11", "9");
+    let root = farm_with_stub("old", "12", "9");
     assert_names_real_root(&root, "9");
 }
 
 #[test]
 fn the_root_itself_still_opens() {
-    let root = farm_with_stub("root", "11", "9");
+    let root = farm_with_stub("root", "12", "9");
     let out = list_with_yaks_dir(&root, &root);
     assert!(
         out.status.success(),
@@ -78,7 +78,7 @@ fn the_root_itself_still_opens() {
 #[test]
 fn a_real_old_farm_dir_is_still_a_migration_refusal() {
     // `.yaks/` holding a config.yaml is a pre-schema-9 farm, not a stub.
-    let root = farm_with_stub("realold", "11", "9");
+    let root = farm_with_stub("realold", "12", "9");
     std::fs::write(root.join(".yaks/config.yaml"), "herd: yak\n").unwrap();
     let out = list_with_yaks_dir(&root, &root.join(".yaks"));
     let err = String::from_utf8_lossy(&out.stderr);

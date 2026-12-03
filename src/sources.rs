@@ -2,14 +2,18 @@
 //! snapshots of material from outside the farm, written once and cited by
 //! doks and yaks.
 //!
-//! A source is one markdown file at `sources/<id>-<slug>.md`, plus, when
-//! there is something to keep beside its text, the directory of the same name
-//! without `.md` (the pattern a yak's and a dok's attachments follow): `<id>`
-//! is `<YYYY-MM-DD>-<first 8 hex of its sha256>` and is the source's
+//! A source is one markdown file at `sources/YYYY/MM/<id>-<slug>.md` (schema
+//! 12, yaks-adb5: filed by the month of its id, as session notes are), plus,
+//! when there is something to keep beside its text, the directory of the same
+//! name without `.md` (the pattern a yak's and a dok's attachments follow):
+//! `<id>` is `<YYYY-MM-DD>-<first 8 hex of its sha256>` and is the source's
 //! identity; `<slug>` is a readable suffix from its title (yaks-7729), so a
-//! tree listing says what each one is. A file may be just `sources/<id>.md`:
-//! every lookup by id accepts both (see [`dir_for`]), and nothing but the id
-//! is ever compared.
+//! tree listing says what each one is. A file may be just
+//! `sources/YYYY/MM/<id>.md`: every lookup by id accepts both (see
+//! [`dir_for`]), and nothing but the id is ever compared. The month
+//! directory is the id's own date ([`month_dir`]), so a source's path follows
+//! from its name. The flat `sources/<name>.md` of schemas 10 and 11 is read by
+//! `yaks migrate` only ([`crate::migrate12`]).
 //!
 //! - the frontmatter says what it is and where and when it came from (Hearth's
 //!   fields);
@@ -21,8 +25,10 @@
 //!   a JSON export, screenshots), named by `file:`, and for a directory source
 //!   the saved tree itself, so its relative links keep working.
 //!
-//! Everywhere below, a source's `dir` is that stem, `sources/<id>-<slug>`: the
-//! file is [`source_file`] of it, the directory is the stem itself.
+//! Everywhere below, a source's `dir` is that stem,
+//! `sources/YYYY/MM/<id>-<slug>`: the file is [`source_file`] of it, the
+//! directory is the stem itself, and its last segment is its name
+//! ([`name_of`]).
 //!
 //! Saving the same content again (same sha256, on any day, whatever the
 //! title) returns the existing source: dedup reads the `sha256:` in each
@@ -38,16 +44,63 @@ use std::path::{Path, PathBuf};
 /// The directory of sources at the farm root.
 pub const SOURCES_DIR: &str = "sources";
 
-/// The file of the source whose stem is `dir` (`sources/<name>` ->
-/// `sources/<name>.md`): its provenance and its text.
+/// The file of the source whose stem is `dir` (`sources/YYYY/MM/<name>` ->
+/// `sources/YYYY/MM/<name>.md`): its provenance and its text.
 pub fn source_file(dir: &str) -> String {
     format!("{dir}.md")
 }
 
-/// The stored link to the source whose stem is `dir`: `/sources/<name>.md`,
-/// from the farm root (schema 11). What `part_of:`, `superseded_by:` and a
-/// dok's `sources:` entries hold; readers also take the bare
-/// `sources/<name>.md` written before it ([`ref_path`]).
+/// The month directory a source named `name` (`<id>` or `<id>-<slug>`) is
+/// filed in: `sources/YYYY/MM`, from the date its id leads with. `None` for
+/// a name that does not start with a `YYYY-MM-DD-` date (never one yaks
+/// writes).
+pub fn month_dir(name: &str) -> Option<String> {
+    let b = name.as_bytes();
+    let dated = b.len() > 11
+        && b[..4].iter().all(u8::is_ascii_digit)
+        && b[4] == b'-'
+        && b[5..7].iter().all(u8::is_ascii_digit)
+        && b[7] == b'-'
+        && b[8..10].iter().all(u8::is_ascii_digit)
+        && b[10] == b'-';
+    dated.then(|| format!("{SOURCES_DIR}/{}/{}", &name[..4], &name[5..7]))
+}
+
+/// The stem of the source named `name`: `sources/YYYY/MM/<name>`
+/// ([`month_dir`]). `None` for an undated name.
+pub fn stem_for(name: &str) -> Option<String> {
+    month_dir(name).map(|m| format!("{m}/{name}"))
+}
+
+/// A source's name, the last segment of its stem (`sources/2026/11/<name>`
+/// -> `<name>`): what [`id_of`] reads.
+pub fn name_of(dir: &str) -> &str {
+    dir.rsplit('/').next().unwrap_or(dir)
+}
+
+/// The name in a farm path of a source's file or of its stem,
+/// `sources/YYYY/MM/<name>[.md]`, with the rest of the path after it (`/`
+/// and what follows, or empty): `None` for any other path, the flat paths of
+/// schemas 10 and 11 included. Lexical: whether the source exists is not
+/// asked. The month must be the name's own ([`month_dir`]).
+pub fn split_path(rel: &str) -> Option<(&str, &str)> {
+    let rest = rel.strip_prefix("sources/")?;
+    let (y, rest) = rest.split_once('/')?;
+    let (m, rest) = rest.split_once('/')?;
+    let (name, tail) = match rest.find('/') {
+        Some(i) => (&rest[..i], &rest[i..]),
+        None => (rest, ""),
+    };
+    let bare = name.strip_suffix(".md").unwrap_or(name);
+    let want = month_dir(bare)?;
+    (want == format!("{SOURCES_DIR}/{y}/{m}")).then_some((name, tail))
+}
+
+/// The stored link to the source whose stem is `dir`:
+/// `/sources/YYYY/MM/<name>.md`, from the farm root, the path a markdown host
+/// follows (schema 12). What `part_of:`, `superseded_by:` and a dok's
+/// `sources:` entries hold; readers also take it without the leading `/`
+/// ([`ref_path`]).
 pub fn source_link(dir: &str) -> String {
     format!("/{}", source_file(dir))
 }
@@ -75,7 +128,7 @@ pub struct Request {
     /// The web page this file is a copy of (the resource then is the URL;
     /// the file is recorded as `local_copy`).
     pub url: Option<String>,
-    /// `sources/<id>.md` of the source this one is a part of (a
+    /// `sources/YYYY/MM/<id>.md` of the source this one is a part of (a
     /// screenshot of a page).
     pub part_of: Option<String>,
     /// A file on this machine holding the text of `path` as the saver
@@ -183,43 +236,90 @@ pub fn title_slug(title: &str) -> String {
     out
 }
 
-/// A new source's stem under the farm: `sources/<id>-<slug>`.
+/// A new source's stem under the farm: `sources/YYYY/MM/<id>-<slug>`.
 fn slugged_dir(id: &str, title: &str) -> String {
-    format!("{SOURCES_DIR}/{id}-{}", title_slug(title))
+    let name = format!("{id}-{}", title_slug(title));
+    stem_for(&name).unwrap_or_else(|| format!("{SOURCES_DIR}/{name}"))
 }
 
-/// The stems (file name without `.md`) of every source file under
-/// `sources/`, sorted. A directory there is a source's sibling directory, not
-/// a source.
-fn stems(root: &Path) -> Vec<String> {
-    let mut names: Vec<String> = std::fs::read_dir(root.join(SOURCES_DIR))
+/// The names (file name without `.md`, a sibling directory's name as it is)
+/// of the entries of one directory, not starting with `.`.
+fn entry_names(dir: &Path, files_only: bool) -> Vec<String> {
+    std::fs::read_dir(dir)
         .into_iter()
         .flatten()
         .flatten()
-        .filter(|e| e.path().is_file())
+        .filter(|e| !files_only || e.path().is_file())
         .filter_map(|e| {
-            e.file_name()
-                .to_str()
-                .and_then(|n| n.strip_suffix(".md"))
-                .filter(|n| !n.is_empty() && !n.starts_with('.'))
-                .map(String::from)
+            let n = e.file_name().to_str()?.to_string();
+            let n = match n.strip_suffix(".md") {
+                Some(s) => s.to_string(),
+                None if files_only => return None,
+                None => n,
+            };
+            (!n.is_empty() && !n.starts_with('.')).then_some(n)
+        })
+        .collect()
+}
+
+/// The month directories under `sources/` (`sources/YYYY/MM`, four and two
+/// digits), sorted.
+fn month_dirs(root: &Path) -> Vec<String> {
+    let digits = |s: &str, n: usize| s.len() == n && s.bytes().all(|b| b.is_ascii_digit());
+    let subdirs = |p: &Path| -> Vec<String> {
+        std::fs::read_dir(p)
+            .into_iter()
+            .flatten()
+            .flatten()
+            .filter(|e| e.path().is_dir())
+            .filter_map(|e| e.file_name().to_str().map(String::from))
+            .collect()
+    };
+    let mut out = Vec::new();
+    for y in subdirs(&root.join(SOURCES_DIR)) {
+        if !digits(&y, 4) {
+            continue;
+        }
+        for m in subdirs(&root.join(SOURCES_DIR).join(&y)) {
+            if digits(&m, 2) {
+                out.push(format!("{SOURCES_DIR}/{y}/{m}"));
+            }
+        }
+    }
+    out.sort();
+    out
+}
+
+/// The stems (`sources/YYYY/MM/<name>`) of every source file, sorted (so by
+/// date: the id leads the name). A file sits in the month its name says
+/// ([`stem_for`]); one in another directory is not a source of this layout.
+/// A directory there is a source's sibling directory, not a source.
+fn stems(root: &Path) -> Vec<String> {
+    let mut out: Vec<String> = month_dirs(root)
+        .into_iter()
+        .flat_map(|m| {
+            entry_names(&root.join(&m), true)
+                .into_iter()
+                .filter(|n| month_dir(n).as_deref() == Some(m.as_str()))
+                .map(|n| format!("{m}/{n}"))
+                .collect::<Vec<_>>()
         })
         .collect();
-    names.sort();
-    names
+    out.sort();
+    out
 }
 
-/// The names of every source under `sources/` that carries this id (`<id>`
-/// itself and `<id>-<slug>`, as stems), sorted, and of any directory of that
-/// id left without its file (so a new save never writes into it). More than
-/// one means two branches saved the same source under different titles.
+/// The names of every source that carries this id (`<id>` itself and
+/// `<id>-<slug>`, as stems), in the month directory the id names, sorted,
+/// and of any directory of that id left without its file (so a new save
+/// never writes into it). More than one means two branches saved the same
+/// source under different titles.
 fn names_with_id(root: &Path, id: &str) -> Vec<String> {
-    let mut names: Vec<String> = std::fs::read_dir(root.join(SOURCES_DIR))
+    let Some(month) = month_dir(id) else {
+        return Vec::new();
+    };
+    let mut names: Vec<String> = entry_names(&root.join(month), false)
         .into_iter()
-        .flatten()
-        .flatten()
-        .filter_map(|e| e.file_name().to_str().map(String::from))
-        .map(|n| n.strip_suffix(".md").map(String::from).unwrap_or(n))
         .filter(|n| id_of(n) == id)
         .collect();
     names.sort();
@@ -227,30 +327,34 @@ fn names_with_id(root: &Path, id: &str) -> Vec<String> {
     names
 }
 
-/// Every farm-relative source stem (`sources/<name>`, with a
-/// `sources/<name>.md`) that `id` names: the source called exactly `id` when
-/// there is one (an unslugged name, or any name given in full), else, when
-/// `id` is a source id, every `sources/<id>-<slug>`.
+/// Every farm-relative source stem (`sources/YYYY/MM/<name>`, with its
+/// `.md`) that `id` names: the source called exactly `id` when there is one
+/// (an unslugged name, or any name given in full), else, when `id` is a
+/// source id, every `<id>-<slug>` of its month.
 fn dirs_named(root: &Path, id: &str) -> Vec<String> {
-    let is_source = |name: &str| root.join(SOURCES_DIR).join(format!("{name}.md")).is_file();
+    let is_source = |stem: &str| root.join(source_file(stem)).is_file();
     let id = id.strip_suffix(".md").unwrap_or(id);
     if id.is_empty() || id.contains('/') || id.starts_with('.') {
         return Vec::new();
     }
-    if is_source(id) {
-        return vec![format!("{SOURCES_DIR}/{id}")];
+    let Some(month) = month_dir(id) else {
+        return Vec::new();
+    };
+    let exact = format!("{month}/{id}");
+    if is_source(&exact) {
+        return vec![exact];
     }
     if !is_id(id) {
         return Vec::new();
     }
     names_with_id(root, id)
         .into_iter()
-        .filter(|n| is_source(n))
-        .map(|n| format!("{SOURCES_DIR}/{n}"))
+        .map(|n| format!("{month}/{n}"))
+        .filter(|s| is_source(s))
         .collect()
 }
 
-/// The farm-relative stem (`sources/<name>`) of the source `id` names, where
+/// The farm-relative stem (`sources/YYYY/MM/<name>`) of the source `id` names, where
 /// `id` is a name as written (`<id>-<slug>`, a bare `<id>`, either with
 /// `.md`) or the bare id `<date>-<sha8>` of a slugged one. A wrong slug does
 /// not resolve: a link the web would not follow is not one yaks follows.
@@ -321,7 +425,9 @@ pub fn plan_slugs(root: &Path) -> Vec<(String, String)> {
                 .get("title")
                 .and_then(|v| v.as_str().map(String::from))
                 .unwrap_or_default();
-            let new = slugged_dir(s.id(), &title);
+            // Flat, as the schema-9 stage that renames them reads them:
+            // schema 12 files them by month after.
+            let new = format!("{SOURCES_DIR}/{}-{}", s.id(), title_slug(&title));
             (s.dir, new)
         })
         .collect();
@@ -484,11 +590,10 @@ fn is_text_name(name: &str) -> bool {
     )
 }
 
-/// Whether farm path `rel` is a source's file, `sources/<name>.md` (not a
-/// file in a source's sibling directory).
+/// Whether farm path `rel` is a source's file, `sources/YYYY/MM/<name>.md`
+/// in the month its name says (not a file in a source's sibling directory).
 pub fn is_source_path(rel: &str) -> bool {
-    rel.strip_prefix("sources/")
-        .is_some_and(|n| n.ends_with(".md") && !n.contains('/') && !n.starts_with('.'))
+    split_path(rel).is_some_and(|(n, tail)| tail.is_empty() && n.ends_with(".md"))
 }
 
 /// Whether the file at `p` reads as text by its name (what `yaks find`
@@ -564,16 +669,13 @@ fn safe_name(name: &str) -> String {
 /// any day. Its file's frontmatter says: a refreshed source keeps its id, so
 /// the id's `-<sha8>` suffix is only the hash it was first saved with.
 pub fn find(root: &Path, sha: &str) -> Option<String> {
-    let dir = root.join(SOURCES_DIR);
-    stems(root)
-        .into_iter()
-        .find(|n| {
-            std::fs::read_to_string(dir.join(format!("{n}.md"))).is_ok_and(|t| {
-                let p = crate::doks::Dok::parse(&format!("{SOURCES_DIR}/{n}.md"), &t);
-                p.str_field("sha256").as_deref() == Some(sha)
-            })
+    stems(root).into_iter().find(|s| {
+        let file = source_file(s);
+        std::fs::read_to_string(root.join(&file)).is_ok_and(|t| {
+            let p = crate::doks::Dok::parse(&file, &t);
+            p.str_field("sha256").as_deref() == Some(sha)
         })
-        .map(|n| format!("{SOURCES_DIR}/{n}"))
+    })
 }
 
 pub(crate) fn host() -> String {
@@ -626,7 +728,7 @@ impl Report {
         let Some((kept, given)) = &self.kept_title else {
             return String::new();
         };
-        let id = id_of(dir.strip_prefix("sources/").unwrap_or(dir));
+        let id = id_of(name_of(dir));
         format!(
             " (kept the title {kept:?}; --title {given:?} ignored: `yaks source set {id} --title ...` changes it)"
         )
@@ -704,7 +806,9 @@ fn add_report_on(root: &Path, req: &Request, today: &str) -> Result<(Saved, Repo
             let p = crate::doks::normalize(p);
             let found = crate::locate::farm_file_in(root, &p).into_owned();
             if !root.join(&found).is_file() {
-                bail!("--part-of {p}: no such file in the farm (give a source's sources/<id>.md)");
+                bail!(
+                    "--part-of {p}: no such file in the farm (give a source's sources/YYYY/MM/<id>.md)"
+                );
             }
             Some(format!("/{found}"))
         }
@@ -856,8 +960,9 @@ fn add_report_on(root: &Path, req: &Request, today: &str) -> Result<(Saved, Repo
             // on one day, or the first bytes of a source since refreshed) is
             // not this source: writing here would overwrite it.
             if let Some(other) = names_with_id(root, &id).first() {
+                let other = stem_for(other).unwrap_or_else(|| other.clone());
                 bail!(
-                    "{SOURCES_DIR}/{other} already has the id {id} but other content (this file's sha256 is {sha}): \
+                    "{other} already has the id {id} but other content (this file's sha256 is {sha}): \
                      not saved, it would overwrite that source. Save it again on another day, or `yaks source mark` the old one and move it"
                 );
             }
@@ -870,7 +975,9 @@ fn add_report_on(root: &Path, req: &Request, today: &str) -> Result<(Saved, Repo
     if prior.is_some() && dir.is_dir() {
         std::fs::remove_dir_all(&dir)?;
     }
-    std::fs::create_dir_all(root.join(SOURCES_DIR))?;
+    if let Some(parent) = dir.parent() {
+        std::fs::create_dir_all(parent)?;
+    }
     if keep {
         for (n, data) in &files {
             let target = dir.join(n);
@@ -1030,7 +1137,8 @@ fn fenced(name: &str, text: &str) -> String {
 /// One saved source, for listing.
 #[derive(Debug, Clone)]
 pub struct Source {
-    /// `sources/<id>` or `sources/<id>-<slug>`: the directory as it is named.
+    /// `sources/YYYY/MM/<id>` or `sources/YYYY/MM/<id>-<slug>`: the stem as
+    /// it is named.
     pub dir: String,
     pub title: String,
     pub media_type: String,
@@ -1042,7 +1150,7 @@ impl Source {
     /// The source's id, `<date>-<sha8>`, whether or not its directory has a
     /// slug.
     pub fn id(&self) -> &str {
-        id_of(self.dir.strip_prefix("sources/").unwrap_or(&self.dir))
+        id_of(name_of(&self.dir))
     }
 }
 
@@ -1075,10 +1183,28 @@ fn read_source(dir: String, path_for_parse: &str, text: &str) -> Source {
 /// The title is the one in its file, which a refresh may have changed since
 /// it was named.
 pub fn list(root: &Path) -> Vec<Source> {
-    stems(root)
+    read_stems(root, stems(root))
+}
+
+/// The sources of a farm still in the flat layout of schemas 10 and 11
+/// (`sources/<name>.md`), for `yaks migrate` only: the schema-11 stage reads
+/// their frontmatter before the schema-12 move files them by month.
+pub(crate) fn flat_list(root: &Path) -> Vec<Source> {
+    let mut names = entry_names(&root.join(SOURCES_DIR), true);
+    names.sort();
+    read_stems(
+        root,
+        names
+            .into_iter()
+            .map(|n| format!("{SOURCES_DIR}/{n}"))
+            .collect(),
+    )
+}
+
+fn read_stems(root: &Path, stems: Vec<String>) -> Vec<Source> {
+    stems
         .into_iter()
-        .filter_map(|n| {
-            let dir = format!("{SOURCES_DIR}/{n}");
+        .filter_map(|dir| {
             let file = source_file(&dir);
             let text = std::fs::read_to_string(root.join(&file)).ok()?;
             Some(read_source(dir, &file, &text))
@@ -1220,9 +1346,8 @@ pub fn list_rows(root: &Path, all: &[Source]) -> Vec<String> {
             tags.push(format!("[kept uncited: {why}]"));
         }
         if let Some(by) = mark("superseded_by") {
-            let by = ref_path(&by)
-                .strip_prefix("sources/")
-                .map(|b| id_of(b.strip_suffix(".md").unwrap_or(b)).to_string())
+            let by = split_path(ref_path(&by))
+                .map(|(b, _)| id_of(b.strip_suffix(".md").unwrap_or(b)).to_string())
                 .unwrap_or(by);
             tags.push(format!("[superseded by {by}]"));
         }
@@ -1260,23 +1385,31 @@ pub fn list_rows(root: &Path, all: &[Source]) -> Vec<String> {
 pub enum Mark {
     /// Kept on purpose: `uncited: <why>`.
     Uncited(String),
-    /// Replaced by another source: `superseded_by: sources/<id>.md`.
+    /// Replaced by another source: `superseded_by: /sources/YYYY/MM/<id>.md`.
     SupersededBy(String),
     /// Remove either mark.
     Clear,
 }
 
-/// The farm-relative stem (`sources/<name>`) that `given` names: an id, with
-/// or without its slug, `sources/<id>` or `sources/<id>.md`, with or without
-/// a leading `/`. Refuses one that is not a saved source.
+/// The farm-relative stem (`sources/YYYY/MM/<name>`) that `given` names: an
+/// id, with or without its slug, or the source's path
+/// `sources/YYYY/MM/<name>[.md]`, with or without a leading `/`. Refuses one
+/// that is not a saved source.
 pub(crate) fn resolve_dir(root: &Path, given: &str) -> Result<String> {
     let rel = crate::doks::normalize(given);
-    let id = rel.strip_prefix("sources/").unwrap_or(&rel);
-    let id = id.trim_end_matches('/');
+    let rel = rel.trim_end_matches('/');
+    let id = if rel.starts_with("sources/") {
+        match split_path(rel) {
+            Some((n, "")) => n,
+            _ => "",
+        }
+    } else {
+        rel
+    };
     let id = id.strip_suffix(".md").unwrap_or(id);
     if id.is_empty() || id.contains('/') || id.starts_with('.') {
         bail!(
-            "{given}: not a source (give its id or `sources/<id>.md`; `yaks source list` shows them)"
+            "{given}: not a source (give its id or `sources/YYYY/MM/<id>.md`; `yaks source list` shows them)"
         );
     }
     let mut found = dirs_named(root, id);
@@ -1361,8 +1494,8 @@ mod tests {
         };
         // The default title is the file name, so that is the slug.
         assert!(
-            dir.starts_with("sources/")
-                && is_id(&dir["sources/".len().."sources/".len() + ID_LEN])
+            stem_for(name_of(&dir)).as_deref() == Some(dir.as_str())
+                && is_id(&name_of(&dir)[..ID_LEN])
                 && dir.ends_with("-notesmd"),
             "{dir}"
         );
@@ -2132,8 +2265,15 @@ mod tests {
         }
     }
 
+    /// Every entry of every month directory of `sources/`: the sources'
+    /// files and directories, by name.
     fn source_dirs(root: &Path) -> Vec<String> {
-        files_in(&root.join(SOURCES_DIR))
+        let mut v: Vec<String> = month_dirs(root)
+            .iter()
+            .flat_map(|m| files_in(&root.join(m)))
+            .collect();
+        v.sort();
+        v
     }
 
     #[test]
@@ -2160,7 +2300,7 @@ mod tests {
         let Saved::New(dir) = add(&root, &titled(&f, "A Living Page")).unwrap() else {
             panic!()
         };
-        let name = dir.strip_prefix("sources/").unwrap();
+        let name = name_of(&dir);
         assert!(is_id(id_of(name)), "{name}");
         assert_eq!(id_of(name), &name[..ID_LEN]);
         assert!(name.ends_with("-a-living-page"), "{name}");
@@ -2215,7 +2355,7 @@ mod tests {
         assert_eq!(source_dirs(&root).len(), 1, "no second directory");
         assert_eq!(
             source_dirs(&root)[0],
-            source_file(dir.strip_prefix("sources/").unwrap()),
+            source_file(name_of(&dir)),
             "no rename"
         );
         assert_eq!(
@@ -2252,7 +2392,7 @@ mod tests {
             report.kept_title,
             Some(("Wrong title".to_string(), "Right title".to_string()))
         );
-        let id = id_of(dir.strip_prefix("sources/").unwrap());
+        let id = id_of(name_of(&dir));
         assert_eq!(
             report.title_note(&dir),
             format!(
@@ -2340,7 +2480,7 @@ mod tests {
         assert!(before.contains("yaks extracts no text"), "{before}");
         let sha = crate::doks::Dok::parse("x", &before).str_field("sha256");
 
-        let id = id_of(dir.trim_start_matches("sources/"));
+        let id = id_of(name_of(&dir));
         let how = SetFields {
             text: Some("Dear Joel,\n\nThe OCR'd text.".into()),
             actor: "ocr-bot".into(),
@@ -2432,10 +2572,7 @@ mod tests {
         assert!(!rows[at].contains("└ "));
         assert!(!row(&cited).contains('['), "cited: no marker");
         assert!(
-            row(&old).ends_with(&format!(
-                "[superseded by {}]",
-                id_of(lone.strip_prefix("sources/").unwrap())
-            )),
+            row(&old).ends_with(&format!("[superseded by {}]", id_of(name_of(&lone)))),
             "{rows:#?}"
         );
         assert!(
@@ -2463,7 +2600,7 @@ mod tests {
         let Saved::New(dir) = add_on(&root, &titled(&f, "T"), "2026-01-01").unwrap() else {
             panic!()
         };
-        assert!(dir.starts_with("sources/2026-01-01-"), "{dir}");
+        assert!(dir.starts_with("sources/2026/01/2026-01-01-"), "{dir}");
         assert_eq!(
             add_on(&root, &titled(&f, "Another title"), "2026-03-09").unwrap(),
             Saved::Already(dir),
@@ -2475,7 +2612,7 @@ mod tests {
         let Saved::New(new) = add_on(&root, &titled(&f, "T"), "2026-03-09").unwrap() else {
             panic!()
         };
-        assert!(new.starts_with("sources/2026-03-09-"), "{new}");
+        assert!(new.starts_with("sources/2026/03/2026-03-09-"), "{new}");
         assert_eq!(source_dirs(&root).len(), 2);
         let _ = std::fs::remove_dir_all(&base);
     }
@@ -2505,8 +2642,9 @@ mod tests {
         let (base, root, f) = farm_with("collide", "new bytes\n");
         let sha = sha_hex(b"new bytes\n");
         let id = format!("2026-02-02-{}", &sha[..8]);
-        let old = root.join(SOURCES_DIR).join(format!("{id}-old-title"));
-        let old_file = root.join(SOURCES_DIR).join(format!("{id}-old-title.md"));
+        let month = root.join("sources/2026/02");
+        let old = month.join(format!("{id}-old-title"));
+        let old_file = month.join(format!("{id}-old-title.md"));
         std::fs::create_dir_all(&old).unwrap();
         let other = format!("{}{}", &sha[..8], "0".repeat(56));
         let note = format!(
@@ -2534,8 +2672,8 @@ mod tests {
             "the old source is untouched"
         );
         // Nor does the unslugged spelling of the old source go unseen.
-        std::fs::rename(&old, root.join(SOURCES_DIR).join(&id)).unwrap();
-        std::fs::rename(&old_file, root.join(SOURCES_DIR).join(format!("{id}.md"))).unwrap();
+        std::fs::rename(&old, month.join(&id)).unwrap();
+        std::fs::rename(&old_file, month.join(format!("{id}.md"))).unwrap();
         assert!(
             add_on(&root, &titled(&f, "New title"), "2026-02-02").is_err(),
             "an unslugged `<id>` source collides too"
@@ -2588,7 +2726,7 @@ mod tests {
         assert_eq!(source_dirs(&root).len(), 1, "no second source, no rename");
         assert_eq!(
             source_dirs(&root)[0],
-            source_file(dir.strip_prefix("sources/").unwrap()),
+            source_file(name_of(&dir)),
             "the slug stays"
         );
         let all = list(&root);
@@ -2596,7 +2734,7 @@ mod tests {
             all[0].title, "A new title",
             "the source file has the current title"
         );
-        assert_eq!(all[0].id(), id_of(dir.strip_prefix("sources/").unwrap()));
+        assert_eq!(all[0].id(), id_of(name_of(&dir)));
         let _ = std::fs::remove_dir_all(&base);
     }
 
@@ -2606,7 +2744,7 @@ mod tests {
         let Saved::New(dir) = add(&root, &titled(&f, "Readable name")).unwrap() else {
             panic!()
         };
-        let name = dir.strip_prefix("sources/").unwrap().to_string();
+        let name = name_of(&dir).to_string();
         let id = id_of(&name).to_string();
         (base, root, id, name)
     }
@@ -2615,13 +2753,15 @@ mod tests {
     fn a_bare_id_finds_a_slugged_directory() {
         let (base, root, id, name) = slugged_farm("lookup1");
         assert_ne!(id, name);
-        let want = format!("sources/{name}");
+        let want = stem_for(&name).unwrap();
+        let month = month_dir(&name).unwrap();
         assert_eq!(dir_for(&root, &id), Some(want.clone()));
-        // `source mark` by the bare id, `sources/<id>` and `sources/<id>.md`.
+        // `source mark` by the bare id, and its dated path with or without
+        // `.md`.
         for given in [
             id.clone(),
-            format!("sources/{id}"),
-            format!("/sources/{id}.md"),
+            format!("{month}/{id}"),
+            format!("/{month}/{id}.md"),
         ] {
             let (dir, _) = mark(&root, &given, &Mark::Uncited("kept".into())).unwrap();
             assert_eq!(dir, want, "{given}");
@@ -2635,7 +2775,7 @@ mod tests {
         mark(
             &root,
             &id,
-            &Mark::SupersededBy(id_of(&newer["sources/".len()..]).into()),
+            &Mark::SupersededBy(id_of(name_of(&newer)).into()),
         )
         .unwrap();
         let note = std::fs::read_to_string(root.join(source_file(&want))).unwrap();
@@ -2645,19 +2785,17 @@ mod tests {
         );
         assert!(dir_for(&root, "2026-01-01-00000000").is_none());
         assert!(mark(&root, "nope", &Mark::Clear).is_err());
+        // The flat path of schemas 10 and 11 names nothing.
+        assert!(mark(&root, &format!("sources/{id}.md"), &Mark::Clear).is_err());
         let _ = std::fs::remove_dir_all(&base);
     }
 
     #[test]
     fn the_id_with_its_slug_finds_it_and_a_wrong_slug_does_not() {
         let (base, root, id, name) = slugged_farm("lookup2");
-        let want = format!("sources/{name}");
+        let want = stem_for(&name).unwrap();
         assert_eq!(dir_for(&root, &name), Some(want.clone()));
-        for given in [
-            name.clone(),
-            format!("sources/{name}"),
-            format!("sources/{name}.md"),
-        ] {
+        for given in [name.clone(), want.clone(), format!("{want}.md")] {
             let (dir, _) = mark(&root, &given, &Mark::Clear).unwrap();
             assert_eq!(dir, want, "{given}");
         }
@@ -2674,18 +2812,13 @@ mod tests {
         let Saved::New(dir) = add(&root, &titled(&f, "T")).unwrap() else {
             panic!()
         };
-        let id = id_of(&dir["sources/".len()..]).to_string();
-        std::fs::rename(
-            root.join(source_file(&dir)),
-            root.join(source_file(&format!("sources/{id}"))),
-        )
-        .unwrap();
-        assert_eq!(dir_for(&root, &id), Some(format!("sources/{id}")));
+        let id = id_of(name_of(&dir)).to_string();
+        let bare = stem_for(&id).unwrap();
+        std::fs::rename(root.join(source_file(&dir)), root.join(source_file(&bare))).unwrap();
+        assert_eq!(dir_for(&root, &id), Some(bare.clone()));
         assert_eq!(list(&root)[0].id(), id);
         assert!(mark(&root, &id, &Mark::Clear).is_ok());
-        assert!(
-            matches!(add(&root, &titled(&f, "U")).unwrap(), Saved::Already(d) if d == format!("sources/{id}"))
-        );
+        assert!(matches!(add(&root, &titled(&f, "U")).unwrap(), Saved::Already(d) if d == bare));
         let _ = std::fs::remove_dir_all(&base);
     }
 
@@ -2697,7 +2830,7 @@ mod tests {
         let Saved::New(dir) = add(
             &root,
             &Request {
-                part_of: Some(format!("sources/{id}.md")),
+                part_of: Some(format!("{}/{id}.md", month_dir(&id).unwrap())),
                 ..titled(&g, "Shot")
             },
         )
@@ -2706,7 +2839,7 @@ mod tests {
         };
         let note = std::fs::read_to_string(root.join(source_file(&dir))).unwrap();
         assert!(
-            note.contains(&format!("part_of: /sources/{name}.md")),
+            note.contains(&format!("part_of: /{}.md", stem_for(&name).unwrap())),
             "{note}"
         );
         let _ = std::fs::remove_dir_all(&base);
@@ -2715,17 +2848,21 @@ mod tests {
     #[test]
     fn farm_paths_by_the_bare_id_resolve_through_the_slug() {
         let (base, root, id, name) = slugged_farm("farmfile");
-        let real = format!("sources/{name}.md");
+        let stem = stem_for(&name).unwrap();
+        let m = month_dir(&name).unwrap();
+        let real = format!("{stem}.md");
         let f = |p: &str| crate::locate::farm_file_in(&root, p).into_owned();
-        assert_eq!(f(&format!("sources/{id}")), real);
-        assert_eq!(f(&format!("sources/{id}.md")), real);
+        assert_eq!(f(&format!("{m}/{id}")), real);
+        assert_eq!(f(&format!("{m}/{id}.md")), real);
+        assert_eq!(f(&format!("{m}/{id}/a.md")), format!("{stem}/a.md"));
+        assert_eq!(f(&stem), real);
+        assert_eq!(f(&real), real);
         assert_eq!(
-            f(&format!("sources/{id}/a.md")),
-            format!("sources/{name}/a.md")
+            f("sources/2026/01/2026-01-01-00000000"),
+            "sources/2026/01/2026-01-01-00000000.md"
         );
-        assert_eq!(f(&format!("sources/{name}")), real);
-        assert_eq!(f(&format!("sources/{name}.md")), real);
-        assert_eq!(f("sources/nope"), "sources/nope.md");
+        // The flat path of schemas 10 and 11 does not resolve.
+        assert_eq!(f(&format!("sources/{id}.md")), format!("sources/{id}.md"));
         assert_eq!(f("doks/x.md"), "doks/x.md");
         // The link layer: exists and peek.
         let link = |p: &str| crate::links::Link::Farm {
@@ -2734,15 +2871,15 @@ mod tests {
             anchor: None,
         };
         assert_eq!(
-            crate::links::exists(&root, &link(&format!("sources/{id}"))),
+            crate::links::exists(&root, &link(&format!("{m}/{id}"))),
             Some(true)
         );
         assert_eq!(
-            crate::links::exists(&root, &link("sources/2026-01-01-00000000")),
+            crate::links::exists(&root, &link("sources/2026/01/2026-01-01-00000000")),
             Some(false)
         );
         let peek = crate::links::peek(
-            &link(&format!("sources/{id}")),
+            &link(&format!("{m}/{id}")),
             &crate::links::Bases {
                 farm: &root,
                 code: None,
@@ -2835,20 +2972,18 @@ mod tests {
     fn a_duplicated_id_resolves_by_the_exact_name_only() {
         let base = tmp("dupnew");
         let root = base.join("farm");
-        std::fs::create_dir_all(root.join(SOURCES_DIR)).unwrap();
+        std::fs::create_dir_all(root.join("sources/2026/01")).unwrap();
         for name in ["2026-01-01-aaaaaaaa", "2026-01-01-aaaaaaaa-new-name"] {
             std::fs::write(
-                root.join(SOURCES_DIR).join(format!("{name}.md")),
+                root.join(format!("sources/2026/01/{name}.md")),
                 format!("---\ntype: source\ntitle: {name}\n---\n\nx\n"),
             )
             .unwrap();
         }
         assert_eq!(
-            duplicate_ids(&root),
-            [vec![
-                "sources/2026-01-01-aaaaaaaa".to_string(),
-                "sources/2026-01-01-aaaaaaaa-new-name".to_string()
-            ]]
+            dirs_named(&root, "2026-01-01-aaaaaaaa"),
+            ["sources/2026/01/2026-01-01-aaaaaaaa"],
+            "the exact name is the one it names"
         );
         assert!(
             mark(&root, "2026-01-01-aaaaaaaa", &Mark::Clear).is_ok(),

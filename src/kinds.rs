@@ -173,10 +173,10 @@ pub static SESSION: Kind = Kind {
     ],
 };
 
-/// A source: `sources/<id>-<slug>.md`, material from outside the farm.
+/// A source: `sources/YYYY/MM/<id>-<slug>.md`, material from outside the farm.
 pub static SOURCE: Kind = Kind {
     name: "source",
-    path_rule: "sources/<date>-<sha8>-<slug>.md",
+    path_rule: "sources/YYYY/MM/<date>-<sha8>-<slug>.md",
     identity: "<date>-<sha8>, the content's hash",
     caps: &[Cap::Provenance],
     own_fields: &[
@@ -369,8 +369,15 @@ mod tests {
         assert_eq!(of_path("doks/a.md", None), Some(&DOK));
         assert_eq!(of_path("sessions/2026/11/x.md", None), Some(&SESSION));
         assert_eq!(
-            of_path("sources/2026-11-03-81364278.md", None),
+            of_path("sources/2026/11/2026-11-03-81364278.md", None),
             Some(&SOURCE)
+        );
+        // The flat path before schema 12, or a month that is not the
+        // name's, is no source.
+        assert_eq!(of_path("sources/2026-11-03-81364278.md", None), None);
+        assert_eq!(
+            of_path("sources/2026/10/2026-11-03-81364278.md", None),
+            None
         );
         let rel = Dok::parse("doks/releases/v1.md", "---\ntype: release\n---\n");
         assert_eq!(of_path(&rel.path, Some(&rel)), Some(&RELEASE));

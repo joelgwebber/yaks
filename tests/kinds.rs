@@ -121,7 +121,7 @@ fn schemas_apply_to_session_notes_and_sources() {
         "---\ntype: session-review\ntitle: S\ngood: lots\n---\n\n## Summary\n\nx\n",
     );
     f.write(
-        "sources/2026-11-01-aaaaaaaa.md",
+        "sources/2026/11/2026-11-01-aaaaaaaa.md",
         "---\ntype: source\ntitle: T\nsize: big\nmedia_type: text/plain\n---\n\nText.\n",
     );
     let (_, out, _) = f.cmd(&["doctor"]);
@@ -131,7 +131,7 @@ fn schemas_apply_to_session_notes_and_sources() {
     );
     assert!(out.contains("good: expected a number"), "{out}");
     assert!(
-        out.contains("sources/2026-11-01-aaaaaaaa.md: size: expected a number"),
+        out.contains("sources/2026/11/2026-11-01-aaaaaaaa.md: size: expected a number"),
         "{out}"
     );
     // The kind's own fields (`media_type`, `day`, ...) need no listing.

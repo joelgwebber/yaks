@@ -317,7 +317,7 @@ pub fn check(schema: &Schema, fields: &Fields, extra_ok: &[&str]) -> Vec<String>
 
 /// Warnings for the `link` fields of `schema` in `fields` (schema 11, design
 /// section 5): each value must be a link that resolves in the farm at
-/// `root`: a yak id, a farm path (`/doks/x.md`, `/sources/<id>.md`), a yak's
+/// `root`: a yak id, a farm path (`/doks/x.md`, `/sources/YYYY/MM/<id>.md`), a yak's
 /// attachment, a URL or a `code:`/`commit:` link (those two are not checked
 /// further, as `doctor` does not). Advisory, like every schema check. A list
 /// of links (`kind: link` on a list value) has each item checked.

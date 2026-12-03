@@ -421,7 +421,7 @@ fn the_tuis_all_list_is_in_the_order_of_list_sort_modified() {
     );
     commit_at(&f, "2026-04-01T00:00:00+0000");
     f.put(
-        "sources/2026-05-01-x.md",
+        "sources/2026/05/2026-05-01-x.md",
         "---\ntype: source\ntitle: Echo source\n---\n\nfox.\n",
     );
     commit_at(&f, "2026-05-01T00:00:00+0000");

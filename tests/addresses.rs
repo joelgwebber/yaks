@@ -21,8 +21,8 @@ struct Farm {
 }
 
 const SESSION: &str = "sessions/2026/11/tester-2026-11-27-1200-s.md";
-const SOURCE: &str = "sources/2026-11-27-abcd1234-s.md";
-const SOURCE_ID: &str = "sources/2026-11-27-abcd1234";
+const SOURCE: &str = "sources/2026/11/2026-11-27-abcd1234-s.md";
+const SOURCE_ID: &str = "sources/2026/11/2026-11-27-abcd1234";
 
 impl Farm {
     fn new(tag: &str) -> Farm {

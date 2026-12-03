@@ -410,13 +410,9 @@ impl App {
     /// viewer's `Attachments:` / `Files:` row, with its file count: the
     /// document's sibling directory (its path without `.md`), for a dok, a
     /// session note or a source alike. `None` when there is none or it is empty.
-    ///
-    /// Until the one-file source layout lands (yaks-e83f), a source's files sit
-    /// in `<dir>/files/` beside its `source.md`: that is the only
-    /// layout-specific line here, and goes with that layout.
     pub(crate) fn files_of(&self, path: &str) -> Option<(&'static str, String, usize)> {
         let root = self.farm.as_ref()?.root();
-        let is_source = path.starts_with("sources/");
+        let is_source = crate::sources::is_source_path(path);
         let label = if is_source { "Files:" } else { "Attachments:" };
         let sibling = || path.strip_suffix(".md").map(String::from);
         // Every document's files are its sibling directory: a dok's, a
@@ -748,7 +744,7 @@ mod tests {
         put(&root, "doks/topics/notes/a.png.txt", "a");
         put(&root, "doks/topics/bare.md", "---\ntitle: B\n---\n\nbare\n");
         // A directory source: its tree is directly in the sibling directory.
-        let src = "sources/2026-11-17-abcd1234-snap";
+        let src = "sources/2026/11/2026-11-17-abcd1234-snap";
         put(
             &root,
             &format!("{src}.md"),
@@ -766,13 +762,17 @@ mod tests {
         // respect.
         put(
             &root,
-            "sources/2026-11-18-ffff0000-one.md",
+            "sources/2026/11/2026-11-18-ffff0000-one.md",
             "---\ntitle: O\n---\n\none\n",
         );
-        put(&root, "sources/2026-11-18-ffff0000-one/a.c", "x");
+        put(&root, "sources/2026/11/2026-11-18-ffff0000-one/a.c", "x");
         assert_eq!(
-            app.files_of("sources/2026-11-18-ffff0000-one.md"),
-            Some(("Files:", "sources/2026-11-18-ffff0000-one".to_string(), 1))
+            app.files_of("sources/2026/11/2026-11-18-ffff0000-one.md"),
+            Some((
+                "Files:",
+                "sources/2026/11/2026-11-18-ffff0000-one".to_string(),
+                1
+            ))
         );
         assert_eq!(
             app.files_of(&format!("{src}.md")),
@@ -782,10 +782,13 @@ mod tests {
         // A source with nothing beside its text has no row.
         put(
             &root,
-            "sources/2026-11-19-00000000-bare.md",
+            "sources/2026/11/2026-11-19-00000000-bare.md",
             "---\ntitle: B\n---\n\nbare\n",
         );
-        assert_eq!(app.files_of("sources/2026-11-19-00000000-bare.md"), None);
+        assert_eq!(
+            app.files_of("sources/2026/11/2026-11-19-00000000-bare.md"),
+            None
+        );
         // The row is in the viewer, and a relative link from the dok opens
         // the directory (peek and Enter alike).
         app.detail_page = 20;
@@ -802,7 +805,7 @@ mod tests {
         enter_key(&mut app);
         assert_eq!(app.dir().unwrap().rel, "doks/topics/notes");
         // `/sources/<bare id>/` finds the slugged directory.
-        app.open_farm_doc("sources/2026-11-17-abcd1234/", None, None);
+        app.open_farm_doc("sources/2026/11/2026-11-17-abcd1234/", None, None);
         assert_eq!(app.dir().unwrap().rel, src);
         let _ = std::fs::remove_dir_all(dir);
     }

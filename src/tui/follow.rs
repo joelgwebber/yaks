@@ -6,7 +6,7 @@
 //! TUI's opening side for the targets that grammar adds:
 //!
 //! - **A farm document** ([`Target::Farm`], `/doks/x.md#setup`, a dok-relative
-//!   `notes.md`, `/sources/<id>/source.md`, a pinned `...@<sha>`): opens in
+//!   `notes.md`, `/sources/YYYY/MM/<id>/source.md`, a pinned `...@<sha>`): opens in
 //!   the text viewer ([`App::open_farm_doc`]) at its `#heading` or `#L12`
 //!   row. A pinned one shows the file as it was at that farm commit.
 //! - **An in-document anchor** ([`Target::Local`], `#section`): moves the
@@ -135,8 +135,8 @@ impl App {
         let root = self
             .farm_root()
             .ok_or_else(|| format!("{path}: no farm to read"))?;
-        // `sources/<id>` names a source (the bare `<date>-<sha8>` of a slugged
-        // one too): it reads as its file, `sources/<name>.md`.
+        // `sources/YYYY/MM/<id>` names a source (the bare `<date>-<sha8>` of a slugged
+        // one too): it reads as its file, `sources/YYYY/MM/<name>.md`.
         let path = &*crate::locate::farm_file_in(&root, path);
         let file = root.join(path);
         if rev.is_none() {
@@ -824,7 +824,7 @@ mod tests {
     /// A dok linking every way the grammar allows: dok-relative, from the
     /// farm root at a heading, an in-page anchor, a source, a line range, a
     /// yak, and an attachment.
-    const HUB: &str = "---\ntitle: Hub\n---\n\n# Hub\n\n- See [fts](full-text-search.md).\n- And [indexes](/doks/topics/vector-search.md#indexes).\n- Jump [below](#later).\n- Read [the source](/sources/2026-10-22-1a2b3c4d.md).\n- Lines [two](/doks/howto/release.md#L6-L7).\n- Yak [yaks-0001](yaks-0001).\n- Log [run](yaks-0001/run.log).\n\n## Later\n\nThe end.\n";
+    const HUB: &str = "---\ntitle: Hub\n---\n\n# Hub\n\n- See [fts](full-text-search.md).\n- And [indexes](/doks/topics/vector-search.md#indexes).\n- Jump [below](#later).\n- Read [the source](/sources/2026/10/2026-10-22-1a2b3c4d.md).\n- Lines [two](/doks/howto/release.md#L6-L7).\n- Yak [yaks-0001](yaks-0001).\n- Log [run](yaks-0001/run.log).\n\n## Later\n\nThe end.\n";
 
     /// A live app on the fixture doks plus `doks/topics/hub.md`, with the hub
     /// open in the viewer and its pane measured.
@@ -873,29 +873,29 @@ mod tests {
         panic!("no link {want}");
     }
 
-    /// `/sources/<id>` names a source: the viewer opens its file,
-    /// `sources/<id>.md` (yaks-bede, yaks-e83f), and the history restores it.
+    /// `/sources/YYYY/MM/<id>` names a source: the viewer opens its file,
+    /// `sources/YYYY/MM/<id>.md` (yaks-bede, yaks-e83f), and the history restores it.
     #[test]
     fn a_source_link_opens_its_source_file() {
         let (proj, mut app) = on_hub();
-        let sources = app.farm_root().unwrap().join("sources");
+        let sources = app.farm_root().unwrap().join("sources/2026/11");
         std::fs::create_dir_all(&sources).unwrap();
         std::fs::write(
             sources.join("2026-11-03-81364278.md"),
             "# A source\n\nText.\n",
         )
         .unwrap();
-        app.open_farm_doc("sources/2026-11-03-81364278", None, None);
+        app.open_farm_doc("sources/2026/11/2026-11-03-81364278", None, None);
         let v = viewer(&app);
-        assert_eq!(v.target, "sources/2026-11-03-81364278.md");
+        assert_eq!(v.target, "sources/2026/11/2026-11-03-81364278.md");
         assert!(
-            app.read_place(&app.place_of_dest("/sources/2026-11-03-81364278"))
+            app.read_place(&app.place_of_dest("/sources/2026/11/2026-11-03-81364278"))
                 .is_ok()
         );
-        app.open_farm_doc("sources/nope", None, None);
+        app.open_farm_doc("sources/2026/01/2026-01-01-00000000", None, None);
         assert_eq!(
             app.notification.as_deref(),
-            Some("sources/nope.md: not in this farm")
+            Some("sources/2026/01/2026-01-01-00000000.md: not in this farm")
         );
         let _ = std::fs::remove_dir_all(proj);
     }
@@ -906,20 +906,20 @@ mod tests {
     #[test]
     fn a_bare_source_id_link_opens_the_slugged_file() {
         let (proj, mut app) = on_hub();
-        let sources = app.farm_root().unwrap().join("sources");
+        let sources = app.farm_root().unwrap().join("sources/2026/11");
         std::fs::create_dir_all(&sources).unwrap();
         std::fs::write(
             sources.join("2026-11-03-81364278-a-readable-slug.md"),
             "# A source\n\nText.\n",
         )
         .unwrap();
-        app.open_farm_doc("sources/2026-11-03-81364278", None, None);
+        app.open_farm_doc("sources/2026/11/2026-11-03-81364278", None, None);
         assert_eq!(
             viewer(&app).target,
-            "sources/2026-11-03-81364278-a-readable-slug.md"
+            "sources/2026/11/2026-11-03-81364278-a-readable-slug.md"
         );
         assert!(
-            app.read_place(&app.place_of_dest("/sources/2026-11-03-81364278"))
+            app.read_place(&app.place_of_dest("/sources/2026/11/2026-11-03-81364278"))
                 .is_ok()
         );
         let _ = std::fs::remove_dir_all(proj);
@@ -947,7 +947,7 @@ mod tests {
                     Some(Anchor::Heading("indexes".into()))
                 ),
                 Target::Local(Anchor::Heading("later".into())),
-                farm("sources/2026-10-22-1a2b3c4d.md", None),
+                farm("sources/2026/10/2026-10-22-1a2b3c4d.md", None),
                 farm("doks/howto/release.md", Some(Anchor::Lines(6, 7))),
                 Target::Task("yaks-0001".into()),
                 Target::Artifact("yaks-0001/run.log".into()),
@@ -1045,7 +1045,7 @@ mod tests {
     #[test]
     fn a_source_link_opens_the_source_and_attachments_join_the_history() {
         let (proj, mut app) = on_hub();
-        tab_to(&mut app, "sources/2026-10-22-1a2b3c4d.md");
+        tab_to(&mut app, "sources/2026/10/2026-10-22-1a2b3c4d.md");
         enter_key(&mut app);
         assert_eq!(viewer(&app).doc.kind(), Some(&crate::kinds::SOURCE));
         press(&mut app, "o");

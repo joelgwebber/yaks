@@ -76,14 +76,15 @@ pub fn links_to(farm: &Path, path: &str) -> Option<Narrow> {
     let i = fresh(farm)?;
     let path = path.strip_prefix('/').unwrap_or(path);
     let mut forms = vec![path.to_string()];
-    if let Some(stem) = path
-        .strip_prefix("sources/")
-        .and_then(|n| n.strip_suffix(".md"))
-    {
-        let id = crate::sources::id_of(stem);
-        for f in [stem, id] {
-            forms.push(format!("sources/{f}"));
-            forms.push(format!("sources/{f}.md"));
+    let name = crate::sources::split_path(path)
+        .filter(|(_, tail)| tail.is_empty())
+        .and_then(|(n, _)| n.strip_suffix(".md"));
+    if let Some(name) = name {
+        let id = crate::sources::id_of(name);
+        let month = crate::sources::month_dir(name).unwrap_or_default();
+        for f in [name, id] {
+            forms.push(format!("{month}/{f}"));
+            forms.push(format!("{month}/{f}.md"));
         }
     }
     let mut candidates = HashSet::new();

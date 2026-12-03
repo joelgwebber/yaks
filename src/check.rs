@@ -83,7 +83,7 @@ impl Kind {
                 "Stale dok (past its stale_after: check the facts again, then set verified:)"
             }
             Kind::Uncited => {
-                "Uncited source (no dok or yak mentions sources/<id>/: cite it, or keep it \
+                "Uncited source (no dok or yak mentions sources/YYYY/MM/<id>/: cite it, or keep it \
 on purpose with `yaks source mark`)"
             }
             Kind::SimilarKinds => {
@@ -395,8 +395,8 @@ fn stale(
 
 // ---- uncited sources -----------------------------------------------------
 
-/// The names in every `sources/<name>/` or `sources/<name>.md` written in
-/// `text`, in a link, a `sources:` entry or plain prose.
+/// The names in every `sources/YYYY/MM/<name>/` or `sources/YYYY/MM/<name>.md`
+/// written in `text`, in a link, a `sources:` entry or plain prose.
 fn source_refs(text: &str) -> Vec<&str> {
     const MARK: &str = "sources/";
     let mut out = Vec::new();
@@ -413,14 +413,25 @@ fn source_refs(text: &str) -> Vec<&str> {
         {
             continue;
         }
-        let rest = &text[id_start..];
+        // A source sits in its month directory (schema 12):
+        // `sources/YYYY/MM/<name>`. The flat path before it names nothing.
+        let b = text[id_start..].as_bytes();
+        let dated = b.len() > 8
+            && b[..4].iter().all(u8::is_ascii_digit)
+            && b[4] == b'/'
+            && b[5..7].iter().all(u8::is_ascii_digit)
+            && b[7] == b'/';
+        if !dated {
+            continue;
+        }
+        let rest = &text[id_start + 8..];
         let len = rest
             .find(|c: char| !(c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | '-')))
             .unwrap_or(rest.len());
-        // `sources/<name>/...` (a file beside it, or the layout before schema
-        // 10) or `sources/<name>.md` (its file, yaks-e83f).
+        // `<name>/...` (a file beside it) or `<name>.md` (its file,
+        // yaks-e83f).
         // Dots that end the run are a sentence's, never a name's
-        // (`... see sources/<id>.md.`).
+        // (`... see sources/YYYY/MM/<id>.md.`).
         let name = rest[..len].trim_end_matches('.');
         let len = name.len();
         if len > 0 && rest.as_bytes()[0].is_ascii_alphanumeric() {
@@ -545,7 +556,7 @@ pub(crate) fn citations(root: &Path, all: &[sources::Source]) -> Citations {
     c
 }
 
-/// Sources that no dok and no yak cites, as `sources/<id>`. A source and
+/// Sources that no dok and no yak cites, as `sources/YYYY/MM/<name>`. A source and
 /// its `part_of` children count as one: if any of them is cited, none is
 /// listed. One whose `source.md` has `superseded_by:` or `uncited:` counts
 /// as cited, with its parts.
@@ -562,7 +573,8 @@ fn uncited(root: &Path) -> Result<Vec<Finding>> {
         }
         let parts = c.parts_of(id);
         let name = c.dir_of.get(id).unwrap_or(id);
-        let mut message = format!("{}/{name} is cited by no dok or yak", sources::SOURCES_DIR);
+        let stem = sources::stem_for(name).unwrap_or_else(|| name.clone());
+        let mut message = format!("{stem} is cited by no dok or yak");
         if parts > 0 {
             let noun = if parts == 1 { "part" } else { "parts" };
             message.push_str(&format!(" (nor are its {parts} {noun} saved with part_of)"));
@@ -570,7 +582,7 @@ fn uncited(root: &Path) -> Result<Vec<Finding>> {
         out.push(Finding {
             kind: Kind::Uncited,
             message,
-            ids: vec![format!("{}/{name}", sources::SOURCES_DIR)],
+            ids: vec![stem],
         });
     }
     Ok(out)
@@ -935,17 +947,20 @@ mod tests {
 
     #[test]
     fn source_refs_find_ids_in_links_and_prose_only_at_a_word_edge() {
-        let t = "see [x](../sources/2026-01-02-abcd1234/shot.png), sources/b-1/ and \
-                 resources/nope/ and sources/no-slash and `sources/c.d_e/source.md`";
+        let t = "see [x](../sources/2026/01/2026-01-02-abcd1234/shot.png), sources/2026/01/b-1/ and \
+                 resources/2026/01/nope/ and sources/2026/01/no-slash and `sources/2026/01/c.d_e/source.md`";
         assert_eq!(source_refs(t), ["2026-01-02-abcd1234", "b-1", "c.d_e"]);
+        // The flat path of schemas 10 and 11 is no citation: the migration
+        // rewrites it.
+        assert!(source_refs("sources/2026-01-02-abcd1234.md").is_empty());
     }
 
     /// A source's file named in prose at the end of a sentence still counts:
     /// the full stop is not part of the name (yaks-03c8 found it).
     #[test]
     fn source_refs_find_a_file_named_at_the_end_of_a_sentence() {
-        let t = "As sources/2026-01-02-abcd1234.md says. See /sources/b-1-slug.md... \
-                 and sources/c-2.md, then sources/d-3.mdx (not a source file).";
+        let t = "As sources/2026/01/2026-01-02-abcd1234.md says. See /sources/2026/01/b-1-slug.md... \
+                 and sources/2026/01/c-2.md, then sources/2026/01/d-3.mdx (not a source file).";
         assert_eq!(source_refs(t), ["2026-01-02-abcd1234", "b-1-slug", "c-2"]);
     }
 

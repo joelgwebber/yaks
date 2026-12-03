@@ -401,7 +401,7 @@ rasterizing it, once per content, see *Svg attachments*).
 What an image names is read as a link is (the one resolver, `locate::Place`), so
 whatever a link can name, an image can show: a yak's attachment
 (`![x](<id>/shot.png)`, or a bare `shot.png` beside an attachment document), a
-farm file (`/sources/<id>/shot.png`, or a path relative to the dok), and a farm
+farm file (`/sources/YYYY/MM/<id>/shot.png`, or a path relative to the dok), and a farm
 file **pinned to a commit** (`/doks/x/shot.png@<sha>`), which is read at that
 commit through git (a Git LFS file as its content, not its pointer), so a
 pinned image is the picture as it was, however the working copy has changed
@@ -678,7 +678,7 @@ digits). It shows as plain link text; the status bar shows `src/foo.rs:L12-L40`
 [code viewer](#code-files-and-taking-things-out) at its lines, and `O` takes it out
 (an editor, the system, a path, a host link). A link
 to a **farm document** (a dok from the farm root, `[x](/doks/topics/x.md#setup)`;
-in a dok, a relative `notes.md` below it; a source's `/sources/<id>.md`;
+in a dok, a relative `notes.md` below it; a source's `/sources/YYYY/MM/<id>.md`;
 a session note's `/sessions/YYYY/MM/<note>.md`;
 `@<sha>` pins it) opens in the text viewer at its `#heading` or `#L12` row (see
 [Following links](#following-links-and-peek)); with the line cursor on one, the
@@ -1030,7 +1030,7 @@ It opens from:
 
 - **a link to a directory**, any link whose path ends in `/`: `[proj/](<id>/proj/)`
   in a yak, `[sketches](x/sketches/)` in `doks/x.md` (or `/doks/x/sketches/` from
-  anywhere), `/sources/<id>/` (the tree or original beside a source); the status
+  anywhere), `/sources/YYYY/MM/<id>/` (the tree or original beside a source); the status
   bar shows the destination and the peek pane lists the directory's top level,
   as `yaks peek` does;
 - **the `Attachments: 3 files` row** of a yak's detail pane (when its attachment

@@ -9,18 +9,18 @@ expression: "draw(&app, 150, 26)"
      release               howto    Cut a release  │ title:       Vector search in Postgres
    topics/                                         │ description: pgvector, indexes and when to use them.
      full-text-search      topic    Full-text sear…│ tags:        #databases #search
-     vector-search         topic    Vector search …│ sources:     sources/2026-10-22-1a2b3c4d.md
+     vector-search         topic    Vector search …│ sources:     sources/2026/10/2026-10-22-1a2b3c4d.md
  yaks/                                             │
    doks/                                           │ Vector search
      tui-layout            note     TUI layout #tui│
  sources/                                          │ Store embeddings in a vector column and index them with HNSW.
-   2026-10-22-1a2b3c4d     source   pgvector README│
- sessions/                                         │ Indexes
    2026/                                           │
-     10/                                           │ • HNSW: fast queries, slow builds.
-       herd-2026…an-index  session  Pick an index  │ • IVFFlat: quick to build.
-                                                   │
-                                                   │ ── peek ────────────────────────────────────────────────────────────────────────────────────────
+     10/                                           │ Indexes
+       2026-10-2…1a2b3c4d  source   pgvector README│
+ sessions/                                         │ • HNSW: fast queries, slow builds.
+   2026/                                           │ • IVFFlat: quick to build.
+     10/                                           │
+       herd-2026…an-index  session  Pick an index  │ ── peek ────────────────────────────────────────────────────────────────────────────────────────
                                                    │
                                                    │
                                                    │

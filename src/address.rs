@@ -6,7 +6,7 @@
 //! - A yak id (`yaks-1a2b`), or a yak's own file (`yaks/yaks/yaks-1a2b.md`,
 //!   `/yaks/yaks/yaks-1a2b.md`), is a yak.
 //! - A farm path, with or without the leading `/` (`doks/x.md`,
-//!   `sessions/2026/11/n.md`, `sources/<id>`), is the document of the kind
+//!   `sessions/2026/11/n.md`, `sources/YYYY/MM/<id>`), is the document of the kind
 //!   [`kinds::of_path`] gives it. A source is found by its bare
 //!   `<date>-<sha8>` id, with or without `.md` ([`locate::farm_file_in`]).
 //! - A path on this machine inside the farm (what `yaks path` prints) reads as
@@ -115,7 +115,7 @@ pub fn parse(root: &Path, arg: &str) -> Result<Address> {
         Some(kind) => Ok(Address::Doc { rel, kind }),
         None => bail!(
             "{arg}: not a yak id or the farm path of a document (a dok `doks/x.md`, \
-             a session note `sessions/YYYY/MM/x.md`, a source `sources/<id>`)"
+             a session note `sessions/YYYY/MM/x.md`, a source `sources/YYYY/MM/<id>`)"
         ),
     }
 }
@@ -128,14 +128,14 @@ mod tests {
         let root = std::env::temp_dir().join(format!("yaks-address-{tag}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         std::fs::create_dir_all(root.join("doks/releases")).unwrap();
-        std::fs::create_dir_all(root.join("sources")).unwrap();
+        std::fs::create_dir_all(root.join("sources/2026/11")).unwrap();
         std::fs::write(
             root.join("doks/releases/v1.md"),
             "---\ntype: release\n---\n",
         )
         .unwrap();
         std::fs::write(
-            root.join("sources/2026-11-03-81364278-a-paper.md"),
+            root.join("sources/2026/11/2026-11-03-81364278-a-paper.md"),
             "---\ntitle: x\n---\n",
         )
         .unwrap();
@@ -160,12 +160,12 @@ mod tests {
         assert_eq!(kind("sessions/2026/11/me-1.md"), "session");
         // A source by its bare id, with or without `.md`, finds its slug.
         for s in [
-            "sources/2026-11-03-81364278",
-            "sources/2026-11-03-81364278.md",
+            "sources/2026/11/2026-11-03-81364278",
+            "sources/2026/11/2026-11-03-81364278.md",
         ] {
             assert_eq!(
                 parse(&root, s).unwrap().label(),
-                "sources/2026-11-03-81364278-a-paper.md"
+                "sources/2026/11/2026-11-03-81364278-a-paper.md"
             );
         }
         let abs = root.join("doks/releases/v1.md");
@@ -189,7 +189,7 @@ mod tests {
             dir("sessions/2026/11/n.md").as_deref(),
             Some("sessions/2026/11/n")
         );
-        assert_eq!(dir("sources/2026-11-03-81364278"), None);
+        assert_eq!(dir("sources/2026/11/2026-11-03-81364278"), None);
         let _ = std::fs::remove_dir_all(&root);
     }
 }

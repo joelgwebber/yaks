@@ -76,7 +76,9 @@ impl Farm {
         std::fs::write(&file, text).unwrap();
         let out = self.run(&["source", "add", file.to_str().unwrap(), "--title", title]);
         let path = out.trim().rsplit(' ').next().unwrap().to_string();
-        path.trim_start_matches("sources/")
+        path.rsplit('/')
+            .next()
+            .unwrap()
             .trim_end_matches(".md")
             .to_string()
     }
@@ -92,6 +94,11 @@ fn id_of(stem: &str) -> &str {
     &stem[..19]
 }
 
+/// `sources/YYYY/MM`, the month directory of the source named `name`.
+fn month(name: &str) -> String {
+    format!("sources/{}/{}", &name[..4], &name[5..7])
+}
+
 #[test]
 fn a_batch_moves_in_one_commit_and_only_live_links_are_removed() {
     let f = Farm::new("batch");
@@ -105,13 +112,15 @@ fn a_batch_moves_in_one_commit_and_only_live_links_are_removed() {
     std::fs::write(f.root().join("doks/topics/old/shot.png"), b"png").unwrap();
     f.dok("doks/topics/other.md", "Back to [old](old.md).", &[]);
     let sources = format!(
-        "sources=[sources/{src}.md, sources/{}.md]",
+        "sources=[{}/{src}.md, sources/2026/01/{}.md]",
+        month(&src),
         "2026-01-01-00000000"
     );
     f.dok(
         "doks/topics/keep.md",
         &format!(
-            "Keep [old](/doks/topics/old.md), [z](/sources/{}), [pin](/doks/topics/old.md@abcdef1); prose doks/topics/old.md.",
+            "Keep [old](/doks/topics/old.md), [z](/{}/{}), [pin](/doks/topics/old.md@abcdef1); prose doks/topics/old.md.",
+            month(&src),
             id_of(&src)
         ),
         &["--set", &sources],
@@ -163,7 +172,7 @@ fn a_batch_moves_in_one_commit_and_only_live_links_are_removed() {
     // Moved, with the attachment directory and the source.
     assert!(!f.exists("doks/topics/old.md"));
     assert!(f.exists(".archive/doks/topics/old/shot.png"));
-    assert!(f.exists(&format!(".archive/sources/{src}.md")));
+    assert!(f.exists(&format!(".archive/{}/{src}.md", month(&src))));
 
     // Inside the batch, links follow; links out to live doks stay.
     let old = f.read(".archive/doks/topics/old.md");
@@ -186,7 +195,7 @@ fn a_batch_moves_in_one_commit_and_only_live_links_are_removed() {
         "{keep}"
     );
     assert!(
-        keep.contains("sources:\n- sources/2026-01-01-00000000.md\n---"),
+        keep.contains("sources:\n- sources/2026/01/2026-01-01-00000000.md\n---"),
         "{keep}"
     );
     let yak = f.run(&["list", "--json"]);
@@ -221,7 +230,7 @@ fn unarchive_restores_and_check_flags_a_live_link_into_the_archive() {
 
     f.run(&["unarchive", ".archive/doks/topics/b.md", id_of(&src)]);
     assert!(f.exists("doks/topics/b.md"));
-    assert!(f.exists(&format!("sources/{src}.md")));
+    assert!(f.exists(&format!("{}/{src}.md", month(&src))));
     // b is live again and a is still archived: b's link to it is removed.
     assert!(f.read("doks/topics/b.md").contains("To a."));
     // a, still archived, follows b back.

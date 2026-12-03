@@ -2,7 +2,7 @@
 //! of the farm's knowledge without deleting them.
 //!
 //! An archived item moves under one `.archive/` directory at the farm root,
-//! at the same path it had (`.archive/joel/doks/x.md`, `.archive/sources/<id>.md`
+//! at the same path it had (`.archive/joel/doks/x.md`, `.archive/sources/YYYY/MM/<id>.md`
 //! with its sibling directory). Every reader that builds the knowledge base
 //! (`find`, `dok list`, `source list`, `check`'s citations) skips dot paths, so
 //! the item drops out of search and listings; `peek` and `doctor` still reach
@@ -33,7 +33,7 @@ struct Item {
     /// Where the file goes.
     to: String,
     /// What a link may call it, besides `file` (a source's id, with or
-    /// without its slug: `sources/<id>.md`, `sources/<id>/`).
+    /// without its slug: `sources/YYYY/MM/<id>.md`, `sources/YYYY/MM/<id>/`).
     dir: String,
     to_dir: String,
 }
@@ -59,8 +59,8 @@ pub fn is_archived(rel: &str) -> bool {
     rel == DIR || rel.starts_with(&format!("{DIR}/"))
 }
 
-/// Archive `paths` (doks by path; sources by id, `sources/<id>` or
-/// `sources/<id>.md`). The caller holds the farm lock (a dry run need not).
+/// Archive `paths` (doks by path; sources by id, `sources/YYYY/MM/<id>` or
+/// `sources/YYYY/MM/<id>.md`). The caller holds the farm lock (a dry run need not).
 pub fn archive(root: &Path, paths: &[String], dry_run: bool) -> Result<Report> {
     let items = paths
         .iter()
@@ -117,7 +117,7 @@ fn resolve_live(root: &Path, given: &str) -> Result<Item> {
     }
     bail!(
         "{given}: not a dok or a source (a dok is `doks/...md` or `<herd>/doks/...md`; \
-         a source is its id or `sources/<id>.md`)"
+         a source is its id or `sources/YYYY/MM/<id>.md`)"
     )
 }
 
@@ -139,7 +139,10 @@ fn resolve_archived(root: &Path, given: &str) -> Result<Item> {
         Some(rest) => {
             let id = rest.trim_end_matches('/');
             let id = id.strip_suffix(".md").unwrap_or(id);
-            let dir = root.join(DIR).join("sources");
+            // `YYYY/MM/<name>` as written, or the name alone.
+            let id = id.rsplit('/').next().unwrap_or(id);
+            let month = sources::month_dir(id).unwrap_or_default();
+            let dir = root.join(DIR).join(&month);
             let found = std::fs::read_dir(&dir)
                 .into_iter()
                 .flatten()
@@ -148,7 +151,7 @@ fn resolve_archived(root: &Path, given: &str) -> Result<Item> {
                 .filter_map(|n| n.strip_suffix(".md").map(String::from))
                 .find(|n| n == id || sources::id_of(n) == id);
             match found {
-                Some(n) => format!("sources/{n}.md"),
+                Some(n) => format!("{month}/{n}.md"),
                 None => inner,
             }
         }
@@ -239,10 +242,7 @@ fn documents(root: &Path) -> Vec<(String, DocKind)> {
             .to_string_lossy()
             .replace('\\', "/");
         let inner = &rel[DIR.len() + 1..];
-        let is_source_file = inner
-            .strip_prefix("sources/")
-            .is_some_and(|r| !r.contains('/'));
-        if doks::is_dok_path(inner) || is_source_file {
+        if doks::is_dok_path(inner) || sources::is_source_path(inner) {
             out.push((rel, DocKind::Dok));
         }
     }
@@ -271,8 +271,8 @@ fn walk_md(dir: &Path, out: &mut Vec<PathBuf>) {
 
 /// Where a farm path goes, if an item of the batch moves it: its file, or a
 /// file or directory beside it. A source is named by its id with or without
-/// its slug, as everywhere else (`sources/<id>`, `sources/<id>.md`,
-/// `sources/<id>/<file>`), so those forms match too.
+/// its slug, as everywhere else (`sources/YYYY/MM/<id>`, its `.md`,
+/// `sources/YYYY/MM/<id>/<file>`), so those forms match too.
 fn moved_to(items: &[Item], path: &str) -> Option<String> {
     for it in items {
         if path == it.file {
@@ -293,23 +293,22 @@ fn moved_to(items: &[Item], path: &str) -> Option<String> {
 
 /// `path` as another name of source item `it` (its id without the slug).
 fn source_alias(it: &Item, path: &str) -> Option<String> {
-    let split = |p: &str| -> Option<(String, String)> {
-        let (prefix, rest) = match p.strip_prefix(&format!("{DIR}/sources/")) {
-            Some(r) => (format!("{DIR}/sources/"), r),
-            None => ("sources/".to_string(), p.strip_prefix("sources/")?),
+    // `(archived, name, tail)` of a source path, live or under the archive.
+    let split = |p: &str| -> Option<(bool, String, String)> {
+        let (archived, live) = match p.strip_prefix(&format!("{DIR}/")) {
+            Some(r) => (true, r),
+            None => (false, p),
         };
-        Some((prefix, rest.to_string()))
+        let (name, tail) = sources::split_path(live)?;
+        Some((archived, name.to_string(), tail.to_string()))
     };
-    let (item_prefix, item_name) = split(&it.dir)?;
-    let (prefix, rest) = split(path)?;
-    if prefix != item_prefix || item_name.contains('/') {
+    let (item_archived, item_name, item_tail) = split(&it.dir)?;
+    let (archived, seg, tail) = split(path)?;
+    if archived != item_archived || !item_tail.is_empty() {
         return None;
     }
-    let (seg, tail) = match rest.split_once('/') {
-        Some((s, t)) => (s, Some(t)),
-        None => (rest.as_str(), None),
-    };
-    let name = seg.strip_suffix(".md").unwrap_or(seg);
+    let tail = tail.strip_prefix('/');
+    let name = seg.strip_suffix(".md").unwrap_or(&seg);
     if sources::id_of(name) != sources::id_of(&item_name) || !sources::is_id(sources::id_of(name)) {
         return None;
     }
@@ -637,7 +636,7 @@ fn edit_front(
     let mut out: Vec<String> = Vec::new();
     for line in front.lines() {
         let trimmed = line.trim_start();
-        // A block-list entry: `- sources/<id>.md`.
+        // A block-list entry: `- sources/YYYY/MM/<id>.md`.
         if let Some(val) = trimmed.strip_prefix("- ") {
             if let Some(to) = target(val.trim()) {
                 if drop && is_archived(&to) {
@@ -722,11 +721,12 @@ fn mentions(text: &str, file: &str) -> bool {
     if text.contains(file) {
         return true;
     }
-    match file
-        .strip_prefix("sources/")
-        .and_then(|f| f.strip_suffix(".md"))
-    {
-        Some(name) => text.contains(&format!("sources/{}", sources::id_of(name))),
+    match sources::split_path(file).and_then(|(f, _)| f.strip_suffix(".md")) {
+        Some(name) => text.contains(&format!(
+            "{}/{}",
+            sources::month_dir(name).unwrap_or_default(),
+            sources::id_of(name)
+        )),
         None => false,
     }
 }

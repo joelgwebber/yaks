@@ -116,7 +116,7 @@ fn stocked(tag: &str) -> (Farm, String) {
     );
     // One file: the frontmatter is the provenance (lines 1-4), the body the text.
     f.put(
-        "sources/2026-01-01-aaaaaaaa.md",
+        "sources/2026/01/2026-01-01-aaaaaaaa.md",
         b"---\ntitle: Animal almanac\nmedia_type: text/html\n---\nChapter one.\nQuokkas live on Rottnest.\n",
     );
     f.put(
@@ -159,8 +159,9 @@ fn finds_each_kind_with_path_line_and_title() {
     assert!(!out.contains("Quokkas live on Rottnest."), "{out}");
     let (_, plural) = f.find(&["quokkas"]);
     assert!(
-        plural.contains("sources/2026-01-01-aaaaaaaa.md  Animal almanac\n")
-            && plural.contains("sources/2026-01-01-aaaaaaaa.md:6: Quokkas live on Rottnest."),
+        plural.contains("sources/2026/01/2026-01-01-aaaaaaaa.md  Animal almanac\n")
+            && plural
+                .contains("sources/2026/01/2026-01-01-aaaaaaaa.md:6: Quokkas live on Rottnest."),
         "{plural}"
     );
     assert!(out.contains("sessions/2026/chat.md  Zoo chat\n"), "{out}");
@@ -305,15 +306,15 @@ fn binary_files_and_originals_are_skipped() {
     let (f, _) = stocked("binary");
     // The original of a source and a binary `.md` hold the text, but are not searched.
     f.put(
-        "sources/2026-01-01-aaaaaaaa/original.html",
+        "sources/2026/01/2026-01-01-aaaaaaaa/original.html",
         b"<p>needle-in-original</p>",
     );
     f.put(
-        "sources/2026-01-01-aaaaaaaa/original.pdf",
+        "sources/2026/01/2026-01-01-aaaaaaaa/original.pdf",
         b"%PDF needle-in-original\0\x01\x02",
     );
     f.put(
-        "sources/2026-01-01-bbbbbbbb.md",
+        "sources/2026/01/2026-01-01-bbbbbbbb.md",
         b"---\ntitle: Blob\n---\nneedle-in-original\0binary",
     );
     f.put("doks/blob.md", b"needle-in-original \xff\xfe not utf-8");
@@ -328,19 +329,22 @@ fn binary_files_and_originals_are_skipped() {
 fn a_directory_sources_tree_is_searched_in_place() {
     let (f, _) = stocked("tree");
     f.put(
-        "sources/2026-02-02-cccccccc.md",
+        "sources/2026/02/2026-02-02-cccccccc.md",
         b"---\ntitle: Zoo repo\nfile_count: 2\n---\n\nThe saved tree.\n",
     );
     f.put(
-        "sources/2026-02-02-cccccccc/src/zoo.rs",
+        "sources/2026/02/2026-02-02-cccccccc/src/zoo.rs",
         b"// needle-in-tree\nfn main() {}\n",
     );
     f.put(
-        "sources/2026-02-02-cccccccc/logo.png",
+        "sources/2026/02/2026-02-02-cccccccc/logo.png",
         b"\x89PNG needle-in-tree",
     );
     let hits = f.find_json(&["needle-in-tree"]);
-    assert_eq!(paths(&hits), ["sources/2026-02-02-cccccccc/src/zoo.rs"]);
+    assert_eq!(
+        paths(&hits),
+        ["sources/2026/02/2026-02-02-cccccccc/src/zoo.rs"]
+    );
     assert_eq!(hits[0]["kind"], "source");
     assert_eq!(hits[0]["found_in"], "sources");
     assert_eq!(hits[0]["title"], "Zoo repo");

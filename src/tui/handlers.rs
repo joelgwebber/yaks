@@ -208,7 +208,7 @@ impl AttachView {
 
     /// The viewer for farm file `rel` holding `text` (read from `path`, or
     /// from farm commit `rev`): a dok (`doks/...md`), a source's
-    /// file (`sources/<name>.md`, yaks-e83f), or any other farm file,
+    /// file (`sources/YYYY/MM/<name>.md`, yaks-e83f), or any other farm file,
     /// rendered when it is markdown.
     pub(crate) fn farm_doc(rel: &str, path: PathBuf, text: String, rev: Option<String>) -> Self {
         // The registry's kind by its path (a dok of `type: release` is a
@@ -3528,7 +3528,7 @@ mod copy_path_tests {
             farm("doks/design/keys.md").copy_path(),
             "doks/design/keys.md"
         );
-        // A source is its one file, `sources/<name>.md`, as the list's row.
+        // A source is its one file, `sources/YYYY/MM/<name>.md`, as the list's row.
         assert_eq!(farm("sources/s-1a2b.md").copy_path(), "sources/s-1a2b.md");
         assert_eq!(
             farm("sessions/2026/11/n.md").copy_path(),

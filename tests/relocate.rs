@@ -124,7 +124,7 @@ impl Farm {
     }
 
     fn source(&self, front: &str, body: &str) -> String {
-        let rel = "sources/2026-11-27-abcd1234-s.md";
+        let rel = "sources/2026/11/2026-11-27-abcd1234-s.md";
         self.write(rel, &format!("---\ntitle: S\n{front}---\n\n{body}\n"));
         rel.to_string()
     }

@@ -41,6 +41,7 @@ mod mergedriver;
 mod migrate;
 mod migrate10;
 mod migrate11;
+mod migrate12;
 mod model;
 mod preflight;
 mod privatefarm;
@@ -391,7 +392,7 @@ enum Command {
     },
     /// Show one yak by id, or any farm document by its path.
     ///
-    /// A document (`doks/x.md`, `sessions/2026/11/n.md`, `sources/<id>`, a
+    /// A document (`doks/x.md`, `sessions/2026/11/n.md`, `sources/YYYY/MM/<id>`, a
     /// release dok) prints its file text, with its hash on stderr as
     /// `hash: <h>` (a `hash` field in `--json`, which parses its fields): pass
     /// it to `update <path> --if-hash`. The hash is the first 12 hex digits
@@ -417,7 +418,7 @@ enum Command {
     /// still printed). Give ids or filter flags, not both. With neither, print
     /// the farm root this command resolved (the farm branch's worktree when
     /// the farm is a branch): which farm am I on? A document's farm path
-    /// (`doks/x.md`, `sources/<id>`) prints its file's absolute path.
+    /// (`doks/x.md`, `sources/YYYY/MM/<id>`) prints its file's absolute path.
     Path {
         /// Yak ids or document farm paths to resolve.
         ids: Vec<String>,
@@ -434,7 +435,7 @@ enum Command {
     /// any formal reference that dangles is flagged. With --incoming, list the
     /// yaks that point at it instead, then the doks and session notes that
     /// link it (or one of its notes: `<id>#<ts>`), with path and line. Given
-    /// a document's farm path (`doks/x.md`, a session note, `sources/<id>`)
+    /// a document's farm path (`doks/x.md`, a session note, `sources/YYYY/MM/<id>`)
     /// instead of an id, `--incoming` lists the yaks and documents that link
     /// to it, and plain `refs` the links the document holds.
     Refs {
@@ -692,7 +693,7 @@ enum Command {
     /// instead (a regular expression; a literal substring, case exact).
     /// Searches yak files
     /// (title, description, notes), doks (frontmatter and body), a source's
-    /// file (`sources/<id>.md`) and the text files beside it, and
+    /// file (`sources/YYYY/MM/<id>.md`) and the text files beside it, and
     /// `sessions/**.md`. `--path` keeps paths under a prefix, by whole
     /// segments (`doks/topics`, `sources`, a herd such as `web`; repeatable;
     /// `--scope` is the old name), `--kind` keeps one of
@@ -1478,7 +1479,7 @@ enum Command {
     /// Take doks and sources out of the farm's knowledge, keeping them by path.
     ///
     /// Each moves under `.archive/` at the farm root, at the same path
-    /// (`.archive/doks/x.md`, `.archive/sources/<id>.md` with the directory
+    /// (`.archive/doks/x.md`, `.archive/sources/YYYY/MM/<id>.md` with the directory
     /// beside it); a dok's attachment directory goes along. `find`, `dok
     /// list`, `source list` and `check` leave `.archive/` out; `peek` and
     /// `doctor` still read it, and it is committed like the rest.
@@ -1490,7 +1491,7 @@ enum Command {
     /// `part_of:`). A path still written in plain text is listed, not
     /// edited.
     Archive {
-        /// Doks by path; sources by id (slug or not) or `sources/<id>.md`.
+        /// Doks by path; sources by id (slug or not) or `sources/YYYY/MM/<id>.md`.
         #[arg(required = true)]
         paths: Vec<String>,
         /// List what would move and which links would change; write nothing.
@@ -1513,12 +1514,12 @@ enum Command {
     },
     /// Save outside material as a source, or list the farm's sources.
     ///
-    /// A source is one file, `sources/<date>-<sha8>-<slug>.md` (the slug is
+    /// A source is one file, `sources/YYYY/MM/<date>-<sha8>-<slug>.md` (the slug is
     /// from its title; the id is `<date>-<sha8>`, and any command that takes
     /// an id takes it with or without the slug): its frontmatter says what it
     /// is and where it came from, its body is the text. The original, when it
     /// is not that text (a PDF, an image), and a directory's tree sit beside
-    /// it in `sources/<date>-<sha8>-<slug>/`. Cite `sources/<id>.md` from a
+    /// it in `sources/YYYY/MM/<date>-<sha8>-<slug>/`. Cite `sources/YYYY/MM/<id>.md` from a
     /// dok's `sources:` or link it from a yak. yaks fetches nothing and
     /// converts nothing: save a downloaded copy with `--url` naming the dok,
     /// and your conversion of it with `--text`, as one source. Material that
@@ -1681,7 +1682,11 @@ enum Command {
     /// as `/sources/<id>.md` links, retires `updated:` (the modified time is
     /// git's) and writes every frontmatter through the one writer: up to three
     /// commits on a farm branch (the move, the links, the fields), each marked
-    /// `Mechanical:` so no file's modified time moves.
+    /// `Mechanical:` so no file's modified time moves. Schema 12 files each
+    /// source by the month of its id (`sources/YYYY/MM/<id>-<slug>.md`, its
+    /// directory beside it) and rewrites every link and `sources:`/`part_of:`/
+    /// `superseded_by:` entry to that path: a pure move, the links, the marker,
+    /// again each its own `Mechanical:` commit.
     ///
     /// Once synced, every machine with an older yaks is refused the farm: a
     /// human decides when to migrate (agents ask). Upgrade every machine
@@ -1799,7 +1804,7 @@ enum Command {
     /// past their `stale_after` (the dok's own, else its type's schema; an
     /// ISO 8601 duration such as `P6M` counted from `verified:`, else the
     /// dok's last commit on the farm branch, or a date), sources that no dok
-    /// or yak cites (a `sources/<id>/` link or mention; keep one on
+    /// or yak cites (a `sources/YYYY/MM/<id>/` link or mention; keep one on
     /// purpose with `yaks source mark`), dok kinds that
     /// differ only by plural or hyphens, doks with no `description:` (the
     /// index line `yaks dok list` shows), doks citing `code:` paths with
@@ -2294,7 +2299,7 @@ enum SourceAction {
     Add {
         path: PathBuf,
         /// A title naming the thing, not the file (default: the file name).
-        /// Its slug ends the new directory's name (`sources/<id>-<slug>/`).
+        /// Its slug ends the new directory's name (`sources/YYYY/MM/<id>-<slug>/`).
         #[arg(long)]
         title: Option<String>,
         /// The web page this file is a saved copy of: where it came from, in
@@ -2308,7 +2313,7 @@ enum SourceAction {
         /// summary of the tree), instead of a link to it.
         #[arg(long)]
         text: Option<PathBuf>,
-        /// `sources/<id>.md` of the source this is a part of.
+        /// `sources/YYYY/MM/<id>.md` of the source this is a part of.
         #[arg(long = "part-of")]
         part_of: Option<String>,
         /// Update in place: when a source already names `--url` as its
@@ -2343,8 +2348,8 @@ enum SourceAction {
     /// `--description-file` (or `--description`) replaces the body (a scan OCR'd later, a better conversion) and stamps
     /// `text_updated: {by, at}`; the provenance and `sha256` stay as saved.
     Set {
-        /// The source: its id (`<date>-<sha8>`, slug or not), `sources/<id>`,
-        /// or `sources/<id>.md`.
+        /// The source: its id (`<date>-<sha8>`, slug or not), `sources/YYYY/MM/<id>`,
+        /// or `sources/YYYY/MM/<id>.md`.
         source: String,
         /// The new title: what the thing is, not the file.
         #[arg(long)]
@@ -2367,13 +2372,13 @@ enum SourceAction {
     /// `--clear` the mark. Sets the field `uncited:` / `superseded_by:` in
     /// its file (one mark at a time) as one commit.
     Mark {
-        /// The source: its id (`<date>-<sha8>`, slug or not), `sources/<id>`,
-        /// or `sources/<id>.md`.
+        /// The source: its id (`<date>-<sha8>`, slug or not), `sources/YYYY/MM/<id>`,
+        /// or `sources/YYYY/MM/<id>.md`.
         source: String,
         /// Keep it without a citation, and say why.
         #[arg(long, value_name = "WHY", group = "how")]
         uncited: Option<String>,
-        /// Replaced by this source (its id or `sources/<id>.md`);
+        /// Replaced by this source (its id or `sources/YYYY/MM/<id>.md`);
         /// it must exist.
         #[arg(long = "superseded-by", value_name = "SOURCE", group = "how")]
         superseded_by: Option<String>,
@@ -6541,6 +6546,7 @@ fn report_migrate(r: &migrate::Report) {
     }
     report_schema9(r);
     report_schema11(r);
+    report_schema12(r);
     let mut line = format!(
         "{} yak file(s) {}",
         r.files,
@@ -6550,6 +6556,9 @@ fn report_migrate(r: &migrate::Report) {
         &r.s11.move_commit,
         &r.s11.links_commit,
         &r.s11.fields_commit,
+        &r.s12.move_commit,
+        &r.s12.links_commit,
+        &r.s12.marker_commit,
     ];
     let commits: Vec<&str> = [&r.s9.move_commit, &r.s9.commit]
         .into_iter()
@@ -6721,6 +6730,46 @@ fn report_schema11(r: &migrate::Report) {
             },
             commit(&s.fields_commit)
         );
+    }
+}
+
+/// The schema-12 part of a `yaks migrate` report (yaks-adb5): the sources
+/// filed by month and the references that follow them. A dry run and a real
+/// run print the same numbers ([`migrate12::plan`] feeds both).
+fn report_schema12(r: &migrate::Report) {
+    let s = &r.s12;
+    let done = r.applied;
+    let commit = |c: &Option<String>| {
+        c.as_deref()
+            .map(|c| format!("; commit {c}"))
+            .unwrap_or_default()
+    };
+    if s.moved_files + s.moved_dirs > 0 {
+        println!(
+            "  sources by month: {} source file(s) and {} director(ies) {} sources/YYYY/MM/ (git renames, no content change{})",
+            s.moved_files,
+            s.moved_dirs,
+            if done { "moved into" } else { "to move into" },
+            commit(&s.move_commit)
+        );
+    }
+    if s.links > 0 {
+        println!(
+            "  source links: {} reference(s) in {} file(s) {} sources/YYYY/MM/{}",
+            s.links,
+            s.link_files,
+            if done { "moved to" } else { "to move to" },
+            commit(&s.links_commit)
+        );
+    }
+    if !s.undated.is_empty() {
+        println!(
+            "  left in place: {} entr(ies) of sources/ with no leading YYYY-MM-DD date (not a source yaks wrote):",
+            s.undated.len()
+        );
+        for u in &s.undated {
+            println!("    {u}");
+        }
     }
 }
 

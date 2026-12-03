@@ -2931,8 +2931,11 @@ pub fn reparent(root: &Path, id: &str, new_parent: Option<String>) -> Result<Rep
 /// [`crate::migrate11`]) shards the yak files by id
 /// (`<herd>/yaks/<s1>/<id>.md`, [`yak_rel`]), stores every yak mention and
 /// `sources:` entry as a link, retires the `updated:` field and writes every
-/// frontmatter through the one writer once.
-pub const SCHEMA: u32 = 11;
+/// frontmatter through the one writer once. Schema 12 (yaks-adb5,
+/// [`crate::migrate12`]) files each source by the month of its id,
+/// `sources/YYYY/MM/<id>-<slug>.md` ([`crate::sources::stem_for`]), and
+/// writes every link to one at that path.
+pub const SCHEMA: u32 = 12;
 
 /// The first schema with the flat layout. Older farms are the old layout.
 pub const FLAT_SCHEMA: u32 = 4;
@@ -3946,8 +3949,12 @@ mod schema_tests {
     #[test]
     fn schema_gate() {
         assert_eq!(
-            schema_status(&temp_root(Some("11"))),
+            schema_status(&temp_root(Some("12"))),
             SchemaStatus::Compatible
+        );
+        assert_eq!(
+            schema_status(&temp_root(Some("11"))),
+            SchemaStatus::Older(11)
         );
         assert_eq!(
             schema_status(&temp_root(Some("10"))),
@@ -3956,8 +3963,8 @@ mod schema_tests {
         assert_eq!(schema_status(&temp_root(Some("9"))), SchemaStatus::Older(9));
         assert_eq!(schema_status(&temp_root(Some("8"))), SchemaStatus::Older(8));
         assert_eq!(
-            schema_status(&temp_root(Some("12\n"))),
-            SchemaStatus::Newer(12)
+            schema_status(&temp_root(Some("13\n"))),
+            SchemaStatus::Newer(13)
         );
         assert_eq!(schema_status(&temp_root(Some("7"))), SchemaStatus::Older(7));
         assert_eq!(schema_status(&temp_root(Some("6"))), SchemaStatus::Older(6));
@@ -4007,7 +4014,13 @@ mod schema_tests {
                 .unwrap()
                 .contains("yaks migrate")
         );
-        assert!(migration_refusal(&temp_root(Some("11"))).is_none());
+        // And 11 (schema 12: sources filed by month).
+        assert!(
+            migration_refusal(&temp_root(Some("11")))
+                .unwrap()
+                .contains("yaks migrate")
+        );
+        assert!(migration_refusal(&temp_root(Some("12"))).is_none());
         assert!(migration_refusal(&temp_root(None)).is_none());
         assert_eq!(schema_status(&temp_root(None)), SchemaStatus::Compatible);
         assert_eq!(

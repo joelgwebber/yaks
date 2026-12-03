@@ -1,6 +1,5 @@
 ---
 source: src/tui/doks_tab.rs
-assertion_line: 1264
 expression: "draw(&app, 120, 20)"
 ---
  🦬  Hairy (1)   🪒  Shaving (0)   🐑  Shorn (0)   🧺  All (7)   📌  Pinned (0)   📖  Doks (6)   🛖  Sheds (…)     family: ~all
@@ -15,11 +14,11 @@ expression: "draw(&app, 120, 20)"
    doks/
      tui-layout            note     TUI layout                                                                      #tui
  sources/
-   2026-10-22-1a2b3c4d     source   pgvector README
+   2026/
+     10/
+       2026-10-2…1a2b3c4d  source   pgvector README
  sessions/
    2026/
      10/
        herd-2026…an-index  session  Pick an index
-
-
 Tab:view  j/k:move  Enter:open  E:edit  c:new dok  /:search  y:copy path  O:take out  ?:help  q:quit

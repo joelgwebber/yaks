@@ -2921,7 +2921,7 @@ impl Farm {
     ) -> Result<Vec<crate::links::Edge>> {
         let path = crate::doks::normalize(path);
         let skip = |p: &str| narrow.is_some_and(|n| n.skips(p));
-        // A source is linked by its bare id too (`/sources/<id>`): each link
+        // A source is linked by its bare id too (`/sources/YYYY/MM/<id>`): each link
         // is read as the file it names ([`crate::locate::farm_file_in`]).
         Ok(crate::links::edges_among(&self.root, &skip)?
             .into_iter()
