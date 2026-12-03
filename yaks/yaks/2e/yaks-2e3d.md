@@ -56,3 +56,29 @@ Decision: `click` now sends Down then Up (a terminal does); canon's handler igno
 ![4-link-clicked-twice](yaks-2e3d/4-link-clicked-twice.png)
 
 ![4-link-clicked-twice](yaks-2e3d/4-link-clicked-twice.svg)
+
+#### 2026-12-03T02:48:32Z
+
+*mouse-1*
+
+ready to publish: 34668901f4402e1549653782d6e1c77dbf8ef7ff on /tmp/mouse-1/toque (branch `headless-mouse`, one commit on top of toque main 3575652; not pushed). toque `cargo test --all-features`: 54 passed + doctest; `cargo test` (default features): 22 passed + doctest.
+
+Added: `drag c1 r1 c2 r2` (Down, Drag, Up), `scroll up|down|left|right c r [n]`, and `click`/`dclick` now send `Up(Left)` after each `Down(Left)`; one parser `mouse_events`, malformed lines print usage and send nothing. README + crate docs updated.
+
+Proved in a throwaway copy (/tmp/mouse-1/yaks-try, farm copy /tmp/mouse-1/f, YAKS_NO_AUTOSYNC=1; real farm untouched): `click 85 0` (Doks tab), `click 10 8` twice (cursor moves, then opens navigation.md), `click 60 13` on the `tui-model` link (once: line cursor moves; twice: follows, here the `yaks-cdcb` link at col 60... see frames). Attached 2-dok-open.png, 3-link-clicked-once.png, 4-link-clicked-twice.png, 4-link-clicked-twice.svg. Frame 5's header shows `pane_yak=yaks-cdcb`.
+
+Yaks-side change needed (`src/tui/headless.rs`) plus `cargo update -p toque` once toque is published:
+```diff
+-use ratatui::crossterm::event::KeyEvent;
++use ratatui::crossterm::event::{KeyEvent, MouseEvent};
+@@
+         handle_key(self, key);
+     }
+ 
++    fn handle_mouse(&mut self, event: MouseEvent) {
++        App::handle_mouse(self, event);
++    }
++
+```
+Note: yaks' lock pins 640993f, which predates toque main's `click`/`scroll` (3575652), so the yaks lock bump alone brings those too. Without the forward, the actions are silently ignored (default no-op).
+Friction: `yaks path`/`yaks attach` need cwd inside a checkout (not $TMPDIR); the farm is not a dir in the TUI tab layout so finding click coordinates took a few snapshots.
