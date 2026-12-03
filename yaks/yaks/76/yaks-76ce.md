@@ -127,3 +127,9 @@ moved: shaving -> shorn
 *sched-1 · kind: change*
 
 TUI editors: n/N after an edit land on the moved search hit, stepping from the cursor
+
+#### 2026-12-03T00:40:14Z
+
+*sched-1*
+
+Joel tested on his machine (2026-12-03): approved. On the shared rows and the due date on shorn yaks: 'OMG, this looks so much better!' On widening: 'works beautifully'. The CLI output, Pinned, Due regrows and natural sort: LGTM.
