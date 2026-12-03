@@ -50,3 +50,5 @@ Decision: kept the existing `scroll up|down <c> <r>` spelling (not `wheel`): alr
 Decision: `click` now sends Down then Up (a terminal does); canon's handler ignoring Up is unaffected, one that acts on release now works. Flagging for the yakherd since canon shares toque.
 
 ![2-dok-open](yaks-2e3d/2-dok-open.png)
+
+![3-link-clicked-once](yaks-2e3d/3-link-clicked-once.png)
