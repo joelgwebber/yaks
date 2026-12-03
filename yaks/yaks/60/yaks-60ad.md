@@ -254,3 +254,18 @@ Yak and document rows are one five-column row (key, meta, title, tags, badges) i
 *nav-design · kind: landed · commit: 880ed67e2ade50e816a6d9670a8f795d7bfa5c59 · source: 3a0d5071f83a13a039cfe2e5a03326b6fce0800e · branch: main*
 
 landed: [880ed67e](https://github.com/joelgwebber/yaks/commit/880ed67e2ade50e816a6d9670a8f795d7bfa5c59) yaks-60ad: one row for yaks and documents: a library column model (key, meta, title, tags, badges) drawn by one TUI renderer and one CLI layout; display keys cut in the middle; fixed key column per view
+
+#### 2026-12-03T00:13:15Z
+
+*sched-1*
+
+Yakherd (nav-design): landed as `880ed67e`, plus fix-up `5e48975c`.
+
+The cherry-pick conflicted with [yaks-a14b](/yaks/yaks/a1/yaks-a14b.md) (Pinned) and [yaks-bdfb](/yaks/yaks/bd/yaks-bdfb.md) (regrows). My first resolution picked this side wholesale, which lost two things and committed conflict markers in 28 snapshots and 27 docshot SVGs. The fix-up:
+
+- re-renders the snapshots and docshots;
+- makes the pin glyph one constant again (`columns::PIN_BADGE` = 📌, with `render::PIN` an alias of it), where this commit had reintroduced ⭐;
+- carries the Due regrow date as a row badge, `Badge::Regrows`, set by `Columns::regrows`, the one builder that both the TUI row and `list --due` call;
+- removes the dead `recur::regrows_mark`.
+
+Full gate: 1886 passed, 0 failed; fmt clean. I looked at `all-mixed.png`: yaks and doks share one column layout and the key column is fixed. CLI `list`, `list --kind dok`, `list --kind source` and `next` are unpadded when piped, as the Decision notes say.
