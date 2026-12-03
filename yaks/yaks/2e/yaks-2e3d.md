@@ -52,3 +52,5 @@ Decision: `click` now sends Down then Up (a terminal does); canon's handler igno
 ![2-dok-open](yaks-2e3d/2-dok-open.png)
 
 ![3-link-clicked-once](yaks-2e3d/3-link-clicked-once.png)
+
+![4-link-clicked-twice](yaks-2e3d/4-link-clicked-twice.png)
