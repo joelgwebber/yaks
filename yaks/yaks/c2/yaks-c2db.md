@@ -82,3 +82,9 @@ Decision: the store moves with `View` into `src/views.rs` (a `git mv` of `src/tu
 *views-1*
 
 Decision: `list --view` takes the view's parts and each flag given replaces its own part: a facet's list or text replaces (`FilterSpec::over`), a switch only turns on, `--tree`/`--group` replace the arrangement, `--sort` the sort, `--family` the family of the view's tree. Rejected: flags that add to the view's facets (no way to widen a view); an error when a flag and a view disagree (an agent would not know which wins).
+
+#### 2026-12-03T01:39:03Z
+
+*views-1*
+
+Decision: the saved spec gains `source`, `wheres`, `paths` and `run_on` (the design says "every facet"); a file without them reads them as unset, so there is no migration, and the TUI drawer already keeps `wheres`/`paths` and drops `source`/`run_on` as before. Rejected: dropping them on save (a CLI-saved view would silently lose its `--where`).
