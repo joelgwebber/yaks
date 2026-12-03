@@ -62,3 +62,11 @@ Started (worker `src12-1`): `date -u` Thu Dec  3 04:34:04 UTC 2026.
 - installed yaks does not ask for `yaks migrate` (real farm is at schema 11).
 
 Real-farm copy (archive of `yaks` HEAD): 61 entries in `sources/` (50 `.md` + 11 sibling dirs), every name date-prefixed.
+
+#### 2026-12-03T06:24:29Z
+
+*src12-1*
+
+Decision: a citation's link is the full dated path, `/sources/YYYY/MM/<id>-<slug>.md`, as `source add`, `--part-of`, `--superseded-by` and the migration all write it.
+
+Rejected: keeping `/sources/<id>.md` as an id-addressed alias the resolver maps to the dated file. A host (GitHub) would not follow it, and it would be a second address for one file, the special case Joel asked to avoid. The bare-id lookup that already existed still works *within* the month directory: `/sources/2026/11/2026-11-03-81364278` finds `2026-11-03-81364278-<slug>.md`, because the month comes from the id itself.
