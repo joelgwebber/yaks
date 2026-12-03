@@ -1,13 +1,14 @@
 ---
 source: src/tui/tests.rs
+assertion_line: 7673
 expression: "draw(&app, 72, 10)"
 ---
- 🦬  Hairy (2)   🪒  Shaving (0)   🐑  Shorn (3)   🧺  All (5)   ⭐  Starred
+ 🦬  Hairy (2)   🪒  Shaving (0)   🐑  Shorn (3)   🧺  All (5)   📌  Pinned (
 
- t0   p3 task     🦬  late a day                               2026-09-09
- t2   p3 task     🐑  sweep the queue                  regrows 2026-09-12
- t1   p3 task     🦬  next month                               2026-09-30
- t4   p3 task     🐑  monthly tidy                     regrows 2026-10-01
+ t0    p3 task     🦬   late a day                             2026-09-09
+ t2    p3 task     🐑   sweep the queue                regrows 2026-09-12
+ t1    p3 task     🦬   next month                             2026-09-30
+ t4    p3 task     🐑   monthly tidy                   regrows 2026-10-01
 
 
 

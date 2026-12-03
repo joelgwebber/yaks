@@ -1,9 +1,6 @@
 ---
 source: src/tui/doks_tab.rs
-<<<<<<< HEAD
-=======
 assertion_line: 1264
->>>>>>> 3a0d5071 (yaks-60ad: one row for yaks and documents: a library column model (key, meta, title, tags, badges) drawn by one TUI renderer and one CLI layout; display keys cut in the middle; fixed key column per view)
 expression: "draw(&app, 120, 20)"
 ---
  🦬  Hairy (1)   🪒  Shaving (0)   🐑  Shorn (0)   🧺  All (7)   📌  Pinned (0)   📖  Doks (6)   🛖  Sheds (…)     family: ~all

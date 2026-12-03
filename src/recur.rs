@@ -231,11 +231,6 @@ pub fn due_rows(
     })
 }
 
-/// What a CLI row says of a yak that will regrow: ` regrows 2026-12-08`.
-pub fn regrows_mark(at: When, zone: Zone) -> String {
-    format!(" regrows {}", at.day(zone))
-}
-
 /// The problem with `value` as the field `key`, when `key` is one of ours and
 /// the value does not read; `None` otherwise (including for a cleared field).
 /// What `--due`, `snooze --to` and the TUI accept, said once.

@@ -1,9 +1,6 @@
 ---
 source: src/tui/sheds_tab.rs
-<<<<<<< HEAD
-=======
 assertion_line: 1041
->>>>>>> 3a0d5071 (yaks-60ad: one row for yaks and documents: a library column model (key, meta, title, tags, badges) drawn by one TUI renderer and one CLI layout; display keys cut in the middle; fixed key column per view)
 expression: "draw(&app, 120, 22)"
 ---
  🦬  Hairy (0)   🪒  Shaving (4)   🐑  Shorn (2)   🧺  All (7)   📌  Pinned (0)   📖  Doks (0)   🛖  Sheds (4)   scanned 4s ago
