@@ -40,3 +40,9 @@ moved: shaving -> shorn
 *sched-1 · kind: change · section: none*
 
 No user-facing change.
+
+#### 2026-12-03T18:15:58Z
+
+*sched-1*
+
+Checked on the registry: all six @j15r packages report latest 0.0.44 (darwin-arm64 and linux-x64 took a few minutes to appear).
