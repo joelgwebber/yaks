@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1112" height="596" viewBox="0 0 1112 596" font-family="ui-monospace,'SF Mono','DejaVu Sans Mono',Menlo,Consolas,monospace" font-size="14">
+<style>
+text{white-space:pre}
+.b0{fill:#c5c8c6}
+.b1{fill:#3a3a3a}
+.s0{fill:#1d1f21;font-weight:bold}
+.s1{fill-opacity:.6}
+.s2{fill:#8abeb7}
+.s3{fill:#f0c674;font-weight:bold}
+.s4{fill:#81a2be}
+.s5{fill:#b294bb}
+.s6{fill:#b294bb;fill-opacity:.6}
+.s7{fill:#f0c674}
+.s8{fill:#b294bb;font-weight:bold}
+.s9{fill:#81a2be;fill-opacity:.6}
+.s10{fill:#8abeb7;fill-opacity:.6}
+.s11{fill:#f0c674;fill-opacity:.6}
+.s12{fill:#969896}
+</style>
+<rect x="0" y="0" width="1112" height="596" rx="8" fill="#1d1f21"/>
+<rect class="b0" x="10.0" y="10.0" width="17.3" height="18.0"/>
+<rect class="b0" x="35.2" y="10.0" width="101.3" height="18.0"/>
+<rect class="b1" x="10.0" y="190.0" width="244.1" height="18.0"/>
+<rect class="b1" x="262.0" y="190.0" width="840.5" height="18.0"/>
+<g fill="#c5c8c6">
+<text xml:space="preserve" y="23.5"><tspan x="10.0" class="s0"> 🦬</tspan><tspan x="35.2" class="s0"> Hairy (38)</tspan><tspan x="144.4" class="s1"> 🪒</tspan><tspan x="169.6" class="s1"> Shaving (10)</tspan><tspan x="295.6" class="s1"> 🐑</tspan><tspan x="320.8" class="s1"> Shorn (477)</tspan><tspan x="438.4" class="s1"> 🧺</tspan><tspan x="463.6" class="s1"> All (602)</tspan><tspan x="564.4" class="s1"> 📌</tspan><tspan x="589.6" class="s1"> Pinned (0)</tspan><tspan x="698.8" class="s1"> 📖</tspan><tspan x="724.0" class="s1"> Doks (55)</tspan><tspan x="824.8" class="s1"> 🛖</tspan><tspan x="850.0" class="s1"> Sheds (9)</tspan><tspan x="959.2" class="s2">/&quot;tui&quot; · narrowed</tspan></text>
+<text xml:space="preserve" y="41.5"><tspan x="10.0" class="s3">narrowed to the matches (z: show every row)</tspan></text>
+<text xml:space="preserve" y="59.5"><tspan x="18.4" class="s4">yaks-a1dc</tspan><tspan x="144.4" class="s5">p2</tspan><tspan x="169.6" class="s2">idea</tspan><tspan x="245.2">🦬</tspan><tspan x="278.8">Act on the No AI Slop findings: review notes, recorded authorship, heartbeats,…</tspan><tspan x="950.8" class="s6">#design #skills</tspan><tspan x="1085.2" class="s3">⏳</tspan></text>
+<text xml:space="preserve" y="77.5"><tspan x="18.4" class="s4">yaks-e0cd</tspan><tspan x="144.4" class="s5">p2</tspan><tspan x="169.6" class="s2">task</tspan><tspan x="245.2">🦬</tspan><tspan x="278.8">Skills: say a running yaks tui syncs every farm commit, so a farm write is published</tspan><tspan x="1043.2" class="s6">#skills</tspan></text>
+<text xml:space="preserve" y="95.5"><tspan x="18.4" class="s4">yaks-df6b</tspan><tspan x="144.4" class="s7">p3</tspan><tspan x="169.6" class="s2">feature</tspan><tspan x="245.2">🦬</tspan><tspan x="278.8">In-app settings/config editor</tspan><tspan x="976.0" class="s6">#config #tui</tspan><tspan x="1085.2">✅</tspan></text>
+<text xml:space="preserve" y="113.5"><tspan x="18.4" class="s4">yaks-2c16</tspan><tspan x="144.4" class="s7">p3</tspan><tspan x="169.6" class="s2">idea</tspan><tspan x="245.2">🦬</tspan><tspan x="278.8">CLI/MCP affordance to attach to a running yaks tui</tspan><tspan x="967.6" class="s6">#cli #tui #agent</tspan></text>
+<text xml:space="preserve" y="131.5"><tspan x="10.0" class="s8">*</tspan><tspan x="35.2" class="s4">yaks-5ac3</tspan><tspan x="144.4" class="s7">p3</tspan><tspan x="169.6" class="s2">idea</tspan><tspan x="245.2">🦬</tspan><tspan x="278.8">Show a saved view in a running TUI: an agent hands the user a lens to open</tspan><tspan x="967.6" class="s6">#tui #cli #agent</tspan></text>
+<text xml:space="preserve" y="149.5"><tspan x="18.4" class="s4">yaks-00c4</tspan><tspan x="144.4" class="s7">p3</tspan><tspan x="169.6" class="s2">feature</tspan><tspan x="245.2">🦬</tspan><tspan x="278.8">Affordance for auto-creating a yak from an upstream issue</tspan></text>
+<text xml:space="preserve" y="167.5"><tspan x="18.4" class="s4">yaks-3e1d</tspan><tspan x="144.4" class="s7">p3</tspan><tspan x="169.6" class="s2">feature</tspan><tspan x="245.2">🦬</tspan><tspan x="278.8">Embedded web UI in the TUI</tspan><tspan x="875.2" class="s6">#web #markdown #images #tui</tspan></text>
+<text xml:space="preserve" y="185.5"><tspan x="18.4" class="s4">yaks-02ac</tspan><tspan x="144.4" class="s7">p3</tspan><tspan x="169.6" class="s2">feature</tspan><tspan x="245.2">🦬</tspan><tspan x="278.8">Draft yaks</tspan><tspan x="1068.4" class="s6">#tui</tspan></text>
+<text xml:space="preserve" y="203.5"><tspan x="18.4">yaks-039b      p3 feature  🦬</tspan><tspan x="278.8">Sheds from notes, remote work visibility, and structured comments</tspan><tspan x="984.4" class="s1">#sheds #design</tspan></text>
+<text xml:space="preserve" y="221.5"><tspan x="35.2" class="s9">yaks-7d57</tspan><tspan x="144.4" class="s6">p2</tspan><tspan x="169.6" class="s10">task</tspan><tspan x="245.2" class="s1">🦬</tspan><tspan x="278.8" class="s1">Trial: cheaper-model workers follow the sync, heartbeat, actor and branch-checkpoi…</tspan><tspan x="984.4" class="s6">#skills #agent</tspan></text>
+<text xml:space="preserve" y="239.5"><tspan x="35.2" class="s4">yaks-19c3</tspan><tspan x="144.4" class="s7">p3</tspan><tspan x="169.6" class="s2">idea</tspan><tspan x="245.2">🦬</tspan><tspan x="278.8">TUI: an activity log view of the farm (yaks log, newest first, with the shed each entry came…</tspan><tspan x="1068.4" class="s6">#tui</tspan></text>
+<text xml:space="preserve" y="257.5"><tspan x="35.2" class="s9">yaks-8003</tspan><tspan x="144.4" class="s11">p3</tspan><tspan x="169.6" class="s10">idea</tspan><tspan x="245.2" class="s1">🦬</tspan><tspan x="278.8" class="s1">Idea: a stable thread id in harness actor stamps (pending evidence from other harn…</tspan><tspan x="984.4" class="s6">#sheds #schema</tspan></text>
+<text xml:space="preserve" y="275.5"><tspan x="52.0" class="s9">yaks-ded9</tspan><tspan x="144.4" class="s11">p3</tspan><tspan x="169.6" class="s10">bug</tspan><tspan x="245.2" class="s1">🦬</tspan><tspan x="278.8" class="s1">Human-created Delta threads get the creator as their name</tspan><tspan x="1051.6" class="s6">#sheds</tspan></text>
+<text xml:space="preserve" y="293.5"><tspan x="35.2" class="s9">yaks-59bf</tspan><tspan x="144.4" class="s11">p3</tspan><tspan x="169.6" class="s10">bug</tspan><tspan x="245.2" class="s1">🦬</tspan><tspan x="278.8" class="s1">yaks commits fails on a branch farm with no commits yet</tspan><tspan x="1026.4" class="s6">#git #cli</tspan></text>
+<text xml:space="preserve" y="311.5"><tspan x="35.2" class="s9">yaks-9ebe</tspan><tspan x="144.4" class="s11">p3</tspan><tspan x="169.6" class="s10">bug</tspan><tspan x="245.2" class="s1">🦬</tspan><tspan x="278.8" class="s1">Get delta to stop adding noisy thread-ids to comments</tspan><tspan x="992.8" class="s6">#agent #sheds</tspan></text>
+<text xml:space="preserve" y="329.5"><tspan x="18.4" class="s4">yaks-0ef9</tspan><tspan x="144.4" class="s7">p3</tspan><tspan x="169.6" class="s2">task</tspan><tspan x="245.2">🦬</tspan><tspan x="278.8">Per-user yaks state: one home for TUI views, the stale-skills marker and a repo-to-f…</tspan><tspan x="1001.2" class="s6">#cli #design</tspan></text>
+<text xml:space="preserve" y="347.5"><tspan x="18.4" class="s4">yaks-c43b</tspan><tspan x="144.4" class="s7">p3</tspan><tspan x="169.6" class="s2">feature</tspan><tspan x="245.2">🦬</tspan><tspan x="278.8">TUI: mark the yaks yaks status lists as dirty (uncommitted)</tspan><tspan x="1026.4" class="s6">#tui #git</tspan></text>
+<text xml:space="preserve" y="365.5"><tspan x="18.4" class="s4">yaks-50b7</tspan><tspan x="144.4" class="s7">p3</tspan><tspan x="169.6" class="s2">bug</tspan><tspan x="245.2">🦬</tspan><tspan x="278.8">Flaky test: init_modes uses a fixed temp path for its worktree</tspan><tspan x="1060.0" class="s6">#test</tspan></text>
+<text xml:space="preserve" y="383.5"><tspan x="18.4" class="s4">yaks-b964</tspan><tspan x="144.4" class="s7">p3</tspan><tspan x="169.6" class="s2">feature</tspan><tspan x="245.2">🦬</tspan><tspan x="278.8">Mermaid diagram support</tspan><tspan x="1068.4" class="s6">#tui</tspan></text>
+<text xml:space="preserve" y="401.5"><tspan x="10.0" class="s8">*</tspan><tspan x="18.4" class="s4">yaks-d262</tspan><tspan x="144.4" class="s7">p3</tspan><tspan x="169.6" class="s2">task</tspan><tspan x="245.2">🦬</tspan><tspan x="278.8">TUI: optimistic saves, run the per-change commit after the saved frame is drawn</tspan><tspan x="1018.0" class="s6">#tui #perf</tspan></text>
+<text xml:space="preserve" y="419.5"><tspan x="18.4" class="s4">yaks-4736</tspan><tspan x="144.4" class="s7">p3</tspan><tspan x="169.6" class="s2">task</tspan><tspan x="245.2">🦬</tspan><tspan x="278.8">Editor parity: audit and fill edtui's emacs/standard bindings against its vim set</tspan><tspan x="1068.4" class="s6">#tui</tspan></text>
+<text xml:space="preserve" y="437.5"><tspan x="18.4" class="s4">yaks-b231</tspan><tspan x="144.4" class="s7">p3</tspan><tspan x="169.6" class="s2">task</tspan><tspan x="245.2">🦬</tspan><tspan x="278.8">Another round of keyboard updates</tspan><tspan x="1018.0" class="s6">#tui #keys</tspan></text>
+<text xml:space="preserve" y="455.5"><tspan x="18.4" class="s9">yaks-cdcb</tspan><tspan x="144.4" class="s11">p3</tspan><tspan x="169.6" class="s10">feature</tspan><tspan x="245.2" class="s1">🪒</tspan><tspan x="278.8" class="s1">Unified yak/dok navigation display, search, filtering, ordering.</tspan><tspan x="1026.4" class="s6">#tui #cli</tspan></text>
+<text xml:space="preserve" y="473.5"><tspan x="35.2" class="s4">yaks-6905</tspan><tspan x="144.4" class="s7">p3</tspan><tspan x="169.6" class="s2">task</tspan><tspan x="245.2">🦬</tspan><tspan x="278.8">Yak order, filter, and family consistency across sheds, inbox, starred, all</tspan><tspan x="1068.4" class="s6">#tui</tspan></text>
+<text xml:space="preserve" y="491.5"><tspan x="35.2" class="s4">yaks-0fa8</tspan><tspan x="144.4" class="s7">p3</tspan><tspan x="169.6" class="s2">feature</tspan><tspan x="245.2">🦬</tspan><tspan x="278.8">Hierarchical display for doks</tspan><tspan x="1068.4" class="s6">#tui</tspan></text>
+<text xml:space="preserve" y="509.5"><tspan x="35.2" class="s4">yaks-befd</tspan><tspan x="144.4" class="s7">p3</tspan><tspan x="169.6" class="s2">feature</tspan><tspan x="245.2">🦬</tspan><tspan x="278.8">Unified property editor across yaks/doks</tspan><tspan x="1018.0" class="s6">#tui #doks</tspan></text>
+<text xml:space="preserve" y="527.5"><tspan x="35.2" class="s4">yaks-2e3d</tspan><tspan x="144.4" class="s7">p3</tspan><tspan x="169.6" class="s2">feature</tspan><tspan x="245.2">🦬</tspan><tspan x="278.8">toque headless scripts: a mouse action (click, wheel) so mouse changes get real frames</tspan><tspan x="1009.6" class="s6">#tui #toque</tspan></text>
+<text xml:space="preserve" y="545.5"><tspan x="18.4" class="s4">yaks-b7f4</tspan><tspan x="144.4" class="s7">p3</tspan><tspan x="169.6" class="s2">feature</tspan><tspan x="245.2">🦬</tspan><tspan x="278.8">Keyboard affordances for start/end of horizontally scrollable blocks</tspan><tspan x="1018.0" class="s6">#tui #keys</tspan></text>
+<text xml:space="preserve" y="563.5"><tspan x="18.4" class="s4">yaks-0f16</tspan><tspan x="144.4" class="s7">p3</tspan><tspan x="169.6" class="s2">task</tspan><tspan x="245.2">🦬</tspan><tspan x="278.8">Some way to override `needs:` state</tspan><tspan x="1026.4" class="s6">#tui #cli</tspan></text>
+<text xml:space="preserve" y="581.5"><tspan x="10.0" class="s12">Tab:view  j/k:move  Enter:detail  F:family  `:views  c/C:new  E:edit  X:del  S:state  D:dep  f:filter  Esc:clear  ?:help</tspan></text>
+</g>
+</svg>

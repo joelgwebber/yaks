@@ -91,3 +91,5 @@ Started: Thu Dec  3 00:39:47 UTC 2026. Farm file: `/Users/joel/.local/share/yaks
 ![hl-hairy](yaks-32d1/hl-hairy.svg "SVG of the Hairy highlight frame")
 
 ![hl-narrowed](yaks-32d1/hl-narrowed.png "Same after z: only matches (ghost ancestors dimmed), chip /\"tui\" · narrowed, notification")
+
+![hl-narrowed](yaks-32d1/hl-narrowed.svg "SVG of the narrowed frame")
