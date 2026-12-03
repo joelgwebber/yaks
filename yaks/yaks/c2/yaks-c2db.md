@@ -94,3 +94,9 @@ Decision: the saved spec gains `source`, `wheres`, `paths` and `run_on` (the des
 *views-1*
 
 Decision: a view's scope is yaks, every kind or the documents, so `view save --kind dok` alone is refused with the one accepted set spelled out. Rejected: adding a kind list to the lens (a new facet in the TUI model, hl-1's area and out of scope) or mapping `--kind dok` to Docs (it would silently list sources and sessions too).
+
+#### 2026-12-03T01:39:06Z
+
+*views-1*
+
+Decision: `view save` of an existing name replaces that view in place (key, place and tab kept; `--pin` only adds a tab), and a built-in's name is refused, as is `rm` on one. Rejected: erroring on a duplicate (agents re-run `save`), and letting `save` rename or overlay a built-in (the store keeps only name and pin for a built-in, so the flags would be dropped).
