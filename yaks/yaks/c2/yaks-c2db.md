@@ -57,3 +57,14 @@ Read the claim and §7 of the navigation design. Plan: `git mv src/tui/view.rs s
 ![c2db-tab](yaks-c2db/c2db-tab.svg "Same frame as SVG.")
 
 [frame-text](yaks-c2db/frame-text.txt "Text frame of the same state (focus=list view=cli-tree rows=4).")
+
+#### 2026-12-03T01:34:21Z
+
+*views-1*
+
+Progress (views-1): library move and CLI are in; docs, gate and the final commit remain.
+
+- `git mv src/tui/view.rs src/views.rs`; the store (read/write, paths, legacy-key adoption, reconcile) is in it, and `src/tui/views_store.rs` keeps the working set and the picker's list mutations. The TUI keeps `view::` through `pub(crate) use crate::views as view`. Same file, same place, same format; the spec now also stores `source`, `wheres`, `paths`, `run_on` (absent keys read as unset, so an old file loads unchanged).
+- `yaks view list|show|save|rm`, `yaks list --view NAME` (new `ShapeFlags` carries `--kind/--due/--sort` so `list` and `view save` share them).
+- Tests: `src/views.rs` unit tests (facet round trip, upsert/find/remove, flags, file round trip) and `tests/views.rs` (save then `list --view` equals the flags as text and JSON; flag override; built-ins read-only; show/save/rm; the headless TUI loads a CLI-saved view).
+- Attached: headless frame with a CLI-saved pinned view as a tab.
