@@ -18,3 +18,18 @@ From click-1 on [yaks-4d40](/yaks/yaks/4d/yaks-4d40.md): `yaks tui --headless` s
 *sched-1 · kind: move · from: hairy · to: shaving · thread: ksQQBZrtk39kTSCys8m9fFvH2ZLOAIqr6pIBxBCA0aLJyrhJPreUvVwLftHG*
 
 moved: hairy -> shaving
+
+#### 2026-12-03T02:40:49Z
+
+*sched-1*
+
+Claim (yakherd `nav-design`). Owner: worker `mouse-1` (claude-sonnet-5-5). The change is in toque (`github.com/joelgwebber/toque`, `main`, pinned at `640993fb` in yaks' `Cargo.lock`), which canon also uses.
+
+Scope:
+
+- In a fresh clone outside every yaks checkout, on a local branch: add mouse actions to toque's headless script protocol. `click <col> <row>` (left button down and up), `drag <c1> <r1> <c2> <r2>` if cheap, and `wheel <col> <row> <up|down> [n]`. They are delivered as crossterm `MouseEvent`s through the same path keys take into `HeadlessApp`.
+- Tests in toque; its README / script docs.
+- Do NOT push. The yakherd asks Joel before publishing, because toque's `main` is shared.
+- Show it in yaks with a throwaway `[patch]` in a copy of the yaks checkout (never the real `Cargo.toml`): a headless script that clicks a dok row and a link, rendered to a frame (attach), replacing [yaks-4d40](/yaks/yaks/4d/yaks-4d40.md)'s test-only evidence.
+
+Leave the yak shaving with "ready to publish: <sha> on <path>".
