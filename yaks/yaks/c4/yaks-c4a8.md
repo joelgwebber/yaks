@@ -18,3 +18,9 @@ Found checking [yaks-9c3e](/yaks/yaks/9c/yaks-9c3e.md)'s Doks tree: release doks
 *sched-1 · kind: move · from: hairy · to: shaving · thread: ksQQBZrtk39kTSCys8m9fFvH2ZLOAIqr6pIBxBCA0aLJyrhJPreUvVwLftHG*
 
 moved: hairy -> shaving
+
+#### 2026-12-03T00:40:13Z
+
+*sched-1*
+
+Joel tested on his machine (2026-12-03): approved. On the shared rows and the due date on shorn yaks: 'OMG, this looks so much better!' On widening: 'works beautifully'. The CLI output, Pinned, Due regrows and natural sort: LGTM.
