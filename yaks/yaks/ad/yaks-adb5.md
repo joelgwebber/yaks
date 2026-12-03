@@ -126,3 +126,9 @@ Progress: implementation, tests and docs are done; the gate is running.
 - Tests: `migrate12::tests` (a farm branch with sources, an attachment dir, links from a yak, its evidence doc, a dok and a session note; three commits; 100% renames; links rewritten, pins kept; citations still counted; idempotent re-run), the same outside git with an interrupted run, a clashing destination refused before any move. Existing fixtures moved to the dated layout. The doks-tab snapshots now show `sources/2026/10/`.
 - Rehearsal on copies of the real farm: [migrate-report.md](/yaks/yaks/ad/yaks-adb5/migrate-report.md). 50 files and 11 dirs moved (233 R100), 129 refs in 29 files; `check` and `doctor` output identical before and after; the re-run is a no-op. Frame: [doks-sources-by-month.png](/yaks/yaks/ad/yaks-adb5/doks-sources-by-month.png).
 - Docs: `docs/cli.md` (source, migrate schema 12, links, check, archive), `docs/tui.md`, `README.md`, the `yaks` and `yaks-research` skills, clap help (`migrate`, `source`, `archive`). CHANGELOG is generated from release doks, so it is not hand-edited; the changelog line goes in `shorn --change`.
+
+#### 2026-12-03T06:37:20Z
+
+*src12-1 · kind: verify · result: pass*
+
+verify: `cargo test --workspace` -> PASS (exit 0)
