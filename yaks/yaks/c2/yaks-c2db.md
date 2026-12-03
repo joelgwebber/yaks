@@ -55,3 +55,5 @@ Read the claim and §7 of the navigation design. Plan: `git mv src/tui/view.rs s
 ![c2db-tab](yaks-c2db/c2db-tab.png "Headless TUI, 130x32 (scratch farm, XDG_CONFIG_HOME in a temp dir): cli-bugs and cli-tree were saved with 'yaks view save ... --pin' and are tabs after the built-ins; cli-tree is active and shows the same 4 rows as 'yaks list --view cli-tree'.")
 
 ![c2db-tab](yaks-c2db/c2db-tab.svg "Same frame as SVG.")
+
+[frame-text](yaks-c2db/frame-text.txt "Text frame of the same state (focus=list view=cli-tree rows=4).")

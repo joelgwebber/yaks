@@ -1,0 +1,14 @@
+=== frame 8 · 130x32 · focus=list · view=cli-tree · cursor=0 · rows=4 · sel=yak-9e1b · blocked=- · collapsed=0 · filter=cli · overlay=none ===
+ 🦬 Hairy (5)   🪒 Shaving (0)   🐑 Shorn (0)   🧺 All (5)   📌 Pinned (0)   📖 Doks (0)   🛖 Sheds (0)   cli-bugs (2)   cli-tree
+
+ yak-9e1b    p1 feature  🦬  Wire the parser                                                                                  #cli
+   yak-e8d1  p3 task     🦬  Parser docs                                                                                     #docs
+ yak-16cd    p2 bug      🦬  Fix crash                                                                                        #cli
+ yak-22d2    p3 bug      🦬  Fix typo                                                                                         #cli
+
+
+
+
+
+
+
