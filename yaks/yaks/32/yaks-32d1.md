@@ -117,3 +117,9 @@ Decision: the mode is per view switch, not global. `set_view` resets it to the v
 *hl-1*
 
 Decision: the highlight style is the row's title black on yellow and bold (the pane's own text-match colours, `palette::list_match`). Only the title, not the whole row, so key/meta/tag colours still read. Under the cursor the band resets fg/bg, but bold stays, so the cursor's match still shows. Narrowed, no row is highlighted (every row is a match). Rejected: a gutter mark (the gutter already carries `●` marked and `*` blocked), and whole-row reverse video (it clashes with the cursor band).
+
+#### 2026-12-03T01:10:34Z
+
+*hl-1*
+
+Decision: while you type a `/` (highlight mode) the cursor jumps to the next matching row (`App::seek_match`, wrapping), and `z` into narrow does the same, so the cursor is never left on a row you cannot tell from the rest. Narrowed typing just clamps, as before. Rejected: leaving the cursor where it was, because with every row kept, Enter on a non-match after `/x` would surprise.
