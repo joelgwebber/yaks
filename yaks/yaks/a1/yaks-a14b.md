@@ -160,3 +160,9 @@ landed: [7b687fe4](https://github.com/joelgwebber/yaks/commit/7b687fe43d82766951
 *sched-1*
 
 Yakherd check (nav-design): landed as `7b687fe4`. I looked at `pin-pane.png`: the tab reads `📌 Pinned (1)`, and the pinned yak's pane header ends in 📌. `render::PIN` is the one glyph, and the stored key `working-set` is unchanged. fmt is clean; the full gate runs with the rest of batch 4. Note: the worker edited comments after its gate PASS; the batch gate covers it.
+
+#### 2026-12-03T00:40:12Z
+
+*sched-1*
+
+Joel tested on his machine (2026-12-03): approved. On the shared rows and the due date on shorn yaks: 'OMG, this looks so much better!' On widening: 'works beautifully'. The CLI output, Pinned, Due regrows and natural sort: LGTM.
