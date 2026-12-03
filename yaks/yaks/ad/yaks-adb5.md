@@ -112,3 +112,5 @@ Rejected: rewriting pinned links, which would point the rev at a path that did n
 ![doks-sources-by-month](yaks-adb5/doks-sources-by-month.png "Doks tab on the migrated copy of the real farm (/kind:source, z, Space): sources/ -> 2026/ -> 11/, the generic directory tree with no special case")
 
 ![doks-sources-by-month](yaks-adb5/doks-sources-by-month.svg "Doks tab on the migrated copy of the real farm (/kind:source, z, Space): sources/ -> 2026/ -> 11/, the generic directory tree with no special case")
+
+[doks-sources-by-month](yaks-adb5/doks-sources-by-month.txt "Doks tab on the migrated copy of the real farm (/kind:source, z, Space): sources/ -> 2026/ -> 11/, the generic directory tree with no special case")

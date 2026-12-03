@@ -1,0 +1,34 @@
+=== frame 13 · 130x32 · focus=list · view=📖 Doks · cursor=2 · rows=54 · sel=- · blocked=[yaks-7fbd,yaks-d262,yaks-ff3c] · collapsed=0 · filter=(all) · overlay=none · doks=50 · entry=- ===
+ 🦬 Hairy (0)   🪒 Shaving (0)   🐑 Shorn (0)   🧺 All (50)   📌 Pinned (0)   📖 Doks (50)   🛖 Sheds (0)   /"kind:source" · narro
+
+ sources/
+   2026/
+     11/
+       summary-o…n-thread  source  Summary of Clint's Haks implementation thread (Indent)
+       thorsten-…-article  source  Thorsten Ball, 'How I work with Agents' (X article, via fxtwitter JSON)
+       geminis-s…elopment  source  Gemini's summary of the Spec-Driven Development course video (via Joel)
+       joseph-co…anifesto  source  Joseph Cox tweet: Proton CTO's AI manifesto (fxtwitter JSON)
+       proton-en…e-2-of-3  source  Proton engineering manifesto, page 2 of 3 (screenshot)
+       t3-code-t…ing-page  source  T3 Code (t3.codes) landing page
+       yass-yet-…ass-repo  source  YASS (Yet Another Spec System), donjaime/yass repo snapshot at 1516c8d
+       proton-en…e-1-of-3  source  Proton engineering manifesto, page 1 of 3 (screenshot)
+       amp-ampco…a-day-in  source  Amp (ampcode.com) landing page, with the 'A day in Amp' transcript
+       youtube-m…c-driven  source  YouTube metadata: DeepLearning.AI, Spec-Driven Development with Coding Agents (no transcript)
+       proton-en…e-3-of-3  source  Proton engineering manifesto, page 3 of 3 (screenshot)
+       404-media…thinking  source  404 Media: Manifestos, Fear, and 'Loser Thinking': Inside Proton's AI Reckoning (paywall-trunc…
+       yass-play…t-skills  source  YASS playbooks (the six yass-* agent skills, kit/.agents/skills) at 1516c8d
+       anthropic…ry-lance  source  Anthropic, 'The components of agent memory' (Lance Martin, 2026-11-06), text only; figures not…
+       delta-cli…he-agent  source  Delta CLI product page: bring Delta to the agent you already use
+       zed-indus…0-claude  source  zed-industries/delta-claude README (AGPL-3.0 Claude Code plugin for Delta)
+       syntax-10…w-of-the  source  Syntax #1029 transcript: The Workflow of the Future With Zed (Nathan Sobo, 2026-08-12)
+       delta-doc…deletion  source  Delta docs: Data Storage & Deletion
+       hacker-ne…-hosting  source  Hacker News thread: Zed staff on self-hosting collab and DeltaDB (2025-11)
+       delta-pub…-2026-11  source  Delta public roadmap (as of 2026-11)
+       delta-doc…elta-git  source  Delta docs: Delta & Git
+       delta-doc…ugin-cli  source  Delta docs: Build a Coding Agent Plugin (CLI contract v8)
+       deltadb-t…l-conrad  source  DeltaDB: The Future of Version Control (Conrad Irwin, Delta blog, 2026-10-15)
+       software-…zed-blog  source  Software Is Made Between Commits (Sobo, Zed blog, 2026-06-11)
+       building-…r-agents  source  Building fine-grained version control for agents with Rust and Durable Objects (Scandurra, Del…
+       sequoia-b…borative  source  Sequoia Backs Zed's Vision for Collaborative Coding (Sobo, Zed blog, 2025-08-20): DeltaDB open…
+Tab:view  j/k:move  Enter:open  E:edit  c:new dok  /:search  y:copy path  O:take out  ?:help  q:quit
+=== end ===
