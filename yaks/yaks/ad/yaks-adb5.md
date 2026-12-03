@@ -70,3 +70,11 @@ Real-farm copy (archive of `yaks` HEAD): 61 entries in `sources/` (50 `.md` + 11
 Decision: a citation's link is the full dated path, `/sources/YYYY/MM/<id>-<slug>.md`, as `source add`, `--part-of`, `--superseded-by` and the migration all write it.
 
 Rejected: keeping `/sources/<id>.md` as an id-addressed alias the resolver maps to the dated file. A host (GitHub) would not follow it, and it would be a second address for one file, the special case Joel asked to avoid. The bare-id lookup that already existed still works *within* the month directory: `/sources/2026/11/2026-11-03-81364278` finds `2026-11-03-81364278-<slug>.md`, because the month comes from the id itself.
+
+#### 2026-12-03T06:24:29Z
+
+*src12-1*
+
+Decision: `source add --refresh` keeps the existing source's stem, month directory included, and rewrites it in place, exactly as before (the same `dir`, the same id, the same slug).
+
+Rejected: re-filing a refreshed source under the month it was refreshed in. Its id carries the date it was first saved, and the month directory is derived from the id ([`sources::month_dir`]), so moving it would make the path disagree with the name and break every link to it. Nothing about refresh needed to change: `prior.dir` is already the dated stem.
