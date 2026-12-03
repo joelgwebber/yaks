@@ -13,7 +13,7 @@ tags:
 
 Let a note's metadata (`--meta`) be checked against a schema per note `kind:`, as typed doks are checked against `schemas/`: advisory, never refusing.
 
-Vercel Board registers versioned JSON Schemas (`security-finding@1`) and validates a message's structured data when it is posted, so agents read fields rather than parse text ([CLI reference](/sources/2026-11-25-476f2206-vercel-board-docs-cli-reference.md#post-structured-data)). Haks parses review verdicts and options out of note prose today ([haks](/doks/research/haks-orchestration-layer.md#where-haks-works-around-yaks)). See [the research](/doks/research/vercel-board.md#ideas-worth-taking).
+Vercel Board registers versioned JSON Schemas (`security-finding@1`) and validates a message's structured data when it is posted, so agents read fields rather than parse text ([CLI reference](/sources/2026/11/2026-11-25-476f2206-vercel-board-docs-cli-reference.md#post-structured-data)). Haks parses review verdicts and options out of note prose today ([haks](/doks/research/haks-orchestration-layer.md#where-haks-works-around-yaks)). See [the research](/doks/research/vercel-board.md#ideas-worth-taking).
 
 ## Sketch
 

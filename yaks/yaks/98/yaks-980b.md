@@ -12,7 +12,7 @@ tags:
 
 Fold the coordination lessons from Vercel Board's swarm guide into `yaks-coordinating` (and `yaks-working` where they touch the worker).
 
-From the [swarm guide](/sources/2026-11-25-b0d8da34-vercel-board-docs-building-an-agent-swarm.md#rules-that-keep-a-swarm-working); see [the research](/doks/research/vercel-board.md#ideas-worth-taking).
+From the [swarm guide](/sources/2026/11/2026-11-25-b0d8da34-vercel-board-docs-building-an-agent-swarm.md#rules-that-keep-a-swarm-working); see [the research](/doks/research/vercel-board.md#ideas-worth-taking).
 
 - **The yakherd's turn order:** note your place; answer asks first; check what was sheared before relying on it; keep the queue full (create the next yaks with their dependencies); then wait from your place.
 - **Small yaks:** a brief with more than three deliverables is two yaks.

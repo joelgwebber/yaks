@@ -12,7 +12,7 @@ tags:
 
 With `--json`, a failing command prints one JSON document on stderr with a stable `reason` code and `next`: the commands that fix it.
 
-yaks errors already name the fix, in prose (`reopen it first (yaks regrow ...)`). Agents branch more reliably on a code than on a sentence. Vercel Board does exactly this for every command ([CLI reference](/sources/2026-11-25-476f2206-vercel-board-docs-cli-reference.md#exit-codes), [research](/doks/research/vercel-board.md#ideas-worth-taking)).
+yaks errors already name the fix, in prose (`reopen it first (yaks regrow ...)`). Agents branch more reliably on a code than on a sentence. Vercel Board does exactly this for every command ([CLI reference](/sources/2026/11/2026-11-25-476f2206-vercel-board-docs-cli-reference.md#exit-codes), [research](/doks/research/vercel-board.md#ideas-worth-taking)).
 
 ## Sketch
 

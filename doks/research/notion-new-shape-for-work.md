@@ -8,12 +8,12 @@ tags:
 description: What Notion's guide says about shared context systems and agent factories, how much of it a farm already does, which ideas were filed as yaks and which are out of scope; read before designing evals, run history or recurring agent work.
 stale_after: P1Y
 sources:
-- /sources/2026-11-25-100f7779-a-new-shape-for-work-notion-labs-guide-v10.md
+- /sources/2026/11/2026-11-25-100f7779-a-new-shape-for-work-notion-labs-guide-v10.md
 ---
 
 # Notion's "A New Shape for Work": context systems and factories
 
-Read on 2026-11-25 for [yaks-822d](/yaks/yaks/82/yaks-822d.md). Joel asked for an overview of Notion's guide [A New Shape for Work](/sources/2026-11-25-100f7779-a-new-shape-for-work-notion-labs-guide-v10.md) (v1.0, published 2026-11-20, about 10,000 words), read skeptically because Notion sells what it recommends, and for what applies to yaks. The live page was taken down within days; the source is the Internet Archive copy of 2026-11-23.
+Read on 2026-11-25 for [yaks-822d](/yaks/yaks/82/yaks-822d.md). Joel asked for an overview of Notion's guide [A New Shape for Work](/sources/2026/11/2026-11-25-100f7779-a-new-shape-for-work-notion-labs-guide-v10.md) (v1.0, published 2026-11-20, about 10,000 words), read skeptically because Notion sells what it recommends, and for what applies to yaks. The live page was taken down within days; the source is the Internet Archive copy of 2026-11-23.
 
 ## In one paragraph
 

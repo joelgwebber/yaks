@@ -8,7 +8,7 @@ Open this file on GitHub at a commit (`blob/<sha>/yaks/yaks/yaks-a4d8/lfs-render
 
 ## 2. Farm-root link (an LFS file elsewhere in the branch)
 
-![farm root](/sources/2026-11-05-0272f64e-proton-engineering-manifesto-page-2-of-3/manifesto-2.png)
+![farm root](/sources/2026/11/2026-11-05-0272f64e-proton-engineering-manifesto-page-2-of-3/manifesto-2.png)
 
 ## 3. Pinned raw URL (farm commit 33f5db7f, what the CHANGELOG projection would write)
 

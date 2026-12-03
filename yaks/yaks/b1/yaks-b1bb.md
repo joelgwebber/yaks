@@ -12,7 +12,7 @@ tags:
 
 Give a coordinator something to block on besides the inbox: wait for any yak in a family to change state or ask, from a cursor, so nothing that happened during its turn is missed.
 
-`yaks wait` only watches `needs:`. A yakherd waiting on workers has no way to sleep until one shears, asks or regrows. Vercel Board's swarm guide is built on `wait --label 'board.task=completed|blocked|failed' --after <cursor>`, and calls out the trap: a turn-based lead that waits only for what happens *after* it starts waiting misses work that finished during its turn ([swarm guide](/sources/2026-11-25-b0d8da34-vercel-board-docs-building-an-agent-swarm.md#have-the-lead-follow-the-work), [research](/doks/research/vercel-board.md#ideas-worth-taking)).
+`yaks wait` only watches `needs:`. A yakherd waiting on workers has no way to sleep until one shears, asks or regrows. Vercel Board's swarm guide is built on `wait --label 'board.task=completed|blocked|failed' --after <cursor>`, and calls out the trap: a turn-based lead that waits only for what happens *after* it starts waiting misses work that finished during its turn ([swarm guide](/sources/2026/11/2026-11-25-b0d8da34-vercel-board-docs-building-an-agent-swarm.md#have-the-lead-follow-the-work), [research](/doks/research/vercel-board.md#ideas-worth-taking)).
 
 ## Sketch
 

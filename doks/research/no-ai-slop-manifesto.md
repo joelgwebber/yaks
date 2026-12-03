@@ -7,7 +7,7 @@ tags:
 - design
 description: What the No AI Slop manifesto asks of a tool like yaks, where yaks already does it, where it falls short (review, authorship, reader cost, outcome measures), and proposals; read before changing review, attribution or note conventions.
 sources:
-- /sources/2026-11-21-7a2e5a46-no-ai-slop-a-manifesto-aie-code-summit-2026.md
+- /sources/2026/11/2026-11-21-7a2e5a46-no-ai-slop-a-manifesto-aie-code-summit-2026.md
 stale_after: P6M
 ---
 
@@ -21,7 +21,7 @@ yaks already holds most of the manifesto's ideas about *verification*: evidence 
 
 ## The manifesto in brief
 
-[The source](/sources/2026-11-21-7a2e5a46-no-ai-slop-a-manifesto-aie-code-summit-2026.md) is short. It values outcomes over output, understanding over speed, our own thinking over a model's first draft, better work over easier work, and improving the system over patching the output. Its working definition:
+[The source](/sources/2026/11/2026-11-21-7a2e5a46-no-ai-slop-a-manifesto-aie-code-summit-2026.md) is short. It values outcomes over output, understanding over speed, our own thinking over a model's first draft, better work over easier work, and improving the system over patching the output. Its working definition:
 
 > Slop is when we put less effort into producing something than we ask the consumer to spend understanding it.
 

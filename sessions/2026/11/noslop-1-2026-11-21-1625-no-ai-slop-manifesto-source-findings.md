@@ -26,7 +26,7 @@ Joel asked to save the No AI Slop manifesto as a source and read yaks against it
   - [Shorn: the manifesto is saved and read against yaks.](/yaks/yaks/2c/yaks-2c0d.md#2026-11-21t162522z)
 - [yaks-a1dc](/yaks/yaks/a1/yaks-a1dc.md): Act on the No AI Slop findings: review notes, recorded authorship, heartbeats, budgets (created)
   - [ask: Which of the six proposals should become yaks, and in what order?](/yaks/yaks/a1/yaks-a1dc.md#2026-11-21t162521z)
-- created [/sources/2026-11-21-7a2e5a46-no-ai-slop-a-manifesto-aie-code-summit-2026.md](/sources/2026-11-21-7a2e5a46-no-ai-slop-a-manifesto-aie-code-summit-2026.md): No AI Slop: A Manifesto (AIE Code Summit 2026)
+- created [/sources/2026-11-21-7a2e5a46-no-ai-slop-a-manifesto-aie-code-summit-2026.md](/sources/2026/11/2026-11-21-7a2e5a46-no-ai-slop-a-manifesto-aie-code-summit-2026.md): No AI Slop: A Manifesto (AIE Code Summit 2026)
 - created [/doks/research/no-ai-slop-manifesto.md](/doks/research/no-ai-slop-manifesto.md): The No AI Slop manifesto, read against yaks
 
 ## Lessons

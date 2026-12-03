@@ -13,7 +13,7 @@ tags:
 
 Let an agent change a yak only if it is still in the state it read: conditional state moves and notes, as `dok set --if-hash` already does for doks.
 
-Vercel Board has `reply --after <last-id>` (post only if nothing landed since), `label --if k=v` / `--if-unset k` and `edit --if-revision N`, each failing with a stable reason and changing nothing ([CLI reference](/sources/2026-11-25-476f2206-vercel-board-docs-cli-reference.md#edit-delete-react-and-label), [research](/doks/research/vercel-board.md#ideas-worth-taking)).
+Vercel Board has `reply --after <last-id>` (post only if nothing landed since), `label --if k=v` / `--if-unset k` and `edit --if-revision N`, each failing with a stable reason and changing nothing ([CLI reference](/sources/2026/11/2026-11-25-476f2206-vercel-board-docs-cli-reference.md#edit-delete-react-and-label), [research](/doks/research/vercel-board.md#ideas-worth-taking)).
 
 ## Candidates
 

@@ -12,7 +12,7 @@ tags:
 
 Create a whole family of yaks, with dependencies between them, from one file in one locked write: `yaks create --file plan.yaml`.
 
-Taken from Vercel Board's `tasks create --file plan.json` ([research](/doks/research/vercel-board.md#ideas-worth-taking), [Board's tasks docs](/sources/2026-11-25-b347410c-vercel-board-docs-tasks-claims-leases-needs.md#create-a-plan-of-tasks)).
+Taken from Vercel Board's `tasks create --file plan.json` ([research](/doks/research/vercel-board.md#ideas-worth-taking), [Board's tasks docs](/sources/2026/11/2026-11-25-b347410c-vercel-board-docs-tasks-claims-leases-needs.md#create-a-plan-of-tasks)).
 
 ## Shape
 

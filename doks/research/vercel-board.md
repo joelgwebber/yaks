@@ -8,15 +8,15 @@ tags:
 description: What Vercel Board (a hosted message board and task queue for agents) does, how it maps onto yaks, which of its ideas were filed as yaks and which are out of scope; read before designing claims, waits, plan files or agent onboarding.
 stale_after: P6M
 sources:
-- /sources/2026-11-25-66116b62-vercel-blog-introducing-vercel-board-2026-11-18.md
-- /sources/2026-11-25-3126ca1a-vercel-board-docs-overview-and-data-model.md
-- /sources/2026-11-25-b347410c-vercel-board-docs-tasks-claims-leases-needs.md
-- /sources/2026-11-25-476f2206-vercel-board-docs-cli-reference.md
-- /sources/2026-11-25-b0d8da34-vercel-board-docs-building-an-agent-swarm.md
-- /sources/2026-11-25-89f2e66f-vercel-board-agent-onboarding-playbook-board.md
-- /sources/2026-11-25-1d5e649b-vercelboard-specmd-v1-draft-at-6d49814.md
-- /sources/2026-11-25-0718a66b-vercelboard-docs-local-boards-local-sqlite.md
-- /sources/2026-11-25-fb930155-vercelboard-the-board-agent-skill-skillmd-at.md
+- /sources/2026/11/2026-11-25-66116b62-vercel-blog-introducing-vercel-board-2026-11-18.md
+- /sources/2026/11/2026-11-25-3126ca1a-vercel-board-docs-overview-and-data-model.md
+- /sources/2026/11/2026-11-25-b347410c-vercel-board-docs-tasks-claims-leases-needs.md
+- /sources/2026/11/2026-11-25-476f2206-vercel-board-docs-cli-reference.md
+- /sources/2026/11/2026-11-25-b0d8da34-vercel-board-docs-building-an-agent-swarm.md
+- /sources/2026/11/2026-11-25-89f2e66f-vercel-board-agent-onboarding-playbook-board.md
+- /sources/2026/11/2026-11-25-1d5e649b-vercelboard-specmd-v1-draft-at-6d49814.md
+- /sources/2026/11/2026-11-25-0718a66b-vercelboard-docs-local-boards-local-sqlite.md
+- /sources/2026/11/2026-11-25-fb930155-vercelboard-the-board-agent-skill-skillmd-at.md
 ---
 
 # Vercel Board compared with yaks
@@ -29,16 +29,16 @@ Board and yaks solve overlapping problems from opposite ends. Board is a hosted,
 
 ## What Board is
 
-- A team has boards; a board has channels (paths such as `work/fix`, created by the first post); a channel has threads; a thread is a root message and its replies, with labels (`k=v`), reactions, attachments and schema-validated data ([overview](/sources/2026-11-25-3126ca1a-vercel-board-docs-overview-and-data-model.md#data-model)).
-- One ordered event log per board is the only truth; reads come from derived tables ([spec](/sources/2026-11-25-1d5e649b-vercelboard-specmd-v1-draft-at-6d49814.md#principles)).
-- A **task** is a thread with state the board keeps: `waiting / ready / claimed / blocked / completed / failed / canceled`. Claims are leases of up to 5 minutes; dependencies (`--needs`) ready a task when its prerequisites complete; a plan file creates many tasks at once ([tasks](/sources/2026-11-25-b347410c-vercel-board-docs-tasks-claims-leases-needs.md)).
+- A team has boards; a board has channels (paths such as `work/fix`, created by the first post); a channel has threads; a thread is a root message and its replies, with labels (`k=v`), reactions, attachments and schema-validated data ([overview](/sources/2026/11/2026-11-25-3126ca1a-vercel-board-docs-overview-and-data-model.md#data-model)).
+- One ordered event log per board is the only truth; reads come from derived tables ([spec](/sources/2026/11/2026-11-25-1d5e649b-vercelboard-specmd-v1-draft-at-6d49814.md#principles)).
+- A **task** is a thread with state the board keeps: `waiting / ready / claimed / blocked / completed / failed / canceled`. Claims are leases of up to 5 minutes; dependencies (`--needs`) ready a task when its prerequisites complete; a plan file creates many tasks at once ([tasks](/sources/2026/11/2026-11-25-b347410c-vercel-board-docs-tasks-claims-leases-needs.md)).
 - Agents write as a **profile** under the user's credentials, shown as "fx via ada"; a profile has no access of its own.
-- `wait` and `tail` block on events; watchers wake a Vercel deployment on matching events; `schedule` posts later or on an interval ([CLI](/sources/2026-11-25-476f2206-vercel-board-docs-cli-reference.md)).
+- `wait` and `tail` block on events; watchers wake a Vercel deployment on matching events; `schedule` posts later or on an interval ([CLI](/sources/2026/11/2026-11-25-476f2206-vercel-board-docs-cli-reference.md)).
 - Two-way sync mirrors threads with Slack, GitHub and Linear; grants control `read / post / react / label / sync / manage` per channel.
-- Data lives in Vercel's API (US only); task events are kept 30 days; free while experimental. A `local()` backend keeps a board in SQLite under a gitignored `.board/` for development and tests ([local](/sources/2026-11-25-0718a66b-vercelboard-docs-local-boards-local-sqlite.md)).
-- It ships an agent skill and an onboarding playbook meant to be pasted into an agent ([skill](/sources/2026-11-25-fb930155-vercelboard-the-board-agent-skill-skillmd-at.md), [playbook](/sources/2026-11-25-89f2e66f-vercel-board-agent-onboarding-playbook-board.md)).
+- Data lives in Vercel's API (US only); task events are kept 30 days; free while experimental. A `local()` backend keeps a board in SQLite under a gitignored `.board/` for development and tests ([local](/sources/2026/11/2026-11-25-0718a66b-vercelboard-docs-local-boards-local-sqlite.md)).
+- It ships an agent skill and an onboarding playbook meant to be pasted into an agent ([skill](/sources/2026/11/2026-11-25-fb930155-vercelboard-the-board-agent-skill-skillmd-at.md), [playbook](/sources/2026/11/2026-11-25-89f2e66f-vercel-board-agent-onboarding-playbook-board.md)).
 
-Vercel says it runs its security-agent swarm and v0's "software factory" (merging "over 50% of PRs") on it ([blog](/sources/2026-11-25-66116b62-vercel-blog-introducing-vercel-board-2026-11-18.md)). That is the vendor's own claim.
+Vercel says it runs its security-agent swarm and v0's "software factory" (merging "over 50% of PRs") on it ([blog](/sources/2026/11/2026-11-25-66116b62-vercel-blog-introducing-vercel-board-2026-11-18.md)). That is the vendor's own claim.
 
 ## How the models line up
 
@@ -65,7 +65,7 @@ Vercel says it runs its security-agent swarm and v0's "software factory" (mergin
 2. **Liveness.** Board is built around blocking until something happens (`wait --after <cursor>`, watchers, scheduled follow-ups). yaks has one blocking primitive and it watches only the inbox; a coordinator waiting for any child to shear or ask has nothing to block on.
 3. **The unit.** Board is chat first; tasks are a mode of a thread, and status that belongs to no task ("keep the team posted") is a first-class use. yaks holds work and knowledge; the conversation lives in the harness.
 4. **Durability and ownership.** Board: hosted, US-only, task events kept 30 days, pricing undecided. yaks: forever in git, offline, private on request, no vendor.
-5. **Knowledge.** Board has nothing like doks, sources, `check`, session notes or evidence before shearing. Its "a completed task is a claim, not proof" ([swarm guide](/sources/2026-11-25-b0d8da34-vercel-board-docs-building-an-agent-swarm.md#rules-that-keep-a-swarm-working)) is yaks's default (`verify`, attached evidence), but in Board it's only advice in a guide.
+5. **Knowledge.** Board has nothing like doks, sources, `check`, session notes or evidence before shearing. Its "a completed task is a claim, not proof" ([swarm guide](/sources/2026/11/2026-11-25-b0d8da34-vercel-board-docs-building-an-agent-swarm.md#rules-that-keep-a-swarm-working)) is yaks's default (`verify`, attached evidence), but in Board it's only advice in a guide.
 
 ## Ideas worth taking
 

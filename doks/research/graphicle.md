@@ -9,21 +9,21 @@ tags:
 stale_after: P3M
 description: What Graphicle (a Rust code graph, memory and model-written wiki for agents) is, how it ran on yaks, and why yaks takes its symbol-level drift idea but not its code; read before symbol links, archaeology or source search.
 sources:
-- sources/2026-12-01-5cb3a126-graphicle-readme-docs-commit-081e94e.md
-- sources/2026-12-01-9e24488d-graphicle-wiki-docs-commit-081e94e.md
-- sources/2026-12-01-3e0de422-graphicle-pack-docs-commit-081e94e.md
-- sources/2026-12-01-e1dfd509-graphicle-fix-docs-commit-081e94e.md
-- sources/2026-12-01-cdbad296-graphicle-doc-stalers-stale-doc-mentions-by.md
+- sources/2026/12/2026-12-01-5cb3a126-graphicle-readme-docs-commit-081e94e.md
+- sources/2026/12/2026-12-01-9e24488d-graphicle-wiki-docs-commit-081e94e.md
+- sources/2026/12/2026-12-01-3e0de422-graphicle-pack-docs-commit-081e94e.md
+- sources/2026/12/2026-12-01-e1dfd509-graphicle-fix-docs-commit-081e94e.md
+- sources/2026/12/2026-12-01-cdbad296-graphicle-doc-stalers-stale-doc-mentions-by.md
 ---
 
 Graphicle 0.1.19 was run locally on yaks on 2026-11-22, including its model-written wiki (through LiteLLM, `claude-sonnet-5-5`), to decide what yaks takes from it. The short answer: **take its ideas, not its code.** Its symbol-level drift check is the best idea in it, and yaks can build that and the archaeology and file-search primitives on git, the parsers it already has, and the tantivy index it already ships. The research yak is [yaks-925b](/yaks/yaks/92/yaks-925b.md).
 
 ## What Graphicle is
 
-A local-first "code graph and memory for coding agents" by KarLex AI, Apache-2.0, two Rust binaries ([README](/sources/2026-12-01-5cb3a126-graphicle-readme-docs-commit-081e94e.md); vendor claims below are the vendor's):
+A local-first "code graph and memory for coding agents" by KarLex AI, Apache-2.0, two Rust binaries ([README](/sources/2026/12/2026-12-01-5cb3a126-graphicle-readme-docs-commit-081e94e.md); vendor claims below are the vendor's):
 
 - **`graphicle-graph`**, the code-graph engine: a Rust port of Python Graphify. tree-sitter extracts files, symbols, calls and imports into a node-link `graph.json` (each node has `source_file` and `source_location` `L<line>`), then clusters it into communities. Commands: `query`, `explain`, `affected` (reverse impact), `path`, `god-nodes`, `export` (html, obsidian, wiki, ...).
-- **`graphicle`**, everything else over one SQLite store in a per-user data folder: `sync`, `context` (cited excerpts within a token budget, BM25 + identifier + graph arms, no model), `pack` (the code for one question as one prompt, [docs](/sources/2026-12-01-3e0de422-graphicle-pack-docs-commit-081e94e.md)), an MCP server, reviewed "memories" and captured agent sessions, a browser app, and model-backed `ask`, `plan`, `fix` ([docs](/sources/2026-12-01-e1dfd509-graphicle-fix-docs-commit-081e94e.md)), `review` and `wiki` ([docs](/sources/2026-12-01-9e24488d-graphicle-wiki-docs-commit-081e94e.md)).
+- **`graphicle`**, everything else over one SQLite store in a per-user data folder: `sync`, `context` (cited excerpts within a token budget, BM25 + identifier + graph arms, no model), `pack` (the code for one question as one prompt, [docs](/sources/2026/12/2026-12-01-3e0de422-graphicle-pack-docs-commit-081e94e.md)), an MCP server, reviewed "memories" and captured agent sessions, a browser app, and model-backed `ask`, `plan`, `fix` ([docs](/sources/2026/12/2026-12-01-e1dfd509-graphicle-fix-docs-commit-081e94e.md)), `review` and `wiki` ([docs](/sources/2026/12/2026-12-01-9e24488d-graphicle-wiki-docs-commit-081e94e.md)).
 
 Its own benchmark says agents using it **tie** plain grep on accuracy; the gain claimed is speed and tokens.
 
@@ -60,7 +60,7 @@ What was good and what was noise:
 
 ## The idea worth taking: drift by symbol
 
-Graphicle flags a doc passage when a definition it names in backticks has changed since the passage last changed. Per passage and mention it keeps a baseline: the definition's stable id and a hash of *its own lines*, so an edit elsewhere in the file does not flag it, and a renamed or deleted definition is `missing` ([doc_stale.rs](/sources/2026-12-01-cdbad296-graphicle-doc-stalers-stale-doc-mentions-by.md)).
+Graphicle flags a doc passage when a definition it names in backticks has changed since the passage last changed. Per passage and mention it keeps a baseline: the definition's stable id and a hash of *its own lines*, so an edit elsewhere in the file does not flag it, and a renamed or deleted definition is `missing` ([doc_stale.rs](/sources/2026/12/2026-12-01-cdbad296-graphicle-doc-stalers-stale-doc-mentions-by.md)).
 
 On this farm it does not work as is:
 
