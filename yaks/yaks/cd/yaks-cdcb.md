@@ -244,3 +244,28 @@ Left after this batch:
 *sched-1*
 
 Batch 4 landed on Joel's local `main` (`8fc771d7..5e48975c`, not yet on origin) and installed: [yaks-c4a8](/yaks/yaks/c4/yaks-c4a8.md) natural sort (yakherd), [yaks-a14b](/yaks/yaks/a1/yaks-a14b.md)+[yaks-3a2a](/yaks/yaks/3a/yaks-3a2a.md) Pinned (`pin-1`), [yaks-bdfb](/yaks/yaks/bd/yaks-bdfb.md) Due regrows (`due-1`), [yaks-728e](/yaks/yaks/72/yaks-728e.md) widening (`widen-1`), [yaks-60ad](/yaks/yaks/60/yaks-60ad.md) one row (`rows-1`, opus). Gate 1886 passed, 0 failed. Landing `rows-1` took a fix-up commit (`5e48975c`): my first conflict resolution committed markers into snapshots and SVGs and dropped the Pinned glyph and the regrow date. Both are restored, and the regrow date is now a shared row badge.
+
+#### 2026-12-03T00:40:15Z
+
+*sched-1*
+
+Batch 4: Joel tested and approved it (2026-12-03). It is on his local `main` at `5e48975c`, not yet pushed to origin.
+
+He on the red: "worth keeping an eye out for, but no need to do backflips to eliminate code."
+
+Batch 5 (yakherd `nav-design`), base `5e48975c`:
+
+- `hl-1` → [yaks-32d1](/yaks/yaks/32/yaks-32d1.md): highlight instead of hide, `z` narrows, `n`/`N` across rows (claude-opus-5-5). Thread `ksQQBZrtk39kTSCys8m9fFvH2ZLOAJQBXJIBxBCA0aLJyrhJPreUvVwLftHG`.
+- `views-1` → [yaks-c2db](/yaks/yaks/c2/yaks-c2db.md): the views store moves into the library; `yaks view list|show|save|rm` and `list --view` (claude-sonnet-5-5). Thread `ksQQBZrtk39kTSCys8m9fFvH2ZLOAJQCp5IBxBCA0aLJyrhJPreUvVwLftHG`.
+
+Docs follow-ups filed under [yaks-8697](/yaks/yaks/86/yaks-8697.md):
+
+- [yaks-73ca](/yaks/yaks/73/yaks-73ca.md): one concept page for finding and arranging.
+- [yaks-baaa](/yaks/yaks/ba/yaks-baaa.md): the vocabulary: view vs tab, three meanings of pinned, `yak.star` → `yak.pin`.
+
+Left in this family after batch 5:
+
+- [yaks-0fa8](/yaks/yaks/0f/yaks-0fa8.md): source hierarchy and a directory summary pane. Judge whether it is still wanted.
+- [yaks-befd](/yaks/yaks/be/yaks-befd.md): the property editor.
+- [yaks-2e3d](/yaks/yaks/2e/yaks-2e3d.md): toque mouse actions.
+- [yaks-6905](/yaks/yaks/69/yaks-6905.md): the decision record. Shear it with [yaks-32d1](/yaks/yaks/32/yaks-32d1.md).
