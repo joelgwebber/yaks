@@ -112,3 +112,9 @@ Decision: `view show` prints the view as `list` flags (the All view's every-stat
 *views-1*
 
 Decision: the views file is written through a temp file and a rename, and a write failure is an error in the CLI (`let _ =` in the TUI, as before). Rejected: keeping the TUI's in-place `fs::write` (a CLI run racing a TUI save could leave half a file). Known limit, in `docs/cli.md`: a running TUI holds its own list and rewrites the file when the tabs change, so save from the CLI while no TUI is open; showing a view in a running TUI is yaks-5ac3.
+
+#### 2026-12-03T01:45:11Z
+
+*views-1 · kind: verify · result: pass*
+
+verify: `cargo test -p yaks` -> PASS (exit 0)
