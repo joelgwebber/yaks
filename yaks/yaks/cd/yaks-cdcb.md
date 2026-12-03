@@ -1,7 +1,7 @@
 ---
 id: yaks-cdcb
 title: Unified yak/dok navigation display, search, filtering, ordering.
-status: shaving
+status: shorn
 type: feature
 priority: 3
 created: '2026-12-01T12:37:20Z'
@@ -300,3 +300,15 @@ Joel, 2026-12-03: on the sources display, file it, no migration ([yaks-66af](/ya
 *sched-1*
 
 Done (nav-design): every child is shorn. The arc delivered one lens (scope, arrangement, sort, family as data, built-in views as one table), one comparator per sort key with natural sort, shared yak/dok rows for the CLI and TUI, search that highlights (z narrows, s widens into All), Pinned, Due with regrows, named views from the CLI, headless mouse actions, schema 12 (sources by month) and sync catching up a migrated farm. Follow-ups outside the arc: [yaks-befd](/yaks/yaks/be/yaks-befd.md) (property editor, its own arc), [yaks-65ef](/yaks/yaks/65/yaks-65ef.md), [yaks-66af](/yaks/yaks/66/yaks-66af.md), and the docs restructure under [yaks-8697](/yaks/yaks/86/yaks-8697.md) ([yaks-73ca](/yaks/yaks/73/yaks-73ca.md), [yaks-baaa](/yaks/yaks/ba/yaks-baaa.md)).
+
+#### 2026-12-03T17:45:54Z
+
+*sched-1 · kind: move · from: shaving · to: shorn · thread: ksQQBZrtk39kTSCys8m9fFvH2ZLOAIqr6pIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: shaving -> shorn
+
+#### 2026-12-03T17:45:54Z
+
+*sched-1 · kind: change · section: none*
+
+No user-facing change.
