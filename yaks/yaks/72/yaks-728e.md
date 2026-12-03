@@ -180,3 +180,9 @@ landed: [26b02832](https://github.com/joelgwebber/yaks/commit/26b02832de570afaba
 *sched-1*
 
 Yakherd (nav-design): landed as `26b02832` (a `src/tui.rs` field-comment conflict with [yaks-a14b](/yaks/yaks/a1/yaks-a14b.md), resolved to the Pinned wording). I looked at `widen.png`: `/widening`, then `s`, puts All as a tree, matches under dimmed parents, with doks and sources under their directories. The full batch-4 gate passed (1886).
+
+#### 2026-12-03T00:40:10Z
+
+*sched-1*
+
+Joel tested on his machine (2026-12-03): approved. On the shared rows and the due date on shorn yaks: 'OMG, this looks so much better!' On widening: 'works beautifully'. The CLI output, Pinned, Due regrows and natural sort: LGTM.
