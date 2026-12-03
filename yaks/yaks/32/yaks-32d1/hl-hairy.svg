@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1112" height="596" viewBox="0 0 1112 596" font-family="ui-monospace,'SF Mono','DejaVu Sans Mono',Menlo,Consolas,monospace" font-size="14">
+<style>
+text{white-space:pre}
+.b0{fill:#c5c8c6}
+.b1{fill:#3a3a3a}
+.b2{fill:#f0c674}
+.s0{fill:#1d1f21;font-weight:bold}
+.s1{fill-opacity:.6}
+.s2{fill:#8abeb7}
+.s3{fill:#81a2be}
+.s4{fill:#b294bb}
+.s5{fill:#b294bb;fill-opacity:.6}
+.s6{font-weight:bold}
+.s7{fill:#f0c674}
+.s8{fill:#81a2be;fill-opacity:.6}
+.s9{fill:#8abeb7;fill-opacity:.6}
+.s10{fill:#b5bd68}
+.s11{fill:#f0c674;font-weight:bold}
+.s12{fill:#b294bb;font-weight:bold}
+.s13{fill:#969896}
+</style>
+<rect x="0" y="0" width="1112" height="596" rx="8" fill="#1d1f21"/>
+<rect class="b0" x="10.0" y="10.0" width="17.3" height="18.0"/>
+<rect class="b0" x="35.2" y="10.0" width="101.3" height="18.0"/>
+<rect class="b1" x="10.0" y="64.0" width="244.1" height="18.0"/>
+<rect class="b1" x="262.0" y="64.0" width="840.5" height="18.0"/>
+<rect class="b2" x="278.8" y="100.0" width="781.7" height="18.0"/>
+<rect class="b2" x="278.8" y="370.0" width="664.1" height="18.0"/>
+<rect class="b2" x="278.8" y="406.0" width="706.1" height="18.0"/>
+<rect class="b2" x="278.8" y="514.0" width="244.1" height="18.0"/>
+<rect class="b2" x="278.8" y="532.0" width="420.5" height="18.0"/>
+<rect class="b2" x="278.8" y="550.0" width="622.1" height="18.0"/>
+<g fill="#c5c8c6">
+<text xml:space="preserve" y="23.5"><tspan x="10.0" class="s0"> 🦬</tspan><tspan x="35.2" class="s0"> Hairy (38)</tspan><tspan x="144.4" class="s1"> 🪒</tspan><tspan x="169.6" class="s1"> Shaving (10)</tspan><tspan x="295.6" class="s1"> 🐑</tspan><tspan x="320.8" class="s1"> Shorn (477)</tspan><tspan x="438.4" class="s1"> 🧺</tspan><tspan x="463.6" class="s1"> All (602)</tspan><tspan x="564.4" class="s1"> 📌</tspan><tspan x="589.6" class="s1"> Pinned (0)</tspan><tspan x="698.8" class="s1"> 📖</tspan><tspan x="724.0" class="s1"> Doks (55)</tspan><tspan x="824.8" class="s1"> 🛖</tspan><tspan x="850.0" class="s1"> Sheds (9)</tspan><tspan x="959.2" class="s2">/&quot;tui&quot; · 602 in A</tspan></text>
+<text xml:space="preserve" y="59.5"><tspan x="18.4" class="s3">yaks-54e9</tspan><tspan x="144.4" class="s4">p2</tspan><tspan x="169.6" class="s2">feature</tspan><tspan x="245.2">🦬</tspan><tspan x="278.8">Cross-herd move: yaks export / import (JSON)</tspan><tspan x="1068.4" class="s5">#cli</tspan></text>
+<text xml:space="preserve" y="77.5"><tspan x="18.4">yaks-039b      p3 feature  🦬</tspan><tspan x="278.8" class="s6">Sheds from notes, remote work visibility, and structured comments</tspan><tspan x="984.4" class="s1">#sheds #design</tspan></text>
+<text xml:space="preserve" y="95.5"><tspan x="35.2" class="s3">yaks-7d57</tspan><tspan x="144.4" class="s4">p2</tspan><tspan x="169.6" class="s2">task</tspan><tspan x="245.2">🦬</tspan><tspan x="278.8">Trial: cheaper-model workers follow the sync, heartbeat, actor and branch-checkpoi…</tspan><tspan x="984.4" class="s5">#skills #agent</tspan></text>
+<text xml:space="preserve" y="113.5"><tspan x="35.2" class="s3">yaks-19c3</tspan><tspan x="144.4" class="s7">p3</tspan><tspan x="169.6" class="s2">idea</tspan><tspan x="245.2">🦬</tspan><tspan x="278.8" class="s0">TUI: an activity log view of the farm (yaks log, newest first, with the shed each entry came…</tspan><tspan x="1068.4" class="s5">#tui</tspan></text>
+<text xml:space="preserve" y="131.5"><tspan x="35.2" class="s3">yaks-8003</tspan><tspan x="144.4" class="s7">p3</tspan><tspan x="169.6" class="s2">idea</tspan><tspan x="245.2">🦬</tspan><tspan x="278.8">Idea: a stable thread id in harness actor stamps (pending evidence from other harn…</tspan><tspan x="984.4" class="s5">#sheds #schema</tspan></text>
+<text xml:space="preserve" y="149.5"><tspan x="52.0" class="s3">yaks-ded9</tspan><tspan x="144.4" class="s7">p3</tspan><tspan x="169.6" class="s2">bug</tspan><tspan x="245.2">🦬</tspan><tspan x="278.8">Human-created Delta threads get the creator as their name</tspan><tspan x="1051.6" class="s5">#sheds</tspan></text>
+<text xml:space="preserve" y="167.5"><tspan x="35.2" class="s3">yaks-59bf</tspan><tspan x="144.4" class="s7">p3</tspan><tspan x="169.6" class="s2">bug</tspan><tspan x="245.2">🦬</tspan><tspan x="278.8">yaks commits fails on a branch farm with no commits yet</tspan><tspan x="1026.4" class="s5">#git #cli</tspan></text>
+<text xml:space="preserve" y="185.5"><tspan x="35.2" class="s3">yaks-9ebe</tspan><tspan x="144.4" class="s7">p3</tspan><tspan x="169.6" class="s2">bug</tspan><tspan x="245.2">🦬</tspan><tspan x="278.8">Get delta to stop adding noisy thread-ids to comments</tspan><tspan x="992.8" class="s5">#agent #sheds</tspan></text>
+<text xml:space="preserve" y="203.5"><tspan x="18.4" class="s8">yaks-7e32</tspan><tspan x="144.4" class="s5">p2</tspan><tspan x="169.6" class="s9">design</tspan><tspan x="245.2" class="s1">🪒</tspan><tspan x="278.8" class="s1">One document model: yaks, doks, sessions and sources on one set of constructs</tspan><tspan x="992.8" class="s5">#design #doks</tspan></text>
+<text xml:space="preserve" y="221.5"><tspan x="35.2" class="s3">yaks-0fa7</tspan><tspan x="144.4" class="s4">p2</tspan><tspan x="169.6" class="s2">feature</tspan><tspan x="245.2">🦬</tspan><tspan x="278.8">Backdate session notes and promotions for imported history</tspan><tspan x="1018.0" class="s5">#cli #doks</tspan></text>
+<text xml:space="preserve" y="239.5"><tspan x="35.2" class="s3">yaks-5bc9</tspan><tspan x="144.4" class="s7">p3</tspan><tspan x="169.6" class="s2">idea</tspan><tspan x="245.2">🦬</tspan><tspan x="278.8">Conditional writes on yaks: --if status=, --if-latest note, --if-hash</tspan><tspan x="1009.6" class="s5">#cli #agent</tspan></text>
+<text xml:space="preserve" y="257.5"><tspan x="35.2" class="s3">yaks-4a0d</tspan><tspan x="144.4" class="s10">p4</tspan><tspan x="169.6" class="s2">idea</tspan><tspan x="245.2">🦬</tspan><tspan x="278.8">Validated note kinds: schemas for --meta per note kind, advisory</tspan><tspan x="1001.2" class="s5">#doks #agent</tspan></text>
+<text xml:space="preserve" y="275.5"><tspan x="18.4" class="s8">yaks-1c89</tspan><tspan x="144.4" class="s5">p2</tspan><tspan x="169.6" class="s9">feature</tspan><tspan x="245.2" class="s1">🪒</tspan><tspan x="278.8" class="s1">Upkeep: session notes, session review and housekeeping (Hearth's knowledge procedur…</tspan><tspan x="992.8" class="s5">#doks #skills</tspan></text>
+<text xml:space="preserve" y="293.5"><tspan x="35.2" class="s8">yaks-3f35</tspan><tspan x="144.4" class="s5">p2</tspan><tspan x="169.6" class="s9">task</tspan><tspan x="245.2" class="s1">🪒</tspan><tspan x="278.8" class="s1">Feedback from the schism import: session notes, doks and imports</tspan><tspan x="992.8" class="s5">#doks #skills</tspan></text>
+<text xml:space="preserve" y="311.5"><tspan x="52.0" class="s3">yaks-3fc6</tspan><tspan x="144.4" class="s4">p2</tspan><tspan x="169.6" class="s2">bug</tspan><tspan x="245.2">🦬</tspan><tspan x="278.8">session note records the Delta thread under another --harness</tspan><tspan x="1068.4" class="s5">#cli</tspan></text>
+<text xml:space="preserve" y="329.5"><tspan x="52.0" class="s3">yaks-d11e</tspan><tspan x="144.4" class="s4">p2</tspan><tspan x="169.6" class="s2">feature</tspan><tspan x="245.2">🦬</tspan><tspan x="278.8">Generated ## Saved: scope it to the session, not the actor's last 12 hours</tspan><tspan x="1018.0" class="s5">#cli #doks</tspan></text>
+<text xml:space="preserve" y="347.5"><tspan x="52.0" class="s3">yaks-a096</tspan><tspan x="144.4" class="s4">p2</tspan><tspan x="169.6" class="s2">task</tspan><tspan x="245.2">🦬</tspan><tspan x="278.8">Skills: importing a repo's docs and history into a farm</tspan><tspan x="992.8" class="s5">#skills #doks</tspan></text>
+<text xml:space="preserve" y="365.5"><tspan x="18.4" class="s3">yaks-5250</tspan><tspan x="144.4" class="s4">p2</tspan><tspan x="169.6" class="s2">bug</tspan><tspan x="245.2">🦬</tspan><tspan x="278.8">whoami --set names only the checkout it ran in: the farm worktree, the code ch…</tspan><tspan x="950.8" class="s5">#cli #agent #delta</tspan></text>
+<text xml:space="preserve" y="383.5"><tspan x="18.4" class="s3">yaks-a1dc</tspan><tspan x="144.4" class="s4">p2</tspan><tspan x="169.6" class="s2">idea</tspan><tspan x="245.2">🦬</tspan><tspan x="278.8" class="s0">Act on the No AI Slop findings: review notes, recorded authorship, heartbeats,…</tspan><tspan x="950.8" class="s5">#design #skills</tspan><tspan x="1085.2" class="s11">⏳</tspan></text>
+<text xml:space="preserve" y="401.5"><tspan x="18.4" class="s3">yaks-6a2c</tspan><tspan x="144.4" class="s4">p2</tspan><tspan x="169.6" class="s2">task</tspan><tspan x="245.2">🦬</tspan><tspan x="278.8">Skills: work that lands through a pull request stays shaving until merge, with the PR in …</tspan><tspan x="1043.2" class="s5">#skills</tspan></text>
+<text xml:space="preserve" y="419.5"><tspan x="18.4" class="s3">yaks-e0cd</tspan><tspan x="144.4" class="s4">p2</tspan><tspan x="169.6" class="s2">task</tspan><tspan x="245.2">🦬</tspan><tspan x="278.8" class="s0">Skills: say a running yaks tui syncs every farm commit, so a farm write is published</tspan><tspan x="1043.2" class="s5">#skills</tspan></text>
+<text xml:space="preserve" y="437.5"><tspan x="18.4" class="s3">yaks-ba2f</tspan><tspan x="144.4" class="s4">p2</tspan><tspan x="169.6" class="s2">idea</tspan><tspan x="245.2">🦬</tspan><tspan x="278.8">Plan files: create a family of yaks with dependencies from one file (create --file)</tspan><tspan x="1009.6" class="s5">#cli #agent</tspan></text>
+<text xml:space="preserve" y="455.5"><tspan x="18.4" class="s3">yaks-7a25</tspan><tspan x="144.4" class="s4">p2</tspan><tspan x="169.6" class="s2">idea</tspan><tspan x="245.2">🦬</tspan><tspan x="278.8">Exclusive claims on one machine: shave --exclusive, next --claim, take over a stale c…</tspan><tspan x="1009.6" class="s5">#cli #agent</tspan></text>
+<text xml:space="preserve" y="473.5"><tspan x="18.4" class="s3">yaks-b1bb</tspan><tspan x="144.4" class="s4">p2</tspan><tspan x="169.6" class="s2">feature</tspan><tspan x="245.2">🦬</tspan><tspan x="278.8">A coordinator's wait: block on state changes in a family, from a cursor</tspan><tspan x="1009.6" class="s5">#cli #agent</tspan></text>
+<text xml:space="preserve" y="491.5"><tspan x="18.4" class="s3">yaks-a621</tspan><tspan x="144.4" class="s4">p2</tspan><tspan x="169.6" class="s2">design</tspan><tspan x="245.2">🦬</tspan><tspan x="278.8">Design: yaks verify runs a command another actor wrote into the farm</tspan><tspan x="1001.2" class="s5">#cli #design</tspan></text>
+<text xml:space="preserve" y="509.5"><tspan x="18.4" class="s3">yaks-7cd1</tspan><tspan x="144.4" class="s7">p3</tspan><tspan x="169.6" class="s2">feature</tspan><tspan x="245.2">🦬</tspan><tspan x="278.8">Per-repo agent context for private herds (config + .yaks/ instructions file)</tspan><tspan x="984.4" class="s5">#agent #config</tspan></text>
+<text xml:space="preserve" y="527.5"><tspan x="18.4" class="s3">yaks-df6b</tspan><tspan x="144.4" class="s7">p3</tspan><tspan x="169.6" class="s2">feature</tspan><tspan x="245.2">🦬</tspan><tspan x="278.8" class="s0">In-app settings/config editor</tspan><tspan x="976.0" class="s5">#config #tui</tspan><tspan x="1085.2">✅</tspan></text>
+<text xml:space="preserve" y="545.5"><tspan x="18.4" class="s3">yaks-2c16</tspan><tspan x="144.4" class="s7">p3</tspan><tspan x="169.6" class="s2">idea</tspan><tspan x="245.2">🦬</tspan><tspan x="278.8" class="s0">CLI/MCP affordance to attach to a running yaks tui</tspan><tspan x="967.6" class="s5">#cli #tui #agent</tspan></text>
+<text xml:space="preserve" y="563.5"><tspan x="10.0" class="s12">*</tspan><tspan x="35.2" class="s3">yaks-5ac3</tspan><tspan x="144.4" class="s7">p3</tspan><tspan x="169.6" class="s2">idea</tspan><tspan x="245.2">🦬</tspan><tspan x="278.8" class="s0">Show a saved view in a running TUI: an agent hands the user a lens to open</tspan><tspan x="967.6" class="s5">#tui #cli #agent</tspan></text>
+<text xml:space="preserve" y="581.5"><tspan x="10.0" class="s13">Tab:view  j/k:move  Enter:detail  F:family  `:views  c/C:new  E:edit  X:del  S:state  D:dep  f:filter  Esc:clear  ?:help</tspan></text>
+</g>
+</svg>

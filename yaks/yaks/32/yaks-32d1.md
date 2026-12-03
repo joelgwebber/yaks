@@ -87,3 +87,5 @@ Evidence:
 Started: Thu Dec  3 00:39:47 UTC 2026. Farm file: `/Users/joel/.local/share/yaks/farms/yaks-539d3edb/yaks/yaks/32/yaks-32d1.md`. Top-level: `/Users/joel/src/yaks/.delta/worktrees/q9vcxgnyat8g/yaks`. Base commit `5e48975c44cb57f235061af61bb123b08e6959d2`.
 
 ![hl-hairy](yaks-32d1/hl-hairy.png "Hairy with /tui: every row kept, matching titles black-on-yellow (cursor row bold); chip /\"tui\" · 602 in All")
+
+![hl-hairy](yaks-32d1/hl-hairy.svg "SVG of the Hairy highlight frame")
