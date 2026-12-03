@@ -238,3 +238,9 @@ Left after this batch:
 - [yaks-befd](/yaks/yaks/be/yaks-befd.md): the property editor.
 - [yaks-6905](/yaks/yaks/69/yaks-6905.md): the decision record, shearable once [yaks-32d1](/yaks/yaks/32/yaks-32d1.md) lands.
 - [yaks-2e3d](/yaks/yaks/2e/yaks-2e3d.md): toque mouse actions.
+
+#### 2026-12-03T00:13:16Z
+
+*sched-1*
+
+Batch 4 landed on Joel's local `main` (`8fc771d7..5e48975c`, not yet on origin) and installed: [yaks-c4a8](/yaks/yaks/c4/yaks-c4a8.md) natural sort (yakherd), [yaks-a14b](/yaks/yaks/a1/yaks-a14b.md)+[yaks-3a2a](/yaks/yaks/3a/yaks-3a2a.md) Pinned (`pin-1`), [yaks-bdfb](/yaks/yaks/bd/yaks-bdfb.md) Due regrows (`due-1`), [yaks-728e](/yaks/yaks/72/yaks-728e.md) widening (`widen-1`), [yaks-60ad](/yaks/yaks/60/yaks-60ad.md) one row (`rows-1`, opus). Gate 1886 passed, 0 failed. Landing `rows-1` took a fix-up commit (`5e48975c`): my first conflict resolution committed markers into snapshots and SVGs and dropped the Pinned glyph and the regrow date. Both are restored, and the regrow date is now a shared row badge.
