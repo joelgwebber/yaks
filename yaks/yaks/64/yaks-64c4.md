@@ -1,7 +1,7 @@
 ---
 id: yaks-64c4
 title: 'Yak archaeology: fast retrieval of past reasoning & provenance stitching'
-status: shaving
+status: hairy
 type: idea
 priority: 4
 created: '2026-09-09T00:38:19Z'
@@ -78,3 +78,9 @@ Batch (herd-backrefs, 2026-12-04), base f798f00d (v0.0.44). Alongside yaks-fb02 
 
 - `tuirefs-1`, yaks-fb02, claude-sonnet-5-5, thread ksQQ9ozrNQ5FQ0qCd5zilEcDWZLOAJmlRZIBxBCA0aLJyrhJPreUvVwLftHG
 - `dokrefs-1`, yaks-bda5, claude-sonnet-5-5, thread ksQQ9ozrNQ5FQ0qCd5zilEcDWZLOAJmnnpIBxBCA0aLJyrhJPreUvVwLftHG
+
+#### 2026-12-04T16:46:40Z
+
+*herd-backrefs · kind: move · from: shaving · to: hairy · thread: ksQQ9ozrNQ5FQ0qCd5zilEcDWZLOAJma45IBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: shaving -> hairy
