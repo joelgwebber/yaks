@@ -79,3 +79,88 @@ Decision: output shape. Text: one entry per yak, `  <id>  <status>  <release>`, 
 Decision: logic is in a new library module `src/release/outcome.rs` (`closing_note`, `releases_of`, `of_yaks`, `group_by_yak`, `Closing`, `YakOutcome`, `Outcomes`) so the TUI can call it; `main.rs` only renders. `TaskBackRefs`, `DocBackRef`, `BackRef` untouched. `run_yak_refs`/`render_backrefs` untouched (their rows are per reference with `via`, not per link, so the helper is not trivially reusable).
 Decision: NOT bumped `json::CONTRACT` (3) although the `refs <dok> --incoming` contract shape gained keys: `src/json.rs` is outside my scope and yaks-fb02 may touch the same area. Coordinator: bump it to 4 (and the `{"contract": 2}` example in docs/cli.md is already stale) when landing.
 Decision: when the farm's code repo is unavailable or `git log` fails, the git work is skipped, `releases_checked` is false and the text prints no release column; `of_yaks` runs no git at all when no yak links the dok.
+
+#### 2026-12-04T16:07:03Z
+
+*dokrefs-1*
+
+Evidence (dokrefs-1), real output of `refs doks/design/changelog.md --incoming` in this checkout's farm.
+
+BEFORE (installed 0.0.44 / my binary before the change), text:
+
+```text
+doks/design/changelog.md  Changelog: release notes that read breadth-first into the farm
+  yaks-045c  L1  /doks/design/changelog.md#2-release-membership-is-computed-never-stored
+  yaks-3696  L1  /doks/design/changelog.md#7-history-is-backfilled-best-effort
+  yaks-7278  L1  /doks/design/changelog.md#5-changelogmd-is-a-projection-per-branch
+  yaks-a4d8  L21  /doks/design/changelog.md
+  yaks-a4d8  L63  /doks/design/changelog.md
+  yaks-bcb8  L1  /doks/design/changelog.md#1-the-change-line-is-a-note-on-the-yak
+  yaks-bda5  L1  /doks/design/changelog.md#archaeology-later
+  yaks-c059  L1  /doks/design/changelog.md#archaeology-later
+  yaks-c708  L1  /doks/design/changelog.md#4-a-release-is-a-dok-with-a-generated-block
+  yaks-c955  L1  /doks/design/changelog.md#6-images-following-vs-pinned
+  doks/releases/v0.0.41.md  L9  /doks/design/changelog.md
+  doks/research/changelogs.md  L3  /doks/design/changelog.md
+  sessions/2026/11/herd-files-2026-11-22-0016-changelog-research-design-and-the.md  L3  /doks/design/changelog.md
+  sessions/2026/11/herd-files-2026-11-22-0016-changelog-research-design-and-the.md  L31  /doks/design/changelog.md
+```
+
+AFTER (target/debug/yaks), text:
+
+```text
+doks/design/changelog.md  Changelog: release notes that read breadth-first into the farm
+  yaks-045c  shorn  v0.0.41
+    closed: Landed 5d8a524c (herd-files). Reproduced with my build: `yaks release changes` on v0.0.40..HEAD lis...
+    L1  /doks/design/changelog.md#2-release-membership-is-computed-never-stored
+  yaks-3696  shorn  unreleased
+    closed: Release doks for every past tag, v0.0.1 to v0.0.40, with headlines from each release's yak; older y...
+    L1  /doks/design/changelog.md#7-history-is-backfilled-best-effort
+  yaks-7278  shorn  v0.0.41
+    closed: Landed 53d8eb8a (herd-files) + my follow-up (`--release` planned every tag: 40 describe + 40 log ca...
+    L1  /doks/design/changelog.md#5-changelogmd-is-a-projection-per-branch
+  yaks-a4d8  shorn  unreleased
+    closed: yaks keeps its own changelog: a change line per yak at shear, release membership computed from comm...
+    L21  /doks/design/changelog.md
+    L63  /doks/design/changelog.md
+  yaks-bcb8  shorn  v0.0.41
+    closed: Landed d63203fc (herd-files), plus my follow-up c20ad225: `shorn --change` on a yak that is already...
+    L1  /doks/design/changelog.md#1-the-change-line-is-a-note-on-the-yak
+  yaks-bda5  shaving  unreleased
+    L1  /doks/design/changelog.md#archaeology-later
+  yaks-c059  hairy  unreleased
+    L1  /doks/design/changelog.md#archaeology-later
+  yaks-c708  shorn  v0.0.41
+    closed: Landed e1cf16c1 (herd-files) + f6494008 (docs/tui.md: dok names may hold a dot). Reproduced: `yaks...
+    L1  /doks/design/changelog.md#4-a-release-is-a-dok-with-a-generated-block
+  yaks-c955  shorn  v0.0.41
+    closed: Links pinned to a commit (`path@<rev>`) show files stored in Git LFS (images included) instead of t...
+    L1  /doks/design/changelog.md#6-images-following-vs-pinned
+  doks/releases/v0.0.41.md  L9  /doks/design/changelog.md
+  doks/research/changelogs.md  L3  /doks/design/changelog.md
+  sessions/2026/11/herd-files-2026-11-22-0016-changelog-research-design-and-the.md  L3  /doks/design/changelog.md
+  sessions/2026/11/herd-files-2026-11-22-0016-changelog-research-design-and-the.md  L31  /doks/design/changelog.md
+```
+
+AFTER --json, first yak row and the top-level keys:
+
+```json
+{'kind': 'dok', 'path': 'doks/design/changelog.md', 'title': 'Changelog: release notes that read breadth-first into the farm', 'incoming': '[14 rows]', 'releases_checked': True}
+{
+ "from": "yaks-bcb8",
+ "line": 1,
+ "dest": "/doks/design/changelog.md#1-the-change-line-is-a-note-on-the-yak",
+ "target": "doks/design/changelog.md#1-the-change-line-is-a-note-on-the-yak",
+ "exists": true,
+ "title": "Change lines: yaks shorn --change/--no-change, a kind: change note per yak",
+ "status": "shorn",
+ "closing": {
+  "ts": "2026-11-21T22:01:49Z",
+  "actor": "herd-files",
+  "text": "Landed d63203fc (herd-files), plus my follow-up c20ad225: `shorn --change` on a yak that is already shorn printed only \"is already shorn\" and dropped the line; it now warns with the `yaks update <id> --note \"<line>\" --meta kind=change` correction (test `a_change_line_for_a_yak_already_shorn_is_not_dropped_silently`).\n\nReproduced with my build on a scratch farm:\n\n- multi-id `--change` refused; `--section security` stored; `--no-change` stores `section: none`; plain `--change` on a feature stores no section.\n- TUI: `S` \u2192 `n` shows `Shear yak-2977 \u2014 change line (edit; empty for none \u00b7 Enter shears \u00b7 Ctrl-C cancel): Live preview`; appending ` (TUI)` and Enter wrote `kind: change` \"Live preview (TUI)\".\n\nGate on the landed tree with the follow-up: fmt clean, 1541 passed, 0 failed."
+ },
+ "release": "v0.0.41"
+}
+```
+
+BEFORE --json row had only: from, line, dest, target, exists (no status/closing/release, no releases_checked).
