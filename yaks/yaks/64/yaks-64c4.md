@@ -1,7 +1,7 @@
 ---
 id: yaks-64c4
 title: 'Yak archaeology: fast retrieval of past reasoning & provenance stitching'
-status: hairy
+status: shaving
 type: idea
 priority: 4
 created: '2026-09-09T00:38:19Z'
@@ -63,3 +63,9 @@ From the changelog backfill ([yaks-3696](/yaks/yaks/36/yaks-3696.md), 2026-11-22
 *graphicle-eval*
 
 From [the Graphicle research](/doks/research/graphicle.md#archaeology-yaks-64c4) (yaks-925b): Graphicle has nothing for provenance (its memory is captured sessions and reviewed notes). Git does: `git log -s -L <range>:<path>` plus the yak ids in commit subjects gives the yaks behind a function in ~30 ms. Filed as [yaks-ff3c](/yaks/yaks/ff/yaks-ff3c.md) (`yaks blame`), on the symbol resolver [yaks-2b9f](/yaks/yaks/2b/yaks-2b9f.md).
+
+#### 2026-12-04T14:56:21Z
+
+*herd-backrefs · kind: move · from: hairy · to: shaving · child: yaks-bda5 · thread: ksQQ9ozrNQ5FQ0qCd5zilEcDWZLOAJma45IBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: hairy -> shaving
