@@ -1,0 +1,183 @@
+=== frame 0 · 130x24 · focus=list · view=🧺 All · cursor=252 · rows=1046 · sel=yaks-0a0a · blocked=[yaks-7fbd,yaks-d262,yaks-ff3c] · collapsed=85 · filter=(all) · overlay=none ===
+ 📖 Doks (135)   📌 Pinned (7)   ⏰ Due (4)   📥 Inbox (4)   🦬 Hairy (91)   🪒 Shaving (8)   🛖 Sheds (8)            ⏰ 4 overdue
+
+ yaks-7faf                 p3 task     🐑  Release v0.0.15                                                                #release
+ yaks-3479                 p3 task     🐑  Release v0.0.13                                                                #release
+ yaks-137a                 p3 chore    🐑  Release v0.0.11
+ yaks-0ba6                 p3 chore    🐑  Release v0.0.10
+ yaks-156d                 p3 chore    🐑  Release v0.0.9
+ yaks-a0a8                 p2 task     🐑  Cut v0.0.8 release (tui.rs split, detail sticky header, toque SVG frames)      #release
+ yaks-04b1                 p2 task     🐑  Cut v0.0.5 release (yaks init)                                                 #release
+ yaks-4d6d                 p2 task     🐑  Cut v0.0.7 release (verify/attach/doctor --strict, coordination skills)        #release
+ yaks-7278                 p3 feature  🐑  CHANGELOG.md projection: yaks release changelog, per branch, farm links … #cli #release
+ yaks-c708                 p2 feature  🐑  Release doks: yaks release dok <tag> writes doks/releases/<tag>.md… #cli #doks #release
+ yaks-045c                 p2 feature  🐑  yaks release changes: compute a release's yaks from its commit rang… #cli #release #git
+ yaks-c955                 p2 bug      🐑  @rev links read LFS files: smudge the pointer so a pinned image sh… #links #images #git
+ yaks-9f55                 p3 task     🐑  Use markdown renderer for source files with of type .md                            #tui
+ yaks-b4d7                 p3 bug      🐑  Direct links to doks, with no anchor, often jump to the bottom                     #tui
+ yaks-93ee                 p4 idea     🐑  Browse and link into archive attachments (zip, tar.gz) read-only             #tui #doks
+ yaks-84fe                 p2 task     🐑  Refactor: one container lister and one resolver for files, directo… #links #tui #design
+ yaks-8218                 p2 bug      🐑  walk_dir follows symlinks: yaks attach <dir> and source add <dir> copy a li… #cli #doks
+ yaks-4381                 p3 feature  🐑  Ability to pin/star any file/resource that can be rendered in the detail view      #tui
+ yaks-1d2b                 p3 bug      🐑  Links to a dok's or source's directory (x/sketches/, /doks/x/sketches/) a… #links #doks
+ yaks-15dc                 p3 task     🐑  Ensure all the internal link types work as expected                                #tui
+ yaks-0a0a                 p2 bug      🐑  MERGE_HEAD/CHERRY_PICK_HEAD checked as files: wrong on reftable repos (init.… #git #cli
+Tab:view  j/k:move  Enter:detail  F:family  `:views  c/C:new  E:edit  X:del  S:state  D:dep  f:filter  /:search  ?:help
+=== end ===
+=== frame 1 · 130x24 · focus=list · view=🧺 All · cursor=252 · rows=1046 · sel=yaks-0a0a · blocked=[yaks-7fbd,yaks-d262,yaks-ff3c] · collapsed=85 · filter=(all) · overlay=fuzzy ===
+ 📖 Doks (135)   📌 Pinned (7)   ⏰ Due (4)   📥 Inbox (4)   🦬 Hairy (91)   🪒 Shaving (8)   🛖 Sheds (8)            ⏰ 4 overdue
+
+◂ Go to  (20 matches)
+│  yaks-eafd  p1 bug      🐑  migrate test assumes an actor resolves; fails on CI with no git identity (blocked … #tests #release
+│  yaks-e61e  p1 bug      🐑  TUI startup is quadratic in farm size (10k yaks: seconds; 50k: up to a minute)           #tui #perf
+│  yaks-3b08  p1 bug      🐑  Path-form yak links are invisible to refs, backrefs and rename; rewriters cover differ… #links #cli
+│  yaks-2c10  p1 bug      🐑  update --description deletes the yak's notes                                                   #cli
+│  yaks-d3df  p1 task     🐑  Cut v0.0.41                                                                                #release
+│  yaks-cae0  p1 bug      🐑  yaks init still writes a fresh farm under .yaks/ (schema 10 in the pre-9 layout)         #git #init
+│  yaks-bdec  p1 task     🐑  Release 0.0.31: attachment-relative links, attach --no-link/--caption, inline images in t… #release
+│  yaks-a5f8  p1 task     🐑  Release 0.0.29: the farm as a knowledge store (schema 7)                                   #release
+│  yaks-04b8  p1 task     🐑  Release v0.0.28                                                                            #release
+│  yaks-9bd1  p1 task     🐑  Release 0.0.22: farm branch lifecycle, schema 6, skills 8 to 4                             #release
+│  yaks-101d  p1 feature  🐑  Links: one resolver for yaks, farm paths, code: and @rev pins; refs and doctor over p… #links #doks
+│  yaks-15c7  p1 bug      🐑  Scrolling in yak details doesn't show last line                                                 #ui
+│  yaks-1c5c  p1 task     🐑  Eval fixtures + programmatic gold Q&A battery                                            #tui #eval
+│  yaks-1f34  p1 feature  🐑  Frontmatter field model: ordered fields, YAML-subset values, exact round-trip         #schema #doks
+│  yaks-2355  p1 feature  🐑  Linear landing: squash worker commits onto HEAD; land the live farm by cherry-pi… #cli #skills #git
+│  yaks-252c  p1 feature  🐑  Hash-checked dok edits (no silent overwrite from a stale read)                           #cli #doks
+│  yaks-37da  p1 feature  🐑  Schema 7: labels become tags; wiki, sources and schemas reserved                      #schema #doks
+│  yaks-382b  p1 bug      🐑  Give explicit markdown formatting guidance in skills                              #markdown #skills
+│  yaks-3a56  p1 task     🐑  Flat farm, phase 3: brief + skills/docs sweep, migrate this farm, real-machi… #cli #skills #release
+│  yaks-4809  p1 feature  🐑  Farm branch discovery: a git checkout with no .yaks/ finds the worktree of the farm branch (y… #cli
+search:
+=== end ===
+=== frame 2 · 130x24 · focus=list · view=🧺 All · cursor=252 · rows=1046 · sel=yaks-0a0a · blocked=[yaks-7fbd,yaks-d262,yaks-ff3c] · collapsed=85 · filter=(all) · overlay=fuzzy ===
+ 📖 Doks (135)   📌 Pinned (7)   ⏰ Due (4)   📥 Inbox (4)   🦬 Hairy (91)   🪒 Shaving (8)   🛖 Sheds (8)            ⏰ 4 overdue
+
+◂ Go to  (1 matches)
+│  design/changelog  topic  Changelog: release notes that read breadth-first into the farm            #design #release #changelog
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+search: doks/design/changelog
+=== end ===
+=== frame 3 · 130x24 · focus=detail · view=🧺 All · cursor=252 · rows=1046 · sel=yaks-0a0a · blocked=[yaks-7fbd,yaks-d262,yaks-ff3c] · collapsed=85 · filter=(all) · overlay=none · doc=text · detail_scroll=0 ===
+ 📖 Doks (135)   📌 Pinned (7)   ⏰ Due (4)   📥 Inbox (4)   🦬 Hairy (91)   🪒 Shaving (8)   🛖 Sheds (8)            ⏰ 4 overdue
+viewing doks/design/changelog.md
+◂  📖 doks/design/changelog.md  topic
+│ type:        topic
+│ title:       Changelog: release notes that read breadth-first into the farm
+│ created:     2026-11-21T21:20:30Z
+│ tags:        #design #release #changelog
+│ description: How yaks records change lines, computes release membership and generates release doks and CHANGELOG.md; read
+│ before changing any of them
+│
+│ Changelog: release notes that read breadth-first into the farm
+│
+│ Design for yaks-a4d8, agreed with Joel on 2026-11-21. The survey of existing tools behind it is the changelog research.
+│
+│ The idea
+│
+│ ── peek ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+│
+│
+│
+│
+│
+│
+j/k · Tab:link Enter:follow · o/i back/fwd · p:peek · / find · v sel · E edit · O take out · Esc close · q quit
+=== end ===
+=== frame 4 · 130x24 · focus=detail · view=🧺 All · cursor=252 · rows=1046 · sel=yaks-0a0a · blocked=[yaks-7fbd,yaks-d262,yaks-ff3c] · collapsed=85 · filter=(all) · overlay=none · doc=text · detail_scroll=0 ===
+ 📖 Doks (135)   📌 Pinned (7)   ⏰ Due (4)   📥 Inbox (4)   🦬 Hairy (91)   🪒 Shaving (8)   🛖 Sheds (8)            ⏰ 4 overdue
+
+◂  📖 doks/design/changelog.md  topic
+│ type:        topic
+│ title:       Changelog: release notes that read breadth-first into the farm
+│ created:     2026-11-21T21:20:30Z
+│ tags:        #design #release #changelog
+│ description: How yaks records change lines, computes release membership and generates release doks and CHANGELOG.md; read
+│ before changing any of them
+│
+│ Changelog: release notes that read breadth-first into the farm
+│
+│ Design for yaks-a4d8, agreed with Joel on 2026-11-21. The survey of existing tools behind it is the changelog research.
+│
+│ The idea
+│
+│ ── peek ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+│
+│
+│
+│
+│
+│
+j/k · Tab:link Enter:follow · o/i back/fwd · p:peek · / find · v sel · E edit · O take out · Esc close · q quit
+=== end ===
+=== frame 5 · 130x24 · focus=detail · view=🧺 All · cursor=252 · rows=1046 · sel=yaks-0a0a · blocked=[yaks-7fbd,yaks-d262,yaks-ff3c] · collapsed=85 · filter=(all) · overlay=none · doc=text · detail_scroll=0 ===
+ 📖 Doks (135)   📌 Pinned (7)   ⏰ Due (4)   📥 Inbox (4)   🦬 Hairy (91)   🪒 Shaving (8)   🛖 Sheds (8)            ⏰ 4 overdue
+
+◂  📖 doks/design/changelog.md  topic
+│ type:        topic
+│ title:       Changelog: release notes that read breadth-first into the farm
+│ created:     2026-11-21T21:20:30Z
+│ tags:        #design #release #changelog
+│ description: How yaks records change lines, computes release membership and generates release doks and CHANGELOG.md; read
+│ before changing any of them
+│
+│ Changelog: release notes that read breadth-first into the farm
+│
+│ Design for yaks-a4d8, agreed with Joel on 2026-11-21. The survey of existing tools behind it is the changelog research.
+│
+│ The idea
+│
+│ ── peek ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+│
+│
+│
+│
+│
+│
+j/k · Tab:link Enter:follow · o/i back/fwd · p:peek · / find · v sel · E edit · O take out · Esc close · q quit
+=== end ===
+=== frame 6 · 130x24 · focus=detail · view=🧺 All · cursor=252 · rows=1046 · sel=yaks-0a0a · blocked=[yaks-7fbd,yaks-d262,yaks-ff3c] · collapsed=85 · filter=(all) · overlay=fuzzy · doc=text · detail_scroll=0 ===
+ 📖 Doks (135)   📌 Pinned (7)   ⏰ Due (4)   📥 Inbox (4)   🦬 Hairy (91)   🪒 Shaving (8)   🛖 Sheds (8)            ⏰ 4 overdue
+
+◂ References to doks/design/changelog.md  (12 matches)
+│  yaks-c708                 p2 feature  🐑  [L1] Release doks: yaks release dok <tag> writes doks/releases/… #cli #doks #release
+│  yaks-045c                 p2 feature  🐑  [L1] yaks release changes: compute a release's yaks from its com… #cli #release #git
+│  yaks-c955                 p2 bug      🐑  [L1] @rev links read LFS files: smudge the pointer so a pinned … #links #images #git
+│  yaks-bcb8                 p2 feature  🐑  [L1] Change lines: yaks shorn --change/--no-change, a kind: change not… #cli #skills
+│  yaks-bda5                 p3 feature  🪒  [L1] What came of a dok: refs --incoming with each yak's status,… #cli #doks #search
+│  yaks-a4d8                 p3 feature  🐑  [L21, L63] Yaks changelog
+│  yaks-3696                 p3 task     🐑  [L1] Backfill release doks for v0.0.1 to v0.0.40, best effort   #release #doks #meta
+│  yaks-7278                 p3 feature  🐑  [L1] CHANGELOG.md projection: yaks release changelog, per branch, far… #cli #release
+│  yaks-c059                 p4 idea     🦬  [L1] Deferred with no yak: list design-dok lines that defer something… #doks #search
+│  releases/v0.0.41          release         [L9] yaks v0.0.41
+│  herd-files-2…ign-and-the  session         [L3, L31] Changelog: research, design and the release commands
+│  research/changelogs       topic           [L3] Changelogs: how existing tools do it, and what y… #research #changelog #release
+│
+│
+│
+│
+│
+│
+│
+│
+search:
+=== end ===
+=== wrote target/svgcmp/b-viewer.svg ===

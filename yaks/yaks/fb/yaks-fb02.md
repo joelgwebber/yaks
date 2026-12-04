@@ -72,3 +72,5 @@ Decision: `B` was already an accepted exception for `Cmd::writes` (it reads, sta
 [b-yak](yaks-fb02/b-yak.txt "text frames for b-yak.svg")
 
 ![b-viewer](yaks-fb02/b-viewer.svg "B from the viewer showing doks/design/changelog.md (real farm): the yaks and documents that link it")
+
+[b-viewer](yaks-fb02/b-viewer.txt "text frames for b-viewer.svg")
