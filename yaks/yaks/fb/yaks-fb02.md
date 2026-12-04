@@ -36,3 +36,11 @@ Scope: `src/tui/handlers.rs` (`open_backrefs_picker`), `src/tui/fuzzy.rs` (`Fuzz
 Out of scope: CLI output of `refs` (yaks-bda5 owns `run_dok_refs`); peek-pane changes; going to a reference's exact line unless the existing `Goto` path already supports it cheaply.
 
 Evidence: a toque frame of the `B` picker on a yak that lists a dok row and a session row, and one opened from a dok in the viewer, attached to this yak; a test for each that fails before. Gate `cargo test -p yaks`. Judge: the coordinator at landing.
+
+#### 2026-12-04T14:59:03Z
+
+*tuirefs-1*
+
+Start: Fri Dec  4 14:59:03 UTC 2026
+- yaks path yaks-fb02: /Users/joel/.local/share/yaks/farms/yaks-539d3edb/yaks/yaks/fb/yaks-fb02.md
+- checkout: /Users/joel/src/yaks/.delta/worktrees/qw0a2f3h68qr/yaks
