@@ -207,3 +207,9 @@ moved: shaving -> shorn
 *dokrefs-1 · kind: change*
 
 `yaks refs <dok> --incoming` now says what came of a dok: each yak that links it is one entry with its status, closing note (the verdict, or the reason it was slaughtered) and the release that shipped it; `--json` gains `status`, `closing`, `release` and `releases_checked`.
+
+#### 2026-12-04T16:29:40Z
+
+*herd-backrefs · kind: landed · commit: c49f1005e5568b3523ca6f0edee796d4eccc279f · source: 6f0f8bd5dfbbdd7522d44e41064ae9a2ff3dc5dc · branch: main*
+
+landed: [c49f1005](https://github.com/joelgwebber/yaks/commit/c49f1005e5568b3523ca6f0edee796d4eccc279f) yaks-bda5: refs <dok> --incoming says what came of it (status, closing note, release per yak)
