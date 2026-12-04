@@ -46,3 +46,12 @@ Start (dokrefs-1).
 - read: the claim note, the design section "Archaeology, later", AGENTS.md (docs-and-help parity, index narrows never changes an answer, cargo fmt).
 
 Before (real output, target/debug/yaks built from this checkout before any change): `refs doks/design/changelog.md --incoming` is one `path  L<n>  dest` row per link, no status/closing/release; 2.37 s cold, 0.54 s with `YAKS_NO_INDEX=1` (the first run rebuilt the index).
+
+#### 2026-12-04T16:06:45Z
+
+*dokrefs-1*
+
+Decision: the closing note is the yak's last note that says something, whenever it was written. "Says something" = a plain note, or a `kind: change` note that is not the `--no-change` marker; every other kind (`move`, `verify`, `landed`, `ask`/`answer`/`pickup`, `checkpoint`, ...) and a bare `moved: a -> b` text is bookkeeping. Only for shorn and dead yaks; hairy/shaving yaks have none (their notes are work in progress).
+
+- Why: `yaks shorn --change` writes the change line right after the move, and the farm has 65 shorn yaks with a plain note after the shear (landing remarks, corrections) against 80 with only bookkeeping after it, so "last note at/after shearing" is the change line or the later word. `yaks slaughter` writes only a `moved: .. -> dead` note, so the reason is the note before it (4 of 8 dead yaks that have a move note have one).
+- Rejected: only notes at/after the move to shorn (misses a verdict written just before shearing, and a dead yak's reason is always before the move); the change line alone (a landing remark or correction after the shear is the later word, and a yak shorn without `--change` would show nothing); the first note after the move (arbitrary).
