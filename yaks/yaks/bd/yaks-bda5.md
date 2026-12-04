@@ -189,3 +189,9 @@ verify: `cargo test -p yaks` -> PASS (exit 0)
 *dokrefs-1*
 
 Correction to the timing note: the 13 extra git spawns are as listed in the shim output (rev-parse, 2x `yaks.releaseTags`, the one `log`, then `symbolic-ref`, `config branch.main.remote`, 2x `remote get-url origin`, `config yaks.host` x2). That the last group comes from `Space::read_url` resolving an http commit link in some yak's notes is my inference from the order and the code, not something I isolated; treat it as unverified.
+
+#### 2026-12-04T16:15:16Z
+
+*dokrefs-1*
+
+Summary (dokrefs-1): `yaks refs <dok> --incoming` now answers what came of a dok. Each referring yak is one entry with its status, closing note and release (`unreleased` when no release tag has it, nothing outside a code checkout), its links grouped; docs and session notes keep their rows. `--json` rows gain `title`, `status`, `closing`, `release` for yak rows and the document gains `releases_checked`. Logic: new `src/release/outcome.rs`; `release.rs` shares one membership rule (`naming`) with `release changes`. Tests: `tests/dok_refs_outcome.rs` (3, failed before: no `releases_checked`/status in the output) and 6 unit tests in `release::outcome` incl. the scratch-repo release lookup. Docs: `docs/cli.md` (refs section, JSON contract row, dok line), clap help, `yaks` skill refs line. Gate: `yaks verify` PASS; `cargo fmt --check` clean. Not done: `json::CONTRACT` bump (see Decision), TUI.
