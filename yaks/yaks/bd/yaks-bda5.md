@@ -164,3 +164,16 @@ AFTER --json, first yak row and the top-level keys:
 ```
 
 BEFORE --json row had only: from, line, dest, target, exists (no status/closing/release, no releases_checked).
+
+#### 2026-12-04T16:07:16Z
+
+*dokrefs-1*
+
+Timing (dokrefs-1). Same farm, 15 interleaved runs each, `min / median` seconds, machine under load (load average 21-27, so absolute numbers are noisy; the comparison is interleaved):
+
+- indexed: before (installed 0.0.44) 0.323 / 0.475; after, release build 0.465 / 0.621; after, debug build 0.534 / 0.742
+- `YAKS_NO_INDEX=1`: before 0.320 / 0.476; after release 0.480 / 0.670; after debug 0.598 / 0.811
+
+So the command costs about 0.15 s more (a `git log` of the release tags at 0.05 s, plus reading each referring yak's file and resolving the code repo) and stays under a second with and without the index, in a debug build too.
+
+Git processes (PATH shim counting spawns): installed 0.0.44 = 10 for the command; mine = 23. Exactly ONE of them is the release lookup (`git log --tags=v* --decorate-refs=refs/tags/v* --date-order --format=...`), however many yaks link the dok (9 here). The other 13 are repo discovery that the command did not need before: `code_repo` (rev-parse, farm worktree facts), `yaks.releaseTags` config (2), and the `Space` host facts (`symbolic-ref`, `remote get-url`, `config yaks.host`) that `Space::read_url` asks once, memoised, to read a commit URL in a note. They are fixed costs, not per yak. I did not trim them: the host facts are what make a recorded commit URL count, the same rule `release changes` uses. A follow-up could ask for them only when a yak's notes actually hold an http link.
