@@ -33,3 +33,16 @@ Scope: `yaks refs <dok> --incoming` (`run_dok_refs` in `src/main.rs`, its `--jso
 Out of scope: TUI (yaks-fb02 owns `src/tui/`); `refs <id> --incoming` for a yak (may share the helper, but its output stays unless trivially the same).
 
 Evidence: real output of `yaks refs doks/design/changelog.md --incoming` before and after, pasted in a note; a test with a scratch git repo for the release lookup; timing of that command with and without `YAKS_NO_INDEX=1` (stays well under a second here). Gate `cargo test -p yaks`. Judge: the coordinator at landing.
+
+#### 2026-12-04T15:22:36Z
+
+*dokrefs-1*
+
+Start (dokrefs-1).
+
+- date -u: Fri Dec  4 15:22:35 UTC 2026
+- yaks path yaks-bda5: /Users/joel/.local/share/yaks/farms/yaks-539d3edb/yaks/yaks/bd/yaks-bda5.md
+- checkout top-level: /Users/joel/src/yaks/.delta/worktrees/xqb0k2jrvnas/yaks
+- read: the claim note, the design section "Archaeology, later", AGENTS.md (docs-and-help parity, index narrows never changes an answer, cargo fmt).
+
+Before (real output, target/debug/yaks built from this checkout before any change): `refs doks/design/changelog.md --incoming` is one `path  L<n>  dest` row per link, no status/closing/release; 2.37 s cold, 0.54 s with `YAKS_NO_INDEX=1` (the first run rebuilt the index).
