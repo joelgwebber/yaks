@@ -21,3 +21,15 @@ From [the changelog design](/doks/design/changelog.md#archaeology-later). `yaks 
 *herd-backrefs · kind: move · from: hairy · to: shaving · thread: ksQQ9ozrNQ5FQ0qCd5zilEcDWZLOAJma45IBxBCA0aLJyrhJPreUvVwLftHG*
 
 moved: hairy -> shaving
+
+#### 2026-12-04T14:58:22Z
+
+*herd-backrefs*
+
+Claim (herd-backrefs, coordinator). Worker: `dokrefs-1`. yaks-045c (release changes) has shipped, so the "once it exists" part is in scope.
+
+Scope: `yaks refs <dok> --incoming` (`run_dok_refs` in `src/main.rs`, its `--json`, and the `refs` clap help) gives each referring *yak* its status, its closing note and the release that shipped it. Core logic in a library module (`src/farm.rs` or `src/release.rs`), not in `main.rs`, so the TUI can reuse it later. Docs: `docs/cli.md`, the `yaks` skill's refs line if it describes the output.
+
+Out of scope: TUI (yaks-fb02 owns `src/tui/`); `refs <id> --incoming` for a yak (may share the helper, but its output stays unless trivially the same).
+
+Evidence: real output of `yaks refs doks/design/changelog.md --incoming` before and after, pasted in a note; a test with a scratch git repo for the release lookup; timing of that command with and without `YAKS_NO_INDEX=1` (stays well under a second here). Gate `cargo test -p yaks`. Judge: the coordinator at landing.
