@@ -21,6 +21,7 @@ use std::path::Path;
 
 mod changelog;
 pub use changelog::cli as changelog_cli;
+pub mod outcome;
 
 use anyhow::{Context, Result, bail};
 use serde_json::{Value, json};
@@ -153,6 +154,38 @@ impl Report {
     }
 }
 
+/// The commits that name each of the yaks `known`, as indices into
+/// `commits`: by a whole yak id in the message, or by a sha its notes record
+/// (`recorded`, a prefix of at least [`MIN_SHA`] hex digits). The one rule of
+/// membership, for [`build`] and for [`outcome`]'s release lookup.
+fn naming<'a>(
+    known: &HashSet<&'a str>,
+    commits: &[Commit],
+    recorded: &dyn Fn(&str) -> Vec<String>,
+) -> HashMap<&'a str, Vec<usize>> {
+    let mut named: HashMap<&str, Vec<usize>> = HashMap::new();
+    for (i, c) in commits.iter().enumerate() {
+        for f in refs::scan_text(&c.message, |t| known.contains(t)) {
+            let id = known.get(f.id.as_str()).copied().unwrap_or_default();
+            named.entry(id).or_default().push(i);
+        }
+    }
+    for &id in known {
+        for sha in recorded(id) {
+            let sha = sha.to_ascii_lowercase();
+            if sha.len() < MIN_SHA || !sha.bytes().all(|b| b.is_ascii_hexdigit()) {
+                continue;
+            }
+            for (i, c) in commits.iter().enumerate() {
+                if c.sha.starts_with(&sha) {
+                    named.entry(id).or_default().push(i);
+                }
+            }
+        }
+    }
+    named
+}
+
 /// Compute the report. `recorded` gives the shas a yak's notes record.
 pub fn build(
     range: Range,
@@ -161,29 +194,9 @@ pub fn build(
     recorded: &dyn Fn(&Task) -> Vec<String>,
 ) -> Report {
     let known: HashSet<&str> = tasks.iter().map(|t| t.id.as_str()).collect();
-    // yak id -> indices into `commits` that name it.
-    let mut named: HashMap<&str, Vec<usize>> = HashMap::new();
-    for (i, c) in commits.iter().enumerate() {
-        for f in refs::scan_text(&c.message, |t| known.contains(t)) {
-            let id = known.get(f.id.as_str()).copied().unwrap_or_default();
-            named.entry(id).or_default().push(i);
-        }
-    }
-    for t in tasks {
-        for sha in recorded(t) {
-            let sha = sha.to_ascii_lowercase();
-            if sha.len() < MIN_SHA || !sha.bytes().all(|b| b.is_ascii_hexdigit()) {
-                continue;
-            }
-            for (i, c) in commits.iter().enumerate() {
-                if c.sha.starts_with(&sha) {
-                    named.entry(t.id.as_str()).or_default().push(i);
-                }
-            }
-        }
-    }
-    let mut claimed = vec![false; commits.len()];
     let by_id: HashMap<&str, &Task> = tasks.iter().map(|t| (t.id.as_str(), t)).collect();
+    let named = naming(&known, commits, &|id| recorded(by_id[id]));
+    let mut claimed = vec![false; commits.len()];
     let mut items: Vec<Item> = Vec::new();
     for (id, mut idx) in named {
         idx.sort_unstable();
@@ -499,19 +512,23 @@ pub fn report_text(r: &Report) -> String {
     out
 }
 
+/// The shas a yak's notes record (`commit:` fields and commit links), the
+/// part of membership that does not come from a commit message.
+fn recorded_shas(t: &Task, space: &Space) -> Vec<String> {
+    if !t.body.contains("commit") {
+        return Vec::new();
+    }
+    yakcommits::collect(&store::parse_notes(&t.body), &|l| space.read_url(l))
+        .into_iter()
+        .map(|r| r.commit)
+        .collect()
+}
+
 /// The report for `range` of `repo`, over `tasks`: the commits are read from
 /// git, and a yak's recorded `commit:` notes resolve through `space`.
 fn report_in(tasks: &[Task], space: &Space, repo: &Path, range: Range) -> Result<Report> {
     let commits = commits_in(repo, &range)?;
-    let recorded = |t: &Task| -> Vec<String> {
-        if !t.body.contains("commit") {
-            return Vec::new();
-        }
-        yakcommits::collect(&store::parse_notes(&t.body), &|l| space.read_url(l))
-            .into_iter()
-            .map(|r| r.commit)
-            .collect()
-    };
+    let recorded = |t: &Task| recorded_shas(t, space);
     Ok(build(range, tasks, &commits, &recorded))
 }
 

@@ -206,7 +206,7 @@ Every command has `--help`, which lists all its flags; `yaks --help` groups the 
 | `show <id-or-path>` | A yak's full details, parent and children; given a farm path (`doks/x.md`, `sessions/...`, `sources/YYYY/MM/<id>`), the document and its `hash:` |
 | `inbox` | Yaks awaiting a human or an agent (above); `--for human\|agent` |
 | `log` | Notes and moves over a filtered set, oldest first; `--since 2h`, `--by <actor>` |
-| `refs <id-or-path>` | What it points at; `--incoming` for the yaks, doks and session notes that point at it |
+| `refs <id-or-path>` | What it points at; `--incoming` for the yaks, doks and session notes that point at it. On a dok, each yak that links it comes with its status, closing note and the release that shipped it: what came of the idea |
 
 **Documents and links**
 

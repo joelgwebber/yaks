@@ -392,7 +392,7 @@ this machine, that is `file` (`create`, `attachment list`). Before the contract
 |---|---|
 | `find` | `[{kind, path, title, line, text, found_in}]`; `kind` is the kind of the document the line is in, and a yak's hit also has `id`. `found_in` is the old `kind`, the plural `--kind` value (`yaks`, `doks`, `sources`, `sessions`), kept for one release |
 | `refs <id> --incoming` | `{kind, path, id, title, incoming: [...], docs: [...]}`. An `incoming` row is a yak (`kind`, `path`, `id`, `title`, `status`) with `via` (`child`, `depends` or `mention`) and, for a mention, `in`, `line` or `ts` and `actor`. A `docs` row is `{kind, path, line, note}` with `kind` `dok` or `session`. `via` is the old `kind` of an `incoming` row: that key now says it is a yak, so the old value is not kept |
-| `refs <dok path> --incoming` | `{kind, path, title, incoming: [...]}` |
+| `refs <dok path> --incoming` | `{kind, path, title, incoming: [...], releases_checked}`. An `incoming` row is one link: `{from, line, dest, target, exists}`, and when `from` is a yak also `title`, `status`, `closing` (`{ts, actor, text}`, or null) and `release` (the tag, or null). `releases_checked` is false when no code repository was available, so a null `release` means unknown, not unreleased |
 | `attachment list` | `[{kind: "attachment", path, name, owner, file}]` (`path` farm-relative) |
 | `tick` | the `regrow-due` keys, then `within`, `overdue`, `due_soon`, `awaiting_human`, `awaiting_agent` (yaks), `stale`, `findings`, `quiet` |
 | `inbox`, `wait` | an array of yaks |
@@ -696,7 +696,22 @@ Hairy yaks whose dependencies are all resolved — the work queue. A yak awaitin
 
 `refs <id> --incoming [--json]`
 
-Given a document's farm path instead (a dok, session note, source, release dok), `refs` lists the links the document holds (marking any that lead nowhere), and `--incoming` every yak and document that links to it, with the line; a source linked by its bare id (`/sources/YYYY/MM/<id>`) counts.
+Given a document's farm path instead (a dok, session note, source, release dok), `refs` lists the links the document holds (marking any that lead nowhere), and `--incoming` every yak and document that links to it; a source linked by its bare id (`/sources/YYYY/MM/<id>`) counts.
+
+`--incoming` on a document says what came of it. Each yak that links it is one entry (its several links grouped), `<id>  <status>  <release>`, then `closed: <closing note>` and one `L<line>  <link>` row per link:
+
+```text
+  yaks-045c  shorn  v0.0.41
+    closed: Landed 5d8a524c (herd-files). Reproduced with my build: ...
+    L1  /doks/design/changelog.md#2-release-membership-is-computed-never-stored
+  yaks-c059  hairy  unreleased
+    L1  /doks/design/changelog.md#archaeology-later
+```
+
+- The **closing note** is the yak's last note that says something, by anyone, whenever: a plain note, or a change line (not the `--no-change` marker); status moves, `verify`, `landed`, `ask`/`answer`, `checkpoint` and other bookkeeping notes do not count. For a shorn yak that is the verdict (what `shorn --change` wrote, or what was said after the shear); for a dead one, the reason given before `slaughter`, which writes only the move. A yak still hairy or shaving has none, and a finished yak nobody wrote to shows none. The line shows the note's first line; `--json` has all of it.
+- The **release** is the earliest release tag whose history holds a commit that names the yak, by the rule of [`release changes`](#release): its id in a non-merge commit's message, or a sha its notes record. `unreleased` when no release tag has one. Release tags are `v*` unless `git config yaks.releaseTags` says otherwise. Run outside a code checkout (from the farm's own worktree) there is no repository to read, and the release is left out rather than saying `unreleased`.
+- All the releases come from one `git log` over the release tags, not one call per yak.
+- Doks, session notes and attachments that link the document keep one row per link, `path  L<line>  link`.
 
 The reverse: every yak that points AT this one, one line per reference saying how: `child` (its `parent:`), `depends` (its `depends_on:`), or `mention` with where (`title`, `body:L<n>` for a description line, `note:<ts> [actor]` for a note). Then the doks and session notes that link it, one line per link: `dok` or `session`, the path and `:L<line>`, and `<id>#<ts>` when the link names one of the yak's notes. Only markdown links count there (`[x](<id>)`, `[x](<id>#<ts>)`), not a bare id in a dok's prose.
 
@@ -897,7 +912,7 @@ Yaks and doks link with ordinary markdown links, in one grammar: `<target>[@<rev
 
 `render <svg> [-o <png>] [--scale N]` rasterizes an SVG to a PNG with the fonts built into yaks, the same rasterizer and fonts as the TUI's image viewer, so the PNG is what `yaks tui` shows on any machine (no browser, no system fonts). `<svg>` is a file path, else a farm path (`/doks/x.svg`) or an attachment (`yaks-1a2b/frame.svg`). The PNG goes to `<stem>.png` in the current directory unless `-o` names a file (`-o -`: stdout); the path is printed. `--scale` is pixels per SVG pixel (default 2). Characters the fonts lack draw as a visible box; the fonts cover Latin, box drawing, blocks, braille, arrows, common symbols and about 250 common emoji (not CJK, flags or Powerline glyphs).
 
-`refs <dok path> [--incoming] [--json]` lists the links a dok holds (marking any that lead nowhere), or with `--incoming` every yak and document that links to it, with the line ([`refs`](#refs)).
+`refs <dok path> [--incoming] [--json]` lists the links a dok holds (marking any that lead nowhere), or with `--incoming` every yak and document that links to it, a yak with its status, closing note and the release that shipped it ([`refs`](#refs)).
 
 `mv <from> <to> [--dry-run]` moves a dok (given a yak id, `mv <id> <new-id>` renames the yak, as `rename` did) and rewrites every link to it (see [moving things](#moving-things-keeps-links-right)), in the farm-root form, keeping each link's `#anchor`; a pinned link (`@<rev>`) keeps naming the path at that commit; the moved dok's own relative links are rewritten to keep their targets. The destination follows `dok new`'s naming rule. The dok's attachment directory (its sibling `doks/x/`, see [`attach`](#attach)) moves with it, and links into it follow (the dok's own `x/shot.png` becomes `<new-name>/shot.png`, a link from elsewhere `/doks/new/<new-name>/shot.png`); `mv` refuses when that directory also holds doks, which would move without their links fixed.
 

@@ -436,8 +436,13 @@ enum Command {
     /// yaks that point at it instead, then the doks and session notes that
     /// link it (or one of its notes: `<id>#<ts>`), with path and line. Given
     /// a document's farm path (`doks/x.md`, a session note, `sources/YYYY/MM/<id>`)
-    /// instead of an id, `--incoming` lists the yaks and documents that link
-    /// to it, and plain `refs` the links the document holds.
+    /// instead of an id, plain `refs` lists the links the document holds, and
+    /// `--incoming` what came of it: each yak that links it once, with its
+    /// status, its closing note (its last note that says something: the
+    /// verdict of a shorn yak, the reason for a dead one) and the earliest
+    /// release tag with a commit that names it (`unreleased` when none; left
+    /// out outside a code checkout), then the doks and session notes that
+    /// link it.
     Refs {
         /// A yak id, or a document's farm path.
         id: String,
@@ -7890,40 +7895,93 @@ fn run_dok_refs(farm: &Farm, path: &str, incoming: bool, json: bool) -> Result<(
             })
             .collect()
     };
+    // Incoming: what came of each referring yak (status, closing note,
+    // release), one git call for all of them.
+    let (by_yak, rest) = release::outcome::group_by_yak(&edges);
+    let outcomes = if incoming && !by_yak.is_empty() {
+        let ids: Vec<String> = by_yak.iter().map(|(id, _)| id.to_string()).collect();
+        Some(release::outcome::of_yaks(farm, &env::current_dir()?, &ids)?)
+    } else {
+        None
+    };
     if json {
         let rows: Vec<serde_json::Value> = edges
             .iter()
             .map(|e| {
-                serde_json::json!({
+                let mut row = serde_json::json!({
                     "from": e.from,
                     "line": e.line,
                     "dest": e.dest,
                     "target": links::label(&e.link),
                     "exists": links::exists(farm.root(), &e.link),
-                })
+                });
+                if let Some(o) = outcomes.as_ref().and_then(|o| o.get(&e.from)) {
+                    row["title"] = o.title.clone().into();
+                    row["status"] = o.status.as_str().into();
+                    row["closing"] = match &o.closing {
+                        Some(c) => {
+                            serde_json::json!({"ts": c.ts, "actor": c.actor, "text": c.text})
+                        }
+                        None => serde_json::Value::Null,
+                    };
+                    row["release"] = o.release.clone().into();
+                }
+                row
             })
             .collect();
         let key = if incoming { "incoming" } else { "links" };
         let kind = kinds::of_path(&path, Some(&dok)).unwrap_or(&kinds::DOK);
-        json::print(&serde_json::json!({
+        let mut doc = serde_json::json!({
             "kind": kind.name, "path": path, "title": dok.title(), key: rows,
-        }))?;
+        });
+        if incoming {
+            doc["releases_checked"] = outcomes.as_ref().is_some_and(|o| o.releases_checked).into();
+        }
+        json::print(&doc)?;
         return Ok(());
     }
     println!("{path}  {}", dok.title());
     if edges.is_empty() {
         println!("  (no {}links)", if incoming { "incoming " } else { "" });
     }
-    for e in &edges {
-        if incoming {
-            println!("  {}  L{}  {}", e.from, e.line, e.dest);
-        } else {
+    if !incoming {
+        for e in &edges {
             let mark = match links::exists(farm.root(), &e.link) {
                 Some(false) => "  BROKEN",
                 _ => "",
             };
             println!("  L{:<4} {}{mark}", e.line, links::label(&e.link));
         }
+        return Ok(());
+    }
+    // A yak is one entry: its status and release, its closing note, then
+    // its links. Docs and session notes keep a row per link.
+    for (id, links) in &by_yak {
+        let Some(o) = outcomes.as_ref().and_then(|o| o.get(id)) else {
+            // Not a loadable yak (it vanished mid-run): the plain rows.
+            for e in links {
+                println!("  {}  L{}  {}", e.from, e.line, e.dest);
+            }
+            continue;
+        };
+        let release = match (
+            &o.release,
+            outcomes.as_ref().is_some_and(|o| o.releases_checked),
+        ) {
+            (Some(tag), _) => format!("  {tag}"),
+            (None, true) => "  unreleased".to_string(),
+            (None, false) => String::new(),
+        };
+        println!("  {id}  {}{release}", o.status.as_str());
+        if let Some(c) = &o.closing {
+            println!("    closed: {}", c.headline(100));
+        }
+        for e in links {
+            println!("    L{}  {}", e.line, e.dest);
+        }
+    }
+    for e in rest {
+        println!("  {}  L{}  {}", e.from, e.line, e.dest);
     }
     Ok(())
 }
