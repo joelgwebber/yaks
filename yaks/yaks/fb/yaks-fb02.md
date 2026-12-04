@@ -112,3 +112,9 @@ moved: shaving -> shorn
 *tuirefs-1 · kind: change*
 
 B in the TUI now finds references to anything: on a yak it also lists the doks and session notes that link it, and on a dok, source or session note (a Doks row, or the viewer) it lists the yaks and documents that link it; Enter goes to the pick like # does
+
+#### 2026-12-04T15:43:12Z
+
+*herd-backrefs · kind: landed · commit: ecebda4e63d3738062ec5a3841cc933c499161d4 · source: 74517b82005cbf8d77be406f07171ee038e68c83 · branch: main*
+
+landed: [ecebda4e](https://github.com/joelgwebber/yaks/commit/ecebda4e63d3738062ec5a3841cc933c499161d4) yaks-fb02: B finds references to any farm document in the TUI (yaks, doks, session notes)
