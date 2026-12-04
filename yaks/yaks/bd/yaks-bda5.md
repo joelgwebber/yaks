@@ -183,3 +183,9 @@ Git processes (PATH shim counting spawns): installed 0.0.44 = 10 for the command
 *dokrefs-1 · kind: verify · result: pass*
 
 verify: `cargo test -p yaks` -> PASS (exit 0)
+
+#### 2026-12-04T16:15:15Z
+
+*dokrefs-1*
+
+Correction to the timing note: the 13 extra git spawns are as listed in the shim output (rev-parse, 2x `yaks.releaseTags`, the one `log`, then `symbolic-ref`, `config branch.main.remote`, 2x `remote get-url origin`, `config yaks.host` x2). That the last group comes from `Space::read_url` resolving an http commit link in some yak's notes is my inference from the order and the code, not something I isolated; treat it as unverified.
