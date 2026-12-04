@@ -66,3 +66,5 @@ Decision: a link from a yak's attachment to a dok shows as the owning yak's row 
 Decision: tags are `L<line>` as `Farm::backrefs`/`links_to` give them (the CLI prints the same number: body-relative, frontmatter not counted); a note link is `note:<ts>`. A row that refers twice is one row with joined tags (`child, depends`), as before.
 
 Decision: `B` was already an accepted exception for `Cmd::writes` (it reads, stays false); I added it to the global set in `run_cmd` so the viewer's own dispatch (`run_viewer_cmd`) does not swallow it.
+
+![b-yak](yaks-fb02/b-yak.svg "B on yak yaks-64c4 (real farm): yak rows plus dok and session rows tagged [L..]/[note:<ts>]")

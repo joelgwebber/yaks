@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1112" height="452" viewBox="0 0 1112 452" font-family="ui-monospace,'SF Mono','DejaVu Sans Mono',Menlo,Consolas,monospace" font-size="14">
+<style>
+text{white-space:pre}
+.b0{fill:#3a3a3a}
+.s0{fill-opacity:.6}
+.s1{fill:#cc6666}
+.s2{fill:#8abeb7}
+.s3{fill:#8abeb7;font-weight:bold}
+.s4{fill:#81a2be}
+.s5{fill:#f0c674}
+.s6{fill:#b294bb;fill-opacity:.6}
+.s7{fill:#b5bd68}
+.s8{fill:#f0c674;font-weight:bold}
+</style>
+<rect x="0" y="0" width="1112" height="452" rx="8" fill="#1d1f21"/>
+<rect class="b0" x="26.8" y="64.0" width="336.5" height="18.0"/>
+<rect class="b0" x="371.2" y="64.0" width="722.9" height="18.0"/>
+<g fill="#c5c8c6">
+<text xml:space="preserve" y="23.5"><tspan x="10.0" class="s0"> 📖</tspan><tspan x="35.2" class="s0"> Doks (135)</tspan><tspan x="152.8">📌</tspan><tspan x="178.0">Pinned (7)</tspan><tspan x="278.8" class="s0"> ⏰</tspan><tspan x="304.0" class="s0"> Due (4)</tspan><tspan x="388.0" class="s0"> 📥</tspan><tspan x="413.2" class="s0"> Inbox (4)</tspan><tspan x="514.0" class="s0"> 🦬</tspan><tspan x="539.2" class="s0"> Hairy (91)</tspan><tspan x="656.8">🪒</tspan><tspan x="682.0">Shaving (8)   🛖</tspan><tspan x="824.8">Sheds (8)</tspan><tspan x="1001.2" class="s1">⏰</tspan><tspan x="1026.4" class="s1">4 overdue</tspan></text>
+<text xml:space="preserve" y="59.5"><tspan x="10.0" class="s2">◂</tspan><tspan x="26.8" class="s3">References to yaks-64c4  (12 matches)</tspan></text>
+<text xml:space="preserve" y="77.5"><tspan x="10.0" class="s2">│</tspan><tspan x="35.2" class="s4">yaks-bda5</tspan><tspan x="253.6" class="s5">p3</tspan><tspan x="278.8" class="s2">feature</tspan><tspan x="354.4">🪒</tspan><tspan x="388.0">[child] What came of a dok: refs --incoming with each yak's stat…</tspan><tspan x="942.4" class="s6">#cli #doks #search</tspan></text>
+<text xml:space="preserve" y="95.5"><tspan x="10.0" class="s2">│</tspan><tspan x="35.2" class="s4">yaks-925b</tspan><tspan x="253.6" class="s5">p3</tspan><tspan x="278.8" class="s2">task</tspan><tspan x="354.4">🐑</tspan><tspan x="388.0">[body:L1, note:2026-12-01T16:17:31Z [graphicle-eval]] Resear…</tspan><tspan x="908.8" class="s6">#research #links #perf</tspan></text>
+<text xml:space="preserve" y="113.5"><tspan x="10.0" class="s2">│</tspan><tspan x="35.2" class="s4">yaks-ff3c</tspan><tspan x="253.6" class="s5">p3</tspan><tspan x="278.8" class="s2">feature</tspan><tspan x="354.4">🦬</tspan><tspan x="388.0">[body:L1] yaks blame: the commits and yaks that shaped a defi…</tspan><tspan x="917.2" class="s6">#cli #tui #git #links</tspan></text>
+<text xml:space="preserve" y="131.5"><tspan x="10.0" class="s2">│</tspan><tspan x="35.2" class="s4">yaks-a4d8</tspan><tspan x="253.6" class="s5">p3</tspan><tspan x="278.8" class="s2">feature</tspan><tspan x="354.4">🐑</tspan><tspan x="388.0">[note:2026-11-21T21:21:10Z [herd-files], note:2026-11-22T00:15:36Z [herd-files]] Ya…</tspan></text>
+<text xml:space="preserve" y="149.5"><tspan x="10.0" class="s2">│</tspan><tspan x="35.2" class="s4">yaks-3696</tspan><tspan x="253.6" class="s5">p3</tspan><tspan x="278.8" class="s2">task</tspan><tspan x="354.4">🐑</tspan><tspan x="388.0">[body:L1] Backfill release doks for v0.0.1 to v0.0.40, best ef…</tspan><tspan x="925.6" class="s6">#release #doks #meta</tspan></text>
+<text xml:space="preserve" y="167.5"><tspan x="10.0" class="s2">│</tspan><tspan x="35.2" class="s4">yaks-77a5</tspan><tspan x="253.6" class="s5">p3</tspan><tspan x="278.8" class="s2">task</tspan><tspan x="354.4">💀</tspan><tspan x="388.0">[child] Case study: reconstruct the 2026-09-23 UI lightning round (11 lanes + …</tspan><tspan x="1060.0" class="s6">#tui</tspan></text>
+<text xml:space="preserve" y="185.5"><tspan x="10.0" class="s2">│</tspan><tspan x="35.2" class="s4">yaks-c059</tspan><tspan x="253.6" class="s7">p4</tspan><tspan x="278.8" class="s2">idea</tspan><tspan x="354.4">🦬</tspan><tspan x="388.0">[child, body:L1] Deferred with no yak: list design-dok lines that def…</tspan><tspan x="984.4" class="s6">#doks #search</tspan></text>
+<text xml:space="preserve" y="203.5"><tspan x="10.0" class="s2">│</tspan><tspan x="35.2" class="s4">research/graphicle</tspan><tspan x="253.6" class="s2">topic</tspan><tspan x="388.0">[L61, L104] Graphicle: a code graph and model-written wiki, …</tspan><tspan x="908.8" class="s6">#research #links #perf</tspan></text>
+<text xml:space="preserve" y="221.5"><tspan x="10.0" class="s2">│</tspan><tspan x="35.2" class="s4">design/one-d…ument-model</tspan><tspan x="253.6" class="s2">topic</tspan><tspan x="388.0">[L131, L178] One document model: yaks, doks, sessions and sour…</tspan><tspan x="925.6" class="s6">#design #doks #links</tspan></text>
+<text xml:space="preserve" y="239.5"><tspan x="10.0" class="s2">│</tspan><tspan x="35.2" class="s4">herd-files-2…ign-and-the</tspan><tspan x="253.6" class="s7">session</tspan><tspan x="388.0">[L33] Changelog: research, design and the release commands</tspan></text>
+<text xml:space="preserve" y="257.5"><tspan x="10.0" class="s2">│</tspan><tspan x="35.2" class="s4">design/changelog</tspan><tspan x="253.6" class="s2">topic</tspan><tspan x="388.0">[L89] Changelog: release notes that read breadth-first …</tspan><tspan x="866.8" class="s6">#design #release #changelog</tspan></text>
+<text xml:space="preserve" y="275.5"><tspan x="10.0" class="s2">│</tspan><tspan x="35.2" class="s4">research/hak…ation-layer</tspan><tspan x="253.6" class="s2">topic</tspan><tspan x="388.0">[L32, L67] Haks: an orchestration layer over yaks</tspan><tspan x="892.0" class="s6">#research #design #agent</tspan></text>
+<text xml:space="preserve" y="293.5"><tspan x="10.0" class="s2">│</tspan></text>
+<text xml:space="preserve" y="311.5"><tspan x="10.0" class="s2">│</tspan></text>
+<text xml:space="preserve" y="329.5"><tspan x="10.0" class="s2">│</tspan></text>
+<text xml:space="preserve" y="347.5"><tspan x="10.0" class="s2">│</tspan></text>
+<text xml:space="preserve" y="365.5"><tspan x="10.0" class="s2">│</tspan></text>
+<text xml:space="preserve" y="383.5"><tspan x="10.0" class="s2">│</tspan></text>
+<text xml:space="preserve" y="401.5"><tspan x="10.0" class="s2">│</tspan></text>
+<text xml:space="preserve" y="419.5"><tspan x="10.0" class="s2">│</tspan></text>
+<text xml:space="preserve" y="437.5"><tspan x="10.0" class="s8">search:</tspan></text>
+</g>
+</svg>
