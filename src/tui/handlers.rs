@@ -5,6 +5,7 @@
 //! `resolve_*`) — plus the top-level free `handle_key` dispatcher. Split out of
 //! `tui.rs` (yaks-b1cc / b1cc/7). `use super::*` inherits `tui.rs`'s scope.
 
+use super::keymap::Ctx;
 use super::linenav::{LineNav, Viewport};
 use super::*;
 use crate::changeline::ChangeNote;
@@ -60,6 +61,20 @@ pub(crate) struct AttachView {
     /// inclusive of the whole file's lines (a dok's frontmatter counted), and
     /// whether the view shows only it (`w` toggles). `None` for a whole file.
     pub(crate) range: Option<((u32, u32), bool)>,
+}
+
+/// Add `how` to the tag of row `key` in a find-references list: a row that
+/// refers twice is one row, its tags joined (`child, depends`).
+fn push_backref_tag(
+    only: &mut std::collections::BTreeMap<String, String>,
+    key: String,
+    how: String,
+) {
+    let tag = only.entry(key).or_default();
+    if !tag.is_empty() {
+        tag.push_str(", ");
+    }
+    tag.push_str(&how);
 }
 
 impl AttachView {
@@ -1183,33 +1198,122 @@ impl App {
         }
     }
 
-    /// `B` — find references: the fuzzy picker over the yaks that point AT the
-    /// selected one (children, dependents, id mentions in a title, description
-    /// or note; `farm::backrefs_in`), each row tagged with how it refers;
-    /// Enter goes to it like `#` does.
-    pub(crate) fn open_backrefs_picker(&mut self) {
-        let Some(id) = self.selected_id() else { return };
-        let mut only: std::collections::BTreeMap<String, String> = Default::default();
-        for r in crate::farm::backrefs_in(&self.all, &id) {
-            let tag = only.entry(r.id).or_default();
-            if !tag.is_empty() {
-                tag.push_str(", ");
+    /// `B` — find references, the one affordance for every farm document
+    /// (`yaks refs <id|path> --incoming`): the fuzzy picker over what points
+    /// AT the subject, each row tagged with how; Enter goes to it like `#`
+    /// does (a yak in its pane, a document in the viewer).
+    ///
+    /// The subject is the yak under the cursor or in the pane (answered by
+    /// [`crate::farm::Farm::backrefs`]: the yaks, doks and session notes that
+    /// refer to it), else the document row under the cursor, else the farm
+    /// file in the text viewer (answered by [`crate::farm::Farm::links_to`]:
+    /// the yaks and documents that link it).
+    pub(crate) fn open_backrefs_picker(&mut self, ctx: Ctx) {
+        let (subject, only) = match ctx {
+            Ctx::Viewer => {
+                let Some(path) = self
+                    .attach()
+                    .filter(|v| matches!(v.doc, DocKind::Farm(_)))
+                    .map(|v| v.target.clone())
+                else {
+                    self.notification = Some("B: not a farm document".into());
+                    return;
+                };
+                (path.clone(), self.doc_backref_tags(&path))
             }
-            tag.push_str(&r.via.label());
-        }
+            _ => match (
+                self.selected_id(),
+                self.selected_doc().map(|e| e.path.clone()),
+            ) {
+                (Some(id), _) => (id.clone(), Ok(self.yak_backref_tags(&id))),
+                (None, Some(path)) => (path.clone(), self.doc_backref_tags(&path)),
+                (None, None) => {
+                    self.notification = Some("B: select a yak or a document".into());
+                    return;
+                }
+            },
+        };
+        let only = match only {
+            Ok(o) => o,
+            Err(e) => {
+                self.notification = Some(e);
+                return;
+            }
+        };
         if only.is_empty() {
-            self.notification = Some(format!("no yak refers to {id}"));
+            self.notification = Some(format!("nothing refers to {subject}"));
             return;
         }
+        // The document rows are the Doks tab's entries.
+        self.ensure_doks_loaded();
         let mut fp = FuzzyPick::new(
             self.editor_vim(),
-            format!("References to {id}"),
+            format!("References to {subject}"),
             HashSet::new(),
             false,
             FuzzyAction::Goto,
         );
         fp.only = Some(only);
         self.overlay = Overlay::Fuzzy(fp);
+    }
+
+    /// What refers to yak `id`, by the id or path of the row that does, each
+    /// with how: the yaks (`child`, `depends`, `body:L3`, ...) and the doks
+    /// and session notes (`L16`, or `note:<ts>` when the link names one of
+    /// its notes) of [`crate::farm::Farm::backrefs`]. A scan, not the index's
+    /// narrowing: it measured no faster than the scan on the real farm, and
+    /// opening the index here would contend with the one the TUI refreshes.
+    /// Without a farm (or for a yak not on disk) it is the yaks of `all`.
+    fn yak_backref_tags(&self, id: &str) -> std::collections::BTreeMap<String, String> {
+        let found = self
+            .farm
+            .as_ref()
+            .and_then(|f| f.backrefs(id, None).ok().flatten());
+        let (yaks, docs) = match found {
+            Some(r) => (r.entries, r.docs),
+            None => (crate::farm::backrefs_in(&self.all, id), Vec::new()),
+        };
+        let mut only = std::collections::BTreeMap::new();
+        for r in yaks {
+            push_backref_tag(&mut only, r.id, r.via.label());
+        }
+        for d in docs {
+            let tag = match d.note {
+                Some(ts) => format!("note:{ts}"),
+                None => format!("L{}", d.line),
+            };
+            push_backref_tag(&mut only, d.path, tag);
+        }
+        only
+    }
+
+    /// What links the farm document at `path` ([`crate::farm::Farm::links_to`]),
+    /// by the id or path of the row that does, tagged with the line (`L16`).
+    /// A link from a yak's attachment is the yak's row, tagged with the file
+    /// too (`notes.md:L3`).
+    fn doc_backref_tags(
+        &self,
+        path: &str,
+    ) -> Result<std::collections::BTreeMap<String, String>, String> {
+        let mut only = std::collections::BTreeMap::new();
+        let Some(farm) = &self.farm else {
+            return Ok(only);
+        };
+        let edges = farm
+            .links_to(path, None)
+            .map_err(|e| format!("references: {e}"))?;
+        for e in edges.into_iter().filter(|e| e.from != path) {
+            let line = format!("L{}", e.line);
+            let is_doc = crate::doks::is_dok_path(&e.from)
+                || e.from.starts_with(&format!("{}/", crate::sessions::DIR));
+            match e.from.split_once('/') {
+                Some((id, file)) if !is_doc => {
+                    push_backref_tag(&mut only, id.to_string(), format!("{file}:{line}"))
+                }
+                _ => push_backref_tag(&mut only, e.from, line),
+            }
+        }
+        Ok(only)
     }
 
     pub(crate) fn open_reparent_picker(&mut self) {

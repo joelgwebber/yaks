@@ -1,0 +1,18 @@
+---
+source: src/tui/tests.rs
+expression: "draw(&app, 100, 14)"
+---
+ 🦬  Hairy (2)   🪒  Shaving (0)   🐑  Shorn (0)   🧺  All (4)   📌  Pinned (0)   📖  Doks (2)   🛖  Sheds
+
+◂ References to a0  (3 matches)
+│  b0      p3 task     🦬   [body:L1] Other B
+│  layout  note            [L3] Layout design
+│  02-x    session         [note:2026-01-02T00:00:00Z] Session on layout
+│
+│
+│
+│
+│
+│
+│
+search:

@@ -185,7 +185,7 @@ commands! {
     YakDep => "yak.dep",
     YakReparent => "yak.reparent",
     YakHerd => "yak.herd",
-    YakBackrefs => "yak.backrefs",
+    Backrefs => "refs.incoming",
     YakStar => "yak.star",
     YakComment => "yak.comment",
     YakAttach => "yak.attach",
@@ -242,7 +242,7 @@ impl Cmd {
             PaneOpen | PaneEnter | PanePeel | PaneClose | NavBack | NavForward | TakeOut
             | PeekToggle => Group::Open,
             SearchOpen | SearchNarrow | ViewWiden | FindOpen | FindNext | FindPrev | NavGoto
-            | YakBackrefs => Group::Find,
+            | Backrefs => Group::Find,
             YakMark | YakState | YakPriority | YakType | YakTags | YakSlaughter | YakNew
             | YakNewChild | YakEdit | YakDep | YakReparent | YakHerd | YakStar | YakComment
             | YakAttach | YakAnswer | YakAsk | YakSnooze | AttachmentRename | DokNew | DokEdit
@@ -275,7 +275,7 @@ impl Cmd {
             | ImageZoomIn | ImageZoomOut | ImageZoomActual | ImageFitWidth | ImageFit
             | ImagePanLeft | ImagePanRight | ImagePanUp | ImagePanDown | FindOpen | FindNext
             | FindPrev | SelectVisual | SelectExtendDown | SelectExtendUp | SelectYank
-            | BlockNext | BlockPrev | PeekToggle | YakBackrefs | DocWiden => false,
+            | BlockNext | BlockPrev | PeekToggle | Backrefs | DocWiden => false,
         }
     }
 }
@@ -498,7 +498,7 @@ static BINDINGS: &[Binding] = &[
     bind(List, &[c('#')], NavGoto, "Go to any yak, dok, file, directory or shed", NoHint),
     bind(List, &[c('i')], NavForward, "History forward: a jump you went back from", NoHint),
     bind(List, &[c('o')], NavBack, "History back: where the last jump left (a link, a view switch, #), position restored", NoHint),
-    bind_row(Yak, &[c('B')], YakBackrefs, "Find references: yaks that point at this one", NoHint),
+    bind_row(Yak, &[c('B')], Backrefs, BACKREFS_YAK, NoHint),
     bind_row(Yak, &[c('f')], FilterDrawer, "Filter drawer", FILTER_HINT),
     bind(List, &[c('W')], FarmCommit, "Commit the farm (yaks commit)", NoHint),
     bind(List, &[c('U')], FarmSync, "Sync the farm: commit, pull, push (yaks sync)", NoHint),
@@ -541,7 +541,7 @@ static BINDINGS: &[Binding] = &[
     bind_pane(Yak, &[c('n'), k(F(3))], FindNext, "Next match after the cursor; past the last, the next matching yak (no find: the next row matching the list's search)", NoHint),
     bind_pane(Yak, &[c('N'), shift(F(3))], FindPrev, "Previous match before the cursor; before the first, the previous yak", NoHint),
     bind(Detail, &[c('#')], NavGoto, "Go to any yak, dok, file, directory or shed", NoHint),
-    bind_pane(Yak, &[c('B')], YakBackrefs, "Find references: yaks that point at this one", NoHint),
+    bind_pane(Yak, &[c('B')], Backrefs, BACKREFS_YAK, NoHint),
     bind_pane(Yak, &[c('E')], YakEdit, "Edit under the cursor: body block in place; header row: form (with the description)", hint("E:edit")),
     bind_pane(Yak, &[c('M')], YakComment, "Add a comment (in place, after the last one)", hint("M:comment")),
     bind_pane(Yak, &[c('D')], YakDep, "Add dependency", hint("D:dep")),
@@ -598,6 +598,7 @@ static BINDINGS: &[Binding] = &[
     bind(Viewer, &[c('{')], ViewPrev, VIEW_PANE_PREV, NoHint),
     bind(Viewer, &[c('w')], DocWiden, "A range link's view: the whole file, and back to the range", NoHint),
     bind(Viewer, &[c('p')], PeekToggle, "Show / hide the peek pane under the dok (the same flag as the yak pane's)", NoHint),
+    bind(Viewer, &[c('B')], Backrefs, BACKREFS_DOC, NoHint),
     bind(Viewer, &[c('*')], YakStar, "Pin / unpin the file (Pinned view)", NoHint),
     bind(Viewer, &[c('E')], DocEdit, "Edit the file in place (Ctrl-S saves; a past version or a source is read-only)", NoHint),
     bind(Viewer, &[c('M')], YakComment, "Add a note to the dok (one with a note log: a dok, a release dok), as on a yak", NoHint),
@@ -695,6 +696,7 @@ static BINDINGS: &[Binding] = &[
     bind_row(Doc, &[c('E')], DokEdit, "Edit the dok: frontmatter (YAML) and body; Ctrl-S saves", hint("E:edit")),
     bind_row(Doc, &[c('c')], DokNew, "New dok: type its path (doks/... or <herd>/doks/...), then its body", hint("c:new dok")),
     bind_row(Doc, &[c('/'), ctrl('f')], SearchOpen, "Search every view; Esc clears", hint("/:search")),
+    bind_row(Doc, &[c('B')], Backrefs, BACKREFS_DOC, NoHint),
     bind_row(Doc, &[c('*')], YakStar, "Pin / unpin the document (Pinned view)", NoHint),
     bind_row(Doc, &[c('y')], RowCopy, "Copy the path (a directory's too)", hint("y:copy path")),
     bind_row(Doc, &[c('O')], TakeOut, TAKE_OUT_ROW, hint("O:take out")),
@@ -730,6 +732,12 @@ static BINDINGS: &[Binding] = &[
     bind_row(Shed, &[c('?'), k(F(1))], AppHelp, "", hint("?:help")),
     bind_row(Shed, &[c('q'), ctrl('c')], AppQuit, "", hint("q:quit")),
 ];
+
+/// The `?` lines of `refs.incoming`: what `B` lists, by subject.
+const BACKREFS_YAK: &str =
+    "Find references: the yaks, doks and session notes that point at this yak (Enter goes to one)";
+const BACKREFS_DOC: &str =
+    "Find references: the yaks and documents that link this document (Enter goes to one)";
 
 /// The `?` lines of `view.next` / `view.prev` in the pane and the viewers.
 const VIEW_PANE_NEXT: &str = "Next view that lists what the pane shows; the pane stays open";
@@ -1013,6 +1021,7 @@ impl App {
             AppQuit
                 | AppHelp
                 | NavGoto
+                | Backrefs
                 | FarmCommit
                 | FarmSync
                 | ViewNext
@@ -1111,7 +1120,7 @@ impl App {
             YakDep => self.open_dep_picker(),
             YakReparent => self.open_reparent_picker(),
             YakHerd => self.open_herd_picker(),
-            YakBackrefs => self.open_backrefs_picker(),
+            Backrefs => self.open_backrefs_picker(ctx),
             YakStar => self.toggle_star(),
             YakComment => self.open_comment(),
             YakAttach => self.open_attach(),

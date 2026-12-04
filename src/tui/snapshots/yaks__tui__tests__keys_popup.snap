@@ -20,7 +20,7 @@ expression: "draw(&app, 110, 24)"
  g/Home   move.top        n/F3       find.next      R yak.reparent   f         filter.drawer
  G/End    move.bottom     N/Shift-F3 find.prev      H yak.herd       Farm
  h/←      tree.left       #          nav.goto       M yak.comment    W         farm.commit
- l/→      tree.right      B          yak.backrefs   a yak.answer     U         farm.sync
+ l/→      tree.right      B          refs.incoming  a yak.answer     U         farm.sync
  Space    tree.toggle     Change the yak            Q yak.ask        App
  y        row.copy        m          yak.mark       Z yak.snooze     ?/F1      app.help
  Open and follow          c          yak.new        A yak.attach     q/Ctrl-C  app.quit

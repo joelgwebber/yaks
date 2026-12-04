@@ -227,12 +227,15 @@ block sideways just far enough to show it), `Enter` follows the targeted link, `
 pane](#following-links-and-peek) under the lines; `/` and `n`/`N` put the line
 cursor on the match and scroll only as far as it takes to show it with three
 rows of context (a third of the page on a short one), nothing if it is in view
-already; `B` find references (also in the list pane): a picker over
-the yaks that point *at* this one — its children, the yaks that depend on it, and
-those whose title, description or a note mentions its id — each row tagged with
-how (`[child]`, `[depends]`, `[title]`, `[body:L3]`, `[note:<ts> [actor]]`);
-type to filter, `Enter` goes to one like `#` (it is `yaks refs <id>
---incoming`); `i`/`o` history forward/back (see *History* below; `o`/`i` work in every
+already; `B` find references (also in the list pane, on a Doks row and in the text viewer): a picker
+over what points *at* the subject, each row tagged with how. On a yak: the yaks that point at
+it — its children, the yaks that depend on it, those whose title, description or a note
+mentions its id (`[child]`, `[depends]`, `[title]`, `[body:L3]`, `[note:<ts> [actor]]`) — and
+the doks and session notes that link it (`[L16]`, or `[note:<ts>]` when the link names one
+of its notes). On a dok, a source or a session note (a Doks row, or the viewer showing it):
+the yaks and documents that link it, tagged with the line (`[L16]`). Type to filter, `Enter`
+goes to one like `#` does: a yak in its pane, a document in the viewer (it is `yaks refs <id
+or path> --incoming`); `i`/`o` history forward/back (see *History* below; `o`/`i` work in every
 pane and in the list); `J`/`K` next/prev task; `}`/`{` next/prev view that lists what the pane shows;
 `Ctrl-N`/`Ctrl-P` (or `Ctrl-↓`/`Ctrl-↑`) next/prev content block (next scrolls the whole block into view, or puts its header at the top if it is taller than the pane; prev goes to the header of the block the cursor is in, or of the one before when already on it); `v` + `Shift-↑↓` visual-select lines, `y` copy;
 `/` (`Ctrl-F` in standard), `n`/`N` (`F3`/`Shift-F3`) find (see *The search register* below: `/` sets the one

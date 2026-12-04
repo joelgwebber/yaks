@@ -4872,13 +4872,127 @@ fn b_opens_references_picker_over_incoming_yaks_and_enter_goes() {
     assert_eq!(app.selected_id().as_deref(), Some("b0"));
 }
 
+/// A farm where yak `a0` is linked from a dok (line 3), from a session note
+/// (one of `a0`'s notes) and by yak `b0`, and the dok `doks/layout.md` is
+/// linked from `a0`'s description and from the session note.
+fn backrefs_farm() -> (PathBuf, App) {
+    let mut a0 = task("a0", "Root A", Status::Hairy, 2, None);
+    a0.body = "see [the layout](/doks/layout.md)".into();
+    let mut b0 = task("b0", "Other B", Status::Hairy, 3, None);
+    b0.body = "needs a0".into();
+    let (dir, farm) = temp_farm(&[a0, b0]);
+    let put = |rel: &str, data: &str| {
+        let p = farm.root().join(rel);
+        std::fs::create_dir_all(p.parent().unwrap()).unwrap();
+        std::fs::write(p, data).unwrap();
+    };
+    put(
+        "doks/layout.md",
+        "---\ntitle: Layout design\nkind: note\n---\n\nintro\n\nthe root is [a0](a0)\n",
+    );
+    put(
+        "sessions/2026/01/02-x.md",
+        "---\ntitle: Session on layout\n---\n\nWorked on [that note](a0#2026-01-02T00:00:00Z).\n\nAnd [the layout](/doks/layout.md).\n",
+    );
+    (dir, App::with_farm(farm).unwrap())
+}
+
+/// The open picker's rows as `(key, tag)`.
+fn backref_rows(app: &App) -> Vec<(String, String)> {
+    let Overlay::Fuzzy(fp) = &app.overlay else {
+        panic!("expected the picker")
+    };
+    crate::tui::fuzzy::candidates(app, fp)
+        .iter()
+        .map(|c| (c.key.to_string(), fp.only.as_ref().unwrap()[c.key].clone()))
+        .collect()
+}
+
+#[test]
+fn b_on_a_yak_also_lists_the_doks_and_session_notes_that_link_it() {
+    let (_dir, mut app) = backrefs_farm();
+    handle_key(&mut app, key('B')); // cursor on a0
+    let s = |a: &str, b: &str| (a.to_string(), b.to_string());
+    let mut rows = backref_rows(&app);
+    rows.sort();
+    assert_eq!(
+        rows,
+        vec![
+            s("b0", "body:L1"),
+            s("doks/layout.md", "L3"),
+            s("sessions/2026/01/02-x.md", "note:2026-01-02T00:00:00Z"),
+        ]
+    );
+    insta::assert_snapshot!("backrefs_picker_yak_with_documents", draw(&app, 100, 14));
+    // Enter on a document row opens it in the viewer.
+    press(&mut app, "sessions");
+    enter_key(&mut app);
+    assert!(matches!(app.overlay, Overlay::None));
+    assert!(
+        app.attach()
+            .is_some_and(|v| v.target == "sessions/2026/01/02-x.md"),
+        "the session note opens in the viewer"
+    );
+}
+
+#[test]
+fn b_on_a_dok_row_lists_the_yaks_and_documents_that_link_it() {
+    let (_dir, mut app) = backrefs_farm();
+    let docs = app
+        .views
+        .iter()
+        .position(|v| v.key == crate::views::DOKS_KEY)
+        .unwrap();
+    app.set_view(docs);
+    cursor_to_doc(&mut app, "doks/layout.md");
+    handle_key(&mut app, key('B'));
+    let Overlay::Fuzzy(fp) = &app.overlay else {
+        panic!("B must open the picker on a dok row")
+    };
+    assert_eq!(fp.label, "References to doks/layout.md");
+    let s = |a: &str, b: &str| (a.to_string(), b.to_string());
+    let mut rows = backref_rows(&app);
+    rows.sort();
+    assert_eq!(
+        rows,
+        vec![s("a0", "L1"), s("sessions/2026/01/02-x.md", "L3")]
+    );
+    // Enter on a yak row goes to the yak, as `#` does.
+    press(&mut app, "a0");
+    enter_key(&mut app);
+    assert_eq!(app.selected_id().as_deref(), Some("a0"));
+}
+
+#[test]
+fn b_in_the_viewer_lists_what_links_the_open_dok_and_enter_opens_a_document() {
+    let (_dir, mut app) = backrefs_farm();
+    app.open_farm_doc("doks/layout.md", None, None);
+    assert!(app.attach().is_some());
+    handle_key(&mut app, key('B'));
+    insta::assert_snapshot!("backrefs_picker_from_viewer", draw(&app, 100, 14));
+    let s = |a: &str, b: &str| (a.to_string(), b.to_string());
+    let mut rows = backref_rows(&app);
+    rows.sort();
+    assert_eq!(
+        rows,
+        vec![s("a0", "L1"), s("sessions/2026/01/02-x.md", "L3")]
+    );
+    press(&mut app, "sessions");
+    enter_key(&mut app);
+    assert!(
+        app.attach()
+            .is_some_and(|v| v.target == "sessions/2026/01/02-x.md"),
+        "Enter opens the session note in the viewer"
+    );
+}
+
 #[test]
 fn b_with_no_incoming_references_says_so() {
     let mut app = sample();
     handle_key(&mut app, key('j')); // a1: nothing points at it
     handle_key(&mut app, key('B'));
     assert!(matches!(app.overlay, Overlay::None));
-    assert_eq!(app.notification.as_deref(), Some("no yak refers to a1"));
+    assert_eq!(app.notification.as_deref(), Some("nothing refers to a1"));
 }
 
 #[test]

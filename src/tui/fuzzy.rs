@@ -19,7 +19,7 @@ use super::doks_tab::DocGroup;
 use super::{App, Overlay, make_handler};
 
 /// A filter-as-you-type picker over the farm's yaks, doks, sources and session
-/// notes (yaks only for add-dependency, reparent and find-references). The
+/// notes (yaks only for add-dependency and reparent). The
 /// query is an edtui single-line editor; candidates are ranked substring
 /// matches ([`candidates`]). `RefCell` for the same render-purity reason.
 pub(crate) struct FuzzyPick {
@@ -28,9 +28,10 @@ pub(crate) struct FuzzyPick {
     pub(crate) handler: EditorEventHandler,
     /// Ids never offered (self, existing deps/parents, cycle- or loop-forming).
     pub(crate) exclude: HashSet<String>,
-    /// When set, the picker offers ONLY these ids (uncapped), each row tagged
-    /// with its value: the `B` find-references picker, where the tag says how
-    /// that yak refers to the subject (`child`, `depends`, `body:L3`, ...).
+    /// When set, the picker offers ONLY these yak ids and document paths
+    /// (uncapped), each row tagged with its value: the `B` find-references
+    /// picker, where the tag says how that row refers to the subject (`child`,
+    /// `depends`, `body:L3`, `L16`, `note:<ts>`, ...).
     pub(crate) only: Option<BTreeMap<String, String>>,
     /// When true, a synthetic top row clears the parent (reparent to root).
     pub(crate) allow_none: bool,
@@ -387,10 +388,11 @@ fn owned_files(
 }
 
 /// Whether the picker offers documents as well as yaks: the pickers that
-/// open or link anything do; add-dependency, reparent and find-references are
-/// about yaks.
+/// open or link anything do (find-references, a `Goto` over [`FuzzyPick::only`],
+/// offers the documents among its rows); add-dependency and reparent are about
+/// yaks.
 pub(crate) fn offers_docs(fp: &FuzzyPick) -> bool {
-    fp.only.is_none() && matches!(fp.action, FuzzyAction::Goto | FuzzyAction::InsertRef)
+    matches!(fp.action, FuzzyAction::Goto | FuzzyAction::InsertRef)
 }
 
 /// Where a ranked row is.
@@ -561,6 +563,9 @@ fn rank(app: &App, fp: &FuzzyPick) -> Vec<Row> {
     }
     if offers_docs(fp) {
         for (i, e) in app.doks.entries.iter().flatten().enumerate() {
+            if fp.only.as_ref().is_some_and(|o| !o.contains_key(&e.path)) {
+                continue;
+            }
             let kind = match e.group {
                 DocGroup::Dok => Kind::Dok,
                 DocGroup::Source => Kind::Source,
@@ -682,9 +687,15 @@ pub(crate) fn render_fuzzy_results(app: &App, fp: &FuzzyPick, frame: &mut Frame,
                     crate::columns::Columns::other(c.key.to_string(), c.kind.label(), c.title, &[])
                 }
             };
-            // Find-references: how this yak refers to the subject.
+            // Find-references: how this yak or document refers to the subject,
+            // ahead of the title. (A right-edge `Badge::Note` is dropped
+            // unless the whole title fits, and here the tag is the point of
+            // the row.)
             match fp.only.as_ref().and_then(|o| o.get(c.key)) {
-                Some(tag) => col.badge(crate::columns::Badge::Note(format!("[{tag}]"))),
+                Some(tag) => crate::columns::Columns {
+                    title: format!("[{tag}] {}", col.title),
+                    ..col
+                },
                 None => col,
             }
         })
