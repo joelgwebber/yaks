@@ -74,3 +74,9 @@ Decision: `B` was already an accepted exception for `Cmd::writes` (it reads, sta
 ![b-viewer](yaks-fb02/b-viewer.svg "B from the viewer showing doks/design/changelog.md (real farm): the yaks and documents that link it")
 
 [b-viewer](yaks-fb02/b-viewer.txt "text frames for b-viewer.svg")
+
+#### 2026-12-04T15:33:05Z
+
+*tuirefs-1 · kind: verify · result: pass*
+
+verify: `cargo test -p yaks` -> PASS (exit 0)
