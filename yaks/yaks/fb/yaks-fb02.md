@@ -80,3 +80,23 @@ Decision: `B` was already an accepted exception for `Cmd::writes` (it reads, sta
 *tuirefs-1 · kind: verify · result: pass*
 
 verify: `cargo test -p yaks` -> PASS (exit 0)
+
+#### 2026-12-04T15:42:38Z
+
+*tuirefs-1*
+
+Summary (tuirefs-1): `B` is now the TUI's one find-references command (`Cmd::Backrefs`, "refs.incoming").
+
+- On a yak (list row or pane): the yaks that point at it plus the doks and session notes that link it, from `Farm::backrefs`. Doc rows are tagged `[L16]`, or `[note:<ts>]` when the link names one of its notes.
+- On a Doks row (dok, source, session) and in the text viewer showing a farm document: the yaks and documents that link it, from `Farm::links_to`, tagged `[L16]`.
+- Enter = `FuzzyAction::Goto`: yak -> pane, document -> viewer.
+- `FuzzyPick.only` now holds yak ids and document paths; `offers_docs` is true for any `Goto`; `rank` filters doc rows by `only`. `TaskBackRefs`/`DocBackRef`/`BackRef` untouched; no change in `src/farm.rs` or `src/main.rs`.
+- The tag moved from a right-edge `Badge::Note` to a prefix of the title: the badge is dropped by `row::line` unless the whole title fits, which hid `[L..]` on every long-titled row on the real farm (seen in the first frames).
+- Bindings: `B` in `Ctx::List` (Yak and Doc rows), `Ctx::Detail` (Yak) and `Ctx::Viewer`; `run_cmd` treats `Backrefs` as global so the viewer's own dispatch does not swallow it. `Cmd::writes` is false. Both key families keep `B` (`every_command_stays_bound_in_standard_mode` passes).
+- Docs: `docs/tui.md` `B` paragraph. The `?` help lines come from `BACKREFS_YAK`/`BACKREFS_DOC`. `.agents/skills`, `README.md`, `docs/cli.md` do not mention `B`.
+
+Evidence:
+- New tests in `src/tui/tests.rs`: `b_on_a_yak_also_lists_the_doks_and_session_notes_that_link_it`, `b_on_a_dok_row_lists_the_yaks_and_documents_that_link_it`, `b_in_the_viewer_lists_what_links_the_open_dok_and_enter_opens_a_document`. All 5 `tui::tests::b_*` tests FAIL with the source files stashed (0 passed, 5 failed: the 3 new ones, and the two old ones as the message "no yak refers to" became "nothing refers to") and pass with them.
+- Frames, attached: `b-yak.svg` (B on yaks-64c4 of the real farm: yak, dok and session rows), `b-viewer.svg` (B from the viewer showing doks/design/changelog.md), each with its `.txt` frame. Rasterized with `yaks render` and looked at.
+- Not exercised: a source (`sources/...`) row or a herd dok; they take the same `links_to` path but have no test of their own.
+- `cargo fmt --check`: clean. `cargo test -p yaks`: exit 0. `yaks verify yaks-fb02`: PASS.
