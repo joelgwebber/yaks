@@ -177,3 +177,9 @@ Timing (dokrefs-1). Same farm, 15 interleaved runs each, `min / median` seconds,
 So the command costs about 0.15 s more (a `git log` of the release tags at 0.05 s, plus reading each referring yak's file and resolving the code repo) and stays under a second with and without the index, in a debug build too.
 
 Git processes (PATH shim counting spawns): installed 0.0.44 = 10 for the command; mine = 23. Exactly ONE of them is the release lookup (`git log --tags=v* --decorate-refs=refs/tags/v* --date-order --format=...`), however many yaks link the dok (9 here). The other 13 are repo discovery that the command did not need before: `code_repo` (rev-parse, farm worktree facts), `yaks.releaseTags` config (2), and the `Space` host facts (`symbolic-ref`, `remote get-url`, `config yaks.host`) that `Space::read_url` asks once, memoised, to read a commit URL in a note. They are fixed costs, not per yak. I did not trim them: the host facts are what make a recorded commit URL count, the same rule `release changes` uses. A follow-up could ask for them only when a yak's notes actually hold an http link.
+
+#### 2026-12-04T16:14:59Z
+
+*dokrefs-1 · kind: verify · result: pass*
+
+verify: `cargo test -p yaks` -> PASS (exit 0)
