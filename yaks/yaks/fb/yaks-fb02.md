@@ -118,3 +118,13 @@ B in the TUI now finds references to anything: on a yak it also lists the doks a
 *herd-backrefs · kind: landed · commit: ecebda4e63d3738062ec5a3841cc933c499161d4 · source: 74517b82005cbf8d77be406f07171ee038e68c83 · branch: main*
 
 landed: [ecebda4e](https://github.com/joelgwebber/yaks/commit/ecebda4e63d3738062ec5a3841cc933c499161d4) yaks-fb02: B finds references to any farm document in the TUI (yaks, doks, session notes)
+
+#### 2026-12-04T16:04:14Z
+
+*herd-backrefs*
+
+Review (herd-backrefs, coordinator): landed as ecebda4e (from 74517b82, tuirefs-1, claude-sonnet-5-5).
+
+- Gate re-run on main: `cargo test -p yaks` all ok (lib 1575 passed); `cargo fmt --check` clean.
+- Reproduced with my own `target/debug/yaks tui --headless` on the real farm: `B` on yak rows (yaks-64c4, yaks-a4d8) lists child/depends/mention yaks plus doks and session notes; `B` on a Doks-tab session row lists the one session linking it, matching `yaks refs <path> --incoming` exactly; Enter on a yak row opens its pane.
+- Diff read: reuses `Farm::backrefs` / `Farm::links_to` (scan, no narrow); docs/tui.md and `?` lines updated. The command rename `yak.backrefs` -> `refs.incoming` has no alias: a user `keys:` override of the old name warns once at startup (accepted; no such override in this machine's config).
