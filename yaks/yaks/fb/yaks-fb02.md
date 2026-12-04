@@ -44,3 +44,25 @@ Evidence: a toque frame of the `B` picker on a yak that lists a dok row and a se
 Start: Fri Dec  4 14:59:03 UTC 2026
 - yaks path yaks-fb02: /Users/joel/.local/share/yaks/farms/yaks-539d3edb/yaks/yaks/fb/yaks-fb02.md
 - checkout: /Users/joel/src/yaks/.delta/worktrees/qw0a2f3h68qr/yaks
+
+#### 2026-12-04T15:22:48Z
+
+*tuirefs-1*
+
+Decision: the TUI calls `Farm::backrefs(id, None)` / `Farm::links_to(path, None)` as a scan, not with the `index::lookup::{mentions,links_to}` narrow.
+
+Measured on the real farm (~1200 md files), release binary, `yaks refs <x> --incoming`, wall clock, 3 runs each:
+- yak, indexed: 1.09s (first run, refresh), then 0.21 0.21; scan (`YAKS_NO_INDEX=1`): 0.35 0.25 0.28
+- dok, indexed: 0.18 0.20 0.21; scan: 0.20 0.21 0.21
+
+The narrow saves ~0.05s at best and nothing for a dok. `lookup::mentions` opens and refreshes the on-disk index itself (seconds on a cold build), which on the UI thread would contend with the refresh `App::settle_index` runs on its thread. Rejected: a new `Narrow` built from the app's idle `Index` (needs `Narrow`'s private fields or a change in `src/index/lookup.rs`, outside my scope and next to yaks-bda5's work). Follow-up if a bigger farm makes `B` slow: build the narrow off the UI thread.
+
+Decision: renamed `Cmd::YakBackrefs` ("yak.backrefs") to `Cmd::Backrefs` ("refs.incoming"), matching the CLI `refs --incoming`. Rejected: keeping the yak-only name (it would be wrong on a dok), and `find.refs` (nothing else in the table is named for the CLI, but this one is the CLI's twin). No other file names the dotted `yak.backrefs`; a user's `keys:` override of it would now be reported once at startup as "no such command" (the existing unknown-command path). I did not add an alias.
+
+Decision: one `B` command, picker rows come from `FuzzyPick.only` (now yak ids AND document paths), action `FuzzyAction::Goto`, `offers_docs` true for any `Goto`. Rejected: a second picker type or a new `FuzzyAction` (Enter must be exactly `#`'s: yak -> pane, document -> viewer via `open_farm_doc`).
+
+Decision: a link from a yak's attachment to a dok shows as the owning yak's row tagged `<file>:L<n>` (not the attachment). Rejected: dropping them (`refs --incoming` lists them) and listing the attachment as a row (the picker has no attachment rows in this view).
+
+Decision: tags are `L<line>` as `Farm::backrefs`/`links_to` give them (the CLI prints the same number: body-relative, frontmatter not counted); a note link is `note:<ts>`. A row that refers twice is one row with joined tags (`child, depends`), as before.
+
+Decision: `B` was already an accepted exception for `Cmd::writes` (it reads, stays false); I added it to the global set in `run_cmd` so the viewer's own dispatch (`run_viewer_cmd`) does not swallow it.
