@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1112" height="452" viewBox="0 0 1112 452" font-family="ui-monospace,'SF Mono','DejaVu Sans Mono',Menlo,Consolas,monospace" font-size="14">
+<style>
+text{white-space:pre}
+.b0{fill:#3a3a3a}
+.s0{fill-opacity:.6}
+.s1{fill:#cc6666}
+.s2{fill:#8abeb7}
+.s3{fill:#8abeb7;font-weight:bold}
+.s4{fill:#81a2be}
+.s5{fill:#b294bb}
+.s6{fill:#b294bb;fill-opacity:.6}
+.s7{fill:#f0c674}
+.s8{fill:#b5bd68}
+.s9{fill:#f0c674;font-weight:bold}
+</style>
+<rect x="0" y="0" width="1112" height="452" rx="8" fill="#1d1f21"/>
+<rect class="b0" x="26.8" y="64.0" width="336.5" height="18.0"/>
+<rect class="b0" x="371.2" y="64.0" width="722.9" height="18.0"/>
+<g fill="#c5c8c6">
+<text xml:space="preserve" y="23.5"><tspan x="18.4">📖</tspan><tspan x="43.6">Doks (135)</tspan><tspan x="144.4" class="s0"> 📌</tspan><tspan x="169.6" class="s0"> Pinned (7)</tspan><tspan x="278.8" class="s0"> ⏰</tspan><tspan x="304.0" class="s0"> Due (4)</tspan><tspan x="388.0" class="s0"> 📥</tspan><tspan x="413.2" class="s0"> Inbox (4)</tspan><tspan x="514.0" class="s0"> 🦬</tspan><tspan x="539.2" class="s0"> Hairy (91)</tspan><tspan x="648.4" class="s0"> 🪒</tspan><tspan x="673.6" class="s0"> Shaving (8)</tspan><tspan x="791.2" class="s0"> 🛖</tspan><tspan x="816.4" class="s0"> Sheds (8)</tspan><tspan x="1001.2" class="s1">⏰</tspan><tspan x="1026.4" class="s1">4 overdue</tspan></text>
+<text xml:space="preserve" y="59.5"><tspan x="10.0" class="s2">◂</tspan><tspan x="26.8" class="s3">References to doks/design/changelog.md  (12 matches)</tspan></text>
+<text xml:space="preserve" y="77.5"><tspan x="10.0" class="s2">│</tspan><tspan x="35.2" class="s4">yaks-c708</tspan><tspan x="253.6" class="s5">p2</tspan><tspan x="278.8" class="s2">feature</tspan><tspan x="354.4">🐑</tspan><tspan x="388.0">[L1] Release doks: yaks release dok &lt;tag&gt; writes doks/releases/…</tspan><tspan x="934.0" class="s6">#cli #doks #release</tspan></text>
+<text xml:space="preserve" y="95.5"><tspan x="10.0" class="s2">│</tspan><tspan x="35.2" class="s4">yaks-045c</tspan><tspan x="253.6" class="s5">p2</tspan><tspan x="278.8" class="s2">feature</tspan><tspan x="354.4">🐑</tspan><tspan x="388.0">[L1] yaks release changes: compute a release's yaks from its com…</tspan><tspan x="942.4" class="s6">#cli #release #git</tspan></text>
+<text xml:space="preserve" y="113.5"><tspan x="10.0" class="s2">│</tspan><tspan x="35.2" class="s4">yaks-c955</tspan><tspan x="253.6" class="s5">p2</tspan><tspan x="278.8" class="s2">bug</tspan><tspan x="354.4">🐑</tspan><tspan x="388.0">[L1] @rev links read LFS files: smudge the pointer so a pinned …</tspan><tspan x="934.0" class="s6">#links #images #git</tspan></text>
+<text xml:space="preserve" y="131.5"><tspan x="10.0" class="s2">│</tspan><tspan x="35.2" class="s4">yaks-bcb8</tspan><tspan x="253.6" class="s5">p2</tspan><tspan x="278.8" class="s2">feature</tspan><tspan x="354.4">🐑</tspan><tspan x="388.0">[L1] Change lines: yaks shorn --change/--no-change, a kind: change not…</tspan><tspan x="992.8" class="s6">#cli #skills</tspan></text>
+<text xml:space="preserve" y="149.5"><tspan x="10.0" class="s2">│</tspan><tspan x="35.2" class="s4">yaks-bda5</tspan><tspan x="253.6" class="s7">p3</tspan><tspan x="278.8" class="s2">feature</tspan><tspan x="354.4">🪒</tspan><tspan x="388.0">[L1] What came of a dok: refs --incoming with each yak's status,…</tspan><tspan x="942.4" class="s6">#cli #doks #search</tspan></text>
+<text xml:space="preserve" y="167.5"><tspan x="10.0" class="s2">│</tspan><tspan x="35.2" class="s4">yaks-a4d8</tspan><tspan x="253.6" class="s7">p3</tspan><tspan x="278.8" class="s2">feature</tspan><tspan x="354.4">🐑</tspan><tspan x="388.0">[L21, L63] Yaks changelog</tspan></text>
+<text xml:space="preserve" y="185.5"><tspan x="10.0" class="s2">│</tspan><tspan x="35.2" class="s4">yaks-3696</tspan><tspan x="253.6" class="s7">p3</tspan><tspan x="278.8" class="s2">task</tspan><tspan x="354.4">🐑</tspan><tspan x="388.0">[L1] Backfill release doks for v0.0.1 to v0.0.40, best effort</tspan><tspan x="925.6" class="s6">#release #doks #meta</tspan></text>
+<text xml:space="preserve" y="203.5"><tspan x="10.0" class="s2">│</tspan><tspan x="35.2" class="s4">yaks-7278</tspan><tspan x="253.6" class="s7">p3</tspan><tspan x="278.8" class="s2">feature</tspan><tspan x="354.4">🐑</tspan><tspan x="388.0">[L1] CHANGELOG.md projection: yaks release changelog, per branch, far…</tspan><tspan x="984.4" class="s6">#cli #release</tspan></text>
+<text xml:space="preserve" y="221.5"><tspan x="10.0" class="s2">│</tspan><tspan x="35.2" class="s4">yaks-c059</tspan><tspan x="253.6" class="s8">p4</tspan><tspan x="278.8" class="s2">idea</tspan><tspan x="354.4">🦬</tspan><tspan x="388.0">[L1] Deferred with no yak: list design-dok lines that defer something…</tspan><tspan x="984.4" class="s6">#doks #search</tspan></text>
+<text xml:space="preserve" y="239.5"><tspan x="10.0" class="s2">│</tspan><tspan x="35.2" class="s4">releases/v0.0.41</tspan><tspan x="253.6" class="s2">release</tspan><tspan x="388.0">[L9] yaks v0.0.41</tspan></text>
+<text xml:space="preserve" y="257.5"><tspan x="10.0" class="s2">│</tspan><tspan x="35.2" class="s4">herd-files-2…ign-and-the</tspan><tspan x="253.6" class="s8">session</tspan><tspan x="388.0">[L3, L31] Changelog: research, design and the release commands</tspan></text>
+<text xml:space="preserve" y="275.5"><tspan x="10.0" class="s2">│</tspan><tspan x="35.2" class="s4">research/changelogs</tspan><tspan x="253.6" class="s2">topic</tspan><tspan x="388.0">[L3] Changelogs: how existing tools do it, and what y…</tspan><tspan x="850.0" class="s6">#research #changelog #release</tspan></text>
+<text xml:space="preserve" y="293.5"><tspan x="10.0" class="s2">│</tspan></text>
+<text xml:space="preserve" y="311.5"><tspan x="10.0" class="s2">│</tspan></text>
+<text xml:space="preserve" y="329.5"><tspan x="10.0" class="s2">│</tspan></text>
+<text xml:space="preserve" y="347.5"><tspan x="10.0" class="s2">│</tspan></text>
+<text xml:space="preserve" y="365.5"><tspan x="10.0" class="s2">│</tspan></text>
+<text xml:space="preserve" y="383.5"><tspan x="10.0" class="s2">│</tspan></text>
+<text xml:space="preserve" y="401.5"><tspan x="10.0" class="s2">│</tspan></text>
+<text xml:space="preserve" y="419.5"><tspan x="10.0" class="s2">│</tspan></text>
+<text xml:space="preserve" y="437.5"><tspan x="10.0" class="s9">search:</tspan></text>
+</g>
+</svg>
