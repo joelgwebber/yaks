@@ -55,3 +55,13 @@ Decision: the closing note is the yak's last note that says something, whenever 
 
 - Why: `yaks shorn --change` writes the change line right after the move, and the farm has 65 shorn yaks with a plain note after the shear (landing remarks, corrections) against 80 with only bookkeeping after it, so "last note at/after shearing" is the change line or the later word. `yaks slaughter` writes only a `moved: .. -> dead` note, so the reason is the note before it (4 of 8 dead yaks that have a move note have one).
 - Rejected: only notes at/after the move to shorn (misses a verdict written just before shearing, and a dead yak's reason is always before the move); the change line alone (a landing remark or correction after the shear is the later word, and a yak shorn without `--change` would show nothing); the first note after the move (arbitrary).
+
+#### 2026-12-04T16:06:46Z
+
+*dokrefs-1*
+
+Decision: release = the earliest release tag whose history holds a non-merge commit that names the yak, by `release::naming`, which I extracted from `release::build` so `release changes` and this share one rule (message holds the whole id, or a recorded `commit:` sha of 7+ hex digits). Computed from ONE `git log --tags=<glob> --decorate-refs=refs/tags/<glob> --date-order --format=%H,%P,%D,%B` (glob = `v*` or `git config yaks.releaseTags`), walking the commits children-first and handing each parent the earliest tag reaching it (`outcome::releases_of`).
+
+- Rejected: `git tag --contains` per commit (the brief says too slow); `git describe --contains` per commit; one `git log A..B` per tag range (N calls). Rejected re-implementing the message scan in outcome.rs (two rules would drift).
+- Edge cases covered by `release::outcome::tests`: a yak named in two releases reports the earlier; a side branch merged before a tag counts for that tag; a merge commit's own message names nothing; a recorded sha names the yak; a commit after the last tag is `unreleased`; another glob is another set of releases.
+- "Earliest" is by position in the date-ordered log, ties broken by the smaller tag name.
