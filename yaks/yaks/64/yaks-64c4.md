@@ -69,3 +69,12 @@ From [the Graphicle research](/doks/research/graphicle.md#archaeology-yaks-64c4)
 *herd-backrefs · kind: move · from: hairy · to: shaving · child: yaks-bda5 · thread: ksQQ9ozrNQ5FQ0qCd5zilEcDWZLOAJma45IBxBCA0aLJyrhJPreUvVwLftHG*
 
 moved: hairy -> shaving
+
+#### 2026-12-04T14:59:17Z
+
+*herd-backrefs*
+
+Batch (herd-backrefs, 2026-12-04), base f798f00d (v0.0.44). Alongside yaks-fb02 (TUI backrefs):
+
+- `tuirefs-1`, yaks-fb02, claude-sonnet-5-5, thread ksQQ9ozrNQ5FQ0qCd5zilEcDWZLOAJmlRZIBxBCA0aLJyrhJPreUvVwLftHG
+- `dokrefs-1`, yaks-bda5, claude-sonnet-5-5, thread ksQQ9ozrNQ5FQ0qCd5zilEcDWZLOAJmnnpIBxBCA0aLJyrhJPreUvVwLftHG
