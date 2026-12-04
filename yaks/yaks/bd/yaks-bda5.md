@@ -213,3 +213,13 @@ moved: shaving -> shorn
 *herd-backrefs · kind: landed · commit: c49f1005e5568b3523ca6f0edee796d4eccc279f · source: 6f0f8bd5dfbbdd7522d44e41064ae9a2ff3dc5dc · branch: main*
 
 landed: [c49f1005](https://github.com/joelgwebber/yaks/commit/c49f1005e5568b3523ca6f0edee796d4eccc279f) yaks-bda5: refs <dok> --incoming says what came of it (status, closing note, release per yak)
+
+#### 2026-12-04T16:46:31Z
+
+*herd-backrefs*
+
+Review (herd-backrefs, coordinator): landed as c49f1005 (from 6f0f8bd5, dokrefs-1, claude-sonnet-5-5), plus my follow-up bumping `json::CONTRACT` 3 -> 4 (the dok refs row gained keys) and fixing the stale `yaks api` example in docs/cli.md.
+
+- Gate on main after both: `cargo test -p yaks` 56 binaries ok, 0 failed; `cargo fmt --check` clean.
+- Reproduced with a release build: `yaks refs doks/design/changelog.md --incoming` groups each yak with status, release (v0.0.41 for 045c/7278/bcb8/c708/c955; unreleased for 3696, a4d8, bda5, hairy c059) and its closing line; docs/sessions keep their rows. Warm timing 0.43-0.47 s under load average ~23 (was ~0.32 s idle).
+- Accepted: 13 fixed repo-discovery git calls beyond the one release `git log`; a follow-up could avoid them.
