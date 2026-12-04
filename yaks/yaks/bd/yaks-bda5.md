@@ -65,3 +65,9 @@ Decision: release = the earliest release tag whose history holds a non-merge com
 - Rejected: `git tag --contains` per commit (the brief says too slow); `git describe --contains` per commit; one `git log A..B` per tag range (N calls). Rejected re-implementing the message scan in outcome.rs (two rules would drift).
 - Edge cases covered by `release::outcome::tests`: a yak named in two releases reports the earlier; a side branch merged before a tag counts for that tag; a merge commit's own message names nothing; a recorded sha names the yak; a commit after the last tag is `unreleased`; another glob is another set of releases.
 - "Earliest" is by position in the date-ordered log, ties broken by the smaller tag name.
+
+#### 2026-12-04T16:06:48Z
+
+*dokrefs-1*
+
+Decision: output shape. Text: one entry per yak, `  <id>  <status>  <release>`, then `    closed: <first line of the closing note, cut to 100>`, then `    L<n>  <dest>` per link; `unreleased` when releases were checked and none has it, nothing when there is no code checkout. Docs, session notes and attachments keep `path  L<n>  dest` rows, after the yaks. JSON keeps one row per LINK (the existing `from/line/dest/target/exists` row, nothing renamed) and adds `title`, `status`, `closing {ts, actor, text}|null`, `release|null` to rows whose `from` is a yak, plus top-level `releases_checked`. Rejected: nesting links under a yak object in JSON (changes the existing row shape that harnesses read); a `release: "unreleased"` string (null is the machine form; `releases_checked: false` tells unknown from none).
