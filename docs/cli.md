@@ -345,7 +345,7 @@ goes up whenever a contract shape gains a key or changes. Check it once at
 start:
 
 ```sh
-yaks api --json    # {"version": "0.0.42", "contract": 2}
+yaks api --json    # {"version": "0.0.44", "contract": 4}
 ```
 
 A harness written for contract `N` runs on any contract `>= N` (new keys are
