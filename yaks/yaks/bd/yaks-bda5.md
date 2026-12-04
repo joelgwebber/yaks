@@ -1,7 +1,7 @@
 ---
 id: yaks-bda5
 title: 'What came of a dok: refs --incoming with each yak''s status, closing note and release'
-status: shaving
+status: shorn
 type: feature
 priority: 3
 created: '2026-11-21T21:21:00Z'
@@ -195,3 +195,15 @@ Correction to the timing note: the 13 extra git spawns are as listed in the shim
 *dokrefs-1*
 
 Summary (dokrefs-1): `yaks refs <dok> --incoming` now answers what came of a dok. Each referring yak is one entry with its status, closing note and release (`unreleased` when no release tag has it, nothing outside a code checkout), its links grouped; docs and session notes keep their rows. `--json` rows gain `title`, `status`, `closing`, `release` for yak rows and the document gains `releases_checked`. Logic: new `src/release/outcome.rs`; `release.rs` shares one membership rule (`naming`) with `release changes`. Tests: `tests/dok_refs_outcome.rs` (3, failed before: no `releases_checked`/status in the output) and 6 unit tests in `release::outcome` incl. the scratch-repo release lookup. Docs: `docs/cli.md` (refs section, JSON contract row, dok line), clap help, `yaks` skill refs line. Gate: `yaks verify` PASS; `cargo fmt --check` clean. Not done: `json::CONTRACT` bump (see Decision), TUI.
+
+#### 2026-12-04T16:15:16Z
+
+*dokrefs-1 · kind: move · from: shaving · to: shorn · thread: ksQQ9ozrNQ5FQ0qCd5zilEcDWZLOAJmnnpIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: shaving -> shorn
+
+#### 2026-12-04T16:15:16Z
+
+*dokrefs-1 · kind: change*
+
+`yaks refs <dok> --incoming` now says what came of a dok: each yak that links it is one entry with its status, closing note (the verdict, or the reason it was slaughtered) and the release that shipped it; `--json` gains `status`, `closing`, `release` and `releases_checked`.
