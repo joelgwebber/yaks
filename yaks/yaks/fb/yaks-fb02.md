@@ -68,3 +68,5 @@ Decision: tags are `L<line>` as `Farm::backrefs`/`links_to` give them (the CLI p
 Decision: `B` was already an accepted exception for `Cmd::writes` (it reads, stays false); I added it to the global set in `run_cmd` so the viewer's own dispatch (`run_viewer_cmd`) does not swallow it.
 
 ![b-yak](yaks-fb02/b-yak.svg "B on yak yaks-64c4 (real farm): yak rows plus dok and session rows tagged [L..]/[note:<ts>]")
+
+[b-yak](yaks-fb02/b-yak.txt "text frames for b-yak.svg")
