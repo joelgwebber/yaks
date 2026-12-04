@@ -71,3 +71,11 @@ Decision: release = the earliest release tag whose history holds a non-merge com
 *dokrefs-1*
 
 Decision: output shape. Text: one entry per yak, `  <id>  <status>  <release>`, then `    closed: <first line of the closing note, cut to 100>`, then `    L<n>  <dest>` per link; `unreleased` when releases were checked and none has it, nothing when there is no code checkout. Docs, session notes and attachments keep `path  L<n>  dest` rows, after the yaks. JSON keeps one row per LINK (the existing `from/line/dest/target/exists` row, nothing renamed) and adds `title`, `status`, `closing {ts, actor, text}|null`, `release|null` to rows whose `from` is a yak, plus top-level `releases_checked`. Rejected: nesting links under a yak object in JSON (changes the existing row shape that harnesses read); a `release: "unreleased"` string (null is the machine form; `releases_checked: false` tells unknown from none).
+
+#### 2026-12-04T16:06:49Z
+
+*dokrefs-1*
+
+Decision: logic is in a new library module `src/release/outcome.rs` (`closing_note`, `releases_of`, `of_yaks`, `group_by_yak`, `Closing`, `YakOutcome`, `Outcomes`) so the TUI can call it; `main.rs` only renders. `TaskBackRefs`, `DocBackRef`, `BackRef` untouched. `run_yak_refs`/`render_backrefs` untouched (their rows are per reference with `via`, not per link, so the helper is not trivially reusable).
+Decision: NOT bumped `json::CONTRACT` (3) although the `refs <dok> --incoming` contract shape gained keys: `src/json.rs` is outside my scope and yaks-fb02 may touch the same area. Coordinator: bump it to 4 (and the `{"contract": 2}` example in docs/cli.md is already stale) when landing.
+Decision: when the farm's code repo is unavailable or `git log` fails, the git work is skipped, `releases_checked` is false and the text prints no release column; `of_yaks` runs no git at all when no yak links the dok.
