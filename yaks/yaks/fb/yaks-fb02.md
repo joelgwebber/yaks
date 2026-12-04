@@ -1,7 +1,7 @@
 ---
 id: yaks-fb02
 title: Navigating backrefs in the TUI + CLI
-status: shaving
+status: shorn
 type: feature
 priority: 3
 created: '2026-12-04T14:51:16Z'
@@ -100,3 +100,15 @@ Evidence:
 - Frames, attached: `b-yak.svg` (B on yaks-64c4 of the real farm: yak, dok and session rows), `b-viewer.svg` (B from the viewer showing doks/design/changelog.md), each with its `.txt` frame. Rasterized with `yaks render` and looked at.
 - Not exercised: a source (`sources/...`) row or a herd dok; they take the same `links_to` path but have no test of their own.
 - `cargo fmt --check`: clean. `cargo test -p yaks`: exit 0. `yaks verify yaks-fb02`: PASS.
+
+#### 2026-12-04T15:42:39Z
+
+*tuirefs-1 · kind: move · from: shaving · to: shorn · thread: ksQQ9ozrNQ5FQ0qCd5zilEcDWZLOAJmlRZIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: shaving -> shorn
+
+#### 2026-12-04T15:42:39Z
+
+*tuirefs-1 · kind: change*
+
+B in the TUI now finds references to anything: on a yak it also lists the doks and session notes that link it, and on a dok, source or session note (a Doks row, or the viewer) it lists the yaks and documents that link it; Enter goes to the pick like # does
