@@ -1,0 +1,32 @@
+---
+id: yaks-c701
+title: 'yaks tui --yak <id>: open on one yak''s detail, expandable into the full TUI'
+status: hairy
+type: feature
+priority: 2
+created: '2026-12-06T03:35:43Z'
+tags:
+- tui
+---
+
+Many requests are about one yak: answering an ask, reviewing what an agent just did, looking at a yak someone linked. Today that means opening the full TUI (which starts in a list, slow on a big farm) and finding the yak. Add a focused start: `yaks tui --yak <id>` opens with that yak's detail filling the screen.
+
+Agreed with Joel on 2026-12-05 while discussing Rex command-palette actions ([yaks-76dd](/yaks/yaks/76/yaks-76dd.md)), but it needs no Rex: an agent can tell the user to run it, and other harnesses can link to it.
+
+## Behaviour
+
+- Opens straight on the yak's detail, full-screen: no list, no tab row, so the first frame is cheap even on a large farm.
+- The normal detail keys work: follow links, answer (`a`), edit, add a note.
+- One key expands into the full TUI at that yak (the list around it, the tabs), as if you had navigated there; `o` goes back from anything you follow. `Esc` or `q` from the single-yak view quits.
+- A yak that doesn't exist is a clear error before the terminal is taken over.
+- Respect `-C`, so a script can open a yak of any farm: `yaks -C <checkout> tui --yak <id>`.
+
+## Questions for the design pass
+
+- `--yak` for a dok too (`--open <id-or-path>`)? Lean: take any farm path, since the detail pane already shows doks.
+- How it interacts with the saved session ([yaks-c961](/yaks/yaks/c9/yaks-c961.md)): a `--yak` start shouldn't restore the last session, and should it save one? Lean: don't restore; save only once expanded to the full TUI.
+- The expand key: pick it by the key rules in `docs/tui.md` ("Key families and rules").
+
+## Evidence
+
+A toque frame of the single-yak view and one after expanding, attached; `--help`, `docs/tui.md` and the skills updated.
