@@ -51,3 +51,16 @@ for the reload) and the sample shows no `sources::stems` on a yak-only change.
 *sched-1 · kind: move · from: hairy · to: shaving · thread: ksQQGVm3S6dXSyumUqQMqbMaoZLOAJY0UpIBxBCA0aLJyrhJPreUvVwLftHG*
 
 moved: hairy -> shaving
+
+#### 2026-12-06T22:15:38Z
+
+*sched-1*
+
+Status: not yet changed. Measured: each reload re-reads every dok, source body and session (doks_tab::read_entries, src/tui/doks_tab.rs:88) and runs git status (FarmSync::read). doks.entries is read by the row builder (memo.rs), the / finder (fuzzy.rs) and the actions, so making it lazy reaches the core row model.
+
+Options considered:
+1. Lazy Doks entries (build only when the Doks tab, finder or rows need them): cuts the largest cost, but touches the row model. Needs its own review.
+2. Incremental reload: re-read only the paths the watcher names (already passed to is_farm_change). Biggest win, needs a per-path update path for yaks, doks, sources.
+3. Skip git status unless the farm's git state moved (.git/HEAD, refs, index changed by a real commit). Small, but needs care: the status chip must still track real changes.
+
+Recommend 3 first (small, self-contained), then 2. 1 is the fallback if 2 is too much.
