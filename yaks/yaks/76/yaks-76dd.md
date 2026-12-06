@@ -8,6 +8,7 @@ created: '2026-12-06T03:13:39Z'
 parent: yaks-9551
 depends_on:
 - yaks-9cbd
+- yaks-c701
 tags:
 - tui
 ---
