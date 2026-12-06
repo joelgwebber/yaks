@@ -2,7 +2,7 @@
 id: yaks-76dd
 title: 'Rex command-palette actions: open a project''s TUI, and a cross-farm inbox'
 status: hairy
-type: idea
+type: feature
 priority: 3
 created: '2026-12-06T03:13:39Z'
 parent: yaks-9551
