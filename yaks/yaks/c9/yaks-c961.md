@@ -12,7 +12,7 @@ tags:
 
 Reopening `yaks tui` always starts in the first tab (All) with an empty history, so every restart means navigating back to where you were. All is also the slowest tab to build on a large farm, so the first frame is janky. Save the session state and restore it.
 
-**Decision (Joel, 2026-12-05):** a bare `yaks tui` restores the most recent session for its farm by default, in any terminal; Rex is not needed. Rex resume ([OSC 7577 child](/yaks/yaks/95/yaks-9551.md)) builds on this.
+**Decision (Joel, 2026-12-05):** a bare `yaks tui` restores the most recent session for its farm by default, in any terminal; Rex is not needed. Rex resume ([yaks-d619](/yaks/yaks/d6/yaks-d619.md)) builds on this.
 
 ## What to save
 
