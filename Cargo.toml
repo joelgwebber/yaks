@@ -58,6 +58,13 @@ opt-level = 3
 lto = "thin"
 strip = true
 
+# A release build with symbols kept, for `samply` and `sample` (yaks-6959):
+# `cargo build --profile profiling`. The shipped release profile stays stripped.
+[profile.profiling]
+inherits = "release"
+strip = false
+debug = "line-tables-only"
+
 [dev-dependencies]
 assert_cmd = "2"
 insta = "1"

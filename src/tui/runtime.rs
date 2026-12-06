@@ -35,6 +35,10 @@ fn event_loop(
     let watch_path = app.farm.as_ref().map(|h| h.root().to_path_buf());
     let (_watcher, rx) = setup_watcher(watch_path);
     let mut dirty = false;
+    // When the last external reload ran. A reload costs ~0.2 s on a large farm
+    // (yaks-6959), so a burst of changes is applied at most once per
+    // `RELOAD_GAP`, not once per event.
+    let mut last_reload: Option<std::time::Instant> = None;
     loop {
         // The interval sync (yaks-f0db): collect a finished one (its pull
         // rewrote yak files, so reload) and start a due one. Never blocks.
@@ -42,10 +46,15 @@ fn event_loop(
             dirty = true;
         }
         // Apply external changes only while idle (no overlay), so we never yank
-        // data out from under an open editor/picker mid-interaction.
-        if dirty && matches!(app.overlay, Overlay::None) {
+        // data out from under an open editor/picker mid-interaction, and no
+        // sooner than `RELOAD_GAP` after the last one. A reload that is due
+        // early stays dirty and runs when the gap has passed.
+        let now = std::time::Instant::now();
+        let gap_passed = last_reload.is_none_or(|t| now.duration_since(t) >= RELOAD_GAP);
+        if dirty && gap_passed && matches!(app.overlay, Overlay::None) {
             app.reload_preserving_selection();
             dirty = false;
+            last_reload = Some(std::time::Instant::now());
         }
         // A per-change commit that failed under the last write: say so (the
         // file is written; `W` commits it).
@@ -100,27 +109,42 @@ fn event_loop(
     Ok(())
 }
 
+/// Whether a filesystem event is a change to the farm's content, the kind that
+/// reloads the TUI. Access and metadata events are not, and neither are writes
+/// under a `.git` directory: git writes there on every read (`index.lock`, the
+/// fsmonitor cookies), so counting them makes each reload's own `git status`
+/// fire the next reload (yaks-6959). A linked worktree's `.git` is a file, not a
+/// directory, but its name is the same, so the test is the same.
+fn is_farm_change(kind: &EventKind, paths: &[PathBuf]) -> bool {
+    let content = match kind {
+        EventKind::Create(_) | EventKind::Remove(_) => true,
+        EventKind::Modify(ModifyKind::Metadata(_)) => false,
+        EventKind::Modify(_) => true,
+        _ => false, // Access / Any / Other
+    };
+    content
+        && !paths
+            .iter()
+            .any(|p| p.components().any(|c| c.as_os_str() == ".git"))
+}
+
+/// The least time between two external reloads (yaks-6959).
+const RELOAD_GAP: Duration = Duration::from_millis(1000);
+
 /// Set up a recursive watcher on `path`, returning the watcher (which the caller
-/// must keep alive) and a receiver that yields once per content-changing event.
-/// Best-effort: any failure yields `(None, None)` and the TUI just won't
-/// auto-refresh. Access/metadata-only events are filtered out so that our own
-/// reads can't trigger a reload feedback loop.
+/// must keep alive) and a receiver that yields once per content-changing event
+/// ([`is_farm_change`]). Best-effort: any failure yields `(None, None)` and the
+/// TUI just won't auto-refresh.
 fn setup_watcher(path: Option<PathBuf>) -> (Option<RecommendedWatcher>, Option<Receiver<()>>) {
     let Some(path) = path else {
         return (None, None);
     };
     let (tx, rx) = mpsc::channel();
     let handler = move |res: notify::Result<notify::Event>| {
-        if let Ok(ev) = res {
-            let interesting = match ev.kind {
-                EventKind::Create(_) | EventKind::Remove(_) => true,
-                EventKind::Modify(ModifyKind::Metadata(_)) => false,
-                EventKind::Modify(_) => true,
-                _ => false, // Access / Any / Other
-            };
-            if interesting {
-                let _ = tx.send(());
-            }
+        if let Ok(ev) = res
+            && is_farm_change(&ev.kind, &ev.paths)
+        {
+            let _ = tx.send(());
         }
     };
     let mut watcher = match notify::recommended_watcher(handler) {
@@ -131,6 +155,75 @@ fn setup_watcher(path: Option<PathBuf>) -> (Option<RecommendedWatcher>, Option<R
         return (None, None);
     }
     (Some(watcher), Some(rx))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use notify::event::{CreateKind, DataChange, MetadataKind, RemoveKind};
+
+    fn p(s: &str) -> Vec<PathBuf> {
+        vec![PathBuf::from(s)]
+    }
+
+    #[test]
+    fn a_farm_file_change_reloads() {
+        assert!(is_farm_change(
+            &EventKind::Modify(ModifyKind::Data(DataChange::Any)),
+            &p("/farm/family/yaks/91/family-9135.md"),
+        ));
+        assert!(is_farm_change(
+            &EventKind::Create(CreateKind::File),
+            &p("/farm/doks/new.md"),
+        ));
+        assert!(is_farm_change(
+            &EventKind::Remove(RemoveKind::File),
+            &p("/farm/doks/old.md"),
+        ));
+    }
+
+    #[test]
+    fn git_writes_do_not_reload() {
+        // The events a `git status` makes (yaks-6959): its lock file and the
+        // fsmonitor cookies, created and removed on every read.
+        for path in [
+            "/farm/.git/index.lock",
+            "/farm/.git/fsmonitor--daemon/cookies/52813-76834",
+            "/farm/.git/FETCH_HEAD",
+            "/farm/.git/objects/ab/cdef",
+            // A linked worktree's `.git` is a file, not a directory.
+            "/farm/.git/worktrees/x/index.lock",
+        ] {
+            assert!(
+                !is_farm_change(&EventKind::Create(CreateKind::File), &p(path)),
+                "{path} should not reload"
+            );
+            assert!(
+                !is_farm_change(&EventKind::Remove(RemoveKind::File), &p(path)),
+                "{path} should not reload"
+            );
+        }
+    }
+
+    #[test]
+    fn access_and_metadata_events_do_not_reload() {
+        assert!(!is_farm_change(
+            &EventKind::Modify(ModifyKind::Metadata(MetadataKind::Extended)),
+            &p("/farm/doks/a.md"),
+        ));
+        assert!(!is_farm_change(
+            &EventKind::Access(notify::event::AccessKind::Any),
+            &p("/farm/doks/a.md"),
+        ));
+    }
+
+    #[test]
+    fn a_name_that_only_contains_git_is_a_farm_file() {
+        assert!(is_farm_change(
+            &EventKind::Create(CreateKind::File),
+            &p("/farm/doks/.github-notes.md"),
+        ));
+    }
 }
 
 // -- terminal lifecycle ---------------------------------------------------
