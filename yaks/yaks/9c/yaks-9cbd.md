@@ -22,7 +22,7 @@ One row per farm: the farm path, the code checkout it serves (for `-C`), its nam
 
 ## Cross-farm inbox
 
-Either `yaks inbox --farm <dir>...` / `--all-farms`, or `yaks farms --inbox` printing the rows themselves; settle in the design pass. Rows carry their farm so a caller can open one with `yaks -C <checkout> tui --yak <id>` ([the single-yak TUI](/yaks/yaks/95/yaks-9551.md)).
+Either `yaks inbox --farm <dir>...` / `--all-farms`, or `yaks farms --inbox` printing the rows themselves; settle in the design pass. Rows carry their farm so a caller can open one with `yaks -C <checkout> tui --yak <id>` ([yaks-c701](/yaks/yaks/c7/yaks-c701.md)).
 
 ## Other users
 
