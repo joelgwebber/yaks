@@ -1,7 +1,7 @@
 ---
 id: yaks-15e4
 title: 'Make TUI reloads cost O(change), not O(farm): a yak write stalls the UI'
-status: hairy
+status: shaving
 type: bug
 priority: 1
 created: '2026-12-06T19:14:30Z'
@@ -45,3 +45,9 @@ Those bound the storm. They do not make a single reload cheaper.
 
 Done when a yak write on hearth-webber does not stall keystrokes (under 50 ms
 for the reload) and the sample shows no `sources::stems` on a yak-only change.
+
+#### 2026-12-06T19:14:33Z
+
+*sched-1 · kind: move · from: hairy · to: shaving · thread: ksQQGVm3S6dXSyumUqQMqbMaoZLOAJY0UpIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: hairy -> shaving
