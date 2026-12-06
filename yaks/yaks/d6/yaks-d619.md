@@ -12,7 +12,7 @@ tags:
 
 When a Rex server restarts (an update, a reboot), it restores every session and pane; a pane comes back running its program only if the program reported a resume command with the Program Resume Protocol (OSC 7577) **and** a trust rule in the user's `init.lua` allows it. Findings: [Rex terminal integration](/doks/research/rex-terminal-integration.md#program-resume-protocol-osc-7577).
 
-Builds on the saved session state (sibling yak, "TUI saves its session state"): without it, a resumed TUI is no better than what a no-code detect rule already gives.
+Builds on the saved session state ([yaks-c961](/yaks/yaks/c9/yaks-c961.md)): without it, a resumed TUI is no better than what a no-code detect rule already gives.
 
 ## Shape
 
