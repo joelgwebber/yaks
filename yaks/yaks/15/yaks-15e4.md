@@ -64,3 +64,14 @@ Options considered:
 3. Skip git status unless the farm's git state moved (.git/HEAD, refs, index changed by a real commit). Small, but needs care: the status chip must still track real changes.
 
 Recommend 3 first (small, self-contained), then 2. 1 is the fallback if 2 is too much.
+
+#### 2026-12-07T00:18:33Z
+
+*sched-1*
+
+Trace ~/tmp/hearth-webber-fix.trace.gz (fix build, branch yaks-6959-reload-fixes, 46 s). Writes are the remaining slow path:
+
+- Two yak writes (Farm::update via handlers::commit_edit) take 1.47 s and 0.99 s on the main thread, all synchronous.
+- Each write is followed by a full reload (reload_preserving_selection, 0.46-0.56 s, dominated by reload_doks / read_entries re-reading every dok, source and session).
+- Inside a write: actor::git_config (git config read, 71 samples); autocommit::snapshot and autocommit::finish with changes::read_inner (git status, ~150 samples); store::lock.
+- The sync (fetch) at 5.4 s was 1.2 s but happens off the UI thread in the old design; it shows on the main thread only via git in sync::fetch, so check it.
