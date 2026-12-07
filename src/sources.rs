@@ -678,6 +678,7 @@ pub fn find(root: &Path, sha: &str) -> Option<String> {
     })
 }
 
+#[allow(clippy::disallowed_methods)] // runs `hostname`, not git
 pub(crate) fn host() -> String {
     std::env::var("HOSTNAME")
         .ok()

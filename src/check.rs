@@ -295,12 +295,10 @@ fn parse_date(s: &str) -> Option<NaiveDate> {
 
 /// When the dok's file last changed on the farm branch.
 fn last_commit(root: &Path, rel: &str) -> Option<DateTime<Utc>> {
-    let out = std::process::Command::new("git")
+    let out = crate::git::command(crate::git::Env::NoRepo)
         .arg("-C")
         .arg(root)
         .args(["log", "-1", "--format=%cI", "--", rel])
-        .env_remove("GIT_DIR")
-        .env_remove("GIT_WORK_TREE")
         .output()
         .ok()?;
     if !out.status.success() {
@@ -724,16 +722,13 @@ fn code_refs(space: &Space, dok: &doks::Dok) -> Vec<CodeRef> {
 /// all of history or just `<since>..HEAD`; `None` when git cannot say.
 fn commit_times(code: &Path, since: Option<&str>, path: &str) -> Option<Vec<i64>> {
     let range = since.map(|s| format!("{s}..HEAD"));
-    let mut cmd = std::process::Command::new("git");
+    let mut cmd = crate::git::command(crate::git::Env::NoRepoNoIndex);
     cmd.arg("--no-optional-locks")
         .arg("-C")
         .arg(code)
         .args(["log", "--format=%ct"])
         .args(range.as_deref())
-        .args(["--", path])
-        .env_remove("GIT_DIR")
-        .env_remove("GIT_WORK_TREE")
-        .env_remove("GIT_INDEX_FILE");
+        .args(["--", path]);
     let out = cmd.output().ok()?;
     if !out.status.success() {
         return None;

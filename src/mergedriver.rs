@@ -28,7 +28,6 @@ use crate::model::Task;
 use crate::store::{self, NoteEntry};
 use anyhow::{Context, Result, bail};
 use std::path::Path;
-use std::process::Command;
 
 /// The actor of the note a merge conflict is recorded under.
 const ACTOR: &str = "merge-driver";
@@ -274,7 +273,7 @@ pub fn merge_text(base: &str, ours: &str, theirs: &str) -> Option<(String, bool)
             write("base", base)?,
             write("theirs", theirs)?,
         );
-        let out = Command::new("git")
+        let out = crate::git::command(crate::git::Env::Inherit)
             .args(["merge-file", "-p", "-L", HERE, "-L", "base", "-L", THERE])
             .args([&o, &b, &t])
             .output()
@@ -646,7 +645,7 @@ pub fn run(base: &Path, ours: &Path, theirs: &Path, path: &str) -> Result<i32> {
 }
 
 fn git_config(worktree: &Path, key: &str) -> Option<String> {
-    let out = Command::new("git")
+    let out = crate::git::command(crate::git::Env::Inherit)
         .arg("-C")
         .arg(worktree)
         .args(["config", "--get", key])
@@ -661,7 +660,7 @@ fn set_git_config(worktree: &Path, key: &str, value: &str) -> Result<()> {
     if git_config(worktree, key).as_deref() == Some(value) {
         return Ok(());
     }
-    let out = Command::new("git")
+    let out = crate::git::command(crate::git::Env::Inherit)
         .arg("-C")
         .arg(worktree)
         .args(["config", key, value])
@@ -754,6 +753,7 @@ fn on_path_as_yaks(exe: &Path) -> bool {
 mod tests {
     use super::*;
     use crate::model::Status;
+    use std::process::Command;
 
     fn yak(status: &str, extra_fm: &str, body: &str) -> String {
         format!(

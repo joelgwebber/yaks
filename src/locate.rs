@@ -21,7 +21,7 @@ use std::borrow::Cow;
 use std::cell::RefCell;
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
+use std::process::Stdio;
 
 /// A farm path as it reads: `sources/YYYY/MM/<name>`, which names a source,
 /// is that source's file, `sources/YYYY/MM/<name>.md` (a link such as
@@ -906,7 +906,7 @@ pub fn stored_text(root: &Path, text: &str, from: links::From, own: Option<&str>
 }
 
 fn git(base: &Path, args: &[&str]) -> std::io::Result<std::process::Output> {
-    Command::new("git")
+    crate::git::command(crate::git::Env::Inherit)
         .arg("-C")
         .arg(base)
         .args(args)

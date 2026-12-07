@@ -15,7 +15,7 @@ use crate::{commit, mergedriver, privatefarm, relocate, status, store};
 use anyhow::{Context, Result, bail};
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
-use std::process::{Command, Output};
+use std::process::Output;
 
 /// What to do: every step unless skipped.
 #[derive(Debug, Default, Clone)]
@@ -55,13 +55,10 @@ impl Report {
 }
 
 fn git(dir: &Path, args: &[&str]) -> Result<Output> {
-    Command::new("git")
+    crate::git::command(crate::git::Env::NoRepoNoIndex)
         .arg("-C")
         .arg(dir)
         .args(args)
-        .env_remove("GIT_DIR")
-        .env_remove("GIT_WORK_TREE")
-        .env_remove("GIT_INDEX_FILE")
         .output()
         .with_context(|| format!("running git {}", args.join(" ")))
 }

@@ -536,7 +536,7 @@ fn yak_file_id(path: &str) -> Option<String> {
 /// The farm-relative paths a farm commit changed, with git's status letter
 /// (a rename gives its new path).
 fn changed_paths(root: &Path, sha: &str) -> Vec<(char, String)> {
-    let out = std::process::Command::new("git")
+    let out = crate::git::command(crate::git::Env::Inherit)
         .arg("-C")
         .arg(root)
         .args(["show", "--relative", "--name-status", "--format=", sha])

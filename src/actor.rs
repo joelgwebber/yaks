@@ -254,7 +254,10 @@ fn resolve_with(
 /// A git config value read in the cwd's repository (worktree config
 /// included), or `None` if git is absent or the key unset.
 fn git_config(args: &[&str]) -> Option<String> {
-    let out = std::process::Command::new("git").args(args).output().ok()?;
+    let out = crate::git::command(crate::git::Env::Inherit)
+        .args(args)
+        .output()
+        .ok()?;
     out.status
         .success()
         .then(|| String::from_utf8_lossy(&out.stdout).into_owned())
@@ -271,7 +274,7 @@ pub fn set_config(cwd: &std::path::Path, name: &str) -> anyhow::Result<&'static 
     use anyhow::{Context, bail};
     let name = clean(name).context("an actor name cannot be empty")?;
     let git = |args: &[&str]| -> anyhow::Result<String> {
-        let out = std::process::Command::new("git")
+        let out = crate::git::command(crate::git::Env::Inherit)
             .arg("-C")
             .arg(cwd)
             .args(args)

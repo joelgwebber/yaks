@@ -14,7 +14,6 @@
 use crate::farm::{CommitRef, git_commit_ref, git_commits};
 use crate::store::NoteEntry;
 use std::path::Path;
-use std::process::Command;
 
 /// Where a recorded checkpoint commit is relative to the fetched branch.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -226,12 +225,8 @@ fn resolve_base(top: &Path, remote: &str, want: Option<&str>) -> Option<String> 
 /// Run git in `top`, returning trimmed stdout, or git's own message on failure.
 /// `network` keeps git from stopping to ask for a password.
 fn git(top: &Path, args: &[&str], network: bool) -> Result<String, String> {
-    let mut cmd = Command::new("git");
-    cmd.arg("-C")
-        .arg(top)
-        .args(args)
-        .env_remove("GIT_DIR")
-        .env_remove("GIT_WORK_TREE");
+    let mut cmd = crate::git::command(crate::git::Env::NoRepo);
+    cmd.arg("-C").arg(top).args(args);
     if network {
         cmd.env("GIT_TERMINAL_PROMPT", "0");
     }

@@ -15,7 +15,6 @@
 use anyhow::{Context, Result, bail};
 use std::fs;
 use std::path::{Path, PathBuf};
-use std::process::Command;
 
 /// The repository whose object store the checkout at `top` borrows.
 #[derive(Debug, Clone)]
@@ -37,14 +36,11 @@ fn git(dir: &Path, args: &[&str]) -> Result<String> {
 }
 
 fn git_raw(dir: &Path, args: &[&str]) -> Result<String> {
-    let out = Command::new("git")
+    let out = crate::git::command(crate::git::Env::NoRepoNoIndex)
         .arg("--no-optional-locks")
         .arg("-C")
         .arg(dir)
         .args(args)
-        .env_remove("GIT_DIR")
-        .env_remove("GIT_WORK_TREE")
-        .env_remove("GIT_INDEX_FILE")
         .output()
         .context("running git")?;
     if !out.status.success() {
@@ -420,6 +416,7 @@ pub(crate) fn alternates(common: &Path) -> Option<PathBuf> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::process::Command;
     use std::sync::atomic::{AtomicUsize, Ordering};
 
     fn base(tag: &str) -> PathBuf {

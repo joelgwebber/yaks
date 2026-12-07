@@ -262,12 +262,10 @@ pub fn build(
 // ---- git -----------------------------------------------------------------
 
 fn git(repo: &Path, args: &[&str]) -> Result<std::process::Output> {
-    std::process::Command::new("git")
+    crate::git::command(crate::git::Env::NoRepo)
         .arg("-C")
         .arg(repo)
         .args(args)
-        .env_remove("GIT_DIR")
-        .env_remove("GIT_WORK_TREE")
         .output()
         .context("running git")
 }

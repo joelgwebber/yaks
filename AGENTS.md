@@ -132,7 +132,17 @@ cargo test
 `.cargo/config.toml` turns `core.fsmonitor` off for every `git` the suite runs
 (yaks-798d: with it on, `git status` misses fresh writes under the parallel
 suite). `.github/workflows/ci.yml` runs `cargo fmt --check` and the suite on
-every push to `main` and every pull request.
+every push to `main` and every pull request, plus the one clippy lint that
+guards the git boundary:
+
+```sh
+cargo clippy --bin yaks --locked -- -A clippy::all -D clippy::disallowed_methods
+```
+
+Every `git` process starts at `crate::git::command` (`src/git/`), which says
+per call what the child inherits of `GIT_DIR`, `GIT_WORK_TREE` and
+`GIT_INDEX_FILE`. Any other `Command::new` is a reviewed exception marked
+`#[allow(clippy::disallowed_methods)]` with its reason.
 
 ## Architecture boundaries
 

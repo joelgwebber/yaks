@@ -11,11 +11,11 @@ use crate::store;
 use anyhow::{Context, Result, bail};
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
-use std::process::{Command, Output};
+use std::process::Output;
 
 /// Run `git -C <root> <args>`.
 pub fn git(root: &Path, args: &[&str]) -> Result<Output> {
-    Command::new("git")
+    crate::git::command(crate::git::Env::Inherit)
         .arg("-C")
         .arg(root)
         .args(args)
@@ -414,6 +414,7 @@ fn is_flat_yak_file(path: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::process::Command;
 
     fn run(dir: &Path, args: &[&str]) -> std::process::Output {
         let out = Command::new("git")

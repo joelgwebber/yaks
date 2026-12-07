@@ -229,7 +229,7 @@ impl Freshness {
         };
         let top = fg.top.as_path();
         let git = |args: &[&str]| -> Option<String> {
-            let out = std::process::Command::new("git")
+            let out = crate::git::command(crate::git::Env::Inherit)
                 .arg("-C")
                 .arg(top)
                 .args(args)

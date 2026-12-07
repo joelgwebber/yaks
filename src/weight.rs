@@ -11,16 +11,12 @@
 use anyhow::{Context, Result, bail};
 use serde_json::{Value as Json, json};
 use std::path::Path;
-use std::process::Command;
 
 fn git(dir: &Path, args: &[&str]) -> Result<String> {
-    let out = Command::new("git")
+    let out = crate::git::command(crate::git::Env::NoRepoNoIndex)
         .arg("-C")
         .arg(dir)
         .args(args)
-        .env_remove("GIT_DIR")
-        .env_remove("GIT_WORK_TREE")
-        .env_remove("GIT_INDEX_FILE")
         .output()
         .with_context(|| format!("running git {}", args.join(" ")))?;
     if !out.status.success() {
@@ -170,7 +166,7 @@ pub fn report(root: &Path) -> Result<Report> {
     let mut args = vec!["rev-list", "--objects", branch.as_str()];
     args.extend_from_slice(&others);
     let objects = git(&top, &args)?;
-    let mut child = Command::new("git")
+    let mut child = crate::git::command(crate::git::Env::Inherit)
         .arg("-C")
         .arg(&top)
         .args([

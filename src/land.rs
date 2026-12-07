@@ -138,6 +138,7 @@ pub fn cli(action: &Action) -> i32 {
 /// farm may live elsewhere (on its own branch, yaks-73f4), so ask yaks, not the tree.
 fn doctor_line(top: &Path) -> Option<String> {
     let exe = std::env::current_exe().ok()?;
+    #[allow(clippy::disallowed_methods)] // runs this yaks binary, not git
     let yaks = |args: &[&str]| Command::new(&exe).args(args).current_dir(top).output().ok();
     if !yaks(&["path"])?.status.success() {
         return None;
@@ -185,13 +186,8 @@ struct Git {
 
 impl Git {
     fn cmd(&self, args: &[&str]) -> Command {
-        let mut c = Command::new("git");
-        c.arg("-C")
-            .arg(&self.dir)
-            .args(args)
-            .env_remove("GIT_DIR")
-            .env_remove("GIT_WORK_TREE")
-            .env_remove("GIT_INDEX_FILE");
+        let mut c = crate::git::command(crate::git::Env::NoRepoNoIndex);
+        c.arg("-C").arg(&self.dir).args(args);
         c
     }
 

@@ -31,7 +31,7 @@
 use anyhow::{Context, Result, bail};
 use std::io::Write;
 use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
+use std::process::Stdio;
 
 /// Where in a target a link points.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -1232,7 +1232,7 @@ pub fn exists(root: &Path, link: &Link) -> Option<bool> {
 /// (`git cat-file -e`, the farm-relative path as the pinned reader reads it).
 fn exists_at(root: &Path, path: &str, rev: &str) -> bool {
     is_rev(rev)
-        && Command::new("git")
+        && crate::git::command(crate::git::Env::Inherit)
             .arg("-C")
             .arg(root)
             .args(["cat-file", "-e", &format!("{rev}:./{path}")])
@@ -1269,7 +1269,7 @@ pub struct Bases<'a> {
 }
 
 fn git(dir: &Path, args: &[&str]) -> std::io::Result<std::process::Output> {
-    Command::new("git")
+    crate::git::command(crate::git::Env::Inherit)
         .arg("-C")
         .arg(dir)
         .args(args)
@@ -1306,7 +1306,7 @@ fn smudge_if_lfs(base: &Path, path: &str, short: &str, blob: Vec<u8>) -> Result<
     let fail = |why: String| {
         anyhow::anyhow!("{path}@{short}: file is in Git LFS and could not be fetched ({why})")
     };
-    let mut child = Command::new("git")
+    let mut child = crate::git::command(crate::git::Env::Inherit)
         .arg("-C")
         .arg(base)
         .args(["lfs", "smudge", "--", path])
@@ -1661,6 +1661,7 @@ pub fn code_base(farm_root: &Path, cwd: Option<&Path>) -> Option<PathBuf> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::process::Command;
 
     fn yak(s: &str) -> bool {
         s.starts_with("yaks-")

@@ -100,7 +100,7 @@ pub fn run(farm: &Farm, cwd: &Path, ids: &[String], all: bool, push_main: bool) 
 }
 
 fn git_out(dir: &Path, args: &[&str]) -> Result<std::process::Output> {
-    std::process::Command::new("git")
+    crate::git::command(crate::git::Env::Inherit)
         .arg("-C")
         .arg(dir)
         .args(args)

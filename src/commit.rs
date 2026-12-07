@@ -13,7 +13,7 @@ use crate::changes::{self, Change, Kind, check, classify, git as run_git, pendin
 use anyhow::{Context, Result, bail};
 use std::collections::BTreeSet;
 use std::path::Path;
-use std::process::{Command, Output};
+use std::process::Output;
 
 /// What `run` did (or, with `dry_run`, would do).
 pub enum Outcome {
@@ -151,7 +151,7 @@ pub fn run_as(
     if !trailer.is_empty() {
         args.extend(["-m", trailer.as_str()]);
     }
-    let committed = Command::new("git")
+    let committed = crate::git::command(crate::git::Env::Inherit)
         .arg("-C")
         .arg(root)
         .args(&args)

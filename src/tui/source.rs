@@ -67,6 +67,7 @@ pub(crate) fn editor_command(editor: &str, file: &Path, line: Option<u32>) -> Op
 
 /// Open `arg` (a file or URL) with the OS default application.
 #[cfg_attr(test, allow(dead_code))] // a test never launches the opener (`App::os_open`)
+#[allow(clippy::disallowed_methods)] // the platform opener, not git
 pub(crate) fn os_open(arg: &str) -> std::io::Result<std::process::Child> {
     let opener = if cfg!(target_os = "macos") {
         "open"

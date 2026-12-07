@@ -1,0 +1,8 @@
+# Only `crate::git::command` starts `git` (yaks-d65a; design:
+# /doks/design/architecture-boundaries.md, "Enforcement"). Any other process
+# spawn is a reviewed exception marked `#[allow(clippy::disallowed_methods)]`
+# with its reason. CI runs this one lint:
+#   cargo clippy --bin yaks --locked -- -A clippy::all -D clippy::disallowed_methods
+disallowed-methods = [
+  { path = "std::process::Command::new", reason = "run git through crate::git::command; other spawns are reviewed exceptions" },
+]

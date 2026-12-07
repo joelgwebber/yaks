@@ -37,7 +37,14 @@ const LAYERS: &[(&str, &[&str])] = &[
     ),
     (
         "L1 git",
-        &["gitrepo", "hosting", "branchfarm", "actor", "privatefarm"],
+        &[
+            "git",
+            "gitrepo",
+            "hosting",
+            "branchfarm",
+            "actor",
+            "privatefarm",
+        ],
     ),
     (
         "L2 farm read",
@@ -133,34 +140,9 @@ const UPWARD_EDGES: &[(&str, &str)] = &[
 // ---------------------------------------------------------------------------
 // Allowlists: file (relative to `src/`) -> how many matches it holds today.
 
-/// `Command::new("git")` outside `src/git/` (slice 3, yaks-d65a, moves
-/// every one behind the git runner).
-const GIT_SPAWNS: &[(&str, usize)] = &[
-    ("actor.rs", 2),
-    ("autocommit.rs", 1),
-    ("branchfarm.rs", 1),
-    ("branchlog.rs", 1),
-    ("changes.rs", 1),
-    ("check.rs", 2),
-    ("commit.rs", 1),
-    ("farm.rs", 3),
-    ("gitrepo.rs", 1),
-    ("index/git.rs", 1),
-    ("land.rs", 1),
-    ("links.rs", 3),
-    ("locate.rs", 1),
-    ("main.rs", 1),
-    ("mergedriver.rs", 3),
-    ("migrate.rs", 2),
-    ("preflight.rs", 1),
-    ("privatefarm.rs", 1),
-    ("release.rs", 1),
-    ("sessions.rs", 1),
-    ("sheds.rs", 1),
-    ("store.rs", 1),
-    ("sync.rs", 1),
-    ("weight.rs", 2),
-];
+/// `Command::new("git")` outside `src/git/`: none since slice 3 (yaks-d65a).
+/// Every git process starts at `crate::git::command`.
+const GIT_SPAWNS: &[(&str, usize)] = &[];
 
 /// Literals naming paths into git's own files (`".git"`, `join("HEAD")`,
 /// `reftable`, `commondir`, `packed-refs`) outside `src/git/` (slices 3-4).

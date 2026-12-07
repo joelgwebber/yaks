@@ -25,6 +25,7 @@ mod farm;
 mod fields;
 mod filter;
 mod find;
+mod git;
 mod gitrepo;
 mod hosting;
 mod index;
@@ -5129,6 +5130,7 @@ fn update_one(farm: &Farm, id: &str, edit: TaskEdit) -> Result<bool> {
 /// human/agent sees the real artifact. Returns `(passed, verdict-string)`;
 /// `passed` is true iff the command exited 0.
 fn run_verify_command(cmd: &str) -> std::io::Result<(bool, String)> {
+    #[allow(clippy::disallowed_methods)] // a yak's `verify:` shell command
     let status = std::process::Command::new("sh")
         .arg("-c")
         .arg(cmd)
@@ -6915,7 +6917,7 @@ fn run_session(farm: &Farm, action: SessionAction) -> Result<()> {
             let actor = me()?;
             let from = session_since(farm, &actor, since.as_deref())?;
             let saved = sessions::render_saved(&sessions::touched(farm.root(), &actor, from)?);
-            let person = std::process::Command::new("git")
+            let person = crate::git::command(crate::git::Env::Inherit)
                 .arg("-C")
                 .arg(farm.root())
                 .args(["config", "user.name"])

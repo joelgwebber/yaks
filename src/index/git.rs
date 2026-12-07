@@ -12,7 +12,6 @@
 use anyhow::{Result, bail};
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
-use std::process::Command;
 
 /// The trailer that marks a commit as mechanical (any value): defined where
 /// farm commits are written ([`crate::autocommit`]), so what is stamped and
@@ -61,14 +60,11 @@ pub struct Git {
 }
 
 fn run(root: &Path, args: &[&str]) -> Result<Vec<u8>> {
-    let out = Command::new("git")
+    let out = crate::git::command(crate::git::Env::NoRepoNoIndex)
         .arg("--no-optional-locks")
         .arg("-C")
         .arg(root)
         .args(args)
-        .env_remove("GIT_DIR")
-        .env_remove("GIT_WORK_TREE")
-        .env_remove("GIT_INDEX_FILE")
         .output()?;
     if !out.status.success() {
         bail!(

@@ -12,7 +12,6 @@
 use anyhow::{Context, Result, bail};
 use std::fs;
 use std::path::{Path, PathBuf};
-use std::process::Command;
 
 /// First comment line of the hook we write; a `pre-push` hook without it is
 /// someone else's and is never overwritten or removed.
@@ -45,12 +44,10 @@ exit 0
 "#;
 
 fn git(repo: &Path, args: &[&str]) -> Option<std::process::Output> {
-    Command::new("git")
+    crate::git::command(crate::git::Env::NoRepo)
         .arg("-C")
         .arg(repo)
         .args(args)
-        .env_remove("GIT_DIR")
-        .env_remove("GIT_WORK_TREE")
         .output()
         .ok()
 }
@@ -161,6 +158,7 @@ pub fn run(repo: &Path, off: bool) -> Result<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::process::Command;
     use std::sync::atomic::{AtomicUsize, Ordering};
 
     fn base() -> PathBuf {

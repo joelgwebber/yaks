@@ -1372,7 +1372,7 @@ pub(crate) fn commit_all(top: &Path, message: &str) -> Result<String> {
     // `--only` with the whole farm worktree: anything staged elsewhere in the
     // repository stays staged and out of this commit. (The refusal for a dirty
     // farm already makes the tree clean; this is the belt to that brace.)
-    let out = std::process::Command::new("git")
+    let out = crate::git::command(crate::git::Env::Inherit)
         .arg("-C")
         .arg(top)
         .args([
@@ -1416,7 +1416,7 @@ fn apply_source_renames(root: &Path, plan: &[(String, String)]) -> Result<()> {
 /// Whether git tracks anything under the farm at `root` (a farm branch).
 /// False for a farm outside git.
 fn tracked_by_git(root: &Path) -> bool {
-    std::process::Command::new("git")
+    crate::git::command(crate::git::Env::Inherit)
         .arg("-C")
         .arg(root)
         .args(["ls-files", "--", "."])

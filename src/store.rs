@@ -370,12 +370,10 @@ pub(crate) fn shared_farm_worktree(dir: &Path, branch: &str, home: &Path) -> Opt
 }
 
 fn git_line(dir: &Path, args: &[&str]) -> Option<String> {
-    std::process::Command::new("git")
+    crate::git::command(crate::git::Env::NoRepo)
         .arg("-C")
         .arg(dir)
         .args(args)
-        .env_remove("GIT_DIR")
-        .env_remove("GIT_WORK_TREE")
         .output()
         .ok()
         .filter(|o| o.status.success())

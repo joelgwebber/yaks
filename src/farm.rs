@@ -2023,12 +2023,10 @@ impl Farm {
     /// top-level, unless that is the farm's own worktree (a branch farm), which
     /// holds no code, or `cwd` is not in git at all.
     pub(crate) fn code_repo(&self, cwd: &Path) -> Option<PathBuf> {
-        let out = std::process::Command::new("git")
+        let out = crate::git::command(crate::git::Env::NoRepo)
             .arg("-C")
             .arg(cwd)
             .args(["rev-parse", "--show-toplevel"])
-            .env_remove("GIT_DIR")
-            .env_remove("GIT_WORK_TREE")
             .output()
             .ok()
             .filter(|o| o.status.success())?;
@@ -3710,13 +3708,11 @@ fn invalid_status_value(text: &str) -> Option<String> {
 
 /// `git log <args>` in `dir` as commits (full sha, short sha, subject).
 pub(crate) fn git_commits(dir: &Path, args: &[&str]) -> Result<Vec<CommitRef>> {
-    let out = std::process::Command::new("git")
+    let out = crate::git::command(crate::git::Env::NoRepo)
         .arg("-C")
         .arg(dir)
         .args(["log", COMMIT_FORMAT])
         .args(args)
-        .env_remove("GIT_DIR")
-        .env_remove("GIT_WORK_TREE")
         .output()
         .context("running git log")?;
     if !out.status.success() {
@@ -3748,12 +3744,10 @@ pub(crate) fn git_commit_ref(top: &Path, sha: &str) -> Option<CommitRef> {
     if sha.len() < 4 || !sha.chars().all(|c| c.is_ascii_hexdigit()) {
         return None;
     }
-    let out = std::process::Command::new("git")
+    let out = crate::git::command(crate::git::Env::NoRepo)
         .arg("-C")
         .arg(top)
         .args(["log", "-1", COMMIT_FORMAT, &format!("{sha}^{{commit}}")])
-        .env_remove("GIT_DIR")
-        .env_remove("GIT_WORK_TREE")
         .output()
         .ok()
         .filter(|o| o.status.success())?;

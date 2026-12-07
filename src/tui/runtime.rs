@@ -237,6 +237,7 @@ fn run_suspended(
     cmd: &source::ExternalCmd,
 ) -> Result<()> {
     restore(kitty)?;
+    #[allow(clippy::disallowed_methods)] // the user's external command
     let _ = std::process::Command::new(&cmd.program)
         .args(&cmd.args)
         .status();

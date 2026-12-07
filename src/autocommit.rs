@@ -25,7 +25,7 @@ use crate::changes;
 use anyhow::{Context, Result, bail};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
-use std::process::{Command, Output, Stdio};
+use std::process::{Output, Stdio};
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, Ordering};
 
@@ -125,9 +125,8 @@ pub struct Snapshot {
 }
 
 fn git_in(dir: &Path, args: &[&str], env: &[(&str, &str)]) -> Result<Output> {
-    let mut c = Command::new("git");
+    let mut c = crate::git::command(crate::git::Env::NoRepo);
     c.arg("-C").arg(dir).args(args).stdin(Stdio::null());
-    c.env_remove("GIT_DIR").env_remove("GIT_WORK_TREE");
     for (k, v) in env {
         c.env(k, v);
     }
