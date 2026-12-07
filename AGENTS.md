@@ -129,6 +129,24 @@ cargo build --release
 cargo test
 ```
 
+`.cargo/config.toml` turns `core.fsmonitor` off for every `git` the suite runs
+(yaks-798d: with it on, `git status` misses fresh writes under the parallel
+suite). `.github/workflows/ci.yml` runs `cargo fmt --check` and the suite on
+every push to `main` and every pull request.
+
+## Architecture boundaries
+
+The core is being layered (yaks-4df8; the plan is the farm dok
+`/doks/design/architecture-boundaries.md`). `tests/architecture.rs` is the
+ratchet: it places every top-level module in a layer (vocabulary, git, farm
+read, farm writes, the `Farm` handle, commands, frontends) and fails on an edge
+that points up, a `Command::new("git")` or a path into `.git/` outside the git
+module, a new process-wide `static` cache, a new `read_dir` walker, or the TUI
+reaching around `Farm`. Today's exceptions are its allowlists, with counts. A
+new module goes in `LAYERS`; a new exception is a decision, not a count bump:
+use the module that owns the thing instead. When you remove an exception,
+lower its count in the same change (the test fails until you do).
+
 ## Verifying changes
 
 Verify against the real artifact via the project's lever, not "tests pass"

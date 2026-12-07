@@ -1,0 +1,29 @@
+name: ci
+
+# The gate on every push to main and every pull request: the suite (which
+# includes the architecture ratchet, tests/architecture.rs) and formatting.
+# release.yml runs the same tests again before it builds a release.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo fmt --check
+      - run: cargo test --workspace --locked
