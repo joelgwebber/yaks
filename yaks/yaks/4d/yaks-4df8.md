@@ -1,0 +1,81 @@
+---
+id: yaks-4df8
+title: 'Architecture: enforce boundaries between the core, git, farm state and the TUI'
+status: hairy
+type: task
+priority: 1
+created: '2026-12-07T20:42:37Z'
+tags:
+- architecture
+- perf
+---
+
+Outside the TUI, the yaks core is one large crate with no enforced internal
+boundaries. The slow-write investigation (yaks-6959, yaks-169f) found a run of
+problems that share one cause: nothing stops a change from going around the code
+that holds an optimization or an invariant. This family fixes the structure
+first, and lets what we learned decide the structure. The optimization yaks in
+yaks-169f wait on it.
+
+## What the investigation showed (the evidence the design must answer)
+
+Measured, with notes in yaks-6959, yaks-15e4, yaks-1f9c and yaks-169f:
+
+1. **A boundary nobody owned.** The TUI's file watcher counted git's own writes
+   (`.git/index.lock`, fsmonitor cookies) as farm changes. Each reload ran
+   `git status`, which wrote them again: a self-sustaining reload loop that froze
+   the UI after a sync. Nothing says what counts as "the farm's content" as
+   opposed to the VCS's bookkeeping, so each walker answers for itself.
+2. **Global mutable state with ad-hoc invalidation.** `WORKTREE_FACTS`
+   (store.rs), the actor caches (actor.rs), `MECHANICAL`, `COALESCE`, `OURS`,
+   `LAST_ERROR` and the identity cache (autocommit.rs) are process-wide statics
+   under mutexes. Each has its own "forget" hook (`forget_worktree_facts`,
+   `forget_repo_actor`), and a cache added in one place is bypassed in another:
+   store.rs discovery skips the facts cache that `farm_git` uses.
+3. **The same question asked again and again.** One yak write is 26-30 `git`
+   spawns on a real farm; startup is ~27. Most repeat an answer that cannot
+   change (toplevel, git dir, branch, config).
+4. **O(farm) work per write.** The per-change commit runs `write-tree` over the
+   whole index (~170-270 ms on 1505 files), then the TUI reloads the whole farm
+   again. A write costs 1-3 s on a large farm.
+5. **No change-set concept.** Every writer ends in `reload()` or
+   `reload_preserving_selection()` (~26 call sites). The watcher knows which
+   paths moved and drops them. So a reload cannot be smaller than the farm.
+6. **Mixed concerns.** store.rs holds discovery, config, git calls, frontmatter
+   parsing and note formatting behind global functions.
+7. **A fast path that does not hold everywhere.** `farm_git` reads `.git/HEAD`
+   to avoid a spawn, but a reftable repo's `HEAD` is a placeholder
+   (`refs/heads/.invalid`), so it spawns `git symbolic-ref` on every call.
+   `init.defaultRefFormat = reftable` is set globally on Joel's machine, so a
+   fresh clone is reftable (`~/src/hearth` is; hearth-webber is `files`).
+8. **Possible shared-state test flakiness.** Two tests failed once under the
+   parallel suite and passed alone and serially; the cause is not established.
+
+## Goal
+
+The boundaries that keep optimizations and invariants true are enforced by the
+compiler or a test, not by convention. A future change should find the right
+door, because there is only one. Examples of the kind of rule we want (the plan
+decides which): only one module may run `git` or read `.git`; only the farm layer
+writes farm files; the TUI reaches the farm through a handle that owns its
+cached facts and their invalidation.
+
+## Not goals
+
+- No behaviour change, no on-disk format change, no new features in the
+  restructuring slices.
+- Not a rewrite. Slices land independently, each with the suite green.
+- The single self-contained binary stays (`cargo install --path .`, the npm
+  packages, the release workflow in RELEASING.md).
+
+## Gate
+
+The plan is sketched and reviewed before anyone changes code. The first child is
+the plan itself, a design dok under `doks/design/`. Implementation yaks are
+created from the reviewed plan, not before.
+
+## After this family
+
+yaks-1f9c (git spawns), yaks-768f (batch/async commits), yaks-5c55 (a Rust git
+reader) and yaks-15e4 (reload cost) are blocked by this family and are designed
+against whatever structure comes out of it.
