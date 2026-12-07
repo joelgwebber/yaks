@@ -1,7 +1,7 @@
 ---
 id: yaks-9fd2
 title: 'Arch slice 2: architecture ratchet test, clippy rule, and a CI workflow on push'
-status: hairy
+status: shaving
 type: task
 priority: 1
 created: '2026-12-07T21:34:37Z'
@@ -23,3 +23,9 @@ Do:
 Done when: green, and a deliberately added violation of each rule fails locally. Size: ~300 lines of test.
 
 Plan: [/doks/design/architecture-boundaries.md](/doks/design/architecture-boundaries.md#slices). Behaviour neutral: no on-disk format change, no new features. Lands alone with `cargo test` green.
+
+#### 2026-12-07T22:49:01Z
+
+*sched-1 · kind: move · from: hairy · to: shaving · thread: ksQQGVm3S6dXSyumUqQMqbMaoZLOAKWJZpIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: hairy -> shaving
