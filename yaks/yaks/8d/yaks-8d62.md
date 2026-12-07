@@ -1,7 +1,7 @@
 ---
 id: yaks-8d62
 title: 'Arch slice 4: git::Repo registry owns the checkout''s facts and their invalidation'
-status: shaving
+status: shorn
 type: task
 priority: 1
 created: '2026-12-07T21:34:39Z'
@@ -30,3 +30,15 @@ moved: hairy -> shaving
 *sched-1*
 
 Landed on main as 73c0aa4f (pushed). src/git/facts.rs is the one registry (6 statics gone, statics allowlist shrank accordingly; RefFormat::of and head_branch_from_file replace the two reftable detectors). Evidence: argv diff on scratch clones shows only the dropped duplicate 'config --get yaks.branch' (status, check, doctor, update; both ref formats); stdout of 7 read commands identical old vs new; full suite + clippy lint + fmt green. Deviations from the yak text, deliberately: ref format comes from the existing reftable/ dir rule (no extensions.refStorage read: that would be a config read per call); Farm does not yet hold a handle (the registry is reached by path; threading a handle through the write path belongs with slices 8-11); invalidation is facts::forget(Forget), VcsChange-driven invalidation comes with the ChangeSet (slice 8).
+
+#### 2026-12-07T23:20:13Z
+
+*sched-1 · kind: move · from: shaving · to: shorn · thread: ksQQGVm3S6dXSyumUqQMqbMaoZLOAKWJZpIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: shaving -> shorn
+
+#### 2026-12-07T23:20:13Z
+
+*sched-1 · kind: change · section: none*
+
+No user-facing change.
