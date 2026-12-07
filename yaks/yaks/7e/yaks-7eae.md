@@ -16,3 +16,9 @@ tags:
 *sched-1 · kind: move · from: hairy · to: shaving · thread: ksQQGVm3S6dXSyumUqQMqbMaoZLOAJY0UpIBxBCA0aLJyrhJPreUvVwLftHG*
 
 moved: hairy -> shaving
+
+#### 2026-12-07T04:02:42Z
+
+*sched-1*
+
+Done in the Delta worktree, branch yaks-6959-reload-fixes, commit bb573b07. reload_doks keeps the Doks list when a stat fingerprint (path, size, mtime) of doks/, <herd>/doks/, sources/ and sessions/ is unchanged. Test: no-change reload keeps the list; a new dok and an edited dok both show at the next reload. Full serial suite passes (1577). Not yet timed on hearth-webber; the profiling build is installed as yaks-profiling.
