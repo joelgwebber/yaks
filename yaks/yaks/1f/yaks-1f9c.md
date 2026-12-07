@@ -69,3 +69,16 @@ Refined measurement (scratch clone, TUI, reads only: no writes; the key script d
 - worktree_facts already caches top/git-dir/branch per root (WORKTREE_FACTS, store.rs); discovery in store.rs (lines ~127-442) bypasses it.
 
 Decision needed before code: cache discovery per process (no behaviour change, the simplest cut) vs leave discovery alone and only remove the write-path repeats (config actor x2, pending-op checks). Recommend the first, scoped to startup.
+
+#### 2026-12-07T20:30:47Z
+
+*sched-1*
+
+Phase timing of one CLI write on a scratch clone of the real farm (1505 tracked files, 14 packs, 1520 loose objects), total ~1.2 s, 29 spawns:
+- ~20 spawns at ~13 ms each (discovery, config, symbolic-ref, MERGE_HEAD, status, the commit plumbing): ~0.4 s.
+- Four whole-tree calls at 185-270 ms each: symbolic-ref after status (the gap is our code between spawns), show HEAD:<file> (+192), write-tree (+272), rev-parse <tree>^{tree} (+206).
+- Standalone: rev-parse 10 ms, show 10 ms, write-tree 170 ms, status 70 ms.
+
+So the cost is not the spawn count. The write rebuilds a whole-farm tree per commit: write-tree walks the full index (1505 files) and the packs, so cost is O(farm) per yak write. That is the core of the write-path question (yaks-768f, and the research side).
+
+Write-path ideas to keep on a yak (per Joel): build the commit from a tree we update incrementally (replace only the changed blob in the parent tree, no full write-tree), batch writes into one commit, and move the write-tree off the UI thread.
