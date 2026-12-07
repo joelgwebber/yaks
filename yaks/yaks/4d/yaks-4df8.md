@@ -85,3 +85,9 @@ against whatever structure comes out of it.
 *sched-1 · kind: move · from: hairy · to: shaving · thread: ksQQGVm3S6dXSyumUqQMqbMaoZLOAJY0UpIBxBCA0aLJyrhJPreUvVwLftHG*
 
 moved: hairy -> shaving
+
+#### 2026-12-07T21:06:19Z
+
+*sched-1*
+
+Design dok for review: [architecture-boundaries](/doks/design/architecture-boundaries.md) (from yaks-5edf). Decisions for Joel are at its top: crate split timing, a CI gate on push, churn policy, slices across releases, which optimization yaks unblock after which slice.
