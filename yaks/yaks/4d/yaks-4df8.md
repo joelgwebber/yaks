@@ -1,7 +1,7 @@
 ---
 id: yaks-4df8
 title: 'Architecture: enforce boundaries between the core, git, farm state and the TUI'
-status: hairy
+status: shaving
 type: task
 priority: 1
 created: '2026-12-07T20:42:37Z'
@@ -79,3 +79,9 @@ created from the reviewed plan, not before.
 yaks-1f9c (git spawns), yaks-768f (batch/async commits), yaks-5c55 (a Rust git
 reader) and yaks-15e4 (reload cost) are blocked by this family and are designed
 against whatever structure comes out of it.
+
+#### 2026-12-07T20:42:53Z
+
+*sched-1 · kind: move · from: hairy · to: shaving · thread: ksQQGVm3S6dXSyumUqQMqbMaoZLOAJY0UpIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: hairy -> shaving
