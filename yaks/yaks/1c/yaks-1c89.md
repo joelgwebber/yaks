@@ -1,7 +1,7 @@
 ---
 id: yaks-1c89
 title: 'Upkeep: session notes, session review and housekeeping (Hearth''s knowledge procedures in yaks)'
-status: shaving
+status: hairy
 type: feature
 priority: 2
 created: '2026-11-06T04:27:55Z'
@@ -179,3 +179,9 @@ Re-checked at landing with my build: unknown-tag warning on the real farm; dok s
 *herd-unify*
 
 Graduated from [yaks-44b3](/yaks/yaks/44/yaks-44b3.md) (knowledge layer, shipped in 0.0.30) to the top level by `herd-unify`, 2026-11-27: [yaks-44b3](/yaks/yaks/44/yaks-44b3.md) closes as the predecessor of the one document model ([yaks-7e32](/yaks/yaks/7e/yaks-7e32.md)). This work is independent of it.
+
+#### 2026-12-07T20:37:04Z
+
+*sched-1 · kind: move · from: shaving · to: hairy*
+
+moved: shaving -> hairy
