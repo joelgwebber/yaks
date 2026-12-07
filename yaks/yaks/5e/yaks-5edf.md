@@ -1,7 +1,7 @@
 ---
 id: yaks-5edf
 title: Sketch the architecture plan (design dok), then wait for review
-status: hairy
+status: shaving
 type: task
 priority: 1
 created: '2026-12-07T20:42:48Z'
@@ -34,3 +34,9 @@ The plan has to:
 - Cut the migration into slices that each land alone with the suite green, in
   order, with the first slice small.
 - List risks and open questions for Joel.
+
+#### 2026-12-07T20:43:08Z
+
+*sched-1 · kind: move · from: hairy · to: shaving · thread: ksQQGVm3S6dXSyumUqQMqbMaoZLOAJY0UpIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: hairy -> shaving
