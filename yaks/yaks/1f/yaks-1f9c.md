@@ -58,3 +58,14 @@ Design notes for the 'use git more efficiently' goal:
 - gix is a viable pure-Rust read path; libgit2 is the mature write-capable option. Filed as a research yak to decide, not to act.
 
 Plan: (1) cache per-process farm facts (no behaviour change, farm_git keeps re-reading HEAD on purpose), (2) re-measure CLI and TUI on the scratch clone, (3) research yak on a gix read path.
+
+#### 2026-12-07T20:16:29Z
+
+*sched-1*
+
+Refined measurement (scratch clone, TUI, reads only: no writes; the key script does not reach the write path):
+- 27 git spawns in a ~1.1 s session, almost all at startup (farm discovery: rev-parse toplevel/git-dir/common-dir, config yaks.herd/farm/branch/actor, symbolic-ref HEAD x7, MERGE_HEAD/CHERRY_PICK_HEAD, upstream).
+- The symbolic-ref x7 come from farm_git (store.rs) being called in a burst; they spawn only because the scratch clone's HEAD is the placeholder ref: refs/heads/.invalid. Real farm HEAD is a plain ref, so those do not spawn there. The scratch numbers overstate the real farm.
+- worktree_facts already caches top/git-dir/branch per root (WORKTREE_FACTS, store.rs); discovery in store.rs (lines ~127-442) bypasses it.
+
+Decision needed before code: cache discovery per process (no behaviour change, the simplest cut) vs leave discovery alone and only remove the write-path repeats (config actor x2, pending-op checks). Recommend the first, scoped to startup.
