@@ -1,0 +1,22 @@
+---
+id: yaks-d65a
+title: 'Arch slice 3: one git runner (src/git/), the 17 wrappers become thin calls'
+status: hairy
+type: task
+priority: 1
+created: '2026-12-07T21:34:38Z'
+parent: yaks-4df8
+depends_on:
+- yaks-9fd2
+tags:
+- architecture
+---
+
+Land `yaks-6959-reload-fixes` (yaks-6959, yaks-7eae) on main before this slice: it moves code the branch touches.
+
+Do: `src/git/` with `git::Runner`, the only `Command::new("git")`: per-call env policy made explicit (today 18 sites scrub nothing, 9 remove GIT_DIR+GIT_WORK_TREE, 7 also GIT_INDEX_FILE; keep each site's current policy, unifying is a later behaviour yak), one `YAKS_TRACE_GIT` spawn trace. The 17 private wrappers (Appendix B.1) call it. `gitrepo` and `hosting` move under `src/git/`, re-exported for one slice.
+
+Enforced after: the git-spawn allowlist is empty; clippy `#[allow]`s only on the runner and the 5 non-git spawns.
+Verify: argv and counts identical on scratch clones of hearth-webber in both ref formats (6/6/22 files, 6/6/29 reftable for list/show/update --note) and a headless TUI script. Never on hearth-webber itself. Size: ~25 files.
+
+Plan: [/doks/design/architecture-boundaries.md](/doks/design/architecture-boundaries.md#slices). Behaviour neutral: no on-disk format change, no new features. Lands alone with `cargo test` green.
