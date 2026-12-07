@@ -1,7 +1,7 @@
 ---
 id: yaks-798d
 title: 'Arch slice 1: hermetic git for the test suite (core.fsmonitor off)'
-status: shaving
+status: shorn
 type: task
 priority: 1
 created: '2026-12-07T21:34:35Z'
@@ -29,3 +29,15 @@ moved: hairy -> shaving
 *sched-1*
 
 Landed on main as 42f82144: .cargo/config.toml [env] GIT_CONFIG_COUNT=1 core.fsmonitor=false. Evidence: five full cargo test --workspace --locked runs in a row, all green (296-418 s each on a busy machine); before, four of four default runs failed 4-7 tests.
+
+#### 2026-12-07T22:48:58Z
+
+*sched-1 · kind: move · from: shaving · to: shorn · thread: ksQQGVm3S6dXSyumUqQMqbMaoZLOAKWJZpIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: shaving -> shorn
+
+#### 2026-12-07T22:48:58Z
+
+*sched-1 · kind: change · section: none*
+
+No user-facing change.
