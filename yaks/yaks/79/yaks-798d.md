@@ -23,3 +23,9 @@ Plan: [/doks/design/architecture-boundaries.md](/doks/design/architecture-bounda
 *sched-1 · kind: move · from: hairy · to: shaving · thread: ksQQGVm3S6dXSyumUqQMqbMaoZLOAKWJZpIBxBCA0aLJyrhJPreUvVwLftHG*
 
 moved: hairy -> shaving
+
+#### 2026-12-07T22:48:55Z
+
+*sched-1*
+
+Landed on main as 42f82144: .cargo/config.toml [env] GIT_CONFIG_COUNT=1 core.fsmonitor=false. Evidence: five full cargo test --workspace --locked runs in a row, all green (296-418 s each on a busy machine); before, four of four default runs failed 4-7 tests.
