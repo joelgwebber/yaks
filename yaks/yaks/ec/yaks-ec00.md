@@ -1,7 +1,7 @@
 ---
 id: yaks-ec00
 title: 'Research and plan: cloud runners always run a current yaks binary and current skills (one skills location, versions visible)'
-status: shaving
+status: hairy
 type: task
 priority: 3
 created: '2026-11-01T16:44:44Z'
@@ -145,3 +145,9 @@ Evidence from the research intake ([yaks-3610](/yaks/yaks/36/yaks-3610.md), 2026
 - A release build of that stale checkout (0.0.31) refused the farm as schema 8, with an upgrade message that did not say a checkout can be behind.
 
 So the failure was a checkout that nobody had pulled, which is the memcraft case in this yak's evidence again. Nothing new to build; it supports "versions visible" for the checkout as well as for installed skills.
+
+#### 2026-12-07T20:37:42Z
+
+*sched-1 · kind: move · from: shaving · to: hairy*
+
+moved: shaving -> hairy
