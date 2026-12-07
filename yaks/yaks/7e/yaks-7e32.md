@@ -1,7 +1,7 @@
 ---
 id: yaks-7e32
 title: 'One document model: yaks, doks, sessions and sources on one set of constructs'
-status: shaving
+status: hairy
 type: design
 priority: 2
 created: '2026-11-27T02:09:06Z'
@@ -131,3 +131,9 @@ Batch 5 landed (herd-unify): [yaks-f30c](/yaks/yaks/f3/yaks-f30c.md) `12917ed7`,
 *herd-unify*
 
 Batch 6 landed (herd-unify): [yaks-e052](/yaks/yaks/e0/yaks-e052.md) `b2b9c256`; installed. Batch 7: `schema11-1` [yaks-48b6](/yaks/yaks/48/yaks-48b6.md) (claude-opus-5-5, rehearsal on a clone only), `leak-1` [yaks-6d18](/yaks/yaks/6d/yaks-6d18.md) (claude-haiku-5-5). Then a yakherd design pass on yaks-6905/yaks-abdc for Joel.
+
+#### 2026-12-07T20:36:58Z
+
+*sched-1 · kind: move · from: shaving · to: hairy*
+
+moved: shaving -> hairy
