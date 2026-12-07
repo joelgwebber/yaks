@@ -9,3 +9,9 @@ parent: yaks-169f
 tags:
 - perf
 ---
+
+#### 2026-12-07T04:02:43Z
+
+*sched-1*
+
+Not started. Decided after the trace split: writes cost 0.7-1.0 s, almost all in autocommit::finish (git spawns), reloads 0.2-0.4 s. See yaks-169f.
