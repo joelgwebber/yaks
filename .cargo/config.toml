@@ -1,0 +1,15 @@
+# Every `git` the test suite runs (its own fixtures, and yaks' spawns under
+# test) sees `core.fsmonitor=false`, whatever the developer's global git
+# config says. With fsmonitor on, a `git status` right after a test writes a
+# file can miss the change under the parallel suite, and different tests
+# failed on every run (yaks-798d; measured in
+# /doks/design/architecture-boundaries.md, "Surprises").
+#
+# `[env]` applies to the processes Cargo runs (`cargo test`, `cargo run`),
+# never to the built binary, so an installed yaks still honours the user's
+# config. It does not override a `GIT_CONFIG_COUNT` already in the
+# environment: whoever sets their own keeps them.
+[env]
+GIT_CONFIG_COUNT = "1"
+GIT_CONFIG_KEY_0 = "core.fsmonitor"
+GIT_CONFIG_VALUE_0 = "false"
