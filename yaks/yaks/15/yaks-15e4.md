@@ -78,3 +78,9 @@ Trace ~/tmp/hearth-webber-fix.trace.gz (fix build, branch yaks-6959-reload-fixes
 - Each write is followed by a full reload (reload_preserving_selection, 0.46-0.56 s, dominated by reload_doks / read_entries re-reading every dok, source and session).
 - Inside a write: actor::git_config (git config read, 71 samples); autocommit::snapshot and autocommit::finish with changes::read_inner (git status, ~150 samples); store::lock.
 - The sync (fetch) at 5.4 s was 1.2 s but happens off the UI thread in the old design; it shows on the main thread only via git in sync::fetch, so check it.
+
+#### 2026-12-07T22:03:19Z
+
+*sched-1*
+
+Partial: 10a9cf0e (actor resolved once per process) landed on main. The rest waits for the architecture family yaks-4df8 (Joel: blocking wait-state).
