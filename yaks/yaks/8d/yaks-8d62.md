@@ -1,7 +1,7 @@
 ---
 id: yaks-8d62
 title: 'Arch slice 4: git::Repo registry owns the checkout''s facts and their invalidation'
-status: hairy
+status: shaving
 type: task
 priority: 1
 created: '2026-12-07T21:34:39Z'
@@ -18,3 +18,9 @@ Enforced after: six statics gone from the allowlist.
 Verify: argv equal except `config --get yaks.branch` 2 -> 1 per write. Size: ~400 lines across store, gitrepo, autocommit, actor, locate, changes, farm.
 
 Plan: [/doks/design/architecture-boundaries.md](/doks/design/architecture-boundaries.md#slices). Behaviour neutral: no on-disk format change, no new features. Lands alone with `cargo test` green.
+
+#### 2026-12-07T23:09:40Z
+
+*sched-1 · kind: move · from: hairy · to: shaving · thread: ksQQGVm3S6dXSyumUqQMqbMaoZLOAKWJZpIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: hairy -> shaving
