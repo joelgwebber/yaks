@@ -1,7 +1,7 @@
 ---
 id: yaks-169f
 title: 'Slow yak writes: skip doks reload, cut commit spawns, decide on batching'
-status: hairy
+status: shaving
 type: task
 priority: 1
 created: '2026-12-07T03:58:11Z'
@@ -19,3 +19,9 @@ doks re-read. See yaks-6959 for the trace history.
 - B: cut the git spawns per per-change commit, keeping it synchronous
 - C: batching or async commits: needs a durability decision before any code
 - D: incremental reload of changed yaks, only if the reload still matters after A
+
+#### 2026-12-07T03:58:19Z
+
+*sched-1 · kind: move · from: hairy · to: shaving · child: yaks-7eae · thread: ksQQGVm3S6dXSyumUqQMqbMaoZLOAJY0UpIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: hairy -> shaving
