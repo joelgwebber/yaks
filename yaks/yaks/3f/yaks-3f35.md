@@ -1,7 +1,7 @@
 ---
 id: yaks-3f35
 title: 'Feedback from the schism import: session notes, doks and imports'
-status: shaving
+status: hairy
 type: task
 priority: 2
 created: '2026-11-06T21:36:14Z'
@@ -62,3 +62,9 @@ Progress, 2026-11-06 (schism-feedback):
 - Waiting on Joel's answers: [yaks-3b52](/yaks/yaks/3b/yaks-3b52.md), [yaks-db66](/yaks/yaks/db/yaks-db66.md), [yaks-c316](/yaks/yaks/c3/yaks-c316.md).
 
 Order: 3fc6 and d11e first (small, both in `src/sessions.rs` and `yaks session note`), then 0fa7 (depends on d11e's rule that a backdated note never generates Saved), then the skill prose (5f70, a096, which cite the others).
+
+#### 2026-12-07T20:37:10Z
+
+*sched-1 · kind: move · from: shaving · to: hairy*
+
+moved: shaving -> hairy
