@@ -1,7 +1,7 @@
 ---
 id: yaks-798d
 title: 'Arch slice 1: hermetic git for the test suite (core.fsmonitor off)'
-status: hairy
+status: shaving
 type: task
 priority: 1
 created: '2026-12-07T21:34:35Z'
@@ -17,3 +17,9 @@ Do: add `.cargo/config.toml` `[env]` setting `GIT_CONFIG_COUNT=1`, `GIT_CONFIG_K
 Done when: five full `cargo test` runs in a row are green. Size: one file, ~10 lines.
 
 Plan: [/doks/design/architecture-boundaries.md](/doks/design/architecture-boundaries.md#slices). Behaviour neutral: no on-disk format change, no new features. Lands alone with `cargo test` green.
+
+#### 2026-12-07T22:03:31Z
+
+*sched-1 · kind: move · from: hairy · to: shaving · thread: ksQQGVm3S6dXSyumUqQMqbMaoZLOAKWJZpIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: hairy -> shaving
