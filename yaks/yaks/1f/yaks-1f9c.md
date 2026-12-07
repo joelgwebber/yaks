@@ -45,3 +45,16 @@ Incident: two GIT_TRACE probe writes (yaks update family-907c --note 'trace prob
 *sched-1*
 
 Resolved: after the sync, the probe commit a5905ac (note 'trace probe on real checkout') was reverted with yaks undo as 80f9d4a. The farm is clean and Joel's own commits were left as they were.
+
+#### 2026-12-07T20:16:06Z
+
+*sched-1*
+
+Measured the TUI path on a scratch clone (headless, 29 git spawns per session, no writes): rev-parse x9, symbolic-ref x7, config x5, status x4, log x2, rev-list x1, worktree x1. Almost all repeat the same question (farm discovery, branch, toplevel).
+
+Design notes for the 'use git more efficiently' goal:
+- Read-only queries (discovery, branch, config, modified times) are the bulk of spawns and the lowest-risk to move in-process or cache per process.
+- Writes (the per-change commit chain: read-tree, update-index, write-tree, commit-tree, update-ref) stay on git's own code path. Git's on-disk formats (objects, refs, index, config, lock protocol) are documented and stable, so a library is safe in principle; the risk is library bugs (e.g. gitoxide #2421: index write did not update the tree extension).
+- gix is a viable pure-Rust read path; libgit2 is the mature write-capable option. Filed as a research yak to decide, not to act.
+
+Plan: (1) cache per-process farm facts (no behaviour change, farm_git keeps re-reading HEAD on purpose), (2) re-measure CLI and TUI on the scratch clone, (3) research yak on a gix read path.
