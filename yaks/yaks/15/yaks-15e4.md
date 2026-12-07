@@ -6,6 +6,8 @@ type: bug
 priority: 1
 created: '2026-12-06T19:14:30Z'
 parent: yaks-169f
+depends_on:
+- yaks-4df8
 tags:
 - tui
 - perf
