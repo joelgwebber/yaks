@@ -1,7 +1,7 @@
 ---
 id: yaks-5edf
 title: Sketch the architecture plan (design dok), then wait for review
-status: shaving
+status: shorn
 type: task
 priority: 1
 created: '2026-12-07T20:42:48Z'
@@ -52,3 +52,15 @@ Plan drafted: [architecture-boundaries](/doks/design/architecture-boundaries.md)
 *sched-1*
 
 Reviewed by Joel 2026-12-07; plan accepted. Evidence: [the dok](/doks/design/architecture-boundaries.md) with decisions checked off under Open questions; the twelve slice yaks are listed on yaks-4df8.
+
+#### 2026-12-07T21:35:55Z
+
+*sched-1 · kind: move · from: shaving · to: shorn · thread: ksQQGVm3S6dXSyumUqQMqbMaoZLOAKWJZpIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: shaving -> shorn
+
+#### 2026-12-07T21:35:55Z
+
+*sched-1 · kind: change · section: none*
+
+No user-facing change.
