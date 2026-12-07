@@ -1,7 +1,7 @@
 ---
 id: yaks-7eae
 title: Skip the doks reload when no doks, source or session changed
-status: shaving
+status: shorn
 type: task
 priority: 1
 created: '2026-12-07T03:58:14Z'
@@ -28,3 +28,15 @@ Done in the Delta worktree, branch yaks-6959-reload-fixes, commit bb573b07. relo
 *sched-1*
 
 Landed on main as 5548e687: reload_doks re-reads documents only when the doks/sources/sessions stat fingerprint changes. Gate as yaks-6959.
+
+#### 2026-12-07T22:03:18Z
+
+*sched-1 · kind: move · from: shaving · to: shorn · thread: ksQQGVm3S6dXSyumUqQMqbMaoZLOAKWJZpIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: shaving -> shorn
+
+#### 2026-12-07T22:03:18Z
+
+*sched-1 · kind: change*
+
+A yak write in the TUI no longer re-reads every dok, source and session note.
