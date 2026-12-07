@@ -81,6 +81,9 @@ pub(crate) struct DoksTab {
     pub entries: Option<Vec<DoksEntry>>,
     /// The read failed: why.
     pub error: Option<String>,
+    /// The [`doks_stamp`] of the files `entries` was read from: a reload with
+    /// the same stamp keeps them.
+    pub stamp: Option<Vec<(PathBuf, u64, Option<std::time::SystemTime>)>>,
 }
 
 /// Every dok, source and session note of the farm at `root`, in that order,
@@ -121,17 +124,61 @@ pub(crate) fn read_entries(root: &Path) -> Result<Vec<DoksEntry>> {
     Ok(out)
 }
 
+/// A fingerprint of every file the Doks list is read from: the doks, sources
+/// and sessions trees, each file's path, size and mtime. A stat walk, about a
+/// sixth of a re-read on a farm of a thousand documents (yaks-15e4), so a
+/// reload that changed no document (a yak write) can skip the re-read.
+fn doks_stamp(root: &Path) -> Vec<(PathBuf, u64, Option<std::time::SystemTime>)> {
+    let mut out = Vec::new();
+    let mut stack: Vec<PathBuf> = vec![
+        root.join("doks"),
+        root.join(sources::SOURCES_DIR),
+        root.join(sessions::DIR),
+    ];
+    // Each herd's own `doks/` (a herd is a top-level directory).
+    if let Ok(rd) = std::fs::read_dir(root) {
+        for e in rd.flatten() {
+            let name = e.file_name();
+            if e.path().is_dir() && !name.to_string_lossy().starts_with('.') {
+                stack.push(e.path().join("doks"));
+            }
+        }
+    }
+    while let Some(dir) = stack.pop() {
+        let Ok(rd) = std::fs::read_dir(&dir) else {
+            continue;
+        };
+        for e in rd.flatten() {
+            let path = e.path();
+            let Ok(meta) = e.metadata() else { continue };
+            if meta.is_dir() {
+                stack.push(path);
+            } else {
+                out.push((path, meta.len(), meta.modified().ok()));
+            }
+        }
+    }
+    out.sort();
+    out
+}
+
 impl App {
     /// Re-read the farm's doks, sources and session notes (a no-op without a
-    /// farm), keeping
-    /// the cursor on the same path.
+    /// farm), keeping the cursor on the same path. A reload that changed none of
+    /// those files (a yak write) keeps the list it has ([`doks_stamp`]).
     pub(crate) fn reload_doks(&mut self) {
         let Some(root) = self.farm.as_ref().map(|f| f.root().to_path_buf()) else {
             return;
         };
-        match read_entries(&root) {
-            Ok(e) => self.set_doks_entries(e),
-            Err(e) => self.doks.error = Some(format!("{e:#}")),
+        let stamp = doks_stamp(&root);
+        if self.doks.stamp.as_ref() != Some(&stamp) || self.doks.entries.is_none() {
+            match read_entries(&root) {
+                Ok(e) => {
+                    self.set_doks_entries(e);
+                    self.doks.stamp = Some(stamp);
+                }
+                Err(e) => self.doks.error = Some(format!("{e:#}")),
+            }
         }
         // Every reload of the farm is a change to the index too.
         self.request_index_refresh();
@@ -406,6 +453,47 @@ mod tests {
             .unwrap();
         app.set_view(i);
         (proj, app)
+    }
+
+    /// A reload re-reads the doks only when a document changed (yaks-15e4):
+    /// a yak write keeps the list, while a new or edited dok shows at once.
+    #[test]
+    fn a_reload_rereads_the_doks_only_when_a_document_changed() {
+        let (proj, mut app) = on_doks();
+        let root = app.farm.as_ref().unwrap().root().to_path_buf();
+        app.reload_doks();
+        let before = doc_rows(&app).len();
+        assert!(before > 0);
+        assert!(app.doks.stamp.is_some(), "the read records its stamp");
+
+        // Nothing changed: the same list, and the same stamp.
+        let stamp = app.doks.stamp.clone();
+        app.reload_doks();
+        assert_eq!(app.doks.stamp, stamp, "no document changed");
+        assert_eq!(doc_rows(&app).len(), before);
+
+        // A new dok: the list grows.
+        std::fs::create_dir_all(root.join("doks/new")).unwrap();
+        std::fs::write(
+            root.join("doks/new/fresh.md"),
+            "---\ntype: topic\ntitle: Fresh dok\n---\n\nBody.\n",
+        )
+        .unwrap();
+        app.reload_doks();
+        assert_eq!(doc_rows(&app).len(), before + 1, "a new dok shows");
+
+        // An edit to a dok: its new title shows.
+        std::fs::write(
+            root.join("doks/new/fresh.md"),
+            "---\ntype: topic\ntitle: Retitled dok\n---\n\nBody.\n",
+        )
+        .unwrap();
+        app.reload_doks();
+        assert!(
+            doc_rows(&app).iter().any(|e| e.title == "Retitled dok"),
+            "an edited dok shows its new title"
+        );
+        let _ = std::fs::remove_dir_all(proj);
     }
 
     #[test]
