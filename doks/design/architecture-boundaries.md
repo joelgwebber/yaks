@@ -426,13 +426,13 @@ Appendix B.1's 6 / 6 / 22 (files) and 6 / 6 / 29 (reftable).
 
 ## Open questions
 
-- [ ] Crate split: (a) now, (b) after slice 11, (c) never. Recommend (b). **Joel**
-- [ ] Add `ci.yml` on push/PR with tests, fmt and the clippy rule? Recommend yes. **Joel**
-- [ ] Churn: re-exports for one slice, one restructuring branch at a time? Recommend yes. **Joel**
-- [ ] Slices may span releases? Recommend yes. **Joel**
-- [ ] Unblock optimization yaks per slice (1f9c after 4, 15e4/7eae after 8, 768f/5c55 after 10)? Recommend yes. **Joel**
-- [ ] Slice 1 scope: fsmonitor off only, or a full `GIT_CONFIG_GLOBAL` fixture? Recommend fsmonitor off now (measured), full isolation later.
-- [ ] Can fsmonitor make the per-change commit miss a path in a real farm? Worth its own investigation yak (not filed: the gate).
+- [x] Crate split: (a) now, (b) after slice 11, (c) never. **Joel (2026-12-07): (b)**, layer in place first; slice 12 (yaks-6b85) is the go/no-go.
+- [x] Add `ci.yml` on push/PR with tests, fmt and the clippy rule? **Joel: yes** (in slice 2, yaks-9fd2).
+- [x] Churn: re-exports for one slice, one restructuring branch at a time? **Joel: yes**, agent's judgement on the details.
+- [x] Slices may span releases? **Joel: yes.**
+- [x] Unblock optimization yaks per slice? **Joel: no.** The restructure is a blocking wait-state: the optimization yaks (yaks-169f's family) stay blocked on yaks-4df8 until the architecture is done, then the parent wakes for them.
+- [x] Slice 1 scope: fsmonitor off only now (measured), full isolation later (yaks-798d).
+- [ ] Can fsmonitor make the per-change commit miss a path in a real farm? Not filed (Joel: keep the family simple); an earlier fsmonitor flake is yaks-9b9f.
 - [ ] Unify the walkers' skip rules (watcher counts `.lock`; `archive` walks dot dirs)? Each a small behaviour yak after slice 7.
 
 ## Appendix A: module graph
