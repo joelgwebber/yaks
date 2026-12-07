@@ -46,3 +46,9 @@ moved: hairy -> shaving
 *sched-1*
 
 Plan drafted: [architecture-boundaries](/doks/design/architecture-boundaries.md). Waiting for Joel's review; no code changed, no implementation yaks filed, left shaving. Proposal: layer in one crate (L0 vocabulary, L1 git, L2 farm read, L3 farm tx + index, L4 the Farm handle, L5 commands, L6 frontends), enforced by a ratchet architecture test in cargo test plus a clippy disallowed_methods rule, in twelve slices; the yaks-core/yaks crate split is slice 12 and Joel's go/no-go. Measured: 40-module cycle but only 18 of 423 edges point up; 34 production git spawn sites in 24 files with three env policies; a write is 22 spawns on a files repo, 29 on reftable. Lesson 8 looks like core.fsmonitor=true in the global git config, not shared statics: 4-7 unit-test failures in each of 4 default runs, 0 in 2 runs with fsmonitor off.
+
+#### 2026-12-07T21:35:54Z
+
+*sched-1*
+
+Reviewed by Joel 2026-12-07; plan accepted. Evidence: [the dok](/doks/design/architecture-boundaries.md) with decisions checked off under Open questions; the twelve slice yaks are listed on yaks-4df8.
