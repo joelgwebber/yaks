@@ -91,3 +91,9 @@ moved: hairy -> shaving
 *sched-1*
 
 Design dok for review: [architecture-boundaries](/doks/design/architecture-boundaries.md) (from yaks-5edf). Decisions for Joel are at its top: crate split timing, a CI gate on push, churn policy, slices across releases, which optimization yaks unblock after which slice.
+
+#### 2026-12-07T21:35:48Z
+
+*sched-1*
+
+Plan reviewed and accepted by Joel (2026-12-07), decisions recorded in [the dok](/doks/design/architecture-boundaries.md#open-questions): layer in place in one crate first, crate split is a go/no-go at the end (yaks-6b85); add ci.yml on push/PR in slice 2; re-exports for one slice, one restructuring branch at a time; slices may span releases; the restructure is a blocking wait-state: the optimization yaks stay blocked on this family until it is done. Slices filed in order, each depending on the previous: yaks-798d (1, hermetic git for tests), yaks-9fd2 (2, ratchet test + clippy + CI), yaks-d65a (3, git runner; land yaks-6959-reload-fixes first), yaks-8d62 (4, git::Repo registry), yaks-f734 (5, split store.rs), yaks-a19a (6, DAG), yaks-158b (7, farm content), yaks-c3f9 (8, ChangeSet), yaks-304e (9, write policy), yaks-6a75 (10, git facade), yaks-6115 (11, TUI through Farm), yaks-6b85 (12, crate decision).
