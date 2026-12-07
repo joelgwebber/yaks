@@ -26,3 +26,9 @@ Plan: [/doks/design/architecture-boundaries.md](/doks/design/architecture-bounda
 *sched-1 · kind: move · from: hairy · to: shaving · thread: ksQQGVm3S6dXSyumUqQMqbMaoZLOAKWJZpIBxBCA0aLJyrhJPreUvVwLftHG*
 
 moved: hairy -> shaving
+
+#### 2026-12-07T23:09:37Z
+
+*sched-1*
+
+Landed on main as d7d75283. src/git/mod.rs: crate::git::command(Env::{Inherit,NoRepo,NoRepoNoIndex}); all 34 sites use it with their previous policy (20/8/6); clippy.toml disallows Command::new elsewhere, 5 reviewed allows; CI runs the lint. Evidence: GIT_TRACE argv identical old vs new for 9 commands on scratch clones of hearth-webber in files and reftable formats; cargo test --workspace --locked green; clippy lint clean. Not done here (deliberately): moving gitrepo/hosting under src/git/ (slice 4 reshapes gitrepo anyway) and a YAKS_TRACE_GIT counter (GIT_TRACE serves; the typed API of slice 10 is where a counter fits).
