@@ -147,13 +147,12 @@ const GIT_SPAWNS: &[(&str, usize)] = &[];
 /// Literals naming paths into git's own files (`".git"`, `join("HEAD")`,
 /// `reftable`, `commondir`, `packed-refs`) outside `src/git/` (slices 3-4).
 const GIT_INTERNALS: &[(&str, usize)] = &[
-    ("changes.rs", 2),
     ("entries.rs", 3),
     ("gitrepo.rs", 1),
     ("preflight.rs", 1),
     ("skills.rs", 2),
     ("sources.rs", 1),
-    ("store.rs", 3),
+    ("store.rs", 2),
     ("tui/runtime.rs", 1),
 ];
 
@@ -161,17 +160,15 @@ const GIT_INTERNALS: &[(&str, usize)] = &[
 /// atomics, `thread_local!`). The ones that cache git facts or carry write
 /// policy go in slices 4 and 9; the rest are listed with their reason.
 const STATICS: &[(&str, usize)] = &[
-    ("actor.rs", 5), // --as name, warn-once flags; REPO_ACTOR, GIT_USER (git facts: slice 4)
-    ("autocommit.rs", 5), // MECHANICAL, COALESCE, LAST_ERROR, OURS (write policy: slice 9); identity KNOWN (slice 4)
-    ("clipboard.rs", 1),  // the system clipboard handle
-    ("entries.rs", 1),    // archive index cache, keyed by (path, mtime, size)
-    ("gitrepo.rs", 1),    // common-dir KNOWN (git fact: slice 4)
-    ("lens.rs", 1),       // warn-once set
-    ("locate.rs", 1),     // code-repo KNOWN (git fact: slice 4)
+    ("actor.rs", 3),       // --as name, warn-once flags
+    ("autocommit.rs", 4),  // MECHANICAL, COALESCE, LAST_ERROR, OURS (write policy: slice 9)
+    ("clipboard.rs", 1),   // the system clipboard handle
+    ("entries.rs", 1),     // archive index cache, keyed by (path, mtime, size)
+    ("git/facts.rs", 1),   // the one registry of git facts (slice 4)
+    ("lens.rs", 1),        // warn-once set
     ("mergedriver.rs", 1), // temp-file counter
-    ("query.rs", 2),      // empty defaults
-    ("store.rs", 1),      // WORKTREE_FACTS (git facts: slice 4)
-    ("tui/detail.rs", 2), // image dimensions, thread_local (UI thread)
+    ("query.rs", 2),       // empty defaults
+    ("tui/detail.rs", 2),  // image dimensions, thread_local (UI thread)
 ];
 
 /// `read_dir(` call sites. Walks over the farm's content move to

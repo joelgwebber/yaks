@@ -495,20 +495,13 @@ impl Space {
     /// The code checkout's host repository, asked of git once per checkout
     /// per process (a render reads many links).
     fn code_repo(&self) -> Option<hosting::Repo> {
-        static KNOWN: std::sync::Mutex<
-            Option<std::collections::HashMap<PathBuf, Option<hosting::Repo>>>,
-        > = std::sync::Mutex::new(None);
         let code = self.code.as_ref()?;
-        let mut guard = KNOWN.lock().ok()?;
-        let map = guard.get_or_insert_with(Default::default);
-        map.entry(code.clone())
-            .or_insert_with(|| {
-                let branch = gitrepo::current_branch(code);
-                gitrepo::hosting_repo(code, branch.as_deref())
-                    .ok()
-                    .map(|(_, r)| r)
-            })
-            .clone()
+        crate::git::facts::hosting(code, || {
+            let branch = gitrepo::current_branch(code);
+            gitrepo::hosting_repo(code, branch.as_deref())
+                .ok()
+                .map(|(_, r)| r)
+        })
     }
 
     /// The link a place came from (what [`links::peek`] reads).

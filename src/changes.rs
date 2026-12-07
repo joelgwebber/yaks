@@ -230,16 +230,6 @@ pub fn outside(root: &Path) -> Result<Vec<String>> {
 
 /// A merge or cherry-pick in progress: `(the ref git sets, what it is)`. Git
 /// refuses a partial commit during one, which `yaks commit` relies on.
-/// Whether the repository whose (worktree) git dir is `git_dir` keeps its
-/// refs in a reftable: its common dir holds `reftable/` (a linked
-/// worktree's `commondir` file names the common dir).
-fn uses_reftable(git_dir: &Path) -> bool {
-    let common = std::fs::read_to_string(git_dir.join("commondir"))
-        .map(|c| git_dir.join(c.trim()))
-        .unwrap_or_else(|_| git_dir.to_path_buf());
-    common.join("reftable").is_dir()
-}
-
 pub fn pending_operation(root: &Path) -> Result<Option<(&'static str, &'static str)>> {
     // The ref git sets is a file in the worktree's own git dir with the
     // `files` ref format: look there when the farm is a farm branch (no git
@@ -249,7 +239,12 @@ pub fn pending_operation(root: &Path) -> Result<Option<(&'static str, &'static s
     let farm = crate::store::farm_git(root);
     for (head, what) in [("MERGE_HEAD", "merge"), ("CHERRY_PICK_HEAD", "cherry-pick")] {
         let set = match &farm {
-            Some(f) if !uses_reftable(&f.git_dir) => f.git_dir.join(head).is_file(),
+            Some(f)
+                if crate::git::facts::RefFormat::of(&f.git_dir)
+                    == crate::git::facts::RefFormat::Files =>
+            {
+                f.git_dir.join(head).is_file()
+            }
             _ => git(root, &["rev-parse", "-q", "--verify", head])?
                 .status
                 .success(),

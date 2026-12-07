@@ -384,8 +384,14 @@ fn git_line(dir: &Path, args: &[&str]) -> Option<String> {
 /// The farm branch name configured for the repository containing `dir`
 /// (`git config yaks.branch`, read in the host repository so a Delta clone
 /// sees its human's setting), else [`FARM_BRANCH`].
+///
+/// Always asks git; the answer is also recorded as `dir`'s
+/// [`Fact::ConfiguredBranch`](crate::git::facts::Fact), so the farm's git
+/// facts ([`farm_git`]) need not ask again.
 pub fn configured_farm_branch(dir: &Path) -> String {
-    repo_config(dir, "yaks.branch").unwrap_or_else(|| FARM_BRANCH.to_string())
+    let b = repo_config(dir, "yaks.branch").unwrap_or_else(|| FARM_BRANCH.to_string());
+    crate::git::facts::remember_text(crate::git::facts::Fact::ConfiguredBranch, dir, &b);
+    b
 }
 
 /// The farm root ([`farm_root_in`]) of the worktree of the repository
@@ -488,65 +494,32 @@ impl FarmGit {
 
 /// The facts git gives about a worktree that never change under a running
 /// process: its top level, its git dir and the configured farm branch. Found
-/// once per root (three git calls) and kept, so a TUI save does not ask again
-/// on every reload and write. Only a positive answer is kept. `HEAD` is not:
-/// [`farm_git`] reads it from the file each time.
-struct WorktreeFacts {
-    top: PathBuf,
-    git_dir: PathBuf,
-    configured: String,
-}
-
-static WORKTREE_FACTS: std::sync::Mutex<Option<std::collections::HashMap<PathBuf, WorktreeFacts>>> =
-    std::sync::Mutex::new(None);
-
-/// Forget what [`farm_git`] kept: for a test that changes `yaks.branch`
-/// under a running process.
-#[cfg(test)]
-pub(crate) fn forget_worktree_facts() {
-    if let Ok(mut m) = WORKTREE_FACTS.lock() {
-        *m = None;
-    }
-}
-
+/// once per root and kept in the one registry of git facts
+/// ([`crate::git::facts`]), so a TUI save does not ask again on every reload
+/// and write; discovery's own read of the configured branch is reused. Only a
+/// positive answer is kept. `HEAD` is not: [`farm_git`] reads it each time.
 fn worktree_facts(dir: &Path) -> Option<(PathBuf, PathBuf, String)> {
-    if let Some(f) = WORKTREE_FACTS
-        .lock()
-        .ok()?
-        .as_ref()
-        .and_then(|m| m.get(dir))
-    {
-        return Some((f.top.clone(), f.git_dir.clone(), f.configured.clone()));
-    }
+    use crate::git::facts::{self, Fact};
     // One call for both paths, absolute whatever the cwd, so a linked
     // worktree's `.git` file needs no reading.
-    let out = git_line(
-        dir,
-        &[
-            "rev-parse",
-            "--path-format=absolute",
-            "--show-toplevel",
-            "--git-dir",
-        ],
-    )?;
+    let out = facts::text(Fact::TopAndGitDir, dir, || {
+        git_line(
+            dir,
+            &[
+                "rev-parse",
+                "--path-format=absolute",
+                "--show-toplevel",
+                "--git-dir",
+            ],
+        )
+    })?;
     let mut lines = out.lines();
     let top = PathBuf::from(lines.next()?);
     let git_dir = PathBuf::from(lines.next()?);
-    let configured = configured_farm_branch(dir);
-    let facts = (top.clone(), git_dir.clone(), configured.clone());
-    WORKTREE_FACTS
-        .lock()
-        .ok()?
-        .get_or_insert_with(Default::default)
-        .insert(
-            dir.to_path_buf(),
-            WorktreeFacts {
-                top,
-                git_dir,
-                configured,
-            },
-        );
-    Some(facts)
+    let configured = facts::text(Fact::ConfiguredBranch, dir, || {
+        Some(configured_farm_branch(dir))
+    })?;
+    Some((top, git_dir, configured))
 }
 
 /// The farm branch `root` is a dedicated worktree of ([`farm_branch`]) with
@@ -557,13 +530,9 @@ pub(crate) fn farm_git(root: &Path) -> Option<FarmGit> {
     // Git runs in the farm root itself: its top level is the root (the root
     // layout) or the root's parent (the `.yaks/` layout).
     let (top, git_dir, configured) = worktree_facts(root)?;
-    // A `HEAD` file that is not a plain branch ref (a detached HEAD; the
-    // reftable format's placeholder) is for git to say.
-    let branch = match fs::read_to_string(git_dir.join("HEAD"))
-        .ok()
-        .and_then(|h| h.trim().strip_prefix("ref: refs/heads/").map(String::from))
-        .filter(|b| b != ".invalid")
-    {
+    // A `HEAD` that is not a plain branch ref in a file (a detached HEAD; a
+    // reftable repository) is for git to say.
+    let branch = match crate::git::facts::head_branch_from_file(&git_dir) {
         Some(b) => b,
         None => git_line(root, &["symbolic-ref", "--short", "-q", "HEAD"])?,
     };
@@ -4266,8 +4235,8 @@ mod discover_tests {
         // A configured name wins over the default.
         git(&code, &["branch", "-q", "-m", "yaks", "yaks/team-a"]);
         git(&code, &["config", "yaks.branch", "yaks/team-a"]);
-        // The configured name is read once per process (`farm_git`).
-        forget_worktree_facts();
+        // The configured name is kept for the process (`farm_git`).
+        crate::git::facts::forget(crate::git::facts::Forget::All);
         assert_eq!(canon(&discover_with(&code, None).unwrap().root), farm);
         assert_eq!(farm_branch(&farm).as_deref(), Some("yaks/team-a"));
         let _ = fs::remove_dir_all(&base);

@@ -379,22 +379,15 @@ pub(crate) fn hosting_repo(
 /// Asked once per checkout per process: discovery and the farm's git facts
 /// ask it from several places, and a checkout's common dir does not move.
 pub(crate) fn common_dir(checkout: &Path) -> Option<PathBuf> {
-    static KNOWN: std::sync::Mutex<Option<std::collections::HashMap<PathBuf, PathBuf>>> =
-        std::sync::Mutex::new(None);
-    if let Some(d) = KNOWN
-        .lock()
-        .ok()
-        .and_then(|k| k.as_ref().and_then(|m| m.get(checkout).cloned()))
-    {
-        return Some(d);
-    }
-    let d = PathBuf::from(git(checkout, &["rev-parse", "--git-common-dir"]).ok()?);
-    let d = canonical(&if d.is_absolute() { d } else { checkout.join(d) });
-    if let Ok(mut k) = KNOWN.lock() {
-        k.get_or_insert_with(Default::default)
-            .insert(checkout.to_path_buf(), d.clone());
-    }
-    Some(d)
+    use crate::git::facts::{self, Fact};
+    facts::path(Fact::CommonDir, checkout, || {
+        let d = PathBuf::from(git(checkout, &["rev-parse", "--git-common-dir"]).ok()?);
+        Some(canonical(&if d.is_absolute() {
+            d
+        } else {
+            checkout.join(d)
+        }))
+    })
 }
 
 /// The first line of `<common>/objects/info/alternates`: the object store a

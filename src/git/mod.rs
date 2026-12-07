@@ -12,6 +12,8 @@
 //! design puts behind this module come in later slices; today callers still
 //! pass their own arguments.
 
+pub(crate) mod facts;
+
 use std::process::Command;
 
 /// What a `git` process inherits from this process's git environment.

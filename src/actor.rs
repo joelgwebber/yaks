@@ -8,7 +8,6 @@
 //! then the git `user.name` (free attribution for interactive human use).
 //! `None` writes a bare, unattributed note. Attribution, never ownership.
 
-use std::sync::Mutex;
 use std::sync::OnceLock;
 use std::sync::atomic::{AtomicBool, Ordering};
 
@@ -190,37 +189,23 @@ pub fn resolve_detail(explicit: Option<&str>) -> Option<(String, Source)> {
 /// TUI save resolves it on every write (yaks-15e4, a `git config` each time).
 /// The environment and the explicit name are still read live, as before.
 fn repo_actor() -> Option<String> {
-    cached(&REPO_ACTOR, || git_config(&["config", "--get", CONFIG_KEY]))
+    use crate::git::facts::{self, ProcessFact};
+    facts::process(ProcessFact::RepoActor, || {
+        git_config(&["config", "--get", CONFIG_KEY])
+    })
 }
 
 fn git_user_name() -> Option<String> {
-    cached(&GIT_USER, || git_config(&["config", "user.name"]))
-}
-
-static REPO_ACTOR: Mutex<Option<Option<String>>> = Mutex::new(None);
-static GIT_USER: Mutex<Option<Option<String>>> = Mutex::new(None);
-
-fn cached(
-    slot: &Mutex<Option<Option<String>>>,
-    read: impl FnOnce() -> Option<String>,
-) -> Option<String> {
-    if let Ok(g) = slot.lock()
-        && let Some(v) = g.as_ref()
-    {
-        return v.clone();
-    }
-    let v = read();
-    if let Ok(mut g) = slot.lock() {
-        *g = Some(v.clone());
-    }
-    v
+    use crate::git::facts::{self, ProcessFact};
+    facts::process(ProcessFact::GitUser, || {
+        git_config(&["config", "user.name"])
+    })
 }
 
 /// Drop the cached checkout actor, so the next resolve reads the config again.
 fn forget_repo_actor() {
-    if let Ok(mut g) = REPO_ACTOR.lock() {
-        *g = None;
-    }
+    use crate::git::facts::{self, Forget, ProcessFact};
+    facts::forget(Forget::Process(ProcessFact::RepoActor));
 }
 
 /// Precedence core, decoupled from the environment and git for testability.

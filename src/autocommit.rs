@@ -208,22 +208,11 @@ fn head(top: &Path) -> Option<String> {
 /// repository per process: a TUI save commits again and again, and nobody
 /// configures a git identity under it.
 fn has_identity(top: &Path) -> bool {
-    static KNOWN: Mutex<Option<BTreeMap<PathBuf, bool>>> = Mutex::new(None);
-    if let Some(known) = KNOWN
-        .lock()
-        .ok()
-        .and_then(|k| k.as_ref().and_then(|m| m.get(top).copied()))
-    {
-        return known;
-    }
-    let has = git_in(top, &["var", "GIT_COMMITTER_IDENT"], &[])
-        .map(|o| o.status.success())
-        .unwrap_or(false);
-    if let Ok(mut k) = KNOWN.lock() {
-        k.get_or_insert_with(Default::default)
-            .insert(top.to_path_buf(), has);
-    }
-    has
+    crate::git::facts::flag(crate::git::facts::Fact::HasIdentity, top, || {
+        git_in(top, &["var", "GIT_COMMITTER_IDENT"], &[])
+            .map(|o| o.status.success())
+            .unwrap_or(false)
+    })
 }
 
 /// Who commits: the repository's git identity, else the actor (an address
