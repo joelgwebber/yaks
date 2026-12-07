@@ -1,0 +1,21 @@
+---
+id: yaks-304e
+title: 'Arch slice 9: write policy off process-wide statics (MECHANICAL, COALESCE, OURS, LAST_ERROR)'
+status: hairy
+type: task
+priority: 1
+created: '2026-12-07T21:34:45Z'
+parent: yaks-4df8
+depends_on:
+- yaks-c3f9
+tags:
+- architecture
+---
+
+Do: the write policy moves onto `Farm` and its transaction: `farm.mechanical(why)` scopes a handle, coalescing is chosen when the TUI opens its `Farm`, the last commit made is the handle's, and a commit failure is returned in the write's result. The TUI's background sync opens its own `Farm`.
+
+The one behaviour difference, a fix to name in the commit: today `MECHANICAL` is process-wide, so sync's id-clash repair on the TUI's background thread can stamp a concurrent UI write `Mechanical:` (latent, not observed).
+
+Enforced after: statics allowlist holds only the listed non-facts. Size: ~300 lines (autocommit, commit, farm, sync, migrate, main, TUI runtime).
+
+Plan: [/doks/design/architecture-boundaries.md](/doks/design/architecture-boundaries.md#slices). Behaviour neutral: no on-disk format change, no new features. Lands alone with `cargo test` green.
