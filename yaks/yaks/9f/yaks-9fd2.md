@@ -1,7 +1,7 @@
 ---
 id: yaks-9fd2
 title: 'Arch slice 2: architecture ratchet test, clippy rule, and a CI workflow on push'
-status: shaving
+status: shorn
 type: task
 priority: 1
 created: '2026-12-07T21:34:37Z'
@@ -35,3 +35,15 @@ moved: hairy -> shaving
 *sched-1*
 
 Landed on main as a6a27b1b, pushed to origin; CI run 47939319372 green on Linux (fmt + full suite, 2m50s). tests/architecture.rs: 7 rules, allowlists from today's code (18 upward edges, 34 git spawns, 11 files with statics, 21 with read_dir, 5 TUI files reaching around Farm); each rule seen failing on a deliberate violation in model.rs, and cfg(test) code ignored. The clippy rule moved to slice 3 (it needs 5 allows there instead of 39).
+
+#### 2026-12-07T23:09:36Z
+
+*sched-1 · kind: move · from: shaving · to: shorn · thread: ksQQGVm3S6dXSyumUqQMqbMaoZLOAKWJZpIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: shaving -> shorn
+
+#### 2026-12-07T23:09:36Z
+
+*sched-1 · kind: change · section: none*
+
+No user-facing change.
