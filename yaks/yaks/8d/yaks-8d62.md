@@ -1,0 +1,20 @@
+---
+id: yaks-8d62
+title: 'Arch slice 4: git::Repo registry owns the checkout''s facts and their invalidation'
+status: hairy
+type: task
+priority: 1
+created: '2026-12-07T21:34:39Z'
+parent: yaks-4df8
+depends_on:
+- yaks-d65a
+tags:
+- architecture
+---
+
+Do: `git::Repo::at(dir) -> Arc<Repo>`, one registry keyed by canonical root. Fold in `WORKTREE_FACTS` (store), `common_dir` KNOWN (gitrepo), `has_identity` KNOWN (autocommit), `code_repo` KNOWN (locate), `REPO_ACTOR`/`GIT_USER` (actor). One `Repo::invalidate(VcsChange)`; the forget hooks go. Discovery (`store::discover*`) uses it, removing its bypass. A `ref_format` fact (from `extensions.refStorage`) replaces the two reftable detectors (`farm_git`'s `.invalid` check, `changes::uses_reftable`); `Repo::head_branch()` is the one HEAD reader (reftable still spawns: the cache is an optimization for later). `Farm` holds the `Arc<Repo>`.
+
+Enforced after: six statics gone from the allowlist.
+Verify: argv equal except `config --get yaks.branch` 2 -> 1 per write. Size: ~400 lines across store, gitrepo, autocommit, actor, locate, changes, farm.
+
+Plan: [/doks/design/architecture-boundaries.md](/doks/design/architecture-boundaries.md#slices). Behaviour neutral: no on-disk format change, no new features. Lands alone with `cargo test` green.
