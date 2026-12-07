@@ -12,8 +12,10 @@ description: 'Plan for yaks-4df8: the measured module graph, git spawns, statics
 
 # Architecture: boundaries that hold (core, git, farm state, TUI)
 
-Plan for yaks-4df8, written under yaks-5edf. **Status: proposal, waiting for
-Joel's review. No code has changed.** Measured on branch
+Plan for yaks-4df8, written under yaks-5edf. **Status: reviewed and accepted by
+Joel on 2026-12-07** (decisions under "Open questions"); the slices are
+yaks-798d .. yaks-6b85 under yaks-4df8. Decision 5 was answered differently
+from the recommendation: the optimization yaks wait for the whole family. Measured on branch
 `yaks-6959-reload-fixes` at `bb573b0` (three commits ahead of `main` at
 `f798f00`, not landed); `code:` pins below use that commit, so they resolve
 once the branch lands as is.
