@@ -1,7 +1,7 @@
 ---
 id: yaks-d65a
 title: 'Arch slice 3: one git runner (src/git/), the 17 wrappers become thin calls'
-status: hairy
+status: shaving
 type: task
 priority: 1
 created: '2026-12-07T21:34:38Z'
@@ -20,3 +20,9 @@ Enforced after: the git-spawn allowlist is empty; clippy `#[allow]`s only on the
 Verify: argv and counts identical on scratch clones of hearth-webber in both ref formats (6/6/22 files, 6/6/29 reftable for list/show/update --note) and a headless TUI script. Never on hearth-webber itself. Size: ~25 files.
 
 Plan: [/doks/design/architecture-boundaries.md](/doks/design/architecture-boundaries.md#slices). Behaviour neutral: no on-disk format change, no new features. Lands alone with `cargo test` green.
+
+#### 2026-12-07T22:58:09Z
+
+*sched-1 · kind: move · from: hairy · to: shaving · thread: ksQQGVm3S6dXSyumUqQMqbMaoZLOAKWJZpIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: hairy -> shaving
