@@ -25,3 +25,9 @@ doks re-read. See yaks-6959 for the trace history.
 *sched-1 · kind: move · from: hairy · to: shaving · child: yaks-7eae · thread: ksQQGVm3S6dXSyumUqQMqbMaoZLOAJY0UpIBxBCA0aLJyrhJPreUvVwLftHG*
 
 moved: hairy -> shaving
+
+#### 2026-12-07T20:22:07Z
+
+*sched-1*
+
+...
