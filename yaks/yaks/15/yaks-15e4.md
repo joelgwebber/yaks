@@ -5,6 +5,7 @@ status: shaving
 type: bug
 priority: 1
 created: '2026-12-06T19:14:30Z'
+parent: yaks-169f
 tags:
 - tui
 - perf
