@@ -8,6 +8,7 @@
 //! then the git `user.name` (free attribution for interactive human use).
 //! `None` writes a bare, unattributed note. Attribution, never ownership.
 
+use std::sync::Mutex;
 use std::sync::OnceLock;
 use std::sync::atomic::{AtomicBool, Ordering};
 
@@ -178,10 +179,48 @@ pub fn resolve_detail(explicit: Option<&str>) -> Option<(String, Source)> {
     resolve_full(
         explicit.or(self::explicit()),
         std::env::var("YAKS_ACTOR").ok().as_deref(),
-        || git_config(&["config", "--get", CONFIG_KEY]),
+        repo_actor,
         |var| std::env::var(var).ok(),
-        || git_config(&["config", "user.name"]),
+        git_user_name,
     )
+}
+
+/// The two git config reads of [`resolve_detail`], once per process: they name
+/// the checkout's actor, which a process does not change under itself, and a
+/// TUI save resolves it on every write (yaks-15e4, a `git config` each time).
+/// The environment and the explicit name are still read live, as before.
+fn repo_actor() -> Option<String> {
+    cached(&REPO_ACTOR, || git_config(&["config", "--get", CONFIG_KEY]))
+}
+
+fn git_user_name() -> Option<String> {
+    cached(&GIT_USER, || git_config(&["config", "user.name"]))
+}
+
+static REPO_ACTOR: Mutex<Option<Option<String>>> = Mutex::new(None);
+static GIT_USER: Mutex<Option<Option<String>>> = Mutex::new(None);
+
+fn cached(
+    slot: &Mutex<Option<Option<String>>>,
+    read: impl FnOnce() -> Option<String>,
+) -> Option<String> {
+    if let Ok(g) = slot.lock()
+        && let Some(v) = g.as_ref()
+    {
+        return v.clone();
+    }
+    let v = read();
+    if let Ok(mut g) = slot.lock() {
+        *g = Some(v.clone());
+    }
+    v
+}
+
+/// Drop the cached checkout actor, so the next resolve reads the config again.
+fn forget_repo_actor() {
+    if let Ok(mut g) = REPO_ACTOR.lock() {
+        *g = None;
+    }
 }
 
 /// Precedence core, decoupled from the environment and git for testability.
@@ -252,14 +291,18 @@ pub fn set_config(cwd: &std::path::Path, name: &str) -> anyhow::Result<&'static 
     let common = git(&["rev-parse", "--path-format=absolute", "--git-common-dir"])?;
     let linked = crate::gitrepo::canonical(std::path::Path::new(&git_dir))
         != crate::gitrepo::canonical(std::path::Path::new(&common));
-    if linked {
+    // The written name is what `repo_actor` reads: forget the cached value so
+    // this process sees it at once.
+    let written = if linked {
         git(&["config", "extensions.worktreeConfig", "true"])?;
         git(&["config", "--worktree", CONFIG_KEY, &name])?;
         Ok("this worktree's git config")
     } else {
         git(&["config", "--local", CONFIG_KEY, &name])?;
         Ok("this checkout's git config")
-    }
+    };
+    forget_repo_actor();
+    written
 }
 
 #[cfg(test)]
