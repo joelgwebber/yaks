@@ -29,3 +29,9 @@ Plan: [/doks/design/architecture-boundaries.md](/doks/design/architecture-bounda
 *sched-1 · kind: move · from: hairy · to: shaving · thread: ksQQGVm3S6dXSyumUqQMqbMaoZLOAKWJZpIBxBCA0aLJyrhJPreUvVwLftHG*
 
 moved: hairy -> shaving
+
+#### 2026-12-07T23:09:35Z
+
+*sched-1*
+
+Landed on main as a6a27b1b, pushed to origin; CI run 47939319372 green on Linux (fmt + full suite, 2m50s). tests/architecture.rs: 7 rules, allowlists from today's code (18 upward edges, 34 git spawns, 11 files with statics, 21 with read_dir, 5 TUI files reaching around Farm); each rule seen failing on a deliberate violation in model.rs, and cfg(test) code ignored. The clippy rule moved to slice 3 (it needs 5 allows there instead of 39).
