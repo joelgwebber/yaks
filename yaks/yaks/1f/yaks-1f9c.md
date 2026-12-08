@@ -100,3 +100,9 @@ Re-measured on main 4d9b7a71 (profiling build), scratch clone of hearth-webber m
 Reading: yaks writes a file and immediately asks git about it (status, update-index). With fsmonitor the daemon has to see that write first, so each such command waits on filesystem events. fsmonitor cannot help the per-change commit's temporary index at all. Correctness note: yaks-798d found git status missing fresh writes under fsmonitor in the test suite, and autocommit uses status to decide what to commit, so the same hazard exists on a real farm.
 
 Not yet verified: farms much larger than ~1500 files, where fsmonitor may pay for itself on idle status; other machines with fewer daemons.
+
+#### 2026-12-08T05:18:23Z
+
+*sched-1*
+
+Status after the architecture work and yaks-df12: on a files repo the repeated spawns are mostly gone (git::facts is the registry; the only true repeat left is config --get yaks.branch x2). The cost per write is dominated by a few slow commands, not the spawn count, so this yak's 'cut the repeats' scope is mostly moot. The remaining ideas are on the write-path yak. Suggest closing this one as superseded once Joel agrees.
