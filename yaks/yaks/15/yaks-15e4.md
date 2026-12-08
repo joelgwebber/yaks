@@ -84,3 +84,9 @@ Trace ~/tmp/hearth-webber-fix.trace.gz (fix build, branch yaks-6959-reload-fixes
 *sched-1*
 
 Partial: 10a9cf0e (actor resolved once per process) landed on main. The rest waits for the architecture family yaks-4df8 (Joel: blocking wait-state).
+
+#### 2026-12-08T16:07:43Z
+
+*sched-1*
+
+Done on branch yaks-169f-write-path, commit 1c3cc66f (on top of yaks-768f's 56069225), not landed. ChangeSet::scope: a few yak files -> re-read by id (Farm::refresh_yaks), else whole farm; lock/temp files no longer count as changes. Shear path names its yaks and drops its duplicate check_transition. Found by timing: a TUI write did a full reload itself AND the watcher did another for the same write (~35-60 ms list each on a 994-yak farm, plus doks); the headless bench only sees the first. Deferred UI hold 334 -> 164 ms (release, load ~20). Left: ~20 other apply_write callers still say everything (each costs one full list; their watcher reload is now cheap); the pre-write git status (~40 ms) is the largest piece left on the UI thread (yaks-8df1).
