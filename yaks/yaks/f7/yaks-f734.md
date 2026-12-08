@@ -23,3 +23,9 @@ Plan: [/doks/design/architecture-boundaries.md](/doks/design/architecture-bounda
 *sched-1 · kind: move · from: hairy · to: shaving · thread: ksQQGVm3S6dXSyumUqQMqbMaoZLOAKWJZpIBxBCA0aLJyrhJPreUvVwLftHG*
 
 moved: hairy -> shaving
+
+#### 2026-12-08T00:55:34Z
+
+*sched-1*
+
+Landed on main as 5f296529 (pushed). store.rs 5.7k -> 1.0k lines; new modules discovery (1355), notes (1586), layout (670), farmconfig (549), farmschema (287), times (247), farmlock (81), each with its tests; store re-exports them. Also moved: transition_text -> notes, LOCK_FILE + ensure_lock_ignored -> layout. notes sits in L2 for now (it reads the farm schema file and formats attachment links via links); slice 6 moves those to make it L0. Evidence: argv and stdout of 10 commands identical to main on scratch clones (files + reftable); full suite (5-7 min), fmt, clippy lint green; AGENTS.md Layout and invariants name the new homes. Re-exports remain: dropping them module by module is follow-up work inside slice 6/11.
