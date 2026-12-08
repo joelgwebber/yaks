@@ -37,3 +37,17 @@ Design: farmlock::FarmLock::drop, when the TUI has turned deferral on (autocommi
 Details that need care: the Mechanical: stamp is thread-local (yaks-304e), so the snapshot captures it on the writer's thread and the worker re-applies it; the sync chip must not run git status against a half-committed farm, so it refreshes when the lock is free; the TUI waits for pending commits at exit by taking the lock; a spawn failure falls back to committing synchronously.
 
 Not changed: the CLI (it must commit before the process exits), coalescing, the commit chain itself. Trade-off for Joel: a write returns before its commit lands (about 1 s later), and a second write within that window waits for the first commit, so rapid bursts stall as today; isolated writes no longer do.
+
+#### 2026-12-08T14:51:26Z
+
+*sched-1*
+
+Implemented on branch yaks-768f-deferred-commit, commit 56069225 (on main 4940c6ce). Not landed; installed as ~/.cargo/bin/yaks for Joel to try in the TUI.
+
+What it does: FarmLock::drop, when autocommit::set_deferred is on (interactive TUI only, main.rs; CLI and --headless stay synchronous), moves the lock file and the snapshot to a worker thread that runs autocommit::finish and then closes the file. Still under the lock: the next write, yaks commit, yaks undo and a sync wait for it. PENDING (farmlock.rs, one new static, in the ratchet allowlist) counts commits in flight so a sync holding the lock is not mistaken for one. The sync chip is read when the commit has landed (App::settle_commits); quitting waits for the last commit after the terminal is restored.
+
+Measured through the real TUI (deferred_commit_bench, ignored; scratch clone of the farm, 1507 files, unoptimized build, load 13-19, interleaved inline/deferred): UI thread held by the write's Enter, median 963 ms inline vs 206 ms deferred (n=3 each, 692-995 vs 100-220). The commit lands 0.5-1.0 s after either way. What remains of the 206 ms is mostly the pre-write snapshot's git status (it must precede the write) and the reload.
+
+Tests: deferred release returns with HEAD unmoved and the lock held (a reference-transaction hook holds the worker's update-ref until the test says go), then lands with the writer's Mechanical: stamp; inline release commits as before; the chip waits for a commit and is read after. Full suite 1594 unit tests plus integration targets, fmt, clippy disallowed_methods all pass.
+
+Trade-off, as proposed: a write returns before its commit (about a second later); a second write inside that window waits for the first commit, so a rapid burst stalls as before. A crash in the window loses only the commit; yaks commit recovers it. Not verified live: exit with a commit in flight on a real terminal; a CLI write from another terminal while the TUI's commit is landing (it should just wait on the lock).
