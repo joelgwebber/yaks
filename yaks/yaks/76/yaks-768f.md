@@ -51,3 +51,9 @@ Measured through the real TUI (deferred_commit_bench, ignored; scratch clone of 
 Tests: deferred release returns with HEAD unmoved and the lock held (a reference-transaction hook holds the worker's update-ref until the test says go), then lands with the writer's Mechanical: stamp; inline release commits as before; the chip waits for a commit and is read after. Full suite 1594 unit tests plus integration targets, fmt, clippy disallowed_methods all pass.
 
 Trade-off, as proposed: a write returns before its commit (about a second later); a second write inside that window waits for the first commit, so a rapid burst stalls as before. A crash in the window loses only the commit; yaks commit recovers it. Not verified live: exit with a commit in flight on a real terminal; a CLI write from another terminal while the TUI's commit is landing (it should just wait on the lock).
+
+#### 2026-12-08T16:20:40Z
+
+*sched-1*
+
+Landed: main 1c3cc66f (with yaks-15e4's first slice), pushed, CI run 48104143727 passed. Joel tried the installed build: 'much faster than before', still noticeable.
