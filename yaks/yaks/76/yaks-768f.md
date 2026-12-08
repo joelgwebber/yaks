@@ -1,7 +1,7 @@
 ---
 id: yaks-768f
 title: 'Decide: batch or async per-change commits (durability trade-off)'
-status: shaving
+status: shorn
 type: task
 priority: 3
 created: '2026-12-07T03:58:15Z'
@@ -57,3 +57,9 @@ Trade-off, as proposed: a write returns before its commit (about a second later)
 *sched-1*
 
 Landed: main 1c3cc66f (with yaks-15e4's first slice), pushed, CI run 48104143727 passed. Joel tried the installed build: 'much faster than before', still noticeable.
+
+#### 2026-12-08T16:20:42Z
+
+*sched-1 · kind: move · from: shaving · to: shorn · thread: ksQQGVm3S6dXSyumUqQMqbMaoZLOAJY0UpIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: shaving -> shorn
