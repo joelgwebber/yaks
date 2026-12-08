@@ -24,3 +24,9 @@ Plan: [/doks/design/architecture-boundaries.md](/doks/design/architecture-bounda
 *sched-1 · kind: move · from: hairy · to: shaving · thread: ksQQGVm3S6dXSyumUqQMqbMaoZLOAKWJZpIBxBCA0aLJyrhJPreUvVwLftHG*
 
 moved: hairy -> shaving
+
+#### 2026-12-08T02:24:37Z
+
+*sched-1*
+
+Landed on main as 5a9d6f00 (pushed). layout::{PathClass, VcsKind, classify, Walk, Symlinks, walk_files}; watcher, index, find (2), archive, doks stamp use them with their old rules. changes::classify and store::yak_files keep their own (git status, the shard rule). Evidence: index/find/search outputs identical to main on a scratch clone (722 docs); argv identical; table test for classify; full gate green. Open behaviour questions left for a decision: watcher counts .lock and temp files; archive walks dot dirs.
