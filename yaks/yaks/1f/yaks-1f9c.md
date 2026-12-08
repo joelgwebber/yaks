@@ -84,3 +84,19 @@ Phase timing of one CLI write on a scratch clone of the real farm (1505 tracked 
 So the cost is not the spawn count. The write rebuilds a whole-farm tree per commit: write-tree walks the full index (1505 files) and the packs, so cost is O(farm) per yak write. That is the core of the write-path question (yaks-768f, and the research side).
 
 Write-path ideas to keep on a yak (per Joel): build the commit from a tree we update incrementally (replace only the changed blob in the parent tree, no full write-tree), batch writes into one commit, and move the write-tree off the UI thread.
+
+#### 2026-12-08T04:56:51Z
+
+*sched-1*
+
+CORRECTION to my 'Phase timing' note above: I read each GIT_TRACE gap as the duration of the command AFTER it. A gap is the time since the previous command started, so it belongs to the command BEFORE it. The slow calls are the two git status runs, update-index and write-tree, not symbolic-ref, show or rev-parse.
+
+Re-measured on main 4d9b7a71 (profiling build), scratch clone of hearth-webber made with --ref-format=files (1505 tracked files), real per-command durations from GIT_TRACE2_PERF, 6 alternating pairs after a cold one, CLI 'yaks update --note':
+- core.fsmonitor=true (Joel's global config): wall median 3121 ms (2774-5426), git time 2621 ms
+- core.fsmonitor=false: wall median 2065 ms (1955-2749), git time 1538 ms
+- per command (on/off, last pair, ms): status 578/200 and 429/144, update-index 255/118, reset 432/118, write-tree 304/213, read-tree 125/107. The ~13 small calls (rev-parse, config, show, hash-object, ...) are 20-60 ms each either way.
+- 106 fsmonitor daemons were running on the machine; the count did not change across the runs.
+
+Reading: yaks writes a file and immediately asks git about it (status, update-index). With fsmonitor the daemon has to see that write first, so each such command waits on filesystem events. fsmonitor cannot help the per-change commit's temporary index at all. Correctness note: yaks-798d found git status missing fresh writes under fsmonitor in the test suite, and autocommit uses status to decide what to commit, so the same hazard exists on a real farm.
+
+Not yet verified: farms much larger than ~1500 files, where fsmonitor may pay for itself on idle status; other machines with fewer daemons.
