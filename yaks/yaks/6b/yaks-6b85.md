@@ -1,7 +1,7 @@
 ---
 id: yaks-6b85
 title: 'Arch slice 12: decide on a yaks-core crate (go/no-go, after slices 1-11)'
-status: hairy
+status: shorn
 type: task
 priority: 1
 created: '2026-12-07T21:34:49Z'
@@ -27,3 +27,15 @@ Data for the go/no-go, after slices 1-11 landed: the module graph is layered wit
 *sched-1*
 
 Decision: no crate split (Joel, 2026-12-08). The TUI names 158 core items; about 70 are leaks (note-format editing, path building, link resolution, archive browsing) a crate edge would freeze as public API. If a second UI becomes likely, first move those behind Farm and add a ratchet rule limiting which modules the TUI may name; a core crate is cheap after that.
+
+#### 2026-12-08T04:49:24Z
+
+*sched-1 · kind: move · from: hairy · to: shorn · thread: ksQQGVm3S6dXSyumUqQMqbMaoZLOAKWJZpIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: hairy -> shorn
+
+#### 2026-12-08T04:49:24Z
+
+*sched-1 · kind: change · section: none*
+
+No user-facing change.
