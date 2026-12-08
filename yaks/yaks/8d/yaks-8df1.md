@@ -44,3 +44,16 @@ yaks-4df8 puts each in one module):
 
 Each needs a number before and after, from a scratch clone, never a real farm
 (a plain clone is reftable here; use --ref-format=files for the other format).
+
+#### 2026-12-08T13:38:50Z
+
+*sched-1*
+
+Findings after landing yaks-df12 (main 4940c6ce), measured on a scratch clone of the real farm (files format, 1507 files), CLI and standalone git:
+
+1. The machine was at load average ~20 on 14 cores while I measured (fseventsd at 97% CPU, 106 fsmonitor daemons, long-running Fullstory dev services, Chrome). A bare 'git rev-parse HEAD' cost 44 ms in one run and 15 ms (min 11) a minute later; /usr/bin/true is 5 ms. So absolute wall times above are inflated 2-3x; trust relative changes from alternating/blocked runs, and judge ideas by spawn count and CPU, which do not move with load.
+2. Negative result: replacing read-tree + update-index + write-tree with an ls-tree/mktree chain over only the touched directories (4 levels, 9 spawns) took 347 ms against 275 ms for the current three commands. Tree work above the spawn floor is small (read-tree +38, update-index +36, write-tree +69 ms at that load; write-tree --missing-ok changed nothing, so object lookups are not the cost). Incremental trees only pay in-process (a Rust library), not with more git spawns. The 'O(farm) write-tree' diagnosis in yaks-1f9c and yaks-768f was overstated.
+3. Per-write cost in the TUI is not the CLI's 21 spawns: the first ~8 (discovery, config, actor) happen once at startup. A TUI write is roughly: status x2, show, hash-object, rev-parse HEAD, read-tree, update-index, write-tree, rev-parse tree, commit-tree, update-ref, reset (~13), then the reload's FarmSync::read adds a third git status.
+4. So the biggest remaining item is the three git status runs per write (about 40% of git time at load): the snapshot before the command, the check after it (autocommit::commit_changes), and the reload's chip (FarmSync::read). Each stats ~1500 files with --untracked-files=all.
+
+Order I would take them in (each needs a spawn count and a CPU number, not just wall time): (a) writers return the paths they changed (the ChangeSet that yaks-15e4 needs anyway) so the reload skips its status and loads only the changed yaks; (b) decide how far to trust writer-reported paths in commit_changes in place of the second status (design call: status is the safety net for a file a writer forgot to report); (c) in-process object writes if yaks-5c55 shows gix is safe on the write side.
