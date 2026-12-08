@@ -28,3 +28,9 @@ A `yaks tui` left open in a back tab should tell the terminal when it needs you.
 - Does an answered-but-unpicked-up yak (`needs: agent`) count, or only `needs: human`? Lean: only human; the agent side has `yaks wait`.
 - Should a new ask make the TUI report `done`-style attention once it has been seen in the TUI? Lean: no, `blocked` clears when the inbox empties.
 - Other states worth reporting: a commit or sync that needs attention (conflicts) as `error`?
+
+#### 2026-12-08T20:51:13Z
+
+*rex-research*
+
+Icons (2026-12-08): send `app=yaks` in every report, as planned. OSC 7501 revision 0.4 says `app` is "a key for grouping, filtering, icons", so it is how yaks names itself to a terminal's icon table. Rex has no yaks glyph and no documented way to add one: see [Tab icons](/doks/research/rex-terminal-integration.md#tab-icons). The Node icon Joel sees comes from the npm launcher, not this: [yaks-fbed](/yaks/yaks/fb/yaks-fbed.md).
