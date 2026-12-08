@@ -1,7 +1,7 @@
 ---
 id: yaks-158b
 title: 'Arch slice 7: one definition of farm content (farm::layout::classify and walk)'
-status: shaving
+status: shorn
 type: task
 priority: 1
 created: '2026-12-07T21:34:43Z'
@@ -30,3 +30,15 @@ moved: hairy -> shaving
 *sched-1*
 
 Landed on main as 5a9d6f00 (pushed). layout::{PathClass, VcsKind, classify, Walk, Symlinks, walk_files}; watcher, index, find (2), archive, doks stamp use them with their old rules. changes::classify and store::yak_files keep their own (git status, the shard rule). Evidence: index/find/search outputs identical to main on a scratch clone (722 docs); argv identical; table test for classify; full gate green. Open behaviour questions left for a decision: watcher counts .lock and temp files; archive walks dot dirs.
+
+#### 2026-12-08T02:24:39Z
+
+*sched-1 · kind: move · from: shaving · to: shorn · thread: ksQQGVm3S6dXSyumUqQMqbMaoZLOAKWJZpIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: shaving -> shorn
+
+#### 2026-12-08T02:24:39Z
+
+*sched-1 · kind: change · section: none*
+
+No user-facing change.
