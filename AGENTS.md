@@ -82,8 +82,9 @@ table only to exclude the local `.edtui` clone.
   `src/notes.rs` (the note format), `src/times.rs` (timestamps, durations).
   A yak's or document's attachments are `src/attachments.rs`; commit listings
   (`git_commits`, `farm_commits`) are `src/gitrepo.rs`.
-- `src/git/` — the one place a `git` process starts (`git::command`) and the
-  one registry of git facts (`git::facts`).
+- `src/git/` — the one place a `git` process starts (`git::command`), the
+  one registry of git facts (`git::facts`), and the one builder of farm commits
+  (`git::write`: a caller passes `Stage`s and never names the plumbing).
 - `src/main.rs` — clap CLI + command dispatch. Shared flag sets (`FilterFlags`,
   `PathFlags`, `BodyFlags`, `NoteFlags`) are declared once with a `help_heading`;
   `-C`, `--as`, `--json` are global on `Cli` (`--json` refused where a command has

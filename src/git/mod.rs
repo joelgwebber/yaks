@@ -8,11 +8,11 @@
 //! anywhere else, and clippy's `disallowed_methods` (`clippy.toml`) flags
 //! any other `Command::new` that is not marked as a reviewed exception.
 //!
-//! The typed queries, the repository facts and the commit builder that the
-//! design puts behind this module come in later slices; today callers still
-//! pass their own arguments.
+//! [`facts`] keeps what git has said about a checkout; [`write`] builds farm
+//! commits. Read queries still pass their own arguments to [`command`].
 
 pub(crate) mod facts;
+pub(crate) mod write;
 
 use std::process::Command;
 

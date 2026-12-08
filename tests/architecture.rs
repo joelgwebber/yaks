@@ -178,6 +178,13 @@ const READ_DIRS: &[(&str, usize)] = &[
     ("views.rs", 1),
 ];
 
+/// The commit plumbing (`read-tree`, `write-tree`, `commit-tree`,
+/// `update-ref`) outside `src/git/`: farm commits are built by
+/// `git::write` (yaks-6a75), so a faster builder is a change there alone.
+const COMMIT_PLUMBING: &[(&str, usize)] = &[
+    ("land.rs", 1), // lands a worker's commit in the code repository, not a farm commit
+];
+
 /// The TUI reaching around `Farm` (slice 11, yaks-6115): the farm lock and
 /// raw writes, the commit and sync commands, git helpers.
 const TUI_AROUND_FARM: &[(&str, usize)] = &[
@@ -762,4 +769,22 @@ fn the_tui_reaches_the_farm_through_farm() {
         found,
         TUI_AROUND_FARM,
     );
+}
+
+#[test]
+fn only_the_git_module_builds_commits() {
+    let srcs = sources();
+    let needles = [
+        "\"read-tree\"",
+        "\"write-tree\"",
+        "\"commit-tree\"",
+        "\"update-ref\"",
+    ];
+    let found = count(
+        &srcs,
+        |rel| !rel.starts_with("git/"),
+        |s| &s.lits,
+        |t| find_all(t, &needles),
+    );
+    ratchet("only_the_git_module_builds_commits", found, COMMIT_PLUMBING);
 }

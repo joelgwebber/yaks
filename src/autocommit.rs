@@ -22,6 +22,7 @@
 //! [`take_error`], and `yaks commit` picks the files up later.
 
 use crate::changes;
+use crate::git::write::{Stage, advance_head, commit_tree};
 use anyhow::{Context, Result, bail};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
@@ -241,71 +242,6 @@ pub(crate) fn identity_env(top: &Path, actor: &str) -> Vec<(String, String)> {
         .collect()
 }
 
-/// One commit on HEAD from a temporary index: start from `parent`'s tree,
-/// apply `stage` (git update-index argument lists), commit with `message`.
-/// Returns the new commit, or `None` when the tree did not change.
-fn commit_tree(
-    snap: &Snapshot,
-    parent: Option<&str>,
-    stage: &[Vec<String>],
-    message: &str,
-    ident: &[(String, String)],
-) -> Result<Option<String>> {
-    let tmp = std::env::temp_dir().join(format!(
-        "yaks-index-{}-{}",
-        std::process::id(),
-        std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .map(|d| d.as_nanos())
-            .unwrap_or(0)
-    ));
-    let idx = tmp.display().to_string();
-    let mut env: Vec<(&str, &str)> = vec![("GIT_INDEX_FILE", idx.as_str())];
-    env.extend(ident.iter().map(|(k, v)| (k.as_str(), v.as_str())));
-    let result = (|| -> Result<Option<String>> {
-        match parent {
-            Some(p) => ok(git_in(&snap.top, &["read-tree", p], &env)?, "git read-tree")?,
-            None => ok(
-                git_in(&snap.top, &["read-tree", "--empty"], &env)?,
-                "git read-tree",
-            )?,
-        };
-        for args in stage {
-            let a: Vec<&str> = args.iter().map(String::as_str).collect();
-            ok(git_in(&snap.top, &a, &env)?, "git update-index")?;
-        }
-        let tree = ok(git_in(&snap.top, &["write-tree"], &env)?, "git write-tree")?;
-        if let Some(p) = parent {
-            let ptree = ok(
-                git_in(&snap.top, &["rev-parse", &format!("{p}^{{tree}}")], &env)?,
-                "git rev-parse",
-            )?;
-            if ptree == tree {
-                return Ok(None);
-            }
-        }
-        let mut args = vec!["commit-tree", tree.as_str(), "-m", message];
-        if let Some(p) = parent {
-            args.extend(["-p", p]);
-        }
-        Ok(Some(ok(
-            git_in(&snap.top, &args, &env)?,
-            "git commit-tree",
-        )?))
-    })();
-    let _ = std::fs::remove_file(&tmp);
-    result
-}
-
-fn move_head(snap: &Snapshot, new: &str, old: Option<&str>) -> Result<()> {
-    let mut args = vec!["update-ref", "-m", "yaks: per-change commit", "HEAD", new];
-    if let Some(o) = old {
-        args.push(o);
-    }
-    ok(git_in(&snap.top, &args, &[])?, "git update-ref")?;
-    Ok(())
-}
-
 /// Whether HEAD is ours to fold into: made by `actor` within the coalescing
 /// window, touching exactly `paths`, and not yet pushed to the upstream.
 fn can_coalesce(snap: &Snapshot, head: &str, actor: &str, paths: &BTreeSet<String>) -> bool {
@@ -468,21 +404,14 @@ fn commit_changes(snap: &Snapshot) -> Result<()> {
         .filter(|(p, _)| paths.contains(*p))
         .collect();
     if !hand.is_empty() {
-        let stage: Vec<Vec<String>> = hand
+        let stage: Vec<Stage> = hand
             .iter()
             .map(|(p, blob)| match blob {
-                Some(b) => vec![
-                    "update-index".into(),
-                    "--add".into(),
-                    "--cacheinfo".into(),
-                    format!("100644,{b},{p}"),
-                ],
-                None => vec![
-                    "update-index".into(),
-                    "--force-remove".into(),
-                    "--".into(),
-                    (*p).clone(),
-                ],
+                Some(b) => Stage::Blob {
+                    path: (*p).clone(),
+                    blob: b.clone(),
+                },
+                None => Stage::Remove { path: (*p).clone() },
             })
             .collect();
         let names: Vec<&str> = hand.iter().map(|(p, _)| p.as_str()).collect();
@@ -493,8 +422,8 @@ fn commit_changes(snap: &Snapshot) -> Result<()> {
         // The git user's, as any hand edit; with no git identity (a CI runner,
         // a fresh machine) it is `unattributed`, never the command's actor.
         let hand_ident = identity_env(&snap.top, "unattributed");
-        if let Some(c) = commit_tree(snap, parent.as_deref(), &stage, &msg, &hand_ident)? {
-            move_head(snap, &c, parent.as_deref())?;
+        if let Some(c) = commit_tree(&snap.top, parent.as_deref(), &stage, &msg, &hand_ident)? {
+            advance_head(&snap.top, &c, parent.as_deref())?;
             parent = Some(c);
         }
     }
@@ -511,14 +440,9 @@ fn commit_changes(snap: &Snapshot) -> Result<()> {
         );
     }
     let message = with_trailers(message, &trailers(&actor));
-    let mut stage_args = vec![
-        "update-index".to_string(),
-        "--add".into(),
-        "--remove".into(),
-        "--".into(),
-    ];
-    stage_args.extend(paths.iter().cloned());
-    let stage = vec![stage_args];
+    let stage = vec![Stage::FromWorktree {
+        paths: paths.iter().cloned().collect(),
+    }];
 
     // Fold into HEAD when it is this burst's earlier commit (TUI only): the
     // new commit replaces HEAD, on HEAD's parent, with HEAD's message.
@@ -543,13 +467,13 @@ fn commit_changes(snap: &Snapshot) -> Result<()> {
         _ => (parent.clone(), parent.clone(), None),
     };
     let msg = keep_msg.unwrap_or(message);
-    let made = commit_tree(snap, base.as_deref(), &stage, &msg, &ident)?;
+    let made = commit_tree(&snap.top, base.as_deref(), &stage, &msg, &ident)?;
     if let Some(c) = &made {
-        move_head(snap, c, old.as_deref())?;
+        advance_head(&snap.top, c, old.as_deref())?;
     } else if let (Some(b), Some(o)) = (base.as_deref(), old.as_deref()) {
         // Folding left nothing (the burst undid itself): drop the commit.
         if b != o {
-            move_head(snap, b, Some(o))?;
+            advance_head(&snap.top, b, Some(o))?;
         }
     }
     if let Ok(mut ours) = OURS.lock() {
