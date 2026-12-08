@@ -39,3 +39,9 @@ moved: hairy -> shorn
 *sched-1 · kind: change · section: none*
 
 No user-facing change.
+
+#### 2026-12-08T13:25:59Z
+
+*sched-1*
+
+Follow-up filed: yaks-b94d (narrow the TUI's interface, then split into crates).
