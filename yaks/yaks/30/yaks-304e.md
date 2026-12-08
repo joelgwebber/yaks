@@ -1,7 +1,7 @@
 ---
 id: yaks-304e
 title: 'Arch slice 9: write policy off process-wide statics (MECHANICAL, COALESCE, OURS, LAST_ERROR)'
-status: hairy
+status: shaving
 type: task
 priority: 1
 created: '2026-12-07T21:34:45Z'
@@ -19,3 +19,9 @@ The one behaviour difference, a fix to name in the commit: today `MECHANICAL` is
 Enforced after: statics allowlist holds only the listed non-facts. Size: ~300 lines (autocommit, commit, farm, sync, migrate, main, TUI runtime).
 
 Plan: [/doks/design/architecture-boundaries.md](/doks/design/architecture-boundaries.md#slices). Behaviour neutral: no on-disk format change, no new features. Lands alone with `cargo test` green.
+
+#### 2026-12-08T02:43:56Z
+
+*sched-1 · kind: move · from: hairy · to: shaving · thread: ksQQGVm3S6dXSyumUqQMqbMaoZLOAKWJZpIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: hairy -> shaving
