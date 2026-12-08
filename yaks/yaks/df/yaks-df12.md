@@ -40,3 +40,9 @@ Landed: main 4940c6ce, pushed to origin, CI run 48070523954 passed (fmt, clippy 
 *sched-1 · kind: move · from: shaving · to: shorn · thread: ksQQGVm3S6dXSyumUqQMqbMaoZLOAJY0UpIBxBCA0aLJyrhJPreUvVwLftHG*
 
 moved: shaving -> shorn
+
+#### 2026-12-08T18:24:53Z
+
+*sched-1 · kind: change*
+
+yaks's own git calls on a farm run with core.fsmonitor=false, which saves roughly 0.6 s per write when git's fsmonitor is on globally, and stops a status that could miss a file written a moment earlier.
