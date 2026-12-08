@@ -1,7 +1,7 @@
 ---
 id: yaks-15e4
 title: 'Make TUI reloads cost O(change), not O(farm): a yak write stalls the UI'
-status: shaving
+status: shorn
 type: bug
 priority: 1
 created: '2026-12-06T19:14:30Z'
@@ -108,3 +108,9 @@ Slice 2 on branch yaks-15e4-writers-name-yaks, commit a8ab48e4 (on main 1c3cc66f
 *sched-1 · kind: change*
 
 The TUI re-reads only the yaks a write (or an edit from another process) touched, and no doks, instead of the whole farm: a write no longer stalls the UI on a large farm, and the file watcher no longer triggers a second full reload for the same write.
+
+#### 2026-12-08T18:24:57Z
+
+*sched-1 · kind: move · from: shaving · to: shorn · thread: ksQQGVm3S6dXSyumUqQMqbMaoZLOAJY0UpIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: shaving -> shorn
