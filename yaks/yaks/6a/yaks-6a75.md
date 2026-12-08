@@ -1,7 +1,7 @@
 ---
 id: yaks-6a75
 title: 'Arch slice 10: typed git reads and CommitBuilder behind the git facade'
-status: shaving
+status: shorn
 type: task
 priority: 1
 created: '2026-12-07T21:34:46Z'
@@ -30,3 +30,15 @@ moved: hairy -> shaving
 *sched-1*
 
 Landed on main as 094ec46f (pushed). git::write::{Stage, commit_tree, advance_head}; autocommit uses them; ratchet rule only_the_git_module_builds_commits (land.rs listed). Deviation: typed read queries (git::read) not added: read callers still pass args to git::command; the write seam was the one the optimization yaks need. Evidence: argv identical on scratch clones; full gate green.
+
+#### 2026-12-08T03:23:08Z
+
+*sched-1 · kind: move · from: shaving · to: shorn · thread: ksQQGVm3S6dXSyumUqQMqbMaoZLOAKWJZpIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: shaving -> shorn
+
+#### 2026-12-08T03:23:08Z
+
+*sched-1 · kind: change · section: none*
+
+No user-facing change.
