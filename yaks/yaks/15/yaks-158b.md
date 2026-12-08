@@ -1,7 +1,7 @@
 ---
 id: yaks-158b
 title: 'Arch slice 7: one definition of farm content (farm::layout::classify and walk)'
-status: hairy
+status: shaving
 type: task
 priority: 1
 created: '2026-12-07T21:34:43Z'
@@ -18,3 +18,9 @@ Enforced after: `read_dir` allowlist down to non-farm dirs.
 Verify: the index's document set and the Doks list identical on a scratch clone of hearth-webber (dump before/after). Size: ~8 files.
 
 Plan: [/doks/design/architecture-boundaries.md](/doks/design/architecture-boundaries.md#slices). Behaviour neutral: no on-disk format change, no new features. Lands alone with `cargo test` green.
+
+#### 2026-12-08T01:56:01Z
+
+*sched-1 · kind: move · from: hairy · to: shaving · thread: ksQQGVm3S6dXSyumUqQMqbMaoZLOAKWJZpIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: hairy -> shaving
