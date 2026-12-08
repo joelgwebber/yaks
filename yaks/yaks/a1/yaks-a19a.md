@@ -1,7 +1,7 @@
 ---
 id: yaks-a19a
 title: 'Arch slice 6: break the 18 upward module edges (the graph becomes a DAG)'
-status: hairy
+status: shaving
 type: task
 priority: 1
 created: '2026-12-07T21:34:41Z'
@@ -17,3 +17,9 @@ Do (dok Appendix A.2): attachment listing (`list_attachments*`, `locate_attachme
 Enforced after: the layer table in the ratchet test has no allowlisted edges. Size: ~15 files.
 
 Plan: [/doks/design/architecture-boundaries.md](/doks/design/architecture-boundaries.md#slices). Behaviour neutral: no on-disk format change, no new features. Lands alone with `cargo test` green.
+
+#### 2026-12-08T00:55:40Z
+
+*sched-1 · kind: move · from: hairy · to: shaving · thread: ksQQGVm3S6dXSyumUqQMqbMaoZLOAKWJZpIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: hairy -> shaving
