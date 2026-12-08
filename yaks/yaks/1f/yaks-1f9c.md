@@ -112,3 +112,9 @@ Status after the architecture work and yaks-df12: on a files repo the repeated s
 *sched-1*
 
 Revised: on this machine a spawn costs 11-44 ms depending on load, so spawn count does matter after all, but the discovery repeats are one-time at startup, not per write. Per TUI write it is ~13 processes plus a third status; see yaks-8df1 for the breakdown and the order I would cut them. Keeping this open until Joel decides whether yaks-8df1 supersedes it.
+
+#### 2026-12-08T16:56:06Z
+
+*sched-1*
+
+Closing as superseded (Joel agreed). On files-format repos the repeated discovery spawns are gone; the only true repeat left is config --get yaks.branch x2 (reftable repos pay more: HEAD is a placeholder, so farm_git spawns symbolic-ref). What remains of the write cost is tracked in yaks-8df1, and the TUI side landed in yaks-df12 (fsmonitor off), yaks-768f (deferred commit) and yaks-15e4 (smaller reloads).
