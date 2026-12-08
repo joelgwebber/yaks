@@ -1,7 +1,7 @@
 ---
 id: yaks-c3f9
 title: 'Arch slice 8: ChangeSet from watcher and writers, App::apply the one reload door'
-status: shaving
+status: shorn
 type: task
 priority: 1
 created: '2026-12-07T21:34:44Z'
@@ -30,3 +30,15 @@ moved: hairy -> shaving
 *sched-1*
 
 Landed on main as f2ea0f53 (pushed). changeset::ChangeSet; watcher sends paths; tui::refresh::{apply, apply_write, Keep}; reload_* private (compiler-enforced). Deviation: Farm write methods do not yet return a Written{changes}; writers pass ChangeSet::everything via apply_write (behaviour identical). Returning per-write change-sets is the remaining piece for yaks-15e4 (the per-change commit already knows the paths it committed). Evidence: full gate green; watcher covered by unit tests, not a driven session.
+
+#### 2026-12-08T02:43:54Z
+
+*sched-1 · kind: move · from: shaving · to: shorn · thread: ksQQGVm3S6dXSyumUqQMqbMaoZLOAKWJZpIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: shaving -> shorn
+
+#### 2026-12-08T02:43:54Z
+
+*sched-1 · kind: change · section: none*
+
+No user-facing change.
