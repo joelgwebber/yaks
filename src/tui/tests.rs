@@ -2521,7 +2521,7 @@ mod live {
         app.commit_shear(ShearTarget::One("z0".into()), "all done");
         assert!(change_notes(&app, "z0").is_empty());
         let notice = app.notification.clone();
-        app.reload(); // read what is on disk, not the cached rows
+        app.apply_write(crate::tui::refresh::Keep::Clamp); // read what is on disk, not the cached rows
         app.notification = notice;
         assert_eq!(app.task("z0").unwrap().status, Status::Shaving);
         assert!(!app.task("z0").unwrap().body.contains("all done"));
@@ -2879,7 +2879,7 @@ mod live {
                 fields: vec![],
             })
             .unwrap();
-        app.reload_preserving_selection();
+        app.apply_write(crate::tui::refresh::Keep::Selection);
         assert!(app.all.iter().any(|t| t.title == "third"), "picked up add");
         assert_eq!(app.selected_id().as_deref(), Some("t1"), "cursor kept");
     }
@@ -3989,7 +3989,7 @@ mod live {
                 },
             )
             .unwrap();
-        app.reload();
+        app.apply_write(crate::tui::refresh::Keep::Clamp);
         press(&mut app, "E");
         assert!(form(&app).draft.as_ref().unwrap().stale);
         let frame = draw(&app, 120, 20);
@@ -7946,7 +7946,7 @@ fn the_tui_regrows_a_recurring_yak_on_load_and_on_the_tick() {
     app.auto_sync = AutoSync::new(Some(every), false, t0);
     assert!(!app.tick_auto_sync(t0), "not due yet: no tick");
     assert!(app.tick_auto_sync(t0 + every));
-    app.reload_preserving_selection();
+    app.apply_write(crate::tui::refresh::Keep::Selection);
     assert_eq!(
         app.all.iter().find(|t| t.id == "t0").unwrap().status,
         Status::Hairy

@@ -311,7 +311,7 @@ impl App {
             }),
         };
         // A sync can rewrite yak files (the rebase), so re-read them too.
-        self.reload_preserving_selection();
+        self.apply_write(crate::tui::refresh::Keep::Selection);
         self.notification = Some(match result {
             Ok(line) => one_line(&line),
             Err(e) => one_line(&format!("error: {e}")),
@@ -549,7 +549,7 @@ mod tests {
         assert!(!app.tick_auto_sync(due), "starting is not finishing");
         assert!(app.auto_sync.running.is_some());
         assert!(settle_auto_sync(&mut app, due));
-        app.reload_preserving_selection(); // the loop's reload after `finished`
+        app.apply_write(crate::tui::refresh::Keep::Selection); // the loop's reload after `finished`
         assert!(
             app.all.iter().any(|t| t.id == "t9"),
             "the pulled yak is listed"

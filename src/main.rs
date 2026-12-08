@@ -14,6 +14,7 @@ mod branchlog;
 mod brief;
 mod changeline;
 mod changes;
+mod changeset;
 mod check;
 mod clipboard;
 mod columns;

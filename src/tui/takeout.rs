@@ -632,7 +632,7 @@ mod tests {
             format!("---\ntitle: D\n---\n\n{body}"),
         )
         .unwrap();
-        app.reload();
+        app.apply_write(crate::tui::refresh::Keep::Clamp);
         // (link, a row inside the range, a row outside it, the first line)
         for (dest, inside, outside, first) in [
             ("t0/run.log#L10-L12", "log line 11", "log line 13", 10),

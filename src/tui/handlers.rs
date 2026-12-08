@@ -964,7 +964,7 @@ impl App {
         match h.create(new) {
             Ok(CreateOutcome::Created(t)) => {
                 let id = t.id.clone();
-                self.reload();
+                self.apply_write(crate::tui::refresh::Keep::Clamp);
                 self.select_id(&id);
                 self.notification = Some(format!("created {id}"));
                 return true;
@@ -1058,7 +1058,7 @@ impl App {
         match &self.farm {
             Some(h) => match h.update(&id, edit) {
                 Ok(UpdateOutcome::Conflict) => {
-                    self.reload_preserving_selection();
+                    self.apply_write(crate::tui::refresh::Keep::Selection);
                     self.keep_unsaved_description(&id, &typed);
                     return false;
                 }
@@ -1076,26 +1076,26 @@ impl App {
         };
         match outcome {
             Ok(RenameOutcome::Done(_)) => {
-                self.reload();
+                self.apply_write(crate::tui::refresh::Keep::Clamp);
                 self.select_id(&new_id);
                 let herd = new_id.split_once('-').map(|(p, _)| p).unwrap_or(&new_id);
                 self.notification = Some(format!("{id} updated, moved to {herd}"));
                 return true;
             }
             Ok(RenameOutcome::Collision(t)) => {
-                self.reload_preserving_selection();
+                self.apply_write(crate::tui::refresh::Keep::Selection);
                 self.notification = Some(format!("{t} already exists"));
             }
             Ok(RenameOutcome::NotFound(t)) => {
-                self.reload_preserving_selection();
+                self.apply_write(crate::tui::refresh::Keep::Selection);
                 self.notification = Some(format!("{t} not found"));
             }
             Ok(RenameOutcome::Invalid(t)) => {
-                self.reload_preserving_selection();
+                self.apply_write(crate::tui::refresh::Keep::Selection);
                 self.notification = Some(format!("invalid id {t}"));
             }
             Ok(RenameOutcome::NothingToRename) => {
-                self.reload_preserving_selection();
+                self.apply_write(crate::tui::refresh::Keep::Selection);
                 self.notification = Some(format!("{id} updated"));
                 return true;
             }
@@ -1610,7 +1610,7 @@ impl App {
         let Some(h) = &self.farm else { return };
         match h.attach(id, name, data) {
             Ok(AttachOutcome::Attached(n)) => {
-                self.reload();
+                self.apply_write(crate::tui::refresh::Keep::Clamp);
                 self.notification = Some(format!("attached {n}"));
             }
             Ok(AttachOutcome::NotFound) => self.notification = Some(format!("{id} not found")),
@@ -1656,7 +1656,7 @@ impl App {
         let Some(h) = &self.farm else { return };
         self.notification = Some(match h.rename_attachment(&id, &old, &new) {
             Ok(R::Renamed { name, .. }) => {
-                self.reload();
+                self.apply_write(crate::tui::refresh::Keep::Clamp);
                 format!("renamed {old} → {name}")
             }
             Ok(R::Unchanged) => format!("{old}: name unchanged"),
@@ -2260,7 +2260,7 @@ impl App {
         };
         match res {
             Ok(true) => {
-                self.reload();
+                self.apply_write(crate::tui::refresh::Keep::Clamp);
                 self.notification = Some(match verb {
                     NeedsVerb::Answer => format!("answered {id}: needs agent (awaiting pickup)"),
                     NeedsVerb::Request => format!("requested {id}: needs agent (awaiting pickup)"),
@@ -3023,7 +3023,7 @@ impl App {
                 let Some(h) = &self.farm else { return };
                 match h.dep_add(&id, &dep) {
                     Ok(DepOutcome::Added) => {
-                        self.reload();
+                        self.apply_write(crate::tui::refresh::Keep::Clamp);
                         self.notification = Some(format!("{id} depends on {dep}"));
                     }
                     Ok(DepOutcome::AlreadyDep) => {
@@ -3037,7 +3037,7 @@ impl App {
                 let Some(h) = &self.farm else { return };
                 match h.reparent(&id, picked.map(|(_, key)| key)) {
                     Ok(Reparent::Done { new_parent }) => {
-                        self.reload();
+                        self.apply_write(crate::tui::refresh::Keep::Clamp);
                         self.notification = Some(match new_parent {
                             Some(p) => format!("{id} reparented under {p}"),
                             None => format!("{id} moved to top level"),
@@ -3152,7 +3152,7 @@ impl App {
                 let Some(h) = &self.farm else { return };
                 match h.rename(&id, &new_id, false) {
                     Ok(RenameOutcome::Done(_)) => {
-                        self.reload();
+                        self.apply_write(crate::tui::refresh::Keep::Clamp);
                         self.select_id(&new_id);
                         self.notification = Some(format!("moved to {dest}"));
                     }
@@ -3235,7 +3235,7 @@ impl App {
             }
         }
         self.selected.clear();
-        self.reload_preserving_selection();
+        self.apply_write(crate::tui::refresh::Keep::Selection);
         let mut msg = match ids.as_slice() {
             [one] if moved == 1 => format!("{one} snoozed until {due}"),
             _ => format!("{moved}/{} snoozed until {due}", ids.len()),
@@ -3329,7 +3329,7 @@ impl App {
         let Some(h) = &self.farm else { return };
         match h.transition_noting(id, dest, actor.as_deref(), change) {
             Ok((MoveOutcome::Moved, lifted)) => {
-                self.reload();
+                self.apply_write(crate::tui::refresh::Keep::Clamp);
                 let mut msg = format!("{id} → {}", status_word(dest));
                 if !lifted.is_empty() {
                     // Shaving took hairy ancestors along (yaks-cfa6).
@@ -3391,7 +3391,7 @@ impl App {
         }
         let total = ids.len();
         self.selected.clear();
-        self.reload();
+        self.apply_write(crate::tui::refresh::Keep::Clamp);
         let mut msg = if failed > 0 {
             format!("{moved}/{total} → {} ({failed} failed)", status_word(dest))
         } else {
@@ -3425,7 +3425,7 @@ impl App {
                 // now sits in that slot (yaks-f207). Capture the id first so we
                 // can tell whether the edit filtered it out of view.
                 let edited = self.selected_id();
-                self.reload_preserving_selection();
+                self.apply_write(crate::tui::refresh::Keep::Selection);
                 // If the edit pushed the yak out of the current filtered/sorted
                 // list entirely, close the detail pane -- what you were looking
                 // at is no longer here (human-confirmed drop-out behavior).
@@ -3448,7 +3448,7 @@ impl App {
             // Nothing was written; show what is on disk now (the caller keeps
             // the user's text, yaks-9f5c).
             Ok(UpdateOutcome::Conflict) => {
-                self.reload_preserving_selection();
+                self.apply_write(crate::tui::refresh::Keep::Selection);
                 self.notification = Some(format!("{id} changed on disk; not saved"));
             }
             Err(ref e) => self.notification = Some(format!("error: {e}")),
@@ -3472,7 +3472,7 @@ impl App {
                 let actor = crate::actor::resolve(None);
                 match h.transition(&id, Status::Dead, actor.as_deref()) {
                     Ok(MoveOutcome::Moved) => {
-                        self.reload();
+                        self.apply_write(crate::tui::refresh::Keep::Clamp);
                         self.notification = Some(format!("slaughtered {id}"));
                     }
                     Ok(_) => self.notification = Some(format!("{id} not slaughtered")),
@@ -3484,7 +3484,7 @@ impl App {
                 let actor = crate::actor::resolve(None);
                 match h.slaughter(&id, true, actor.as_deref()) {
                     Ok(crate::farm::SlaughterOutcome::Slaughtered(moved)) => {
-                        self.reload();
+                        self.apply_write(crate::tui::refresh::Keep::Clamp);
                         let n = moved.len();
                         self.notification = Some(format!("slaughtered {id} + family ({n} yaks)"));
                     }

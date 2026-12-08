@@ -34,7 +34,9 @@ fn event_loop(
     // alive for the loop's duration; `_watcher` must not be dropped early.
     let watch_path = app.farm.as_ref().map(|h| h.root().to_path_buf());
     let (_watcher, rx) = setup_watcher(watch_path);
-    let mut dirty = false;
+    // What moved since the last reload (yaks-c3f9): the watcher's paths, or
+    // everything after an interval sync.
+    let mut pending = crate::changeset::ChangeSet::default();
     // When the last external reload ran. A reload costs ~0.2 s on a large farm
     // (yaks-6959), so a burst of changes is applied at most once per
     // `RELOAD_GAP`, not once per event.
@@ -43,7 +45,7 @@ fn event_loop(
         // The interval sync (yaks-f0db): collect a finished one (its pull
         // rewrote yak files, so reload) and start a due one. Never blocks.
         if app.tick_auto_sync(std::time::Instant::now()) {
-            dirty = true;
+            pending.merge(crate::changeset::ChangeSet::everything());
         }
         // Apply external changes only while idle (no overlay), so we never yank
         // data out from under an open editor/picker mid-interaction, and no
@@ -51,9 +53,8 @@ fn event_loop(
         // early stays dirty and runs when the gap has passed.
         let now = std::time::Instant::now();
         let gap_passed = last_reload.is_none_or(|t| now.duration_since(t) >= RELOAD_GAP);
-        if dirty && gap_passed && matches!(app.overlay, Overlay::None) {
-            app.reload_preserving_selection();
-            dirty = false;
+        if !pending.is_empty() && gap_passed && matches!(app.overlay, Overlay::None) {
+            app.apply(&pending.take(), crate::tui::refresh::Keep::Selection);
             last_reload = Some(std::time::Instant::now());
         }
         // A per-change commit that failed under the last write: say so (the
@@ -98,8 +99,10 @@ fn event_loop(
         }
         // Coalesce any pending fs notifications into one deferred refresh.
         if let Some(rx) = &rx {
-            while rx.try_recv().is_ok() {
-                dirty = true;
+            while let Ok(paths) = rx.try_recv() {
+                for p in paths {
+                    pending.add(p);
+                }
             }
         }
         if app.quit {
@@ -132,10 +135,12 @@ fn is_farm_change(kind: &EventKind, paths: &[PathBuf]) -> bool {
 const RELOAD_GAP: Duration = Duration::from_millis(1000);
 
 /// Set up a recursive watcher on `path`, returning the watcher (which the caller
-/// must keep alive) and a receiver that yields once per content-changing event
-/// ([`is_farm_change`]). Best-effort: any failure yields `(None, None)` and the
+/// must keep alive) and a receiver that yields the paths of each
+/// content-changing event ([`is_farm_change`]). Best-effort: any failure yields `(None, None)` and the
 /// TUI just won't auto-refresh.
-fn setup_watcher(path: Option<PathBuf>) -> (Option<RecommendedWatcher>, Option<Receiver<()>>) {
+fn setup_watcher(
+    path: Option<PathBuf>,
+) -> (Option<RecommendedWatcher>, Option<Receiver<Vec<PathBuf>>>) {
     let Some(path) = path else {
         return (None, None);
     };
@@ -144,7 +149,7 @@ fn setup_watcher(path: Option<PathBuf>) -> (Option<RecommendedWatcher>, Option<R
         if let Ok(ev) = res
             && is_farm_change(&ev.kind, &ev.paths)
         {
-            let _ = tx.send(());
+            let _ = tx.send(ev.paths);
         }
     };
     let mut watcher = match notify::recommended_watcher(handler) {

@@ -36,6 +36,7 @@ mod mdrender;
 mod memo;
 mod mouse;
 mod palette;
+mod refresh;
 mod render;
 mod row;
 mod runtime;

@@ -1,6 +1,6 @@
 //! `App`'s view-model / read-model layer: the farm-derived row lists (tree +
 //! flat + working-set), selection and cursor, per-view family-scope, view/tab
-//! management, and the reload paths. Split out of `tui.rs` (yaks-b1cc / b1cc/6)
+//! management. The reload paths are `refresh`. Split out of `tui.rs` (yaks-b1cc / b1cc/6)
 //! as an `impl App` block. `use super::*` inherits everything `tui.rs` has in
 //! scope; the methods are `pub(crate)` so the rest of the crate can call them.
 
@@ -78,41 +78,6 @@ impl App {
     /// activates the per-herd id colour and the create-form herd picker.
     pub(crate) fn is_multi_herd(&self) -> bool {
         self.herd_choices().len() > 1
-    }
-
-    /// Re-query the farm view after a mutation and keep the cursor in range.
-    pub(crate) fn reload(&mut self) {
-        if let Some(h) = &self.farm {
-            if let Ok(all) = h.list(FilterSpec::default(), true) {
-                self.all = all;
-                self.touch();
-            }
-        }
-        self.refresh_farm_sync();
-        self.reload_doks();
-        let len = self.row_count();
-        self.cursor = if len == 0 {
-            0
-        } else {
-            self.cursor.min(len - 1)
-        };
-    }
-
-    /// Re-read the farm from disk (external change) while keeping the cursor on
-    /// the same row ([`App::keeping_cursor`]). Silent: it must not clobber a
-    /// mutation's own notification, and the event loop only calls it while
-    /// idle (no overlay).
-    pub(crate) fn reload_preserving_selection(&mut self) {
-        self.keeping_cursor(|app| {
-            if let Some(h) = &app.farm {
-                if let Ok(all) = h.list(FilterSpec::default(), true) {
-                    app.all = all;
-                    app.touch();
-                }
-            }
-            app.refresh_farm_sync();
-            app.reload_doks();
-        });
     }
 
     /// Run `change` (new data under the rows) and keep the cursor on the row

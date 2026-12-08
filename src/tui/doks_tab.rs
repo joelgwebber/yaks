@@ -864,7 +864,7 @@ mod tests {
         let (proj, mut app) = on_doks();
         let root = app.farm.as_ref().unwrap().root().to_path_buf();
         std::fs::write(root.join("doks/new.md"), "---\ntitle: Brand new\n---\n").unwrap();
-        app.reload_preserving_selection();
+        app.apply_write(crate::tui::refresh::Keep::Selection);
         assert!(doc_rows(&app).iter().any(|e| e.title == "Brand new"));
         assert_eq!(doc_rows(&app).len(), 7, "six entries and the new one");
         let _ = std::fs::remove_dir_all(proj);

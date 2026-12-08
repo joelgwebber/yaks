@@ -61,6 +61,7 @@ const LAYERS: &[(&str, &[&str])] = &[
             "address",
             "columns",
             "attachments",
+            "changeset",
             "changeline",
             "privatefarm",
         ],
