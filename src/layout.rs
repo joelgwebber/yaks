@@ -390,6 +390,173 @@ pub(crate) fn ensure_lock_ignored(root: &Path) -> Result<()> {
     fs::write(&path, text).with_context(|| format!("writing {}", path.display()))
 }
 
+// ---- what a path in the farm is (yaks-158b) --------------------------------
+//
+// One definition of the farm's content as opposed to git's bookkeeping and
+// the farm's own, which the watcher, the walkers and later the change-set
+// share (design: /doks/design/architecture-boundaries.md, lesson (b)).
+
+/// What a path under the farm root is.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum PathClass {
+    /// Under a `.git` (a directory, or a linked worktree's `.git` file):
+    /// git's own files, never the farm's content.
+    Vcs(VcsKind),
+    /// The farm's own bookkeeping beside its content: the lock file and the
+    /// atomic writer's temporary files (`.<name>.<pid>.tmp`).
+    FarmMeta,
+    /// Anything else: a yak, a dok, a source, an attachment, `config.yaml`.
+    Content,
+}
+
+/// Which part of git's own files a [`PathClass::Vcs`] path is.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum VcsKind {
+    /// `HEAD`: the checked-out branch may have moved.
+    Head,
+    /// `refs/`, `packed-refs`, `reftable/`: a ref moved.
+    Refs,
+    /// `config` (or `config.worktree`).
+    Config,
+    /// `index`: the staging area.
+    Index,
+    /// Everything else (`index.lock`, fsmonitor cookies, `objects/`,
+    /// `FETCH_HEAD`, ...): what git writes while it works, even on a read.
+    Noise,
+}
+
+/// What `path` is. It may be absolute or farm-relative: only its components
+/// count. A path with a `.git` component is git's (yaks-6959: counting those
+/// as the farm's made each reload's own `git status` fire the next one).
+pub(crate) fn classify(path: &Path) -> PathClass {
+    let parts: Vec<&std::ffi::OsStr> = path.iter().collect();
+    if let Some(at) = parts.iter().position(|c| *c == ".git") {
+        let next = parts.get(at + 1).and_then(|c| c.to_str());
+        // A linked worktree's git dir is `<common>/worktrees/<name>/`, seen
+        // here only when the common dir is under the farm (it never is in a
+        // farm branch's worktree); its parts classify the same way.
+        let kind = match next {
+            Some("HEAD") => VcsKind::Head,
+            Some("refs" | "packed-refs" | "reftable") => VcsKind::Refs,
+            Some("config" | "config.worktree") => VcsKind::Config,
+            Some("index") => VcsKind::Index,
+            _ => VcsKind::Noise,
+        };
+        return PathClass::Vcs(kind);
+    }
+    let name = path.file_name().and_then(|n| n.to_str()).unwrap_or("");
+    if name == LOCK_FILE || (name.starts_with('.') && name.ends_with(".tmp")) {
+        return PathClass::FarmMeta;
+    }
+    PathClass::Content
+}
+
+/// How [`walk_files`] treats a symbolic link it meets.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Symlinks {
+    /// Neither descend into it nor visit it.
+    Skip,
+    /// Follow it: a link to a directory is descended, anything else visited.
+    Follow,
+    /// Visit it as a file (its own `lstat` metadata), never descend.
+    AsFile,
+}
+
+/// How [`walk_files`] walks.
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct Walk {
+    /// Skip every entry whose name starts with `.` (dot files and dot
+    /// directories, `.git` and `.archive` among them).
+    pub skip_dot: bool,
+    pub symlinks: Symlinks,
+    /// Fail on a directory that cannot be read (else it is skipped).
+    pub strict: bool,
+}
+
+/// One file [`walk_files`] found.
+pub(crate) struct Found<'a> {
+    pub path: PathBuf,
+    /// Its path under the walk's start, `/`-separated.
+    pub rel: &'a str,
+    pub name: &'a str,
+    /// Its `lstat` metadata; `None` under [`Symlinks::Follow`].
+    pub meta: Option<std::fs::Metadata>,
+}
+
+/// The one recursive walk over farm files: every non-directory under `dir`,
+/// depth first in directory order, by `rule`. Each walker keeps its own
+/// filter in `visit`; what this decides is which entries are descended and
+/// which are visited at all.
+pub(crate) fn walk_files(
+    dir: &Path,
+    rule: Walk,
+    visit: &mut dyn FnMut(Found<'_>),
+) -> std::io::Result<()> {
+    fn go(
+        dir: &Path,
+        rel: &str,
+        rule: Walk,
+        visit: &mut dyn FnMut(Found<'_>),
+    ) -> std::io::Result<()> {
+        let rd = match std::fs::read_dir(dir) {
+            Ok(rd) => rd,
+            Err(e) if rule.strict => return Err(e),
+            Err(_) => return Ok(()),
+        };
+        for e in rd {
+            let e = match e {
+                Ok(e) => e,
+                Err(err) if rule.strict => return Err(err),
+                Err(_) => continue,
+            };
+            let name = e.file_name().to_string_lossy().into_owned();
+            if rule.skip_dot && name.starts_with('.') {
+                continue;
+            }
+            let path = e.path();
+            let child = if rel.is_empty() {
+                name.clone()
+            } else {
+                format!("{rel}/{name}")
+            };
+            match rule.symlinks {
+                Symlinks::Follow => {
+                    if path.is_dir() {
+                        go(&path, &child, rule, visit)?;
+                    } else {
+                        visit(Found {
+                            path,
+                            rel: &child,
+                            name: &name,
+                            meta: None,
+                        });
+                    }
+                }
+                Symlinks::Skip | Symlinks::AsFile => {
+                    let Ok(meta) = e.metadata() else { continue };
+                    if rule.symlinks == Symlinks::Skip
+                        && e.file_type().is_ok_and(|t| t.is_symlink())
+                    {
+                        continue;
+                    }
+                    if meta.is_dir() {
+                        go(&path, &child, rule, visit)?;
+                    } else {
+                        visit(Found {
+                            path,
+                            rel: &child,
+                            name: &name,
+                            meta: Some(meta),
+                        });
+                    }
+                }
+            }
+        }
+        Ok(())
+    }
+    go(dir, "", rule, visit)
+}
+
 #[cfg(test)]
 mod layout_tests {
     //! The flat layout (schema 4), and the refusal of the old one.
@@ -676,5 +843,29 @@ mod layout_tests {
             ]
         );
         let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn classify_tells_git_and_the_farm_bookkeeping_from_content() {
+        use super::{PathClass::*, VcsKind::*, classify};
+        let c = |p: &str| classify(Path::new(p));
+        assert_eq!(c("/f/.git/index.lock"), Vcs(Noise));
+        assert_eq!(c("/f/.git/fsmonitor--daemon/cookies/1-2"), Vcs(Noise));
+        assert_eq!(c("/f/.git/objects/ab/cd"), Vcs(Noise));
+        assert_eq!(c("/f/.git/FETCH_HEAD"), Vcs(Noise));
+        assert_eq!(c("/f/.git/HEAD"), Vcs(Head));
+        assert_eq!(c("/f/.git/refs/heads/yaks"), Vcs(Refs));
+        assert_eq!(c("/f/.git/reftable/tables.list"), Vcs(Refs));
+        assert_eq!(c("/f/.git/packed-refs"), Vcs(Refs));
+        assert_eq!(c("/f/.git/config"), Vcs(Config));
+        assert_eq!(c("/f/.git/index"), Vcs(Index));
+        // A linked worktree's `.git` is a file.
+        assert_eq!(c("/f/.git"), Vcs(Noise));
+        assert_eq!(c("/f/.lock"), FarmMeta);
+        assert_eq!(c("/f/h/yaks/12/.h-1234.md.4242.tmp"), FarmMeta);
+        assert_eq!(c("/f/h/yaks/12/h-1234.md"), Content);
+        assert_eq!(c("doks/x.md"), Content);
+        assert_eq!(c("config.yaml"), Content);
+        assert_eq!(c(".gitignore"), Content);
     }
 }

@@ -125,7 +125,7 @@ fn is_farm_change(kind: &EventKind, paths: &[PathBuf]) -> bool {
     content
         && !paths
             .iter()
-            .any(|p| p.components().any(|c| c.as_os_str() == ".git"))
+            .any(|p| matches!(crate::layout::classify(p), crate::layout::PathClass::Vcs(_)))
 }
 
 /// The least time between two external reloads (yaks-6959).

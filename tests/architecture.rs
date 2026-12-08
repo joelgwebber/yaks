@@ -127,10 +127,10 @@ const GIT_INTERNALS: &[(&str, usize)] = &[
     ("entries.rs", 3),
     ("gitrepo.rs", 1),
     ("hosting.rs", 1),
+    ("layout.rs", 3), // classify: the one rule that names .git
     ("preflight.rs", 1),
     ("skills.rs", 2),
     ("sources.rs", 1),
-    ("tui/runtime.rs", 1),
 ];
 
 /// Process-wide mutable statics (`Mutex`, `RwLock`, `OnceLock`, `LazyLock`,
@@ -152,7 +152,7 @@ const STATICS: &[(&str, usize)] = &[
 /// `farm::layout::walk` in slice 7 (yaks-158b); what stays lists a non-farm
 /// directory or one level of a known layout.
 const READ_DIRS: &[(&str, usize)] = &[
-    ("archive.rs", 2),
+    ("archive.rs", 1),
     ("attachments.rs", 1),
     ("check.rs", 1),
     ("conflicts.rs", 1),
@@ -161,9 +161,8 @@ const READ_DIRS: &[(&str, usize)] = &[
     ("entries.rs", 1),
     ("farm.rs", 4),
     ("farmschema.rs", 1),
-    ("find.rs", 2),
-    ("index/mod.rs", 2),
-    ("layout.rs", 2),
+    ("index/mod.rs", 1),
+    ("layout.rs", 3), // yak_files, herd_dirs, walk_files: the farm walks
     ("migrate.rs", 5),
     ("migrate10.rs", 5),
     ("migrate11.rs", 2),
@@ -172,7 +171,7 @@ const READ_DIRS: &[(&str, usize)] = &[
     ("sessions.rs", 1),
     ("skills.rs", 1),
     ("sources.rs", 5),
-    ("tui/doks_tab.rs", 2),
+    ("tui/doks_tab.rs", 1),
     ("tui/drafts.rs", 1),
     ("tui/fuzzy.rs", 1),
     ("views.rs", 1),

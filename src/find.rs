@@ -151,40 +151,32 @@ fn candidates(root: &Path, opts: &Options) -> Vec<(Kind, String, PathBuf)> {
 
 /// Every `.md` file under `dir`, skipping dot entries.
 fn walk_md(dir: &Path, out: &mut Vec<PathBuf>) {
-    let Ok(rd) = std::fs::read_dir(dir) else {
-        return;
+    let rule = crate::layout::Walk {
+        skip_dot: true,
+        symlinks: crate::layout::Symlinks::Follow,
+        strict: false,
     };
-    for e in rd.flatten() {
-        if e.file_name().to_string_lossy().starts_with('.') {
-            continue;
+    let _ = crate::layout::walk_files(dir, rule, &mut |f| {
+        if f.path.extension().and_then(|x| x.to_str()) == Some("md") {
+            out.push(f.path);
         }
-        let p = e.path();
-        if p.is_dir() {
-            walk_md(&p, out);
-        } else if p.extension().and_then(|x| x.to_str()) == Some("md") {
-            out.push(p);
-        }
-    }
+    });
 }
 
 /// Every file under `dir` that reads as text by its name (markdown, plain
 /// text, code, data), skipping dot entries. `scan` skips any that turn out
 /// not to be UTF-8.
 fn walk_text(dir: &Path, out: &mut Vec<PathBuf>) {
-    let Ok(rd) = std::fs::read_dir(dir) else {
-        return;
+    let rule = crate::layout::Walk {
+        skip_dot: true,
+        symlinks: crate::layout::Symlinks::Follow,
+        strict: false,
     };
-    for e in rd.flatten() {
-        if e.file_name().to_string_lossy().starts_with('.') {
-            continue;
+    let _ = crate::layout::walk_files(dir, rule, &mut |f| {
+        if sources::is_text_path(&f.path) {
+            out.push(f.path);
         }
-        let p = e.path();
-        if p.is_dir() {
-            walk_text(&p, out);
-        } else if sources::is_text_path(&p) {
-            out.push(p);
-        }
-    }
+    });
 }
 
 /// Whether farm-relative `rel` is under any of `scopes` (`--path`), by whole

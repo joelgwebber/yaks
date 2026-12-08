@@ -786,44 +786,32 @@ fn open_tantivy(dir: &Path, schema: &tantivy::schema::Schema) -> Result<tantivy:
 /// Every markdown file of the farm at `root` (not under a dot directory) with
 /// its size and mtime, by farm-relative `/` path.
 fn walk(root: &Path) -> Result<HashMap<String, Stat>> {
-    fn go(dir: &Path, rel: &str, out: &mut HashMap<String, Stat>) -> Result<()> {
-        for e in std::fs::read_dir(dir)? {
-            let e = e?;
-            let name = e.file_name().to_string_lossy().into_owned();
-            if name.starts_with('.') {
-                continue;
-            }
-            let path = if rel.is_empty() {
-                name.clone()
-            } else {
-                format!("{rel}/{name}")
-            };
-            let Ok(meta) = e.metadata() else { continue };
-            if e.file_type().is_ok_and(|t| t.is_symlink()) {
-                continue;
-            }
-            if meta.is_dir() {
-                go(&e.path(), &path, out)?;
-            } else if meta.is_file() && crate::links::is_markdown_name(&name) {
-                let ns = meta
-                    .modified()
-                    .ok()
-                    .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
-                    .map_or(0, |d| d.as_nanos() as i64);
-                out.insert(
-                    path,
-                    Stat {
-                        size: meta.len(),
-                        stat: ns,
-                        dirty: false,
-                    },
-                );
-            }
-        }
-        Ok(())
-    }
+    use crate::layout::{Symlinks, Walk, walk_files};
     let mut out = HashMap::new();
-    go(root, "", &mut out)?;
+    let rule = Walk {
+        skip_dot: true,
+        symlinks: Symlinks::Skip,
+        strict: true,
+    };
+    walk_files(root, rule, &mut |f| {
+        let Some(meta) = f.meta else { return };
+        if !(meta.is_file() && crate::links::is_markdown_name(f.name)) {
+            return;
+        }
+        let ns = meta
+            .modified()
+            .ok()
+            .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
+            .map_or(0, |d| d.as_nanos() as i64);
+        out.insert(
+            f.rel.to_string(),
+            Stat {
+                size: meta.len(),
+                stat: ns,
+                dirty: false,
+            },
+        );
+    })?;
     Ok(out)
 }
 

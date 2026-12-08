@@ -130,7 +130,7 @@ pub(crate) fn read_entries(root: &Path) -> Result<Vec<DoksEntry>> {
 /// reload that changed no document (a yak write) can skip the re-read.
 fn doks_stamp(root: &Path) -> Vec<(PathBuf, u64, Option<std::time::SystemTime>)> {
     let mut out = Vec::new();
-    let mut stack: Vec<PathBuf> = vec![
+    let mut roots: Vec<PathBuf> = vec![
         root.join("doks"),
         root.join(sources::SOURCES_DIR),
         root.join(sessions::DIR),
@@ -140,23 +140,21 @@ fn doks_stamp(root: &Path) -> Vec<(PathBuf, u64, Option<std::time::SystemTime>)>
         for e in rd.flatten() {
             let name = e.file_name();
             if e.path().is_dir() && !name.to_string_lossy().starts_with('.') {
-                stack.push(e.path().join("doks"));
+                roots.push(e.path().join("doks"));
             }
         }
     }
-    while let Some(dir) = stack.pop() {
-        let Ok(rd) = std::fs::read_dir(&dir) else {
-            continue;
-        };
-        for e in rd.flatten() {
-            let path = e.path();
-            let Ok(meta) = e.metadata() else { continue };
-            if meta.is_dir() {
-                stack.push(path);
-            } else {
-                out.push((path, meta.len(), meta.modified().ok()));
+    let rule = crate::layout::Walk {
+        skip_dot: false,
+        symlinks: crate::layout::Symlinks::AsFile,
+        strict: false,
+    };
+    for dir in roots {
+        let _ = crate::layout::walk_files(&dir, rule, &mut |f| {
+            if let Some(meta) = f.meta {
+                out.push((f.path, meta.len(), meta.modified().ok()));
             }
-        }
+        });
     }
     out.sort();
     out

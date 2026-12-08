@@ -256,17 +256,16 @@ enum DocKind {
 }
 
 fn walk_md(dir: &Path, out: &mut Vec<PathBuf>) {
-    let Ok(rd) = std::fs::read_dir(dir) else {
-        return;
+    let rule = crate::layout::Walk {
+        skip_dot: false,
+        symlinks: crate::layout::Symlinks::Follow,
+        strict: false,
     };
-    for e in rd.flatten() {
-        let p = e.path();
-        if p.is_dir() {
-            walk_md(&p, out);
-        } else if p.extension().and_then(|x| x.to_str()) == Some("md") {
-            out.push(p);
+    let _ = crate::layout::walk_files(dir, rule, &mut |f| {
+        if f.path.extension().and_then(|x| x.to_str()) == Some("md") {
+            out.push(f.path);
         }
-    }
+    });
 }
 
 /// Where a farm path goes, if an item of the batch moves it: its file, or a
