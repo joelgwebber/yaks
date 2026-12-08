@@ -10,7 +10,7 @@ task's status is a frontmatter field; each yak is one file, `<herd>/yaks/<s1>/<i
 - **Files are authoritative.** Status is a frontmatter field (`status: hairy|
   shaving|shorn|dead`) and each yak is one file at the stable path
   `<herd>/yaks/<s1>/<id>.md` (attachments in `<herd>/yaks/<s1>/<id>/`; one function,
-  `store::yak_rel_dir`, writes the path and one, `store::yak_path_parts`, reads it); a
+  `layout::yak_rel_dir`, writes the path and one, `layout::yak_path_parts`, reads it); a
   status change edits the
   file in place. (A farm from before 0.0.16, with status directories, refuses
   to open; 0.0.16's `yaks migrate` converts it.) Parentage is a frontmatter `parent:`
@@ -19,7 +19,7 @@ task's status is a frontmatter field; each yak is one file, `<herd>/yaks/<s1>/<i
 - **Any index is derived.** If a lookup index is added, it must be a per-user,
   rebuildable cache — never committed, never a second source of truth.
 - **Mutations hold the farm lock.** Any new `Farm` method that reads then
-  writes must take `store::lock` first (`.lock`, advisory, not
+  writes must take `farmlock::lock` first (`.lock`, advisory, not
   re-entrant: lock once, at the outermost method). It keeps `.lock` in
   `.gitignore`.
 - **Don't change the on-disk format lightly.** The farm layout is the
@@ -31,15 +31,15 @@ The vocabulary and the user-facing rules are in the `yaks` skill; this is where
 they live in the code.
 
 - **Herds:** per-herd config cascades one level, herd value else global
-  (`store::Config::{default_type_for, default_priority_for, resolve_verify}`,
+  (`farmconfig::Config::{default_type_for, default_priority_for, resolve_verify}`,
   `known_herds`). Add new per-herd settings through that cascade. A **family**
   is `view::FamilyScope`.
-- **Discovery** (`store::discover`): `$YAKS_DIR` (a farm dir), else `git config
-  yaks.farm` (another repo's farm branch, `store::farm_repo`), else this repo's
-  farm branch (`store::farm_branch_worktree`; `store::farm_branch(root)` says
+- **Discovery** (`discovery::discover`): `$YAKS_DIR` (a farm dir), else `git config
+  yaks.farm` (another repo's farm branch, `discovery::farm_repo`), else this repo's
+  farm branch (`discovery::farm_branch_worktree`; `discovery::farm_branch(root)` says
   whether a root is one). Nothing in a checkout's tree is read: in-tree `.yaks/`
   and `.yaks` pointer files were removed (yaks-a99f). Repo settings are git
-  config read through the host repo (`store::repo_config`), so Delta clones see
+  config read through the host repo (`discovery::repo_config`), so Delta clones see
   them. `create` routes a herd as `--herd` > `yaks.herd` > config. Tests use
   `discover_with` (or `Farm::at` for a scratch farm dir), never `set_var`.
 - **This repo's farm is the branch `yaks`**, checked out at `yaks path`; `main`
@@ -61,7 +61,7 @@ table only to exclude the local `.edtui` clone.
   *narrows*: the index names the files that can match (a superset, built from the same
   `Subject::text_fields` a scan evaluates), the command reads those and runs its own
   evaluator, so the answer is the scan's, and any failure or `YAKS_NO_INDEX=1` is a scan
-  (`store::load_skipping`, `query::load_docs`, `links::edges_among`). `tests/index.rs`
+  (`layout::load_skipping`, `query::load_docs`, `links::edges_among`). `tests/index.rs`
   runs each command both ways. `yaks index status|rebuild|clear` is `run_index` in `main.rs`.
   The TUI (`src/tui/indexed.rs`) uses it twice: All is ordered by `Index::times` and `/`
   narrows through `Index::candidates` (`App::matches_query`, the one entry every view's
@@ -73,7 +73,15 @@ table only to exclude the local `.edtui` clone.
   (per-change, `commit::run_as`, `migrate`) carries `Mechanical: why` beside `Yaks-Actor`.
   The index skips those commits when it dates a file (a rename carries the old time over).
   A new bulk rewrite stamps itself.
-- `src/store.rs` — farm discovery + frontmatter parsing (hand-rolled fast path).
+- `src/store.rs` — writing yak files (`store::write`), status moves, deps and
+  reparenting; it re-exports what was split out of it (yaks-f734), so `store::x`
+  still resolves, but new code names the owner: `src/discovery.rs` (finding the
+  farm, `farm_git`), `src/layout.rs` (path rules, listing and loading yak files,
+  ids), `src/farmconfig.rs` (`config.yaml`, init), `src/farmlock.rs` (the lock
+  and its per-change commit), `src/farmschema.rs` (schema number, refusals),
+  `src/notes.rs` (the note format), `src/times.rs` (timestamps, durations).
+- `src/git/` — the one place a `git` process starts (`git::command`) and the
+  one registry of git facts (`git::facts`).
 - `src/main.rs` — clap CLI + command dispatch. Shared flag sets (`FilterFlags`,
   `PathFlags`, `BodyFlags`, `NoteFlags`) are declared once with a `help_heading`;
   `-C`, `--as`, `--json` are global on `Cli` (`--json` refused where a command has

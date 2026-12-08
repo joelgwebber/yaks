@@ -33,6 +33,7 @@ const LAYERS: &[(&str, &[&str])] = &[
             "wait",
             "changeline",
             "skills",
+            "times",
         ],
     ),
     (
@@ -50,6 +51,11 @@ const LAYERS: &[(&str, &[&str])] = &[
         "L2 farm read",
         &[
             "store",
+            "notes",
+            "discovery",
+            "layout",
+            "farmconfig",
+            "farmschema",
             "doks",
             "sessions",
             "sources",
@@ -74,6 +80,7 @@ const LAYERS: &[(&str, &[&str])] = &[
     (
         "L3 farm tx",
         &[
+            "farmlock",
             "autocommit",
             "commit",
             "changes",
@@ -133,7 +140,7 @@ const UPWARD_EDGES: &[(&str, &str)] = &[
     ("sessions", "autocommit"),
     ("sessions", "farm"),
     ("sources", "check"),
-    ("store", "autocommit"),
+    ("store", "farmlock"), // the re-exports kept for one slice (yaks-f734)
     ("sync", "relocate"),
 ];
 
@@ -147,12 +154,12 @@ const GIT_SPAWNS: &[(&str, usize)] = &[];
 /// Literals naming paths into git's own files (`".git"`, `join("HEAD")`,
 /// `reftable`, `commondir`, `packed-refs`) outside `src/git/` (slices 3-4).
 const GIT_INTERNALS: &[(&str, usize)] = &[
+    ("discovery.rs", 2),
     ("entries.rs", 3),
     ("gitrepo.rs", 1),
     ("preflight.rs", 1),
     ("skills.rs", 2),
     ("sources.rs", 1),
-    ("store.rs", 2),
     ("tui/runtime.rs", 1),
 ];
 
@@ -178,11 +185,14 @@ const READ_DIRS: &[(&str, usize)] = &[
     ("archive.rs", 2),
     ("check.rs", 1),
     ("conflicts.rs", 1),
+    ("discovery.rs", 1),
     ("doks.rs", 2),
     ("entries.rs", 1),
     ("farm.rs", 5),
+    ("farmschema.rs", 1),
     ("find.rs", 2),
     ("index/mod.rs", 2),
+    ("layout.rs", 2),
     ("migrate.rs", 5),
     ("migrate10.rs", 5),
     ("migrate11.rs", 2),
@@ -191,7 +201,6 @@ const READ_DIRS: &[(&str, usize)] = &[
     ("sessions.rs", 1),
     ("skills.rs", 1),
     ("sources.rs", 5),
-    ("store.rs", 4),
     ("tui/doks_tab.rs", 2),
     ("tui/drafts.rs", 1),
     ("tui/fuzzy.rs", 1),
