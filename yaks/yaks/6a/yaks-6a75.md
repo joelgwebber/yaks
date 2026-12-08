@@ -24,3 +24,9 @@ Plan: [/doks/design/architecture-boundaries.md](/doks/design/architecture-bounda
 *sched-1 · kind: move · from: hairy · to: shaving · thread: ksQQGVm3S6dXSyumUqQMqbMaoZLOAKWJZpIBxBCA0aLJyrhJPreUvVwLftHG*
 
 moved: hairy -> shaving
+
+#### 2026-12-08T03:23:06Z
+
+*sched-1*
+
+Landed on main as 094ec46f (pushed). git::write::{Stage, commit_tree, advance_head}; autocommit uses them; ratchet rule only_the_git_module_builds_commits (land.rs listed). Deviation: typed read queries (git::read) not added: read callers still pass args to git::command; the write seam was the one the optimization yaks need. Evidence: argv identical on scratch clones; full gate green.
