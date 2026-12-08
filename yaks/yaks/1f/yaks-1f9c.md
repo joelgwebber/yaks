@@ -106,3 +106,9 @@ Not yet verified: farms much larger than ~1500 files, where fsmonitor may pay fo
 *sched-1*
 
 Status after the architecture work and yaks-df12: on a files repo the repeated spawns are mostly gone (git::facts is the registry; the only true repeat left is config --get yaks.branch x2). The cost per write is dominated by a few slow commands, not the spawn count, so this yak's 'cut the repeats' scope is mostly moot. The remaining ideas are on the write-path yak. Suggest closing this one as superseded once Joel agrees.
+
+#### 2026-12-08T13:38:52Z
+
+*sched-1*
+
+Revised: on this machine a spawn costs 11-44 ms depending on load, so spawn count does matter after all, but the discovery repeats are one-time at startup, not per write. Per TUI write it is ~13 processes plus a third status; see yaks-8df1 for the breakdown and the order I would cut them. Keeping this open until Joel decides whether yaks-8df1 supersedes it.
