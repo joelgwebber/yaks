@@ -1,7 +1,7 @@
 ---
 id: yaks-a19a
 title: 'Arch slice 6: break the 18 upward module edges (the graph becomes a DAG)'
-status: shaving
+status: shorn
 type: task
 priority: 1
 created: '2026-12-07T21:34:41Z'
@@ -29,3 +29,15 @@ moved: hairy -> shaving
 *sched-1*
 
 Landed on main as 9385fb56 (pushed). UPWARD_EDGES empty: the module graph is layered (L0 vocabulary, L1 git, L2 farm read, L3 farm tx, L4 Farm, L5 commands, L6 frontends). Moves listed in the commit. notes stays in L2 (it reads the farm schema file and formats attachment links). Evidence: argv/stdout identical on scratch clones; full suite, fmt, clippy lint green.
+
+#### 2026-12-08T01:55:58Z
+
+*sched-1 · kind: move · from: shaving · to: shorn · thread: ksQQGVm3S6dXSyumUqQMqbMaoZLOAKWJZpIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: shaving -> shorn
+
+#### 2026-12-08T01:55:58Z
+
+*sched-1 · kind: change · section: none*
+
+No user-facing change.
