@@ -60,3 +60,9 @@ Measured at 4d9b7a71: the TUI names 158 distinct core items. Roughly:
 Done when a small program outside the TUI can open a farm, read and write
 yaks and doks through the core crate's public API alone, and the core crate
 does not depend on ratatui, edtui, toque or the image stack.
+
+#### 2026-12-08T13:25:58Z
+
+*sched-1*
+
+Background: yaks-9b82 (thin UI over composable core ops, shorn) and yaks-e741 (the Farm facade the CLI and TUI share, shorn) started this direction; this yak carries it to a reusable crate. Joel, 2026-12-08: wanted eventually, much less urgent than the optimizations (yaks-169f).
