@@ -642,3 +642,9 @@ dependencies either way.
   `--ref-format=files` for the other). Nothing was written to hearth-webber.
 - The flakiness numbers are four default runs (one in a source copy) and two
   runs with fsmonitor off: strong, not conclusive.
+
+#### 2026-12-08T03:50:33Z
+
+*sched-1*
+
+Implementation, 2026-12-07/08: slices 1-11 landed on main and pushed (42f82144 .. 4d9b7a71), each with the suite green and, where it touched git, GIT_TRACE argv identical on scratch clones in both ref formats. Deviations, each noted on its yak: slice 3 kept gitrepo/hosting in place; slice 4 found the ref format from the reftable/ dir (no config read); slice 8 writers pass ChangeSet::everything (Farm writes do not yet return their paths); slice 9 made only MECHANICAL thread-local (the real cross-thread fault); slice 10 built the commit seam (git::write) but no typed read API; slice 11 moved the TUI's farm VCS operations onto Farm (farmops), read-only code-commit views stay. Slice 12 (yaks-6b85, crate split) waits for Joel, with a no-go recommendation.
