@@ -102,3 +102,9 @@ Landed: main 1c3cc66f, CI passed. Still shaving: only the shear/shave path names
 *sched-1*
 
 Slice 2 on branch yaks-15e4-writers-name-yaks, commit a8ab48e4 (on main 1c3cc66f), not landed; installed as ~/.cargo/bin/yaks for Joel to try. create, edit (apply_edit), needs verbs, snooze, dep add, reparent, bulk state moves, slaughter and slaughter-family now name the yaks they wrote (App::apply_yaks). A bulk shave switched to transition_lifting so lifted ancestors are named; the new test a_shave_that_lifts_an_ancestor_refreshes_that_row_too fails without that (checked by dropping it). Left as 'everything' on purpose: herd renames and attachment renames (they rewrite other files' references), attach, doks, takeout, sync. Gates run: fmt, clippy disallowed_methods, architecture, 1598 unit tests (780 TUI). Not rerun on this slice: the integration targets (CI will).
+
+#### 2026-12-08T18:24:54Z
+
+*sched-1 · kind: change*
+
+The TUI re-reads only the yaks a write (or an edit from another process) touched, and no doks, instead of the whole farm: a write no longer stalls the UI on a large farm, and the file watcher no longer triggers a second full reload for the same write.
