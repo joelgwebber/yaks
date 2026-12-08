@@ -75,3 +75,9 @@ Re-profile after yaks-15e4 (release build, scratch clone of the yaks farm, 1794 
 *sched-1*
 
 Decision: NOT skipping the pre-write git status (idea 1), on measurement. A stat pass over the farm's 1794 files took 23-66 ms (python, an upper bound) against 62-141 ms for git status on the same clone (machine at load ~50), so it saves about half of one status, ~30-50 ms. Safe use would also need git-side state in the fingerprint (HEAD, the index and the branch ref or reftable list, since a user's git add/commit changes what is dirty without touching a file), racy-timestamp guards like git's own, and a new process-wide cache (the architecture ratchet forbids a new static by default). That is real risk to 'a commit holds exactly what the write changed' for ~40 ms. Revisit only with an in-process git (yaks-5c55), where the status is free. Done instead, all deterministic: (a) load_task_by_id and move_task read+parse once, not twice; (b) an opening move (shave, regrow) checks its parent and lifts its ancestors by reading those yak files, not by loading the whole farm (a shave did two full loads; a finishing move keeps its one scan, since only a scan finds children); test an_opening_move_does_not_read_the_rest_of_the_farm uses an unreadable yak elsewhere to prove it; (c) HEAD and its tree come from one rev-parse and commit_tree is told the parent's tree, so the extra rev-parse is gone: 21 -> 20 git spawns per CLI write, ~12 -> 11 per TUI write. The rest of the chain (status x2, hash-object, read-tree, update-index, write-tree, commit-tree, update-ref, reset) is the floor without in-process git.
+
+#### 2026-12-08T18:24:55Z
+
+*sched-1 · kind: change*
+
+Writes read each yak file once and check a shave by its parent and ancestors instead of loading every yak; one git call fewer per write.
