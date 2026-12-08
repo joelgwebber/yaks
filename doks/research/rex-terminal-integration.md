@@ -66,6 +66,15 @@ Without any yaks code, a detect rule brings back a plain `yaks tui` after a serv
 - **Actions** are Lua in `init.lua`, run by the server that loaded the file. Rex for Mac and Windows run every action on the client machine, from their bundled server's config, even for a remote session; `rex.exec` runs there too. Rex for iOS runs an action on the server that owns the session, from that server's config. An action's `ctx` has `session_id`, `block_id` (the focused pane), `client_id` and `origin`: nothing names a farm.
 - **Palette prompts** ([sources/2026/12/2026-12-06-af8d75de-rex-custom-ui-rexuiinput-and-rexuipick.md](/sources/2026/12/2026-12-06-af8d75de-rex-custom-ui-rexuiinput-and-rexuipick.md)): `rex.ui.input` (a line of text) and `rex.ui.pick` (a filterable list of at most 2,000 items, with icons, subtitles, multi-select and typed answers). They are the only native UI; anything else is a terminal pane. "Which apps are asked" means Rex's own client apps: one prompt mirrored on every connected client (Mac, phone), first answer wins.
 
+## Tab icons
+
+Checked on 2026-12-08 against Rex for Mac 1.0.1.
+
+- **Not documented or configurable.** No page, setting, Lua call or CLI flag sets a pane's icon. The settings only choose colour, the shell icon's theme and how many icons a tab shows. The 16 Lua icon names (`folder`, `terminal`, ...) are for `rex.ui.pick` items and `rex.host`, not tabs.
+- **A fixed table in the app.** The app bundle holds about 175 glyphs (`block-glyph-claude`, `-python`, `-node`, `-pnpm`, `-cargo`, `-lazygit`, `-neovim`, ...; no yaks), chosen by a hardcoded table of foreground process names (`python3.12`, `kubectl`, `lazygit`, ...). That table also lists `claude-code`, which is the `app` id Claude Code sends in OSC 7501, not a binary name.
+- **The protocol's hook.** OSC 7501 revision 0.4 says `app` is "a key for grouping, filtering, icons", and Rex stores it (`appName`, `effectiveAppName`). So the protocol expects terminals to pick icons by `app`, from their own artwork: a program names itself, it can't send an image. Whether Rex 1.0.1 already uses `app` for the tab icon is untested.
+- **Why yaks shows a Node icon:** the npm launcher keeps `node` as the foreground process ([yaks-fbed](/yaks/yaks/fb/yaks-fbed.md)).
+
 ## Agents in Rex
 
 `rex skill setup` installs a skill and a session hook for Claude Code and Codex (the hook tells the agent its session and block). The docs' examples are an agent running things beside you (servers, tests, psql). The product expects many agents side by side, each in its own tab, watched through Activity, but never describes one agent managing others through Rex.
