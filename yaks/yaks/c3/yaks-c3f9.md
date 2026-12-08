@@ -1,7 +1,7 @@
 ---
 id: yaks-c3f9
 title: 'Arch slice 8: ChangeSet from watcher and writers, App::apply the one reload door'
-status: hairy
+status: shaving
 type: task
 priority: 1
 created: '2026-12-07T21:34:44Z'
@@ -18,3 +18,9 @@ Enforced after: compiler (privacy, `#![deny(unused_must_use)]`).
 Verify: insta snapshots and headless frames unchanged; reload count in a trace equal. Size: ~6 TUI files + farm signatures.
 
 Plan: [/doks/design/architecture-boundaries.md](/doks/design/architecture-boundaries.md#slices). Behaviour neutral: no on-disk format change, no new features. Lands alone with `cargo test` green.
+
+#### 2026-12-08T02:24:41Z
+
+*sched-1 · kind: move · from: hairy · to: shaving · thread: ksQQGVm3S6dXSyumUqQMqbMaoZLOAKWJZpIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: hairy -> shaving
