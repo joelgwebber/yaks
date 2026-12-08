@@ -139,14 +139,14 @@ const GIT_INTERNALS: &[(&str, usize)] = &[
 /// policy go in slices 4 and 9; the rest are listed with their reason.
 const STATICS: &[(&str, usize)] = &[
     ("actor.rs", 3),       // --as name, warn-once flags
-    ("autocommit.rs", 4),  // MECHANICAL, COALESCE, LAST_ERROR, OURS (write policy: slice 9)
-    ("clipboard.rs", 1),   // the system clipboard handle
-    ("entries.rs", 1),     // archive index cache, keyed by (path, mtime, size)
-    ("git/facts.rs", 1),   // the one registry of git facts (slice 4)
-    ("lens.rs", 1),        // warn-once set
+    ("autocommit.rs", 5), // COALESCE (the TUI's choice), LAST_ERROR (read by the UI), OURS; MECHANICAL thread_local (yaks-304e)
+    ("clipboard.rs", 1),  // the system clipboard handle
+    ("entries.rs", 1),    // archive index cache, keyed by (path, mtime, size)
+    ("git/facts.rs", 1),  // the one registry of git facts (slice 4)
+    ("lens.rs", 1),       // warn-once set
     ("mergedriver.rs", 1), // temp-file counter
-    ("query.rs", 2),       // empty defaults
-    ("tui/detail.rs", 2),  // image dimensions, thread_local (UI thread)
+    ("query.rs", 2),      // empty defaults
+    ("tui/detail.rs", 2), // image dimensions, thread_local (UI thread)
 ];
 
 /// `read_dir(` call sites. Walks over the farm's content move to

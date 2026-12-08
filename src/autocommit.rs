@@ -40,29 +40,33 @@ pub const ACTOR_TRAILER: &str = "Yaks-Actor";
 /// (`Mechanical: rename`); any value counts.
 pub const MECHANICAL_TRAILER: &str = "Mechanical";
 
-/// What the commits written now are, when they are mechanical: set by
-/// [`mechanical`], read where a farm commit is made.
-static MECHANICAL: Mutex<Option<String>> = Mutex::new(None);
+thread_local! {
+    /// What the commits this thread writes now are, when they are
+    /// mechanical: set by [`mechanical`], read where a farm commit is made.
+    /// Per thread (yaks-304e): the farm lock, and so the commit it makes as
+    /// it is released, belongs to the thread that took it, and a scope on
+    /// one thread (the TUI's background sync repairing an id clash) must not
+    /// stamp a write another thread makes meanwhile (the UI's).
+    static MECHANICAL: std::cell::RefCell<Option<String>> = const { std::cell::RefCell::new(None) };
+}
 
-/// Holds the farm commits this process writes mechanical until dropped
+/// Holds the farm commits this thread writes mechanical until dropped
 /// ([`mechanical`]).
 #[must_use = "the commits are stamped only while the guard is alive"]
 pub struct MechanicalScope(Option<String>);
 
 impl Drop for MechanicalScope {
     fn drop(&mut self) {
-        if let Ok(mut m) = MECHANICAL.lock() {
-            *m = self.0.take();
-        }
+        let previous = self.0.take();
+        MECHANICAL.with(|m| *m.borrow_mut() = previous);
     }
 }
 
-/// Stamp every farm commit written until the guard drops with
+/// Stamp every farm commit this thread writes until the guard drops with
 /// `Mechanical: <why>`. Take it *before* the farm lock, so the commit the
 /// lock makes as it is released is still stamped.
 pub fn mechanical(why: &str) -> MechanicalScope {
-    let mut m = MECHANICAL.lock().unwrap_or_else(|e| e.into_inner());
-    MechanicalScope(m.replace(why.to_string()))
+    MechanicalScope(MECHANICAL.with(|m| m.borrow_mut().replace(why.to_string())))
 }
 
 /// The trailer lines a farm commit made now carries, in order: the actor (when
@@ -74,7 +78,7 @@ pub(crate) fn trailers(actor: &str) -> Vec<String> {
     if !actor.is_empty() {
         out.push(format!("{ACTOR_TRAILER}: {actor}"));
     }
-    if let Some(why) = MECHANICAL.lock().ok().and_then(|m| m.clone()) {
+    if let Some(why) = MECHANICAL.with(|m| m.borrow().clone()) {
         out.push(format!("{MECHANICAL_TRAILER}: {why}"));
     }
     out
@@ -556,4 +560,20 @@ fn commit_changes(snap: &Snapshot) -> Result<()> {
     reset.extend(paths.iter().map(String::as_str));
     let _ = git_in(&snap.top, &reset, &[]);
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// yaks-304e: a mechanical scope stamps its own thread's commits only.
+    /// The TUI's background sync takes one to repair id clashes; a UI write
+    /// committed meanwhile, on the UI thread, must not carry it.
+    #[test]
+    fn a_mechanical_scope_does_not_reach_another_thread() {
+        let _m = mechanical("sync id clash");
+        assert!(trailers("a").iter().any(|t| t.starts_with("Mechanical:")));
+        let other = std::thread::spawn(|| trailers("a")).join().unwrap();
+        assert_eq!(other, vec![format!("{ACTOR_TRAILER}: a")]);
+    }
 }
