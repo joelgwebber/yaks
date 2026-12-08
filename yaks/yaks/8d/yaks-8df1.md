@@ -1,7 +1,7 @@
 ---
 id: yaks-8df1
 title: 'Write path: cut what remains of ~1.8 s of git time per yak write'
-status: hairy
+status: shorn
 type: task
 priority: 1
 created: '2026-12-08T05:18:22Z'
@@ -81,3 +81,9 @@ Decision: NOT skipping the pre-write git status (idea 1), on measurement. A stat
 *sched-1 · kind: change*
 
 Writes read each yak file once and check a shave by its parent and ancestors instead of loading every yak; one git call fewer per write.
+
+#### 2026-12-08T18:24:58Z
+
+*sched-1 · kind: move · from: hairy · to: shorn · thread: ksQQGVm3S6dXSyumUqQMqbMaoZLOAJY0UpIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: hairy -> shorn
