@@ -105,15 +105,20 @@ pub fn move_task_with(
     actor: Option<&str>,
     extra: &[(&str, &str)],
 ) -> Result<MoveOutcome> {
-    let Some((status, path)) = find_task_file(root, id) else {
+    let path = task_path(root, id);
+    if !path.is_file() {
         return Ok(MoveOutcome::NotFound);
-    };
+    }
+    // One read: the status that says "already there" and the task to rewrite
+    // come from the same parse (a file that does not parse counts as hairy for
+    // the first, and is an error for the second, as `find_task_file` has it).
+    let text = fs::read_to_string(&path).with_context(|| format!("reading {}", path.display()))?;
+    let parsed = Task::parse(&text);
+    let status = parsed.as_ref().map_or(Status::Hairy, |t| t.status);
     if status == dest {
         return Ok(MoveOutcome::AlreadyThere);
     }
-    let text = fs::read_to_string(&path).with_context(|| format!("reading {}", path.display()))?;
-    let mut task =
-        Task::parse(&text).with_context(|| format!("parsing {} before move", path.display()))?;
+    let mut task = parsed.with_context(|| format!("parsing {} before move", path.display()))?;
     let now = now_iso();
     // The harness's thread id, when there is one, ties the move to the thread
     // that made it, whatever name it used (yaks-5d1c).
@@ -142,9 +147,10 @@ pub fn move_task_with(
 
 /// Load a single task by id (see [`find_task_file`]).
 pub fn load_task_by_id(root: &Path, id: &str) -> Result<Option<Task>> {
-    let Some((_, path)) = find_task_file(root, id) else {
+    let path = task_path(root, id);
+    if !path.is_file() {
         return Ok(None);
-    };
+    }
     let text = fs::read_to_string(&path).with_context(|| format!("reading {}", path.display()))?;
     Ok(Task::parse(&text))
 }

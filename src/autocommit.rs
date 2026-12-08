@@ -243,11 +243,14 @@ pub fn finish(snap: Snapshot) {
     }
 }
 
-fn head(top: &Path) -> Option<String> {
-    git_in(top, &["rev-parse", "-q", "--verify", "HEAD"], &[])
+/// `HEAD` and its tree, from one `rev-parse`; `None` on an unborn branch.
+fn head(top: &Path) -> Option<(String, String)> {
+    let out = git_in(top, &["rev-parse", "HEAD", "HEAD^{tree}"], &[])
         .ok()
-        .filter(|o| o.status.success())
-        .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string())
+        .filter(|o| o.status.success())?;
+    let text = String::from_utf8_lossy(&out.stdout);
+    let mut lines = text.lines().map(|l| l.trim().to_string());
+    Some((lines.next()?, lines.next()?))
 }
 
 /// Whether git has an identity to commit as in `top`. Asked once per
@@ -436,7 +439,10 @@ fn commit_changes(snap: &Snapshot) -> Result<()> {
         .map(|(n, _)| n)
         .unwrap_or_default();
     let ident = identity_env(&snap.top, &actor);
-    let mut parent = head(&snap.top);
+    let (mut parent, mut parent_tree) = match head(&snap.top) {
+        Some((h, t)) => (Some(h), Some(t)),
+        None => (None, None),
+    };
 
     // A hand edit the command rewrote: commit it first, by itself.
     let hand: Vec<(&String, &Option<String>)> = snap
@@ -463,9 +469,18 @@ fn commit_changes(snap: &Snapshot) -> Result<()> {
         // The git user's, as any hand edit; with no git identity (a CI runner,
         // a fresh machine) it is `unattributed`, never the command's actor.
         let hand_ident = identity_env(&snap.top, "unattributed");
-        if let Some(c) = commit_tree(&snap.top, parent.as_deref(), &stage, &msg, &hand_ident)? {
+        if let Some(c) = commit_tree(
+            &snap.top,
+            parent.as_deref(),
+            parent_tree.as_deref(),
+            &stage,
+            &msg,
+            &hand_ident,
+        )? {
             advance_head(&snap.top, &c, parent.as_deref())?;
             parent = Some(c);
+            // The new HEAD's tree is not known without asking.
+            parent_tree = None;
         }
     }
 
@@ -487,6 +502,7 @@ fn commit_changes(snap: &Snapshot) -> Result<()> {
 
     // Fold into HEAD when it is this burst's earlier commit (TUI only): the
     // new commit replaces HEAD, on HEAD's parent, with HEAD's message.
+    let mut base_tree = parent_tree;
     let (base, old, keep_msg) = match parent.as_deref() {
         Some(h) if hand.is_empty() && can_coalesce(snap, h, &actor, &paths) => {
             let msg = ok(
@@ -503,12 +519,21 @@ fn commit_changes(snap: &Snapshot) -> Result<()> {
                     .trim()
                     .to_string()
             });
+            // The base is HEAD's parent now: HEAD's tree is not its tree.
+            base_tree = None;
             (grandparent, Some(h.to_string()), Some(msg))
         }
         _ => (parent.clone(), parent.clone(), None),
     };
     let msg = keep_msg.unwrap_or(message);
-    let made = commit_tree(&snap.top, base.as_deref(), &stage, &msg, &ident)?;
+    let made = commit_tree(
+        &snap.top,
+        base.as_deref(),
+        base_tree.as_deref(),
+        &stage,
+        &msg,
+        &ident,
+    )?;
     if let Some(c) = &made {
         advance_head(&snap.top, c, old.as_deref())?;
     } else if let (Some(b), Some(o)) = (base.as_deref(), old.as_deref()) {

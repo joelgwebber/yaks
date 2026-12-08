@@ -76,9 +76,12 @@ fn ok(out: Output, what: &str) -> Result<String> {
 /// with `stage` applied, committed with `message` and the identity
 /// environment `ident`. `HEAD` and the real index are not touched. `None`
 /// when the tree came out the same as `parent`'s (nothing to commit).
+/// `parent_tree` is `parent`'s tree when the caller already has it (one
+/// `rev-parse` can name both), so it is not asked for again.
 pub(crate) fn commit_tree(
     top: &Path,
     parent: Option<&str>,
+    parent_tree: Option<&str>,
     stage: &[Stage],
     message: &str,
     ident: &[(String, String)],
@@ -109,10 +112,13 @@ pub(crate) fn commit_tree(
         }
         let tree = ok(git_in(top, &["write-tree"], &env)?, "git write-tree")?;
         if let Some(p) = parent {
-            let ptree = ok(
-                git_in(top, &["rev-parse", &format!("{p}^{{tree}}")], &env)?,
-                "git rev-parse",
-            )?;
+            let ptree = match parent_tree {
+                Some(t) => t.to_string(),
+                None => ok(
+                    git_in(top, &["rev-parse", &format!("{p}^{{tree}}")], &env)?,
+                    "git rev-parse",
+                )?,
+            };
             if ptree == tree {
                 return Ok(None);
             }

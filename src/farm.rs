@@ -3305,17 +3305,21 @@ impl Farm {
     /// parent if hairy, that one's parent if hairy, and so on up to the first
     /// ancestor that isn't (yaks-cfa6). Cycle-safe.
     pub fn shave_lifts(&self, id: &str) -> Result<Vec<String>> {
-        let all = store::load(&self.root, &EVERY)?;
-        let by_id: std::collections::HashMap<&str, &Task> =
-            all.iter().map(|t| (t.id.as_str(), t)).collect();
-        let mut out = Vec::new();
-        let mut cur = by_id.get(id).and_then(|t| t.parent.as_deref());
-        while let Some(p) = cur.and_then(|p| by_id.get(p)) {
+        // Up the parent chain, one file per ancestor: the rest of the farm
+        // has nothing to say about it (yaks-169f).
+        let mut out: Vec<String> = Vec::new();
+        let mut cur = store::load_task_by_id(&self.root, id)?.and_then(|t| t.parent);
+        while let Some(p) = cur
+            .as_deref()
+            .map(|p| store::load_task_by_id(&self.root, p))
+            .transpose()?
+            .flatten()
+        {
             if p.status != Status::Hairy || out.contains(&p.id) || p.id == id {
                 break;
             }
             out.push(p.id.clone());
-            cur = p.parent.as_deref();
+            cur = p.parent;
         }
         out.reverse();
         Ok(out)
@@ -3329,18 +3333,20 @@ impl Farm {
     /// (already there) is never refused. Read-only and lock-free, so a caller
     /// can check before it writes a note that should only land with the move.
     pub fn check_transition(&self, id: &str, dest: Status) -> Result<()> {
-        let all = store::load(&self.root, &EVERY)?;
-        let Some(me) = all.iter().find(|t| t.id == id) else {
+        let Some(me) = store::load_task_by_id(&self.root, id)? else {
             return Ok(());
         };
         if me.status == dest {
             return Ok(());
         }
         if dest.is_open() {
-            let parent = me
-                .parent
-                .as_deref()
-                .and_then(|p| all.iter().find(|t| t.id == p));
+            // An opening move asks about the yak's parent and nothing else:
+            // two files, not the farm. (A finishing move below asks about its
+            // children, which only a scan of every yak can answer.)
+            let parent = match me.parent.as_deref() {
+                Some(p) => store::load_task_by_id(&self.root, p)?,
+                None => None,
+            };
             if let Some(p) = parent.filter(|p| !p.status.is_open()) {
                 return Err(FinishedParent(finished_parent_refusal(
                     &p.id,
@@ -3353,6 +3359,7 @@ impl Farm {
                 .into());
             }
         } else {
+            let all = store::load(&self.root, &EVERY)?;
             let children: Vec<(String, Status)> = all
                 .iter()
                 .filter(|t| t.parent.as_deref() == Some(id) && t.status.is_open())
@@ -3994,6 +4001,51 @@ mod tests {
         let one: std::collections::BTreeSet<String> = ["yak-0002".to_string()].into();
         assert!(farm.refresh_yaks(&mut all, &one).is_err());
         assert_eq!(all, before);
+    }
+
+    /// yaks-169f: an opening move (shave, regrow) asks about the yak's parent
+    /// and ancestors, one file each, and does not read the rest of the farm.
+    /// A yak file that cannot be read, elsewhere, is how the test knows: a
+    /// scan of every yak would fail on it.
+    #[test]
+    fn an_opening_move_does_not_read_the_rest_of_the_farm() {
+        let (root, farm) = temp_farm();
+        let kid = |id: &str, parent: &str, st: Status| {
+            let mut t = task(id, st);
+            t.parent = Some(parent.into());
+            t
+        };
+        store::write::save(&root, &task("yak-0001", Status::Shorn)).unwrap();
+        store::write::save(&root, &kid("yak-0002", "yak-0001", Status::Hairy)).unwrap();
+        store::write::save(&root, &task("yak-0003", Status::Hairy)).unwrap();
+        store::write::save(&root, &kid("yak-0004", "yak-0003", Status::Hairy)).unwrap();
+        store::write::save(&root, &kid("yak-0005", "yak-0004", Status::Hairy)).unwrap();
+        let bad = store::task_path(&root, "yak-0099");
+        std::fs::create_dir_all(bad.parent().unwrap()).unwrap();
+        std::fs::write(&bad, [0xff, 0xfe, 0xfd]).unwrap(); // not UTF-8
+        assert!(
+            store::load(&root, &EVERY).is_err(),
+            "the poison bites a scan"
+        );
+
+        // Still refused under a finished parent, by the parent's file alone.
+        let err = farm
+            .check_transition("yak-0002", Status::Shaving)
+            .unwrap_err();
+        assert!(err.downcast_ref::<FinishedParent>().is_some(), "{err:#}");
+        // And a shave still lifts the hairy ancestors, outermost first.
+        assert_eq!(
+            farm.shave_lifts("yak-0005").unwrap(),
+            vec!["yak-0003", "yak-0004"]
+        );
+        let (out, lifted) = farm
+            .transition_lifting("yak-0005", Status::Shaving, Some("w"))
+            .unwrap();
+        assert_eq!(out, MoveOutcome::Moved);
+        assert_eq!(lifted, vec!["yak-0003", "yak-0004"]);
+        for id in ["yak-0003", "yak-0004", "yak-0005"] {
+            assert!(at(&root, id, Status::Shaving), "{id}");
+        }
     }
 
     fn needs_of(farm: &Farm, id: &str) -> Option<String> {
