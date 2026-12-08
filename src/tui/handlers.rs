@@ -2150,20 +2150,16 @@ impl App {
         } else {
             text
         };
-        let saved = (|| -> anyhow::Result<Result<String, String>> {
-            let _lock = crate::farmlock::lock(&root)?;
-            let on_disk = std::fs::read_to_string(&v.path)?;
-            if on_disk != v.text {
-                return Ok(Err(on_disk));
-            }
-            if dok {
-                crate::doks::save(&root, &crate::doks::Dok::parse(&v.target, &text))?;
-            } else {
-                crate::store::write::atomic_write(&v.path, &text)?;
-            }
-            // What is on disk now (a dok is written in its normal form).
-            Ok(Ok(std::fs::read_to_string(&v.path)?))
-        })();
+        // What is on disk after (a dok is written in its normal form).
+        let saved = match &self.farm {
+            Some(farm) => farm.write_file_if_unchanged(
+                &v.path,
+                &v.text,
+                &text,
+                dok.then_some(v.target.as_str()),
+            ),
+            None => Err(anyhow::anyhow!("no farm")),
+        };
         match saved {
             Ok(Ok(written)) => {
                 self.notification = Some(format!("saved {}", v.target));

@@ -59,7 +59,7 @@ fn event_loop(
         }
         // A per-change commit that failed under the last write: say so (the
         // file is written; `W` commits it).
-        if let Some(e) = crate::autocommit::take_error() {
+        if let Some(e) = crate::farm::Farm::take_commit_error() {
             app.notification = Some(e);
         }
         // The Sheds tab's background scan: pick up a finished one, start a

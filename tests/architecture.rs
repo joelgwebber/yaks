@@ -87,7 +87,7 @@ const LAYERS: &[(&str, &[&str])] = &[
             "index",
         ],
     ),
-    ("L4 handle", &["farm"]),
+    ("L4 handle", &["farm", "farmops"]),
     (
         "L5 commands",
         &[
@@ -185,14 +185,13 @@ const COMMIT_PLUMBING: &[(&str, usize)] = &[
     ("land.rs", 1), // lands a worker's commit in the code repository, not a farm commit
 ];
 
-/// The TUI reaching around `Farm` (slice 11, yaks-6115): the farm lock and
-/// raw writes, the commit and sync commands, git helpers.
+/// The TUI reaching around `Farm`: the farm lock and raw writes, the commit
+/// and sync commands, the per-change commit, git helpers. Since yaks-6115 the
+/// TUI's farm operations are `Farm` methods (`farmops`); what is left reads a
+/// code commit, nothing of the farm.
 const TUI_AROUND_FARM: &[(&str, usize)] = &[
-    ("tui/commitview.rs", 3),
-    ("tui/farmsync.rs", 7),
-    ("tui/handlers.rs", 2),
-    ("tui/runtime.rs", 1),
-    ("tui/takeout.rs", 1),
+    ("tui/commitview.rs", 3), // read-only views of a code commit (gitrepo::commit_info, commit_file_diff)
+    ("tui/takeout.rs", 1),    // read-only: resolves a code commit sha for a link
 ];
 
 // ---------------------------------------------------------------------------
@@ -750,6 +749,8 @@ fn the_tui_reaches_the_farm_through_farm() {
     let needles = [
         "farmlock::",
         "atomic_write(",
+        "store::write::",
+        "doks::save(",
         "commit::run(",
         "commit::run_as(",
         "sync::run(",

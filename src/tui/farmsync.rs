@@ -12,7 +12,7 @@
 
 use super::*;
 use crate::status::SyncState;
-use crate::{changes, commit, privatefarm, store, sync};
+use crate::{commit, store, sync};
 use std::sync::mpsc::TryRecvError;
 use std::time::Instant;
 
@@ -34,13 +34,12 @@ impl FarmSync {
     /// `yaks + other` of the classified changes) without its per-yak diff
     /// against HEAD, which would cost a `git show` per dirty yak on every
     /// reload.
-    pub(crate) fn read(root: &Path) -> Option<FarmSync> {
+    pub(crate) fn read(farm: &crate::farm::Farm) -> Option<FarmSync> {
         // One `git status` for both: its branch header carries the standing.
-        let (changes, sync) = changes::read_with_sync(root).ok()??;
-        let classified = changes::classify(&changes);
+        let s = farm.standing()?;
         Some(FarmSync {
-            dirty: classified.yaks.len() + classified.other.len(),
-            sync,
+            dirty: s.dirty,
+            sync: s.sync,
         })
     }
 
@@ -133,24 +132,6 @@ fn autosync_disabled(value: Option<&str>) -> bool {
     value.is_some_and(|v| !matches!(v.trim(), "" | "0" | "false"))
 }
 
-/// Whether `yaks sync` has a remote to talk to: the farm branch's configured
-/// remote, else `origin` (the same rule as `sync::run`'s), and the farm is a
-/// branch at all.
-fn has_remote(root: &Path) -> bool {
-    let Some(fg) = store::farm_git(root) else {
-        return false;
-    };
-    let (top, branch) = (fg.top.as_path(), fg.branch);
-    let git = |args: &[&str]| {
-        crate::branchfarm::git(top, args)
-            .ok()
-            .filter(|s| !s.is_empty())
-    };
-    let remote = git(&["config", "--get", &format!("branch.{branch}.remote")])
-        .unwrap_or_else(|| "origin".to_string());
-    git(&["remote", "get-url", &remote]).is_some()
-}
-
 /// A farm operation a key asked for. Run by the event loop after the frame
 /// that shows its `committing…` / `syncing…` notification is drawn.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -164,7 +145,7 @@ impl App {
     /// wherever the farm is (re)loaded.
     pub(crate) fn refresh_farm_sync(&mut self) {
         if let Some(f) = &self.farm {
-            self.farm_sync = FarmSync::read(f.root());
+            self.farm_sync = FarmSync::read(f);
         }
     }
 
@@ -205,26 +186,22 @@ impl App {
         {
             return finished;
         }
-        let Some(root) = self.farm.as_ref().map(|f| f.root().to_path_buf()) else {
+        let Some(farm) = self.farm.clone() else {
             return finished;
         };
         self.auto_sync.postpone(now);
-        if !has_remote(&root) {
+        if !farm.has_remote() {
             // No sync to wait for: the tick itself is the clock.
             return self.regrow_due() || finished;
         }
         let opts = sync::Opts {
-            no_push: store::farm_git(&root).is_some_and(|g| privatefarm::is_private(&g.top)),
+            no_push: farm.is_private(),
             ..sync::Opts::default()
         };
         let (tx, rx) = mpsc::channel();
         self.auto_sync.running = Some(rx);
         std::thread::spawn(move || {
-            let _ = tx.send(
-                sync::run(&root, &opts)
-                    .map(|_| ())
-                    .map_err(|e| e.to_string()),
-            );
+            let _ = tx.send(farm.sync(&opts).map(|_| ()).map_err(|e| e.to_string()));
         });
         finished
     }
@@ -287,21 +264,19 @@ impl App {
         let Some(op) = self.pending_farm_op.take() else {
             return;
         };
-        let Some(root) = self.farm.as_ref().map(|f| f.root().to_path_buf()) else {
+        let Some(farm) = self.farm.clone() else {
             return;
         };
         let result = match op {
-            FarmOp::Commit => crate::farmlock::lock_for_commit(&root)
-                .and_then(|_lock| commit::run(&root, None, false))
-                .map(|outcome| match outcome {
-                    commit::Outcome::Nothing => "nothing to commit".to_string(),
-                    commit::Outcome::Done(plan) => format!(
-                        "committed {} {}",
-                        plan.commit.as_deref().unwrap_or("?"),
-                        plan.message.lines().next().unwrap_or_default()
-                    ),
-                }),
-            FarmOp::Sync => sync::run(&root, &sync::Opts::default()).map(|report| {
+            FarmOp::Commit => farm.commit_all().map(|outcome| match outcome {
+                commit::Outcome::Nothing => "nothing to commit".to_string(),
+                commit::Outcome::Done(plan) => format!(
+                    "committed {} {}",
+                    plan.commit.as_deref().unwrap_or("?"),
+                    plan.message.lines().next().unwrap_or_default()
+                ),
+            }),
+            FarmOp::Sync => farm.sync(&sync::Opts::default()).map(|report| {
                 report
                     .render()
                     .lines()

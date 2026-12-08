@@ -105,8 +105,10 @@ pub enum OpenError {
     NeedsMigration(String),
 }
 
-/// A handle to one `.yaks/` farm. Cheap to construct; holds no cache yet
-/// (leaves room for a future stat-validated index without changing callers).
+/// A handle to one `.yaks/` farm. Cheap to construct and to clone; holds no
+/// cache yet (leaves room for a future stat-validated index without changing
+/// callers). Its version-control operations are in `farmops`.
+#[derive(Clone)]
 pub struct Farm {
     root: PathBuf,
     /// This repo's default herd (id prefix): `git config yaks.herd`, if set.

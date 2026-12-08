@@ -27,6 +27,7 @@ mod entries;
 mod farm;
 mod farmconfig;
 mod farmlock;
+mod farmops;
 mod farmschema;
 mod fields;
 mod filter;
