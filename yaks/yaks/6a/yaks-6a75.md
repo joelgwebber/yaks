@@ -1,7 +1,7 @@
 ---
 id: yaks-6a75
 title: 'Arch slice 10: typed git reads and CommitBuilder behind the git facade'
-status: hairy
+status: shaving
 type: task
 priority: 1
 created: '2026-12-07T21:34:46Z'
@@ -18,3 +18,9 @@ This is the seam yaks-5c55 (gix reads) and yaks-768f / yaks-1f9c (incremental tr
 Verify: argv identical; commit trees and messages byte-identical over a scripted run of writes in a scratch farm. Size: the largest semantic slice.
 
 Plan: [/doks/design/architecture-boundaries.md](/doks/design/architecture-boundaries.md#slices). Behaviour neutral: no on-disk format change, no new features. Lands alone with `cargo test` green.
+
+#### 2026-12-08T03:02:30Z
+
+*sched-1 · kind: move · from: hairy · to: shaving · thread: ksQQGVm3S6dXSyumUqQMqbMaoZLOAKWJZpIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: hairy -> shaving
