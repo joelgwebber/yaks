@@ -2542,6 +2542,36 @@ mod live {
         assert_eq!(app.task("a0").unwrap().status, Status::Hairy);
     }
 
+    /// yaks-15e4: a write re-reads only the yaks it names, so a shave that
+    /// lifts a hairy ancestor must name the ancestor too, or its row stays
+    /// stale until the watcher catches up.
+    #[test]
+    fn a_shave_that_lifts_an_ancestor_refreshes_that_row_too() {
+        let (_dir, farm) = temp_farm(&[
+            task("p0", "parent", Status::Hairy, 3, None),
+            task("c0", "child", Status::Hairy, 3, Some("p0")),
+            task("s0", "solo", Status::Hairy, 3, None),
+        ]);
+        let mut app = App::with_farm(farm).unwrap();
+        app.bulk_transition(&["c0".into()], Status::Shaving, None);
+        assert_eq!(app.task("c0").unwrap().status, Status::Shaving);
+        assert_eq!(app.task("p0").unwrap().status, Status::Shaving, "lifted");
+        assert_eq!(app.task("s0").unwrap().status, Status::Hairy);
+        // The single-yak path (`transition_one`) names its lifts the same way.
+        let (_dir, farm) = temp_farm(&[
+            task("p0", "parent", Status::Hairy, 3, None),
+            task("c0", "child", Status::Hairy, 3, Some("p0")),
+        ]);
+        let mut app = App::with_farm(farm).unwrap();
+        app.transition_one("c0", Status::Shaving, None);
+        assert_eq!(app.task("p0").unwrap().status, Status::Shaving, "lifted");
+        // And the rows are what a full read gives.
+        let patched: Vec<_> = app.all.iter().map(|t| (t.id.clone(), t.status)).collect();
+        app.apply_write(crate::tui::refresh::Keep::Clamp);
+        let full: Vec<_> = app.all.iter().map(|t| (t.id.clone(), t.status)).collect();
+        assert_eq!(patched, full);
+    }
+
     #[test]
     fn bulk_slaughter_skips_yaks_with_children() {
         // p0 has a live child (c0); t0 is childless. Marking both and bulk-

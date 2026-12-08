@@ -46,10 +46,20 @@ impl App {
         }
     }
 
-    /// Re-read everything after a write that cannot (yet) say what it
-    /// touched. The writers' own change-sets come with the `Farm` write API.
+    /// Re-read everything after a write that cannot say what it touched (or
+    /// touched other yaks' files too: a rename rewrites the references to it).
     pub(crate) fn apply_write(&mut self, keep: Keep) {
         self.apply(&ChangeSet::everything(), keep);
+    }
+
+    /// Re-read after a write that wrote exactly these yaks' own files and
+    /// nothing else. A caller that is unsure names no yaks by guessing: it
+    /// uses [`App::apply_write`].
+    pub(crate) fn apply_yaks<'a>(&mut self, ids: impl IntoIterator<Item = &'a str>, keep: Keep) {
+        if let Some(h) = &self.farm {
+            let changes = ChangeSet::yaks(h.root(), ids);
+            self.apply(&changes, keep);
+        }
     }
 
     /// Re-read what `scope` names, then the sync chip. Silent: it must not

@@ -964,7 +964,7 @@ impl App {
         match h.create(new) {
             Ok(CreateOutcome::Created(t)) => {
                 let id = t.id.clone();
-                self.apply_write(crate::tui::refresh::Keep::Clamp);
+                self.apply_yaks([id.as_str()], crate::tui::refresh::Keep::Clamp);
                 self.select_id(&id);
                 self.notification = Some(format!("created {id}"));
                 return true;
@@ -2256,7 +2256,7 @@ impl App {
         };
         match res {
             Ok(true) => {
-                self.apply_write(crate::tui::refresh::Keep::Clamp);
+                self.apply_yaks([id], crate::tui::refresh::Keep::Clamp);
                 self.notification = Some(match verb {
                     NeedsVerb::Answer => format!("answered {id}: needs agent (awaiting pickup)"),
                     NeedsVerb::Request => format!("requested {id}: needs agent (awaiting pickup)"),
@@ -3019,7 +3019,7 @@ impl App {
                 let Some(h) = &self.farm else { return };
                 match h.dep_add(&id, &dep) {
                     Ok(DepOutcome::Added) => {
-                        self.apply_write(crate::tui::refresh::Keep::Clamp);
+                        self.apply_yaks([id.as_str()], crate::tui::refresh::Keep::Clamp);
                         self.notification = Some(format!("{id} depends on {dep}"));
                     }
                     Ok(DepOutcome::AlreadyDep) => {
@@ -3033,7 +3033,7 @@ impl App {
                 let Some(h) = &self.farm else { return };
                 match h.reparent(&id, picked.map(|(_, key)| key)) {
                     Ok(Reparent::Done { new_parent }) => {
-                        self.apply_write(crate::tui::refresh::Keep::Clamp);
+                        self.apply_yaks([id.as_str()], crate::tui::refresh::Keep::Clamp);
                         self.notification = Some(match new_parent {
                             Some(p) => format!("{id} reparented under {p}"),
                             None => format!("{id} moved to top level"),
@@ -3231,7 +3231,10 @@ impl App {
             }
         }
         self.selected.clear();
-        self.apply_write(crate::tui::refresh::Keep::Selection);
+        self.apply_yaks(
+            ids.iter().map(String::as_str),
+            crate::tui::refresh::Keep::Selection,
+        );
         let mut msg = match ids.as_slice() {
             [one] if moved == 1 => format!("{one} snoozed until {due}"),
             _ => format!("{moved}/{} snoozed until {due}", ids.len()),
@@ -3324,8 +3327,7 @@ impl App {
         match h.transition_noting(id, dest, actor.as_deref(), change) {
             Ok((MoveOutcome::Moved, lifted)) => {
                 let touched = std::iter::once(id).chain(lifted.iter().map(String::as_str));
-                let moved = crate::changeset::ChangeSet::yaks(h.root(), touched);
-                self.apply(&moved, crate::tui::refresh::Keep::Clamp);
+                self.apply_yaks(touched, crate::tui::refresh::Keep::Clamp);
                 let mut msg = format!("{id} → {}", status_word(dest));
                 if !lifted.is_empty() {
                     // Shaving took hairy ancestors along (yaks-cfa6).
@@ -3355,6 +3357,7 @@ impl App {
         let (mut skipped_kids, mut skipped_parent) = (0usize, 0usize);
         let actor = crate::actor::resolve(None);
         let (mut moved, mut failed) = (0usize, 0usize);
+        let mut written: Vec<String> = Vec::new();
         for id in &ordered {
             // Never note a yak that is already there: the move would be a no-op.
             if self.task(id).map(|t| t.status) == Some(dest) {
@@ -3379,15 +3382,22 @@ impl App {
                 continue;
             }
             let Some(h) = &self.farm else { return };
-            match h.transition(id, dest, actor.as_deref()) {
-                Ok(MoveOutcome::Moved) => moved += 1,
+            // A shave also lifts hairy ancestors; they are written too.
+            match h.transition_lifting(id, dest, actor.as_deref()) {
+                Ok((MoveOutcome::Moved, lifted)) => {
+                    moved += 1;
+                    written.extend(lifted);
+                }
                 Ok(_) => {}
                 Err(_) => failed += 1,
             }
         }
         let total = ids.len();
         self.selected.clear();
-        self.apply_write(crate::tui::refresh::Keep::Clamp);
+        // Every id asked about (a note may have landed before a refusal), and
+        // what a shave lifted.
+        let touched = ordered.iter().chain(&written).map(String::as_str);
+        self.apply_yaks(touched, crate::tui::refresh::Keep::Clamp);
         let mut msg = if failed > 0 {
             format!("{moved}/{total} → {} ({failed} failed)", status_word(dest))
         } else {
@@ -3421,7 +3431,7 @@ impl App {
                 // now sits in that slot (yaks-f207). Capture the id first so we
                 // can tell whether the edit filtered it out of view.
                 let edited = self.selected_id();
-                self.apply_write(crate::tui::refresh::Keep::Selection);
+                self.apply_yaks([id], crate::tui::refresh::Keep::Selection);
                 // If the edit pushed the yak out of the current filtered/sorted
                 // list entirely, close the detail pane -- what you were looking
                 // at is no longer here (human-confirmed drop-out behavior).
@@ -3444,7 +3454,7 @@ impl App {
             // Nothing was written; show what is on disk now (the caller keeps
             // the user's text, yaks-9f5c).
             Ok(UpdateOutcome::Conflict) => {
-                self.apply_write(crate::tui::refresh::Keep::Selection);
+                self.apply_yaks([id], crate::tui::refresh::Keep::Selection);
                 self.notification = Some(format!("{id} changed on disk; not saved"));
             }
             Err(ref e) => self.notification = Some(format!("error: {e}")),
@@ -3468,7 +3478,7 @@ impl App {
                 let actor = crate::actor::resolve(None);
                 match h.transition(&id, Status::Dead, actor.as_deref()) {
                     Ok(MoveOutcome::Moved) => {
-                        self.apply_write(crate::tui::refresh::Keep::Clamp);
+                        self.apply_yaks([id.as_str()], crate::tui::refresh::Keep::Clamp);
                         self.notification = Some(format!("slaughtered {id}"));
                     }
                     Ok(_) => self.notification = Some(format!("{id} not slaughtered")),
@@ -3480,7 +3490,8 @@ impl App {
                 let actor = crate::actor::resolve(None);
                 match h.slaughter(&id, true, actor.as_deref()) {
                     Ok(crate::farm::SlaughterOutcome::Slaughtered(moved)) => {
-                        self.apply_write(crate::tui::refresh::Keep::Clamp);
+                        let touched = moved.iter().map(String::as_str);
+                        self.apply_yaks(touched, crate::tui::refresh::Keep::Clamp);
                         let n = moved.len();
                         self.notification = Some(format!("slaughtered {id} + family ({n} yaks)"));
                     }
