@@ -96,3 +96,9 @@ Done on branch yaks-169f-write-path, commit 1c3cc66f (on top of yaks-768f's 5606
 *sched-1*
 
 Landed: main 1c3cc66f, CI passed. Still shaving: only the shear/shave path names its yaks; ~20 other apply_write callers still re-list the whole farm (their watcher reload is already cheap). Next: convert edit, notes, priority, tags, then the rest.
+
+#### 2026-12-08T17:14:01Z
+
+*sched-1*
+
+Slice 2 on branch yaks-15e4-writers-name-yaks, commit a8ab48e4 (on main 1c3cc66f), not landed; installed as ~/.cargo/bin/yaks for Joel to try. create, edit (apply_edit), needs verbs, snooze, dep add, reparent, bulk state moves, slaughter and slaughter-family now name the yaks they wrote (App::apply_yaks). A bulk shave switched to transition_lifting so lifted ancestors are named; the new test a_shave_that_lifts_an_ancestor_refreshes_that_row_too fails without that (checked by dropping it). Left as 'everything' on purpose: herd renames and attachment renames (they rewrite other files' references), attach, doks, takeout, sync. Gates run: fmt, clippy disallowed_methods, architecture, 1598 unit tests (780 TUI). Not rerun on this slice: the integration targets (CI will).
