@@ -63,3 +63,9 @@ Landed: main 1c3cc66f (with yaks-15e4's first slice), pushed, CI run 48104143727
 *sched-1 · kind: move · from: shaving · to: shorn · thread: ksQQGVm3S6dXSyumUqQMqbMaoZLOAJY0UpIBxBCA0aLJyrhJPreUvVwLftHG*
 
 moved: shaving -> shorn
+
+#### 2026-12-08T18:24:51Z
+
+*sched-1 · kind: change*
+
+In the TUI, a write no longer waits for its git commit: the commit runs on a background worker that holds the farm lock until it lands, so the UI stays responsive (a second write within about a second waits for the first, and quitting waits for the last commit).
