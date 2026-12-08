@@ -57,3 +57,9 @@ Findings after landing yaks-df12 (main 4940c6ce), measured on a scratch clone of
 4. So the biggest remaining item is the three git status runs per write (about 40% of git time at load): the snapshot before the command, the check after it (autocommit::commit_changes), and the reload's chip (FarmSync::read). Each stats ~1500 files with --untracked-files=all.
 
 Order I would take them in (each needs a spawn count and a CPU number, not just wall time): (a) writers return the paths they changed (the ChangeSet that yaks-15e4 needs anyway) so the reload skips its status and loads only the changed yaks; (b) decide how far to trust writer-reported paths in commit_changes in place of the second status (design call: status is the safety net for a file a writer forgot to report); (c) in-process object writes if yaks-5c55 shows gix is safe on the write side.
+
+#### 2026-12-08T14:51:28Z
+
+*sched-1*
+
+Progress: the biggest synchronous cost (the per-change commit on the UI thread) is addressed by yaks-768f's deferral (branch yaks-768f-deferred-commit, 56069225, not landed). What is left on the UI thread after it, ~200 ms: the pre-write snapshot's git status, the file write, and the reload (a status for the sync chip, now held until the commit lands). Remaining ideas, unchanged in order: writers return their paths (yaks-15e4) so the reload is smaller; one status instead of two in the commit (design call); in-process object writes (yaks-5c55). The commit itself is now off the UI thread, so cutting its processes helps CPU contention more than latency.
