@@ -1,7 +1,7 @@
 ---
 id: yaks-df12
 title: yaks' own git calls run with core.fsmonitor=false
-status: shaving
+status: shorn
 type: task
 priority: 1
 created: '2026-12-08T04:56:54Z'
@@ -34,3 +34,9 @@ Not verified: the TUI end to end (CLI path only); farms far larger than ~1500 fi
 *sched-1*
 
 Landed: main 4940c6ce, pushed to origin, CI run 48070523954 passed (fmt, clippy disallowed_methods, cargo test --workspace --locked). Installed with cargo install --path . --locked (locked so the binary uses the Cargo.lock CI tested); ~/.cargo/bin/yaks is the new build. A running yaks tui keeps the old binary until restarted.
+
+#### 2026-12-08T13:32:27Z
+
+*sched-1 · kind: move · from: shaving · to: shorn · thread: ksQQGVm3S6dXSyumUqQMqbMaoZLOAJY0UpIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: shaving -> shorn
