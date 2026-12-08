@@ -25,3 +25,9 @@ Plan: [/doks/design/architecture-boundaries.md](/doks/design/architecture-bounda
 *sched-1 · kind: move · from: hairy · to: shaving · thread: ksQQGVm3S6dXSyumUqQMqbMaoZLOAKWJZpIBxBCA0aLJyrhJPreUvVwLftHG*
 
 moved: hairy -> shaving
+
+#### 2026-12-08T03:02:23Z
+
+*sched-1*
+
+Landed on main as 00ae8ab9 (pushed). Scope narrower than the yak text, deliberately: only MECHANICAL had a real cross-thread fault, so it became thread_local (the one behaviour change, a fix); COALESCE, LAST_ERROR and OURS stay process-wide with reasons in the ratchet. Moving them onto a Farm handle needs farmlock::lock to take the handle (40+ call sites) and buys nothing measurable today. Evidence: new unit test a_mechanical_scope_does_not_reach_another_thread (fails on the old static); full gate green.
