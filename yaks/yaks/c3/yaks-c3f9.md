@@ -24,3 +24,9 @@ Plan: [/doks/design/architecture-boundaries.md](/doks/design/architecture-bounda
 *sched-1 · kind: move · from: hairy · to: shaving · thread: ksQQGVm3S6dXSyumUqQMqbMaoZLOAKWJZpIBxBCA0aLJyrhJPreUvVwLftHG*
 
 moved: hairy -> shaving
+
+#### 2026-12-08T02:43:52Z
+
+*sched-1*
+
+Landed on main as f2ea0f53 (pushed). changeset::ChangeSet; watcher sends paths; tui::refresh::{apply, apply_write, Keep}; reload_* private (compiler-enforced). Deviation: Farm write methods do not yet return a Written{changes}; writers pass ChangeSet::everything via apply_write (behaviour identical). Returning per-write change-sets is the remaining piece for yaks-15e4 (the per-change commit already knows the paths it committed). Evidence: full gate green; watcher covered by unit tests, not a driven session.
