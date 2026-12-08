@@ -23,3 +23,9 @@ Plan: [/doks/design/architecture-boundaries.md](/doks/design/architecture-bounda
 *sched-1 · kind: move · from: hairy · to: shaving · thread: ksQQGVm3S6dXSyumUqQMqbMaoZLOAKWJZpIBxBCA0aLJyrhJPreUvVwLftHG*
 
 moved: hairy -> shaving
+
+#### 2026-12-08T01:55:53Z
+
+*sched-1*
+
+Landed on main as 9385fb56 (pushed). UPWARD_EDGES empty: the module graph is layered (L0 vocabulary, L1 git, L2 farm read, L3 farm tx, L4 Farm, L5 commands, L6 frontends). Moves listed in the commit. notes stays in L2 (it reads the farm schema file and formats attachment links). Evidence: argv/stdout identical on scratch clones; full suite, fmt, clippy lint green.
