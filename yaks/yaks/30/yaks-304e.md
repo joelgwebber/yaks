@@ -1,7 +1,7 @@
 ---
 id: yaks-304e
 title: 'Arch slice 9: write policy off process-wide statics (MECHANICAL, COALESCE, OURS, LAST_ERROR)'
-status: shaving
+status: shorn
 type: task
 priority: 1
 created: '2026-12-07T21:34:45Z'
@@ -31,3 +31,15 @@ moved: hairy -> shaving
 *sched-1*
 
 Landed on main as 00ae8ab9 (pushed). Scope narrower than the yak text, deliberately: only MECHANICAL had a real cross-thread fault, so it became thread_local (the one behaviour change, a fix); COALESCE, LAST_ERROR and OURS stay process-wide with reasons in the ratchet. Moving them onto a Farm handle needs farmlock::lock to take the handle (40+ call sites) and buys nothing measurable today. Evidence: new unit test a_mechanical_scope_does_not_reach_another_thread (fails on the old static); full gate green.
+
+#### 2026-12-08T03:02:25Z
+
+*sched-1 · kind: move · from: shaving · to: shorn · thread: ksQQGVm3S6dXSyumUqQMqbMaoZLOAKWJZpIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: shaving -> shorn
+
+#### 2026-12-08T03:02:25Z
+
+*sched-1 · kind: change*
+
+A background sync's id-clash repair in the TUI no longer marks a UI write made at the same moment as mechanical (which hid it from the index's modified dates).
