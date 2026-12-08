@@ -5,7 +5,7 @@
 //! lists it) use [`classify`], so the two cannot disagree about what happened
 //! to a yak.
 
-use crate::preflight::yak_id_of;
+use crate::layout::yak_id_of;
 use crate::status::SyncState;
 use crate::store;
 use anyhow::{Context, Result, bail};

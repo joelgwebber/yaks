@@ -220,7 +220,7 @@ fn documents(root: &Path) -> Vec<(String, DocKind)> {
         let Some(id) = t.file_stem().and_then(|s| s.to_str()) else {
             continue;
         };
-        for a in crate::farm::list_attachments(root, id) {
+        for a in crate::attachments::list_attachments(root, id) {
             if links::is_markdown_name(&a.name) {
                 let rel = a.path.strip_prefix(root).unwrap_or(&a.path);
                 out.push((
@@ -333,7 +333,7 @@ fn rebuild(path: &str, rev: Option<&str>, dest: &str) -> String {
 }
 
 fn run(root: &Path, items: &[Item], archiving: bool, dry_run: bool) -> Result<Report> {
-    let tasks = store::load(root, &crate::farm::EVERY)?;
+    let tasks = store::load(root, &crate::layout::EVERY)?;
     let ids: BTreeSet<String> = tasks.iter().map(|t| t.id.clone()).collect();
     let is_yak = |s: &str| ids.contains(s);
     let mut report = Report::default();

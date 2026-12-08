@@ -538,7 +538,7 @@ pub fn cli(farm: &Farm, cwd: &Path, range: Option<&str>, json: bool, check: bool
         bail!("release changes reads a release from the code repository: run it in your checkout");
     };
     let range = resolve_range(&repo, range)?;
-    let tasks = store::load(farm.root(), &crate::farm::EVERY)?;
+    let tasks = store::load(farm.root(), &crate::layout::EVERY)?;
     let space = Space::new(farm.root(), Some(repo.clone()));
     let report = report_in(&tasks, &space, &repo, range)?;
     let gaps = report.gaps();
@@ -575,7 +575,7 @@ pub const BLOCK_START: &str = "<!-- yaks:changes -->";
 /// The line closing it.
 pub const BLOCK_END: &str = "<!-- /yaks:changes -->";
 /// The kind of a release dok (its schema is `schemas/release.md`).
-pub const DOK_KIND: &str = "release";
+pub const DOK_KIND: &str = crate::kinds::RELEASE_KIND;
 
 /// The placeholder a new release dok holds for the person cutting the
 /// release to replace with headlines.
@@ -823,7 +823,7 @@ pub fn dok_cli(
         (None, true) => resolve_range(&repo, Some(version))?,
         (None, false) => resolve_range(&repo, None)?,
     };
-    let tasks = store::load(farm.root(), &crate::farm::EVERY)?;
+    let tasks = store::load(farm.root(), &crate::layout::EVERY)?;
     let space = Space::new(farm.root(), Some(repo.clone()));
     let report = report_in(&tasks, &space, &repo, range)?;
     let zone = farm.zone();
@@ -858,7 +858,7 @@ pub fn dok_cli(
         print!("{}", dok.render());
         return Ok(());
     }
-    let saved = farm.release_dok_save(&path, &make)?;
+    let saved = save_dok(farm.root(), &path, &make)?;
     let gaps = report.gaps().len();
     println!(
         "{} {path} (range {})",
@@ -923,7 +923,7 @@ pub fn stale_blocks(
             )),
         );
     };
-    let Ok(tasks) = store::load(farm_root, &crate::farm::EVERY) else {
+    let Ok(tasks) = store::load(farm_root, &crate::layout::EVERY) else {
         return (Vec::new(), None);
     };
     let space = Space::new(farm_root, Some(code.to_path_buf()));
@@ -948,6 +948,36 @@ pub fn stale_blocks(
         }
     }
     (stale, None)
+}
+
+/// Write the release dok at `path` (yaks-c708) under the farm lock: `make`
+/// gets the dok as it is now (`None`: there is none) and returns the one to
+/// write, so the read and the write are one step. `schemas/release.md` is
+/// created first when the farm has none. Nothing is written when the dok
+/// would not change.
+pub fn save_dok(
+    root: &Path,
+    path: &str,
+    make: &dyn Fn(Option<crate::doks::Dok>) -> Result<crate::doks::Dok>,
+) -> Result<Saved> {
+    let _lock = crate::farmlock::lock(root)?;
+    let existing = crate::doks::load(root, path)?;
+    let dok = make(existing.clone())?;
+    if existing
+        .as_ref()
+        .is_some_and(|e| e.render() == dok.render())
+    {
+        return Ok(Saved::Unchanged);
+    }
+    if crate::schemas::load(root, DOK_KIND).is_none() {
+        crate::schemas::define(root, &schema())?;
+    }
+    crate::doks::save(root, &dok)?;
+    Ok(if existing.is_some() {
+        Saved::Updated
+    } else {
+        Saved::Created
+    })
 }
 
 #[cfg(test)]

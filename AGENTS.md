@@ -80,6 +80,8 @@ table only to exclude the local `.edtui` clone.
   ids), `src/farmconfig.rs` (`config.yaml`, init), `src/farmlock.rs` (the lock
   and its per-change commit), `src/farmschema.rs` (schema number, refusals),
   `src/notes.rs` (the note format), `src/times.rs` (timestamps, durations).
+  A yak's or document's attachments are `src/attachments.rs`; commit listings
+  (`git_commits`, `farm_commits`) are `src/gitrepo.rs`.
 - `src/git/` — the one place a `git` process starts (`git::command`) and the
   one registry of git facts (`git::facts`).
 - `src/main.rs` — clap CLI + command dispatch. Shared flag sets (`FilterFlags`,
@@ -160,7 +162,8 @@ ratchet: it places every top-level module in a layer (vocabulary, git, farm
 read, farm writes, the `Farm` handle, commands, frontends) and fails on an edge
 that points up, a `Command::new("git")` or a path into `.git/` outside the git
 module, a new process-wide `static` cache, a new `read_dir` walker, or the TUI
-reaching around `Farm`. Today's exceptions are its allowlists, with counts. A
+reaching around `Farm`. No module edge points up (yaks-a19a). Today's other
+exceptions are its allowlists, with counts. A
 new module goes in `LAYERS`; a new exception is a decision, not a count bump:
 use the module that owns the thing instead. When you remove an exception,
 lower its count in the same change (the test fails until you do).

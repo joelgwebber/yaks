@@ -2,7 +2,7 @@
 //! writes the farm commits exactly what it wrote, on the farm branch, as one
 //! commit.
 //!
-//! It hangs off the farm lock ([`crate::store::lock`]), which every mutation
+//! It hangs off the farm lock ([`crate::farmlock::lock`]), which every mutation
 //! already holds for its whole duration. Taking the lock records a
 //! [`Snapshot`] of the farm's dirty files (path and blob); releasing it
 //! commits the paths whose content changed since, while still holding the
@@ -361,56 +361,7 @@ fn can_coalesce(snap: &Snapshot, head: &str, actor: &str, paths: &BTreeSet<Strin
     !pushed
 }
 
-/// One farm commit for `yaks undo`'s listing.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct FarmCommit {
-    pub sha: String,
-    pub subject: String,
-    pub actor: Option<String>,
-    /// Unix seconds.
-    pub time: i64,
-}
-
-/// The farm branch's commits, newest first: those whose `Yaks-Actor` is
-/// `by` (any when `None`), newer than `since` (unix seconds).
-pub fn farm_commits(root: &Path, by: Option<&str>, since: Option<i64>) -> Result<Vec<FarmCommit>> {
-    let out = git_in(
-        root,
-        &[
-            "log",
-            "--format=%H%x00%ct%x00%s%x00%(trailers:key=Yaks-Actor,valueonly,separator=%x01)%x1e",
-            "HEAD",
-        ],
-        &[],
-    )?;
-    if !out.status.success() {
-        return Ok(Vec::new());
-    }
-    let text = String::from_utf8_lossy(&out.stdout).into_owned();
-    let mut list = Vec::new();
-    for rec in text.split('\x1e') {
-        let f: Vec<&str> = rec.trim_start_matches('\n').split('\0').collect();
-        let [sha, ct, subject, actor] = f.as_slice() else {
-            continue;
-        };
-        let time: i64 = ct.parse().unwrap_or(0);
-        if since.is_some_and(|s| time < s) {
-            break;
-        }
-        let actor = actor.trim();
-        let actor = (!actor.is_empty()).then(|| actor.to_string());
-        if by.is_some_and(|b| actor.as_deref() != Some(b)) {
-            continue;
-        }
-        list.push(FarmCommit {
-            sha: sha.to_string(),
-            subject: subject.to_string(),
-            actor,
-            time,
-        });
-    }
-    Ok(list)
-}
+pub use crate::gitrepo::farm_commits;
 
 /// Revert `shas` (farm commits, applied newest first) as one new commit on
 /// the farm branch, through the yaks merge driver so a yak stays valid.

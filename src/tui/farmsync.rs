@@ -291,7 +291,7 @@ impl App {
             return;
         };
         let result = match op {
-            FarmOp::Commit => store::lock_for_commit(&root)
+            FarmOp::Commit => crate::farmlock::lock_for_commit(&root)
                 .and_then(|_lock| commit::run(&root, None, false))
                 .map(|outcome| match outcome {
                     commit::Outcome::Nothing => "nothing to commit".to_string(),
@@ -321,7 +321,7 @@ impl App {
 
     /// After a pull: if it brought in a farm on a newer schema (another
     /// machine ran `yaks migrate`), say so. Every write is already refused
-    /// under the farm lock ([`store::lock`]); this tells the user why, and
+    /// under the farm lock ([`crate::farmlock::lock`]); this tells the user why, and
     /// that this TUI needs an upgraded yaks and a restart (yaks-9786). True
     /// when it warned.
     pub(crate) fn warn_newer_schema(&mut self) -> bool {

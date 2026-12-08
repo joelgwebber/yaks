@@ -867,7 +867,7 @@ fn image_slot(env: &ImageEnv, img: &mdrender::MdImage, pane_cols: usize) -> Opti
     };
     let (rel, rev) = match (env.resolve)(link) {
         Place::Attachment { id, name, .. } => {
-            let path = crate::farm::attachment_path(env.root, &id, &name)?;
+            let path = crate::attachments::attachment_path(env.root, &id, &name)?;
             let rel = path.strip_prefix(env.root).ok()?.to_str()?.to_string();
             (rel, env.rev.map(String::from))
         }

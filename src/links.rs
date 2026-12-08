@@ -1110,7 +1110,7 @@ pub fn edges_among(root: &Path, skip: &dyn Fn(&str) -> bool) -> Result<Vec<Edge>
     let mut owners: Vec<&String> = ids.iter().collect();
     owners.sort();
     for id in owners {
-        for a in crate::farm::list_attachments(root, id) {
+        for a in crate::attachments::list_attachments(root, id) {
             if !is_markdown_name(&a.name) {
                 continue;
             }
@@ -1208,7 +1208,7 @@ pub fn exists(root: &Path, link: &Link) -> Option<bool> {
         Link::Attachment { id, name, .. } => Some(
             crate::locate::dir_of(root, link).is_some()
                 || crate::locate::member_of(root, link).is_some()
-                || crate::farm::locate_attachment(root, id, name).is_some(),
+                || crate::attachments::locate_attachment(root, id, name).is_some(),
         ),
         Link::Upward(_) => Some(false),
         // A note link is checked for its note; a plain yak id is `refs`' business.
@@ -1568,7 +1568,7 @@ pub fn peek(link: &Link, bases: &Bases, context: u32) -> Result<Peek> {
             span(path, &text, anchor, context)?
         }
         Link::Attachment { id, name, anchor } => {
-            let Some(found) = crate::farm::locate_attachment(bases.farm, id, name) else {
+            let Some(found) = crate::attachments::locate_attachment(bases.farm, id, name) else {
                 bail!("{id}/{name}: no such attachment");
             };
             let text = read_at(

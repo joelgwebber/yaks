@@ -268,7 +268,7 @@ impl App {
     /// The picture at farm file `path`, in the image viewer's form (`None`
     /// when it is not an image, not there, or cannot be decoded).
     fn farm_image(&self, path: &str) -> Option<ImageView> {
-        let found = crate::farm::FoundAttachment {
+        let found = crate::attachments::FoundAttachment {
             name: path.rsplit('/').next().unwrap_or(path).to_string(),
             path: self.farm_root()?.join(path),
         };
@@ -418,10 +418,10 @@ impl App {
     }
 
     /// Attachment `name` of yak `id`, when it is a file of this farm.
-    fn attachment_file(&self, id: &str, name: &str) -> Option<crate::farm::FoundAttachment> {
+    fn attachment_file(&self, id: &str, name: &str) -> Option<crate::attachments::FoundAttachment> {
         let root = self.farm_root()?;
         self.task(id)?;
-        crate::farm::locate_attachment(&root, id, name)
+        crate::attachments::locate_attachment(&root, id, name)
     }
 
     /// Open an attachment: in the viewer when it can show it (`true`), else

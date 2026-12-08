@@ -369,7 +369,7 @@ pub(crate) fn hosting_repo(
         );
     };
     let url = git(top, &["remote", "get-url", &remote])?;
-    let declared = crate::store::repo_config(top, crate::hosting::HOST_KEY);
+    let declared = repo_config(top, crate::hosting::HOST_KEY);
     let repo = crate::hosting::Repo::from_remote(&url, declared.as_deref())?;
     Ok((remote, repo))
 }
@@ -404,6 +404,145 @@ pub(crate) fn alternates(common: &Path) -> Option<PathBuf> {
     } else {
         common.join("objects").join(p)
     })
+}
+
+/// A git config value for the repository containing `dir`: its host's
+/// (a Delta clone sees its human's setting), else its own.
+pub(crate) fn repo_config(dir: &Path, key: &str) -> Option<String> {
+    // A host that is not another repository (no `alternates`) is the
+    // checkout's own: one lookup there is the whole answer, and it also sees
+    // a linked worktree's own config, which the host's git dir does not.
+    match host_dir(dir) {
+        Some((g, true)) => config_line(&g, &["config", "--get", key])
+            .or_else(|| config_line(dir, &["config", "--get", key])),
+        _ => config_line(dir, &["config", "--get", key]),
+    }
+}
+
+/// One line of `git -C <dir> <args>` output, trimmed, or `None` (as
+/// discovery asks git: `GIT_DIR` and `GIT_WORK_TREE` dropped).
+fn config_line(dir: &Path, args: &[&str]) -> Option<String> {
+    crate::git::command(crate::git::Env::NoRepo)
+        .arg("-C")
+        .arg(dir)
+        .args(args)
+        .output()
+        .ok()
+        .filter(|o| o.status.success())
+        .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string())
+        .filter(|s| !s.is_empty())
+}
+
+// ---- commit listings (moved from `farm` and `autocommit`, yaks-a19a) ----
+
+/// One git commit: full and short sha and the subject line.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CommitRef {
+    pub sha: String,
+    pub short: String,
+    pub subject: String,
+}
+
+/// `git log <args>` in `dir` as commits (full sha, short sha, subject).
+pub(crate) fn git_commits(dir: &Path, args: &[&str]) -> Result<Vec<CommitRef>> {
+    let out = crate::git::command(crate::git::Env::NoRepo)
+        .arg("-C")
+        .arg(dir)
+        .args(["log", COMMIT_FORMAT])
+        .args(args)
+        .output()
+        .context("running git log")?;
+    if !out.status.success() {
+        anyhow::bail!(
+            "git log failed: {}",
+            String::from_utf8_lossy(&out.stderr).trim()
+        );
+    }
+    Ok(String::from_utf8_lossy(&out.stdout)
+        .lines()
+        .filter_map(parse_commit_line)
+        .collect())
+}
+
+const COMMIT_FORMAT: &str = "--format=%H%x09%h%x09%s";
+
+fn parse_commit_line(line: &str) -> Option<CommitRef> {
+    let mut f = line.splitn(3, '\t');
+    Some(CommitRef {
+        sha: f.next()?.to_string(),
+        short: f.next()?.to_string(),
+        subject: f.next().unwrap_or("").to_string(),
+    })
+}
+
+/// `sha` as the repository at `top` has it, or `None` when it is not a hex
+/// sha or names no commit there.
+pub(crate) fn git_commit_ref(top: &Path, sha: &str) -> Option<CommitRef> {
+    if sha.len() < 4 || !sha.chars().all(|c| c.is_ascii_hexdigit()) {
+        return None;
+    }
+    let out = crate::git::command(crate::git::Env::NoRepo)
+        .arg("-C")
+        .arg(top)
+        .args(["log", "-1", COMMIT_FORMAT, &format!("{sha}^{{commit}}")])
+        .output()
+        .ok()
+        .filter(|o| o.status.success())?;
+    parse_commit_line(String::from_utf8_lossy(&out.stdout).lines().next()?)
+}
+
+/// One farm commit for `yaks undo`'s listing.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct FarmCommit {
+    pub sha: String,
+    pub subject: String,
+    pub actor: Option<String>,
+    /// Unix seconds.
+    pub time: i64,
+}
+
+/// The farm branch's commits, newest first: those whose `Yaks-Actor` is
+/// `by` (any when `None`), newer than `since` (unix seconds).
+pub fn farm_commits(root: &Path, by: Option<&str>, since: Option<i64>) -> Result<Vec<FarmCommit>> {
+    // As `autocommit`'s own runner asks it (`-C`, stdin closed).
+    let out = crate::git::command(crate::git::Env::NoRepo)
+        .arg("-C")
+        .arg(root)
+        .args([
+            "log",
+            "--format=%H%x00%ct%x00%s%x00%(trailers:key=Yaks-Actor,valueonly,separator=%x01)%x1e",
+            "HEAD",
+        ])
+        .stdin(std::process::Stdio::null())
+        .output()
+        .context("running git")?;
+    if !out.status.success() {
+        return Ok(Vec::new());
+    }
+    let text = String::from_utf8_lossy(&out.stdout).into_owned();
+    let mut list = Vec::new();
+    for rec in text.split('\x1e') {
+        let f: Vec<&str> = rec.trim_start_matches('\n').split('\0').collect();
+        let [sha, ct, subject, actor] = f.as_slice() else {
+            continue;
+        };
+        let time: i64 = ct.parse().unwrap_or(0);
+        if since.is_some_and(|s| time < s) {
+            break;
+        }
+        let actor = actor.trim();
+        let actor = (!actor.is_empty()).then(|| actor.to_string());
+        if by.is_some_and(|b| actor.as_deref() != Some(b)) {
+            continue;
+        }
+        list.push(FarmCommit {
+            sha: sha.to_string(),
+            subject: subject.to_string(),
+            actor,
+            time,
+        });
+    }
+    Ok(list)
 }
 
 #[cfg(test)]

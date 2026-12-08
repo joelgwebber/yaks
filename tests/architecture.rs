@@ -25,27 +25,12 @@ const LAYERS: &[(&str, &[&str])] = &[
     (
         "L0 vocabulary",
         &[
-            "model",
-            "document",
-            "fields",
-            "matcher",
-            "zone",
-            "wait",
-            "changeline",
-            "skills",
-            "times",
+            "model", "document", "fields", "matcher", "zone", "wait", "skills", "times",
         ],
     ),
     (
         "L1 git",
-        &[
-            "git",
-            "gitrepo",
-            "hosting",
-            "branchfarm",
-            "actor",
-            "privatefarm",
-        ],
+        &["git", "gitrepo", "hosting", "branchfarm", "actor"],
     ),
     (
         "L2 farm read",
@@ -75,6 +60,9 @@ const LAYERS: &[(&str, &[&str])] = &[
             "archive",
             "address",
             "columns",
+            "attachments",
+            "changeline",
+            "privatefarm",
         ],
     ),
     (
@@ -89,6 +77,12 @@ const LAYERS: &[(&str, &[&str])] = &[
             "conflicts",
             "sync",
             "yakcommits",
+            "branchlog",
+            "migrate12",
+            "migrate11",
+            "migrate10",
+            "migrate",
+            "relocate",
             "index",
         ],
     ),
@@ -98,14 +92,8 @@ const LAYERS: &[(&str, &[&str])] = &[
         &[
             "find",
             "check",
-            "branchlog",
             "preflight",
             "land",
-            "relocate",
-            "migrate",
-            "migrate10",
-            "migrate11",
-            "migrate12",
             "release",
             "weight",
             "sheds",
@@ -120,29 +108,10 @@ const LAYERS: &[(&str, &[&str])] = &[
     ("L6 frontends", &["main", "tui", "help", "clipboard"]),
 ];
 
-/// Module edges that point up a layer today: `(from, to)`. Each is a few
-/// misplaced functions (the design's Appendix A.2); slice 6 (yaks-a19a)
-/// empties this.
-const UPWARD_EDGES: &[(&str, &str)] = &[
-    ("archive", "farm"),
-    ("changeline", "store"),
-    ("changes", "preflight"),
-    ("farm", "branchlog"),
-    ("farm", "migrate"),
-    ("farm", "release"),
-    ("farm", "relocate"),
-    ("gitrepo", "store"),
-    ("hosting", "store"),
-    ("kinds", "release"),
-    ("links", "farm"),
-    ("locate", "farm"),
-    ("privatefarm", "store"),
-    ("sessions", "autocommit"),
-    ("sessions", "farm"),
-    ("sources", "check"),
-    ("store", "farmlock"), // the re-exports kept for one slice (yaks-f734)
-    ("sync", "relocate"),
-];
+/// Module edges that point up a layer: `(from, to)`. None since slice 6
+/// (yaks-a19a): the module graph is layered. A new one is a decision, made
+/// here with its reason, not a way around the layers.
+const UPWARD_EDGES: &[(&str, &str)] = &[];
 
 // ---------------------------------------------------------------------------
 // Allowlists: file (relative to `src/`) -> how many matches it holds today.
@@ -154,9 +123,10 @@ const GIT_SPAWNS: &[(&str, usize)] = &[];
 /// Literals naming paths into git's own files (`".git"`, `join("HEAD")`,
 /// `reftable`, `commondir`, `packed-refs`) outside `src/git/` (slices 3-4).
 const GIT_INTERNALS: &[(&str, usize)] = &[
-    ("discovery.rs", 2),
+    ("discovery.rs", 1),
     ("entries.rs", 3),
     ("gitrepo.rs", 1),
+    ("hosting.rs", 1),
     ("preflight.rs", 1),
     ("skills.rs", 2),
     ("sources.rs", 1),
@@ -183,12 +153,13 @@ const STATICS: &[(&str, usize)] = &[
 /// directory or one level of a known layout.
 const READ_DIRS: &[(&str, usize)] = &[
     ("archive.rs", 2),
+    ("attachments.rs", 1),
     ("check.rs", 1),
     ("conflicts.rs", 1),
     ("discovery.rs", 1),
     ("doks.rs", 2),
     ("entries.rs", 1),
-    ("farm.rs", 5),
+    ("farm.rs", 4),
     ("farmschema.rs", 1),
     ("find.rs", 2),
     ("index/mod.rs", 2),
@@ -770,9 +741,7 @@ fn farm_walks_go_through_the_layout() {
 fn the_tui_reaches_the_farm_through_farm() {
     let srcs = sources();
     let needles = [
-        "store::lock(",
-        "store::lock_uncommitted(",
-        "store::lock_for_commit(",
+        "farmlock::",
         "atomic_write(",
         "commit::run(",
         "commit::run_as(",

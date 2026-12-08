@@ -578,7 +578,7 @@ fn render_doc(d: &Dok) -> String {
 /// farm lock. Returns the documents changed, yaks first (by id), then the
 /// rest by path.
 pub fn run(root: &Path, moves: Vec<Move>, dry_run: bool) -> Result<Vec<Edit>> {
-    let tasks = store::load(root, &crate::farm::EVERY)?;
+    let tasks = store::load(root, &crate::layout::EVERY)?;
     let before: HashSet<String> = tasks.iter().map(|t| t.id.clone()).collect();
     let r = Relocation::new(moves, before);
     let mut edits = Vec::new();
@@ -640,7 +640,7 @@ pub fn run(root: &Path, moves: Vec<Move>, dry_run: bool) -> Result<Vec<Edit>> {
             edits.push(e);
         }
 
-        for a in crate::farm::list_attachments(root, &t.id) {
+        for a in crate::attachments::list_attachments(root, &t.id) {
             if !links::is_markdown_name(&a.name) {
                 continue;
             }

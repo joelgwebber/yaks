@@ -395,7 +395,7 @@ fn ensure_branch_farm(top: &Path, args: &Args, rep: &mut Report) -> Result<PathB
     if crate::store::farm_branch(&root).is_some()
         && crate::changes::read(&root)?.is_some_and(|c| !c.is_empty())
     {
-        let _lock = crate::store::lock_uncommitted(&root)?;
+        let _lock = crate::farmlock::lock_uncommitted(&root)?;
         if let crate::commit::Outcome::Done(p) =
             crate::commit::run(&root, Some("yaks: new farm"), false)?
         {

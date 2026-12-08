@@ -355,6 +355,16 @@ pub fn now_iso() -> String {
     Utc::now().format("%Y-%m-%dT%H:%M:%SZ").to_string()
 }
 
+/// Every status, in order: what loading "all yaks" means.
+pub(crate) const EVERY: [Status; 4] = [Status::Hairy, Status::Shaving, Status::Shorn, Status::Dead];
+
+/// The yak a repository path belongs to: `<herd>/yaks/<id>.md` or an
+/// attachment `<herd>/yaks/<id>/...`, at the branch root or under `.yaks/`
+/// ([`farm_relative`], then [`path_owner`]).
+pub(crate) fn yak_id_of(path: &str) -> Option<String> {
+    path_owner(farm_relative(path))
+}
+
 /// The farm lock's file name, at the farm root (`farmlock`).
 pub(crate) const LOCK_FILE: &str = ".lock";
 

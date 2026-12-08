@@ -256,7 +256,7 @@ fn referring_files(root: &Path) -> Vec<(PathBuf, Kind)> {
         let Some(id) = path.file_stem().and_then(|s| s.to_str()).map(String::from) else {
             continue;
         };
-        for a in crate::farm::list_attachments_any(root, &id) {
+        for a in crate::attachments::list_attachments_any(root, &id) {
             if links::is_markdown_name(&a.name) && a.path.is_file() {
                 out.push((a.path, Kind::Attachment(id.clone())));
             }
@@ -658,7 +658,7 @@ mod tests {
         // family by the dok and the yak, the bare one by the dok).
         let all = crate::sources::list(&root);
         assert_eq!(all.len(), 3);
-        let c = crate::check::citations(&root, &all);
+        let c = crate::sources::citations(&root, &all);
         for id in [
             "2026-11-05-0272f64e",
             "2026-10-22-1a2b3c4d",

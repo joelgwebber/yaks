@@ -11,7 +11,7 @@
 //! the last fetch. A failure on one branch is reported on that branch and never
 //! stops the others.
 
-use crate::farm::{CommitRef, git_commit_ref, git_commits};
+use crate::gitrepo::{CommitRef, git_commit_ref, git_commits};
 use crate::store::NoteEntry;
 use std::path::Path;
 

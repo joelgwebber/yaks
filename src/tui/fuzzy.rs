@@ -247,7 +247,7 @@ pub(crate) struct PickFile {
 
 /// The `#` picker's attachments, directories and sheds. Attachments are those
 /// of every yak and of every document that takes them
-/// ([`crate::farm::attachments_of`], the CLI's rule); a directory is a yak's
+/// ([`crate::attachments::attachments_of`], the CLI's rule); a directory is a yak's
 /// attachment directory or a document's sibling directory, with the
 /// directories inside it, each only when there is something in it. A shed is
 /// a worker the Sheds tab has scanned.
@@ -259,7 +259,7 @@ pub(crate) fn goto_files(app: &App) -> Vec<PickFile> {
         let root = farm.root();
         for t in &app.all {
             let dir = crate::store::yak_rel_dir(&t.id);
-            let files = crate::farm::list_attachments(root, &t.id);
+            let files = crate::attachments::list_attachments(root, &t.id);
             owned_files(
                 &mut out,
                 root,
@@ -285,7 +285,7 @@ pub(crate) fn goto_files(app: &App) -> Vec<PickFile> {
             });
             let files = address
                 .as_ref()
-                .map(|a| crate::farm::attachments_of(root, a))
+                .map(|a| crate::attachments::attachments_of(root, a))
                 .unwrap_or_default();
             let open = format!("/{stem}");
             owned_files(
@@ -342,7 +342,7 @@ fn owned_files(
     out: &mut Vec<PickFile>,
     root: &std::path::Path,
     o: Owned<'_>,
-    files: Vec<crate::farm::FoundAttachment>,
+    files: Vec<crate::attachments::FoundAttachment>,
 ) {
     let Ok(rd) = std::fs::read_dir(root.join(o.dir)) else {
         return;

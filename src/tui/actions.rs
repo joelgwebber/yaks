@@ -124,7 +124,7 @@ impl App {
             Place::FarmFile { rel, rev: None, .. } => root.join(rel).is_file(),
             Place::FarmFile { rev: Some(_), .. } => true,
             Place::Attachment { id, name, .. } => {
-                crate::farm::attachment_path(root, id, name).is_some_and(|p| p.is_file())
+                crate::attachments::attachment_path(root, id, name).is_some_and(|p| p.is_file())
             }
             Place::Yak { .. } | Place::Url(_) | Place::Missing(_) => false,
         };

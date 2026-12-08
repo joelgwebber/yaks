@@ -87,7 +87,7 @@ impl Repo {
     /// `declared` the `yaks.host` value, which wins over detection. `Err`
     /// says why nothing was recognised and names `yaks.host`.
     pub fn from_remote(remote_url: &str, declared: Option<&str>) -> Result<Repo> {
-        let Some(norm) = crate::store::normalize_remote_url(remote_url) else {
+        let Some(norm) = normalize_remote_url(remote_url) else {
             bail!("the remote URL is empty");
         };
         let (host, path) = match norm.split_once('/') {
@@ -310,6 +310,44 @@ fn encode(s: &str, fragment: bool) -> String {
         }
     }
     out
+}
+
+/// A remote URL reduced to `host/path`, whatever its spelling: no scheme, no
+/// `user@`, no trailing `/` or `.git`, the host lowercased. The scp form
+/// (`git@github.com:org/repo.git`) and `https://github.com/org/repo` both
+/// give `github.com/org/repo`. A local path (`/src/repo/.git`,
+/// `file:///src/repo`) is kept as a path, without its `.git`.
+pub(crate) fn normalize_remote_url(url: &str) -> Option<String> {
+    let url = url.trim();
+    let (rest, scheme) = match url.split_once("://") {
+        Some((s, r)) => (r, Some(s)),
+        None => (url, None),
+    };
+    let local = scheme == Some("file")
+        || (scheme.is_none() && (rest.starts_with(['/', '.', '~']) || !rest.contains(':')));
+    let mut out = if local {
+        rest.to_string()
+    } else {
+        // `[user@]host[:port]/path` (a URL) or `[user@]host:path` (scp).
+        let (authority, path) = match scheme {
+            Some(_) => rest.split_once('/').unwrap_or((rest, "")),
+            None => rest.split_once(':').unwrap_or((rest, "")),
+        };
+        let host = authority.rsplit_once('@').map_or(authority, |(_, h)| h);
+        let host = host.split(':').next().unwrap_or(host);
+        format!("{}/{}", host.to_lowercase(), path.trim_start_matches('/'))
+    };
+    loop {
+        let before = out.len();
+        out = out.trim_end_matches('/').to_string();
+        if let Some(s) = out.strip_suffix(".git") {
+            out = s.to_string();
+        }
+        if out.len() == before {
+            break;
+        }
+    }
+    (!out.is_empty()).then_some(out)
 }
 
 #[cfg(test)]

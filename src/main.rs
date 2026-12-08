@@ -7,6 +7,7 @@
 mod actor;
 mod address;
 mod archive;
+mod attachments;
 mod autocommit;
 mod branchfarm;
 mod branchlog;
@@ -3396,7 +3397,7 @@ fn main() -> Result<()> {
             } else {
                 commits
             };
-            let _lock = store::lock_uncommitted(farm.root())?;
+            let _lock = crate::farmlock::lock_uncommitted(farm.root())?;
             let new = autocommit::revert(farm.root(), &shas)?;
             println!("Undid {} commit(s) as {new}", shas.len());
         }
@@ -4762,7 +4763,7 @@ fn main() -> Result<()> {
             // land between the read and the stage (yaks-879e); a dry run
             // only reads.
             let _lock = (!dry_run)
-                .then(|| store::lock_for_commit(farm.root()))
+                .then(|| crate::farmlock::lock_for_commit(farm.root()))
                 .transpose()?;
             match commit::run_as(
                 farm.root(),

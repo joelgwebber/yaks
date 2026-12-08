@@ -107,7 +107,7 @@ impl ImageView {
     /// decoded (a corrupt file, a malformed svg, a format built without).
     pub(crate) fn open(
         target: &str,
-        found: &crate::farm::FoundAttachment,
+        found: &crate::attachments::FoundAttachment,
         picker: &Picker,
     ) -> Option<Self> {
         if !crate::store::is_image_name(&found.name) {

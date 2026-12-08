@@ -162,7 +162,7 @@ impl AttachView {
     /// The viewer for `found`, or `None` when it should open externally: an
     /// image, a file over [`VIEW_MAX_BYTES`], or one that is not UTF-8 text
     /// (invalid UTF-8, or a NUL byte).
-    pub(crate) fn open(target: &str, found: &crate::farm::FoundAttachment) -> Option<Self> {
+    pub(crate) fn open(target: &str, found: &crate::attachments::FoundAttachment) -> Option<Self> {
         if crate::store::is_image_name(&found.name) {
             return None;
         }
@@ -2151,7 +2151,7 @@ impl App {
             text
         };
         let saved = (|| -> anyhow::Result<Result<String, String>> {
-            let _lock = crate::store::lock(&root)?;
+            let _lock = crate::farmlock::lock(&root)?;
             let on_disk = std::fs::read_to_string(&v.path)?;
             if on_disk != v.text {
                 return Ok(Err(on_disk));

@@ -788,7 +788,7 @@ fn plan_schema9_with(
     // The markdown documents attached to a yak (an evidence write-up): links,
     // as siblings of that yak's attachments.
     for id in &ids {
-        for a in crate::farm::list_attachments_any(root, id) {
+        for a in crate::attachments::list_attachments_any(root, id) {
             if !crate::links::is_markdown_name(&a.name) {
                 continue;
             }

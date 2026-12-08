@@ -28,7 +28,6 @@ use std::path::{Path, PathBuf};
 // What used to live here (yaks-f734), re-exported so `store::x` resolves.
 pub use crate::discovery::*;
 pub use crate::farmconfig::*;
-pub use crate::farmlock::*;
 pub use crate::farmschema::*;
 pub use crate::layout::*;
 pub use crate::notes::*;

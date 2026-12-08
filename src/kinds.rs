@@ -200,9 +200,12 @@ pub static SOURCE: Kind = Kind {
     ],
 };
 
+/// The kind name of a release dok (`release::DOK_KIND`).
+pub const RELEASE_KIND: &str = "release";
+
 /// A release dok: a dok of `type: release`, `doks/releases/<version>.md`.
 pub static RELEASE: Kind = Kind {
-    name: "release",
+    name: RELEASE_KIND,
     path_rule: "doks/releases/<version>.md",
     identity: "its version",
     caps: &[
@@ -272,7 +275,7 @@ pub fn of_path(rel: &str, dok: Option<&Dok>) -> Option<&'static Kind> {
     } else if sources::is_source_path(rel) {
         Some(&SOURCE)
     } else if doks::is_dok_path(rel) {
-        let release = dok.is_some_and(|d| d.kind() == crate::release::DOK_KIND);
+        let release = dok.is_some_and(|d| d.kind() == RELEASE_KIND);
         Some(if release { &RELEASE } else { &DOK })
     } else {
         None

@@ -26,7 +26,7 @@ pub fn resolve(arg: &str, cwd: &Path, farm_root: Option<&Path>) -> Result<PathBu
             return Ok(in_farm);
         }
         if let Some((id, name)) = rel.split_once('/')
-            && let Some(found) = crate::farm::locate_attachment(root, id, name)
+            && let Some(found) = crate::attachments::locate_attachment(root, id, name)
         {
             return Ok(found.path);
         }

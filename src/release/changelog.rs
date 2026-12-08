@@ -471,7 +471,7 @@ impl Cx {
             Source::Dok(d) => (shape(&d.body), Some(d.path.clone())),
             Source::Range(range) => {
                 if self.tasks.is_none() {
-                    self.tasks = Some(store::load(farm.root(), &crate::farm::EVERY)?);
+                    self.tasks = Some(store::load(farm.root(), &crate::layout::EVERY)?);
                 }
                 let tasks = self.tasks.as_deref().unwrap_or_default();
                 let report: Report = report_in(tasks, &self.space, repo, range.clone())?;

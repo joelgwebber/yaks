@@ -450,7 +450,7 @@ pub fn default_since(root: &Path, actor: &str, fallback: DateTime<Utc>) -> DateT
 /// (read from the yak files) and the doks, sources and schemas its farm
 /// commits touched.
 pub fn touched(root: &Path, actor: &str, since: DateTime<Utc>) -> Result<Touched> {
-    let tasks = store::load(root, &crate::farm::EVERY)?;
+    let tasks = store::load(root, &crate::layout::EVERY)?;
     let mut out = Touched::default();
     for t in &tasks {
         let notes = store::parse_notes(&t.body);
@@ -482,7 +482,7 @@ pub fn touched(root: &Path, actor: &str, since: DateTime<Utc>) -> Result<Touched
         out.yaks.push(y);
     }
 
-    let commits = crate::autocommit::farm_commits(root, Some(actor), Some(since.timestamp()))
+    let commits = crate::gitrepo::farm_commits(root, Some(actor), Some(since.timestamp()))
         .unwrap_or_default();
     let mut files: Vec<TouchedFile> = Vec::new();
     let mut created_yaks = std::collections::HashSet::new();

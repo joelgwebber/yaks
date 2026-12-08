@@ -20,10 +20,11 @@ use crate::refs;
 use crate::rollup;
 use crate::store;
 
+pub use crate::attachments::{FoundAttachment, attachments_of, locate_attachment_of};
 pub use crate::store::{DepOutcome, MoveOutcome, Reparent};
 
 const NON_DEAD: [Status; 3] = [Status::Hairy, Status::Shaving, Status::Shorn];
-pub(crate) const EVERY: [Status; 4] = [Status::Hairy, Status::Shaving, Status::Shorn, Status::Dead];
+pub(crate) use crate::layout::EVERY;
 
 /// An exact-text edit of a dok body: `old` must occur once (yaks-252c).
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -47,114 +48,6 @@ pub struct DokNote {
 pub struct DokSet {
     pub changed: bool,
     pub hash: String,
-}
-
-/// One attachment file of a yak: see [`list_attachments`].
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct FoundAttachment {
-    /// The attachment's file name (`<herd>/yaks/<id>/<name>`).
-    pub name: String,
-    /// Absolute path of the file.
-    pub path: PathBuf,
-}
-
-/// Where yak `id`'s attachment `name` lives in the farm at `root`, when it
-/// is a file there. The one resolution rule behind the TUI's open and `yaks
-/// attachment`. A name that could leave the yak's directory is refused.
-pub fn locate_attachment(root: &Path, id: &str, name: &str) -> Option<FoundAttachment> {
-    let path = attachment_path(root, id, name)?;
-    path.is_file().then(|| FoundAttachment {
-        name: name.to_string(),
-        path,
-    })
-}
-
-/// Where attachment `name` of yak `id` lives, file or directory, whether or
-/// not it exists: `<herd>/yaks/<id>/<name>`. `name` may go down into an
-/// attached directory (`proj/src/main.rs`, yaks-a57c), never up. The
-/// attachment itself is never hidden (`.lock` and the like live beside the
-/// yak); inside an attached directory, dot files are kept as a directory
-/// source keeps them (`proj/.github/ci.yml`). `None` for a name that is not
-/// a safe path.
-pub fn attachment_path(root: &Path, id: &str, name: &str) -> Option<PathBuf> {
-    attachment_path_in(&store::artifact_dir(root, id), name)
-}
-
-/// [`attachment_path`] in the attachment directory `dir`, of any owner.
-fn attachment_path_in(dir: &Path, name: &str) -> Option<PathBuf> {
-    let name = name.strip_suffix('/').unwrap_or(name);
-    if name.is_empty()
-        || name.contains('\\')
-        || name.starts_with('.')
-        || name.split('/').any(|s| matches!(s, "" | "." | ".."))
-    {
-        return None;
-    }
-    Some(dir.join(name))
-}
-
-/// Every attachment of yak `id` in the farm at `root`, sorted by name.
-/// Only the files directly in its directory: an attached directory is one
-/// link, and its files are reached through it.
-pub fn list_attachments(root: &Path, id: &str) -> Vec<FoundAttachment> {
-    list_attachments_in(&store::artifact_dir(root, id), false)
-}
-
-/// [`list_attachments`] in a farm being migrated, whose attachment
-/// directories may still be at their pre-schema-11 place
-/// ([`store::artifact_dir_any`]).
-pub(crate) fn list_attachments_any(root: &Path, id: &str) -> Vec<FoundAttachment> {
-    list_attachments_in(&store::artifact_dir_any(root, id), false)
-}
-
-/// The files directly in the attachment directory `dir`, sorted by name;
-/// with `docs_own`, not the `.md` files (beside a dok or session note those
-/// are documents of their own, never its attachments).
-fn list_attachments_in(dir: &Path, docs_own: bool) -> Vec<FoundAttachment> {
-    let Ok(rd) = std::fs::read_dir(dir) else {
-        return Vec::new();
-    };
-    let mut out: Vec<FoundAttachment> = rd
-        .flatten()
-        .filter_map(|e| {
-            let name = e.file_name().to_string_lossy().into_owned();
-            let keep = !name.starts_with('.')
-                && e.path().is_file()
-                && !(docs_own && name.ends_with(".md"));
-            keep.then(|| FoundAttachment {
-                name,
-                path: e.path(),
-            })
-        })
-        .collect();
-    out.sort_by(|a, b| a.name.cmp(&b.name));
-    out
-}
-
-/// Every attachment of the yak or document `owner` (see
-/// [`list_attachments`]); empty for a kind without attachments.
-pub fn attachments_of(root: &Path, owner: &Address) -> Vec<FoundAttachment> {
-    match (owner, owner.attachment_dir()) {
-        (Address::Yak(id), _) => list_attachments(root, id),
-        (_, Some(dir)) => list_attachments_in(&root.join(dir), true),
-        (_, None) => Vec::new(),
-    }
-}
-
-/// [`locate_attachment`] for any owner: its attachment `name`, when it is a
-/// file there (a document's `.md` neighbour is a document, never this).
-pub fn locate_attachment_of(root: &Path, owner: &Address, name: &str) -> Option<FoundAttachment> {
-    match (owner, owner.attachment_dir()) {
-        (Address::Yak(id), _) => locate_attachment(root, id, name),
-        (_, Some(dir)) if !name.ends_with(".md") => {
-            let path = attachment_path_in(&root.join(dir), name)?;
-            path.is_file().then(|| FoundAttachment {
-                name: name.to_string(),
-                path,
-            })
-        }
-        _ => None,
-    }
 }
 
 /// The yaks in `tasks` carrying a `needs` value, whatever their status unless
@@ -769,13 +662,8 @@ pub fn backrefs_in(all: &[Task], id: &str) -> Vec<BackRef> {
     out
 }
 
-/// One git commit: full and short sha and the subject line.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct CommitRef {
-    pub sha: String,
-    pub short: String,
-    pub subject: String,
-}
+pub use crate::gitrepo::CommitRef;
+use crate::gitrepo::{git_commit_ref, git_commits};
 
 /// A commit recorded in a yak's own notes (a note with a `commit:` key,
 /// yaks-735a), with what the code repository says about it when it can.
@@ -1242,7 +1130,7 @@ impl Farm {
         actor: Option<&str>,
         question: Option<&str>,
     ) -> Result<Option<NeedsChange>> {
-        let _lock = store::lock(&self.root)?;
+        let _lock = crate::farmlock::lock(&self.root)?;
         let Some(mut task) = store::load_task_by_id(&self.root, id)? else {
             return Ok(None);
         };
@@ -1278,7 +1166,7 @@ impl Farm {
         note: Option<&str>,
         done: bool,
     ) -> Result<Option<NeedsChange>> {
-        let _lock = store::lock(&self.root)?;
+        let _lock = crate::farmlock::lock(&self.root)?;
         let Some(mut task) = store::load_task_by_id(&self.root, id)? else {
             return Ok(None);
         };
@@ -1315,7 +1203,7 @@ impl Farm {
     /// appended. Refuses a yak awaiting a human (that needs an `answer`), and
     /// writes nothing then.
     pub fn request(&self, id: &str, actor: Option<&str>, note: Option<&str>) -> Result<Request> {
-        let _lock = store::lock(&self.root)?;
+        let _lock = crate::farmlock::lock(&self.root)?;
         let Some(mut task) = store::load_task_by_id(&self.root, id)? else {
             return Ok(Request::NotFound);
         };
@@ -1353,7 +1241,7 @@ impl Farm {
         note: Option<&str>,
         drop_request: bool,
     ) -> Result<Pickup> {
-        let _lock = store::lock(&self.root)?;
+        let _lock = crate::farmlock::lock(&self.root)?;
         let Some(mut task) = store::load_task_by_id(&self.root, id)? else {
             return Ok(Pickup::NotFound);
         };
@@ -2050,7 +1938,9 @@ impl Farm {
         actor: Option<&str>,
         dry_run: bool,
     ) -> Result<Vec<(String, LandedOutcome)>> {
-        let _lock = (!dry_run).then(|| store::lock(&self.root)).transpose()?;
+        let _lock = (!dry_run)
+            .then(|| crate::farmlock::lock(&self.root))
+            .transpose()?;
         let mut out = Vec::new();
         for id in ids {
             let Some(mut task) = store::load_task_by_id(&self.root, id)? else {
@@ -2100,7 +1990,9 @@ impl Farm {
     /// `yaksrs-` id.
     pub fn rename_prefix(&self, old: &str, new: &str, dry_run: bool) -> Result<RenameOutcome> {
         let _mechanical = crate::autocommit::mechanical("rename-herd");
-        let _lock = (!dry_run).then(|| store::lock(&self.root)).transpose()?;
+        let _lock = (!dry_run)
+            .then(|| crate::farmlock::lock(&self.root))
+            .transpose()?;
         let all = store::load(&self.root, &EVERY)?;
         let marker = format!("{old}-");
         let mut pairs = Vec::new();
@@ -2144,7 +2036,9 @@ impl Farm {
     /// bulk prefix migration (many pairs).
     pub fn rename_many(&self, pairs: &[(String, String)], dry_run: bool) -> Result<RenameOutcome> {
         let _mechanical = crate::autocommit::mechanical("rename");
-        let _lock = (!dry_run).then(|| store::lock(&self.root)).transpose()?;
+        let _lock = (!dry_run)
+            .then(|| crate::farmlock::lock(&self.root))
+            .transpose()?;
         self.rename_many_locked(pairs, Vec::new(), dry_run)
     }
 
@@ -2213,7 +2107,7 @@ impl Farm {
     // -- mutations (each a whole operation) -------------------------------
 
     pub fn create(&self, new: NewTask) -> Result<CreateOutcome> {
-        let _lock = store::lock(&self.root)?;
+        let _lock = crate::farmlock::lock(&self.root)?;
         if let Some(key) = &new.key {
             // Under the lock, so two callers cannot both create. Every state
             // counts: a yak the human sheared or buried is the answer too.
@@ -2302,7 +2196,7 @@ impl Farm {
     }
 
     pub fn update(&self, id: &str, edit: TaskEdit) -> Result<UpdateOutcome> {
-        let _lock = store::lock(&self.root)?;
+        let _lock = crate::farmlock::lock(&self.root)?;
         let Some(mut task) = store::load_task_by_id(&self.root, id)? else {
             return Ok(UpdateOutcome::NotFound);
         };
@@ -2404,7 +2298,7 @@ impl Farm {
     /// the history shows who put it off and from when. A finished yak has
     /// nothing to put off: refused with [`SnoozeOutcome::Finished`].
     pub fn snooze(&self, id: &str, due: &str, actor: Option<&str>) -> Result<SnoozeOutcome> {
-        let _lock = store::lock(&self.root)?;
+        let _lock = crate::farmlock::lock(&self.root)?;
         let Some(mut task) = store::load_task_by_id(&self.root, id)? else {
             return Ok(SnoozeOutcome::NotFound);
         };
@@ -2470,7 +2364,7 @@ impl Farm {
         fields: &[(String, Value)],
         body: &str,
     ) -> Result<std::path::PathBuf> {
-        let _lock = store::lock(&self.root)?;
+        let _lock = crate::farmlock::lock(&self.root)?;
         // A schema's defaults fill fields the caller did not give.
         let mut all: Vec<(String, Value)> =
             crate::schemas::defaults(&self.root, kind.unwrap_or(crate::doks::DEFAULT_KIND))
@@ -2491,37 +2385,6 @@ impl Farm {
         crate::doks::save(&self.root, &dok)
     }
 
-    /// Write the release dok at `path` (yaks-c708) under the farm lock: `make`
-    /// gets the dok as it is now (`None`: there is none) and returns the one to
-    /// write, so the read and the write are one step. `schemas/release.md` is
-    /// created first when the farm has none. Nothing is written when the dok
-    /// would not change.
-    pub fn release_dok_save(
-        &self,
-        path: &str,
-        make: &dyn Fn(Option<crate::doks::Dok>) -> Result<crate::doks::Dok>,
-    ) -> Result<crate::release::Saved> {
-        use crate::release::Saved;
-        let _lock = store::lock(&self.root)?;
-        let existing = crate::doks::load(&self.root, path)?;
-        let dok = make(existing.clone())?;
-        if existing
-            .as_ref()
-            .is_some_and(|e| e.render() == dok.render())
-        {
-            return Ok(Saved::Unchanged);
-        }
-        if crate::schemas::load(&self.root, crate::release::DOK_KIND).is_none() {
-            crate::schemas::define(&self.root, &crate::release::schema())?;
-        }
-        crate::doks::save(&self.root, &dok)?;
-        Ok(if existing.is_some() {
-            Saved::Updated
-        } else {
-            Saved::Created
-        })
-    }
-
     /// Save a session note (yaks-17f5): checks the body, fills `## Saved`
     /// from `saved` when the body has none, and writes it under `sessions/`,
     /// under the farm lock. Its name, `day:` and `written:` are all UTC.
@@ -2538,7 +2401,7 @@ impl Farm {
             Some(s) if !info.has_saved => crate::sessions::with_saved(body, s),
             _ => body.to_string(),
         };
-        let _lock = store::lock(&self.root)?;
+        let _lock = crate::farmlock::lock(&self.root)?;
         let dok = crate::sessions::build(&self.root, title, &body, origin, chrono::Utc::now())?;
         // Its path is only known once built; its links read from there.
         let mut dok = dok;
@@ -2552,7 +2415,7 @@ impl Farm {
     /// already stamped is skipped. Every path is checked before any is
     /// written.
     pub fn session_promote(&self, paths: &[String], day: &str) -> Result<Vec<String>> {
-        let _lock = store::lock(&self.root)?;
+        let _lock = crate::farmlock::lock(&self.root)?;
         for p in paths {
             let rel = crate::doks::normalize(p);
             if !rel.starts_with("sessions/") || !self.root.join(&rel).is_file() {
@@ -2584,7 +2447,7 @@ impl Farm {
         note: Option<&DokNote>,
         if_hash: Option<&str>,
     ) -> Result<Option<DokSet>> {
-        let _lock = store::lock(&self.root)?;
+        let _lock = crate::farmlock::lock(&self.root)?;
         let Some((mut dok, current)) = crate::doks::load_hashed(&self.root, path)? else {
             return Ok(None);
         };
@@ -2673,7 +2536,7 @@ impl Farm {
         key: &str,
         cells: &[(String, String)],
     ) -> Result<Option<crate::rows::RowChange>> {
-        let _lock = store::lock(&self.root)?;
+        let _lock = crate::farmlock::lock(&self.root)?;
         let Some(mut dok) = crate::doks::load(&self.root, path)? else {
             return Ok(None);
         };
@@ -2694,7 +2557,7 @@ impl Farm {
     /// Remove the row `key` of the table in the dok at `path`, under the
     /// farm lock. `Ok(false)`: no such dok.
     pub fn dok_row_delete(&self, path: &str, key: &str) -> Result<bool> {
-        let _lock = store::lock(&self.root)?;
+        let _lock = crate::farmlock::lock(&self.root)?;
         let Some(mut dok) = crate::doks::load(&self.root, path)? else {
             return Ok(false);
         };
@@ -2707,7 +2570,7 @@ impl Farm {
     /// Save a file or directory as a source (see [`crate::sources::add`]),
     /// under the farm lock.
     pub fn source_add(&self, req: &crate::sources::Request) -> Result<crate::sources::Saved> {
-        let _lock = store::lock(&self.root)?;
+        let _lock = crate::farmlock::lock(&self.root)?;
         crate::sources::add(&self.root, req)
     }
 
@@ -2717,7 +2580,7 @@ impl Farm {
         &self,
         req: &crate::sources::Request,
     ) -> Result<(crate::sources::Saved, crate::sources::Report)> {
-        let _lock = store::lock(&self.root)?;
+        let _lock = crate::farmlock::lock(&self.root)?;
         crate::sources::add_reporting(&self.root, req)
     }
 
@@ -2729,7 +2592,7 @@ impl Farm {
         source: &str,
         how: &crate::sources::SetFields,
     ) -> Result<(String, bool)> {
-        let _lock = store::lock(&self.root)?;
+        let _lock = crate::farmlock::lock(&self.root)?;
         crate::sources::set(&self.root, source, how)
     }
 
@@ -2737,14 +2600,14 @@ impl Farm {
     /// (see [`crate::sources::mark`]), under the farm lock. Returns the
     /// source's directory and whether the file changed.
     pub fn source_mark(&self, source: &str, how: &crate::sources::Mark) -> Result<(String, bool)> {
-        let _lock = store::lock(&self.root)?;
+        let _lock = crate::farmlock::lock(&self.root)?;
         crate::sources::mark(&self.root, source, how)
     }
 
     /// Write or merge `schemas/<kind>.md` (see [`crate::schemas::define`]),
     /// under the farm lock.
     pub fn dok_define(&self, def: &crate::schemas::Define) -> Result<crate::schemas::Defined> {
-        let _lock = store::lock(&self.root)?;
+        let _lock = crate::farmlock::lock(&self.root)?;
         crate::schemas::define(&self.root, def)
     }
 
@@ -2765,7 +2628,7 @@ impl Farm {
             bail!("{}: {} has no attachments", owner.label(), owner.a_kind());
         };
         let _mechanical = crate::autocommit::mechanical("promote");
-        let _lock = store::lock(&self.root)?;
+        let _lock = crate::farmlock::lock(&self.root)?;
         let label = owner.label();
         let Some(found) = locate_attachment_of(&self.root, owner, name) else {
             anyhow::bail!(
@@ -2933,13 +2796,17 @@ impl Farm {
     /// Archive doks and sources (see [`crate::archive`]) as one operation
     /// under the farm lock; `dry_run` writes nothing.
     pub fn archive(&self, paths: &[String], dry_run: bool) -> Result<crate::archive::Report> {
-        let _lock = (!dry_run).then(|| store::lock(&self.root)).transpose()?;
+        let _lock = (!dry_run)
+            .then(|| crate::farmlock::lock(&self.root))
+            .transpose()?;
         crate::archive::archive(&self.root, paths, dry_run)
     }
 
     /// Move archived doks and sources back (see [`crate::archive`]).
     pub fn unarchive(&self, paths: &[String], dry_run: bool) -> Result<crate::archive::Report> {
-        let _lock = (!dry_run).then(|| store::lock(&self.root)).transpose()?;
+        let _lock = (!dry_run)
+            .then(|| crate::farmlock::lock(&self.root))
+            .transpose()?;
         crate::archive::unarchive(&self.root, paths, dry_run)
     }
 
@@ -2949,7 +2816,9 @@ impl Farm {
     /// Returns the documents changed (`(yak id or dok path, links)`).
     pub fn dok_move(&self, from: &str, to: &str, dry_run: bool) -> Result<Vec<(String, usize)>> {
         let _mechanical = crate::autocommit::mechanical("mv");
-        let _lock = (!dry_run).then(|| store::lock(&self.root)).transpose()?;
+        let _lock = (!dry_run)
+            .then(|| crate::farmlock::lock(&self.root))
+            .transpose()?;
         let from = crate::doks::normalize(from);
         let to = crate::doks::normalize(to);
         if crate::doks::load(&self.root, &from)?.is_none() {
@@ -3005,13 +2874,13 @@ impl Farm {
     ///
     /// On a farm branch the schema-9 stage makes its own two commits (the move,
     /// then the rewrite), so the lock is the one that does not autocommit on
-    /// release ([`store::lock_uncommitted`], as `yaks sync` and `yaks commit`
+    /// release ([`crate::farmlock::lock_uncommitted`], as `yaks sync` and `yaks commit`
     /// use): a per-change commit keyed to a root that has moved would add a
     /// third. Anything else it wrote (a farm outside git) is left for the
     /// person to commit, as before.
     pub fn migrate(&self, dry_run: bool) -> Result<crate::migrate::Report> {
         let _lock = (!dry_run)
-            .then(|| store::lock_uncommitted(&self.root))
+            .then(|| crate::farmlock::lock_uncommitted(&self.root))
             .transpose()?;
         crate::migrate::run(&self.root, dry_run)
     }
@@ -3042,7 +2911,7 @@ impl Farm {
         link: bool,
         caption: Option<&str>,
     ) -> Result<AttachOutcome> {
-        let _lock = store::lock(&self.root)?;
+        let _lock = crate::farmlock::lock(&self.root)?;
         let Some(mut task) = store::load_task_by_id(&self.root, id)? else {
             return Ok(AttachOutcome::NotFound);
         };
@@ -3080,7 +2949,7 @@ impl Farm {
                  document; make it a dok (`yaks dok new`) and link it"
             );
         }
-        let _lock = store::lock(&self.root)?;
+        let _lock = crate::farmlock::lock(&self.root)?;
         let path = self.root.join(&rel);
         let Ok(text) = std::fs::read_to_string(&path) else {
             return Ok(AttachOutcome::NotFound);
@@ -3134,7 +3003,7 @@ impl Farm {
             bail!("{}: {} has no attachments", owner.label(), owner.a_kind());
         };
         let _mechanical = crate::autocommit::mechanical("rename-attachment");
-        let _lock = store::lock(&self.root)?;
+        let _lock = crate::farmlock::lock(&self.root)?;
         if !owner.exists(&self.root) {
             return Ok(R::TaskNotFound);
         }
@@ -3211,7 +3080,7 @@ impl Farm {
         actor: Option<&str>,
         change: Option<&crate::changeline::ChangeNote>,
     ) -> Result<(MoveOutcome, Vec<String>)> {
-        let _lock = store::lock(&self.root)?;
+        let _lock = crate::farmlock::lock(&self.root)?;
         self.check_transition(id, dest)?;
         let lifted = if dest == Status::Shaving {
             self.shave_lifts(id)?
@@ -3282,7 +3151,7 @@ impl Farm {
             let _lock = if dry_run {
                 None
             } else {
-                Some(store::lock(&self.root)?)
+                Some(crate::farmlock::lock(&self.root)?)
             };
             let all = store::load(&self.root, &EVERY)?;
             let Some(task) = all.iter().find(|t| t.id == id) else {
@@ -3515,7 +3384,7 @@ impl Farm {
         family: bool,
         actor: Option<&str>,
     ) -> Result<SlaughterOutcome> {
-        let _lock = store::lock(&self.root)?;
+        let _lock = crate::farmlock::lock(&self.root)?;
         let all = store::load(&self.root, &EVERY)?;
         let Some(me) = all.iter().find(|t| t.id == id) else {
             return Ok(SlaughterOutcome::NotFound);
@@ -3537,12 +3406,12 @@ impl Farm {
     }
 
     pub fn dep_add(&self, id: &str, dep: &str) -> Result<DepOutcome> {
-        let _lock = store::lock(&self.root)?;
+        let _lock = crate::farmlock::lock(&self.root)?;
         store::add_dep(&self.root, id, dep)
     }
 
     pub fn dep_remove(&self, id: &str, dep: &str) -> Result<DepOutcome> {
-        let _lock = store::lock(&self.root)?;
+        let _lock = crate::farmlock::lock(&self.root)?;
         store::remove_dep(&self.root, id, dep)
     }
 
@@ -3550,7 +3419,7 @@ impl Farm {
     /// open (hairy or shaving) yak under a shorn or dead one (yaks-35a4); the
     /// other guards are [`store::reparent`]'s.
     pub fn reparent(&self, id: &str, new_parent: Option<String>) -> Result<Reparent> {
-        let _lock = store::lock(&self.root)?;
+        let _lock = crate::farmlock::lock(&self.root)?;
         if let (Some(np), Some(me)) = (&new_parent, store::load_task_by_id(&self.root, id)?) {
             if let Some(p) = store::load_task_by_id(&self.root, np)? {
                 if me.status.is_open() && !p.status.is_open() {
@@ -3592,7 +3461,9 @@ impl Farm {
             }
         }
         // A dry run only reads; a real merge writes into this farm.
-        let _lock = (!dry_run).then(|| store::lock(&self.root)).transpose()?;
+        let _lock = (!dry_run)
+            .then(|| crate::farmlock::lock(&self.root))
+            .transpose()?;
         // Every source yak: `(id, status, its file)`. The file is copied as
         // raw bytes so frontmatter and body round-trip exactly.
         let mut found: Vec<(String, Status, PathBuf)> = Vec::new();
@@ -3704,54 +3575,6 @@ fn invalid_status_value(text: &str) -> Option<String> {
         return Status::parse(bare).is_none().then(|| bare.to_string());
     }
     None
-}
-
-/// `git log <args>` in `dir` as commits (full sha, short sha, subject).
-pub(crate) fn git_commits(dir: &Path, args: &[&str]) -> Result<Vec<CommitRef>> {
-    let out = crate::git::command(crate::git::Env::NoRepo)
-        .arg("-C")
-        .arg(dir)
-        .args(["log", COMMIT_FORMAT])
-        .args(args)
-        .output()
-        .context("running git log")?;
-    if !out.status.success() {
-        anyhow::bail!(
-            "git log failed: {}",
-            String::from_utf8_lossy(&out.stderr).trim()
-        );
-    }
-    Ok(String::from_utf8_lossy(&out.stdout)
-        .lines()
-        .filter_map(parse_commit_line)
-        .collect())
-}
-
-const COMMIT_FORMAT: &str = "--format=%H%x09%h%x09%s";
-
-fn parse_commit_line(line: &str) -> Option<CommitRef> {
-    let mut f = line.splitn(3, '\t');
-    Some(CommitRef {
-        sha: f.next()?.to_string(),
-        short: f.next()?.to_string(),
-        subject: f.next().unwrap_or("").to_string(),
-    })
-}
-
-/// `sha` as the repository at `top` has it, or `None` when it is not a hex
-/// sha or names no commit there.
-pub(crate) fn git_commit_ref(top: &Path, sha: &str) -> Option<CommitRef> {
-    if sha.len() < 4 || !sha.chars().all(|c| c.is_ascii_hexdigit()) {
-        return None;
-    }
-    let out = crate::git::command(crate::git::Env::NoRepo)
-        .arg("-C")
-        .arg(top)
-        .args(["log", "-1", COMMIT_FORMAT, &format!("{sha}^{{commit}}")])
-        .output()
-        .ok()
-        .filter(|o| o.status.success())?;
-    parse_commit_line(String::from_utf8_lossy(&out.stdout).lines().next()?)
 }
 
 /// `rows` in `list` order: the one status order, then the id
@@ -3895,6 +3718,7 @@ fn copy_dir_all(src: &Path, dst: &Path) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::attachments::{attachment_path, list_attachments, locate_attachment};
     use std::path::PathBuf;
     use std::sync::atomic::{AtomicU64, Ordering};
 
@@ -6214,8 +6038,8 @@ mod tests {
     fn lock_ignores_itself_without_clobbering_an_existing_gitignore() {
         let (root, _farm) = temp_farm();
         std::fs::write(root.join(".gitignore"), "scratch/").unwrap();
-        drop(store::lock(&root).unwrap());
-        drop(store::lock(&root).unwrap());
+        drop(crate::farmlock::lock(&root).unwrap());
+        drop(crate::farmlock::lock(&root).unwrap());
         assert_eq!(
             std::fs::read_to_string(root.join(".gitignore")).unwrap(),
             "scratch/\n.lock\n"

@@ -11,6 +11,7 @@
 //! reads: no push, fetch or write).
 
 use crate::farm::{Farm, IssueKind};
+pub(crate) use crate::layout::yak_id_of;
 use crate::model::Status;
 use crate::store;
 use anyhow::{Context, Result};
@@ -165,13 +166,6 @@ fn git_state(root: &Path, report: &mut Report) -> Result<Option<BTreeSet<String>
         ));
     }
     Ok(Some(changed))
-}
-
-/// The yak a repository path belongs to: `<herd>/yaks/<id>.md` or an
-/// attachment `<herd>/yaks/<id>/...`, at the branch root or under `.yaks/`
-/// ([`store::farm_relative`], then [`store::path_owner`]).
-pub(crate) fn yak_id_of(path: &str) -> Option<String> {
-    crate::store::path_owner(crate::store::farm_relative(path))
 }
 
 /// Which shorn yaks the verify check looks at (see [`run`]).

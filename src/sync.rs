@@ -363,7 +363,7 @@ pub fn run(root: &Path, opts: &Opts) -> Result<Report> {
         // Held for the commit only (the lock is not re-entrant, and `pull`
         // takes it again), so a writer cannot interleave (yaks-879e).
         let outcome = {
-            let _lock = store::lock_for_commit(root)?;
+            let _lock = crate::farmlock::lock_for_commit(root)?;
             commit::run(root, opts.message.as_deref(), false)?
         };
         match outcome {
@@ -526,7 +526,7 @@ fn catch_up(root: &Path, top: &Path, branch: &str, v: u32, r: &mut Report) -> Re
         );
     }
     // Writers wait while the files move under them.
-    let _lock = store::lock_uncommitted(root)?;
+    let _lock = crate::farmlock::lock_uncommitted(root)?;
     let behind = line(top, &["rev-list", "--count", &format!("HEAD..{upstream}")])
         .and_then(|n| n.parse::<usize>().ok())
         .unwrap_or(0);
@@ -546,7 +546,7 @@ fn pull(top: &Path, remote: &str, branch: &str, root: &Path, r: &mut Report) -> 
         return Ok(());
     }
     // Writers wait while the rebase rewrites the files under them.
-    let _lock = store::lock_uncommitted(root)?;
+    let _lock = crate::farmlock::lock_uncommitted(root)?;
     let upstream = format!("{remote}/{branch}");
     let renamed = repair_id_clashes(root, &upstream)?;
     for (old, new) in &renamed {

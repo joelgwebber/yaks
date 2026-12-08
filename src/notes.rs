@@ -1,8 +1,8 @@
 //! The note format (both shapes), its parsing, and the note texts commands
 //! write (transitions, asks, requests, pickups). Split out of `store`
 //! (yaks-f734). It still reads the farm's `schema` (the note shape) and
-//! formats attachment links through `links`; slice 6 (yaks-a19a) moves those
-//! out so the format itself is vocabulary.
+//! formats attachment links through `links`, so it sits with the farm-read
+//! layer, not the vocabulary.
 
 use crate::model::Status;
 use crate::model::Task;
@@ -964,7 +964,6 @@ mod note_tests {
 mod replied_tests {
     use super::*;
     use crate::model::{Status, Task};
-    use crate::store::*;
 
     fn task_with(needs: Option<&str>, notes: &[(&str, Option<&str>, &str)]) -> Task {
         let mut body = String::new();

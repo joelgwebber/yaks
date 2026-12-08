@@ -91,7 +91,7 @@ fn rel_of(farm: &Path, link: &Link) -> Option<String> {
             let dir = store::artifact_dir(farm, id);
             let dir = match name.trim_end_matches('/') {
                 "" => dir,
-                n => crate::farm::attachment_path(farm, id, n)?,
+                n => crate::attachments::attachment_path(farm, id, n)?,
             };
             dir.strip_prefix(farm)
                 .ok()?
