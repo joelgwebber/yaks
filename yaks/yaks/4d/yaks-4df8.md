@@ -1,7 +1,7 @@
 ---
 id: yaks-4df8
 title: 'Architecture: enforce boundaries between the core, git, farm state and the TUI'
-status: shaving
+status: shorn
 type: task
 priority: 1
 created: '2026-12-07T20:42:37Z'
@@ -103,3 +103,15 @@ Plan reviewed and accepted by Joel (2026-12-07), decisions recorded in [the dok]
 *sched-1*
 
 Done: slices 1-11 landed on main and pushed (42f82144 .. 4d9b7a71, CI green on each); slice 12 decided no-go. Results and deviations: /doks/design/architecture-boundaries.md (implementation note) and each slice's yak. The optimization work (yaks-169f family) is unblocked and handed back to the parent thread.
+
+#### 2026-12-08T04:49:32Z
+
+*sched-1 · kind: move · from: shaving · to: shorn · thread: ksQQGVm3S6dXSyumUqQMqbMaoZLOAKWJZpIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: shaving -> shorn
+
+#### 2026-12-08T04:49:32Z
+
+*sched-1 · kind: change · section: none*
+
+No user-facing change.
