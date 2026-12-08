@@ -57,7 +57,7 @@ impl Stage {
 }
 
 fn git_in(dir: &Path, args: &[&str], env: &[(&str, &str)]) -> Result<Output> {
-    let mut c = crate::git::command(crate::git::Env::NoRepo);
+    let mut c = crate::git::farm_command(crate::git::Env::NoRepo);
     c.arg("-C").arg(dir).args(args).stdin(Stdio::null());
     for (k, v) in env {
         c.env(k, v);

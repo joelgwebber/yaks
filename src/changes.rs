@@ -13,9 +13,9 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::process::Output;
 
-/// Run `git -C <root> <args>`.
+/// Run `git -C <root> <args>` on the farm's worktree.
 pub fn git(root: &Path, args: &[&str]) -> Result<Output> {
-    crate::git::command(crate::git::Env::Inherit)
+    crate::git::farm_command(crate::git::Env::Inherit)
         .arg("-C")
         .arg(root)
         .args(args)

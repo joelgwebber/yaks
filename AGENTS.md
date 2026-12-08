@@ -155,6 +155,14 @@ per call what the child inherits of `GIT_DIR`, `GIT_WORK_TREE` and
 `GIT_INDEX_FILE`. Any other `Command::new` is a reviewed exception marked
 `#[allow(clippy::disallowed_methods)]` with its reason.
 
+A call on the farm's own worktree, or on the plumbing that builds its commits,
+uses `git::farm_command`, which adds `-c core.fsmonitor=false` (yaks-df12): yaks
+writes a file and asks git about it at once, and with fsmonitor on git waits
+for the daemon to see the write (about 0.6 s per write on a 1500-file farm, and
+a `status` that can miss the file). A call on a user's code repository keeps
+their config. The farm helpers that use it are `changes::git`,
+`autocommit::git_in`, `git::write::git_in` and `index::git::run`.
+
 ## Architecture boundaries
 
 The core is being layered (yaks-4df8; the plan is the farm dok

@@ -60,7 +60,7 @@ pub struct Git {
 }
 
 fn run(root: &Path, args: &[&str]) -> Result<Vec<u8>> {
-    let out = crate::git::command(crate::git::Env::NoRepoNoIndex)
+    let out = crate::git::farm_command(crate::git::Env::NoRepoNoIndex)
         .arg("--no-optional-locks")
         .arg("-C")
         .arg(root)
