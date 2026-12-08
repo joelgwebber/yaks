@@ -1,7 +1,7 @@
 ---
 id: yaks-1f9c
 title: Cut git spawns per per-change commit (keep it synchronous)
-status: hairy
+status: dead
 type: task
 priority: 2
 created: '2026-12-07T03:58:14Z'
@@ -118,3 +118,9 @@ Revised: on this machine a spawn costs 11-44 ms depending on load, so spawn coun
 *sched-1*
 
 Closing as superseded (Joel agreed). On files-format repos the repeated discovery spawns are gone; the only true repeat left is config --get yaks.branch x2 (reftable repos pay more: HEAD is a placeholder, so farm_git spawns symbolic-ref). What remains of the write cost is tracked in yaks-8df1, and the TUI side landed in yaks-df12 (fsmonitor off), yaks-768f (deferred commit) and yaks-15e4 (smaller reloads).
+
+#### 2026-12-08T16:56:07Z
+
+*sched-1 · kind: move · from: hairy · to: dead · thread: ksQQGVm3S6dXSyumUqQMqbMaoZLOAJY0UpIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: hairy -> dead
