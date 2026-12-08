@@ -394,11 +394,28 @@ mod tests {
         app.sheds.scan = false;
         crate::autocommit::set_coalesce(false);
         press(&mut app, "2"); // Hairy
-        press(&mut app, "j"); // a yak with no children under it
+        press(&mut app, "j");
+        let commits = || -> usize {
+            let out = crate::git::command(crate::git::Env::NoRepo)
+                .arg("-C")
+                .arg(&root)
+                .args(["rev-list", "--count", "HEAD"])
+                .output()
+                .unwrap();
+            String::from_utf8_lossy(&out.stdout)
+                .trim()
+                .parse()
+                .unwrap_or(0)
+        };
         let mut times: [Vec<f64>; 2] = [Vec::new(), Vec::new()];
-        for i in 0..8 {
+        let (mut i, mut tries) = (0, 0);
+        // A row the shear does nothing on (a header, a parent that asks about
+        // its family) is not a write: step to the next row and try again.
+        while i < 8 && tries < 80 {
+            tries += 1;
             let deferred = i % 2 == 1;
             crate::autocommit::set_deferred(deferred);
+            let before = commits();
             press(&mut app, "S");
             press(&mut app, "n");
             let t = std::time::Instant::now();
@@ -409,6 +426,12 @@ mod tests {
             f.wait_for_commits();
             let landed = t.elapsed().as_secs_f64() * 1e3;
             app.settle_commits();
+            if commits() == before {
+                esc_key(&mut app);
+                esc_key(&mut app);
+                press(&mut app, "j");
+                continue;
+            }
             println!(
                 "  write {i}: {:8}  UI thread held {held:7.0} ms, commit landed after {landed:7.0} ms (pending when Enter returned: {pending})",
                 if deferred { "deferred" } else { "inline" },
@@ -416,6 +439,7 @@ mod tests {
             if i >= 2 {
                 times[usize::from(deferred)].push(held);
             }
+            i += 1;
         }
         crate::autocommit::set_deferred(false);
         for (name, v) in ["inline", "deferred"].into_iter().zip(times.iter_mut()) {

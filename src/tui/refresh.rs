@@ -1,13 +1,14 @@
 //! The one way the TUI re-reads the farm (yaks-c3f9): [`App::apply`] takes
-//! what moved (a [`ChangeSet`]: the watcher's paths, or "everything" from a
-//! write or a sync) and decides what to re-read. The two reloads are private
-//! to this module, so nothing else can go around it; today any non-empty set
-//! re-reads the whole farm, as before. Making that smaller (only the yaks or
-//! documents that moved, no `git status` when git did not move) is the
-//! optimization this door exists for (yaks-15e4), and it happens here.
+//! what moved (a [`ChangeSet`]: the watcher's paths, the yaks a writer wrote,
+//! or "everything" from a sync) and decides what to re-read. The reloads are
+//! private to this module, so nothing else can go around it. A set that names
+//! only a few yaks re-reads just those files and leaves the doks alone
+//! (yaks-15e4); any other set re-reads the whole farm. Not yet smaller: the
+//! sync chip's `git status`, read after either.
 
 use super::*;
 pub(crate) use crate::changeset::ChangeSet;
+use crate::changeset::Scope;
 
 /// Where the cursor goes after the farm is re-read.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -23,12 +24,25 @@ impl App {
     /// Re-read what `changes` says moved, keeping the cursor by `keep`. A
     /// no-op for an empty set.
     pub(crate) fn apply(&mut self, changes: &ChangeSet, keep: Keep) {
-        if changes.is_empty() {
+        let scope = match &self.farm {
+            Some(h) => changes.scope(h.root()),
+            None if changes.is_empty() => Scope::Nothing,
+            None => Scope::Everything,
+        };
+        if scope == Scope::Nothing {
             return;
         }
         match keep {
-            Keep::Selection => self.reload_keeping_selection(),
-            Keep::Clamp => self.reload_clamping(),
+            Keep::Selection => self.keeping_cursor(|app| app.reread(&scope)),
+            Keep::Clamp => {
+                self.reread(&scope);
+                let len = self.row_count();
+                self.cursor = if len == 0 {
+                    0
+                } else {
+                    self.cursor.min(len - 1)
+                };
+            }
         }
     }
 
@@ -38,8 +52,22 @@ impl App {
         self.apply(&ChangeSet::everything(), keep);
     }
 
-    /// Re-query the farm view after a mutation and keep the cursor in range.
-    fn reload_clamping(&mut self) {
+    /// Re-read what `scope` names, then the sync chip. Silent: it must not
+    /// clobber a mutation's own notification, and the event loop only calls it
+    /// for the watcher while idle (no overlay). The cursor is the caller's.
+    fn reread(&mut self, scope: &Scope) {
+        if let (Some(h), Scope::Yaks(ids)) = (&self.farm, scope) {
+            // Only the named yak files, and no doks: nothing else moved. A
+            // file that cannot be read falls through to the whole farm.
+            let mut all = std::mem::take(&mut self.all);
+            let patched = h.refresh_yaks(&mut all, ids).is_ok();
+            self.all = all;
+            if patched {
+                self.touch();
+                self.refresh_farm_sync();
+                return;
+            }
+        }
         if let Some(h) = &self.farm {
             if let Ok(all) = h.list(FilterSpec::default(), true) {
                 self.all = all;
@@ -48,28 +76,5 @@ impl App {
         }
         self.refresh_farm_sync();
         self.reload_doks();
-        let len = self.row_count();
-        self.cursor = if len == 0 {
-            0
-        } else {
-            self.cursor.min(len - 1)
-        };
-    }
-
-    /// Re-read the farm from disk (external change) while keeping the cursor on
-    /// the same row ([`App::keeping_cursor`]). Silent: it must not clobber a
-    /// mutation's own notification, and the event loop only calls it while
-    /// idle (no overlay).
-    fn reload_keeping_selection(&mut self) {
-        self.keeping_cursor(|app| {
-            if let Some(h) = &app.farm {
-                if let Ok(all) = h.list(FilterSpec::default(), true) {
-                    app.all = all;
-                    app.touch();
-                }
-            }
-            app.refresh_farm_sync();
-            app.reload_doks();
-        });
     }
 }

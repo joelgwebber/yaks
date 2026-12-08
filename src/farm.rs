@@ -1096,6 +1096,35 @@ impl Farm {
         Ok(list_order(rows))
     }
 
+    /// Bring `all`, an earlier [`Farm::list`] of every yak (`FilterSpec::default()`,
+    /// dead included), up to date for the yaks `ids` only: each is read again
+    /// from its own file, replacing its row, added if it is new, dropped if its
+    /// file is gone. The rows come out as `list` would give them, without
+    /// reading the rest of the farm. For a caller that knows which yaks moved
+    /// ([`crate::changeset::ChangeSet::scope`]).
+    pub fn refresh_yaks(
+        &self,
+        all: &mut Vec<Task>,
+        ids: &std::collections::BTreeSet<String>,
+    ) -> Result<()> {
+        // Read first: a file that cannot be read (not merely absent) leaves
+        // `all` as it was, for the caller to fall back to a full list.
+        let mut fresh = Vec::new();
+        for id in ids {
+            let path = store::task_path(&self.root, id);
+            match std::fs::read_to_string(&path) {
+                Ok(text) => fresh.extend(Task::parse(&text)),
+                Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
+                Err(e) => return Err(e).with_context(|| format!("reading {}", path.display())),
+            }
+        }
+        let mut rows = std::mem::take(all);
+        rows.retain(|t| !ids.contains(&t.id));
+        rows.extend(fresh);
+        *all = list_order(rows);
+        Ok(())
+    }
+
     /// The shorn yaks among `tasks` that will regrow, each at the occurrence
     /// `regrow-due` reopens it for ([`crate::recur::upcoming`], read at the
     /// clock's now): what `list --due` lists beside the open dated yaks.
@@ -3922,6 +3951,49 @@ mod tests {
             .collect();
         got.sort();
         assert_eq!(got, vec!["yak-0001", "yak-0002"]); // shorn block included, unblocked excluded
+    }
+
+    /// yaks-15e4: patching the yaks that moved gives the rows a full `list`
+    /// gives, for an edit, a new yak, a removed file and a status that changes
+    /// the order, and leaves an unread-able file to the caller.
+    #[test]
+    fn refresh_yaks_gives_what_a_full_list_gives() {
+        let (root, farm) = temp_farm();
+        for (id, s) in [
+            ("yak-0001", Status::Hairy),
+            ("yak-0002", Status::Shorn),
+            ("yak-0003", Status::Dead),
+            ("yak-0004", Status::Shaving),
+            ("yak-0005", Status::Hairy),
+        ] {
+            store::write::save(&root, &task(id, s)).unwrap();
+        }
+        let mut all = farm.list(FilterSpec::default(), true).unwrap();
+
+        let mut edited = task("yak-0001", Status::Shorn); // moves across the order
+        edited.title = "retitled".into();
+        store::write::save(&root, &edited).unwrap();
+        store::write::save(&root, &task("yak-0006", Status::Hairy)).unwrap(); // new
+        std::fs::remove_file(store::task_path(&root, "yak-0003")).unwrap(); // gone
+        let ids: std::collections::BTreeSet<String> = ["yak-0001", "yak-0003", "yak-0006"]
+            .into_iter()
+            .map(String::from)
+            .collect();
+
+        farm.refresh_yaks(&mut all, &ids).unwrap();
+        let full = farm.list(FilterSpec::default(), true).unwrap();
+        assert_eq!(all, full);
+        assert!(all.iter().all(|t| t.id != "yak-0003"));
+
+        // A file that is there but cannot be read is an error, and `all`
+        // stays as it was.
+        let before = all.clone();
+        let p = store::task_path(&root, "yak-0002");
+        std::fs::remove_file(&p).unwrap();
+        std::fs::create_dir(&p).unwrap(); // reading a directory fails, not NotFound
+        let one: std::collections::BTreeSet<String> = ["yak-0002".to_string()].into();
+        assert!(farm.refresh_yaks(&mut all, &one).is_err());
+        assert_eq!(all, before);
     }
 
     fn needs_of(farm: &Farm, id: &str) -> Option<String> {

@@ -3317,15 +3317,15 @@ impl App {
     /// Move one yak to `dest`, writing `change` with the move when given.
     pub(crate) fn transition_one(&mut self, id: &str, dest: Status, change: Option<&ChangeNote>) {
         let actor = crate::actor::resolve(None);
-        // A refused move must not leave its note behind (yaks-35a4).
-        if let Some(Err(e)) = self.farm.as_ref().map(|h| h.check_transition(id, dest)) {
-            self.notification = Some(format!("error: {e}"));
-            return;
-        }
         let Some(h) = &self.farm else { return };
+        // `transition_noting` refuses under the lock before it writes anything,
+        // and writes the change line only for a move that happens, so a refused
+        // move leaves no note behind (yaks-35a4) without a check out here.
         match h.transition_noting(id, dest, actor.as_deref(), change) {
             Ok((MoveOutcome::Moved, lifted)) => {
-                self.apply_write(crate::tui::refresh::Keep::Clamp);
+                let touched = std::iter::once(id).chain(lifted.iter().map(String::as_str));
+                let moved = crate::changeset::ChangeSet::yaks(h.root(), touched);
+                self.apply(&moved, crate::tui::refresh::Keep::Clamp);
                 let mut msg = format!("{id} → {}", status_word(dest));
                 if !lifted.is_empty() {
                     // Shaving took hairy ancestors along (yaks-cfa6).

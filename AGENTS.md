@@ -175,6 +175,15 @@ anything that reads the farm's git state right after a write must check
 `Farm::commits_pending` (the TUI's chip does; it is read when the commit has
 landed, `App::settle_commits`) or take the lock, which is waiting for the commit.
 
+The TUI re-reads the farm only through `App::apply` (`src/tui/refresh.rs`),
+which takes a `ChangeSet` (`src/changeset.rs`) and re-reads what its `scope`
+says: a handful of yak files by id (`Farm::refresh_yaks`, no other yak and no
+doks read), else the whole farm. The watcher's paths and a writer's own set
+(`ChangeSet::yaks(root, ids)`) go the same way, so a handler that knows which
+yaks it wrote should say so instead of `apply_write` (which is "everything").
+Lock and temp files are not changes. A path that is not a yak's file is the
+whole farm, never a guess.
+
 ## Architecture boundaries
 
 The core is being layered (yaks-4df8; the plan is the farm dok
