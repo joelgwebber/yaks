@@ -432,6 +432,9 @@ pub struct App {
     /// (`None`: no farm, a private farm, or git could not say). Re-read on
     /// every reload; see [`farmsync`].
     farm_sync: Option<FarmSync>,
+    /// A reload wanted the chip while a deferred commit was still landing
+    /// (yaks-768f): it is read when the commit is done ([`farmsync`]).
+    farm_sync_stale: bool,
     /// A `W`/`U` commit or sync waiting for the frame that announces it.
     pending_farm_op: Option<FarmOp>,
     /// The interval sync (`sync_interval`, yaks-f0db).
@@ -506,6 +509,7 @@ impl App {
             peeks: RefCell::default(),
             peek_shown: true,
             farm_sync: None,
+            farm_sync_stale: false,
             pending_farm_op: None,
             auto_sync: AutoSync::off(),
             quit: false,

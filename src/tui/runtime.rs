@@ -20,6 +20,8 @@ pub fn run(mut app: App) -> Result<()> {
     // An editor still open as the loop ends (it failed) keeps its text.
     app.flush_open_draft();
     let _ = restore(kitty);
+    // After the terminal is back, so a wait shows as a message, not a frozen UI.
+    app.finish_commits();
     crate::clipboard::release();
     res
 }
@@ -67,6 +69,8 @@ fn event_loop(
         app.settle_sheds(false);
         // The index's background refresh likewise (yaks-7183).
         app.settle_index(false);
+        // The sync chip a deferred commit held back (yaks-768f).
+        app.settle_commits();
         term.draw(|f| render(app, f))?;
         // A `W`/`U` commit or sync queued by the last key: its `committing…` /
         // `syncing…` frame is now on screen, so run it (blocking) and redraw.

@@ -163,6 +163,18 @@ a `status` that can miss the file). A call on a user's code repository keeps
 their config. The farm helpers that use it are `changes::git`,
 `autocommit::git_in`, `git::write::git_in` and `index::git::run`.
 
+The TUI commits a write on a worker thread (yaks-768f): `farmlock::FarmLock`'s
+`Drop`, when `autocommit::set_deferred` is on (the interactive TUI only, set in
+`main.rs`; the CLI and `--headless` commit before they return), hands the lock
+file and the snapshot to a worker that runs the same `autocommit::finish` and
+then lets go. The commit is still made under the lock, so the next write, `yaks
+commit`, `yaks undo` and a sync wait for it; the change is in its file before
+the commit, so a crash loses only the commit. Two things follow for new code:
+the `Mechanical:` stamp is per thread, so `Snapshot` carries it to the worker; and
+anything that reads the farm's git state right after a write must check
+`Farm::commits_pending` (the TUI's chip does; it is read when the commit has
+landed, `App::settle_commits`) or take the lock, which is waiting for the commit.
+
 ## Architecture boundaries
 
 The core is being layered (yaks-4df8; the plan is the farm dok

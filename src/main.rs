@@ -4843,6 +4843,10 @@ fn main() -> Result<()> {
         } => {
             // Each saved field is a write; fold a quick burst into one commit.
             autocommit::set_coalesce(true);
+            // And commit on a worker holding the farm lock, so a write does not
+            // wait for its dozen `git` processes (yaks-768f). Not headless: a
+            // scripted frame should show a write's commit as it is today.
+            autocommit::set_deferred(!headless);
             let app = tui::App::with_farm(farm)?;
             if headless {
                 let (w, h) = parse_size(size.as_deref());

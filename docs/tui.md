@@ -62,7 +62,10 @@ interchangeable.
   up to date and nothing is overdue. When the full text does not fit beside the
   tabs it shortens to `⏰2`, `●3` and `unpub`, and is hidden if even that does
   not fit. It is re-read whenever the farm is (re)loaded: at
-  startup, after every TUI change, and when files in the farm change; it
+  startup, after every TUI change, and when files in the farm change (the TUI
+  commits each of its writes in the background, about a second after the write,
+  so after a change the chip is read once that commit has landed, and `q` waits
+  for the last one rather than cutting it off); it
   does not notice a commit or push made elsewhere until then (the interval sync
   below is what brings it up to date). The family label
   and notifications sit just left of it. A notification lasts until the next key

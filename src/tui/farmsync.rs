@@ -143,10 +143,41 @@ pub(crate) enum FarmOp {
 impl App {
     /// Re-read the chip's state from git. Cheap (local git, no fetch); called
     /// wherever the farm is (re)loaded.
+    ///
+    /// While a deferred commit is still landing (yaks-768f) the farm's git
+    /// state is half-way, so the chip would show the write as uncommitted and
+    /// `git status` would compete with the commit for the index: it is left
+    /// as it is and read when the commit is done ([`App::settle_commits`]).
     pub(crate) fn refresh_farm_sync(&mut self) {
-        if let Some(f) = &self.farm {
-            self.farm_sync = FarmSync::read(f);
+        let Some(f) = &self.farm else {
+            return;
+        };
+        if f.commits_pending() {
+            self.farm_sync_stale = true;
+            return;
         }
+        self.farm_sync = FarmSync::read(f);
+        self.farm_sync_stale = false;
+    }
+
+    /// Read the chip that a deferred commit held back, once it has landed.
+    /// Cheap; the event loop calls it every tick.
+    pub(crate) fn settle_commits(&mut self) {
+        if self.farm_sync_stale {
+            self.refresh_farm_sync();
+        }
+    }
+
+    /// The app is exiting: let the last deferred commit land rather than cut
+    /// it off half-made.
+    pub(crate) fn finish_commits(&self) {
+        let Some(f) = &self.farm else {
+            return;
+        };
+        if f.commits_pending() {
+            eprintln!("yaks: finishing the last commit…");
+        }
+        f.wait_for_commits();
     }
 
     /// `W` / `U`: queue `op` and say so; the event loop draws that frame, then
@@ -337,6 +368,93 @@ fn one_line(s: &str) -> String {
 mod tests {
     use super::*;
     use crate::tui::test_support::*;
+
+    /// How long a write holds the UI thread, with its per-change commit on
+    /// that thread and deferred to a worker (yaks-768f): the real TUI shears
+    /// the yak under the cursor and the time of the `Enter` is taken, each
+    /// deferred write isolated by waiting for its commit, as a user who
+    /// pauses between edits. Run it with
+    /// `YAKS_BENCH_FARM=<scratch clone> cargo test --release -p yaks
+    /// deferred_commit_bench -- --ignored --nocapture`.
+    ///
+    /// It WRITES to that farm: a scratch clone made for the purpose (a farm on
+    /// its `yaks` branch checked out), never a real one.
+    #[test]
+    #[ignore = "timing; writes to the farm named by YAKS_BENCH_FARM, a scratch clone"]
+    fn deferred_commit_bench() {
+        let Ok(root) = std::env::var("YAKS_BENCH_FARM") else {
+            return;
+        };
+        let Ok(farm) = crate::farm::Farm::at(Path::new(&root)) else {
+            panic!("YAKS_BENCH_FARM is not a farm: {root}")
+        };
+        let mut app = App::with_farm(farm).unwrap();
+        // No background index build or scan competing with the timing.
+        app.index.scan = false;
+        app.sheds.scan = false;
+        crate::autocommit::set_coalesce(false);
+        press(&mut app, "2"); // Hairy
+        press(&mut app, "j"); // a yak with no children under it
+        let mut times: [Vec<f64>; 2] = [Vec::new(), Vec::new()];
+        for i in 0..8 {
+            let deferred = i % 2 == 1;
+            crate::autocommit::set_deferred(deferred);
+            press(&mut app, "S");
+            press(&mut app, "n");
+            let t = std::time::Instant::now();
+            enter_key(&mut app);
+            let held = t.elapsed().as_secs_f64() * 1e3;
+            let f = app.farm.as_ref().unwrap();
+            let pending = f.commits_pending();
+            f.wait_for_commits();
+            let landed = t.elapsed().as_secs_f64() * 1e3;
+            app.settle_commits();
+            println!(
+                "  write {i}: {:8}  UI thread held {held:7.0} ms, commit landed after {landed:7.0} ms (pending when Enter returned: {pending})",
+                if deferred { "deferred" } else { "inline" },
+            );
+            if i >= 2 {
+                times[usize::from(deferred)].push(held);
+            }
+        }
+        crate::autocommit::set_deferred(false);
+        for (name, v) in ["inline", "deferred"].into_iter().zip(times.iter_mut()) {
+            v.sort_by(|a, b| a.partial_cmp(b).unwrap());
+            println!(
+                "{name:>9}: median UI-thread hold {:7.0} ms (n={})",
+                v[v.len() / 2],
+                v.len()
+            );
+        }
+    }
+
+    /// yaks-768f: while a deferred commit is landing the chip is not read (the
+    /// farm's git state is half-way, and `git status` would compete with the
+    /// commit for the index); it is read once the commit is done.
+    #[test]
+    fn the_chip_waits_for_a_deferred_commit_to_land() {
+        let (proj, mut app, origin) = published_farm();
+        app.farm_sync = None;
+        let hold = crate::farm::Farm::hold_commit_pending();
+        app.refresh_farm_sync();
+        assert!(
+            app.farm_sync.is_none(),
+            "not read while a commit is landing"
+        );
+        assert!(app.farm_sync_stale, "but remembered as wanted");
+        drop(hold);
+        // Another test's worker may still hold the process-wide count for a
+        // moment: wait, rather than assume the next tick sees it free.
+        let deadline = Instant::now() + Duration::from_secs(60);
+        while app.farm_sync_stale && Instant::now() < deadline {
+            app.settle_commits();
+            std::thread::sleep(Duration::from_millis(25));
+        }
+        assert!(!app.farm_sync_stale, "read once the commit landed");
+        assert!(app.farm_sync.is_some(), "and the chip is there");
+        cleanup(&proj);
+        let _ = std::fs::remove_dir_all(origin);
+    }
 
     fn git_in(dir: &Path, args: &[&str]) {
         let out = std::process::Command::new("git")

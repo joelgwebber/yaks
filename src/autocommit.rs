@@ -28,7 +28,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use std::process::{Output, Stdio};
 use std::sync::Mutex;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicU8, Ordering};
 
 /// The trailer naming who made a change.
 pub const ACTOR_TRAILER: &str = "Yaks-Actor";
@@ -98,7 +98,14 @@ pub(crate) fn with_trailers(mut message: String, trailers: &[String]) -> String 
 /// actor must be to share one commit, when coalescing is on (the TUI).
 const COALESCE_SECS: i64 = 5;
 
-static COALESCE: AtomicBool = AtomicBool::new(false);
+/// How the TUI has asked its writes to be committed: set once at startup,
+/// never by a command. One static holds both choices (yaks-768f), so a second
+/// switch is not a second piece of process-wide state.
+static MODE: AtomicU8 = AtomicU8::new(0);
+/// Fold a burst of writes to one commit ([`set_coalesce`]).
+const FOLD_BURSTS: u8 = 1;
+/// Commit on a worker thread that holds the farm lock ([`set_deferred`]).
+const DEFER_COMMIT: u8 = 2;
 static LAST_ERROR: Mutex<Option<String>> = Mutex::new(None);
 /// The last commit this process made (only such a commit is ever folded
 /// into, so a burst never swallows another command's commit).
@@ -107,7 +114,33 @@ static OURS: Mutex<Option<String>> = Mutex::new(None);
 /// Fold a burst of writes to the same files into one commit (the TUI turns
 /// this on: each saved field is a write).
 pub fn set_coalesce(on: bool) {
-    COALESCE.store(on, Ordering::Relaxed);
+    set_mode(FOLD_BURSTS, on);
+}
+
+/// Commit a write on a worker thread instead of the writer's (the TUI turns
+/// this on: the commit is about a dozen `git` processes, a second on a busy
+/// machine, and nothing the UI shows waits for it). The worker holds the farm
+/// lock until it is done, so the commit is still serialized with every other
+/// writer and a second write simply waits for it ([`crate::farmlock`]).
+pub fn set_deferred(on: bool) {
+    set_mode(DEFER_COMMIT, on);
+}
+
+/// Whether commits are deferred to a worker thread ([`set_deferred`]).
+pub(crate) fn deferred() -> bool {
+    mode(DEFER_COMMIT)
+}
+
+fn set_mode(flag: u8, on: bool) {
+    if on {
+        MODE.fetch_or(flag, Ordering::Relaxed);
+    } else {
+        MODE.fetch_and(!flag, Ordering::Relaxed);
+    }
+}
+
+fn mode(flag: u8) -> bool {
+    MODE.load(Ordering::Relaxed) & flag != 0
 }
 
 /// The last commit failure, cleared by reading it.
@@ -127,6 +160,10 @@ pub struct Snapshot {
     root: PathBuf,
     top: PathBuf,
     before: BTreeMap<String, Option<String>>,
+    /// The [`mechanical`] scope of the thread that took the snapshot. The
+    /// commit may run on another thread (a deferred one), where that scope,
+    /// being per thread, is not set; [`finish`] puts it back.
+    mechanical: Option<String>,
 }
 
 fn git_in(dir: &Path, args: &[&str], env: &[(&str, &str)]) -> Result<Output> {
@@ -182,6 +219,7 @@ pub fn snapshot(root: &Path) -> Option<Snapshot> {
             root: root.to_path_buf(),
             before: blobs(&top, &dirty)?,
             top,
+            mechanical: MECHANICAL.with(|m| m.borrow().clone()),
         })
     };
     match run() {
@@ -195,6 +233,9 @@ pub fn snapshot(root: &Path) -> Option<Snapshot> {
 
 /// Commit what changed since `snap` (called as the lock is released).
 pub fn finish(snap: Snapshot) {
+    // On the writer's own thread this sets what is already set; on a deferred
+    // commit's worker it is the only place the writer's stamp survives.
+    let _stamp = snap.mechanical.as_deref().map(mechanical);
     if let Err(e) = commit_changes(&snap) {
         keep_error(format!(
             "the change is written but not committed ({e:#}); `yaks commit` commits it"
@@ -245,7 +286,7 @@ pub(crate) fn identity_env(top: &Path, actor: &str) -> Vec<(String, String)> {
 /// Whether HEAD is ours to fold into: made by `actor` within the coalescing
 /// window, touching exactly `paths`, and not yet pushed to the upstream.
 fn can_coalesce(snap: &Snapshot, head: &str, actor: &str, paths: &BTreeSet<String>) -> bool {
-    if !COALESCE.load(Ordering::Relaxed) {
+    if !mode(FOLD_BURSTS) {
         return false;
     }
     if OURS.lock().ok().and_then(|o| o.clone()).as_deref() != Some(head) {

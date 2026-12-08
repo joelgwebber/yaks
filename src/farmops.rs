@@ -72,6 +72,25 @@ impl Farm {
         crate::autocommit::take_error()
     }
 
+    /// Whether a deferred per-change commit is still running: the TUI defers
+    /// them to a worker that holds the farm lock (yaks-768f), and the farm's
+    /// git state is half-way until it is done.
+    pub(crate) fn commits_pending(&self) -> bool {
+        crate::farmlock::commits_pending()
+    }
+
+    /// Test only: count a deferred commit as in flight until the guard drops.
+    #[cfg(test)]
+    pub(crate) fn hold_commit_pending() -> impl Drop {
+        crate::farmlock::PendingHold::new()
+    }
+
+    /// Block until every deferred per-change commit has landed (as the TUI
+    /// exits: a commit is not left half-made when the process ends).
+    pub(crate) fn wait_for_commits(&self) {
+        crate::farmlock::wait_for_commits(self.root());
+    }
+
     /// Write `text` to the farm file `path` under the farm lock, if it still
     /// holds `expected` (else `Ok(Err(<what is there now>))`, writing
     /// nothing). A dok (`dok_target`, its farm path) is saved in its normal
