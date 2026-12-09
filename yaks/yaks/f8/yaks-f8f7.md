@@ -1,0 +1,15 @@
+---
+id: yaks-f8f7
+title: 'yaks log: filter by note kind or text, so a review reads Decision and shear notes only'
+status: hairy
+type: feature
+priority: 4
+created: '2026-12-09T03:44:18Z'
+tags:
+- cli
+- skills
+---
+
+The review procedure ("Reading the yak notes too", yaks-ecdf) says to read the `Decision:` notes and shear notes of the window and skip moves and heartbeats, but `yaks log` can filter only by `--since`, `--by` and the yak filters. A week of this farm is 372 notes and 220 KB; I filtered it with a throwaway script (notes whose body contains `Decision`), which found 14.
+
+Add `--kind <kind>` (the note's `kind:` meta: `change`, `move`, `landed`, ...; a plain progress note has none) and `--grep <text>` to `yaks log`, both repeatable and ANDed with the rest. Then the skill can say the command instead of "skip moves and heartbeats". Found in the second review round, memory-1, 2026-12-09.
