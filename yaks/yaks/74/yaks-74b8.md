@@ -10,6 +10,6 @@ tags:
 - release
 ---
 
-From the 2026-11-10 release session ([session](/sessions/2026/11/herd-unlock-2026-11-10-2300-model-choice-guidance-and-the-0-0-3.md)): `npx @j15r/yaks@<new>` failed with `ETARGET` for a few minutes after a successful publish (a cached packument). `--prefer-online` or waiting fixed it. `RELEASING.md` has no step for verifying the publish; add one line saying to check the registry with `curl` (or `npm view`) before calling a release broken.
+From the 2026-11-10 release session ([session](/sessions/2026/11/herd-unlock-2026-11-10-2300-model-choice-guidance-and-the-0-0-36.md)): `npx @j15r/yaks@<new>` failed with `ETARGET` for a few minutes after a successful publish (a cached packument). `--prefer-online` or waiting fixed it. `RELEASING.md` has no step for verifying the publish; add one line saying to check the registry with `curl` (or `npm view`) before calling a release broken.
 
 Found while reviewing session notes (the weekly review yak). Not in `docs/` or the skills, so a code-repo change; landing is the human's call.
