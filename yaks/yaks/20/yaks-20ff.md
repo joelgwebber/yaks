@@ -1,7 +1,7 @@
 ---
 id: yaks-20ff
 title: Reflect on the week's sessions
-status: hairy
+status: shaving
 type: task
 priority: 3
 created: '2026-11-10T17:57:10Z'
@@ -87,3 +87,9 @@ Recurring: regrew for the 2026-11-24 occurrence. Its description is the standing
 picked up
 
 memory-1: working the overdue rounds in order: review (yaks-dad8), then reflection, then tidy (yaks-0686), at Joel's request in the agent-memory thread.
+
+#### 2026-12-09T03:38:52Z
+
+*memory-1 · kind: move · from: hairy · to: shaving · thread: ksQQobtw8z0aRtm7OxvMZr8p4JLOAE33iJIBxBCg_8DSgeNASrgoPHtnOl5O*
+
+moved: hairy -> shaving
