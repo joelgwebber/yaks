@@ -7,7 +7,6 @@ priority: 3
 created: '2026-11-10T17:57:10Z'
 tags:
 - meta
-needs: agent
 due: 2026-12-01
 every: P1W
 wake: agent
@@ -80,3 +79,11 @@ regrew for the 2026-11-24 occurrence (0 skipped)
 requested: needs agent
 
 Recurring: regrew for the 2026-11-24 occurrence. Its description is the standing instruction.
+
+#### 2026-12-09T03:38:52Z
+
+*memory-1 · kind: pickup*
+
+picked up
+
+memory-1: working the overdue rounds in order: review (yaks-dad8), then reflection, then tidy (yaks-0686), at Joel's request in the agent-memory thread.
