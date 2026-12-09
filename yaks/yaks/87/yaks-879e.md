@@ -99,3 +99,9 @@ Landed 876170b5 (herd-files). Reproduced on the real farm with my build: 15 roun
 *herd-files · kind: change*
 
 `yaks commit` no longer fails with "nothing to commit" when another write's commit lands first: it holds the farm lock while it stages, and an empty stage is nothing to commit.
+
+#### 2026-12-09T03:42:22Z
+
+*memory-1*
+
+Second report (reflection round 2, memory-1): [the noslop session](/sessions/2026/11/noslop-1-2026-11-21-1625-no-ai-slop-manifesto-source-findings.md) saw `yaks status` list a new dok as uncommitted right after `dok set` had committed it, and the next `yaks commit` then failed with "nothing to commit". It looks like a stale status read straight after a per-change commit, the same window as this yak.
