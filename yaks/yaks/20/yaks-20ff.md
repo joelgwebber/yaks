@@ -1,7 +1,7 @@
 ---
 id: yaks-20ff
 title: Reflect on the week's sessions
-status: shaving
+status: shorn
 type: task
 priority: 3
 created: '2026-11-10T17:57:10Z'
@@ -132,3 +132,9 @@ The landing lesson was already in context and still recurred, so the fix is a me
 ## Proposal
 
 [yaks-dab7](/yaks/yaks/da/yaks-dab7.md): after a schema bump, install the last pre-bump build. Friction targeted: both sessions deviated from `AGENTS.md` by hand. Awaiting Joel.
+
+#### 2026-12-09T03:42:47Z
+
+*memory-1 · kind: move · from: shaving · to: shorn · thread: ksQQobtw8z0aRtm7OxvMZr8p4JLOAE33iJIBxBCg_8DSgeNASrgoPHtnOl5O*
+
+moved: shaving -> shorn
