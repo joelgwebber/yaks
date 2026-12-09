@@ -10,6 +10,7 @@ thread: ksQQUQUvLIRxSc62aHEDNt0G0pLOAFQ8T5IBxBCA0aLJyrhJPreUvVwLftHG
 day: 2026-11-10
 written: '2026-11-10T19:10:47Z'
 good: 2
+promoted: 2026-12-08
 ---
 
 ## Summary

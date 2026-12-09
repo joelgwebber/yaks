@@ -10,6 +10,7 @@ thread: ksQQcvZn6b-aQ7OxtwNwU3-8iJLOAEpUNJIBxBCA0aLJyrhJPreUvVwLftHG
 day: 2026-11-07
 reviewed: '2026-11-08T01:25:46Z'
 good: 2
+promoted: 2026-12-08
 ---
 
 ## Summary
