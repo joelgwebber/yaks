@@ -93,3 +93,42 @@ memory-1: working the overdue rounds in order: review (yaks-dad8), then reflecti
 *memory-1 · kind: move · from: hairy · to: shaving · thread: ksQQobtw8z0aRtm7OxvMZr8p4JLOAE33iJIBxBCg_8DSgeNASrgoPHtnOl5O*
 
 moved: hairy -> shaving
+
+#### 2026-12-09T03:42:46Z
+
+*memory-1*
+
+Round 2 of the reflection, run by memory-1 at Joel's request (2026-12-09).
+
+## Window
+
+`yaks session list --since 2026-11-09`: 13 notes, 2026-11-10 to 2026-12-08. Verdicts: 27 good, 4 partial, 0 failed, 2 unclear (33 turns). Round 1 (4 notes, all by hand, 2026-11-06 to 11-08): 9 turns, all good. The partials are real signal: a pending verdict on a fix (herd-files, twice), a build the human could not use as-is (linkplan-lead), and an interrupted write (sources-triage). The two unclear are research sessions with no reaction yet.
+
+## Last round's fixes
+
+- `cargo fmt` rewriting `src/actor.rs` and `tests/commits.rs` (yaks-b89d): **gone**. It appears only in the 2026-11-10 note whose briefs predated the fix.
+- Flaky gates under load (yaks-06cd, yaks-717b, both shorn 2026-11-10): **gone**. One more flake, `doks_tab` from a pid-only temp dir, was fixed inside the 2026-11-15 session; none after.
+
+## Lessons dok
+
+[/doks/lessons.md](/doks/lessons.md) is 51 lines (budget about 50).
+
+- Added: *Measure first* (2 sessions); *Schema bumps and installs* (2 sessions); *The reported case* (one `partial` turn).
+- Merged: *Look at the real artifact* became *Re-run it yourself*, now with the scratch-copy rule (four more sessions); *Landing parallel workers* gained the file-naming brief that landed seven workers cleanly, and the 2026-12-03 conflict-marker incident, which I read from yak notes since no session note records it.
+- Removed: *Flaky gates under load*, **absorbed** by the yaks that fixed it.
+- Left in their notes, one session each: write a large new module in several calls (a `partial`, a harness quirk, dropped for budget), name yourself before the first write (already in the `yaks` skill), JavaScript-rendered sites need the browser (belongs in the fetching howto; the review round will see it).
+
+## Escalated, not written down
+
+The landing lesson was already in context and still recurred, so the fix is a mechanism: [yaks-87bf](/yaks/yaks/87/yaks-87bf.md), land/preflight refuse committed conflict markers.
+
+## Yaks filed or extended
+
+- [yaks-87bf](/yaks/yaks/87/yaks-87bf.md): conflict markers.
+- [yaks-3dae](/yaks/yaks/3d/yaks-3dae.md): headless TUI actions that name a view or link (three notes).
+- [yaks-879e](/yaks/yaks/87/yaks-879e.md): a second report added.
+- [yaks-74b8](/yaks/yaks/74/yaks-74b8.md) came from the review round.
+
+## Proposal
+
+[yaks-dab7](/yaks/yaks/da/yaks-dab7.md): after a schema bump, install the last pre-bump build. Friction targeted: both sessions deviated from `AGENTS.md` by hand. Awaiting Joel.
