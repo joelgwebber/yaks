@@ -1,7 +1,7 @@
 ---
 id: yaks-dad8
 title: Review session notes
-status: shaving
+status: shorn
 type: task
 priority: 3
 created: '2026-11-10T17:57:09Z'
@@ -48,3 +48,9 @@ All eight promoted. Nine remain unreviewed for the next round: `sources-triage` 
 ## Left alone
 
 - Friction with `yaks verify` falling back to the config default (herd-unlock-2204) is too vague to file; not filed.
+
+#### 2026-12-09T03:40:17Z
+
+*memory-1 · kind: move · from: shaving · to: shorn · thread: ksQQobtw8z0aRtm7OxvMZr8p4JLOAE33iJIBxBCg_8DSgeNASrgoPHtnOl5O*
+
+moved: shaving -> shorn
