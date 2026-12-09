@@ -1,0 +1,18 @@
+---
+id: yaks-dab7
+title: 'AGENTS.md: after a schema bump, install the last pre-bump build, not main'
+status: hairy
+type: task
+priority: 3
+created: '2026-12-09T03:42:35Z'
+tags:
+- docs
+- skills
+---
+
+Proposal from reflection round 2 (the weekly reflection yak). Two sessions deviated by hand from `AGENTS.md`'s "Hand the human a build to try", which says to `cargo install --path .` after landing a significant change:
+
+- [2026-11-15](/sessions/2026/11/linkplan-lead-2026-11-15-0845-schema-9-migration-rehearsed-and.md): installed the tree "deliberately as the schema-8 build, so the real farms still open until they are migrated" (a `partial` turn).
+- [2026-11-18](/sessions/2026/11/sources-triage-2026-11-18-0008-source-layout-triage-swarm-schema-10.md): "A schema bump makes `cargo install` of `main` lock you out of an unmigrated farm. Until the human migrates, install the last pre-bump commit instead."
+
+Friction this targets: the rule as written is wrong exactly when it matters most, and each session had to rediscover the exception. The next round checks the new notes for it (recurred or gone).
