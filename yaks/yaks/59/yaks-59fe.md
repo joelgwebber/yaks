@@ -42,3 +42,11 @@ A research dok under `doks/research/` (extend the agent-memory one only where it
 *delta:Research knowledge-management patterns f · kind: move · from: hairy · to: shaving · thread: ksQQobtw8z0aRtm7OxvMZr8p4JLOAK6V8ZIBxBCg_8DSgeNASrgoPHtnOl5O*
 
 moved: hairy -> shaving
+
+#### 2026-12-10T21:17:05Z
+
+*km-research*
+
+Started (km-research). Read the farm's inputs: agent-memory-dreaming, Notion, No AI Slop, Graphicle, session-reflection, knowledge-store, lessons, the epic and the three upkeep rounds (yaks-dad8, yaks-20ff, yaks-0686). Next: the Anthropic article's links (two cookbooks), sleep-time compute, Claude Code memory docs, then Zettelkasten / evergreen / Diataxis and KB health measures.
+
+Note: `yaks whoami --set` is refused here (sandbox blocks writing the clone's git config), so I use `YAKS_ACTOR=km-research` on every command.
