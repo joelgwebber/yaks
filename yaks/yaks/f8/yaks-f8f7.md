@@ -5,6 +5,7 @@ status: hairy
 type: feature
 priority: 4
 created: '2026-12-09T03:44:18Z'
+parent: yaks-5f7d
 tags:
 - cli
 - skills
