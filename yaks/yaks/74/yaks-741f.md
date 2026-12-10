@@ -9,8 +9,27 @@ parent: yaks-5f7e
 tags:
 - skills
 - design
+needs: human
 ---
 
 Proposal from the research in [the knowledge-management dok](/doks/research/knowledge-management-patterns-and-measures.md#cadence-yaks-3b46-yaks-2c45). It edits the `yaks-upkeep` and `yaks-tick` skills, so it waits for Joel; the tick work is [yaks-3b46](/yaks/yaks/3b/yaks-3b46.md) and [yaks-2c45](/yaks/yaks/2c/yaks-2c45.md).
 
 Joel decided review and tidy run on every tick. Reflection's cadence is not decided: its recurring yak is still weekly.
+
+#### 2026-12-10T21:34:02Z
+
+*km-research · kind: ask · needs: human*
+
+asked: needs human
+
+Should reflection run when enough has happened, and should each tick's model passes be bounded in items?
+
+**Proposed text** (for `yaks-upkeep`, "Reflecting on sessions", and `yaks-tick`):
+
+1. "A tick runs `yaks check` and the measures block every time. Review reads at most 8 unreviewed session notes, oldest first; the verify pass takes at most 3 flagged doks, oldest flag first; consolidation takes one concept. A manual tick raises each bound to three times its value."
+2. "Reflection is due when three or more session notes have been written since the last round, or when any turn in them was `partial` or `failed`. Otherwise the tick says 'reflection: not due' and moves on."
+3. "The window of any pass is 'since the last round of that pass' (its last shear note); a failed round keeps its window."
+
+**Options for reflection:** A. signal-triggered as above; B. every tick like review; C. keep weekly.
+
+**My lean:** A. Evidence is thin: Generative Agents reflect when summed importance passes a threshold, about two or three times a day (a simulation), and Anthropic says to tune dreaming by how often a memory is used (an open problem in the article, no experiment). Reflection also feeds `AGENTS.md` proposals, one per round, so running it with nothing new only spends your attention.
