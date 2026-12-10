@@ -64,3 +64,11 @@ Facts worth keeping from them (all vendor's own runs):
 - Claude Code warns at startup when a file passes 200 lines and offers an audit that cuts what can be derived from the code and keeps pitfalls and rationale.
 
 Next: practice outside the vendor (evergreen notes, Zettelkasten, Diataxis, KCS metrics, ACE, AGENTS.md evaluation, self-correction limits).
+
+#### 2026-12-10T21:29:48Z
+
+*km-research*
+
+Milestone 2: outside reading done, 22 sources saved in total (list is in the dok's `sources:` when it lands). Added since milestone 1: ETH Zurich evaluation of AGENTS.md files, ACE (context collapse, delta updates), IFScale and a 2026 replication, Context Rot, Huang et al. on self-correction, Mem0, Generative Agents (reflection trigger), Karpathy's LLM Wiki gist, Matuschak (concept-oriented, atomic), Diataxis map, KCS (reuse is review, content health, metrics matrix), DORA documentation quality, Wikipedia on merging, Tan et al. on outdated doc references.
+
+Also measured on this farm and checkout (so the recommendations rest on numbers, not only on papers): always-loaded file sizes over git history, doks without incoming links, dok-to-source word ratios, `yaks check` replayed at past revisions, and a crude rework count. Writing the dok next.
