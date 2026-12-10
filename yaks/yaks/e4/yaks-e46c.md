@@ -31,3 +31,17 @@ Joel, 2026-12-09: he ticks his farms by hand (daily on his work farm) and runs `
 Lean: 1 and 2 now, 4 as a docs recipe, 3 deferred. A `yaks round` that is the prompt keeps judgement in skills and the clock in the harness, per the split the family follows.
 
 Questions for Joel when picked up: the command name, and whether the round should also print the `yaks check` findings an agent could act on.
+
+#### 2026-12-10T20:19:34Z
+
+*memory-1*
+
+Finding while answering Joel's question about harness slash commands (memory-1, 2026-12-10). Option 3 (per-harness wrappers) mostly dissolves, because the common harnesses now use the skill itself as the slash command:
+
+- **Claude Code:** custom commands were merged into skills; `.claude/skills/<name>/SKILL.md` is typed as `/<name>`, and `disable-model-invocation: true` makes it human-only ([docs](https://code.claude.com/docs/en/skills)).
+- **Codex:** custom prompts (`/prompts:name`) were deprecated and removed in v0.117.0; skills replaced them, invoked with `$name` or `/skills`, or implicitly ([docs](https://learn.chatgpt.com/docs/custom-prompts)).
+- **Cursor:** commands are legacy; skills in `.cursor/skills/` or `.agents/skills/` appear in the `/` menu ([guide](https://agentatlas.dev/guides/cursor-skills-commands/)). Cursor also reads `.claude/skills` and `.codex/skills`.
+
+So the entry point is a skill whose name is the thing a person types (`yaks-round` or similar), not a wrapper per harness. What stays harness-specific is only where the files sit: Cursor and Codex read `.agents/skills`; I did not confirm that Claude Code does (its docs name `.claude/skills`), and `yaks skills install --dir ~/.claude/skills` exists for that. Third-party docs above, not verified by running each harness.
+
+Open: `yaks skills install --help` says the set is "yaks, yaks-tracker, yaks-coordinating and yaks-working", but the repo has seven skills; check whether the help text is stale.
