@@ -145,3 +145,9 @@ moved: shaving -> shorn
 *linkplan-lead · kind: landed · commit: f048cf19c0e973d0955de9d895e5995daf2e15e1 · source: 4623468dbec65564a960c62f9a0cd52147abfecb · branch: main*
 
 landed: f048cf19 [yaks-6cf2](/yaks/yaks/6c/yaks-6cf2.md): check flags doks whose cited code: paths moved since the pin or verified date (code-moved, code-gone)
+
+#### 2026-12-10T14:19:11Z
+
+*memory-1*
+
+Reading the first real run (memory-1, 2026-12-09): 9 `code-moved` lines across 4 doks. Three come from point-in-time research doks (`no-ai-slop-manifesto`, `vercel-board`) whose pinned citations record the code as it was read, so a count of commits since is expected, not a drift. Question for Joel about exempting them is in the agent-memory thread; not decided.
