@@ -26,3 +26,9 @@ Today review, reflection and tidy are three weekly recurring yaks, review reads 
 
 - [ ] Should a manual tick consolidate harder (a flag, or just more rounds per tick)? Lean: no flag; a tick does the same work and a bigger backlog takes longer.
 - [ ] Per-tick cost bound: a cap on notes or findings per tick, so a tick never runs for an hour unasked.
+
+#### 2026-12-10T21:16:27Z
+
+*memory-1*
+
+Partly done in the `yaks-tick` skill ([yaks-e46c](/yaks/yaks/e4/yaks-e46c.md)): the skill runs review (three batches a tick) and tidy whenever there is a backlog. Still open: the `tick` report's own unreviewed and findings lines, retiring or keeping the weekly yaks, and the per-tick bound. Branch `skills-tick-session`, commit 0c61178d.
