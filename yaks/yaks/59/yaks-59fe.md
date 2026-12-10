@@ -72,3 +72,23 @@ Next: practice outside the vendor (evergreen notes, Zettelkasten, Diataxis, KCS 
 Milestone 2: outside reading done, 22 sources saved in total (list is in the dok's `sources:` when it lands). Added since milestone 1: ETH Zurich evaluation of AGENTS.md files, ACE (context collapse, delta updates), IFScale and a 2026 replication, Context Rot, Huang et al. on self-correction, Mem0, Generative Agents (reflection trigger), Karpathy's LLM Wiki gist, Matuschak (concept-oriented, atomic), Diataxis map, KCS (reuse is review, content health, metrics matrix), DORA documentation quality, Wikipedia on merging, Tan et al. on outdated doc references.
 
 Also measured on this farm and checkout (so the recommendations rest on numbers, not only on papers): always-loaded file sizes over git history, doks without incoming links, dok-to-source word ratios, `yaks check` replayed at past revisions, and a crude rework count. Writing the dok next.
+
+#### 2026-12-10T21:35:39Z
+
+*km-research*
+
+Findings are in [knowledge-management patterns and measures](/doks/research/knowledge-management-patterns-and-measures.md) (about 7,200 words; `type: topic`, `stale_after: P6M`). 22 new sources saved and cited, plus the earlier Anthropic article: the two cookbooks, the sleep-time paper, Claude Code memory docs, ETH's AGENTS.md study, ACE, IFScale and a replication, Context Rot, self-correction, Mem0, Generative Agents, Karpathy's gist, evergreen notes (two), Diataxis, KCS (three pages), DORA, Wikipedia on merging, Tan et al. on outdated doc references. Each is labelled vendor, independent, practice or opinion.
+
+**The five answers**
+
+1. **Consolidation:** one home per claim (and kind of use) is the settled practice and redundancy has a measured cost, but nobody measured overlap before and after a pass; it holds if the home is findable, merges keep every fact and leave a pointer, one writer per commit, and a net-words ratchet. Findings to build in `check`: orphan (not counting yak links), overlap candidates, size ratio, dangling mention.
+2. **Always-loaded set:** three tiers, budgets from cost and derivability (not an adherence curve), advice finding not a test; `AGENTS.md` went 9.6 to 20.5 KB and the `yaks` skill 12.8 to 44.5 KB in seven weeks.
+3. **Cadence:** every tick a model-free check of everything plus bounded model passes on what is likely to have changed; reflection by signal; a manual tick raises the bounds.
+4. **Verification:** against ground truth, never a re-read; localized edits, one commit per dok, dated corrections for research and decision doks, a shrink guard.
+5. **Measuring:** outcomes from git (always-loaded bytes, flag age, net words, homes per concept, recurrence, rework proxy), no goals on activity; tokens per task and retrieval success are not derivable from the farm.
+
+**Owner's claim:** supported as a rule, unproven as an outcome, with five conditions and six guards against a wiki larger than its sources (see the dok's "Testing the owner's claim").
+
+**Asks awaiting Joel** (they edit `AGENTS.md` or skills): [yaks-113d](/yaks/yaks/11/yaks-113d.md) always-loaded budget and split, [yaks-5cda](/yaks/yaks/5c/yaks-5cda.md) home of a product fact against the "update every surface" rule, [yaks-741f](/yaks/yaks/74/yaks-741f.md) signal-triggered reflection and per-tick bounds. They are children of [yaks-5f7e](/yaks/yaks/5f/yaks-5f7e.md), which therefore stays open until they are answered.
+
+Nothing was edited in `AGENTS.md`, skills or code. No other dok was changed except a note on [agent memory and dreaming](/doks/research/agent-memory-dreaming.md) pointing here. `yaks check` and `yaks doctor` show only findings that predate this work.
