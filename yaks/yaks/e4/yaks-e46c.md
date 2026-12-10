@@ -66,3 +66,18 @@ Still to confirm when picked up: the skill names (`yaks-tick` and `yaks-session`
 *memory-1 · kind: move · from: hairy · to: shaving · thread: ksQQobtw8z0aRtm7OxvMZr8p4JLOAE33iJIBxBCg_8DSgeNASrgoPHtnOl5O*
 
 moved: hairy -> shaving
+
+#### 2026-12-10T21:16:26Z
+
+*memory-1*
+
+Built on branch `skills-tick-session` of this thread's worktree (commit `0c61178d`, on top of v0.0.45; not on `main`, not pushed).
+
+- New skill `yaks-tick`: sync, `yaks tick`, work every yak awaiting an agent, run review (batches of eight, at most three a tick) and housekeeping whenever there is a backlog, sync, report. Reflection runs when its yak woke.
+- New skill `yaks-session`: the session-note rules, moved out of `yaks-upkeep` so they have one home. `yaks-upkeep` keeps a pointer; `yaks`, `yaks-coordinating`, `yaks-research`, the `session note` help and `docs/cli.md` now name `yaks-session`.
+- `yaks-scheduling` points at `yaks-tick` for "if you were asked to run a round", and says the `tick` command never syncs but the agent running the round does (the sync half of [yaks-d426](/yaks/yaks/d4/yaks-d426.md)).
+- Registered in `BUNDLED` (nine skills), both test lists, `docs/skills.md`, README, `.agents/skills/README.md`.
+
+**Not verified by the gate.** `cargo test` could not run here: the sandbox blocks the `.git/hooks` write cargo needs to finish the `edtui` git checkout, even with a path grant, and my first attempt left a partial `~/.cargo/git/checkouts/edtui-95373dc78d3d1454/2b40e6f/` (only `.git`) that Joel may need to delete. What I did check by script: every bundled skill has only `name`/`description` keys, `name` matches its directory, no skill names an unbundled `yaks-*` skill. Still to do: `cargo test` (skills, init_modes), `cargo fmt --check`, install and try the slash commands, and a Haiku scout cold read of the two skills (AGENTS.md asks for one after a skills change).
+
+Left open on purpose: the AGENTS.md line "publishing it (`yaks sync`) is the human's call" contradicts these skills (and Joel's 2026-11-09 direction in yaks-d426). Changing it is an ask, not mine to edit.
