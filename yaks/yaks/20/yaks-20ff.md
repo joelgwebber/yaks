@@ -1,16 +1,17 @@
 ---
 id: yaks-20ff
 title: Reflect on the week's sessions
-status: shorn
+status: hairy
 type: task
 priority: 3
 created: '2026-11-10T17:57:10Z'
 tags:
 - meta
-due: 2026-12-01
+needs: agent
+due: 2026-12-15
 every: P1W
 wake: agent
-regrown: 2026-11-24T05:03:54Z
+regrown: 2026-12-10T19:58:15Z
 ---
 
 Reflect on the sessions since the last round (the yaks-upkeep skill, "Reflecting on sessions"): check last round's fixes, keep /doks/lessons.md within its budget, file friction as yaks, at most one instruction-file proposal as an ask, shear with the account.
@@ -138,3 +139,23 @@ The landing lesson was already in context and still recurred, so the fix is a me
 *memory-1 · kind: move · from: shaving · to: shorn · thread: ksQQobtw8z0aRtm7OxvMZr8p4JLOAE33iJIBxBCg_8DSgeNASrgoPHtnOl5O*
 
 moved: shaving -> shorn
+
+#### 2026-12-10T19:58:15Z
+
+*memory-1 · kind: move · from: shorn · to: hairy*
+
+moved: shorn -> hairy
+
+#### 2026-12-10T19:58:15Z
+
+*memory-1 · kind: regrow · occurrence: '2026-12-08'*
+
+regrew for the 2026-12-08 occurrence (1 skipped)
+
+#### 2026-12-10T19:58:15Z
+
+*memory-1 · kind: request*
+
+requested: needs agent
+
+Recurring: regrew for the 2026-12-08 occurrence. Its description is the standing instruction.
