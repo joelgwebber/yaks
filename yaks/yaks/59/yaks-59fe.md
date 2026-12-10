@@ -1,7 +1,7 @@
 ---
 id: yaks-59fe
 title: 'Research: knowledge-management patterns for an agent-maintained farm, and how to know they work'
-status: hairy
+status: shaving
 type: task
 priority: 2
 created: '2026-12-10T21:05:36Z'
@@ -36,3 +36,9 @@ Not yet read: the two cookbooks the Anthropic article ends with (dreaming, knowl
 ## Output
 
 A research dok under `doks/research/` (extend the agent-memory one only where it fits; otherwise a new `topic` that links it), sources saved, a short list of patterns each marked adopted, rejected or open with the evidence, and a recommendation per question that the three "after research" yaks can build on. Open questions stay as checkboxes.
+
+#### 2026-12-10T21:16:49Z
+
+*delta:Research knowledge-management patterns f · kind: move · from: hairy · to: shaving · thread: ksQQobtw8z0aRtm7OxvMZr8p4JLOAK6V8ZIBxBCg_8DSgeNASrgoPHtnOl5O*
+
+moved: hairy -> shaving
