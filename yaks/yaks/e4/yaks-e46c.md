@@ -5,7 +5,7 @@ status: hairy
 type: task
 priority: 2
 created: '2026-12-10T14:19:11Z'
-parent: yaks-1c89
+parent: yaks-5f7e
 tags:
 - design
 - skills
