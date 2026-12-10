@@ -5,7 +5,7 @@ description: "Use when work should come back on a schedule or be nudged: running
 
 # Scheduling: ticks, recurring yaks and watchers
 
-Nothing in yaks runs on a clock, and nothing here installs one: **a person kicks off a round by hand** (or a persistent agent calls it on its own clock later), and one report says what needs them. Don't reach for cron, launchd, a daemon or OS notifications; a recurring yak and `yaks tick` replace them.
+Nothing in yaks runs on a clock, and nothing here installs one: **a person kicks off a round by hand** ("tick"; or a persistent agent calls it on its own clock later), and one report says what needs them. The `yaks-tick` skill is the agent's side of a round. Don't reach for cron, launchd, a daemon or OS notifications; a recurring yak and `yaks tick` replace them.
 
 ## The round
 
@@ -15,9 +15,9 @@ yaks tick --dry-run   # the same report, writing nothing
 yaks tick --json      # for a harness
 ```
 
-It runs `regrow-due`, then lists what regrew or was held, what is overdue or due soon (`--within 3d`), the inbox (awaiting a human, awaiting an agent), stale claims and a count of `yaks check` findings. A second tick regrows nothing. It never syncs: `yaks sync` is the human's call.
+It runs `regrow-due`, then lists what regrew or was held, what is overdue or due soon (`--within 3d`), the inbox (awaiting a human, awaiting an agent), stale claims and a count of `yaks check` findings. A second tick regrows nothing. The `tick` command never syncs or notifies; the agent running the round does sync before and after it (the `yaks` skill's rule), and a private farm never pushes.
 
-**If you were asked to run a round:** run `yaks tick`, then work each yak under *Awaiting an agent* (`yaks pickup <id>`, do what its description says, note the result, `yaks shorn <id>`). Tell the human what the report said, in a few lines: what you did, what is waiting on them, anything held. Never answer a yak awaiting a human, and don't snooze or slaughter what you didn't create.
+**If you were asked to run a round,** follow the `yaks-tick` skill: sync, tick, work each yak awaiting an agent, run the review and tidy backlog, sync, report.
 
 ## A recurring yak
 
@@ -36,7 +36,7 @@ EOF
 - **The description is the task**, written for whoever picks it up cold. It is also the whole registry: yaks runs no commands from a farm file, so a skill registers itself by creating one such yak, never by adding a hook.
 - It reopens once the next occurrence arrives, counted from `due:`: shear it on its due day and it waits for the next one. A tick that comes late regrows it once and notes how many rounds were skipped.
 - **See what will regrow** in the TUI's Due view (from the view picker) or with `yaks list --due`: a shorn recurring yak is listed at the date it will regrow (`regrows 2026-12-08`; dimmed in the TUI; `--json` has a `regrows` field), among the open dated yaks, soonest first.
-- The farm's own upkeep (reviewing session notes, tidying the doks) is two such yaks; the `yaks-upkeep` skill has their descriptions.
+- The farm's own upkeep (reviewing session notes, reflecting, tidying the doks) is three such yaks; the `yaks-upkeep` skill has their descriptions.
 - To put one off: `yaks snooze <id> --to +3d` (a note records it). To stop it: `yaks update <id> --every ''`, or slaughter it.
 
 ## A watcher: mirroring an outside queue
@@ -48,7 +48,7 @@ A skill that turns pull requests, tickets or alerts into yaks stays small if it 
 3. **Clear only on a real signal from outside** (reviewed, merged, closed), with a note saying why. A yak the human sheared by hand while the outside thing is still open stays shorn.
 4. **Skip, don't guess:** if the outside call fails, say so and change nothing for that source; never clear a yak because a query returned nothing.
 5. **Give each new yak a `--due`** (`+2d`): that is what makes it show as overdue and appear in `tick`'s report.
-6. **Don't sync, install a clock or post a notification.** `yaks tick` is how the person hears about it.
+6. **Don't install a clock or post a notification.** `yaks tick` is how the person hears about it. A scan script doesn't sync on its own; the agent running the round does.
 7. **Print one summary line** (`3 new, 1 re-requested, 2 cleared`) and exit non-zero only on failure.
 8. **Register by creating one recurring yak** (above) whose description says to run the scan and triage what it made. That is the whole scheduling story: the person runs `yaks tick`, the yak wakes an agent, the agent runs the scan.
 

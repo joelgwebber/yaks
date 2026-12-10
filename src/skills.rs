@@ -99,6 +99,14 @@ pub const BUNDLED: &[Skill] = &[
         name: "yaks-upkeep",
         files: &[md(include_str!("../.agents/skills/yaks-upkeep/SKILL.md"))],
     },
+    Skill {
+        name: "yaks-tick",
+        files: &[md(include_str!("../.agents/skills/yaks-tick/SKILL.md"))],
+    },
+    Skill {
+        name: "yaks-session",
+        files: &[md(include_str!("../.agents/skills/yaks-session/SKILL.md"))],
+    },
 ];
 
 /// Skills this yaks once bundled and no longer does. Nothing upgrades a skill
@@ -1423,7 +1431,9 @@ mod tests {
                 "yaks-working",
                 "yaks-research",
                 "yaks-scheduling",
-                "yaks-upkeep"
+                "yaks-upkeep",
+                "yaks-tick",
+                "yaks-session"
             ]
         );
         let base = temp_base("all-skills");
@@ -1691,7 +1701,9 @@ mod tests {
                 "yaks-working",
                 "yaks-research",
                 "yaks-scheduling",
-                "yaks-upkeep"
+                "yaks-upkeep",
+                "yaks-tick",
+                "yaks-session"
             ]
         );
         assert_eq!(std::fs::read_to_string(&md).unwrap(), before);

@@ -21,10 +21,13 @@ shipped ones from here.
   - `yaks-scheduling` is for recurring and due-dated yaks: running a round
     (`yaks tick`), what a woken yak means, and the rules for a skill that
     mirrors an outside queue into yaks.
-  - `yaks-upkeep` is for keeping a farm's knowledge in shape: session notes at
-    the end of a session, reviewing them into doks, reflecting across them into
-    a lessons dok, and a housekeeping pass over
-    `yaks check`.
+  - `yaks-upkeep` is for keeping a farm's knowledge in shape: reviewing session
+    notes into doks, reflecting across them into a lessons dok, and a
+    housekeeping pass over `yaks check`.
+  - `yaks-tick` and `yaks-session` are the two entry points a person names (a
+    harness shows each skill as a slash command): run a round (`yaks tick`,
+    then work what woke, including review and tidy), and write the session
+    note at the end of a session.
   - `yaks-coordinating` is for a yakherd handing yaks to other agents, with a
     section each for Delta threads and plain git worktrees. (It replaced four
     companion skills, `-team`, `-private`, `-worktrees` and `-delta`; `yaks skills
