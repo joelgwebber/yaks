@@ -1,0 +1,19 @@
+---
+id: yaks-2c45
+title: tick notices work with no session note, and unreviewed work in general
+status: hairy
+type: task
+priority: 3
+created: '2026-12-10T21:06:12Z'
+parent: yaks-5f7e
+tags:
+- cli
+---
+
+Joel (2026-12-10): session notes mostly aren't triggered automatically. In this farm there are about 17 session notes against hundreds of yak notes a week.
+
+Detection is derivable, so it is a command: `yaks tick` reports actors who wrote yak notes in the window (default the days since the last tick or round) and whose newest note is later than their newest session note, with the count of notes. Report only; never write the note for them (it needs the session's context). The review round already reads yak notes, so a missing session note costs less than before, but the turns, verdicts and lessons only exist in the session note.
+
+Also look at a trigger, kept separate and optional: a session-end hook where a harness has one reliably (Claude Code has hooks; check Codex and Cursor before claiming it). If it cannot be done reliably, the manual `yaks-session` skill ([yaks-e46c](/yaks/yaks/e4/yaks-e46c.md)) is the accepted fallback (Joel).
+
+Care: actors are names, not people. A worker's notes are covered by the coordinating session's note, so the report should group by thread where the note carries one, and the skill says delegated sessions write none.
