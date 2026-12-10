@@ -127,3 +127,9 @@ The article's best result came from a loop that *re-ran and re-graded*: reflect 
 - [ ] What does the cookbook for dreaming actually prescribe (prompts, cadence, what it logs)? It may answer the cadence question in (3).
 - [ ] Should reflection also read yak notes directly, not only session notes? The article's dreaming reads transcripts; our nearest ground truth is the yak notes, which sessions link.
 - [ ] Is there an "access" signal worth recording for doks (what an agent read) without committing per-user state? The article tunes cadence by it; the farm records no reads, and an index must stay derived, never a second source of truth.
+
+#### 2026-12-10T21:35:28Z
+
+*km-research*
+
+Follow-up read 2026-12-10 ([yaks-59fe](/yaks/yaks/59/yaks-59fe.md)): the two cookbooks, the sleep-time paper and Claude Code's memory docs this dok listed as unread are now read and saved, and the dok's first open question is answered in [knowledge-management patterns and measures](/doks/research/knowledge-management-patterns-and-measures.md). Short answer: the cookbook's dreaming is a nightly job over "sessions since the last run" with an analyzer per transcript (verify, enrich, organize) and one organizer that merges duplicates keeping every fact; it prescribes no cadence beyond that. Sections 2, 3, 6 and 9 above are extended there with evidence and measurements; nothing above was changed.
