@@ -21,3 +21,9 @@ Change to `yaks-upkeep`, "Reflecting on sessions" (the edit is a skill change, s
 - Count a recurrence found only in yak notes the same as one in a session note, and cite it.
 
 Depends on [yaks-f8f7](/yaks/yaks/f8/yaks-f8f7.md) to make the log filter a command rather than a script.
+
+#### 2026-12-10T21:06:31Z
+
+*memory-1*
+
+Placed under the knowledge-loop epic [yaks-5f7e](/yaks/yaks/5f/yaks-5f7e.md), with [yaks-f8f7](/yaks/yaks/f8/yaks-f8f7.md) (the log filter) beneath it. Joel, 2026-12-10: reflection and dreaming should look over anything potentially relevant, using yak search and connectivity tools.
