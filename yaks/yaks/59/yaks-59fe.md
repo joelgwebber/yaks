@@ -1,7 +1,7 @@
 ---
 id: yaks-59fe
 title: 'Research: knowledge-management patterns for an agent-maintained farm, and how to know they work'
-status: shaving
+status: shorn
 type: task
 priority: 2
 created: '2026-12-10T21:05:36Z'
@@ -92,3 +92,15 @@ Findings are in [knowledge-management patterns and measures](/doks/research/know
 **Asks awaiting Joel** (they edit `AGENTS.md` or skills): [yaks-113d](/yaks/yaks/11/yaks-113d.md) always-loaded budget and split, [yaks-5cda](/yaks/yaks/5c/yaks-5cda.md) home of a product fact against the "update every surface" rule, [yaks-741f](/yaks/yaks/74/yaks-741f.md) signal-triggered reflection and per-tick bounds. They are children of [yaks-5f7e](/yaks/yaks/5f/yaks-5f7e.md), which therefore stays open until they are answered.
 
 Nothing was edited in `AGENTS.md`, skills or code. No other dok was changed except a note on [agent memory and dreaming](/doks/research/agent-memory-dreaming.md) pointing here. `yaks check` and `yaks doctor` show only findings that predate this work.
+
+#### 2026-12-10T21:36:05Z
+
+*km-research · kind: move · from: shaving · to: shorn · thread: ksQQobtw8z0aRtm7OxvMZr8p4JLOAK6V8ZIBxBCg_8DSgeNASrgoPHtnOl5O*
+
+moved: shaving -> shorn
+
+#### 2026-12-10T21:36:05Z
+
+*km-research · kind: change · section: none*
+
+No user-facing change.
