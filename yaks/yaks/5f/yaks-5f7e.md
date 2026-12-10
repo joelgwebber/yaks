@@ -62,3 +62,14 @@ Children filed 2026-12-10 (memory-1), in dependency order:
 *memory-1 · kind: move · from: hairy · to: shaving · child: yaks-e46c · thread: ksQQobtw8z0aRtm7OxvMZr8p4JLOAE33iJIBxBCg_8DSgeNASrgoPHtnOl5O*
 
 moved: hairy -> shaving
+
+#### 2026-12-10T21:37:13Z
+
+*memory-1*
+
+Status 2026-12-10 (memory-1):
+
+- **Research done** ([yaks-59fe](/yaks/yaks/59/yaks-59fe.md), shorn): [/doks/research/knowledge-management-patterns-and-measures.md](/doks/research/knowledge-management-patterns-and-measures.md), 22 new sources. It marks patterns adopted, rejected or open, and gives a recommendation for each of [yaks-a5f7](/yaks/yaks/a5/yaks-a5f7.md), [yaks-7b92](/yaks/yaks/7b/yaks-7b92.md), [yaks-89d1](/yaks/yaks/89/yaks-89d1.md), [yaks-83e6](/yaks/yaks/83/yaks-83e6.md), [yaks-3b46](/yaks/yaks/3b/yaks-3b46.md), [yaks-2c45](/yaks/yaks/2c/yaks-2c45.md). I spot-checked its farm measurements against `main` (AGENTS.md 20,483 bytes: matches).
+- **Entry points built, not yet gated** ([yaks-e46c](/yaks/yaks/e4/yaks-e46c.md)): branch `skills-tick-session`; `cargo test` could not run in the sandbox.
+- **Three asks await Joel** (children of this epic, needs: human): [yaks-113d](/yaks/yaks/11/yaks-113d.md) always-loaded budget and split, [yaks-5cda](/yaks/yaks/5c/yaks-5cda.md) the home of a product fact versus the "update every surface" rule, [yaks-741f](/yaks/yaks/74/yaks-741f.md) signal-triggered reflection and per-tick bounds. The designs for consolidation, the always-loaded check and measurement should wait on the first two.
+- Note for the bounds ask: `yaks-tick` as built runs review as three batches of eight per tick; the research recommends eight oldest per tick plus at most three verifies and one consolidation concept. [yaks-741f](/yaks/yaks/74/yaks-741f.md) decides which.
