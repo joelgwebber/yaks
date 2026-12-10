@@ -12,3 +12,9 @@ tags:
 ---
 
 `yaks skills install --help` says "Always the whole set: yaks, yaks-tracker, yaks-coordinating and yaks-working" (`src/main.rs`, around the `skills install` doc comment). `BUNDLED` in `src/skills.rs` has seven: `yaks`, `yaks-tracker`, `yaks-coordinating`, `yaks-working`, `yaks-research`, `yaks-scheduling`, `yaks-upkeep`. Generate the sentence from `BUNDLED` or drop the list, and check `docs/cli.md` and the README for the same list. Found while answering a question about slash commands (memory-1, 2026-12-10); not checked against a built binary beyond reading the help.
+
+#### 2026-12-10T21:16:27Z
+
+*memory-1*
+
+Fixed on branch `skills-tick-session` (commit 0c61178d): the help names all nine bundled skills. Not built; part of the e46c gate run.
