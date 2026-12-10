@@ -1,15 +1,17 @@
 ---
 id: yaks-dad8
 title: Review session notes
-status: shorn
+status: hairy
 type: task
 priority: 3
 created: '2026-11-10T17:57:09Z'
 tags:
 - meta
-due: 2026-11-11
+needs: agent
+due: 2026-12-16
 every: P1W
 wake: agent
+regrown: 2026-12-10T19:58:15Z
 ---
 
 Review the unreviewed session notes and the week's yak notes (the yaks-upkeep skill, "Reviewing session notes"): keep what they learned in doks, file the work they found, `yaks session promote` each, shear with the account. This farm tracks yaks itself, so yaks friction becomes a yak here, not a feedback dok.
@@ -54,3 +56,23 @@ All eight promoted. Nine remain unreviewed for the next round: `sources-triage` 
 *memory-1 · kind: move · from: shaving · to: shorn · thread: ksQQobtw8z0aRtm7OxvMZr8p4JLOAE33iJIBxBCg_8DSgeNASrgoPHtnOl5O*
 
 moved: shaving -> shorn
+
+#### 2026-12-10T19:58:15Z
+
+*memory-1 · kind: move · from: shorn · to: hairy*
+
+moved: shorn -> hairy
+
+#### 2026-12-10T19:58:15Z
+
+*memory-1 · kind: regrow · occurrence: '2026-12-09'*
+
+regrew for the 2026-12-09 occurrence (3 skipped)
+
+#### 2026-12-10T19:58:15Z
+
+*memory-1 · kind: request*
+
+requested: needs agent
+
+Recurring: regrew for the 2026-12-09 occurrence. Its description is the standing instruction.
