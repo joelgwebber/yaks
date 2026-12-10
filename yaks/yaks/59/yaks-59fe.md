@@ -1,0 +1,38 @@
+---
+id: yaks-59fe
+title: 'Research: knowledge-management patterns for an agent-maintained farm, and how to know they work'
+status: hairy
+type: task
+priority: 2
+created: '2026-12-10T21:05:36Z'
+parent: yaks-5f7e
+tags:
+- research
+- doks
+---
+
+Joel (2026-12-10): "wrestle this problem to the ground and get to a high degree of confidence in the patterns". Gate for the consolidation, always-loaded-set and measurement designs below: they should rest on evidence, not on one article.
+
+## Read first, in the farm
+
+- [agent memory and dreaming](/doks/research/agent-memory-dreaming.md) (Anthropic): the stack, dreaming, wiki plus search beating either alone, the small injected layer, the map as large as the empire.
+- [Notion's context systems](/doks/research/notion-new-shape-for-work.md): ontology, validation, context rot as "Enemy No. 1", skills as proto-factories, evals.
+- [No AI Slop](/doks/research/no-ai-slop-manifesto.md): the reader's cost, compounding (slop in a knowledge base is what the next agent copies), subtraction, twice means a mechanism.
+- [Graphicle](/doks/research/graphicle.md): symbol-level drift, a model-written wiki (accurate where checked, inherits drift from comments, poorly cut areas).
+- [session reflection](/doks/design/session-reflection.md), [the knowledge store](/doks/design/knowledge-store.md), and what Hearth did before yaks (yaks-1c89's origin).
+
+## Read outside, and save as sources
+
+Not yet read: the two cookbooks the Anthropic article ends with (dreaming, knowledge wikis); the Letta and Berkeley sleep-time compute paper it cites; Claude Code's auto memory and `CLAUDE.md` guidance (the 200 line, 25 KB index); other practice on memory consolidation, deduplication and note-taking systems (for example Zettelkasten and evergreen notes on "one home per idea", and Diataxis on separating kinds of document). Say who produced each source and discount vendor benchmarks.
+
+## Questions it must answer
+
+1. **Consolidation and overlap.** Does a maintained map lead to less duplication over time, as Joel expects, and what mechanism makes it so (a canonical home per concept, merge on detection, links not copies)? What guards against the Anthropic wiki that grew larger than its sources?
+2. **The always-loaded set.** What belongs there, how big, and what demotes things out of it? Evidence on instruction length and adherence.
+3. **Dreaming cadence and aim.** What should a tick do every time, and what only occasionally? How to aim passes at what is likely to change.
+4. **Verification.** How an agent should check a note against ground truth (code, transcript, yak notes), and what a verify pass may rewrite.
+5. **Measuring payoff.** What the literature and practice use: retrieval success, tokens per task, rework and recurrence, staleness found, reader time. Which of those the farm can derive from its own history without new state.
+
+## Output
+
+A research dok under `doks/research/` (extend the agent-memory one only where it fits; otherwise a new `topic` that links it), sources saved, a short list of patterns each marked adopted, rejected or open with the evidence, and a recommendation per question that the three "after research" yaks can build on. Open questions stay as checkboxes.
