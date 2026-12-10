@@ -1,6 +1,6 @@
 ---
 id: yaks-e46c
-title: 'Design: one explicit, cross-agent way to start an upkeep round (tick, then work what woke)'
+title: 'Entry points: skills yaks-tick and yaks-session, so a person names the round'
 status: hairy
 type: task
 priority: 2
@@ -45,3 +45,18 @@ Finding while answering Joel's question about harness slash commands (memory-1, 
 So the entry point is a skill whose name is the thing a person types (`yaks-round` or similar), not a wrapper per harness. What stays harness-specific is only where the files sit: Cursor and Codex read `.agents/skills`; I did not confirm that Claude Code does (its docs name `.claude/skills`), and `yaks skills install --dir ~/.claude/skills` exists for that. Third-party docs above, not verified by running each harness.
 
 Open: `yaks skills install --help` says the set is "yaks, yaks-tracker, yaks-coordinating and yaks-working", but the repo has seven skills; check whether the help text is stale.
+
+#### 2026-12-10T21:06:12Z
+
+*memory-1*
+
+Folded into the knowledge-loop epic ([yaks-5f7e](/yaks/yaks/5f/yaks-5f7e.md)), with Joel's answer (2026-12-10): anything simple, reliable and consistent is fine, and if `yaks tick` kicks off everything it should, that is enough. Joel proposed small skills `yaks-tick` and `yaks-session`, which would appear as slash commands.
+
+Given the harness finding above (a skill is the slash command in Claude Code, Codex and Cursor), that is the lean:
+
+- `yaks-tick`: run `yaks tick`, work every yak awaiting an agent (pickup, do what its description says, note, shear), sync if the farm allows it, report in a few lines. It replaces "if you were asked to run a round" in `yaks-scheduling` and is where review and tidy ride every tick (the cadence child).
+- `yaks-session`: write the session note (`yaks session touched`, then `yaks session note`) with the rules from `yaks-upkeep`'s "Session notes", and nothing else.
+- `yaks-upkeep` keeps the procedures (review, reflection, housekeeping) the round points at; its description gains the phrases "run the upkeep round" and "tick".
+- Same gap as [yaks-d426](/yaks/yaks/d4/yaks-d426.md) ("who runs a round"; also asks for sync guidance that matches Joel's later direction, aggressive syncing). Do both together; close one into the other.
+
+Still to confirm when picked up: the skill names (`yaks-tick` and `yaks-session` are Joel's), whether `yaks skills install` copies them everywhere with the rest, and a cold-read check by a scout, as `AGENTS.md` asks of skill changes.
