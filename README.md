@@ -136,7 +136,7 @@ with no JSON form).
 | `yaks source set <id> [--title <title>] [--text <file>]` | correct a source in place: its title (the file keeps its name; `source add` of the same bytes keeps the old title and says so) and/or its text, the body (a scan OCR'd later) |
 | `yaks source mark <id> (--uncited <why>\|--superseded-by <id>\|--clear)` | keep a source on purpose: sets the `uncited:` / `superseded_by:` mark in its file that `yaks check` honours |
 | `yaks dok define <kind> --field name=type[!]...` | write or extend a typed kind's `schemas/<kind>.md` (`!` = required; `--title`, `--description`, `--stale-after`; `--replace` to change an existing field's type) |
-| `yaks session note\|touched\|list\|promote` | session notes: a short account of a working session under `sessions/`, its `## Saved` written from the yak notes and doks you wrote; list the unreviewed and mark them reviewed (the `yaks-upkeep` skill) |
+| `yaks session note\|touched\|list\|promote` | session notes: a short account of a working session under `sessions/`, its `## Saved` written from the yak notes and doks you wrote; list the unreviewed and mark them reviewed (the `yaks-session` and `yaks-upkeep` skills) |
 
 **Coordinate**
 
@@ -243,7 +243,7 @@ there's nothing to run as a plugin.
 Install the skills straight from the binary — no clone required:
 
 ```sh
-yaks skills install                          # -> ./.agents/skills in the git repo you're in (all four skills)
+yaks skills install                          # -> ./.agents/skills in the git repo you're in (all nine skills)
 yaks skills install --user                   # -> ~/.agents/skills (also the default outside a git repo)
 yaks skills install --dir ~/.claude/skills   # any agent's skills dir; --force to overwrite
 yaks skills status                           # current / stale / edited, same directory rules

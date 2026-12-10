@@ -867,7 +867,7 @@ The whole batch is one commit, so archive things that link to each other togethe
 
 `session note --title T (--description - | --description-file F) [--since WHEN] [--harness H]` · `session touched [--since WHEN] [--by ACTOR] [--json]` · `session list [--unreviewed] [--since DATE] [--where key=[op]value ...] [--json]` · `session promote <path>...`
 
-A **session note** is a short account of one working session, kept so a later review can move what it learned into doks and a weekly reflection can learn from how sessions go. The `yaks-upkeep` skill says when to write one and what goes in it; this is the mechanics.
+A **session note** is a short account of one working session, kept so a later review can move what it learned into doks and a weekly reflection can learn from how sessions go. The `yaks-session` skill says when to write one and what goes in it; this is the mechanics.
 
 - `session note` saves `sessions/YYYY/MM/<actor>-<day>-<hhmm>-<slug>.md` (the date and time in UTC, the same instant as `day:` and `written:`) as one commit and prints its path. The body is markdown with `## Summary`, `## Turns` (one `- <verdict>: <reason>` per request; verdict `good`, `partial`, `failed` or `unclear`), `## Lessons` (`- none` when none), and optionally `## Discussion` and `## Saved`. A turn without a verdict, a missing section or a body over 12,000 characters is refused, and nothing is written.
 - yaks writes the frontmatter: `type: session-review`, `title`, `source: session-note`, `actor`, `person` (git `user.name`), `host`, `harness` (`--harness`, else `delta` or `claude-code` when the environment says so), `thread` (`$YAKS_THREAD`, else the Delta thread id: the way back to the transcript), `day` (the UTC date), `written` (when it was saved, UTC: `2026-11-06T23:30:56Z`) and a count of each verdict. Older notes call that field `reviewed`; yaks still reads it, and does not rewrite those notes. A review's stamp is `promoted`, not `written`.
@@ -1264,7 +1264,7 @@ status directories) is refused by every command, naming
 
 `skills install`
 
-Install the bundled agent skills (`yaks`, `yaks-tracker`, `yaks-coordinating`, `yaks-working`, `yaks-research`, `yaks-scheduling`, `yaks-upkeep`): always the whole set. Target: `--dir <path>` if given; else `--user` → `~/.agents/skills`; else `./.agents/skills` in the git top-level of the cwd when inside a git repo, and `~/.agents/skills` outside one.
+Install the bundled agent skills (`yaks`, `yaks-tracker`, `yaks-coordinating`, `yaks-working`, `yaks-research`, `yaks-scheduling`, `yaks-upkeep`, `yaks-tick`, `yaks-session`): always the whole set. Target: `--dir <path>` if given; else `--user` → `~/.agents/skills`; else `./.agents/skills` in the git top-level of the cwd when inside a git repo, and `~/.agents/skills` outside one.
 
 Prints the destination it chose.
 

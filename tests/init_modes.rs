@@ -365,6 +365,8 @@ fn init_installs_every_bundled_skill_unless_told_not_to() {
         "yaks-research",
         "yaks-scheduling",
         "yaks-upkeep",
+        "yaks-tick",
+        "yaks-session",
     ] {
         assert!(
             r.join(".agents/skills").join(n).join("SKILL.md").is_file(),

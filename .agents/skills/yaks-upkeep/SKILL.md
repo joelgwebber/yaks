@@ -1,47 +1,15 @@
 ---
 name: yaks-upkeep
-description: "Use to keep a farm's knowledge in shape: at the end of a working session (leave a session note with `yaks session note`), when asked to review session notes (move what they learned into doks, then `yaks session promote`), when asked to reflect on a run of sessions (keep the lessons dok, file friction, propose instruction changes), when asked to tidy the doks after `yaks check` (housekeeping), or to set up the recurring yaks that bring the review, the reflection and the tidy back."
+description: "Use to keep a farm's knowledge in shape: when asked to review session notes (move what they learned into doks, then `yaks session promote`), when asked to reflect on a run of sessions (keep the lessons dok, file friction, propose instruction changes), when asked to tidy the doks after `yaks check` (housekeeping), or to set up the recurring yaks that bring the review, the reflection and the tidy back. To run a whole round (tick, then work what woke), use `yaks-tick`; to write a session note, use `yaks-session`."
 ---
 
 # Upkeep: session notes, review, reflection and housekeeping
 
-A farm's knowledge stays useful only if someone keeps it: sessions leave a short account of how they went, a review moves what they learned into doks, a reflection keeps the lessons that recur across sessions, and a housekeeping pass tidies what `yaks check` finds. yaks does the mechanical parts (paths, links, what you wrote, what is unreviewed, what is broken); the judgement is yours, by the rules here. The `yaks` skill has the commands; `yaks-research` says where knowledge goes.
+A farm's knowledge stays useful only if someone keeps it: sessions leave a short account of how they went (the `yaks-session` skill), a review moves what they learned into doks, a reflection keeps the lessons that recur across sessions, and a housekeeping pass tidies what `yaks check` finds. yaks does the mechanical parts (paths, links, what you wrote, what is unreviewed, what is broken); the judgement is yours, by the rules here. The `yaks` skill has the commands; `yaks-research` says where knowledge goes.
 
 ## Session notes
 
-**When.** Once, at the end of a session that did real work in the farm: when the task is done, or the person says they're stopping. Skip a session that only answered a quick question and changed nothing. One note at the end covers a long session, even one that changed direction.
-
-**Delegated sessions write none.** If another agent started you (a worker, a subthread, a scout), don't write a note. Put your friction in your final report instead: commands that refused or surprised you, skill or doc text that was missing or wrong, what you had to guess. The session that talks with the person writes one note for the whole piece of work, its workers' friction included under Lessons.
-
-**What it holds.** A session's work is mostly in yak notes already; the session note ties it together rather than restating it.
-
-- `## Summary`: a short narrative of what the session was about, how it went and how it ended, linking the yaks and notes that carry the detail.
-- `## Turns`: one line per request the person made, in order, `- <verdict>: <reason>`. The verdict is `good` (did what was asked, correctly), `partial` (helped but missed something), `failed` (wrong, or the person gave up) or `unclear`. Judge honestly: a correction, a repeated request or an abandoned one is the signal that matters most.
-- `## Discussion` (optional): what no yak holds. A session heavy on talk (options weighed, a design argued out, what the person explained about their setup) puts that exposition here; one heavy on yak work needs little or none.
-- `## Saved`: leave it out and yaks writes it, from `yaks session touched`: each yak you created, moved or noted, with a link to each of your notes, then the doks, sources and schemas you wrote. Run `yaks session touched` first to see it. Write your own `## Saved` (start from that output) when it misses something: code you changed isn't in the farm at all. A dok you edited by hand is recorded as the person's unless you commit it with `yaks commit --as <you>`; do that, and `## Saved` lists it.
-- `## Lessons`: what to do differently, one line each, or `- none`. Most useful when it names concrete friction with a command, skill or doc ("`dok set` replaced the whole body; I meant to append"); generic advice ("be more careful") teaches nothing.
-
-Link one note of a yak as `[the decision](yaks-1a2b#2026-11-04T22:13:03Z)`: copy the link `yaks update --note` printed, or the one `touched` lists. Keep secrets, credentials and the text of private messages out; say where something lives instead.
-
-```sh
-yaks session touched                # what yaks will put in ## Saved
-yaks session note --title "Parser first pass" --description - <<'EOF'
-## Summary
-
-Built the date parser ([the result](yaks-1a2b#2026-11-04T22:13:03Z)) and wrote up why it rejects partial dates.
-
-## Turns
-
-- good: build the parser
-- partial: document it; the person asked twice for the edge cases
-
-## Lessons
-
-- `yaks-research` didn't say whether a decision record is a `note` or a `topic`
-EOF
-```
-
-The note lands at `sessions/YYYY/MM/<actor>-<day>-<hhmm>-<slug>.md` as its own commit (`type: session-review`, with who, where, `written:` and a count of each verdict; the path, `day:` and `written:` are all UTC. Notes from before the rename carry `reviewed:` for the same time). `touched` and the generated `## Saved` cover the time since your last session note, at most 12 hours back; pass `--since 3h` (or a time) when the session was longer or started elsewhere. `yaks refs <yak-id> --incoming` lists the session notes (and doks) that link a yak; `yaks find <yak-id> --kind sessions` also finds bare mentions.
+Written at the end of a session by the `yaks-session` skill, which holds the rules (what a note holds, the verdicts, `yaks session touched`). This skill reads them: review below moves what they learned into doks, and reflection reads how the turns went.
 
 ## Reviewing session notes
 
@@ -149,4 +117,4 @@ Run a housekeeping pass (the yaks-upkeep skill, "Housekeeping"): `yaks check`, f
 EOF
 ```
 
-`yaks tick` wakes them when they are due; the agent that picks one up works it and shears it, and it comes back next round.
+`yaks tick` wakes them when they are due; the agent that picks one up works it and shears it, and it comes back next round. The `yaks-tick` skill is how a person starts a round, and it also runs review and tidy on every tick when there is a backlog, so these yaks are the floor for a farm nobody ticks with an agent.

@@ -1547,7 +1547,7 @@ enum Command {
     /// Session notes: a short account of a working session, under
     /// `sessions/`, for a later review and reflection to learn from.
     ///
-    /// `note` saves one at the end of a session (the `yaks-upkeep` skill says
+    /// `note` saves one at the end of a session (the `yaks-session` skill says
     /// when and what goes in it); `touched` lists what you wrote in the farm
     /// during the session, as links to your yak notes and doks; `list
     /// --unreviewed` and `promote` are a review's two mechanical halves.
@@ -2635,9 +2635,10 @@ enum RowAction {
 enum SkillsAction {
     /// Write the bundled agent skills into a skills directory.
     ///
-    /// Always the whole set: yaks, yaks-tracker, yaks-coordinating and
-    /// yaks-working. By default they go to ./.agents/skills in the git
-    /// top-level of the current directory, so the skills travel with the
+    /// Always the whole set (`yaks skills status` lists it): yaks,
+    /// yaks-tracker, yaks-coordinating, yaks-working, yaks-research,
+    /// yaks-scheduling, yaks-upkeep, yaks-tick and yaks-session. By default
+    /// they go to ./.agents/skills in the git top-level of the current directory, so the skills travel with the
     /// project; outside a git repo, to ~/.agents/skills. Prints the destination
     /// it chose. Works without a farm.
     Install {
