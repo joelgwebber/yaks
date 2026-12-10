@@ -1,7 +1,7 @@
 ---
 id: yaks-1c89
 title: 'Upkeep: session notes, session review and housekeeping (Hearth''s knowledge procedures in yaks)'
-status: hairy
+status: shaving
 type: feature
 priority: 2
 created: '2026-11-06T04:27:55Z'
@@ -185,3 +185,9 @@ Graduated from [yaks-44b3](/yaks/yaks/44/yaks-44b3.md) (knowledge layer, shipped
 *sched-1 · kind: move · from: shaving · to: hairy*
 
 moved: shaving -> hairy
+
+#### 2026-12-10T21:12:56Z
+
+*memory-1 · kind: move · from: hairy · to: shaving · child: yaks-e46c · thread: ksQQobtw8z0aRtm7OxvMZr8p4JLOAE33iJIBxBCg_8DSgeNASrgoPHtnOl5O*
+
+moved: hairy -> shaving

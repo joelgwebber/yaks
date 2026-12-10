@@ -1,7 +1,7 @@
 ---
 id: yaks-5f7e
 title: 'Knowledge loop: tick-driven review, consolidation and cross-linking, with a measurable payoff'
-status: hairy
+status: shaving
 type: epic
 priority: 2
 created: '2026-12-10T21:05:36Z'
@@ -56,3 +56,9 @@ Children filed 2026-12-10 (memory-1), in dependency order:
 - [yaks-7b92](/yaks/yaks/7b/yaks-7b92.md) always-loaded set and budget (after research)
 - [yaks-89d1](/yaks/yaks/89/yaks-89d1.md) measure the loop (after research)
 - small: [yaks-78a2](/yaks/yaks/78/yaks-78a2.md) `code-moved` and research doks, [yaks-6d26](/yaks/yaks/6d/yaks-6d26.md) trim knowledge-store, [yaks-8aa7](/yaks/yaks/8a/yaks-8aa7.md) stale skills-install help
+
+#### 2026-12-10T21:12:56Z
+
+*memory-1 · kind: move · from: hairy · to: shaving · child: yaks-e46c · thread: ksQQobtw8z0aRtm7OxvMZr8p4JLOAE33iJIBxBCg_8DSgeNASrgoPHtnOl5O*
+
+moved: hairy -> shaving

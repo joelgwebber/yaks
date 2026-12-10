@@ -1,7 +1,7 @@
 ---
 id: yaks-e46c
 title: 'Entry points: skills yaks-tick and yaks-session, so a person names the round'
-status: hairy
+status: shaving
 type: task
 priority: 2
 created: '2026-12-10T14:19:11Z'
@@ -60,3 +60,9 @@ Given the harness finding above (a skill is the slash command in Claude Code, Co
 - Same gap as [yaks-d426](/yaks/yaks/d4/yaks-d426.md) ("who runs a round"; also asks for sync guidance that matches Joel's later direction, aggressive syncing). Do both together; close one into the other.
 
 Still to confirm when picked up: the skill names (`yaks-tick` and `yaks-session` are Joel's), whether `yaks skills install` copies them everywhere with the rest, and a cold-read check by a scout, as `AGENTS.md` asks of skill changes.
+
+#### 2026-12-10T21:12:56Z
+
+*memory-1 · kind: move · from: hairy · to: shaving · thread: ksQQobtw8z0aRtm7OxvMZr8p4JLOAE33iJIBxBCg_8DSgeNASrgoPHtnOl5O*
+
+moved: hairy -> shaving
