@@ -39,3 +39,20 @@ Starting point: [the agent-memory research](/doks/research/agent-memory-dreaming
 Related, not duplicated here: [yaks-a1dc](/yaks/yaks/a1/yaks-a1dc.md) (No AI Slop proposals: review notes, authorship, heartbeats, word budgets, rework measure), [yaks-ff8e](/yaks/yaks/ff/yaks-ff8e.md) (run notes), [yaks-a6c5](/yaks/yaks/a6/yaks-a6c5.md) (skill evals), [yaks-323b](/yaks/yaks/32/yaks-323b.md).
 
 The epic is done when a person can run `yaks tick` and a session note and the loop's rounds happen and are visible, and the research dok says which of its patterns we adopted and what evidence we will watch.
+
+#### 2026-12-10T21:06:31Z
+
+*memory-1*
+
+Children filed 2026-12-10 (memory-1), in dependency order:
+
+- [yaks-59fe](/yaks/yaks/59/yaks-59fe.md) research: patterns and how to know they work (gates the three marked *after research*)
+- [yaks-e46c](/yaks/yaks/e4/yaks-e46c.md) entry points: skills `yaks-tick` and `yaks-session` (with [yaks-d426](/yaks/yaks/d4/yaks-d426.md), same gap)
+- [yaks-3b46](/yaks/yaks/3b/yaks-3b46.md) review and tidy ride every tick
+- [yaks-2c45](/yaks/yaks/2c/yaks-2c45.md) tick notices sessions with no note
+- [yaks-83e6](/yaks/yaks/83/yaks-83e6.md) verify pass for flagged doks, may rewrite prose
+- [yaks-5f7d](/yaks/yaks/5f/yaks-5f7d.md) reflection and review read beyond session notes, with [yaks-f8f7](/yaks/yaks/f8/yaks-f8f7.md) the log filter
+- [yaks-a5f7](/yaks/yaks/a5/yaks-a5f7.md) consolidation: one home per concept (after research)
+- [yaks-7b92](/yaks/yaks/7b/yaks-7b92.md) always-loaded set and budget (after research)
+- [yaks-89d1](/yaks/yaks/89/yaks-89d1.md) measure the loop (after research)
+- small: [yaks-78a2](/yaks/yaks/78/yaks-78a2.md) `code-moved` and research doks, [yaks-6d26](/yaks/yaks/6d/yaks-6d26.md) trim knowledge-store, [yaks-8aa7](/yaks/yaks/8a/yaks-8aa7.md) stale skills-install help
