@@ -50,3 +50,17 @@ moved: hairy -> shaving
 Started (km-research). Read the farm's inputs: agent-memory-dreaming, Notion, No AI Slop, Graphicle, session-reflection, knowledge-store, lessons, the epic and the three upkeep rounds (yaks-dad8, yaks-20ff, yaks-0686). Next: the Anthropic article's links (two cookbooks), sleep-time compute, Claude Code memory docs, then Zettelkasten / evergreen / Diataxis and KB health measures.
 
 Note: `yaks whoami --set` is refused here (sandbox blocks writing the clone's git config), so I use `YAKS_ACTOR=km-research` on every command.
+
+#### 2026-12-10T21:19:37Z
+
+*km-research*
+
+Milestone 1: Anthropic side read and saved (4 sources): Claude Code memory docs, the dreaming cookbook (prompts included), the knowledge-wiki quickstart (analyzer/organizer prompts, README, notebook with recorded outputs), and the sleep-time compute paper (Letta/Berkeley).
+
+Facts worth keeping from them (all vendor's own runs):
+
+- The organizer pass merges duplicates "preserving every fact line", marks `CONFLICT:` rather than guessing, and runs alone, once, after the analyzers; analyzers only add and link during a run.
+- Their recorded wiki build still ended with 6 names claimed by more than one file and 30 dangling links out of 212 files; about 5% of lines written to the busiest shared page were lost.
+- Claude Code warns at startup when a file passes 200 lines and offers an audit that cuts what can be derived from the code and keeps pitfalls and rationale.
+
+Next: practice outside the vendor (evergreen notes, Zettelkasten, Diataxis, KCS metrics, ACE, AGENTS.md evaluation, self-correction limits).
