@@ -1,0 +1,23 @@
+---
+id: yaks-5f7d
+title: 'Reflection and review read beyond session notes: search yaks, doks and sources for what a lesson touches'
+status: hairy
+type: task
+priority: 3
+created: '2026-12-10T14:19:11Z'
+parent: yaks-1c89
+tags:
+- skills
+---
+
+Joel, 2026-12-09, on the round-2 reflection: reflection and dreaming should look over anything potentially relevant, using yak search and connectivity, not only session notes.
+
+Evidence it matters: the strongest finding of round 2, a hand-resolved landing that committed conflict markers in 28 snapshots, appears in no session note, only in a yak note ([landing note](/yaks/yaks/60/yaks-60ad.md#2026-12-03t001315z)). I found it by an ad hoc script over `yaks log --since 7d` (220 KB for a week).
+
+Change to `yaks-upkeep`, "Reflecting on sessions" (the edit is a skill change, so it goes through an ask when picked up):
+
+- Start from the session notes' links: `yaks peek` the yak notes they cite.
+- Then search outward for each candidate lesson: `yaks find <phrase>` across yaks, sessions and doks (does it recur outside the notes?), `yaks refs <yak> --incoming` (what links the yaks involved), and `yaks log --since <last round>` filtered to `Decision:`, `landed` and shear notes.
+- Count a recurrence found only in yak notes the same as one in a session note, and cite it.
+
+Depends on [yaks-f8f7](/yaks/yaks/f8/yaks-f8f7.md) to make the log filter a command rather than a script.
