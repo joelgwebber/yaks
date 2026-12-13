@@ -34,3 +34,9 @@ cowpaths/joel's entry has an **Update 2026-11-24**: since its review-watch skill
 *feedback-triage*
 
 Hit again here on 2026-11-25: [yaks-feaf](/yaks/yaks/fe/yaks-feaf.md) (P1W, never regrown, due 2026-11-17) sheared a week late; `regrow-due --dry-run` then said it would regrow for 2026-11-24 at once. Workaround: `--due 2026-11-24` (the occurrence the round covered), after which it waits for 12-01. The fix should let a late shear say which occurrence it covered.
+
+#### 2026-12-13T20:31:28Z
+
+*tick-1*
+
+Seen again 2026-12-13 in this farm: [yaks-feaf](/yaks/yaks/fe/yaks-feaf.md) (`every: P1D`, last regrown 2026-11-25, overdue) was worked and sheared at 20:29:33Z by tick-1, and a regrow by `sched-1` at 20:29:40Z reopened it "for the 2026-12-13 occurrence (17 skipped)", the day the round had just covered. A second report of the same rule, in the farm that owns it.
