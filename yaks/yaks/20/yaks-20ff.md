@@ -7,7 +7,6 @@ priority: 3
 created: '2026-11-10T17:57:10Z'
 tags:
 - meta
-needs: agent
 due: 2026-12-15
 every: P1W
 wake: agent
@@ -159,3 +158,11 @@ regrew for the 2026-12-08 occurrence (1 skipped)
 requested: needs agent
 
 Recurring: regrew for the 2026-12-08 occurrence. Its description is the standing instruction.
+
+#### 2026-12-13T20:33:39Z
+
+*tick-1 · kind: pickup*
+
+picked up
+
+tick-1: reflection round 3
