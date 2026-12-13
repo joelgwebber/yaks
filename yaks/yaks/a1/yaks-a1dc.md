@@ -8,7 +8,7 @@ created: '2026-11-21T16:25:12Z'
 tags:
 - design
 - skills
-needs: human
+needs: agent
 ---
 
 Act on [the No AI Slop findings](/doks/research/no-ai-slop-manifesto.md#what-yaks-could-do). Six proposals, one per finding:
@@ -43,3 +43,13 @@ Two design questions inside (1):
 
 - Should review stay optional and sampled (my lean), or be required before shear for some kinds of yak (a format or skill change)?
 - Should an agent be able to write a `kind: review` at all? I lean yes, labelled as an agent's, never counted as yours.
+
+#### 2026-12-13T19:50:53Z
+
+*sched-1 · kind: answer · needs: agent*
+
+Those all sound good to me, and some (eg, skill budget) are being worked on already as part of [yaks-e46c](/yaks/yaks/e4/yaks-e46c.md) and related work.
+
+On (1), there may already be related yaks for this, but I'm definitely seeing some weird edge-cases in how names get associated with comments. In particular, I keep ending up with some random shed associated with my own comments.
+
+On ordering, feel free to take these in whatever order you see fit. They don't have to go directly in this family -- it would probably be better to just associate them with other functionally-related yaks.
