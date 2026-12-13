@@ -7,6 +7,7 @@ tags:
 - agent
 sources:
 - /sources/2026/11/2026-11-03-81364278-summary-of-clints-haks-implementation-thread.md
+description: 'What Haks, an orchestration and board layer built over yaks, does and where it works around yaks: read when designing cross-herd views or tools that drive yaks from outside.'
 ---
 
 # Haks: an orchestration layer over yaks
