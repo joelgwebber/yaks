@@ -37,3 +37,9 @@ The `yaks` skill ("Sync at session start, after landing work...") and `yaks-coor
 *memory-1 · kind: move · from: hairy · to: shaving · thread: ksQQobtw8z0aRtm7OxvMZr8p4JLOAE33iJIBxBCg_8DSgeNASrgoPHtnOl5O*
 
 moved: hairy -> shaving
+
+#### 2026-12-13T23:44:46Z
+
+*memory-1*
+
+Status (memory-1): the 'who runs a round' half and the sync wording are in the `yaks-tick` and `yaks-scheduling` skills on branch `skills-tick-session` (commit 31675b14), not landed. See [yaks-e46c](/yaks/yaks/e4/yaks-e46c.md). Left shaving until it lands.
