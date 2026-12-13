@@ -8,7 +8,6 @@ created: '2026-11-10T18:45:04Z'
 tags:
 - meta
 - skills
-needs: agent
 due: 2026-12-14
 every: P1D
 wake: agent
@@ -96,11 +95,3 @@ moved: shorn -> hairy
 *sched-1 · kind: regrow · occurrence: '2026-12-13'*
 
 regrew for the 2026-12-13 occurrence (17 skipped)
-
-#### 2026-12-13T20:29:40Z
-
-*sched-1 · kind: request*
-
-requested: needs agent
-
-Recurring: regrew for the 2026-12-13 occurrence. Its description is the standing instruction.
