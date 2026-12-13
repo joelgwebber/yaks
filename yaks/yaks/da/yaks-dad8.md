@@ -7,7 +7,6 @@ priority: 3
 created: '2026-11-10T17:57:09Z'
 tags:
 - meta
-needs: agent
 due: 2026-12-16
 every: P1W
 wake: agent
@@ -76,3 +75,11 @@ regrew for the 2026-12-09 occurrence (3 skipped)
 requested: needs agent
 
 Recurring: regrew for the 2026-12-09 occurrence. Its description is the standing instruction.
+
+#### 2026-12-13T20:29:39Z
+
+*tick-1 · kind: pickup*
+
+picked up
+
+tick-1: reviewing the 11 unreviewed session notes and the yak notes since 2026-12-09
