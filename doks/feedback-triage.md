@@ -27,6 +27,7 @@ Write a row with `yaks dok row set 'doks/feedback-triage.md#<entry>' --set outco
 | cowpaths/joel#2026-11-24: the skills don't say when a yak whose code is in a PR is done, or to record the PR in `prs:` | new | [yaks-6a2c](/yaks/yaks/6a/yaks-6a2c.md) | 2026-11-25 |  |
 | cowpaths/joel#2026-12-04: a session note written long after the session finds nothing to save, and `yaks note` is a natural guess | new | [yaks-af9b](/yaks/yaks/af/yaks-af9b.md) | 2026-12-13 |  |
 | cowpaths/joel#2026-12-08: `create` defaults to the checkout's herd, not the farm's default herd | not-a-bug |  | 2026-12-13 | documented precedence (--herd > git config yaks.herd > config.yaml); the farm default lived only in that repo AGENTS.md, not config |
+| cowpaths/joel#2026-12-08: no way to link a dok in another farm | linked | [yaks-1588](/yaks/yaks/15/yaks-1588.md) | 2026-12-13 | second real case for cross-farm links |
 | fullstorydev/surveyor#2026-11-24: `--as` is documented as a global flag but refused | new | [yaks-b2e9](/yaks/yaks/b2/yaks-b2e9.md) | 2026-11-25 |  |
 | fullstorydev/surveyor#2026-11-24: `YAKS_DIR` at the wrong directory gives a misleading schema refusal | new | [yaks-dc7c](/yaks/yaks/dc/yaks-dc7c.md) | 2026-11-25 |  |
 | fullstorydev/surveyor#2026-11-24: commits that reach origin in the background look like someone else's push | new | [yaks-e0cd](/yaks/yaks/e0/yaks-e0cd.md) | 2026-11-25 | the skill says nothing syncs on its own; yaks tui does |
