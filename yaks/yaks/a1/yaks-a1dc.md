@@ -60,3 +60,18 @@ On ordering, feel free to take these in whatever order you see fit. They don't h
 picked up
 
 tick-1: splitting the six proposals into yaks beside the work they belong to, as Joel asked
+
+#### 2026-12-13T20:38:14Z
+
+*tick-1*
+
+Split 2026-12-13 (tick-1) per Joel's answer: each proposal went beside the functionally related work, not into a family here.
+
+1. Review note kind: [yaks-ec18](/yaks/yaks/ec/yaks-ec18.md) (new; carries the two design decisions: optional and sampled; agents may review, labelled).
+2. Authorship: [yaks-2c1c](/yaks/yaks/2c/yaks-2c1c.md) (new, p2 bug). It holds the diagnosis of Joel's "random shed on my comments": `/Users/joel/src/yaks/.git/config` has `yaks.actor = sched-1`, which the farm worktree also reads, so his own writes are stamped `sched-1`.
+3. Heartbeats: [yaks-78d6](/yaks/yaks/78/yaks-78d6.md) (new).
+4. Skill word budget: [yaks-7b92](/yaks/yaks/7b/yaks-7b92.md) (existing; numbers decided on yaks-113d).
+5. Rework measure: [yaks-89d1](/yaks/yaks/89/yaks-89d1.md) (existing).
+6. The person's words: [yaks-6856](/yaks/yaks/68/yaks-6856.md) (new, skill line) and [yaks-02ac](/yaks/yaks/02/yaks-02ac.md) (existing, drafts).
+
+Joel left the order open; the lean was 2, 1, 3, 4, 5, 6.
