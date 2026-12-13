@@ -8,7 +8,7 @@ created: '2026-12-09T03:42:35Z'
 tags:
 - docs
 - skills
-needs: human
+needs: agent
 ---
 
 Proposal from reflection round 2 (the weekly reflection yak). Two sessions deviated by hand from `AGENTS.md`'s "Hand the human a build to try", which says to `cargo install --path .` after landing a significant change:
@@ -29,3 +29,9 @@ Proposed addition to `AGENTS.md`, in "Hand the human a build to try", straight a
 > **After a schema bump** (`store::SCHEMA` changed in the landing), do not install `main`: that build refuses every farm that has not been migrated, including the human's. Install the last commit before the bump instead (`cargo install --path . --locked` from that commit's worktree), say so in the landing report, and tell the human to install the new tree right before running `yaks migrate`.
 
 Lean: yes. It is the one place both sessions looked for the rule, and it changes nothing else. Instruction files are never edited by reflection, so this is yours to accept, change or reject; I have not touched `AGENTS.md`.
+
+#### 2026-12-13T19:47:36Z
+
+*sched-1 · kind: answer · needs: agent*
+
+SGTM
