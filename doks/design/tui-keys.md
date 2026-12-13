@@ -4,6 +4,7 @@ title: 'TUI keys: organizing principles'
 tags:
 - tui
 - design
+description: 'The organizing rules for TUI key bindings (case as a tier, one key per intent, two families) measured against the table: read before adding or moving a key.'
 ---
 
 # TUI keys: organizing principles
