@@ -49,6 +49,10 @@ Known flaws, both seen:
 
 Read the tail of the result. A paywall shows up as text that stops mid-sentence (the 404 Media article did), and the saved copy should say it is truncated in its title.
 
+## A JavaScript-rendered page (worked, in a browser)
+
+Some sites return only an "enable JavaScript" shell to `curl` or a fetch tool, which looks like a success. A browser the agent can drive reads them: `document.querySelector('main').innerText` from its evaluate call gave readable text for Trama's landing and `/why` pages ([2026-12-08](/sessions/2026/12/research-2026-12-08-2101-research-what-trama-does-and-what-yaks.md)). Check for a public repository as well: Trama's `VISION.md` and READMEs said more than the site.
+
 ## An X (Twitter) post (worked, through a third-party API)
 
 `x.com` returns HTTP 200 with a JavaScript shell and no tweet. A plain fetch looks like success. `api.fxtwitter.com` returned the tweet as JSON, including the replies count, media URLs and the body of an X "article":
