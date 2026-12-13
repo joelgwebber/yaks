@@ -5,6 +5,7 @@ tags:
 - research
 - agent
 stale_after: P6M
+description: 'Recipes, each marked worked or not, for fetching web pages, JavaScript-rendered sites, X posts, repositories and videos to save as sources: read before saving outside material.'
 ---
 
 # Fetching web pages, X posts, repos and videos to save as sources
