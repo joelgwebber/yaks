@@ -42,3 +42,9 @@ SGTM
 picked up
 
 tick-1: applying the accepted text to AGENTS.md
+
+#### 2026-12-13T20:39:03Z
+
+*tick-1 · kind: checkpoint · branch: tick-agents-schema-bump*
+
+The accepted text is in `AGENTS.md`, "Hand the human a build to try", on branch `tick-agents-schema-bump` (commit 67f52936, one paragraph, on top of v0.0.45) in this thread's worktree. It names `farmschema::SCHEMA`, where the constant lives now, instead of the proposal's `store::SCHEMA`. Not merged to `main` and not pushed: landing is Joel's call. Shear it once it lands.
