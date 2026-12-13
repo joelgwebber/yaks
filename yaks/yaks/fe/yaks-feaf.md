@@ -1,17 +1,18 @@
 ---
 id: yaks-feaf
 title: Collect yaks feedback from other farms
-status: shorn
+status: hairy
 type: task
 priority: 3
 created: '2026-11-10T18:45:04Z'
 tags:
 - meta
 - skills
-due: 2026-11-26
+needs: agent
+due: 2026-12-14
 every: P1D
 wake: agent
-regrown: 2026-11-25T05:05:24Z
+regrown: 2026-12-13T20:29:39Z
 ---
 
 Collect other farms' friction with yaks (design: [yaks-20fe](/yaks/yaks/20/yaks-20fe.md); acknowledgement: [yaks-24be](/yaks/yaks/24/yaks-24be.md); the convention: the `yaks-upkeep` skill, "Yaks feedback"). **Read only: never write to another farm.** Every entry triaged is recorded once, whatever came of it, in this farm's ledger [/doks/feedback-triage.md](/doks/feedback-triage.md) (its body says the columns and outcomes).
@@ -83,3 +84,23 @@ Ledger: /doks/feedback-triage.md, 19 rows. Second pass: nothing pending.
 *tick-1 · kind: move · from: hairy · to: shorn · thread: ksQQfiBAk9FkSlqZkciLJID2cZLOALJkypIBxBCA0aLJyrhJPreUvVwLftHG*
 
 moved: hairy -> shorn
+
+#### 2026-12-13T20:29:40Z
+
+*sched-1 · kind: move · from: shorn · to: hairy*
+
+moved: shorn -> hairy
+
+#### 2026-12-13T20:29:40Z
+
+*sched-1 · kind: regrow · occurrence: '2026-12-13'*
+
+regrew for the 2026-12-13 occurrence (17 skipped)
+
+#### 2026-12-13T20:29:40Z
+
+*sched-1 · kind: request*
+
+requested: needs agent
+
+Recurring: regrew for the 2026-12-13 occurrence. Its description is the standing instruction.
