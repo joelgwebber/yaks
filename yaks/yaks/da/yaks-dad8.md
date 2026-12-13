@@ -83,3 +83,33 @@ Recurring: regrew for the 2026-12-09 occurrence. Its description is the standing
 picked up
 
 tick-1: reviewing the 11 unreviewed session notes and the yak notes since 2026-12-09
+
+#### 2026-12-13T20:33:04Z
+
+*tick-1*
+
+Round 2 of the review, run by tick-1 in a `yaks tick` round (2026-12-13). The backlog is drained: 11 notes reviewed (the 9 left by round 1 and two since), none unreviewed.
+
+## Session notes
+
+- `sources-triage-2026-11-18-0008`: nothing to keep. Its lessons are already in [/doks/lessons.md](/doks/lessons.md) (re-run it yourself, measure first, schema bumps) and the schema-bump one is now [yaks-dab7](/yaks/yaks/da/yaks-dab7.md); the safety-filter one is a harness quirk.
+- `sources-triage-2026-11-18-0100`: nothing to keep ("extend a command, don't add a verb" is already how the CLI is shaped).
+- `herd-files-2026-11-19-0413`: nothing to keep. The seam is in [/doks/design/files-directories-archives.md](/doks/design/files-directories-archives.md); headless tab counting is [yaks-3dae](/yaks/yaks/3d/yaks-3dae.md).
+- `noslop-1-2026-11-21`: nothing to keep. Findings in [/doks/research/no-ai-slop-manifesto.md](/doks/research/no-ai-slop-manifesto.md); the stale status read is [yaks-879e](/yaks/yaks/87/yaks-879e.md) (shorn); `source add` outside a checkout is [yaks-76a3](/yaks/yaks/76/yaks-76a3.md).
+- `herd-files-2026-11-22-0016`: nothing to keep. The LFS finding (`github.com/.../raw/<sha>` serves LFS, `raw.githubusercontent.com` does not) is in [/doks/design/changelog.md](/doks/design/changelog.md); `GIT_TRACE` is in lessons.
+- `herd-files-2026-11-22-2348`: nothing to keep; the CI `GIT_CONFIG_GLOBAL` fix lives in the code (`src/git/mod.rs`, `tests/attribution.rs`).
+- `herd-files-2026-11-22-2351`: nothing to keep; "the reported case" is in lessons, `session note` gaps are [yaks-b6e3](/yaks/yaks/b6/yaks-b6e3.md).
+- `research-2026-12-08-2101` (Trama): **two items moved.** JavaScript-rendered pages: a new section in [/doks/howto/fetching-web-and-x-sources.md](/doks/howto/fetching-web-and-x-sources.md#a-javascript-rendered-page-worked-in-a-browser) (last round left this one for review). Trama's path-scoped decision lookup: noted as prior art on [yaks-64c4](/yaks/yaks/64/yaks-64c4.md#2026-12-13t203103z), the report itself being only in that thread.
+- `rex-research-2026-12-08-2104`: nothing to keep; [/doks/research/rex-terminal-integration.md](/doks/research/rex-terminal-integration.md) and the [yaks-9551](/yaks/yaks/95/yaks-9551.md) family hold it.
+- `memory-1-2026-12-09-0344`: nothing to keep; its lessons are friction already filed ([yaks-f8f7](/yaks/yaks/f8/yaks-f8f7.md)) or for reflection (stale worktree skill; take paths from `--json`).
+- `memory-1-2026-12-10-2107`: nothing to keep; the epic [yaks-5f7e](/yaks/yaks/5f/yaks-5f7e.md) holds it.
+
+All 11 promoted.
+
+## Yak notes (2026-12-09T03:45Z to now)
+
+50 notes, by memory-1, km-research and Joel (as `sched-1`). No `Decision:` notes. The research ([yaks-59fe](/yaks/yaks/59/yaks-59fe.md), shorn) is in [its dok](/doks/research/knowledge-management-patterns-and-measures.md). Joel's five answers today (yaks-113d, 5cda, 741f, dab7, a1dc) are decisions on those yaks, and they are the work this tick hands on; nothing to copy into a dok until they are built.
+
+## Left alone
+
+- Leftover in the window: friction "`yaks dok set --old` needs `--old=...` when the text starts with `-`" (herd-files 11-19) is clap's standard behaviour; not filed.
