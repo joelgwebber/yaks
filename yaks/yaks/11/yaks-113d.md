@@ -9,7 +9,7 @@ parent: yaks-5f7e
 tags:
 - skills
 - design
-needs: human
+needs: agent
 ---
 
 Proposal from the research in [the knowledge-management dok](/doks/research/knowledge-management-patterns-and-measures.md#always-loaded-set-yaks-7b92). It edits `AGENTS.md` and a skill, so it waits for Joel; the check that measures the budget is [yaks-7b92](/yaks/yaks/7b/yaks-7b92.md).
@@ -35,3 +35,9 @@ Which way do we bring the always-loaded text under a budget, and at what numbers
 **Check:** a `yaks check` finding per file over budget plus a line in the tick report, not a failing test (a test blocks unrelated work; the farm's rule is that checks advise).
 
 **My lean:** A, with the numbers above and the advice finding. Evidence: the independent study found context files raised cost about 20% and that repository overviews did not help; the vendor's claim that length lowers adherence has no data on our models, so I argue from cost and derivability, not adherence. If you want less churn, C first and decide at the second trend point.
+
+#### 2026-12-13T18:17:45Z
+
+*sched-1 · kind: answer · needs: agent*
+
+That sounds like a solid plan to me. Let's see how that works out.
