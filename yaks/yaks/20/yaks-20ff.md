@@ -166,3 +166,35 @@ Recurring: regrew for the 2026-12-08 occurrence. Its description is the standing
 picked up
 
 tick-1: reflection round 3
+
+#### 2026-12-13T20:35:25Z
+
+*tick-1*
+
+Round 3 of the reflection, run by tick-1 in a `yaks tick` round (2026-12-13).
+
+## Window
+
+`yaks session list --since 2026-12-09`: 2 notes, both memory-1 (2026-12-09, 2026-12-10). Verdicts: 4 good, 2 unclear, 0 partial or failed. Round 2: 27 good, 4 partial, 2 unclear over 13 notes. Too small a window to compare; under the signal rule Joel accepted on [yaks-741f](/yaks/yaks/74/yaks-741f.md) (three notes, or any partial/failed) this round would not have been due.
+
+## Last round's fixes
+
+- Conflict markers on landing ([yaks-87bf](/yaks/yaks/87/yaks-87bf.md), not built): no landing session in the window, so no evidence either way.
+- Schema-bump installs ([yaks-dab7](/yaks/yaks/da/yaks-dab7.md)): Joel accepted the text today; no schema bump in the window.
+
+## Lessons dok
+
+[/doks/lessons.md](/doks/lessons.md) unchanged, 51 lines. Nothing taught twice in the window; one-offs left in their notes (stale worktree skill loaded by the harness; take paths from `--json`, not wrapped output; `list --search` needs `--all` for recurring yaks).
+
+## Escalated, not written down
+
+"Name yourself before the first write" is in the `yaks` skill and recurred: rex-research 2026-12-08, and this tick, where `whoami --set` cannot write git config under Delta's sandbox. Added to [yaks-5250](/yaks/yaks/52/yaks-5250.md#2026-12-13t203500z) as the mechanism.
+
+## Yaks filed or extended
+
+- [yaks-837d](/yaks/yaks/83/yaks-837d.md): recurred in this farm today (yaks-feaf reopened 7 s after its shear, for the occurrence it covered).
+- [yaks-5250](/yaks/yaks/52/yaks-5250.md): Delta sandbox case.
+
+## Proposal
+
+None this round; [yaks-dab7](/yaks/yaks/da/yaks-dab7.md) is being applied.
