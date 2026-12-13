@@ -1,7 +1,7 @@
 ---
 id: yaks-20ff
 title: Reflect on the week's sessions
-status: hairy
+status: shorn
 type: task
 priority: 3
 created: '2026-11-10T17:57:10Z'
@@ -198,3 +198,9 @@ Round 3 of the reflection, run by tick-1 in a `yaks tick` round (2026-12-13).
 ## Proposal
 
 None this round; [yaks-dab7](/yaks/yaks/da/yaks-dab7.md) is being applied.
+
+#### 2026-12-13T20:35:26Z
+
+*tick-1 · kind: move · from: hairy · to: shorn · thread: ksQQfiBAk9FkSlqZkciLJID2cZLOALJkypIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: hairy -> shorn
