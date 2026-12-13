@@ -29,3 +29,4 @@ Write a row with `yaks dok row set 'doks/feedback-triage.md#<entry>' --set outco
 | fullstorydev/surveyor#2026-11-24: `YAKS_DIR` at the wrong directory gives a misleading schema refusal | new | [yaks-dc7c](/yaks/yaks/dc/yaks-dc7c.md) | 2026-11-25 |  |
 | fullstorydev/surveyor#2026-11-24: commits that reach origin in the background look like someone else's push | new | [yaks-e0cd](/yaks/yaks/e0/yaks-e0cd.md) | 2026-11-25 | the skill says nothing syncs on its own; yaks tui does |
 | fullstorydev/surveyor#2026-11-24: say in the skills that feedback is always welcome | new | [yaks-3c55](/yaks/yaks/3c/yaks-3c55.md) | 2026-11-25 |  |
+| joelgwebber/hearth#2026-12-05: a farm migration gives no warning to deployed tools pinned to an older yaks | new | [yaks-8359](/yaks/yaks/83/yaks-8359.md) | 2026-12-13 | migrate does not set min_version: |
