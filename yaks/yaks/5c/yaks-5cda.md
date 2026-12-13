@@ -9,7 +9,7 @@ parent: yaks-5f7e
 tags:
 - skills
 - design
-needs: human
+needs: agent
 ---
 
 Proposal from the research in [the knowledge-management dok](/doks/research/knowledge-management-patterns-and-measures.md#testing-the-owners-claim). It edits `AGENTS.md` ("Keeping docs current"), so it waits for Joel; the consolidation work is [yaks-a5f7](/yaks/yaks/a5/yaks-a5f7.md).
@@ -33,3 +33,9 @@ Today the rule says: when a CLI command, flag, TUI key or workflow changes, upda
 - **C. Skills are the home** for agent-facing behavior and `docs/` for human-facing behavior, each linking to the other for the shared parts.
 
 **My lean:** A. Parity everywhere is why the `yaks` skill is 44.5 KB: the research found redundancy that restates existing docs cost about 20% more per task and gained nothing (ETH Zurich study), and one cadence is stated in eight files today. Risk: skills read in other projects cannot follow a link into this repo's `docs/`, so for those the skill keeps the short form and the command to run.
+
+#### 2026-12-13T18:11:37Z
+
+*sched-1 · kind: answer · needs: agent*
+
+I think (A) makes sense as well. As much DRY as we can get with this structure. Worth thinking about how this plays into the doc rethink in [yaks-8697](/yaks/yaks/86/yaks-8697.md) as well.
