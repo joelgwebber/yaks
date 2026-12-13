@@ -8,7 +8,6 @@ created: '2026-11-21T16:25:12Z'
 tags:
 - design
 - skills
-needs: agent
 ---
 
 Act on [the No AI Slop findings](/doks/research/no-ai-slop-manifesto.md#what-yaks-could-do). Six proposals, one per finding:
@@ -53,3 +52,11 @@ Those all sound good to me, and some (eg, skill budget) are being worked on alre
 On (1), there may already be related yaks for this, but I'm definitely seeing some weird edge-cases in how names get associated with comments. In particular, I keep ending up with some random shed associated with my own comments.
 
 On ordering, feel free to take these in whatever order you see fit. They don't have to go directly in this family -- it would probably be better to just associate them with other functionally-related yaks.
+
+#### 2026-12-13T20:38:14Z
+
+*tick-1 · kind: pickup*
+
+picked up
+
+tick-1: splitting the six proposals into yaks beside the work they belong to, as Joel asked
