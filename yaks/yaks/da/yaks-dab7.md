@@ -8,7 +8,6 @@ created: '2026-12-09T03:42:35Z'
 tags:
 - docs
 - skills
-needs: agent
 ---
 
 Proposal from reflection round 2 (the weekly reflection yak). Two sessions deviated by hand from `AGENTS.md`'s "Hand the human a build to try", which says to `cargo install --path .` after landing a significant change:
@@ -35,3 +34,11 @@ Lean: yes. It is the one place both sessions looked for the rule, and it changes
 *sched-1 · kind: answer · needs: agent*
 
 SGTM
+
+#### 2026-12-13T20:39:02Z
+
+*tick-1 · kind: pickup*
+
+picked up
+
+tick-1: applying the accepted text to AGENTS.md
