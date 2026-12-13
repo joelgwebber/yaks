@@ -81,3 +81,24 @@ Built on branch `skills-tick-session` of this thread's worktree (commit `0c61178
 **Not verified by the gate.** `cargo test` could not run here: the sandbox blocks the `.git/hooks` write cargo needs to finish the `edtui` git checkout, even with a path grant, and my first attempt left a partial `~/.cargo/git/checkouts/edtui-95373dc78d3d1454/2b40e6f/` (only `.git`) that Joel may need to delete. What I did check by script: every bundled skill has only `name`/`description` keys, `name` matches its directory, no skill names an unbundled `yaks-*` skill. Still to do: `cargo test` (skills, init_modes), `cargo fmt --check`, install and try the slash commands, and a Haiku scout cold read of the two skills (AGENTS.md asks for one after a skills change).
 
 Left open on purpose: the AGENTS.md line "publishing it (`yaks sync`) is the human's call" contradicts these skills (and Joel's 2026-11-09 direction in yaks-d426). Changing it is an ask, not mine to edit.
+
+#### 2026-12-13T23:44:46Z
+
+*memory-1*
+
+First real round, read from the Tick thread (2026-12-13, Joel's laptop; it ran `/yaks-tick` from the installed skill). Verdict: the entry point works, and the round was worth running. Findings, each checked against the transcript or the farm:
+
+**Worked**
+- `/yaks-tick` loaded as a slash command; the agent synced, ticked and worked 6 of the 10 awaiting yaks: feedback triage ([yaks-feaf](/yaks/yaks/fe/yaks-feaf.md), 6 entries, 3 new yaks), review ([yaks-dad8](/yaks/yaks/da/yaks-dad8.md), all 11 unreviewed notes promoted, backlog clear), reflection (2 notes), tidy (six dok descriptions written, `yaks check` 62 to 56), the No AI Slop split ([yaks-a1dc](/yaks/yaks/a1/yaks-a1dc.md) into [yaks-ec18](/yaks/yaks/ec/yaks-ec18.md), [yaks-2c1c](/yaks/yaks/2c/yaks-2c1c.md), [yaks-78d6](/yaks/yaks/78/yaks-78d6.md), [yaks-6856](/yaks/yaks/68/yaks-6856.md)), and the approved AGENTS.md paragraph on a branch ([yaks-dab7](/yaks/yaks/da/yaks-dab7.md)).
+- It found a real bug: [yaks-6dbd](/yaks/yaks/6d/yaks-6dbd.md), `commit`/`sync` stage every untracked file at the farm root (`git add -A -- .`, `src/commit.rs` line 125 on `origin/main`), the cause of a `hearth.env` of API keys reaching GitHub.
+- It judged correctly what not to do: left the three answered proposals ([yaks-113d](/yaks/yaks/11/yaks-113d.md), [yaks-5cda](/yaks/yaks/5c/yaks-5cda.md), [yaks-741f](/yaks/yaks/74/yaks-741f.md)) and [yaks-df6b](/yaks/yaks/df/yaks-df6b.md) alone as build work.
+
+**Flaws in the skill, fixed on `skills-tick-session` (commit 31675b14)**
+- It said "don't write a session note here", but a round the person starts is the session: the thread ended with no note. Now it ends with `yaks-session` unless another thread writes one.
+- It did not separate round work from build work. Now it does, so a tick doesn't half-do a skill rewrite.
+- `yaks whoami --set` was refused in the sandbox again, so the agent used `YAKS_ACTOR` on every command. The skill now says to do that from the first command, and not to run `whoami --set` in the person's own checkout, where it sticks.
+
+**Not yet fixed**
+- The branch (`skills-tick-session`) exists only in this thread's clone on j15r, so Joel's checkout has only the installed copies, and the three answered proposals that build on it were blocked on it. It needs landing or pushing.
+- A project's own `.agents/skills` shadows the user-level install: the thread ran the new `yaks-tick` beside the old `yaks-upkeep` from `main`. This resolves when the branch lands.
+- The farm and AGENTS.md disagree: the tick synced (26 commits pushed) while `AGENTS.md` still says publishing is the human's call.
