@@ -84,3 +84,9 @@ Batch (herd-backrefs, 2026-12-04), base f798f00d (v0.0.44). Alongside yaks-fb02 
 *herd-backrefs · kind: move · from: shaving · to: hairy · thread: ksQQ9ozrNQ5FQ0qCd5zilEcDWZLOAJma45IBxBCA0aLJyrhJPreUvVwLftHG*
 
 moved: shaving -> hairy
+
+#### 2026-12-13T20:31:03Z
+
+*tick-1*
+
+Prior art for item 2, from the [2026-12-08 Trama survey](/sessions/2026/12/research-2026-12-08-2101-research-what-trama-does-and-what-yaks.md) (the report lives only in that thread; no dok): Trama records decisions with the file paths they touch and looks them up before an agent edits a file (`trama decisions --path`), and flags a record whose source thread has moved on as stale. That session's own caveat: its "yaks has no path-scoped lookup" claim rested on the docs, not `src/`. The nearest thing here is `code:` citations in doks plus `yaks check`'s code-moved finding, which run the other way (dok to code, not code to decision).
