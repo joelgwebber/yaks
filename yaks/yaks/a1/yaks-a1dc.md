@@ -1,7 +1,7 @@
 ---
 id: yaks-a1dc
 title: 'Act on the No AI Slop findings: review notes, recorded authorship, heartbeats, budgets'
-status: hairy
+status: shorn
 type: idea
 priority: 2
 created: '2026-11-21T16:25:12Z'
@@ -75,3 +75,9 @@ Split 2026-12-13 (tick-1) per Joel's answer: each proposal went beside the funct
 6. The person's words: [yaks-6856](/yaks/yaks/68/yaks-6856.md) (new, skill line) and [yaks-02ac](/yaks/yaks/02/yaks-02ac.md) (existing, drafts).
 
 Joel left the order open; the lean was 2, 1, 3, 4, 5, 6.
+
+#### 2026-12-13T20:38:15Z
+
+*tick-1 · kind: move · from: hairy · to: shorn · thread: ksQQfiBAk9FkSlqZkciLJID2cZLOALJkypIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: hairy -> shorn
