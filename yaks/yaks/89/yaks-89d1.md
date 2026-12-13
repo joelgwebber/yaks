@@ -26,3 +26,9 @@ Candidates, all derivable from the farm's own history with no new stored state:
 - reader's cost proxies: words per note, dok size against its citations.
 
 Where it shows: a short "since last round" block in the tick report, and each round's shear note, so the trend is visible without a dashboard. Watch for gaming: agents grading their own sessions (21 good, 2 partial, none failed in November) is not a measure.
+
+#### 2026-12-13T20:38:12Z
+
+*tick-1*
+
+Proposal 5 of [the No AI Slop findings](/doks/research/no-ai-slop-manifesto.md#what-yaks-could-do) (rework as the outcome measure: regrows, `redo` reviews, reverts and bugs that link a shorn yak) folds in here, from [yaks-a1dc](/yaks/yaks/a1/yaks-a1dc.md) (Joel accepted, 2026-12-13). Its `redo` input is the review note kind, [yaks-ec18](/yaks/yaks/ec/yaks-ec18.md).
