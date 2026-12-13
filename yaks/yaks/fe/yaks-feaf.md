@@ -65,3 +65,15 @@ Recurring: regrew for the 2026-11-25 occurrence. Its description is the standing
 picked up
 
 tick-1: triaging the new feedback entries (hearth x2, cowpaths/joel x4)
+
+#### 2026-12-13T20:29:32Z
+
+*tick-1*
+
+Round 2026-12-13 (tick-1). Three farms have a feedback dok: cowpaths/joel 13 entries (4 new since last round, 9 acknowledged, no new Update bullets), fullstorydev/surveyor 4 (all acknowledged), joelgwebber/hearth 2 (both new).
+
+- new: [yaks-8359](/yaks/yaks/83/yaks-8359.md) (migrate should set `min_version:` and warn about pinned consumers), [yaks-6dbd](/yaks/yaks/6d/yaks-6dbd.md) (p2 bug: `yaks commit` stages `git add -A` over the farm, so an untracked `hearth.env` with keys was pushed), [yaks-af9b](/yaks/yaks/af/yaks-af9b.md) (empty generated `## Saved`; `yaks note` guess).
+- linked: cross-farm dok links to [yaks-1588](/yaks/yaks/15/yaks-1588.md); CLI install step in the skill to [yaks-ec00](/yaks/yaks/ec/yaks-ec00.md).
+- not-a-bug: `create` herd precedence (`--herd` > `yaks.herd` > config) is as documented; that farm's default herd was stated only in its AGENTS.md.
+
+Ledger: /doks/feedback-triage.md, 19 rows. Second pass: nothing pending.
