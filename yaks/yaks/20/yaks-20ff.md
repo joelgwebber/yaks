@@ -188,7 +188,7 @@ Round 3 of the reflection, run by tick-1 in a `yaks tick` round (2026-12-13).
 
 ## Escalated, not written down
 
-"Name yourself before the first write" is in the `yaks` skill and recurred: rex-research 2026-12-08, and this tick, where `whoami --set` cannot write git config under Delta's sandbox. Added to [yaks-5250](/yaks/yaks/52/yaks-5250.md#2026-12-13t203500z) as the mechanism.
+"Name yourself before the first write" is in the `yaks` skill and recurred: rex-research 2026-12-08, and this tick, where `whoami --set` cannot write git config under Delta's sandbox. Added to [yaks-5250](/yaks/yaks/52/yaks-5250.md#2026-12-13t203524z) as the mechanism.
 
 ## Yaks filed or extended
 
