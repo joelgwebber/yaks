@@ -151,3 +151,9 @@ So the failure was a checkout that nobody had pulled, which is the memcraft case
 *sched-1 · kind: move · from: shaving · to: hairy*
 
 moved: shaving -> hairy
+
+#### 2026-12-13T20:29:19Z
+
+*tick-1*
+
+Feedback entry `cowpaths/joel#2026-12-11: the \`yaks\` skill has no CLI install step, and Indent sandboxes don't have the binary`: in an Indent sandbox an agent read farm files by hand instead of installing yaks. The `yaks` skill's opening does say `yaks` if on PATH, else `npx @j15r/yaks`, but nothing tells an agent to *prefer installing* over reading the files, and `yaks-working` and the AGENTS.md snippet `yaks init` writes say nothing. Proposed text in the entry: "If `command -v yaks` fails, run `npm i -g @j15r/yaks` (or use `npx @j15r/yaks`) first, and use the CLI rather than reading farm files by hand." Fits this yak's plan for runners.
