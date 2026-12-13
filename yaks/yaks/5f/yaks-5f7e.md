@@ -73,3 +73,12 @@ Status 2026-12-10 (memory-1):
 - **Entry points built, not yet gated** ([yaks-e46c](/yaks/yaks/e4/yaks-e46c.md)): branch `skills-tick-session`; `cargo test` could not run in the sandbox.
 - **Three asks await Joel** (children of this epic, needs: human): [yaks-113d](/yaks/yaks/11/yaks-113d.md) always-loaded budget and split, [yaks-5cda](/yaks/yaks/5c/yaks-5cda.md) the home of a product fact versus the "update every surface" rule, [yaks-741f](/yaks/yaks/74/yaks-741f.md) signal-triggered reflection and per-tick bounds. The designs for consolidation, the always-loaded check and measurement should wait on the first two.
 - Note for the bounds ask: `yaks-tick` as built runs review as three batches of eight per tick; the research recommends eight oldest per tick plus at most three verifies and one consolidation concept. [yaks-741f](/yaks/yaks/74/yaks-741f.md) decides which.
+
+#### 2026-12-13T20:39:03Z
+
+*tick-1*
+
+Tick 2026-12-13 (tick-1): Joel answered all three asks (yaks-113d: A, with the budget numbers and an advisory check; yaks-5cda: A, `docs/` is the home, and see the docs rethink in yaks-8697; yaks-741f: A, plus a way to say "now's a good time to reflect" even with few new notes). They still await an agent, and this tick did not build them, for two reasons:
+
+- **The branch they build on is missing.** [yaks-e46c](/yaks/yaks/e4/yaks-e46c.md) says the `yaks-tick` and `yaks-session` skills are on branch `skills-tick-session`, commit `0c61178d`. Neither exists in `/Users/joel/src/yaks`, in either Delta clone under it, or on origin. The installed copies in `~/.agents/skills/yaks-tick` and `~/.agents/skills/yaks-session` (stamped 0.0.45) are the only trace. yaks-741f rewrites those two skills, and yaks-113d and yaks-5cda rewrite the skills and `AGENTS.md` around them, so recover the branch (or rebuild it from the installed copies) first.
+- **Size.** Each one is a multi-file skill and `AGENTS.md` rewrite with a cold-read check, which is work for a working session, not a bounded tick.
