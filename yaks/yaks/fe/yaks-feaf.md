@@ -1,7 +1,7 @@
 ---
 id: yaks-feaf
 title: Collect yaks feedback from other farms
-status: hairy
+status: shorn
 type: task
 priority: 3
 created: '2026-11-10T18:45:04Z'
@@ -101,3 +101,9 @@ regrew for the 2026-12-13 occurrence (17 skipped)
 *tick-1*
 
 The 2026-12-13 occurrence was covered by [the round above](/yaks/yaks/fe/yaks-feaf.md#2026-12-13t202932z), sheared seconds before this regrow (see [yaks-837d](/yaks/yaks/83/yaks-837d.md)). Second pass: nothing pending.
+
+#### 2026-12-13T20:31:30Z
+
+*tick-1 · kind: move · from: hairy · to: shorn · thread: ksQQfiBAk9FkSlqZkciLJID2cZLOALJkypIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: hairy -> shorn
