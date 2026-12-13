@@ -95,3 +95,9 @@ moved: shorn -> hairy
 *sched-1 · kind: regrow · occurrence: '2026-12-13'*
 
 regrew for the 2026-12-13 occurrence (17 skipped)
+
+#### 2026-12-13T20:31:29Z
+
+*tick-1*
+
+The 2026-12-13 occurrence was covered by [the round above](/yaks/yaks/fe/yaks-feaf.md#2026-12-13t202932z), sheared seconds before this regrow (see [yaks-837d](/yaks/yaks/83/yaks-837d.md)). Second pass: nothing pending.
