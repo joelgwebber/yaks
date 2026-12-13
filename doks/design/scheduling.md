@@ -5,6 +5,7 @@ tags:
 - design
 - cli
 - skills
+description: 'The design of due dates, recurring yaks, yaks tick and the watcher contract for skills that mirror an outside queue: read before changing how work comes back on a schedule.'
 ---
 
 # Scheduling: ticks, recurring yaks and watchers
