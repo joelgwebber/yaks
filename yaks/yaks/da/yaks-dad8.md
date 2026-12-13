@@ -1,7 +1,7 @@
 ---
 id: yaks-dad8
 title: Review session notes
-status: hairy
+status: shorn
 type: task
 priority: 3
 created: '2026-11-10T17:57:09Z'
@@ -113,3 +113,9 @@ All 11 promoted.
 ## Left alone
 
 - Leftover in the window: friction "`yaks dok set --old` needs `--old=...` when the text starts with `-`" (herd-files 11-19) is clap's standard behaviour; not filed.
+
+#### 2026-12-13T20:33:05Z
+
+*tick-1 · kind: move · from: hairy · to: shorn · thread: ksQQfiBAk9FkSlqZkciLJID2cZLOALJkypIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: hairy -> shorn
