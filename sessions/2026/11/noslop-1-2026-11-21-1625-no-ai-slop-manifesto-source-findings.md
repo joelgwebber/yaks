@@ -10,6 +10,7 @@ thread: ksQQAaR4Et5XRd6SUAsLXtG1X5LOAHWQYJIBxBCA0aLJyrhJPreUvVwLftHG
 day: 2026-11-21
 written: '2026-11-21T16:25:39Z'
 unclear: 1
+promoted: 2026-12-13
 ---
 
 ## Summary

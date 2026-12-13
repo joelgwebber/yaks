@@ -11,6 +11,7 @@ day: 2026-12-08
 written: '2026-12-08T21:01:17Z'
 good: 1
 unclear: 1
+promoted: 2026-12-13
 ---
 
 ## Summary
