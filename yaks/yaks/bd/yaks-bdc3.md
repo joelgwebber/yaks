@@ -18,3 +18,9 @@ Proposal: the merge driver keeps one `kind: regrow` note per `occurrence:` value
 *herd-unify*
 
 Graduated from [yaks-44b3](/yaks/yaks/44/yaks-44b3.md) (knowledge layer, shipped in 0.0.30) to the top level by `herd-unify`, 2026-11-27: [yaks-44b3](/yaks/yaks/44/yaks-44b3.md) closes as the predecessor of the one document model ([yaks-7e32](/yaks/yaks/7e/yaks-7e32.md)). This work is independent of it.
+
+#### 2026-12-13T23:44:46Z
+
+*memory-1*
+
+Another case (memory-1, 2026-12-13): [yaks-feaf](/yaks/yaks/fe/yaks-feaf.md) was sheared on Joel's laptop at 15:29 and again after a second regrow, while a TUI on j15r auto-regrew it at 15:34 (`regrew for the 2026-12-13 occurrence (17 skipped)`). The two machines then disagreed; the merge driver kept one `regrown:` and wrote `merge conflict: regrown was ... here, ... on the other side`, and the j15r farm worktree was left in an interactive rebase with the conflict staged and nothing to continue it, so every `yaks` command there failed. Cleared by `git rebase --skip` (dropping the redundant regrow). The yak got reopened for an occurrence the other machine had already covered.
