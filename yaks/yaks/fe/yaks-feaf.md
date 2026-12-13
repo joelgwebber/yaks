@@ -8,7 +8,6 @@ created: '2026-11-10T18:45:04Z'
 tags:
 - meta
 - skills
-needs: agent
 due: 2026-11-26
 every: P1D
 wake: agent
@@ -58,3 +57,11 @@ regrew for the 2026-11-25 occurrence (0 skipped)
 requested: needs agent
 
 Recurring: regrew for the 2026-11-25 occurrence. Its description is the standing instruction.
+
+#### 2026-12-13T20:27:21Z
+
+*tick-1 · kind: pickup*
+
+picked up
+
+tick-1: triaging the new feedback entries (hearth x2, cowpaths/joel x4)
