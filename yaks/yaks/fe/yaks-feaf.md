@@ -1,7 +1,7 @@
 ---
 id: yaks-feaf
 title: Collect yaks feedback from other farms
-status: hairy
+status: shorn
 type: task
 priority: 3
 created: '2026-11-10T18:45:04Z'
@@ -77,3 +77,9 @@ Round 2026-12-13 (tick-1). Three farms have a feedback dok: cowpaths/joel 13 ent
 - not-a-bug: `create` herd precedence (`--herd` > `yaks.herd` > config) is as documented; that farm's default herd was stated only in its AGENTS.md.
 
 Ledger: /doks/feedback-triage.md, 19 rows. Second pass: nothing pending.
+
+#### 2026-12-13T20:29:33Z
+
+*tick-1 · kind: move · from: hairy · to: shorn · thread: ksQQfiBAk9FkSlqZkciLJID2cZLOALJkypIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: hairy -> shorn
