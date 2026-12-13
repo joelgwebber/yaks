@@ -9,7 +9,7 @@ parent: yaks-5f7e
 tags:
 - skills
 - design
-needs: human
+needs: agent
 ---
 
 Proposal from the research in [the knowledge-management dok](/doks/research/knowledge-management-patterns-and-measures.md#cadence-yaks-3b46-yaks-2c45). It edits the `yaks-upkeep` and `yaks-tick` skills, so it waits for Joel; the tick work is [yaks-3b46](/yaks/yaks/3b/yaks-3b46.md) and [yaks-2c45](/yaks/yaks/2c/yaks-2c45.md).
@@ -33,3 +33,9 @@ Should reflection run when enough has happened, and should each tick's model pas
 **Options for reflection:** A. signal-triggered as above; B. every tick like review; C. keep weekly.
 
 **My lean:** A. Evidence is thin: Generative Agents reflect when summed importance passes a threshold, about two or three times a day (a simulation), and Anthropic says to tune dreaming by how often a memory is used (an open problem in the article, no experiment). Reflection also feeds `AGENTS.md` proposals, one per round, so running it with nothing new only spends your attention.
+
+#### 2026-12-13T19:44:11Z
+
+*sched-1 · kind: answer · needs: agent*
+
+I like (A) as well -- I do think there should be an affordance for running relatively more consolidation steps, so that I can easily say "now's a good time to reflect", even if there hasn't been a lot of fresh sessions captured.
