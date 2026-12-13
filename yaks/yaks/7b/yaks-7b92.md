@@ -24,3 +24,9 @@ Decide, from the research: which files are the always-loaded set per harness (wh
 *memory-1*
 
 Data point (2026-12-10): the `yaks` skill is now 44.5 KB, 322 lines (was 32 KB on 2026-12-09, measured earlier in the thread against `main` at v0.0.35, so the growth is partly version drift). Always-loaded budget decisions should start from the v0.0.45 sizes: `yaks` 44.5 KB, `yaks-coordinating` 18.9 KB, `yaks-research` 16.3 KB, `yaks-upkeep` 11.8 KB.
+
+#### 2026-12-13T20:38:12Z
+
+*tick-1*
+
+Proposal 4 of [the No AI Slop findings](/doks/research/no-ai-slop-manifesto.md#what-yaks-could-do) (a word budget on the bundled skills) is this yak, as its description already says; Joel confirmed on [yaks-a1dc](/yaks/yaks/a1/yaks-a1dc.md) (2026-12-13), and chose the budget numbers and the advisory check on [yaks-113d](/yaks/yaks/11/yaks-113d.md).
