@@ -10,7 +10,9 @@ One command from the person, one round. `yaks tick` reopens what is due and says
 ## The round
 
 1. **Sync, then tick.** `yaks sync` (pull what other machines wrote; a private farm never pushes), then `yaks tick`. Read the report: what regrew, what is overdue or due soon, the inbox, stale claims, the `yaks check` count. If your harness says to run only read-only commands, `yaks tick --dry-run` prints the same report and writes nothing.
-2. **Work each yak under *Awaiting an agent*, oldest due first.** `yaks pickup <id> --note "what I'll do"`, do what its description says, note the result, `yaks shorn <id>`. The upkeep yaks point at sections of the `yaks-upkeep` skill (review, reflection, housekeeping): load it and follow the section. A recurring yak regrows by itself next round.
+2. **Work each round yak under *Awaiting an agent*, oldest due first.** `yaks pickup <id> --note "what I'll do"`, do what its description says, note the result, `yaks shorn <id>`. The upkeep yaks point at sections of the `yaks-upkeep` skill (review, reflection, housekeeping): load it and follow the section. A recurring yak regrows by itself next round.
+   - **Round work** is a recurring yak (upkeep, feedback collection), a chore, or a small answered ask: do it now.
+   - **Build work** is a feature, or an answered ask that rewrites several skill files or `AGENTS.md` and needs a branch and a gate: not a tick's job. Leave it awaiting, and say in the report that it needs a working session and what blocks it. Don't pick it up and leave it half done.
 3. **Do the upkeep that shouldn't wait for a weekly clock**, whether or not its yak woke, so one tick leaves the knowledge in shape:
    - `yaks session list --unreviewed` lists notes: run the review ("Reviewing session notes" in `yaks-upkeep`), a batch of eight at a time, at most three batches a tick. If the review yak is also awaiting you, that is the same work: do it once and shear the yak with the account.
    - `yaks check` has findings an agent may act on: run the housekeeping pass, once.
@@ -22,5 +24,6 @@ One command from the person, one round. `yaks tick` reopens what is due and says
 
 - Never answer a yak awaiting a human, and never snooze, slaughter or reparent what you didn't create.
 - A yak whose description is unclear or asks for a judgement that is the person's: `yaks ask` it and move on; don't guess.
-- Don't write a session note here. The session that talks with the person writes one at its end (`yaks-session`).
+- **Name yourself with `YAKS_ACTOR=<name>` on every command, from the first.** In the person's own checkout, don't run `yaks whoami --set`: it writes `yaks.actor` into that checkout's git config, where it stays after you leave and stamps the person's own writes with your name (it did, twice). Where `whoami --set` is refused (a sandbox), `YAKS_ACTOR` is the only way; an unnamed write carries the harness's name.
+- **A round the person started is a working session: end it with the session note** (`yaks-session`), unless another thread already writes one for this work (a delegated worker writes none). The yak accounts carry the detail; the note grades the turns and records what to do differently.
 - A tick is bounded work. When a batch limit stops you, say so in the report; the next tick continues.
