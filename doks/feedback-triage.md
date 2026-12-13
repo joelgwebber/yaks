@@ -25,6 +25,7 @@ Write a row with `yaks dok row set 'doks/feedback-triage.md#<entry>' --set outco
 | cowpaths/joel#2026-11-16: the schema 9 move left `.yaks/.activity/` behind, and `check` asks for a `git mv` that cannot work | new | [yaks-8a49](/yaks/yaks/8a/yaks-8a49.md) | 2026-11-18 |  |
 | cowpaths/joel#2026-11-18: a recurring yak regrows right after it is sheared, so "shear it and it waits for the next one" does not hold | linked | [yaks-837d](/yaks/yaks/83/yaks-837d.md) | 2026-11-25 | Update 2026-11-24: no recurrence once shorn with due: tomorrow; rule and skill still disagree |
 | cowpaths/joel#2026-11-24: the skills don't say when a yak whose code is in a PR is done, or to record the PR in `prs:` | new | [yaks-6a2c](/yaks/yaks/6a/yaks-6a2c.md) | 2026-11-25 |  |
+| cowpaths/joel#2026-12-04: a session note written long after the session finds nothing to save, and `yaks note` is a natural guess | new | [yaks-af9b](/yaks/yaks/af/yaks-af9b.md) | 2026-12-13 |  |
 | fullstorydev/surveyor#2026-11-24: `--as` is documented as a global flag but refused | new | [yaks-b2e9](/yaks/yaks/b2/yaks-b2e9.md) | 2026-11-25 |  |
 | fullstorydev/surveyor#2026-11-24: `YAKS_DIR` at the wrong directory gives a misleading schema refusal | new | [yaks-dc7c](/yaks/yaks/dc/yaks-dc7c.md) | 2026-11-25 |  |
 | fullstorydev/surveyor#2026-11-24: commits that reach origin in the background look like someone else's push | new | [yaks-e0cd](/yaks/yaks/e0/yaks-e0cd.md) | 2026-11-25 | the skill says nothing syncs on its own; yaks tui does |
