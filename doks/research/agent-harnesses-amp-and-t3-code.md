@@ -14,6 +14,7 @@ sources:
 - /sources/2026/11/2026-11-05-0272f64e-proton-engineering-manifesto-page-2-of-3.md
 - /sources/2026/11/2026-11-05-c1c81752-proton-engineering-manifesto-page-3-of-3.md
 - /sources/2026/11/2026-11-05-c2c88d91-404-media-manifestos-fear-and-loser-thinking.md
+description: 'A first read of the Amp and T3 Code agent harnesses and two essays on working with agents, against what yaks has: read when comparing yaks with agent harnesses.'
 ---
 
 # Agent harnesses: Amp, T3 Code, and two views of how people work with agents
