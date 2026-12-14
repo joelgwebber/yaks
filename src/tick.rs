@@ -6,11 +6,13 @@
 //! Everything here after it is read-only and pure over the loaded yaks, so the
 //! digest is testable with a fixed clock ([`build`]).
 
+use crate::doks::Dok;
 use crate::model::{Status, Task};
 use crate::zone::Zone;
-use crate::{json, recur, sheds, store};
+use crate::{json, recur, sessions, sheds, store};
 use chrono::{DateTime, Duration, Utc};
 use serde_json::{Value, json};
+use std::collections::BTreeMap;
 
 /// How far ahead "due soon" looks unless `--within` says otherwise.
 pub const DEFAULT_WITHIN: &str = "3d";
@@ -23,6 +25,90 @@ pub struct Stale {
     pub title: String,
     /// The holder's newest write (an ISO timestamp).
     pub last: String,
+}
+
+/// How far back [`knowledge`] looks for yak notes with no session note.
+pub const NOTE_WINDOW_DAYS: i64 = 7;
+/// Fewer notes than this from one actor is not a session worth a note.
+pub const MIN_NOTES: usize = 3;
+
+/// An actor whose recent yak notes no session note of theirs follows.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Unnoted {
+    pub actor: String,
+    /// Yak notes since their newest session note (or in the window, with none).
+    pub notes: usize,
+    /// The newest of them (an ISO timestamp).
+    pub last: String,
+}
+
+/// What a tick says about the farm's knowledge loop: session notes nobody
+/// has reviewed, and actors who worked without writing one.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Knowledge {
+    /// Agents' session notes with no `promoted:` yet (`session list --unreviewed`).
+    pub unreviewed: usize,
+    pub unnoted: Vec<Unnoted>,
+}
+
+/// The knowledge lines for `all` (every yak) and the farm's session notes, as
+/// of `now`. An actor is *unnoted* when, in the last [`NOTE_WINDOW_DAYS`],
+/// they wrote at least [`MIN_NOTES`] yak notes (moves aside) after their
+/// newest session note's `written:` time, or have no session note at all.
+/// Actors are names, not people: this reports; the session's own agent writes
+/// the note, since it needs the session's context. Pure.
+pub fn knowledge(all: &[Task], session_notes: &[Dok], now: DateTime<Utc>) -> Knowledge {
+    let unreviewed = session_notes
+        .iter()
+        .filter(|d| sessions::is_unreviewed(d))
+        .count();
+    let mut newest: BTreeMap<String, DateTime<Utc>> = BTreeMap::new();
+    for d in session_notes.iter().filter(|d| sessions::is_note(d)) {
+        let Some(actor) = d.str_field("actor") else {
+            continue;
+        };
+        let written = d
+            .str_field(sessions::WRITTEN)
+            .or_else(|| d.str_field(sessions::WRITTEN_LEGACY))
+            .and_then(|w| crate::times::parse_ts(&w));
+        if let Some(w) = written {
+            let e = newest.entry(actor).or_insert(w);
+            if w > *e {
+                *e = w;
+            }
+        }
+    }
+    let since = now - Duration::days(NOTE_WINDOW_DAYS);
+    let mut per: BTreeMap<String, (usize, DateTime<Utc>, String)> = BTreeMap::new();
+    for t in all {
+        for n in store::parse_notes(&t.body) {
+            if n.kind() == Some("move") {
+                continue;
+            }
+            let (Some(actor), Some(ts)) = (n.actor.clone(), crate::times::parse_ts(&n.ts)) else {
+                continue;
+            };
+            if ts < since || newest.get(&actor).is_some_and(|w| ts <= *w) {
+                continue;
+            }
+            let e = per.entry(actor).or_insert((0, ts, n.ts.clone()));
+            e.0 += 1;
+            if ts > e.1 {
+                e.1 = ts;
+                e.2 = n.ts.clone();
+            }
+        }
+    }
+    let mut unnoted: Vec<Unnoted> = per
+        .into_iter()
+        .filter(|(_, (n, _, _))| *n >= MIN_NOTES)
+        .map(|(actor, (notes, _, last))| Unnoted { actor, notes, last })
+        .collect();
+    unnoted.sort_by(|a, b| b.notes.cmp(&a.notes).then_with(|| a.actor.cmp(&b.actor)));
+    Knowledge {
+        unreviewed,
+        unnoted,
+    }
 }
 
 /// What a tick found, after the regrow step.
@@ -45,6 +131,9 @@ pub struct Digest {
     pub stale: Vec<Stale>,
     /// How many findings `yaks check` has; `None` when it could not run.
     pub findings: Option<usize>,
+    /// Session notes to review and work with no session note; `None` when the
+    /// farm's session notes could not be read.
+    pub knowledge: Option<Knowledge>,
 }
 
 impl Digest {
@@ -58,6 +147,10 @@ impl Digest {
             && self.awaiting_agent.is_empty()
             && self.stale.is_empty()
             && self.findings.unwrap_or(0) == 0
+            && self
+                .knowledge
+                .as_ref()
+                .is_none_or(|k| k.unreviewed == 0 && k.unnoted.is_empty())
     }
 }
 
@@ -68,6 +161,7 @@ pub fn build(
     inbox: Vec<Task>,
     regrow: recur::Report,
     findings: Option<usize>,
+    knowledge: Option<Knowledge>,
     now: DateTime<Utc>,
     zone: Zone,
     within: Duration,
@@ -128,6 +222,7 @@ pub fn build(
             .collect(),
         stale,
         findings,
+        knowledge,
     }
 }
 
@@ -167,6 +262,20 @@ pub fn render(d: &Digest, row: impl Fn(&Task) -> String) -> String {
         count(d.stale.len(), "stale claim", "stale claims"),
         d.findings
             .and_then(|n| count(n, "check finding", "check findings")),
+        d.knowledge.as_ref().and_then(|k| {
+            count(
+                k.unreviewed,
+                "unreviewed session note",
+                "unreviewed session notes",
+            )
+        }),
+        d.knowledge.as_ref().and_then(|k| {
+            count(
+                k.unnoted.len(),
+                "actor with no session note",
+                "actors with no session note",
+            )
+        }),
     ]
     .into_iter()
     .flatten()
@@ -253,6 +362,29 @@ pub fn render(d: &Digest, row: impl Fn(&Task) -> String) -> String {
             })
             .collect(),
     );
+    if let Some(k) = &d.knowledge {
+        if k.unreviewed > 0 {
+            out.push_str(&format!(
+                "\n{} session note(s) to review: `yaks session list --unreviewed`.\n",
+                k.unreviewed
+            ));
+        }
+        section(
+            &mut out,
+            "Yak notes with no session note after them (the `yaks-session` skill):",
+            k.unnoted
+                .iter()
+                .map(|u| {
+                    format!(
+                        "  {}  {} notes, last wrote {}",
+                        u.actor,
+                        u.notes,
+                        sheds::ago(&u.last, d.now)
+                    )
+                })
+                .collect(),
+        );
+    }
     if let Some(n) = d.findings.filter(|n| *n > 0) {
         out.push_str(&format!("\n{n} finding(s): run `yaks check`.\n"));
     }
@@ -300,6 +432,20 @@ pub fn to_json(d: &Digest) -> Value {
             ),
         );
         m.insert("findings".into(), json!(d.findings));
+        m.insert(
+            "unreviewed".into(),
+            json!(d.knowledge.as_ref().map(|k| k.unreviewed)),
+        );
+        m.insert(
+            "unnoted".into(),
+            Value::Array(
+                d.knowledge
+                    .iter()
+                    .flat_map(|k| k.unnoted.iter())
+                    .map(|u| json!({"actor": u.actor, "notes": u.notes, "last": u.last}))
+                    .collect(),
+            ),
+        );
         m.insert("quiet".into(), json!(d.quiet()));
     }
     v
@@ -343,6 +489,7 @@ mod tests {
             tasks,
             inbox,
             recur::Report::default(),
+            None,
             None,
             now(),
             Zone::Fixed(chrono::FixedOffset::east_opt(0).unwrap()),
@@ -420,6 +567,7 @@ mod tests {
             vec![],
             recur::Report::default(),
             None,
+            None,
             Utc.with_ymd_and_hms(2026, 11, 4, 2, 0, 0).unwrap(),
             Zone::default(),
             Duration::days(3),
@@ -459,6 +607,110 @@ mod tests {
         );
         assert!(text.contains("2 finding(s): run `yaks check`"), "{text}");
         assert!(!d.quiet());
+    }
+
+    fn session(actor: &str, written: &str, promoted: bool) -> Dok {
+        let promoted = if promoted {
+            "promoted: 2026-11-04\n"
+        } else {
+            ""
+        };
+        Dok::parse(
+            "sessions/2026/11/n.md",
+            &format!(
+                "---\ntype: session-review\nsource: session-note\nactor: {actor}\nwritten: {written}\n{promoted}---\n\nbody\n"
+            ),
+        )
+    }
+
+    fn noted(rows: &[(&str, &str, &str)]) -> Task {
+        let mut t = yak("a-0001", Status::Hairy, None);
+        for &(actor, ts, kind) in rows {
+            let meta: &[(&str, &str)] = if kind.is_empty() {
+                &[]
+            } else {
+                &[("kind", kind)]
+            };
+            t.body = store::append_note_meta(&t.body, ts, Some(actor), meta, "did a thing");
+        }
+        t
+    }
+
+    #[test]
+    fn unreviewed_session_notes_are_counted() {
+        let notes = [
+            session("a", "2026-11-01T00:00:00Z", false),
+            session("a", "2026-11-02T00:00:00Z", true),
+        ];
+        assert_eq!(knowledge(&[], &notes, now()).unreviewed, 1);
+    }
+
+    #[test]
+    fn an_actor_with_notes_after_their_last_session_note_is_unnoted() {
+        let t = noted(&[
+            // worker-1 wrote a session note at noon on the 2nd: two notes after it.
+            ("worker-1", "2026-11-01T00:00:00Z", ""),
+            ("worker-1", "2026-11-03T00:00:00Z", ""),
+            ("worker-1", "2026-11-04T01:00:00Z", ""),
+            // worker-2 never wrote one.
+            ("worker-2", "2026-11-02T00:00:00Z", ""),
+            ("worker-2", "2026-11-03T00:00:00Z", ""),
+            ("worker-2", "2026-11-04T00:00:00Z", "change"),
+            ("worker-2", "2026-11-04T02:00:00Z", ""),
+            // Moves are mechanical: not work to write up.
+            ("worker-3", "2026-11-03T00:00:00Z", "move"),
+            ("worker-3", "2026-11-03T01:00:00Z", "move"),
+            ("worker-3", "2026-11-03T02:00:00Z", "move"),
+            // Older than the window.
+            ("worker-4", "2026-10-01T00:00:00Z", ""),
+            ("worker-4", "2026-10-02T00:00:00Z", ""),
+            ("worker-4", "2026-10-03T00:00:00Z", ""),
+        ]);
+        let notes = [session("worker-1", "2026-11-02T12:00:00Z", true)];
+        let k = knowledge(&[t], &notes, now());
+        assert_eq!(
+            k.unnoted,
+            [Unnoted {
+                actor: "worker-2".into(),
+                notes: 4,
+                last: "2026-11-04T02:00:00Z".into()
+            }]
+        );
+    }
+
+    #[test]
+    fn a_session_note_after_the_work_clears_the_actor() {
+        let t = noted(&[
+            ("worker-1", "2026-11-03T00:00:00Z", ""),
+            ("worker-1", "2026-11-03T01:00:00Z", ""),
+            ("worker-1", "2026-11-03T02:00:00Z", ""),
+        ]);
+        let notes = [session("worker-1", "2026-11-03T03:00:00Z", true)];
+        assert!(knowledge(&[t], &notes, now()).unnoted.is_empty());
+    }
+
+    #[test]
+    fn the_report_says_unreviewed_notes_and_unnoted_actors() {
+        let mut d = digest(&[], vec![]);
+        d.knowledge = Some(Knowledge {
+            unreviewed: 2,
+            unnoted: vec![Unnoted {
+                actor: "worker-2".into(),
+                notes: 4,
+                last: "2026-11-04T02:00:00Z".into(),
+            }],
+        });
+        let text = render(&d, |t| t.id.clone());
+        assert!(
+            text.starts_with("tick: 2 unreviewed session notes, 1 actor with no session note.\n"),
+            "{text}"
+        );
+        assert!(text.contains("2 session note(s) to review"), "{text}");
+        assert!(text.contains("worker-2  4 notes"), "{text}");
+        assert!(!d.quiet());
+        let v = to_json(&d);
+        assert_eq!(v["unreviewed"], 2);
+        assert_eq!(v["unnoted"][0]["actor"], "worker-2");
     }
 
     #[test]
