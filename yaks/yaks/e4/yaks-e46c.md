@@ -102,3 +102,15 @@ First real round, read from the Tick thread (2026-12-13, Joel's laptop; it ran `
 - The branch (`skills-tick-session`) exists only in this thread's clone on j15r, so Joel's checkout has only the installed copies, and the three answered proposals that build on it were blocked on it. It needs landing or pushing.
 - A project's own `.agents/skills` shadows the user-level install: the thread ran the new `yaks-tick` beside the old `yaks-upkeep` from `main`. This resolves when the branch lands.
 - The farm and AGENTS.md disagree: the tick synced (26 commits pushed) while `AGENTS.md` still says publishing is the human's call.
+
+#### 2026-12-14T00:18:13Z
+
+*memory-1*
+
+Landed on `main` (856e2bd7 and 3e0c0e80, a rebase-merge of PR #1), with the release that follows.
+
+**Evidence**
+- CI on the PR, run 49183728663: `cargo fmt --check`, the clippy architecture lint and `cargo test --workspace --locked` all passed (including the skills guard and `init_modes` lists that now name nine skills).
+- Joel built and installed it on his laptop and ran `/yaks-tick` in a real thread. [Read that round](/yaks/yaks/e4/yaks-e46c.md#2026-12-13t234446z): it worked six yaks, drained the review backlog, found [yaks-6dbd](/yaks/yaks/6d/yaks-6dbd.md), and judged build work correctly. Its three flaws are fixed in the second commit.
+
+**Not done here** (stays with the epic [yaks-5f7e](/yaks/yaks/5f/yaks-5f7e.md)): the tick report's own backlog lines ([yaks-3b46](/yaks/yaks/3b/yaks-3b46.md)), the signal and bounds rule ([yaks-741f](/yaks/yaks/74/yaks-741f.md)), and the `AGENTS.md` line on syncing.
