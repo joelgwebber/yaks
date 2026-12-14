@@ -25,6 +25,9 @@ shipped ones from here.
     notes into doks, reflecting across them into a lessons dok, a
     housekeeping pass over `yaks check`, and a verify pass that checks flagged
     doks against the code and rewrites what drifted.
+  - `yaks-reference` is the lookup for exact syntax the `yaks` skill leaves out
+    (filters, note metadata, task format and due dates, the full link grammar),
+    loaded on demand so the skill every session reads stays short.
   - `yaks-tick` and `yaks-session` are the two entry points a person names (a
     harness shows each skill as a slash command): run a round (`yaks tick`,
     then work what woke, including review and tidy), and write the session

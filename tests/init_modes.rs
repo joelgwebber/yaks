@@ -367,6 +367,7 @@ fn init_installs_every_bundled_skill_unless_told_not_to() {
         "yaks-upkeep",
         "yaks-tick",
         "yaks-session",
+        "yaks-reference",
     ] {
         assert!(
             r.join(".agents/skills").join(n).join("SKILL.md").is_file(),
