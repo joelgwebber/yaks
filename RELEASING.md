@@ -28,7 +28,7 @@ between `<!-- yaks:changes -->` and `<!-- /yaks:changes -->` (`--dry-run` prints
 it). Replace the placeholder with what matters in this release, with a
 screenshot pinned as `@<sha>`. Rerunning it after a change line is corrected
 rewrites only the block; `yaks check` lists a release dok whose block is out of
-date. Publishing the farm (`yaks sync`) is the human's call.
+date. Any actor may publish the farm (`yaks sync`), often.
 
 ### Before tagging: try the build locally
 
