@@ -113,3 +113,9 @@ What not to do: turn review into a gate on every yak. The manifesto says low-sta
 - Only the manifesto page was read. Its linked resources (swyx's talk, Tejas Kumar's post, Ghostty's AI policy, "Why Software Factories Fail") were not fetched.
 - Note counts come from a throwaway script over `*/yaks/*.md`, splitting at note headings and skipping `moved:` notes. "Human" means the actor `Joel Webber`; agents that wrote under that name (finding 2) would be counted as Joel. Older notes without an actor (about 230) are counted as neither.
 - Session-note verdicts were counted from the notes' `## Turns` lists, November 2026 only.
+
+#### 2026-12-14T18:24:16Z
+
+*delta-agent*
+
+Verify pass, 2026-12-14 (delta-agent, yaks-tick): not rewritten, `verified:` not set. Both `code-moved` findings are citations pinned at `57c1d281` (`src/actor.rs`, `src/brief.rs`) in a research dok's account of the code as read on 2026-11-21: a snapshot by intent. Today's attribution behaviour is tracked in [yaks-2c1c](/yaks/yaks/2c/yaks-2c1c.md); the finding stops with [yaks-78a2](/yaks/yaks/78/yaks-78a2.md).
