@@ -53,3 +53,9 @@ moved: hairy -> shaving
 *memory-1*
 
 Half one: the skill split is PR #5 (branch `always-loaded`; CI green on rerun after one unrelated flake, filed). The `yaks` skill goes from 44.5 KB to 34.9 KB; the lookup material (filters, note metadata, task format and due dates, the full link grammar) is the new tenth skill `yaks-reference`, loaded on demand. Short of the 30 KB lean: the rest is the workflow, hard rules, note-writing rules and the command map the proposal keeps in the core. Half two: trim `AGENTS.md` (20.5 KB) by moving the layout and deep build notes into a design dok.
+
+#### 2026-12-14T02:47:59Z
+
+*memory-1*
+
+PRs #5 (split yaks skill, new yaks-reference) and #6 (AGENTS.md trim) are CI-green and waiting for Joel's OK to merge; shear after they land.
