@@ -654,6 +654,15 @@ enum Command {
         /// Only entries attributed to this actor (matches the `[actor]` stamp).
         #[arg(long)]
         by: Option<String>,
+        /// Only notes of this kind (the note's `kind:` metadata: `move`,
+        /// `change`, `landed`, `ask`, `answer`, `pickup`, ...); `plain` is a
+        /// note with none. Repeatable; ORs.
+        #[arg(long)]
+        kind: Vec<String>,
+        /// Only notes whose text contains this text, ignoring case and
+        /// accents. Repeatable; ORs.
+        #[arg(long)]
+        grep: Vec<String>,
         /// Machine output (JSON).
         #[arg(long, help_heading = OUTPUT)]
         json: bool,
@@ -3166,9 +3175,17 @@ fn main() -> Result<()> {
             filter,
             since,
             by,
+            kind,
+            grep,
             json,
         } => {
-            let entries = farm.log(build_spec(filter)?, since.as_deref(), by.as_deref())?;
+            let entries = farm.log(
+                build_spec(filter)?,
+                since.as_deref(),
+                by.as_deref(),
+                &kind,
+                &grep,
+            )?;
             render_log(&entries, json)?;
         }
         Command::Show { id, json } => {

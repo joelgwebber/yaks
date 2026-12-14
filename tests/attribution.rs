@@ -225,6 +225,60 @@ fn shave_then_shorn_leave_two_attributed_entries_and_log_lists_them() {
 }
 
 #[test]
+fn log_filters_notes_by_kind_and_text() {
+    let f = Farm::new("logfilter");
+    let id = f.create("filtered");
+    f.run(&[], &["shave", &id, "--as", "alice"]);
+    f.run(
+        &[],
+        &[
+            "update",
+            &id,
+            "--note",
+            "Decision: keep the flag",
+            "--as",
+            "alice",
+        ],
+    );
+    f.run(
+        &[],
+        &["update", &id, "--note", "just progress", "--as", "alice"],
+    );
+
+    // `plain` is a note with no kind: the move drops out.
+    let plain = f.run(&[], &["log", "--kind", "plain"]);
+    assert!(plain.contains("Decision: keep the flag"), "{plain}");
+    assert!(plain.contains("just progress"), "{plain}");
+    assert!(!plain.contains("moved:"), "{plain}");
+
+    // A kind by name.
+    let moves = f.run(&[], &["log", "--kind", "move"]);
+    assert!(moves.contains("moved: hairy -> shaving"), "{moves}");
+    assert!(!moves.contains("just progress"), "{moves}");
+
+    // Kinds OR.
+    let both = f.run(&[], &["log", "--kind", "move", "--kind", "plain"]);
+    assert!(
+        both.contains("moved:") && both.contains("just progress"),
+        "{both}"
+    );
+
+    // Text ignores case; a second `--grep` ORs.
+    let decisions = f.run(&[], &["log", "--grep", "DECISION:"]);
+    assert!(decisions.contains("keep the flag"), "{decisions}");
+    assert!(!decisions.contains("just progress"), "{decisions}");
+    let either = f.run(&[], &["log", "--grep", "decision", "--grep", "progress"]);
+    assert!(
+        either.contains("keep the flag") && either.contains("just progress"),
+        "{either}"
+    );
+
+    // Different flags AND: no move says "progress".
+    let none = f.run(&[], &["log", "--kind", "move", "--grep", "progress"]);
+    assert!(none.contains("No notes found."), "{none}");
+}
+
+#[test]
 fn slaughter_family_attributes_every_yak_moved() {
     let f = Farm::new("family");
     let p = f.create("p");

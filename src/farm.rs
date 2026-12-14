@@ -765,6 +765,20 @@ pub struct LogEntry {
     pub meta: Vec<(String, String)>,
 }
 
+/// `text` folded for matching: case and accents ignored, as `--search` does.
+fn fold_text(text: &str) -> String {
+    crate::matcher::normalize(text).text().to_string()
+}
+
+/// Whether a note's `kind` (`None` for a plain note) is one of `wanted`;
+/// `plain` names the note with no kind.
+fn kind_is_one_of(kind: Option<&str>, wanted: &[String]) -> bool {
+    wanted.iter().any(|w| match kind {
+        Some(k) => k.eq_ignore_ascii_case(w),
+        None => w.eq_ignore_ascii_case("plain"),
+    })
+}
+
 /// One integrity problem found by [`Farm::doctor`]. Read-only: doctor never
 /// mutates the farm, it only reports.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -1393,13 +1407,19 @@ impl Farm {
     /// Notes live in each task body, and so do state transitions (a note whose
     /// text is `moved: <from> -> <to>`, written by `store::move_task`), so this
     /// is the activity log. Yaks moved by a binary that predates transition
-    /// entries have no such entry.
+    /// entries have no such entry. `kinds` keeps only notes whose `kind:`
+    /// metadata is one of them (`plain` names a note with none); `grep` keeps
+    /// only notes whose text contains one of its texts, ignoring case and
+    /// accents. An empty list keeps everything.
     pub fn log(
         &self,
         spec: FilterSpec,
         since: Option<&str>,
         by: Option<&str>,
+        kinds: &[String],
+        grep: &[String],
     ) -> Result<Vec<LogEntry>> {
+        let grep: Vec<String> = grep.iter().map(|g| fold_text(g)).collect();
         let cutoff = match since {
             Some(s) => Some(store::parse_since(s, Utc::now())?),
             None => None,
@@ -1418,6 +1438,15 @@ impl Farm {
                 }
                 if let Some(who) = by {
                     if note.actor.as_deref() != Some(who) {
+                        continue;
+                    }
+                }
+                if !kinds.is_empty() && !kind_is_one_of(note.kind(), kinds) {
+                    continue;
+                }
+                if !grep.is_empty() {
+                    let text = fold_text(&note.text);
+                    if !grep.iter().any(|g| text.contains(g.as_str())) {
                         continue;
                     }
                 }
