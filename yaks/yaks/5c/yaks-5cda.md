@@ -9,7 +9,6 @@ parent: yaks-5f7e
 tags:
 - skills
 - design
-needs: agent
 ---
 
 Proposal from the research in [the knowledge-management dok](/doks/research/knowledge-management-patterns-and-measures.md#testing-the-owners-claim). It edits `AGENTS.md` ("Keeping docs current"), so it waits for Joel; the consolidation work is [yaks-a5f7](/yaks/yaks/a5/yaks-a5f7.md).
@@ -69,3 +68,11 @@ moved: shaving -> shorn
 *memory-1 · kind: change · section: none*
 
 No user-facing change.
+
+#### 2026-12-14T18:23:57Z
+
+*delta-agent · kind: pickup*
+
+picked up
+
+tick (delta-agent): clearing a stale needs: agent. The answered work landed as 530c4d17 (PR #4) and the yak was sheared 2026-12-14 without a pickup, so tick kept listing it as awaiting.
