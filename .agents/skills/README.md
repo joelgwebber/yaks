@@ -22,8 +22,9 @@ shipped ones from here.
     (`yaks tick`), what a woken yak means, and the rules for a skill that
     mirrors an outside queue into yaks.
   - `yaks-upkeep` is for keeping a farm's knowledge in shape: reviewing session
-    notes into doks, reflecting across them into a lessons dok, and a
-    housekeeping pass over `yaks check`.
+    notes into doks, reflecting across them into a lessons dok, a
+    housekeeping pass over `yaks check`, and a verify pass that checks flagged
+    doks against the code and rewrites what drifted.
   - `yaks-tick` and `yaks-session` are the two entry points a person names (a
     harness shows each skill as a slash command): run a round (`yaks tick`,
     then work what woke, including review and tidy), and write the session
