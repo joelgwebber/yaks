@@ -45,3 +45,9 @@ I like (A) as well -- I do think there should be an affordance for running relat
 *memory-1 · kind: move · from: hairy · to: shaving · thread: ksQQobtw8z0aRtm7OxvMZr8p4JLOAE33iJIBxBCg_8DSgeNASrgoPHtnOl5O*
 
 moved: hairy -> shaving
+
+#### 2026-12-14T01:39:19Z
+
+*memory-1*
+
+Built as skill text on branch `tick-bounds` (PR #3, CI green): review at most eight notes and verify at most three doks per tick; reflection due on three new session notes or any partial/failed turn, else 'reflection: not due'; a pass's window is since its own last round; a manual tick (including 'now's a good time to reflect') raises the bounds threefold and runs a named pass regardless of signal. The weekly reflection yak stays as a floor and is sheared 'not due' with counts. Not code: the `tick` command's own report lines are still open under [yaks-3b46](/yaks/yaks/3b/yaks-3b46.md) and [yaks-2c45](/yaks/yaks/2c/yaks-2c45.md).
