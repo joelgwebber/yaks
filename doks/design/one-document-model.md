@@ -208,3 +208,9 @@ Existing yaks to pull in (triage, 2026-11-27): [yaks-0f3a](/yaks/yaks/0f/yaks-0f
 ## Related design doks
 
 [knowledge-store](/doks/design/knowledge-store.md) (the pieces and rules this keeps), [farm-layout-and-links](/doks/design/farm-layout-and-links.md) (stored path links, decision 6 on sharding, the resolver seam), [note-format](/doks/design/note-format.md), [files-directories-archives](/doks/design/files-directories-archives.md) (a subject's name is its link destination), [tui-model](/doks/design/tui-model.md), [tui-keys](/doks/design/tui-keys.md).
+
+#### 2026-12-14T01:16:47Z
+
+*memory-1*
+
+Verify pass, 2026-12-14 (memory-1, [yaks-83e6](/yaks/yaks/83/yaks-83e6.md)): not rewritten, `verified:` not set. The five pinned citations flagged by `yaks check` are the code inventory taken on 2026-11-26 (a read-only scout, before this design shipped as schemas 11 and 12): each is pinned at `7c1452bd` on purpose, and the commits since are the work the dok designs. Bringing the inventory up to date would erase the before-state the decisions are measured against. The pins resolve at that commit; claims about today's code were not re-checked. Whether the dok's status line should say what shipped is for whoever closes [yaks-7e32](/yaks/yaks/7e/yaks-7e32.md).
