@@ -47,91 +47,25 @@ they live in the code.
 
 ## Layout
 
-A single Cargo package (the `yaks` binary). The root keeps a `[workspace]`
-table only to exclude the local `.edtui` clone.
+A single Cargo package (the `yaks` binary); the root keeps a `[workspace]` table
+only to exclude the local `.edtui` clone. The module map, with what each owns,
+is the farm dok `/doks/design/code-layout.md` (`yaks peek` it before changing
+the index, the store, git calls, the CLI or the TUI). What holds for every
+change, and is easy to miss:
 
-- `src/model.rs` — `Status`, `Task`.
-- `src/index/` — the derived per-user index over tantivy (yaks-9bcd):
-  `Index::{open, refresh, search, candidates, mentions_of, backlinks, outgoing, modified,
-  times, scan_times, status}`. It lives in the per-user cache dir (`cache.rs`), never in the
-  farm; `refresh` stat-validates each markdown file and writes the changed ones in one
-  commit, and takes modified times from an incremental `git log <last>..HEAD` (`git.rs`).
-  Text is tokenized by `matcher::tokenize` (`tokenizer.rs`); `schema::VERSION` is bumped
-  when what a document holds changes. Commands reach it only through `lookup.rs`, which
-  *narrows*: the index names the files that can match (a superset, built from the same
-  `Subject::text_fields` a scan evaluates), the command reads those and runs its own
-  evaluator, so the answer is the scan's, and any failure or `YAKS_NO_INDEX=1` is a scan
-  (`layout::load_skipping`, `query::load_docs`, `links::edges_among`). `tests/index.rs`
-  runs each command both ways. `yaks index status|rebuild|clear` is `run_index` in `main.rs`.
-  The TUI (`src/tui/indexed.rs`) uses it twice: All is ordered by `Index::times` and `/`
-  narrows through `Index::candidates` (`App::matches_query`, the one entry every view's
-  query goes through); it is built on a thread (`lookup::refreshed`,
-  `App::settle_index`), never on the UI thread.
-  **`Mechanical:` trailer:** `autocommit::MECHANICAL_TRAILER` is the one definition; a
-  command that rewrites many files without changing meaning takes
-  `let _m = autocommit::mechanical("why")` before its farm lock, and the commit it makes
-  (per-change, `commit::run_as`, `migrate`) carries `Mechanical: why` beside `Yaks-Actor`.
-  The index skips those commits when it dates a file (a rename carries the old time over).
-  A new bulk rewrite stamps itself.
-- `src/store.rs` — writing yak files (`store::write`), status moves, deps and
-  reparenting; it re-exports what was split out of it (yaks-f734), so `store::x`
-  still resolves, but new code names the owner: `src/discovery.rs` (finding the
-  farm, `farm_git`), `src/layout.rs` (path rules, listing and loading yak files,
-  ids), `src/farmconfig.rs` (`config.yaml`, init), `src/farmlock.rs` (the lock
-  and its per-change commit), `src/farmschema.rs` (schema number, refusals),
-  `src/notes.rs` (the note format), `src/times.rs` (timestamps, durations).
-  A yak's or document's attachments are `src/attachments.rs`; commit listings
-  (`git_commits`, `farm_commits`) are `src/gitrepo.rs`.
-- `src/git/` — the one place a `git` process starts (`git::command`), the
-  one registry of git facts (`git::facts`), and the one builder of farm commits
-  (`git::write`: a caller passes `Stage`s and never names the plumbing).
-- `src/main.rs` — clap CLI + command dispatch. Shared flag sets (`FilterFlags`,
-  `PathFlags`, `BodyFlags`, `NoteFlags`) are declared once with a `help_heading`;
-  `-C`, `--as`, `--json` are global on `Cli` (`--json` refused where a command has
-  no own `json` arg).
-- `src/help.rs` — the grouped `yaks --help` (`GROUPS`): a new visible command
-  goes in exactly one group (a test enforces it).
-- `src/views.rs` — named views: `View`, the built-in table (`default_views`) and the user's saved ones (`load_views`, `save_views`, `upsert`, `remove`, `find`) in `$XDG_CONFIG_HOME/yaks/<hash>/views.json`, the one store `yaks view`, `list --view` and the TUI (`src/tui/views_store.rs` keeps only the working set and the picker's list edits) share; `as_flags` prints a view as the `list` flags that make it. A new facet of a view goes in its `spec_to_json`/`spec_from_json`, once.
-- `src/farm.rs` — the core facade the CLI and TUI both call.
-- `src/tui/keymap.rs` — the TUI's command table: `Cmd` (dotted names), `Ctx` (a key's
-  surface), the static `BINDINGS`, `lookup` and `App::run_cmd`. The non-modal surfaces'
-  keys (list, detail, text/image viewers, Doks and Sheds tabs) dispatch through it, and
-  the `?` overlay (`help_content`), the `?` popup (`popup_entries`) and the bottom hint
-  (`help_hint`) are generated from it: a key change is one edit there. Modal overlays
-  are not in it. The mechanism (`Key`, `Family`, `Keymap`, the lookup, overrides, the
-  popup and reference layout, the rule checks) is `toque::keys`, shared with canon; a
-  change there is made in toque. `Keymap` is the table with the user's `keys:` overrides
-  applied (`keymap/overrides.rs`; read from `$XDG_CONFIG_HOME/yaks/config.yaml` by
-  `App::with_farm`, never by `App::new`): every read of a key goes through it.
-  It also holds the key `Family` (`App::editor_vim()` reads it; there is no other
-  copy), and the `?` popup keeps its state in `App::keys_popup`.
-- `src/tui/history.rs` — the TUI's one history of locations (`o`/`i`): `Location`,
-  `History`, `App::jump` (wrap a jump in it and it pushes the place left),
-  `history_back`/`history_forward` and `restore`. A new kind of jump goes through
-  `App::jump`; nothing else keeps a back stack.
-- `src/tui.rs` (+ `src/tui/`) — the interactive TUI. `tui.rs` is a thin root (the
-  `App` struct, the `Focus`/`Overlay`/`PickAction`/`ConfirmAction` enums, the
-  `DocPane` (the text or image viewer open in the right pane: `App.doc`, not an
-  `Overlay`, so the global keys work with a dok open), the
-  constructors, and shared form helpers/consts); behavior lives in focused
-  submodules (split out under yaks-b1cc): `render` (all `render_*` + shared render
-  helpers), `editor` (edtui glue), `drawer`/`create`/`fuzzy` (overlay forms +
-  pickers), `viewmodel`/`detail_nav`/`actions`/`handlers` (the `impl App` split by
-  concern, each an `impl App` block using `use super::*`), and `runtime`
-  (`run`/event loop/terminal setup) — alongside the existing
-  `detail`/`tree`/`content`/`markdown`/`views_store`/`cache` models +
-  persistence. `src/tui/headless.rs` is a thin adapter implementing
-  `toque::HeadlessApp` for `App`; `src/tui/docshots.rs` renders doc SVGs. The
-  whole-frame integration tests + their insta snapshots are central in
-  `src/tui/tests.rs` + `src/tui/snapshots/`; shared test helpers live in
-  `src/tui/test_support.rs`.
-- `toque` — library to drive any ratatui app headlessly (inject keys, capture
-  LLM-/test-legible plain-text snapshots, and render frames to SVG for visual
-  inspection). Extracted from yaks; now lives at
-  <https://github.com/joelgwebber/toque> and is a git dependency (fix it
-  there, then `cargo update -p toque`). The farm dok
-  `/doks/research/tui-style-eval.md` archives the now-retired text
-  style-encoding research.
+- **The index is derived.** `src/index/` is a per-user cache read only through
+  `lookup.rs`, which *narrows* and lets the command's own evaluator decide, so a
+  failure or `YAKS_NO_INDEX=1` is a scan. A new bulk rewrite stamps itself with
+  `autocommit::mechanical("why")` (the `Mechanical:` trailer).
+- **Git starts in one place:** `src/git/` (`git::command`, `git::farm_command`,
+  the commit builder). Writing and reading yak files goes through `store.rs` and
+  the modules it re-exports; new code names the owner (`layout`, `farmlock`,
+  `farmschema`, `notes`, `discovery`).
+- **Keys are one table:** `src/tui/keymap.rs` (`BINDINGS`) generates the `?`
+  overlay, the `?` popup and the bottom hint. A new jump goes through
+  `App::jump`; the TUI re-reads the farm only through `App::apply`.
+- **`toque`** (headless driving of any ratatui app, with SVG frames) lives at
+  <https://github.com/joelgwebber/toque>; fix it there, then `cargo update -p toque`.
 
 ## Build
 
@@ -155,34 +89,11 @@ per call what the child inherits of `GIT_DIR`, `GIT_WORK_TREE` and
 `GIT_INDEX_FILE`. Any other `Command::new` is a reviewed exception marked
 `#[allow(clippy::disallowed_methods)]` with its reason.
 
-A call on the farm's own worktree, or on the plumbing that builds its commits,
-uses `git::farm_command`, which adds `-c core.fsmonitor=false` (yaks-df12): yaks
-writes a file and asks git about it at once, and with fsmonitor on git waits
-for the daemon to see the write (about 0.6 s per write on a 1500-file farm, and
-a `status` that can miss the file). A call on a user's code repository keeps
-their config. The farm helpers that use it are `changes::git`,
-`autocommit::git_in`, `git::write::git_in` and `index::git::run`.
-
-The TUI commits a write on a worker thread (yaks-768f): `farmlock::FarmLock`'s
-`Drop`, when `autocommit::set_deferred` is on (the interactive TUI only, set in
-`main.rs`; the CLI and `--headless` commit before they return), hands the lock
-file and the snapshot to a worker that runs the same `autocommit::finish` and
-then lets go. The commit is still made under the lock, so the next write, `yaks
-commit`, `yaks undo` and a sync wait for it; the change is in its file before
-the commit, so a crash loses only the commit. Two things follow for new code:
-the `Mechanical:` stamp is per thread, so `Snapshot` carries it to the worker; and
-anything that reads the farm's git state right after a write must check
-`Farm::commits_pending` (the TUI's chip does; it is read when the commit has
-landed, `App::settle_commits`) or take the lock, which is waiting for the commit.
-
-The TUI re-reads the farm only through `App::apply` (`src/tui/refresh.rs`),
-which takes a `ChangeSet` (`src/changeset.rs`) and re-reads what its `scope`
-says: a handful of yak files by id (`Farm::refresh_yaks`, no other yak and no
-doks read), else the whole farm. The watcher's paths and a writer's own set
-(`ChangeSet::yaks(root, ids)`) go the same way, so a handler that knows which
-yaks it wrote should say so instead of `apply_write` (which is "everything").
-Lock and temp files are not changes. A path that is not a yak's file is the
-whole farm, never a guess.
+Calls on the farm's own worktree use `git::farm_command` (it turns fsmonitor
+off, yaks-df12). A TUI write is committed on a worker thread that holds the farm
+lock (`farmlock::FarmLock`), so anything that reads git state right after a write
+must check `Farm::commits_pending` or take the lock. The details, and the TUI's
+`ChangeSet` re-read, are in `/doks/design/code-layout.md`.
 
 ## Architecture boundaries
 
