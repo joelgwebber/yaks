@@ -1,7 +1,7 @@
 ---
 id: yaks-3b46
 title: Review and tidy ride every tick, not a weekly clock; drain the backlog
-status: hairy
+status: shaving
 type: task
 priority: 2
 created: '2026-12-10T21:06:12Z'
@@ -32,3 +32,9 @@ Today review, reflection and tidy are three weekly recurring yaks, review reads 
 *memory-1*
 
 Partly done in the `yaks-tick` skill ([yaks-e46c](/yaks/yaks/e4/yaks-e46c.md)): the skill runs review (three batches a tick) and tidy whenever there is a backlog. Still open: the `tick` report's own unreviewed and findings lines, retiring or keeping the weekly yaks, and the per-tick bound. Branch `skills-tick-session`, commit 0c61178d.
+
+#### 2026-12-14T23:31:39Z
+
+*memory-1 · kind: move · from: hairy · to: shaving · thread: ksQQobtw8z0aRtm7OxvMZr8p4JLOAE33iJIBxBCg_8DSgeNASrgoPHtnOl5O*
+
+moved: hairy -> shaving
