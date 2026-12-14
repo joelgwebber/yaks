@@ -119,3 +119,9 @@ All 11 promoted.
 *tick-1 · kind: move · from: hairy · to: shorn · thread: ksQQfiBAk9FkSlqZkciLJID2cZLOALJkypIBxBCA0aLJyrhJPreUvVwLftHG*
 
 moved: hairy -> shorn
+
+#### 2026-12-14T18:26:14Z
+
+*delta-agent*
+
+Review in the 2026-12-14 tick (delta-agent), ahead of this yak's due day. One unreviewed note: `memory-1-2026-12-13-2345` (reading the first tick round): nothing to keep in a dok; its findings are on [yaks-e46c](/yaks/yaks/e4/yaks-e46c.md#2026-12-13t234446z) and its friction is filed (yaks-072c, yaks-d061, yaks-1cb8, yaks-b0c7). Promoted. Yak notes since 2026-12-13T20:36Z: the PR work of 2026-12-14 (PRs #1-#4 landed, #5-#7 open), Joel's SGTM on [yaks-78a2](/yaks/yaks/78/yaks-78a2.md); no `Decision:` notes, nothing to move into a dok until the open PRs land.
