@@ -16,6 +16,7 @@ One command from the person, one round. `yaks tick` reopens what is due and says
 3. **Do the upkeep that shouldn't wait for a weekly clock**, whether or not its yak woke, so one tick leaves the knowledge in shape:
    - `yaks session list --unreviewed` lists notes: run the review ("Reviewing session notes" in `yaks-upkeep`), a batch of eight at a time, at most three batches a tick. If the review yak is also awaiting you, that is the same work: do it once and shear the yak with the account.
    - `yaks check` has findings an agent may act on: run the housekeeping pass, once.
+   - `yaks check` flags doks as stale or `code-moved`: run the verify pass ("Verifying flagged doks" in `yaks-upkeep`) on at most three, oldest flag first. It rewrites prose, with each edit its own commit; list the doks you rewrote in the report so the person can sample them.
    - Reflection needs a window of new notes to say anything, so it runs when its yak woke, not on every tick.
 4. **Sync again** when you are done (`yaks sync`), so the next machine sees it.
 5. **Report in a few lines:** what you worked and where the account lives, what is waiting on the person (asks, the yaks awaiting `needs: human`), anything held or left (a backlog that three batches did not clear, findings you left alone and why).

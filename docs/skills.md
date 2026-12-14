@@ -128,7 +128,7 @@ an install (that's the `held` rule). When iterating locally, use
 | **`yaks-coordinating`** | Coordinating a shared farm across parallel agents and humans, in Delta threads or git worktrees. |
 | **`yaks-scheduling`** | Work that should come back on a schedule: running a round (`yaks tick`), recurring and due-dated yaks, and the rules for a skill that mirrors an outside queue (pull requests, tickets) into yaks. |
 | **`yaks-research`** | Research, comparison or planning yaks that should leave knowledge behind: finding what the farm knows, saving and citing sources, writing doks and typed doks, and what belongs in `docs/` instead. |
-| **`yaks-upkeep`** | Keeping a farm's knowledge in shape: reviewing session notes into doks (`yaks session promote`), reflecting across them into a lessons dok, and a housekeeping pass over `yaks check`'s findings, each brought back by a recurring yak. |
+| **`yaks-upkeep`** | Keeping a farm's knowledge in shape: reviewing session notes into doks (`yaks session promote`), reflecting across them into a lessons dok, a housekeeping pass over `yaks check`'s findings, and a verify pass that checks flagged doks against the code and rewrites what drifted, each brought back by a recurring yak or by a tick. |
 | **`yaks-tick`** | The person says "tick", "run the round" or "run the upkeep round": sync, `yaks tick`, work every yak awaiting an agent, run the review and tidy backlog, sync, report. A harness shows it as the slash command `/yaks-tick`. |
 | **`yaks-session`** | The end of a working session, or "write the session note": the one note that ties the session's yak notes together, grades its turns and records its lessons (`yaks session note`). |
 
