@@ -175,6 +175,32 @@ fn request_hands_to_agent_through_the_inbox() {
     );
 }
 
+/// Starting or finishing a yak that awaits an agent is taking it: `shave` and
+/// `shorn` clear `needs: agent` with a `picked up` note, so a finished yak is
+/// not listed as awaiting an agent (yaks-a591).
+#[test]
+fn shaving_or_shearing_a_yak_awaiting_an_agent_picks_it_up() {
+    let f = Farm::new("move-picks-up");
+    let a = f.create("A");
+    f.run("joel", &["request", &a, "--note", "do A"]);
+    assert!(f.run("tester", &["inbox", "--for", "agent"]).contains(&a));
+    f.run("agt", &["shave", &a]);
+    assert!(f.run("tester", &["inbox"]).contains("Inbox empty"));
+    let log = f.run("tester", &["log", "--json"]);
+    assert!(
+        log.contains("picked up") && log.contains("\"agt\""),
+        "{log}"
+    );
+
+    // Shorn straight from an answer, with no shave between.
+    let b = f.create("B");
+    f.run("coord", &["ask", &b, "--note", "q"]);
+    f.run("joel", &["answer", &b, "--note", "yes"]);
+    assert!(f.run("tester", &["inbox", "--for", "agent"]).contains(&b));
+    f.run("agt", &["shorn", &b]);
+    assert!(f.run("tester", &["inbox"]).contains("Inbox empty"));
+}
+
 /// `request --kind tidy` writes the kind's instruction (first line names it)
 /// under the marker, then the extra note after a blank line; neither `--kind`
 /// nor `--note` is an error.

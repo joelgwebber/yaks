@@ -1098,8 +1098,8 @@ enum Command {
     /// Pick up a yak awaiting an agent: clear `needs: agent` and note who took it.
     ///
     /// Clears `needs: agent` (answered or requested) and records who took the
-    /// work on (a `picked up` note). The only command that clears it; errors
-    /// on a yak that is not `needs: agent`.
+    /// work on (a `picked up` note). `shave` and `shorn` clear it the same way;
+    /// errors on a yak that is not `needs: agent`.
     Pickup {
         id: String,
         #[command(flatten)]
