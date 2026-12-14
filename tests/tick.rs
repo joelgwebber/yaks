@@ -119,10 +119,12 @@ fn tick_regrows_then_reports_and_a_second_tick_regrows_nothing() {
     f.run(&["ask", &asked, "--note", "which one?"]);
 
     let text = f.run(&["tick"]);
-    // The woken yak is due tomorrow but is listed once, under the inbox.
+    // The woken yak is due tomorrow but is listed once, under the inbox. The
+    // test's actor wrote three notes (the ask among them) and no session note.
     assert!(
         text.starts_with(
-            "tick: 1 regrew, 1 overdue, 1 due soon, 1 awaiting you, 1 awaiting an agent."
+            "tick: 1 regrew, 1 overdue, 1 due soon, 1 awaiting you, 1 awaiting an agent, \
+             1 actor with no session note."
         ),
         "{text}"
     );
