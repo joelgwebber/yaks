@@ -24,3 +24,9 @@ Cause of the dates, confirmed 2026-12-01 when the v0.0.43 bump shifted ~15 old d
 *memory-1*
 
 Hit again cutting v0.0.46 (memory-1, 2026-12-13, on j15r): the regenerated CHANGELOG.md moved v0.0.43's date from 2026-11-30 to 2026-12-01 and re-pinned v0.0.41's image from ad0a1e3b to 6f9137f1, neither a content change. Reverted by hand to keep only the new section, as v0.0.42 did.
+
+#### 2026-12-14T21:29:53Z
+
+*memory-1*
+
+Hit again cutting v0.0.47: changelog regen moved the v0.0.43 date (2026-11-30 -> 12-01) and the archive-browser image pin; reverted by hand.
