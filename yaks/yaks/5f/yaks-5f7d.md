@@ -1,7 +1,7 @@
 ---
 id: yaks-5f7d
 title: 'Reflection and review read beyond session notes: search yaks, doks and sources for what a lesson touches'
-status: hairy
+status: shaving
 type: task
 priority: 3
 created: '2026-12-10T14:19:11Z'
@@ -27,3 +27,9 @@ Depends on [yaks-f8f7](/yaks/yaks/f8/yaks-f8f7.md) to make the log filter a comm
 *memory-1*
 
 Placed under the knowledge-loop epic [yaks-5f7e](/yaks/yaks/5f/yaks-5f7e.md), with [yaks-f8f7](/yaks/yaks/f8/yaks-f8f7.md) (the log filter) beneath it. Joel, 2026-12-10: reflection and dreaming should look over anything potentially relevant, using yak search and connectivity tools.
+
+#### 2026-12-14T02:43:51Z
+
+*memory-1 · kind: move · from: hairy · to: shaving · child: yaks-f8f7 · thread: ksQQobtw8z0aRtm7OxvMZr8p4JLOAE33iJIBxBCg_8DSgeNASrgoPHtnOl5O*
+
+moved: hairy -> shaving
