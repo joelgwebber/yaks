@@ -243,7 +243,7 @@ there's nothing to run as a plugin.
 Install the skills straight from the binary — no clone required:
 
 ```sh
-yaks skills install                          # -> ./.agents/skills in the git repo you're in (all nine skills)
+yaks skills install                          # -> ./.agents/skills in the git repo you're in (all ten skills)
 yaks skills install --user                   # -> ~/.agents/skills (also the default outside a git repo)
 yaks skills install --dir ~/.claude/skills   # any agent's skills dir; --force to overwrite
 yaks skills status                           # current / stale / edited, same directory rules

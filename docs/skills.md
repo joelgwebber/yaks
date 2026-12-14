@@ -4,14 +4,15 @@ Skills are prose guidance that rides *on top of* the tools — the least directi
 that measurably changes an agent's behavior. yaks keeps the tools unopinionated
 and puts methodology in skills, so different working styles fit the same core.
 
-Nine skills ship, and `yaks skills install` installs all of them: `yaks` and
+Ten skills ship, and `yaks skills install` installs all of them: `yaks` and
 `yaks-tracker` for any project, `yaks-working` and `yaks-coordinating` for
 running several agents over one farm, `yaks-research` for research that
 leaves doks and sources behind, `yaks-scheduling` for recurring yaks and
 `yaks tick`, `yaks-upkeep` for reviewing session notes, reflecting on them
-and tidying the doks, and two small entry points a person can name, which a harness
-shows as slash commands: `yaks-tick` (run a round) and `yaks-session` (write the
-session note). There is no subset to choose.
+and tidying the doks, two small entry points a person can name, which a harness
+shows as slash commands (`yaks-tick` runs a round, `yaks-session` writes the
+session note), and `yaks-reference`, the exact syntax the `yaks` skill leaves out
+so it stays short. There is no subset to choose.
 
 ## Where skills install
 
@@ -130,6 +131,7 @@ an install (that's the `held` rule). When iterating locally, use
 | **`yaks-research`** | Research, comparison or planning yaks that should leave knowledge behind: finding what the farm knows, saving and citing sources, writing doks and typed doks, and what belongs in `docs/` instead. |
 | **`yaks-upkeep`** | Keeping a farm's knowledge in shape: reviewing session notes into doks (`yaks session promote`), reflecting across them into a lessons dok, a housekeeping pass over `yaks check`'s findings, and a verify pass that checks flagged doks against the code and rewrites what drifted, each brought back by a recurring yak or by a tick. |
 | **`yaks-tick`** | The person says "tick", "run the round" or "run the upkeep round": sync, `yaks tick`, work every yak awaiting an agent, run the review and tidy backlog, sync, report. A harness shows it as the slash command `/yaks-tick`. |
+| **`yaks-reference`** | The exact syntax the `yaks` skill leaves out, loaded on demand so the skill every session reads stays short: filters and `--where` queries, note metadata, the task-file format with due dates and recurring yaks, and the full link grammar (commits, directories, `yaks url`, attachments and archives, image captions and sizes). |
 | **`yaks-session`** | The end of a working session, or "write the session note": the one note that ties the session's yak notes together, grades its turns and records its lessons (`yaks session note`). |
 
 ## The design test (what is a tool vs a skill)

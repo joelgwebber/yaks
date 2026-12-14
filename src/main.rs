@@ -2646,7 +2646,7 @@ enum SkillsAction {
     ///
     /// Always the whole set (`yaks skills status` lists it): yaks,
     /// yaks-tracker, yaks-coordinating, yaks-working, yaks-research,
-    /// yaks-scheduling, yaks-upkeep, yaks-tick and yaks-session. By default
+    /// yaks-scheduling, yaks-upkeep, yaks-tick, yaks-session and yaks-reference. By default
     /// they go to ./.agents/skills in the git top-level of the current directory, so the skills travel with the
     /// project; outside a git repo, to ~/.agents/skills. Prints the destination
     /// it chose. Works without a farm.
