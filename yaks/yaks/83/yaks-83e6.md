@@ -57,3 +57,9 @@ First verify pass run by hand (memory-1, 2026-12-14), then written into the skil
 **Net words: body 791 to 926, up.** That is the opposite of the ratchet the research recommends. The causes are the table's new "what it is" column (about +50), the expanded upkeep paragraph (+27), and an open-question note (+29). A consolidation pass on this dok ([yaks-6d26](/yaks/yaks/6d/yaks-6d26.md)) should subtract.
 
 **Lessons that went into the skill text:** classify the flag first; check ground truth, not the dok; replace a copy of an owner's facts with a link; use `--old=...` since values that start with `- ` read as flags; compare word counts.
+
+#### 2026-12-14T01:34:35Z
+
+*memory-1*
+
+Landed on `main` as d8da466c (rebase-merge of PR #2); CI run 49190720034 passed fmt, the clippy lint and the suite. Not yet in a release (v0.0.46 predates it). The pass's evidence and its first by-hand run are in the notes above.
