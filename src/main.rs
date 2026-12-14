@@ -1909,8 +1909,10 @@ enum Command {
     },
     /// Commit the farm's own changes (only the farm's files) with a generated message.
     ///
-    /// Commits everything in the farm (yak files, attachments, config) and
-    /// nothing else, with a generated message such
+    /// Commits the farm's own files (yak files, attachments, doks, sessions,
+    /// sources, schemas, config) and nothing else; on a farm branch a new
+    /// file anywhere else, such as a `.env` at the root, is left untracked
+    /// and named in the output. The message is generated, such
     /// as `yaks: shorn yaks-abc1; updated yaks-def2`. Code
     /// staged or modified elsewhere is left alone (staged files stay staged). Runs a normal
     /// `git commit`, so the repo's hooks apply; never pushes. Fails in a private
@@ -4804,6 +4806,13 @@ fn main() -> Result<()> {
                             "commit: left {} other staged file(s) out of the commit: {}",
                             plan.left_staged.len(),
                             plan.left_staged.join(", ")
+                        );
+                    }
+                    if !plan.left_out.is_empty() {
+                        println!(
+                            "commit: left {} new file(s) out that are not yaks paths: {}",
+                            plan.left_out.len(),
+                            plan.left_out.join(", ")
                         );
                     }
                     let by = plan
