@@ -1,7 +1,7 @@
 ---
 id: yaks-5f7d
 title: 'Reflection and review read beyond session notes: search yaks, doks and sources for what a lesson touches'
-status: shaving
+status: shorn
 type: task
 priority: 3
 created: '2026-12-10T14:19:11Z'
@@ -45,3 +45,15 @@ Taking this with yaks-f8f7 in one change: `yaks log --kind <kind>` and `--grep <
 *memory-1*
 
 PR #7 (branch log-filter): `yaks log --kind/--grep` (yaks-f8f7) plus the yaks-upkeep review step 3 and reflection step 2 using them with `yaks find` and `yaks refs --incoming`. CI green on the first run (fmt, build, the new test log_filters_notes_by_kind_and_text). Awaiting Joel's OK to merge.
+
+#### 2026-12-14T21:23:51Z
+
+*memory-1 · kind: move · from: shaving · to: shorn · thread: ksQQobtw8z0aRtm7OxvMZr8p4JLOAE33iJIBxBCg_8DSgeNASrgoPHtnOl5O*
+
+moved: shaving -> shorn
+
+#### 2026-12-14T21:23:51Z
+
+*memory-1 · kind: change · section: changed*
+
+Review and reflection now start from the yak notes (`yaks log --kind plain`) and search outward with `yaks find` and `yaks refs --incoming`, not only from session notes.
