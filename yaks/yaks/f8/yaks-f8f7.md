@@ -1,7 +1,7 @@
 ---
 id: yaks-f8f7
 title: 'yaks log: filter by note kind or text, so a review reads Decision and shear notes only'
-status: shaving
+status: shorn
 type: feature
 priority: 4
 created: '2026-12-09T03:44:18Z'
@@ -20,3 +20,15 @@ Add `--kind <kind>` (the note's `kind:` meta: `change`, `move`, `landed`, ...; a
 *memory-1 · kind: move · from: hairy · to: shaving · thread: ksQQobtw8z0aRtm7OxvMZr8p4JLOAE33iJIBxBCg_8DSgeNASrgoPHtnOl5O*
 
 moved: hairy -> shaving
+
+#### 2026-12-14T21:23:51Z
+
+*memory-1 · kind: move · from: shaving · to: shorn · thread: ksQQobtw8z0aRtm7OxvMZr8p4JLOAE33iJIBxBCg_8DSgeNASrgoPHtnOl5O*
+
+moved: shaving -> shorn
+
+#### 2026-12-14T21:23:51Z
+
+*memory-1 · kind: change · section: added*
+
+`yaks log` takes `--kind <kind>` (a note's kind, `plain` for a note with none) and `--grep <text>`, so a review can read decisions and shear accounts without the moves and pickups.
