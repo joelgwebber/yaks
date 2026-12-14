@@ -1,7 +1,7 @@
 ---
 id: yaks-d426
 title: 'Skills: sync and rounds, so recurring agent yaks run without being asked'
-status: shaving
+status: hairy
 type: task
 priority: 3
 created: '2026-11-09T15:37:41Z'
@@ -49,3 +49,9 @@ Status (memory-1): the 'who runs a round' half and the sync wording are in the `
 *memory-1*
 
 v0.0.46 shipped the 'who runs a round' skill and the sync wording in `yaks-tick` and `yaks-scheduling`. Still open here, so back to hairy: the `AGENTS.md` line 'publishing it (`yaks sync`) is the human's call' (an instruction file, so an ask first) and `.agents/skills/land/SKILL.md` step 3 ('leave `yaks sync` to the user'). Both still contradict Joel's 2026-11-09 direction.
+
+#### 2026-12-14T00:35:24Z
+
+*memory-1 · kind: move · from: shaving · to: hairy · thread: ksQQobtw8z0aRtm7OxvMZr8p4JLOAE33iJIBxBCg_8DSgeNASrgoPHtnOl5O*
+
+moved: shaving -> hairy
