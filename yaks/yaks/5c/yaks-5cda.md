@@ -51,3 +51,9 @@ moved: hairy -> shaving
 *memory-1*
 
 Applied to `AGENTS.md` on branch `docs-home` (PR #4, CI green), option A as Joel accepted it: `docs/` is the home of a product fact; skills and the README change only when a procedure did and link to `docs/`. The per-kind mechanics are unchanged. Open: the matching trim of the `yaks` skill (the answered [yaks-113d](/yaks/yaks/11/yaks-113d.md)) and the docs restructuring in [yaks-8697](/yaks/yaks/86/yaks-8697.md).
+
+#### 2026-12-14T02:08:18Z
+
+*memory-1*
+
+Landed on `main` as 530c4d17 (PR #4, CI green).
