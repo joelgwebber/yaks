@@ -1833,8 +1833,9 @@ enum Command {
     /// purpose with `yaks source mark`), dok kinds that
     /// differ only by plural or hyphens, doks with no `description:` (the
     /// index line `yaks dok list` shows), doks citing `code:` paths with
-    /// commits since their pin or `verified:` date (or gone from the code
-    /// repo; skipped with one note when no code checkout is reachable), and
+    /// commits since their `verified:` date (or gone from the code repo; a
+    /// pinned `@<sha>` citation is a snapshot and is not checked; skipped
+    /// with one note when no code checkout is reachable), and
     /// `doctor`'s `broken-link`, `schema-mismatch`, `merge-conflict` and
     /// `dok-problem`. Exits 1 when there is any finding.
     Check {

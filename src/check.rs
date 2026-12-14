@@ -16,8 +16,10 @@
 //!   path, so no yaks command sees it until it is moved.
 //! - `code-moved` and `code-gone` (yaks-6cf2): a dok cites `code:<path>` and the
 //!   code repo has commits to that path since the dok was written, or the path
-//!   is gone. Evidence, not a verdict: an agent reads the dok against the code
-//!   and sets `verified:`. Needs a code checkout; without one the checks are
+//!   is gone. Only unpinned citations: a pin (`@<sha>`) says "as of that
+//!   commit", so it cannot have drifted from what it pins (yaks-78a2).
+//!   Evidence, not a verdict: an agent reads the dok against the code and
+//!   sets `verified:`. Needs a code checkout; without one the checks are
 //!   skipped with one note ([`Report::notes`]), which is not a finding.
 //! - `stale-release` (yaks-c708): a release dok whose generated block differs
 //!   from what `yaks release dok` would write now, over the `range:` it records.
@@ -559,16 +561,14 @@ fn code_refs(space: &Space, dok: &doks::Dok) -> Vec<CodeRef> {
     out
 }
 
-/// Commit times (unix seconds) of the commits touching `path` in `code`,
-/// all of history or just `<since>..HEAD`; `None` when git cannot say.
-fn commit_times(code: &Path, since: Option<&str>, path: &str) -> Option<Vec<i64>> {
-    let range = since.map(|s| format!("{s}..HEAD"));
+/// Commit times (unix seconds) of the commits touching `path` in `code`;
+/// `None` when git cannot say.
+fn commit_times(code: &Path, path: &str) -> Option<Vec<i64>> {
     let mut cmd = crate::git::command(crate::git::Env::NoRepoNoIndex);
     cmd.arg("--no-optional-locks")
         .arg("-C")
         .arg(code)
         .args(["log", "--format=%ct"])
-        .args(range.as_deref())
         .args(["--", path]);
     let out = cmd.output().ok()?;
     if !out.status.success() {
@@ -590,23 +590,23 @@ fn commits(n: usize) -> String {
 /// citing a path that is gone, with the information lines to print (not
 /// findings).
 ///
-/// - A pinned link (`code:<path>@<sha>`): the commits to the path in
-///   `<sha>..HEAD`, all of them, unless the dok's `verified:` is no earlier
-///   than the newest (it was re-checked after the code last moved). A pin
-///   names history, so a file since deleted is not "gone": the deleting
-///   commit is one of the commits counted. A pin this checkout does not have
-///   is skipped, with a note.
-/// - An unpinned link: the commits to the path after the dok's `verified:`
-///   (a date covers its whole day, UTC), else after the dok's last commit on
-///   the farm branch; a dok with neither is skipped. A path that is not in
-///   the code checkout is `code-gone`, whatever `verified:` says.
+/// Only unpinned links count: the commits to the path after the dok's
+/// `verified:` (a date covers its whole day, UTC), else after the dok's last
+/// commit on the farm branch; a dok with neither is skipped. A path that is
+/// not in the code checkout is `code-gone`, whatever `verified:` says. A
+/// pinned link (`code:<path>@<sha>`) is skipped: it names a commit, so it is
+/// a snapshot by intent and nothing later in the history can make it wrong.
 ///
 /// Any count above zero is reported. With no code checkout (or one with no
 /// commit) nothing is checked and one note says so, if any dok cites code.
 fn code_changes(space: &Space, all_doks: &[doks::Dok]) -> (Vec<Finding>, Vec<String>) {
     let cited: Vec<(&doks::Dok, Vec<CodeRef>)> = all_doks
         .iter()
-        .map(|d| (d, code_refs(space, d)))
+        .map(|d| {
+            let mut refs = code_refs(space, d);
+            refs.retain(|r| r.rev.is_none());
+            (d, refs)
+        })
         .filter(|(_, r)| !r.is_empty())
         .collect();
     if cited.is_empty() {
@@ -628,7 +628,6 @@ from one)",
     };
     let git = store::farm_branch(&space.farm).is_some();
     let mut out = Vec::new();
-    let mut notes = Vec::new();
     for (dok, refs) in cited {
         let verified = verified_at(dok);
         // The last second `verified:` covers.
@@ -647,31 +646,6 @@ from one)",
                 message,
                 ids: ids.clone(),
             };
-            if let Some(rev) = &r.rev {
-                let Some(sha) = gitrepo::commit_of(code, rev) else {
-                    notes.push(format!(
-                        "{}: {code_path}@{rev} not checked: the code checkout has no commit {rev}",
-                        dok.path
-                    ));
-                    continue;
-                };
-                let Some(times) = commit_times(code, Some(&sha), &r.path) else {
-                    continue;
-                };
-                let newest = times.iter().max().copied();
-                if newest.is_none_or(|n| covers.is_some_and(|c| n <= c)) {
-                    continue;
-                }
-                out.push(finding(
-                    Kind::CodeMoved,
-                    format!(
-                        "{} cites {code_path}@{rev}: {} to it since the pin",
-                        dok.path,
-                        commits(times.len())
-                    ),
-                ));
-                continue;
-            }
             if !code.join(&r.path).exists() {
                 out.push(finding(
                     Kind::CodeGone,
@@ -704,7 +678,7 @@ from one)",
                     }
                 }
             };
-            let Some(times) = commit_times(code, None, &r.path) else {
+            let Some(times) = commit_times(code, &r.path) else {
                 continue;
             };
             let n = times.iter().filter(|t| **t > after).count();
@@ -720,7 +694,7 @@ from one)",
             }
         }
     }
-    (out, notes)
+    (out, Vec::new())
 }
 
 #[cfg(test)]
@@ -869,46 +843,24 @@ mod tests {
     }
 
     #[test]
-    fn a_pinned_link_counts_the_commits_to_its_path_since_the_pin() {
+    fn a_pinned_link_is_a_snapshot_and_never_flagged() {
         let c = Code::new("pinned");
         let pin = c.commit("src/a.rs", "2020-02-01T00:00:00Z");
-        c.commit("src/b.rs", "2020-03-01T00:00:00Z"); // another path: not counted
         c.commit("src/a.rs", "2020-04-01T00:00:00Z");
         c.commit("src/a.rs", "2020-05-01T00:00:00Z");
-        let body = format!("See [a](code:src/a.rs@{}).", &pin[..9]);
-        let (found, notes) = moved(Some(&c), "title: X\n", &body);
-        assert_eq!(
-            found,
-            [format!(
-                "code-moved: doks/x.md cites code:src/a.rs@{}: 2 commits to it since the pin",
-                &pin[..9]
-            )]
-        );
-        assert!(notes.is_empty());
-    }
-
-    #[test]
-    fn a_pinned_link_with_no_later_commit_to_its_path_is_quiet() {
-        let c = Code::new("pinned-none");
-        let pin = c.commit("src/a.rs", "2020-02-01T00:00:00Z");
-        c.commit("src/b.rs", "2020-03-01T00:00:00Z");
         let body = format!("See [a](code:src/a.rs@{}#L1).", &pin[..9]);
         assert_eq!(moved(Some(&c), "title: X\n", &body), (vec![], vec![]));
-    }
-
-    #[test]
-    fn verified_after_the_newest_commit_clears_a_pinned_link_and_before_it_does_not() {
-        let c = Code::new("pinned-verified");
-        let pin = c.commit("src/a.rs", "2020-02-01T00:00:00Z");
-        c.commit("src/a.rs", "2020-04-01T12:00:00Z");
-        let body = format!("[a](code:src/a.rs@{})", &pin[..9]);
-        let found = |v: &str| moved(Some(&c), &format!("verified: {v}\n"), &body).0.len();
-        assert_eq!(found("2020-03-31"), 1);
-        // A day covers the whole day: a commit that day was seen.
-        assert_eq!(found("2020-04-01"), 0);
-        assert_eq!(found("2020-06-01"), 0);
-        assert_eq!(found("2020-04-01T11:00:00Z"), 1);
-        assert_eq!(found("2020-04-01T12:00:00Z"), 0);
+        // Not even when `verified:` is older than the code's last commit.
+        let (found, notes) = moved(Some(&c), "verified: 2020-03-01\n", &body);
+        assert!(found.is_empty() && notes.is_empty(), "{found:?} {notes:?}");
+        // The same path, unpinned, in the same dok is still counted.
+        let both = format!("{body} And [a now](code:src/a.rs).");
+        let (found, _) = moved(Some(&c), "verified: 2020-03-01\n", &both);
+        assert_eq!(found.len(), 1, "{found:?}");
+        assert!(
+            found[0].contains("cites code:src/a.rs: 2 commits"),
+            "{found:?}"
+        );
     }
 
     #[test]
@@ -1004,7 +956,7 @@ mod tests {
     }
 
     #[test]
-    fn a_removed_file_is_gone_unpinned_and_history_when_pinned() {
+    fn a_removed_file_is_gone_unpinned_and_quiet_when_pinned() {
         let c = Code::new("gone");
         let pin = c.commit("src/a.rs", "2020-02-01T00:00:00Z");
         c.git(&["rm", "-q", "src/a.rs"], "2020-03-01T00:00:00Z");
@@ -1015,21 +967,7 @@ mod tests {
             ["code-gone: doks/x.md cites code:src/a.rs, which is gone from the code repo"]
         );
         let body = format!("[a](code:src/a.rs@{})", &pin[..9]);
-        let (found, _) = moved(Some(&c), "title: X\n", &body);
-        assert_eq!(found.len(), 1);
-        assert!(
-            found[0].starts_with("code-moved:") && found[0].contains("1 commit to it"),
-            "{found:?}"
-        );
-    }
-
-    #[test]
-    fn a_pin_the_checkout_does_not_have_is_a_note() {
-        let c = Code::new("unknown-pin");
-        c.commit("src/a.rs", "2020-02-01T00:00:00Z");
-        let (found, notes) = moved(Some(&c), "title: X\n", "[a](code:src/a.rs@deadbeef)");
-        assert!(found.is_empty());
-        assert_eq!(notes.len(), 1, "{notes:?}");
+        assert_eq!(moved(Some(&c), "title: X\n", &body), (vec![], vec![]));
     }
 
     #[test]
