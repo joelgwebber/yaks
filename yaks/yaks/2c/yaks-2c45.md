@@ -1,7 +1,7 @@
 ---
 id: yaks-2c45
 title: tick notices work with no session note, and unreviewed work in general
-status: shaving
+status: shorn
 type: task
 priority: 3
 created: '2026-12-10T21:06:12Z'
@@ -29,3 +29,15 @@ moved: hairy -> shaving
 *memory-1*
 
 Landed (PR 11): tick lists actors with three or more yak notes (moves aside) in the last seven days after their newest session note, or with none. Report only. Not done: a session-end hook (no harness reliably offers one; the yaks-session skill stays the fallback, as agreed), and grouping by thread.
+
+#### 2026-12-14T23:40:02Z
+
+*memory-1 · kind: move · from: shaving · to: shorn · thread: ksQQobtw8z0aRtm7OxvMZr8p4JLOAE33iJIBxBCg_8DSgeNASrgoPHtnOl5O*
+
+moved: shaving -> shorn
+
+#### 2026-12-14T23:40:02Z
+
+*memory-1 · kind: change · section: added*
+
+`yaks tick` lists the actors who wrote yak notes with no session note after them (`unnoted` in `--json`), so work that left no session note is visible.
