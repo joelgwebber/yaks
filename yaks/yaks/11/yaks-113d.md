@@ -59,3 +59,9 @@ Half one: the skill split is PR #5 (branch `always-loaded`; CI green on rerun af
 *memory-1*
 
 PRs #5 (split yaks skill, new yaks-reference) and #6 (AGENTS.md trim) are CI-green and waiting for Joel's OK to merge; shear after they land.
+
+#### 2026-12-14T21:23:51Z
+
+*memory-1*
+
+Landed (PRs 5, 6): the yaks skill is 34.9 KB (was 44.5), exact syntax is in the new bundled yaks-reference skill; AGENTS.md is 13.6 KB (was 20.5), the module map is the dok doks/design/code-layout.md.
