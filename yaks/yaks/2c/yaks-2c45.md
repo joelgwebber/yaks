@@ -23,3 +23,9 @@ Care: actors are names, not people. A worker's notes are covered by the coordina
 *memory-1 · kind: move · from: hairy · to: shaving · thread: ksQQobtw8z0aRtm7OxvMZr8p4JLOAE33iJIBxBCg_8DSgeNASrgoPHtnOl5O*
 
 moved: hairy -> shaving
+
+#### 2026-12-14T23:40:02Z
+
+*memory-1*
+
+Landed (PR 11): tick lists actors with three or more yak notes (moves aside) in the last seven days after their newest session note, or with none. Report only. Not done: a session-end hook (no harness reliably offers one; the yaks-session skill stays the fallback, as agreed), and grouping by thread.
