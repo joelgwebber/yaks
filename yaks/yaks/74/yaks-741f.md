@@ -1,7 +1,7 @@
 ---
 id: yaks-741f
 title: 'Proposal: signal-triggered reflection and per-tick bounds in yaks-upkeep and yaks-tick'
-status: shaving
+status: shorn
 type: task
 priority: 3
 created: '2026-12-10T21:33:46Z'
@@ -57,3 +57,15 @@ Built as skill text on branch `tick-bounds` (PR #3, CI green): review at most ei
 *memory-1*
 
 Landed on `main` as 7b9395df (PR #3, CI green).
+
+#### 2026-12-14T02:08:18Z
+
+*memory-1 · kind: move · from: shaving · to: shorn · thread: ksQQobtw8z0aRtm7OxvMZr8p4JLOAE33iJIBxBCg_8DSgeNASrgoPHtnOl5O*
+
+moved: shaving -> shorn
+
+#### 2026-12-14T02:08:18Z
+
+*memory-1 · kind: change · section: changed*
+
+A tick now has per-pass bounds (review eight notes, verify three doks) and reflection runs on signal (three new session notes, or any partial or failed turn) instead of weekly; naming a pass, or asking for a "manual" tick, raises the bounds threefold and runs it regardless.
