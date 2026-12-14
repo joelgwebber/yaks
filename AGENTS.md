@@ -235,14 +235,15 @@ when the change is in the TUI.
 
 ## Keeping docs current
 
-A user-facing change is not done until its docs **and its own in-app help** are.
-When you add or change a CLI command or flag, a TUI key or behavior, or a
-workflow, update every surface that describes it, in the **same** change — never
-a follow-up:
+A product fact has one home: `docs/` (`docs/cli.md`, `docs/tui.md`,
+`docs/README.md`). A user-facing change is not done until its home in `docs/`
+**and its own in-app help** (`--help`, TUI keys) are updated, in the **same**
+change — never a follow-up. A bundled skill or `README.md` changes only when an
+agent's or a newcomer's *procedure* changed; it links to `docs/` and does not
+restate it. (A skill is read in other projects, where a link into this repo's
+`docs/` cannot be followed, so it keeps the short form and the command to run.)
+The mechanics, by kind of change:
 
-- `docs/` (`docs/cli.md`, `docs/tui.md`, `docs/README.md`) and `README.md`.
-- the bundled skills (`.agents/skills/yaks`, `.agents/skills/yaks-tracker`) and
-  `.agents/skills/yaks-working` and `.agents/skills/yaks-coordinating`.
 - for a CLI change: the clap `--help` text — the `///` doc comments and
   `#[arg(...)]`/`#[command(...)]` help on the command/flag in `src/main.rs`.
 - for a markdown rendering change (what the TUI renders, a dialect choice, a
