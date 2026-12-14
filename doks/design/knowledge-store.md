@@ -41,7 +41,7 @@ Product documentation that ships with the code stays in `docs/` on `main` ([code
 
 ## Keeping it current
 
-The upkeep loop is the `yaks-upkeep` skill: a session note at the end of each session; a weekly review that moves what session notes and yak notes learned into doks; a weekly reflection that keeps [/doks/lessons.md](/doks/lessons.md); a weekly tidy over `yaks check` (stale doks, uncited sources, missing descriptions, broken links). Each comes back as a recurring yak. Design: [/doks/design/session-reflection.md](/doks/design/session-reflection.md).
+The upkeep loop is three skills. `yaks-session` writes a session note at the end of each session. `yaks-tick` runs a round when the person says "tick": it works the yaks that woke, reviews session notes and yak notes into doks, and tidies what `yaks check` finds. `yaks-upkeep` holds the review, reflection and tidy procedures. Reflection keeps [/doks/lessons.md](/doks/lessons.md), weekly for now (running it on signal is accepted, not built: [yaks-741f](/yaks/yaks/74/yaks-741f.md)). The three recurring yaks remain, as the floor for a farm no agent ticks. Not built yet: verifying flagged doks against the code (this dok's refresh is the first by-hand case, [yaks-83e6](/yaks/yaks/83/yaks-83e6.md)), consolidating doks to one home per concept, an always-loaded budget, and measuring the loop; the family is [yaks-5f7e](/yaks/yaks/5f/yaks-5f7e.md). Design: [/doks/design/session-reflection.md](/doks/design/session-reflection.md); evidence: [/doks/research/knowledge-management-patterns-and-measures.md](/doks/research/knowledge-management-patterns-and-measures.md).
 
 ## Weight
 
