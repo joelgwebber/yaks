@@ -43,3 +43,9 @@ moved: hairy -> shaving
 *memory-1*
 
 Status (memory-1): the 'who runs a round' half and the sync wording are in the `yaks-tick` and `yaks-scheduling` skills on branch `skills-tick-session` (commit 31675b14), not landed. See [yaks-e46c](/yaks/yaks/e4/yaks-e46c.md). Left shaving until it lands.
+
+#### 2026-12-14T00:35:23Z
+
+*memory-1*
+
+v0.0.46 shipped the 'who runs a round' skill and the sync wording in `yaks-tick` and `yaks-scheduling`. Still open here, so back to hairy: the `AGENTS.md` line 'publishing it (`yaks sync`) is the human's call' (an instruction file, so an ask first) and `.agents/skills/land/SKILL.md` step 3 ('leave `yaks sync` to the user'). Both still contradict Joel's 2026-11-09 direction.
