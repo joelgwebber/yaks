@@ -33,3 +33,15 @@ Skill change, so bring the text to Joel as an ask when picked up.
 *memory-1 · kind: move · from: hairy · to: shaving · thread: ksQQobtw8z0aRtm7OxvMZr8p4JLOAE33iJIBxBCg_8DSgeNASrgoPHtnOl5O*
 
 moved: hairy -> shaving
+
+#### 2026-12-14T00:35:43Z
+
+*memory-1*
+
+Picked up (memory-1, 2026-12-14), the first of "the rest" after v0.0.46. Plan:
+
+1. Add the verify pass to `yaks-upkeep` as its own section, from [the research](/doks/research/knowledge-management-patterns-and-measures.md#verify-pass-yaks-83e6): up to three flagged doks per tick (oldest flag first), check each claim against the code, yak notes then sources (never by re-reading the dok), rewrite localized claims with `--old/--new`, one commit per dok, `verified:` only for what was checked, a shrink guard, and a dated correction (never a silent rewrite) for research and decision doks. Joel approved the bounds and the manual-tick multiplier on [yaks-741f](/yaks/yaks/74/yaks-741f.md).
+2. Make `yaks-tick` call it (replacing the tidy step's "list, don't fix" for stale and `code-moved` doks), within the bounds.
+3. Run it for real on the flagged doks (20 `code-moved` lines across six doks, `knowledge-store.md` first) and report what changed, with commits, so Joel can sample and `yaks undo --by` a bad pass.
+
+Skill text changes go through a branch and a PR, with CI as the gate, as v0.0.46 did.
