@@ -51,3 +51,9 @@ moved: hairy -> shaving
 *memory-1*
 
 Built as skill text on branch `tick-bounds` (PR #3, CI green): review at most eight notes and verify at most three doks per tick; reflection due on three new session notes or any partial/failed turn, else 'reflection: not due'; a pass's window is since its own last round; a manual tick (including 'now's a good time to reflect') raises the bounds threefold and runs a named pass regardless of signal. The weekly reflection yak stays as a floor and is sheared 'not due' with counts. Not code: the `tick` command's own report lines are still open under [yaks-3b46](/yaks/yaks/3b/yaks-3b46.md) and [yaks-2c45](/yaks/yaks/2c/yaks-2c45.md).
+
+#### 2026-12-14T02:08:18Z
+
+*memory-1*
+
+Landed on `main` as 7b9395df (PR #3, CI green).
