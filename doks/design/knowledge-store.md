@@ -55,4 +55,4 @@ Every clone of a code repository fetches the farm branch too. `yaks weight` meas
 - [ ] A `yaks check` finding for doks whose cited code changed since the pin ([yaks-6cf2](/yaks/yaks/6c/yaks-6cf2.md)): the drift this dok itself suffered.
 
 > [!NOTE]
-> Being revisited by [the one document model](/doks/design/one-document-model.md) ([yaks-7e32](/yaks/yaks/7e/yaks-7e32.md), 2026-11-26): every kind is built from one set of constructs, with schemas for every kind and a derived index; the rules here all hold.
+> [The one document model](/doks/design/one-document-model.md) ([yaks-7e32](/yaks/yaks/7e/yaks-7e32.md), 2026-11-26, still open) shipped in part as schemas 11 and 12 ([v0.0.43](/doks/releases/v0.0.43.md)): every kind is built from one set of constructs, with schemas for every kind and a derived index. The rules here still hold.
