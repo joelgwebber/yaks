@@ -47,3 +47,9 @@ That sounds like a solid plan to me. Let's see how that works out.
 *memory-1 · kind: move · from: hairy · to: shaving · thread: ksQQobtw8z0aRtm7OxvMZr8p4JLOAE33iJIBxBCg_8DSgeNASrgoPHtnOl5O*
 
 moved: hairy -> shaving
+
+#### 2026-12-14T02:15:48Z
+
+*memory-1*
+
+Half one: the skill split is PR #5 (branch `always-loaded`; CI green on rerun after one unrelated flake, filed). The `yaks` skill goes from 44.5 KB to 34.9 KB; the lookup material (filters, note metadata, task format and due dates, the full link grammar) is the new tenth skill `yaks-reference`, loaded on demand. Short of the 30 KB lean: the rest is the workflow, hard rules, note-writing rules and the command map the proposal keeps in the core. Half two: trim `AGENTS.md` (20.5 KB) by moving the layout and deep build notes into a design dok.
