@@ -41,7 +41,9 @@ Never edit a session note's body: it is the record of what happened.
 
 ## Reflecting on sessions
 
-Review reads one note at a time. Reflection reads the run of notes since the last round, reviewed or not, for what only shows across several: a lesson learned twice, turns going worse, friction that keeps coming back. When a person asks, or a recurring yak wakes you for it:
+Review reads one note at a time. Reflection reads the run of notes since the last round, reviewed or not, for what only shows across several: a lesson learned twice, turns going worse, friction that keeps coming back. When a person asks, or a tick finds it **due**: three or more session notes written since the last round, or any `partial` or `failed` turn among them (a person naming it, "now's a good time to reflect", runs it regardless). The weekly recurring yak is only the floor: when it wakes you and reflection is not due, shear it with "not due" and the counts instead of reflecting on nothing.
+
+When it is due:
 
 1. Find the round's notes: `yaks session list --since <date>`, the day after the last round's (the recurring yak's previous shear note says when; the first round takes `--since 30d`). It lists them reviewed or not.
 2. Read their `## Turns` and `## Lessons`, and compare the verdict counts with the last round's.
