@@ -45,3 +45,15 @@ Picked up (memory-1, 2026-12-14), the first of "the rest" after v0.0.46. Plan:
 3. Run it for real on the flagged doks (20 `code-moved` lines across six doks, `knowledge-store.md` first) and report what changed, with commits, so Joel can sample and `yaks undo --by` a bad pass.
 
 Skill text changes go through a branch and a PR, with CI as the gate, as v0.0.46 did.
+
+#### 2026-12-14T01:20:42Z
+
+*memory-1*
+
+First verify pass run by hand (memory-1, 2026-12-14), then written into the skill: PR #2 (branch `verify-pass`; CI result on the PR).
+
+**What it did.** Five doks were flagged by `code-moved`. Four had only pinned citations and are snapshots on purpose (three research doks, and `one-document-model`, a dated code inventory), so they were left alone and the case widened [yaks-78a2](/yaks/yaks/78/yaks-78a2.md). One was real drift: [knowledge-store](/doks/design/knowledge-store.md) (unpinned link). Checked against the farm's layout, `yaks --help`, the `yaks` skill's Links section and git history; fixed in 12 single-edit commits: stale yak and source paths replaced by a pointer to the CLI docs, `dok set` renamed, the link-grammar bullet made a pointer, the upkeep paragraph brought up to date (`yaks-session`, `yaks-tick`, `yaks-upkeep`; what is not built), one open question ticked, LFS date corrected from git. `verified: 2026-12-14`; two dated measurements were not re-measured and the dok's note says so.
+
+**Net words: body 791 to 926, up.** That is the opposite of the ratchet the research recommends. The causes are the table's new "what it is" column (about +50), the expanded upkeep paragraph (+27), and an open-question note (+29). A consolidation pass on this dok ([yaks-6d26](/yaks/yaks/6d/yaks-6d26.md)) should subtract.
+
+**Lessons that went into the skill text:** classify the flag first; check ground truth, not the dok; replace a copy of an owner's facts with a link; use `--old=...` since values that start with `- ` read as flags; compare word counts.
