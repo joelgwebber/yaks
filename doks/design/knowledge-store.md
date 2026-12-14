@@ -6,7 +6,7 @@ tags:
 - doks
 - design
 stale_after: P6M
-verified: 2026-11-10
+verified: 2026-12-14
 ---
 
 # The farm as a knowledge store
