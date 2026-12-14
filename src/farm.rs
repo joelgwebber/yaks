@@ -1287,6 +1287,17 @@ impl Farm {
         drop_request: bool,
     ) -> Result<Pickup> {
         let _lock = crate::farmlock::lock(&self.root)?;
+        self.pickup_locked(id, actor, note, drop_request)
+    }
+
+    /// [`Farm::pickup`] for a caller that already holds the farm lock.
+    fn pickup_locked(
+        &self,
+        id: &str,
+        actor: Option<&str>,
+        note: Option<&str>,
+        drop_request: bool,
+    ) -> Result<Pickup> {
         let Some(mut task) = store::load_task_by_id(&self.root, id)? else {
             return Ok(Pickup::NotFound);
         };
@@ -3150,6 +3161,12 @@ impl Farm {
         let outcome = store::move_task(&self.root, id, dest, actor)?;
         let mut moved = Vec::new();
         if outcome == MoveOutcome::Moved {
+            // Starting or finishing a yak that awaits an agent is taking it
+            // (yaks-a591): `needs: agent` would otherwise outlive the work, and
+            // `tick` would list a shorn yak as awaiting one.
+            if matches!(dest, Status::Shaving | Status::Shorn) {
+                self.pickup_locked(id, actor, None, false)?;
+            }
             for a in &lifted {
                 let extra = [("child", id)];
                 if store::move_task_with(&self.root, a, Status::Shaving, actor, &extra)?

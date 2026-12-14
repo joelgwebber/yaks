@@ -1027,7 +1027,7 @@ An agent takes on a yak awaiting it, answered or requested: clears `needs: agent
 
 `--drop-request` is the clean finish of a done request (what both canned kinds end with): it clears `needs: agent` and removes the latest `requested` note instead of adding a `picked up` one, so the yak shows only the result, and git keeps the record. It refuses a yak awaiting an agent because of an answer: an answer is never deleted.
 
-The only command that clears `needs: agent`; on a yak that is not `needs: agent` it fails, naming the state. A `needs` change is not a status move (no `moved:` entry).
+The command that clears `needs: agent` (so does `shave` or `shorn` on such a yak: starting or finishing the work is taking it, and it writes the same `picked up` note); on a yak that is not `needs: agent` it fails, naming the state. A `needs` change is not a status move (no `moved:` entry).
 
 ### `wait`
 
