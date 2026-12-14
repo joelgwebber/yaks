@@ -1,7 +1,7 @@
 ---
 id: yaks-741f
 title: 'Proposal: signal-triggered reflection and per-tick bounds in yaks-upkeep and yaks-tick'
-status: hairy
+status: shaving
 type: task
 priority: 3
 created: '2026-12-10T21:33:46Z'
@@ -39,3 +39,9 @@ Should reflection run when enough has happened, and should each tick's model pas
 *sched-1 · kind: answer · needs: agent*
 
 I like (A) as well -- I do think there should be an affordance for running relatively more consolidation steps, so that I can easily say "now's a good time to reflect", even if there hasn't been a lot of fresh sessions captured.
+
+#### 2026-12-14T01:34:50Z
+
+*memory-1 · kind: move · from: hairy · to: shaving · thread: ksQQobtw8z0aRtm7OxvMZr8p4JLOAE33iJIBxBCg_8DSgeNASrgoPHtnOl5O*
+
+moved: hairy -> shaving
