@@ -9,7 +9,7 @@ One command from the person, one round. `yaks tick` reopens what is due and says
 
 ## The round
 
-1. **Sync, then tick.** `yaks sync` (pull what other machines wrote; a private farm never pushes), then `yaks tick`. Read the report: what regrew, what is overdue or due soon, the inbox, stale claims, the `yaks check` count. If your harness says to run only read-only commands, `yaks tick --dry-run` prints the same report and writes nothing.
+1. **Sync, then tick.** `yaks sync` (pull what other machines wrote; a private farm never pushes), then `yaks tick`. Read the report: what regrew, what is overdue or due soon, the inbox, stale claims, the `yaks check` count, the unreviewed session notes, and the actors with yak notes but no session note (say them in the report; never write a note for someone else's session, and write your own at the end). If your harness says to run only read-only commands, `yaks tick --dry-run` prints the same report and writes nothing.
 2. **Work each round yak under *Awaiting an agent*, oldest due first.** `yaks pickup <id> --note "what I'll do"`, do what its description says, note the result, `yaks shorn <id>`. The upkeep yaks point at sections of the `yaks-upkeep` skill (review, reflection, housekeeping): load it and follow the section. A recurring yak regrows by itself next round.
    - **Round work** is a recurring yak (upkeep, feedback collection), a chore, or a small answered ask: do it now.
    - **Build work** is a feature, or an answered ask that rewrites several skill files or `AGENTS.md` and needs a branch and a gate: not a tick's job. Leave it awaiting, and say in the report that it needs a working session and what blocks it. Don't pick it up and leave it half done.

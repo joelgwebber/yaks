@@ -1251,8 +1251,9 @@ enum Command {
     /// goes back to hairy; one with `wake: agent|human` also lands in the
     /// inbox), then prints one report: what regrew or was held, what is
     /// overdue or due soon, what awaits a human or an agent, stale claims,
-    /// and how many findings `yaks check` has. Idempotent: a second tick
-    /// regrows nothing. It never syncs, runs no commands and posts no
+    /// how many findings `yaks check` has, how many session notes are
+    /// unreviewed and which actors wrote yak notes with no session note.
+    /// Idempotent: a second tick regrows nothing. It never syncs, runs no commands and posts no
     /// notifications; `--dry-run` writes nothing and `--json` is the stable
     /// shape for a harness. Exit 0 unless a write failed.
     Tick {
@@ -4274,7 +4275,15 @@ fn main() -> Result<()> {
             // `check` is the slowest part and only a count here; a farm it
             // cannot read is said as "unknown", not a failed tick.
             let findings = check::run(&farm).ok().map(|f| f.len());
-            let digest = tick::build(&tasks, inbox, regrow, findings, now, zone, within, dry_run);
+            // The knowledge loop: unreviewed session notes, and actors whose
+            // yak notes no session note follows. Unreadable is "unknown".
+            let knowledge = store::load(farm.root(), &store::EVERY)
+                .ok()
+                .zip(sessions::load_all(farm.root()).ok())
+                .map(|(all, notes)| tick::knowledge(&all, &notes, now));
+            let digest = tick::build(
+                &tasks, inbox, regrow, findings, knowledge, now, zone, within, dry_run,
+            );
             if json {
                 json::print(&stamped(&farm, tick::to_json(&digest)))?;
             } else {
