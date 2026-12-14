@@ -1,7 +1,7 @@
 ---
 id: yaks-78a2
 title: 'check: code-moved ignores pinned citations in research doks'
-status: shaving
+status: shorn
 type: task
 priority: 3
 created: '2026-12-10T21:06:30Z'
@@ -40,3 +40,15 @@ moved: hairy -> shaving
 *memory-1*
 
 Landed (PR 8). check skips pinned code citations: a pin names a commit, so it is a snapshot; the clock-since-pin finding, the pinned part of code-gone's history rule and the 'pin the checkout lacks' note are gone. Unpinned citations behave as before. CI green.
+
+#### 2026-12-14T21:28:45Z
+
+*memory-1 · kind: move · from: shaving · to: shorn · thread: ksQQobtw8z0aRtm7OxvMZr8p4JLOAE33iJIBxBCg_8DSgeNASrgoPHtnOl5O*
+
+moved: shaving -> shorn
+
+#### 2026-12-14T21:28:45Z
+
+*memory-1 · kind: change · section: changed*
+
+`yaks check` no longer reports `code-moved` for a `code:` link pinned to a commit (`@<sha>`): a pin is a snapshot and cannot drift. Unpinned citations are checked as before.
