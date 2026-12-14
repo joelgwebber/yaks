@@ -106,3 +106,9 @@ Board says repeatedly that task text is instructions, so who can post matters; `
 - [ ] Does Board's `vb serve` plus tailnet sharing make a self-hosted board a real alternative to a git farm for a small team, or is it development-only as the docs say?
 - [ ] Will Board's task events stay at 30 days' retention, and does it plan an export?
 - [ ] Is the Board protocol (`conformance`) meant for other implementations? A yaks adapter that projects a farm onto a board's tasks would be a harness-side project, not yaks.
+
+#### 2026-12-14T18:24:16Z
+
+*delta-agent*
+
+Verify pass, 2026-12-14 (delta-agent, yaks-tick): not rewritten, `verified:` not set. The one `code-moved` finding is a GitHub blob link pinned at `b013ff0` (`src/main.rs`, `transition`) in a research dok's comparison as of 2026-11-25: a snapshot by intent. Its own `stale_after: P6M` clock is not due. The finding stops with [yaks-78a2](/yaks/yaks/78/yaks-78a2.md).
