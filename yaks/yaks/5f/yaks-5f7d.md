@@ -39,3 +39,9 @@ moved: hairy -> shaving
 *memory-1*
 
 Taking this with yaks-f8f7 in one change: `yaks log --kind <kind>` and `--grep <text>` (Rust), then the review and reflection steps in yaks-upkeep that use them with `yaks find` and `yaks refs --incoming`. One PR so the skill never names a flag the binary lacks. Joel, 2026-12-14: 'SG, let's do it' to the plan of doing this next.
+
+#### 2026-12-14T02:47:59Z
+
+*memory-1*
+
+PR #7 (branch log-filter): `yaks log --kind/--grep` (yaks-f8f7) plus the yaks-upkeep review step 3 and reflection step 2 using them with `yaks find` and `yaks refs --incoming`. CI green on the first run (fmt, build, the new test log_filters_notes_by_kind_and_text). Awaiting Joel's OK to merge.
