@@ -1,7 +1,7 @@
 ---
 id: yaks-2c45
 title: tick notices work with no session note, and unreviewed work in general
-status: hairy
+status: shaving
 type: task
 priority: 3
 created: '2026-12-10T21:06:12Z'
@@ -17,3 +17,9 @@ Detection is derivable, so it is a command: `yaks tick` reports actors who wrote
 Also look at a trigger, kept separate and optional: a session-end hook where a harness has one reliably (Claude Code has hooks; check Codex and Cursor before claiming it). If it cannot be done reliably, the manual `yaks-session` skill ([yaks-e46c](/yaks/yaks/e4/yaks-e46c.md)) is the accepted fallback (Joel).
 
 Care: actors are names, not people. A worker's notes are covered by the coordinating session's note, so the report should group by thread where the note carries one, and the skill says delegated sessions write none.
+
+#### 2026-12-14T23:31:40Z
+
+*memory-1 · kind: move · from: hairy · to: shaving · thread: ksQQobtw8z0aRtm7OxvMZr8p4JLOAE33iJIBxBCg_8DSgeNASrgoPHtnOl5O*
+
+moved: hairy -> shaving
