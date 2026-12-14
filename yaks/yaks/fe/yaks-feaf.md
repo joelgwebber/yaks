@@ -8,7 +8,6 @@ created: '2026-11-10T18:45:04Z'
 tags:
 - meta
 - skills
-needs: agent
 due: 2026-12-15
 every: P1D
 wake: agent
@@ -128,3 +127,11 @@ regrew for the 2026-12-14 occurrence (0 skipped)
 requested: needs agent
 
 Recurring: regrew for the 2026-12-14 occurrence. Its description is the standing instruction.
+
+#### 2026-12-14T18:21:42Z
+
+*delta-agent · kind: pickup*
+
+picked up
+
+tick (delta-agent): feedback triage round 2026-12-14
