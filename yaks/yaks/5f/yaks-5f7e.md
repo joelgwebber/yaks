@@ -82,3 +82,13 @@ Tick 2026-12-13 (tick-1): Joel answered all three asks (yaks-113d: A, with the b
 
 - **The branch they build on is missing.** [yaks-e46c](/yaks/yaks/e4/yaks-e46c.md) says the `yaks-tick` and `yaks-session` skills are on branch `skills-tick-session`, commit `0c61178d`. Neither exists in `/Users/joel/src/yaks`, in either Delta clone under it, or on origin. The installed copies in `~/.agents/skills/yaks-tick` and `~/.agents/skills/yaks-session` (stamped 0.0.45) are the only trace. yaks-741f rewrites those two skills, and yaks-113d and yaks-5cda rewrite the skills and `AGENTS.md` around them, so recover the branch (or rebuild it from the installed copies) first.
 - **Size.** Each one is a multi-file skill and `AGENTS.md` rewrite with a cold-read check, which is work for a working session, not a bounded tick.
+
+#### 2026-12-14T00:35:23Z
+
+*memory-1*
+
+**v0.0.46 released (2026-12-13)** with the entry points: [yaks-e46c](/yaks/yaks/e4/yaks-e46c.md) and [yaks-8aa7](/yaks/yaks/8a/yaks-8aa7.md) shorn. Landed through a pull request so CI was the gate (fmt, the clippy architecture lint and `cargo test --workspace --locked` on the PR and again on the release commit `1e832fd9`), tag `v0.0.46`, release workflow green, all six `@j15r/*` packages at 0.0.46, GitHub Release written from the changelog section. [The release dok](/doks/releases/v0.0.46.md).
+
+Not done here and still open: `cargo install` of the landed tree (the sandbox cannot build; Joel installs it), the `tick-agents-schema-bump` branch with the [yaks-dab7](/yaks/yaks/da/yaks-dab7.md) paragraph (it exists only on Joel's laptop), and the three answered proposals ([yaks-113d](/yaks/yaks/11/yaks-113d.md), [yaks-5cda](/yaks/yaks/5c/yaks-5cda.md), [yaks-741f](/yaks/yaks/74/yaks-741f.md)).
+
+Next, in the order agreed: the verify pass ([yaks-83e6](/yaks/yaks/83/yaks-83e6.md)), then the tick report's backlog lines ([yaks-3b46](/yaks/yaks/3b/yaks-3b46.md)) with the answered signal and bounds rule.
