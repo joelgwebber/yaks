@@ -18,3 +18,9 @@ tags:
 *memory-1*
 
 Fixed on branch `skills-tick-session` (commit 0c61178d): the help names all nine bundled skills. Not built; part of the e46c gate run.
+
+#### 2026-12-14T00:18:12Z
+
+*memory-1*
+
+Landed on `main` in 856e2bd7 (rebase-merge of PR #1; the help text names all nine bundled skills). Evidence: CI run 49183728663 passed `cargo fmt --check`, the clippy architecture lint and `cargo test --workspace --locked`.
