@@ -45,3 +45,9 @@ I think (A) makes sense as well. As much DRY as we can get with this structure. 
 *memory-1 · kind: move · from: hairy · to: shaving · thread: ksQQobtw8z0aRtm7OxvMZr8p4JLOAE33iJIBxBCg_8DSgeNASrgoPHtnOl5O*
 
 moved: hairy -> shaving
+
+#### 2026-12-14T01:39:19Z
+
+*memory-1*
+
+Applied to `AGENTS.md` on branch `docs-home` (PR #4, CI green), option A as Joel accepted it: `docs/` is the home of a product fact; skills and the README change only when a procedure did and link to `docs/`. The per-kind mechanics are unchanged. Open: the matching trim of the `yaks` skill (the answered [yaks-113d](/yaks/yaks/11/yaks-113d.md)) and the docs restructuring in [yaks-8697](/yaks/yaks/86/yaks-8697.md).
