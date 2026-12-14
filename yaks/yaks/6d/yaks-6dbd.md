@@ -9,6 +9,7 @@ tags:
 - git
 - cli
 source: 'feedback-to-yaks:joelgwebber/hearth#2026-12-05: `yaks commit` and `yaks sync` commit any file at the farm root that git doesn''t ignore'
+needs: agent
 ---
 
 From joelgwebber/hearth's `/doks/feedback-to-yaks.md` (2026-12-05): a `hearth.env` holding API keys sat at the root of the farm checkout; six `yaks: farm config` commits took it and pushed it to GitHub. History rewritten, keys rotated.
@@ -16,3 +17,11 @@ From joelgwebber/hearth's `/doks/feedback-to-yaks.md` (2026-12-05): a `hearth.en
 Confirmed in code: `src/commit.rs` stages with `git add -A -- .` over the whole farm worktree.
 
 Proposal: stage only paths yaks owns (herd dirs, `doks/`, `sources/`, `schemas/`, `sessions/`, `config.yaml`, `.gitignore`, `.gitattributes`, the farm's own dot files); list anything else as left out. At minimum refuse (with the path named) names like `*.env`, `.env*`, `*.pem`, `*key*`, `id_*`. Same for the per-change autocommit and `sync`.
+
+#### 2026-12-14T22:51:52Z
+
+*Joel Webber · kind: request*
+
+requested: needs agent
+
+That works for me. Let's just limit it to the well-known dirs; maybe we can follow up with something to require an explicit config entry for extra dirs, and a doctor feature to check for unintentional ones?
