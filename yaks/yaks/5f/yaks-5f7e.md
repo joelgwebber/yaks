@@ -104,3 +104,9 @@ Next, in the order agreed: the verify pass ([yaks-83e6](/yaks/yaks/83/yaks-83e6.
 *memory-1*
 
 2026-12-14 (later): shorn yaks-6dbd (commit stages only owned paths; follow-up yaks-67f8 for a config entry and a check) and yaks-a591 (shave/shorn pick up an agent request). Both unreleased, on main after v0.0.47.
+
+#### 2026-12-14T23:40:03Z
+
+*memory-1*
+
+2026-12-14 (end): shorn 3b46 and 2c45 (tick lines). Still open under this epic: a5f7 (consolidation findings), 7b92 (always-loaded budget check), 89d1 (measures), 6d26 (trim knowledge-store), 87bf; plus 67f8 (stray-files config and check) under 6dbd. Unreleased after v0.0.47: 6dbd, a591, 3b46, 2c45.
