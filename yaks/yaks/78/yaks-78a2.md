@@ -22,3 +22,9 @@ Unpinned citations in research doks and everything in other doks stay flagged. A
 Evidence from the first verify pass (memory-1, 2026-12-14, [yaks-83e6](/yaks/yaks/83/yaks-83e6.md)), which widens this yak's scope. Of the five doks `code-moved` flagged, four carry only **pinned** citations, and all four are snapshots by intent: three research doks (`graphicle`, `no-ai-slop-manifesto`, `vercel-board`) and one *design* dok (`one-document-model`, a dated code inventory taken before the work it designs). The fifth (`knowledge-store`, an **unpinned** link to `docs/README.md`) was the only real drift, and fixing it took the whole pass. Earlier, `architecture-boundaries` was flagged for the same reason.
 
 So skipping pinned citations only in doks tagged `research`, as planned, would still flag `one-document-model`. A pin says "as of this commit"; an unpinned link says "as of now". Lean, now with evidence: **flag only unpinned citations**, and drop the clock-since-pin finding, since a pinned citation cannot have drifted from what it pins. Joel's own 2026-11-14 remark on [yaks-6cf2](/yaks/yaks/6c/yaks-6cf2.md) (pinned ones shouldn't drift) points the same way. Decide when this is picked up.
+
+#### 2026-12-14T17:05:20Z
+
+*memory-1*
+
+Joel, 2026-12-14: SGTM to flagging only unpinned citations. Not yet implemented.
