@@ -98,3 +98,9 @@ Next, in the order agreed: the verify pass ([yaks-83e6](/yaks/yaks/83/yaks-83e6.
 *memory-1*
 
 2026-12-14: v0.0.47 released with the verify pass, per-tick bounds, always-loaded trims (113d), log filters and the research-sharing steps (f8f7, 5f7d) and pinned-citation skip (78a2). Still open under this epic: 3b46 and 2c45 (tick report lines), a5f7 (consolidation findings), 7b92 (always-loaded budget check), 89d1 (measures), 6d26 (trim knowledge-store, subtract words), 87bf. Also open elsewhere: yaks-6dbd (commit stages everything at the farm root; p2, needs an allowlist-vs-denylist decision) and yaks-a591 (shear without pickup leaves needs: agent).
+
+#### 2026-12-14T23:14:37Z
+
+*memory-1*
+
+2026-12-14 (later): shorn yaks-6dbd (commit stages only owned paths; follow-up yaks-67f8 for a config entry and a check) and yaks-a591 (shave/shorn pick up an agent request). Both unreleased, on main after v0.0.47.
