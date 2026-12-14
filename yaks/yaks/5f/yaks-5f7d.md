@@ -33,3 +33,9 @@ Placed under the knowledge-loop epic [yaks-5f7e](/yaks/yaks/5f/yaks-5f7e.md), wi
 *memory-1 · kind: move · from: hairy · to: shaving · child: yaks-f8f7 · thread: ksQQobtw8z0aRtm7OxvMZr8p4JLOAE33iJIBxBCg_8DSgeNASrgoPHtnOl5O*
 
 moved: hairy -> shaving
+
+#### 2026-12-14T02:43:52Z
+
+*memory-1*
+
+Taking this with yaks-f8f7 in one change: `yaks log --kind <kind>` and `--grep <text>` (Rust), then the review and reflection steps in yaks-upkeep that use them with `yaks find` and `yaks refs --incoming`. One PR so the skill never names a flag the binary lacks. Joel, 2026-12-14: 'SG, let's do it' to the plan of doing this next.
