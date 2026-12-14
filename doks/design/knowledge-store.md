@@ -26,7 +26,7 @@ A farm holds working knowledge next to the work: **yaks** (what to do), **doks**
 | Schemas | what shape typed facts take; `schemas/tags.md` holds the known tags | `yaks dok define`, or by hand |
 | Session notes | how the work went | `yaks session note` (the `yaks-session` skill) |
 
-Where each lives on disk is in [the CLI docs](code:docs/cli.md) and changes with the schema, so this dok does not copy it. Its own table did, and went stale after schemas 11 and 12.
+Paths are in [the CLI docs](code:docs/cli.md) and change with the schema, so they are not copied here.
 
 Product documentation that ships with the code stays in `docs/` on `main` ([code:docs/README.md](code:docs/README.md)). The farm is the working knowledge behind it, so the farm's folder is `doks/`, never `docs/`.
 
