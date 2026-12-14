@@ -121,7 +121,7 @@ with no JSON form).
 | `yaks next` / `tangled` | ready tasks / dependency-blocked tasks |
 | `yaks search <q>` | search yaks (or `--kind dok`) with a query: whole words, accents and case ignored, `"phrases"`, `-word`, `tag:`/`status:` scopes; best match first, dead yaks included; `list`/`search --sort modified\|created\|priority\|due\|title\|key` orders by one key (`modified`: newest change first) |
 | `yaks find <pattern>` | full-text search over yak bodies and notes, doks, sources' text and sessions, with the same query as `search` (or `--regex`): `path:line: text` per match; `--path`, `--kind`, `--regex`, `--json` (exit 1 when nothing matches) |
-| `yaks log` | timestamped notes and status moves across a filtered set, oldest first (an activity log); `--since`/`--by` narrow it |
+| `yaks log` | timestamped notes and status moves across a filtered set, oldest first (an activity log); `--since`/`--by`/`--kind`/`--grep` narrow it |
 | `yaks stats` | task statistics |
 
 **Documents and links**
