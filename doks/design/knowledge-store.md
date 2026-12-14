@@ -14,7 +14,7 @@ verified: 2026-11-10
 A farm holds working knowledge next to the work: **yaks** (what to do), **doks** (what we know), **sources** (what we read), **schemas** (what shape typed facts take) and **session notes** (how the work went). It is all markdown with frontmatter on the farm branch, and every write is its own commit. Built under [yaks-44b3](/yaks/yaks/44/yaks-44b3.md) in November 2026 as a home for Hearth's knowledge procedures; this dok records the model and why it is shaped this way.
 
 > [!NOTE]
-> Refreshed 2026-11-10 ([yaks-464b](/yaks/yaks/46/yaks-464b.md)). The first version described *pages* under `wiki/`, written by `yaks page new` and shown in a Wiki tab, and sessions imported by `yaks import-hearth`. Pages became **doks** under `doks/` (`yaks dok`, the TUI's Doks tab); session notes are now written by `yaks session note` at the end of each session, and import-hearth was removed ([yaks-ff4c](/yaks/yaks/ff/yaks-ff4c.md)). Everything below describes the farm as it is now.
+> Refreshed 2026-11-10 ([yaks-464b](/yaks/yaks/46/yaks-464b.md)) and checked again 2026-12-14 ([yaks-83e6](/yaks/yaks/83/yaks-83e6.md)): the layout table, link grammar and upkeep paragraph had drifted and now point to their owners. The first version described *pages* under `wiki/`, written by `yaks page new` and shown in a Wiki tab, and sessions imported by `yaks import-hearth`. Pages became **doks** under `doks/` (`yaks dok`, the TUI's Doks tab); session notes are now written by `yaks session note` at the end of each session, and import-hearth was removed ([yaks-ff4c](/yaks/yaks/ff/yaks-ff4c.md)). Everything below describes the farm as it is now.
 
 ## The pieces
 
