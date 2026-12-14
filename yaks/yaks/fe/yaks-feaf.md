@@ -1,7 +1,7 @@
 ---
 id: yaks-feaf
 title: Collect yaks feedback from other farms
-status: hairy
+status: shorn
 type: task
 priority: 3
 created: '2026-11-10T18:45:04Z'
@@ -141,3 +141,9 @@ tick (delta-agent): feedback triage round 2026-12-14
 *delta-agent*
 
 Round 2026-12-14 (delta-agent). Three farms have a feedback dok: cowpaths/joel 13 entries, fullstorydev/surveyor 4, joelgwebber/hearth 2. All 19 have a ledger row (the entry keys and the rows match one for one); the only `**Update**` bullet (cowpaths/joel 2026-11-18 entry, Update 2026-11-24) predates its row's `triaged: 2026-11-25`. New 0, linked 0, other 0. Ledger: /doks/feedback-triage.md, 19 rows. Second pass: nothing pending.
+
+#### 2026-12-14T18:21:44Z
+
+*delta-agent · kind: move · from: hairy · to: shorn · thread: ksQQXulny9c-QzuncDQU6OnxfpLOALXW-5IBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: hairy -> shorn
