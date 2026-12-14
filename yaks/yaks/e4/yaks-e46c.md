@@ -1,7 +1,7 @@
 ---
 id: yaks-e46c
 title: 'Entry points: skills yaks-tick and yaks-session, so a person names the round'
-status: shaving
+status: shorn
 type: task
 priority: 2
 created: '2026-12-10T14:19:11Z'
@@ -114,3 +114,15 @@ Landed on `main` (856e2bd7 and 3e0c0e80, a rebase-merge of PR #1), with the rele
 - Joel built and installed it on his laptop and ran `/yaks-tick` in a real thread. [Read that round](/yaks/yaks/e4/yaks-e46c.md#2026-12-13t234446z): it worked six yaks, drained the review backlog, found [yaks-6dbd](/yaks/yaks/6d/yaks-6dbd.md), and judged build work correctly. Its three flaws are fixed in the second commit.
 
 **Not done here** (stays with the epic [yaks-5f7e](/yaks/yaks/5f/yaks-5f7e.md)): the tick report's own backlog lines ([yaks-3b46](/yaks/yaks/3b/yaks-3b46.md)), the signal and bounds rule ([yaks-741f](/yaks/yaks/74/yaks-741f.md)), and the `AGENTS.md` line on syncing.
+
+#### 2026-12-14T00:18:13Z
+
+*memory-1 · kind: move · from: shaving · to: shorn · thread: ksQQobtw8z0aRtm7OxvMZr8p4JLOAE33iJIBxBCg_8DSgeNASrgoPHtnOl5O*
+
+moved: shaving -> shorn
+
+#### 2026-12-14T00:18:13Z
+
+*memory-1 · kind: change · section: added*
+
+New skills `yaks-tick` and `yaks-session`: say "tick" to run a round (sync, tick, work what woke, review and tidy, report), or "write the session note" at the end of a session; harnesses that load skills show each as a slash command. The session-note rules moved into `yaks-session`.
