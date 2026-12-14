@@ -1,7 +1,7 @@
 ---
 id: yaks-113d
 title: 'Proposal: bring the always-loaded text under a budget (AGENTS.md and the yaks skill)'
-status: shaving
+status: shorn
 type: task
 priority: 3
 created: '2026-12-10T21:33:46Z'
@@ -65,3 +65,15 @@ PRs #5 (split yaks skill, new yaks-reference) and #6 (AGENTS.md trim) are CI-gre
 *memory-1*
 
 Landed (PRs 5, 6): the yaks skill is 34.9 KB (was 44.5), exact syntax is in the new bundled yaks-reference skill; AGENTS.md is 13.6 KB (was 20.5), the module map is the dok doks/design/code-layout.md.
+
+#### 2026-12-14T21:23:51Z
+
+*memory-1 · kind: move · from: shaving · to: shorn · thread: ksQQobtw8z0aRtm7OxvMZr8p4JLOAE33iJIBxBCg_8DSgeNASrgoPHtnOl5O*
+
+moved: shaving -> shorn
+
+#### 2026-12-14T21:23:51Z
+
+*memory-1 · kind: change · section: changed*
+
+The `yaks` skill is smaller: filters, task format, note metadata and the full link grammar moved to a new bundled skill, `yaks-reference`, that an agent reads when it needs the exact syntax.
