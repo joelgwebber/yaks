@@ -135,3 +135,9 @@ Recurring: regrew for the 2026-12-14 occurrence. Its description is the standing
 picked up
 
 tick (delta-agent): feedback triage round 2026-12-14
+
+#### 2026-12-14T18:21:43Z
+
+*delta-agent*
+
+Round 2026-12-14 (delta-agent). Three farms have a feedback dok: cowpaths/joel 13 entries, fullstorydev/surveyor 4, joelgwebber/hearth 2. All 19 have a ledger row (the entry keys and the rows match one for one); the only `**Update**` bullet (cowpaths/joel 2026-11-18 entry, Update 2026-11-24) predates its row's `triaged: 2026-11-25`. New 0, linked 0, other 0. Ledger: /doks/feedback-triage.md, 19 rows. Second pass: nothing pending.
