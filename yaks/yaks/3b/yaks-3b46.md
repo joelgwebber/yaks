@@ -1,7 +1,7 @@
 ---
 id: yaks-3b46
 title: Review and tidy ride every tick, not a weekly clock; drain the backlog
-status: shaving
+status: shorn
 type: task
 priority: 2
 created: '2026-12-10T21:06:12Z'
@@ -44,3 +44,15 @@ moved: hairy -> shaving
 *memory-1*
 
 Landed (PR 11): tick reports unreviewed session notes; the tick skill already runs review and tidy every tick with bounds (yaks-741f). The weekly recurring review and tidy yaks stay as the floor for a farm nobody ticks with an agent; no change to them.
+
+#### 2026-12-14T23:40:02Z
+
+*memory-1 · kind: move · from: shaving · to: shorn · thread: ksQQobtw8z0aRtm7OxvMZr8p4JLOAE33iJIBxBCg_8DSgeNASrgoPHtnOl5O*
+
+moved: shaving -> shorn
+
+#### 2026-12-14T23:40:02Z
+
+*memory-1 · kind: change · section: added*
+
+`yaks tick` reports how many session notes are unreviewed (summary line, a hint, and `unreviewed` in `--json`).
