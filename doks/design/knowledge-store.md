@@ -56,3 +56,15 @@ Every clone of a code repository fetches the farm branch too. `yaks weight` meas
 
 > [!NOTE]
 > [The one document model](/doks/design/one-document-model.md) ([yaks-7e32](/yaks/yaks/7e/yaks-7e32.md), 2026-11-26, still open) shipped in part as schemas 11 and 12 ([v0.0.43](/doks/releases/v0.0.43.md)): every kind is built from one set of constructs, with schemas for every kind and a derived index. The rules here still hold.
+
+#### 2026-12-14T01:15:29Z
+
+*memory-1*
+
+Verify pass, 2026-12-14 (memory-1, [yaks-83e6](/yaks/yaks/83/yaks-83e6.md)). Checked against the farm's layout, `yaks --help` and `yaks dok --help`, the `yaks` skill's Links section, `yaks conflicts --help`, git history of `.gitattributes`, and the v0.0.46 skills and yak states.
+
+**Fixed:** the pieces table gave yak and source paths from before schemas 11 and 12 (yak files are sharded, sources sit under `sources/YYYY/MM/`) and named `dok set`, which is now `yaks update <path>`; it no longer copies paths and points at the CLI docs. The link-grammar bullet is now a pointer to the skill and docs. The "Keeping it current" paragraph described weekly recurring yaks only; it now names `yaks-session`, `yaks-tick` and `yaks-upkeep` and says what is not built. One open question ticked ([yaks-6cf2](/yaks/yaks/6c/yaks-6cf2.md) shipped). "LFS since the schema-7 migration" became "since 2026-11-01", the date git shows.
+
+**Not re-checked:** the two measurements in "Weight" (5.5 MiB per clone, about 650 bytes per commit) are dated and were not re-measured.
+
+One commit per edit; `yaks undo --by memory-1` reverses them.
