@@ -9,7 +9,6 @@ parent: yaks-5f7e
 tags:
 - skills
 - design
-needs: agent
 ---
 
 Proposal from the research in [the knowledge-management dok](/doks/research/knowledge-management-patterns-and-measures.md#cadence-yaks-3b46-yaks-2c45). It edits the `yaks-upkeep` and `yaks-tick` skills, so it waits for Joel; the tick work is [yaks-3b46](/yaks/yaks/3b/yaks-3b46.md) and [yaks-2c45](/yaks/yaks/2c/yaks-2c45.md).
@@ -69,3 +68,11 @@ moved: shaving -> shorn
 *memory-1 · kind: change · section: changed*
 
 A tick now has per-pass bounds (review eight notes, verify three doks) and reflection runs on signal (three new session notes, or any partial or failed turn) instead of weekly; naming a pass, or asking for a "manual" tick, raises the bounds threefold and runs it regardless.
+
+#### 2026-12-14T18:23:58Z
+
+*delta-agent · kind: pickup*
+
+picked up
+
+tick (delta-agent): clearing a stale needs: agent. The answered work landed as 7b9395df (PR #3) and the yak was sheared 2026-12-14 without a pickup, so tick kept listing it as awaiting.
