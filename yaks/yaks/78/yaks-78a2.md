@@ -34,3 +34,9 @@ Joel, 2026-12-14: SGTM to flagging only unpinned citations. Not yet implemented.
 *memory-1 · kind: move · from: hairy · to: shaving · thread: ksQQobtw8z0aRtm7OxvMZr8p4JLOAE33iJIBxBCg_8DSgeNASrgoPHtnOl5O*
 
 moved: hairy -> shaving
+
+#### 2026-12-14T21:28:45Z
+
+*memory-1*
+
+Landed (PR 8). check skips pinned code citations: a pin names a commit, so it is a snapshot; the clock-since-pin finding, the pinned part of code-gone's history rule and the 'pin the checkout lacks' note are gone. Unpinned citations behave as before. CI green.
