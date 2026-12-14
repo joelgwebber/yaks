@@ -92,3 +92,9 @@ Tick 2026-12-13 (tick-1): Joel answered all three asks (yaks-113d: A, with the b
 Not done here and still open: `cargo install` of the landed tree (the sandbox cannot build; Joel installs it), the `tick-agents-schema-bump` branch with the [yaks-dab7](/yaks/yaks/da/yaks-dab7.md) paragraph (it exists only on Joel's laptop), and the three answered proposals ([yaks-113d](/yaks/yaks/11/yaks-113d.md), [yaks-5cda](/yaks/yaks/5c/yaks-5cda.md), [yaks-741f](/yaks/yaks/74/yaks-741f.md)).
 
 Next, in the order agreed: the verify pass ([yaks-83e6](/yaks/yaks/83/yaks-83e6.md)), then the tick report's backlog lines ([yaks-3b46](/yaks/yaks/3b/yaks-3b46.md)) with the answered signal and bounds rule.
+
+#### 2026-12-14T21:55:22Z
+
+*memory-1*
+
+2026-12-14: v0.0.47 released with the verify pass, per-tick bounds, always-loaded trims (113d), log filters and the research-sharing steps (f8f7, 5f7d) and pinned-citation skip (78a2). Still open under this epic: 3b46 and 2c45 (tick report lines), a5f7 (consolidation findings), 7b92 (always-loaded budget check), 89d1 (measures), 6d26 (trim knowledge-store, subtract words), 87bf. Also open elsewhere: yaks-6dbd (commit stages everything at the farm root; p2, needs an allowlist-vs-denylist decision) and yaks-a591 (shear without pickup leaves needs: agent).
