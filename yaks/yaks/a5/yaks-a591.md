@@ -1,7 +1,7 @@
 ---
 id: yaks-a591
 title: 'shorn leaves needs: agent set, so tick lists finished yaks as awaiting an agent'
-status: shaving
+status: shorn
 type: bug
 priority: 3
 created: '2026-12-14T18:25:11Z'
@@ -18,3 +18,15 @@ Options: `shave`/`shorn` on a yak awaiting an agent clear it with an implied pic
 *memory-1 · kind: move · from: hairy · to: shaving · thread: ksQQobtw8z0aRtm7OxvMZr8p4JLOAE33iJIBxBCg_8DSgeNASrgoPHtnOl5O*
 
 moved: hairy -> shaving
+
+#### 2026-12-14T23:14:37Z
+
+*memory-1 · kind: move · from: shaving · to: shorn · thread: ksQQobtw8z0aRtm7OxvMZr8p4JLOAE33iJIBxBCg_8DSgeNASrgoPHtnOl5O*
+
+moved: shaving -> shorn
+
+#### 2026-12-14T23:14:37Z
+
+*memory-1 · kind: change · section: fixed*
+
+Moving a yak that awaits an agent (`needs: agent`) to shaving or shorn now clears it with a `picked up` note, so `yaks tick` and the inbox stop listing finished yaks as awaiting an agent.
