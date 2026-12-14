@@ -34,6 +34,39 @@ pub fn check(out: Output, what: &str) -> Result<Vec<u8>> {
     Ok(out.stdout)
 }
 
+/// The directories at a farm branch's root that yaks owns.
+const OWNED_DIRS: [&str; 5] = ["doks", "sources", "schemas", "sessions", ".archive"];
+/// The files at a farm branch's root that yaks owns.
+const OWNED_FILES: [&str; 5] = [
+    "config.yaml",
+    "schema",
+    "README.md",
+    ".gitignore",
+    ".gitattributes",
+];
+
+/// The path to stage for `path` (relative to a farm branch's root) when it is
+/// one yaks owns: a well-known directory (`doks`, `sources`, `schemas`,
+/// `sessions`, `.archive`), a well-known file at the root (`config.yaml`,
+/// `schema`, ...), or a herd's `yaks/` or `doks/` directory. `None` for
+/// anything else, such as a `hearth.env` left at the root: `yaks commit` never
+/// stages it (yaks-6dbd).
+pub fn owned_root(path: &str) -> Option<String> {
+    let mut parts = path.split('/');
+    let first = parts.next()?;
+    let Some(second) = parts.next() else {
+        return OWNED_FILES.contains(&first).then(|| first.to_string());
+    };
+    if OWNED_DIRS.contains(&first) {
+        return Some(first.to_string());
+    }
+    // A herd's directory: `<herd>/yaks/<...>` or `<herd>/doks/<...>`.
+    if matches!(second, "yaks" | "doks") && parts.next().is_some() {
+        return Some(format!("{first}/{second}"));
+    }
+    None
+}
+
 /// One changed path under the farm, as `git status` reports it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Change {
@@ -467,5 +500,25 @@ mod tests {
             );
             let _ = std::fs::remove_dir_all(&d);
         }
+    }
+
+    #[test]
+    fn owned_roots_are_the_well_known_paths_only() {
+        let root = |p: &str| owned_root(p);
+        assert_eq!(root("doks/a/b.md").as_deref(), Some("doks"));
+        assert_eq!(root("sessions/2026/12/n.md").as_deref(), Some("sessions"));
+        assert_eq!(root("config.yaml").as_deref(), Some("config.yaml"));
+        assert_eq!(
+            root("yaks/yaks/ab/yaks-abcd.md").as_deref(),
+            Some("yaks/yaks")
+        );
+        assert_eq!(root("web/doks/x.md").as_deref(), Some("web/doks"));
+        // A stray file at the root, or in a directory that is no herd's.
+        assert_eq!(root("hearth.env"), None);
+        assert_eq!(root("notes/key.pem"), None);
+        assert_eq!(root(".env"), None);
+        assert_eq!(root(".yaks/.activity/a.log"), None);
+        // A herd directory holds only its `yaks/` and `doks/`.
+        assert_eq!(root("yaks/secrets.env"), None);
     }
 }

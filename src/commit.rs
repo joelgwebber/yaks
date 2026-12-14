@@ -29,6 +29,9 @@ pub struct Plan {
     pub files: Vec<(char, String)>,
     /// Paths staged outside the farm, left staged and out of the commit.
     pub left_staged: Vec<String>,
+    /// New files at a farm branch's root that are not yaks paths (a
+    /// `hearth.env`, say), left untracked and out of the commit.
+    pub left_out: Vec<String>,
     /// The new commit's short hash; `None` on a dry run.
     pub commit: Option<String>,
     /// The actor the commit is stamped as (`Yaks-Actor` trailer), with `--as`.
@@ -69,6 +72,18 @@ pub fn run_as(
             root.display()
         );
     };
+    // A farm branch at the root stages only paths yaks owns: a stray new
+    // file there (a `hearth.env` of API keys, yaks-6dbd) is never committed,
+    // and so never pushed. Anything already tracked still commits.
+    let strict = crate::store::farm_git(root).is_some_and(|f| f.prefix.is_empty());
+    let (changes, left_out): (Vec<Change>, Vec<Change>) = if strict {
+        changes
+            .into_iter()
+            .partition(|c| !(c.state == 'A' && !c.staged && changes::owned_root(&c.path).is_none()))
+    } else {
+        (changes, Vec::new())
+    };
+    let left_out: Vec<String> = left_out.into_iter().map(|c| c.path).collect();
     if changes.is_empty() {
         return Ok(Outcome::Nothing);
     }
@@ -97,6 +112,7 @@ pub fn run_as(
         message,
         files: changes.iter().map(|c| (c.state, c.path.clone())).collect(),
         left_staged,
+        left_out,
         commit: None,
         actor: stamp.clone(),
     };
@@ -122,7 +138,19 @@ pub fn run_as(
     // line per file after a migration) are captured, never inherited: this runs
     // under the TUI too, where stray output corrupts the screen. A failure
     // carries it in the error.
-    check(git(&["add", "-A", "--", "."])?, "git add")?;
+    if strict {
+        let roots: BTreeSet<String> = changes
+            .iter()
+            .filter_map(|c| changes::owned_root(&c.path))
+            .collect();
+        if !roots.is_empty() {
+            let mut args = vec!["add", "-A", "--"];
+            args.extend(roots.iter().map(String::as_str));
+            check(git(&args)?, "git add")?;
+        }
+    } else {
+        check(git(&["add", "-A", "--", "."])?, "git add")?;
+    }
     // `changes::read` above is a look at the farm, not a hold on it: a writer's
     // per-change commit (or a no-op rewrite) can land between it and the add,
     // leaving nothing for `git commit` to take, which it reports as an error.
