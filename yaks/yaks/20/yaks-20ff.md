@@ -204,3 +204,14 @@ None this round; [yaks-dab7](/yaks/yaks/da/yaks-dab7.md) is being applied.
 *tick-1 · kind: move · from: hairy · to: shorn · thread: ksQQfiBAk9FkSlqZkciLJID2cZLOALJkypIBxBCA0aLJyrhJPreUvVwLftHG*
 
 moved: hairy -> shorn
+
+#### 2026-12-14T18:26:01Z
+
+*delta-agent*
+
+Reflection, light round in the 2026-12-14 tick (delta-agent), run on signal ahead of this yak's due day: one session note since round 3 (memory-1, 2026-12-13 23:45), 2 good, 1 partial, so the partial-turn rule made it due. Round 3: 4 good, 2 unclear over 2 notes.
+
+- The partial turn: a `cargo build` the Delta sandbox on j15r could not run (git dependency checkouts blocked, crates.io resets); Joel built on his laptop. Seen once as a turn (the v0.0.46 note on [yaks-5f7e](/yaks/yaks/5f/yaks-5f7e.md) says the same); `cargo fetch --locked` succeeded in this tick's sandbox, so it may be that machine or that day. One-off for now; not in the lessons dok.
+- Its other lessons: `whoami --set` in a person's checkout is absorbed into the `yaks-tick` skill (Rules) and the mechanism is [yaks-2c1c](/yaks/yaks/2c/yaks-2c1c.md) / [yaks-5250](/yaks/yaks/52/yaks-5250.md); 'say who writes the note' is fixed in `yaks-tick`; 'read the farm's git status on discovery errors' is a one-off, filed as [yaks-072c](/yaks/yaks/07/yaks-072c.md).
+- Last round's fixes: conflict markers ([yaks-87bf](/yaks/yaks/87/yaks-87bf.md)) no landing conflict in the window, no evidence; schema-bump installs ([yaks-dab7](/yaks/yaks/da/yaks-dab7.md)) no bump in the window.
+- [/doks/lessons.md](/doks/lessons.md) unchanged, 51 lines (one over budget). No proposal.
