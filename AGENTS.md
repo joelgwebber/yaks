@@ -211,7 +211,9 @@ dispatch). See `RELEASING.md`.
 This project tracks its own work with yaks; the `yaks` skill is the workflow.
 Repo specifics: never code without a shaving yak; check existing yaks before
 creating one; run `yaks next` when unsure what's next. The coordinator commits
-the farm (`yaks commit`); publishing it (`yaks sync`) is the human's call.
+the farm (`yaks commit`). Any actor, agents included, syncs it (`yaks sync`)
+often: after a note, a shear or a round, not once a session. Code still lands
+only on the human's say.
 
 This is the farm where yaks itself is tracked: upkeep friction with yaks goes
 straight into yaks here, not into a `/doks/feedback-to-yaks.md`. Other farms'
