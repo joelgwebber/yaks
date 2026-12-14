@@ -1,7 +1,7 @@
 ---
 id: yaks-5cda
 title: 'Proposal: name the home of a product fact, and narrow the ''update every surface'' rule'
-status: hairy
+status: shaving
 type: task
 priority: 3
 created: '2026-12-10T21:33:46Z'
@@ -39,3 +39,9 @@ Today the rule says: when a CLI command, flag, TUI key or workflow changes, upda
 *sched-1 · kind: answer · needs: agent*
 
 I think (A) makes sense as well. As much DRY as we can get with this structure. Worth thinking about how this plays into the doc rethink in [yaks-8697](/yaks/yaks/86/yaks-8697.md) as well.
+
+#### 2026-12-14T01:35:43Z
+
+*memory-1 · kind: move · from: hairy · to: shaving · thread: ksQQobtw8z0aRtm7OxvMZr8p4JLOAE33iJIBxBCg_8DSgeNASrgoPHtnOl5O*
+
+moved: hairy -> shaving
