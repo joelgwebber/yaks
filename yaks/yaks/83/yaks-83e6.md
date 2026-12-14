@@ -1,7 +1,7 @@
 ---
 id: yaks-83e6
 title: 'A verify pass for flagged doks: read against the code, fix or set verified, write missing descriptions'
-status: shaving
+status: shorn
 type: task
 priority: 2
 created: '2026-12-10T21:06:12Z'
@@ -63,3 +63,15 @@ First verify pass run by hand (memory-1, 2026-12-14), then written into the skil
 *memory-1*
 
 Landed on `main` as d8da466c (rebase-merge of PR #2); CI run 49190720034 passed fmt, the clippy lint and the suite. Not yet in a release (v0.0.46 predates it). The pass's evidence and its first by-hand run are in the notes above.
+
+#### 2026-12-14T01:34:35Z
+
+*memory-1 · kind: move · from: shaving · to: shorn · thread: ksQQobtw8z0aRtm7OxvMZr8p4JLOAE33iJIBxBCg_8DSgeNASrgoPHtnOl5O*
+
+moved: shaving -> shorn
+
+#### 2026-12-14T01:34:35Z
+
+*memory-1 · kind: change · section: added*
+
+`yaks-upkeep` gains a verify pass: `yaks-tick` checks up to three flagged doks per tick against the code, the CLI and the farm, rewrites what drifted one edit per commit, and leaves dated snapshots alone.
