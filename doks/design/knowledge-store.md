@@ -18,13 +18,15 @@ A farm holds working knowledge next to the work: **yaks** (what to do), **doks**
 
 ## The pieces
 
-| Piece | Where | Written by |
+| Piece | What it is | Written by |
 |---|---|---|
-| Yaks | `<herd>/yaks/<id>.md`, attachments in `<id>/` | `yaks create`, `update`, the state moves |
-| Doks | `doks/**.md`, `<herd>/doks/**.md`, attachments in the sibling directory | `yaks dok new`, `dok set`, `dok row`, the TUI's Doks tab, or any editor |
-| Sources | `sources/<date>-<sha8>-<slug>.md` (provenance and text), any original or tree beside it in `sources/<date>-<sha8>-<slug>/` (schema 10, [yaks-e83f](/yaks/yaks/e8/yaks-e83f.md)) | `yaks source add`, `yaks promote` |
-| Schemas | `schemas/<type>.md`, `schemas/yak.md` (yak fields and known tags) | `yaks dok define`, or by hand |
-| Session notes | `sessions/YYYY/MM/<actor>-<day>-<hhmm>-<slug>.md` | `yaks session note` |
+| Yaks | what to do: one file each, with its notes and attachments | `yaks create`, `update`, the state moves |
+| Doks | what we know: markdown documents, with the attachments beside them | `yaks dok new`, `yaks update <path>`, `dok row`, the TUI's Doks tab, or any editor |
+| Sources | what we read: a provenance-and-text file, with any original or tree beside it | `yaks source add`, `yaks promote` |
+| Schemas | what shape typed facts take; `schemas/tags.md` holds the known tags | `yaks dok define`, or by hand |
+| Session notes | how the work went | `yaks session note` (the `yaks-session` skill) |
+
+Where each lives on disk is in [the CLI docs](code:docs/cli.md) and changes with the schema, so this dok does not copy it. Its own table did, and went stale after schemas 11 and 12.
 
 Product documentation that ships with the code stays in `docs/` on `main` ([code:docs/README.md](code:docs/README.md)). The farm is the working knowledge behind it, so the farm's folder is `doks/`, never `docs/`.
 
