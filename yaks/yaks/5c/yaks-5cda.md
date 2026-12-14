@@ -1,7 +1,7 @@
 ---
 id: yaks-5cda
 title: 'Proposal: name the home of a product fact, and narrow the ''update every surface'' rule'
-status: shaving
+status: shorn
 type: task
 priority: 3
 created: '2026-12-10T21:33:46Z'
@@ -57,3 +57,15 @@ Applied to `AGENTS.md` on branch `docs-home` (PR #4, CI green), option A as Joel
 *memory-1*
 
 Landed on `main` as 530c4d17 (PR #4, CI green).
+
+#### 2026-12-14T02:08:18Z
+
+*memory-1 · kind: move · from: shaving · to: shorn · thread: ksQQobtw8z0aRtm7OxvMZr8p4JLOAE33iJIBxBCg_8DSgeNASrgoPHtnOl5O*
+
+moved: shaving -> shorn
+
+#### 2026-12-14T02:08:18Z
+
+*memory-1 · kind: change · section: none*
+
+No user-facing change.
