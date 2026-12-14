@@ -45,7 +45,7 @@ The upkeep loop is three skills. `yaks-session` writes a session note at the end
 
 ## Weight
 
-Every clone of a code repository fetches the farm branch too. `yaks weight` measures that, and `yaks lfs` stores binary originals in Git LFS (on for this farm since the schema-7 migration). A farm heavy with sources belongs in its own repository (`yaks init --farm`). Measured on this farm before LFS: 5.5 MiB per clone, 6.6 MiB of it attachments. Per-change commits cost about 650 bytes each ([yaks-2b68](/yaks/yaks/2b/yaks-2b68.md)).
+Every clone of a code repository fetches the farm branch too. `yaks weight` measures that, and `yaks lfs` stores binary originals in Git LFS (on for this farm since 2026-11-01). A farm heavy with sources belongs in its own repository (`yaks init --farm`). Measured on this farm before LFS: 5.5 MiB per clone, 6.6 MiB of it attachments. Per-change commits cost about 650 bytes each ([yaks-2b68](/yaks/yaks/2b/yaks-2b68.md)).
 
 ## Open questions
 
