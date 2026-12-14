@@ -4230,6 +4230,8 @@ mod tests {
                 (Some("pickup"), "picked up"),
                 (Some("request"), "requested: needs agent\n\ntidy"),
                 (Some("move"), "moved: hairy -> shaving"),
+                // Shaving a yak that awaits an agent is taking it (yaks-a591).
+                (Some("pickup"), "picked up"),
             ]
         );
         assert_eq!(notes[0].get("needs"), Some("human"));
