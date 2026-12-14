@@ -52,7 +52,7 @@ Every clone of a code repository fetches the farm branch too. `yaks weight` meas
 - [x] Range comparisons in `dok query --where` (dates, numbers): `~`, `<`, `>=`, `!` and missing, in [yaks-39f9](/yaks/yaks/39/yaks-39f9.md).
 - [x] Fewer git calls per write ([yaks-7058](/yaks/yaks/70/yaks-7058.md)).
 - [x] Which of Hearth's jobs (nightly check, session review, reflection) become yaks commands: `yaks check`, `yaks session`, and the `yaks-upkeep` skill ([yaks-1c89](/yaks/yaks/1c/yaks-1c89.md)).
-- [ ] A `yaks check` finding for doks whose cited code changed since the pin ([yaks-6cf2](/yaks/yaks/6c/yaks-6cf2.md)): the drift this dok itself suffered.
+- [x] A `yaks check` finding for doks whose cited code changed since the pin ([yaks-6cf2](/yaks/yaks/6c/yaks-6cf2.md)): shipped as `code-moved` and `code-gone`, and it has flagged this dok since `docs/README.md` changed. It follows cited paths only; drift in a claim with no citation (a layout table) is what the verify pass is for.
 
 > [!NOTE]
 > [The one document model](/doks/design/one-document-model.md) ([yaks-7e32](/yaks/yaks/7e/yaks-7e32.md), 2026-11-26, still open) shipped in part as schemas 11 and 12 ([v0.0.43](/doks/releases/v0.0.43.md)): every kind is built from one set of constructs, with schemas for every kind and a derived index. The rules here still hold.
