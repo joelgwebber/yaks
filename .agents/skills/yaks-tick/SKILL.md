@@ -13,13 +13,14 @@ One command from the person, one round. `yaks tick` reopens what is due and says
 2. **Work each round yak under *Awaiting an agent*, oldest due first.** `yaks pickup <id> --note "what I'll do"`, do what its description says, note the result, `yaks shorn <id>`. The upkeep yaks point at sections of the `yaks-upkeep` skill (review, reflection, housekeeping): load it and follow the section. A recurring yak regrows by itself next round.
    - **Round work** is a recurring yak (upkeep, feedback collection), a chore, or a small answered ask: do it now.
    - **Build work** is a feature, or an answered ask that rewrites several skill files or `AGENTS.md` and needs a branch and a gate: not a tick's job. Leave it awaiting, and say in the report that it needs a working session and what blocks it. Don't pick it up and leave it half done.
-3. **Do the upkeep that shouldn't wait for a weekly clock**, whether or not its yak woke, so one tick leaves the knowledge in shape:
-   - `yaks session list --unreviewed` lists notes: run the review ("Reviewing session notes" in `yaks-upkeep`), a batch of eight at a time, at most three batches a tick. If the review yak is also awaiting you, that is the same work: do it once and shear the yak with the account.
-   - `yaks check` has findings an agent may act on: run the housekeeping pass, once.
-   - `yaks check` flags doks as stale or `code-moved`: run the verify pass ("Verifying flagged doks" in `yaks-upkeep`) on at most three, oldest flag first. It rewrites prose, with each edit its own commit; list the doks you rewrote in the report so the person can sample them.
-   - Reflection needs a window of new notes to say anything, so it runs when its yak woke, not on every tick.
+3. **Do the upkeep that shouldn't wait for a weekly clock**, whether or not its yak woke, so one tick leaves the knowledge in shape. Each pass has a bound in items, so a tick never runs for long unasked (a **manual** tick, below, raises each to three times):
+   - **Review:** `yaks session list --unreviewed` lists notes: run the review ("Reviewing session notes" in `yaks-upkeep`) on at most **eight**, oldest first. If the review yak is also awaiting you, that is the same work: do it once and shear the yak with the account.
+   - **Housekeeping:** `yaks check` has findings an agent may act on: run the pass, once.
+   - **Verify:** `yaks check` flags doks as stale or `code-moved`: run the verify pass ("Verifying flagged doks" in `yaks-upkeep`) on at most **three**, oldest flag first. It rewrites prose, with each edit its own commit; list the doks you rewrote in the report so the person can sample them.
+   - **Reflection** runs on signal, not the clock: it is due when **three or more** session notes were written since the last round (`yaks session list --since <the day after it>`), or any turn in them was `partial` or `failed`. Otherwise say "reflection: not due" in the report and move on. The window of any pass is since that pass's last round (its last shear note); a round that failed keeps its window.
+   - **A manual tick** is one where the person asked for more ("tick hard", "consolidate", "now's a good time to reflect"): raise review and verify to three times their bounds, and run any pass they named even when its signal says not due.
 4. **Sync again** when you are done (`yaks sync`), so the next machine sees it.
-5. **Report in a few lines:** what you worked and where the account lives, what is waiting on the person (asks, the yaks awaiting `needs: human`), anything held or left (a backlog that three batches did not clear, findings you left alone and why).
+5. **Report in a few lines:** what you worked and where the account lives, what is waiting on the person (asks, the yaks awaiting `needs: human`), anything held or left (a backlog the bounds did not clear, findings you left alone and why, "reflection: not due").
 
 ## Rules
 
