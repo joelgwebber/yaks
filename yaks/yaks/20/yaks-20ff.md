@@ -1,16 +1,17 @@
 ---
 id: yaks-20ff
 title: Reflect on the week's sessions
-status: shorn
+status: hairy
 type: task
 priority: 3
 created: '2026-11-10T17:57:10Z'
 tags:
 - meta
-due: 2026-12-15
+needs: agent
+due: 2026-12-22
 every: P1W
 wake: agent
-regrown: 2026-12-10T19:58:15Z
+regrown: 2026-12-15T05:04:37Z
 ---
 
 Reflect on the sessions since the last round (the yaks-upkeep skill, "Reflecting on sessions"): check last round's fixes, keep /doks/lessons.md within its budget, file friction as yaks, at most one instruction-file proposal as an ask, shear with the account.
@@ -215,3 +216,23 @@ Reflection, light round in the 2026-12-14 tick (delta-agent), run on signal ahea
 - Its other lessons: `whoami --set` in a person's checkout is absorbed into the `yaks-tick` skill (Rules) and the mechanism is [yaks-2c1c](/yaks/yaks/2c/yaks-2c1c.md) / [yaks-5250](/yaks/yaks/52/yaks-5250.md); 'say who writes the note' is fixed in `yaks-tick`; 'read the farm's git status on discovery errors' is a one-off, filed as [yaks-072c](/yaks/yaks/07/yaks-072c.md).
 - Last round's fixes: conflict markers ([yaks-87bf](/yaks/yaks/87/yaks-87bf.md)) no landing conflict in the window, no evidence; schema-bump installs ([yaks-dab7](/yaks/yaks/da/yaks-dab7.md)) no bump in the window.
 - [/doks/lessons.md](/doks/lessons.md) unchanged, 51 lines (one over budget). No proposal.
+
+#### 2026-12-15T05:04:38Z
+
+*Joel Webber · kind: move · from: shorn · to: hairy*
+
+moved: shorn -> hairy
+
+#### 2026-12-15T05:04:38Z
+
+*Joel Webber · kind: regrow · occurrence: '2026-12-15'*
+
+regrew for the 2026-12-15 occurrence (0 skipped)
+
+#### 2026-12-15T05:04:38Z
+
+*Joel Webber · kind: request*
+
+requested: needs agent
+
+Recurring: regrew for the 2026-12-15 occurrence. Its description is the standing instruction.
