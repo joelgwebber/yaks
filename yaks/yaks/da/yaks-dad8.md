@@ -1,16 +1,17 @@
 ---
 id: yaks-dad8
 title: Review session notes
-status: shorn
+status: hairy
 type: task
 priority: 3
 created: '2026-11-10T17:57:09Z'
 tags:
 - meta
-due: 2026-12-16
+needs: agent
+due: 2026-12-23
 every: P1W
 wake: agent
-regrown: 2026-12-10T19:58:15Z
+regrown: 2026-12-16T05:00:35Z
 ---
 
 Review the unreviewed session notes and the week's yak notes (the yaks-upkeep skill, "Reviewing session notes"): keep what they learned in doks, file the work they found, `yaks session promote` each, shear with the account. This farm tracks yaks itself, so yaks friction becomes a yak here, not a feedback dok.
@@ -125,3 +126,23 @@ moved: hairy -> shorn
 *delta-agent*
 
 Review in the 2026-12-14 tick (delta-agent), ahead of this yak's due day. One unreviewed note: `memory-1-2026-12-13-2345` (reading the first tick round): nothing to keep in a dok; its findings are on [yaks-e46c](/yaks/yaks/e4/yaks-e46c.md#2026-12-13t234446z) and its friction is filed (yaks-072c, yaks-d061, yaks-1cb8, yaks-b0c7). Promoted. Yak notes since 2026-12-13T20:36Z: the PR work of 2026-12-14 (PRs #1-#4 landed, #5-#7 open), Joel's SGTM on [yaks-78a2](/yaks/yaks/78/yaks-78a2.md); no `Decision:` notes, nothing to move into a dok until the open PRs land.
+
+#### 2026-12-16T05:00:35Z
+
+*Joel Webber · kind: move · from: shorn · to: hairy*
+
+moved: shorn -> hairy
+
+#### 2026-12-16T05:00:35Z
+
+*Joel Webber · kind: regrow · occurrence: '2026-12-16'*
+
+regrew for the 2026-12-16 occurrence (0 skipped)
+
+#### 2026-12-16T05:00:35Z
+
+*Joel Webber · kind: request*
+
+requested: needs agent
+
+Recurring: regrew for the 2026-12-16 occurrence. Its description is the standing instruction.
