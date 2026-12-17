@@ -157,3 +157,9 @@ Decision: the findings print as the text is stored, just before the write lands 
 *lint-1*
 
 Decision: `--fix-links` is a small flattened `LintFlags` on each writer (create, update, ask, answer, pickup, request, shorn, `dok new`, `dok set`, `session note`), read once by `Command::fix_links`. Rejected: a global flag (it would show on every read command and silently do nothing there); a field of `BodyFlags`/`NoteFlags` (`update` flattens both, so clap would see the id twice). `pickup` and `dok set` got it too, being writers on the same hook.
+
+#### 2026-12-17T04:18:55Z
+
+*lint-1*
+
+Decision: a finding the fix settled prints as `fixed: <where> <line>:<col>: <message>` with the same `  → <fix>` line, the unsettled ones stay `warning:`. Rejected: printing nothing under `--fix-links` (the writer then never learns what changed) or printing the old `warning:` for text that was in fact fixed.
