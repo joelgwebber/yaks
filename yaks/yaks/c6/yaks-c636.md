@@ -1,7 +1,7 @@
 ---
 id: yaks-c636
 title: 'Completion: Tab after any link prefix (every herd, code:, commit:, attachments, anchors), listed in F1'
-status: shaving
+status: shorn
 type: feature
 priority: 3
 created: '2026-12-17T03:14:06Z'
@@ -103,3 +103,15 @@ Done. Evidence recorded: `yaks verify yaks-c636` PASS.
 - Docs: `docs/tui.md` "Completing a link" rewritten as a list per prefix; a unit test fails when a `LINK_FORMS` prefix is missing from F1 or from that section.
 
 Friction: toque's headless protocol cannot press F1 (`parse_key` maps `F1` to `KeyCode::Null`, and the editor then panics in edtui `input.rs:146`: not implemented), so the F1 frame comes from a throwaway in-process test with `toque::render_to_svg`, not a headless script.
+
+#### 2026-12-17T05:02:19Z
+
+*complete-1 · kind: move · from: shaving · to: shorn · thread: ksQQ8iQyel9uQUCsCtZ7ZfdsppLOAL64T5IBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: shaving -> shorn
+
+#### 2026-12-17T05:02:19Z
+
+*complete-1 · kind: change*
+
+Tab completes after any link prefix: every herd's <herd>-, /, code: (git ls-files), commit:, <id>/ attachments and # anchors, listed in F1
