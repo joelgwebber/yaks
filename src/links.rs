@@ -93,6 +93,11 @@ pub enum Link {
         id: String,
         note: Option<String>,
     },
+    /// A link into another repository, a neighbour's farm or code
+    /// (yaks-1588): a host URL read by its shape. Parsing alone gives the URL
+    /// as a [`Link::Url`]; [`crate::locate::Space::read_url`] reads it, as it
+    /// reads a commit URL of the code repository.
+    Foreign(crate::neighbors::Foreign),
 }
 
 /// The document a link sits in, which decides what a relative link means.
@@ -630,6 +635,7 @@ pub fn dest(link: &Link) -> Option<String> {
         Link::Commit { sha } => format!("commit:{sha}"),
         Link::Yak { id, note: None } => id.clone(),
         Link::Yak { id, note: Some(n) } => format!("{id}#{n}"),
+        Link::Foreign(f) => f.url(false),
         Link::Upward(_) | Link::Local(_) => return None,
     })
 }
@@ -693,6 +699,7 @@ pub fn label(link: &Link) -> String {
         Link::Local(a) => anchor(&Some(a.clone())),
         Link::Yak { id, note: None } => id.clone(),
         Link::Yak { id, note: Some(n) } => format!("{id}#{n}"),
+        Link::Foreign(f) => f.label(),
     }
 }
 
@@ -1246,6 +1253,7 @@ pub fn exists(root: &Path, link: &Link) -> Option<bool> {
         // A commit lives in the code repository, which may simply not have
         // fetched it: that is unknown here, never broken.
         Link::Url(_)
+        | Link::Foreign(_)
         | Link::Code { .. }
         | Link::Commit { .. }
         | Link::Local(_)
@@ -1535,6 +1543,10 @@ pub fn peek(link: &Link, bases: &Bases, context: u32) -> Result<Peek> {
         Link::Url(u) => bail!("{u}: a URL; open it in a browser"),
         Link::Upward(s) => bail!("{s}: {}", upward_why(s)),
         Link::Local(_) => bail!("an in-document anchor needs its document"),
+        Link::Foreign(f) => bail!(
+            "{label}: in another repository, {}; open it in a browser",
+            f.url(false)
+        ),
         Link::Yak { id, note } => {
             let path = crate::store::task_path(bases.farm, id);
             let text = std::fs::read_to_string(&path).map_err(|e| anyhow::anyhow!("{id}: {e}"))?;

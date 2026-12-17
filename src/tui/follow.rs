@@ -388,6 +388,7 @@ impl App {
             Place::CodeDir { rel, rev } => return self.open_code_dir(rel, rev.as_deref()),
             Place::Commit { sha } => return self.open_commit(sha),
             Place::Url(u) => return self.os_open(u, u),
+            Place::Foreign(f) => return self.os_open(&f.label(), &f.url(false)),
             Place::Missing(why) => {
                 self.notification = Some(why.clone());
                 return;
@@ -531,6 +532,7 @@ impl App {
             Place::Missing(why) => Err(why.clone()),
             Place::Yak { id, .. } => Err(format!("{id}: a yak, not a document")),
             Place::Url(u) => Err(format!("{u}: a URL")),
+            Place::Foreign(f) => Err(format!("{}: in another repository", f.label())),
         }
     }
 

@@ -127,7 +127,7 @@ impl App {
             Place::Attachment { id, name, .. } => {
                 crate::attachments::attachment_path(root, id, name).is_some_and(|p| p.is_file())
             }
-            Place::Yak { .. } | Place::Url(_) | Place::Missing(_) => false,
+            Place::Yak { .. } | Place::Url(_) | Place::Foreign(_) | Place::Missing(_) => false,
         };
         there.then_some(tree::Item::Place(star))
     }
@@ -323,7 +323,7 @@ impl App {
                 name: sha[..sha.len().min(7)].to_string(),
                 whence: "commit:".into(),
             },
-            Place::Yak { .. } | Place::Url(_) | Place::Missing(_) => unknown(),
+            Place::Yak { .. } | Place::Url(_) | Place::Foreign(_) | Place::Missing(_) => unknown(),
         }
     }
 

@@ -1096,6 +1096,9 @@ pub(crate) fn link_target(dest: &str, from: crate::links::From, known: &HashSet<
     use crate::links::{Anchor, Link};
     match crate::links::parse(dest, from, |s| known.contains(s)) {
         Link::Url(u) => Target::Url(u),
+        // `parse` never gives this one (it reads a URL as a URL); the status
+        // bar reads the short form off the URL ([`linenav::link_dest`]).
+        Link::Foreign(f) => Target::Url(f.url(false)),
         Link::Code { path, rev, anchor } => Target::Source {
             path,
             lines: match anchor {

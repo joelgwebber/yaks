@@ -15,6 +15,7 @@
 
 use crate::hosting::{Frag, Ref};
 use crate::links::{Anchor, Link, Peek};
+use crate::neighbors::{Foreign, Neighbors};
 use crate::{gitrepo, hosting, links, store};
 use anyhow::{Result, bail};
 use std::borrow::Cow;
@@ -215,6 +216,10 @@ pub enum Place {
         sha: String,
     },
     Url(String),
+    /// A page of another repository, read by the shape of its URL
+    /// (yaks-1588): a neighbour's yak, dok, code or commit. It opens in the
+    /// browser; [`Foreign::label`] is its short name.
+    Foreign(Foreign),
     /// Nothing to point at (an in-document anchor, a `../` link).
     Missing(String),
 }
@@ -259,6 +264,8 @@ struct Memo {
     ancestor: HashMap<(PathBuf, String, String), bool>,
     /// [`Space::farm_host`]: `None` until asked, then the answer.
     farm_host: Option<Option<FarmHost>>,
+    /// [`Space::neighbors`]: `None` until asked.
+    neighbors: Option<Neighbors>,
 }
 
 /// This farm's place on its git host: its worktree, where the farm root sits
@@ -343,6 +350,15 @@ impl Space {
         })
     }
 
+    /// The farm's declared neighbours (`config.yaml`), read once per `Space`.
+    fn neighbors(&self) -> Neighbors {
+        self.memo
+            .borrow_mut()
+            .neighbors
+            .get_or_insert_with(|| Neighbors::at(&self.farm))
+            .clone()
+    }
+
     /// The farm's git host, asked once per `Space`; `None` when the farm is
     /// not on its own farm branch, has no remote, or the remote is not a
     /// recognised host.
@@ -411,6 +427,7 @@ impl Space {
                 anchor: anchor.clone(),
             },
             Link::Commit { sha } => Place::Commit { sha: sha.clone() },
+            Link::Foreign(f) => Place::Foreign(f.clone()),
             Link::Upward(s) => Place::Missing(format!("{s}: {}", links::upward_why(s))),
             Link::Local(_) => Place::Missing("an in-document anchor needs its document".into()),
         }
@@ -472,22 +489,32 @@ impl Space {
                 };
             }
         }
-        let Some(repo) = code else {
-            return link;
-        };
-        match repo.parse_url(u) {
-            Some(hosting::HostRef::Commit(sha)) => Link::Commit { sha },
+        match code.as_ref().and_then(|repo| repo.parse_url(u)) {
+            Some(hosting::HostRef::Commit(sha)) => return Link::Commit { sha },
             Some(hosting::HostRef::File {
                 commit,
                 path,
                 lines,
                 ..
-            }) => Link::Code {
-                path,
-                rev: Some(commit),
-                anchor: lines.map(|(a, b)| Anchor::Lines(a, b)),
-            },
-            None => link,
+            }) => {
+                return Link::Code {
+                    path,
+                    rev: Some(commit),
+                    anchor: lines.map(|(a, b)| Anchor::Lines(a, b)),
+                };
+            }
+            None => {}
+        }
+        // A page of another repository (yaks-1588), by its shape: not one of
+        // this project's own repositories, whose pages are plain URLs.
+        match Foreign::from_url(u, &self.neighbors().repos()) {
+            Some(f)
+                if code.as_ref() != Some(&f.repo)
+                    && self.farm_host().is_none_or(|fh| fh.repo != f.repo) =>
+            {
+                Link::Foreign(f)
+            }
+            _ => link,
         }
     }
 
@@ -583,6 +610,7 @@ impl Space {
             },
             Place::Commit { sha } => Link::Commit { sha: sha.clone() },
             Place::Url(u) => Link::Url(u.clone()),
+            Place::Foreign(f) => Link::Foreign(f.clone()),
             Place::FarmDir { rel } => Link::Farm {
                 path: format!("{rel}/"),
                 rev: None,
@@ -744,6 +772,12 @@ impl Space {
         if let Place::Url(u) = place {
             return Ok(Web {
                 url: u.clone(),
+                note: None,
+            });
+        }
+        if let Place::Foreign(f) = place {
+            return Ok(Web {
+                url: f.url(false),
                 note: None,
             });
         }
@@ -964,10 +998,16 @@ pub fn stored_text(root: &Path, text: &str, from: links::From, own: Option<&str>
     }
     let ids = OnceCell::new();
     let space = OnceCell::new();
+    let neighbors = OnceCell::new();
     links::rewrite_kind(text, |dest, image| {
         let ids = ids.get_or_init(|| store::all_ids(root));
         if let Some((new, _)) = links::canonical_dest(ids, from, own, dest) {
             return Some(new);
+        }
+        // A short form of a neighbour's link is its host URL (yaks-1588).
+        let neighbors = neighbors.get_or_init(|| Neighbors::at(root));
+        if let Some(f) = neighbors.written(dest, |s| ids.contains(s)) {
+            return Some(f.url(image));
         }
         let link = links::parse(dest, from, |s| ids.contains(s));
         let pinned = matches!(
@@ -1113,6 +1153,9 @@ pub fn extract_member(farm: &Path, archive: &str, inner: &str) -> Result<PathBuf
 pub fn parse_target(space: &Space, cwd: &Path, arg: &str) -> Link {
     let ids = store::all_ids(&space.farm);
     let parse = |s: &str| links::parse(s, links::From::Cli, |t| ids.contains(t));
+    if let Some(f) = Neighbors::at(&space.farm).written(arg, |t| ids.contains(t)) {
+        return Link::Foreign(f);
+    }
     let (body, frag) = match arg.split_once('#') {
         Some((b, f)) => (b, Some(f)),
         None => (arg, None),
@@ -1231,12 +1274,108 @@ mod tests {
                 anchor: Some(Anchor::Lines(3, 9)),
             }
         );
+        // Another repository's pages are read by their shape (yaks-1588);
+        // what is not a commit or file page stays a URL.
         let other = "https://github.com/o/other/commit/abc1234";
-        assert_eq!(url(other), Link::Url(other.into()));
-        // No code checkout: a URL stays a URL.
+        match url(other) {
+            Link::Foreign(f) => assert_eq!(f.label(), "other:commit:abc1234"),
+            l => panic!("{l:?}"),
+        }
+        let issues = "https://github.com/o/other/issues/3";
+        assert_eq!(url(issues), Link::Url(issues.into()));
+        // The code repository's own pages (a branch file) are not foreign.
+        let own = "https://github.com/o/r/blob/main/src/a.rs";
+        assert_eq!(url(own), Link::Url(own.into()));
+        // No code checkout: nothing says the repository is ours, so a commit
+        // page reads by its shape, as another repository's; a page that is
+        // neither a commit nor a file stays a URL.
         let bare = Space::new(Path::new("/nonexistent-farm"), None);
         let u = "https://github.com/o/r/commit/abc1234";
-        assert_eq!(bare.read_url(Link::Url(u.into())), Link::Url(u.into()));
+        assert!(matches!(
+            bare.read_url(Link::Url(u.into())),
+            Link::Foreign(_)
+        ));
+        let pulls = "https://github.com/o/r/pulls";
+        assert_eq!(
+            bare.read_url(Link::Url(pulls.into())),
+            Link::Url(pulls.into())
+        );
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// A scratch farm directory whose `config.yaml` is `config`.
+    fn farm_with(config: &str) -> PathBuf {
+        use std::sync::atomic::{AtomicUsize, Ordering};
+        static N: AtomicUsize = AtomicUsize::new(0);
+        let dir = std::env::temp_dir().join(format!(
+            "yaks-neighbors-{}-{}",
+            std::process::id(),
+            N.fetch_add(1, Ordering::SeqCst)
+        ));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join("config.yaml"), config).unwrap();
+        dir
+    }
+
+    const NEIGHBORS: &str =
+        "herd: yaks\nneighbors:\n  potemkin:\n    url: https://github.com/fullstorydev/potemkin\n";
+
+    #[test]
+    fn writers_store_a_neighbours_short_forms_as_its_host_url() {
+        let dir = farm_with(NEIGHBORS);
+        let p = "https://github.com/fullstorydev/potemkin";
+        let text = "See [potemkin-30c8](potemkin-30c8), [a dok](potemkin:/doks/x.md#setup), \
+                    [dir](potemkin:code:village/todo/), [commit](potemkin:commit:5b68be59), \
+                    [nobody](nobody:/doks/x.md), ![shot](potemkin:code:a/x.png@3f2a9c1) and \
+                    `[code](potemkin:commit:5b68be59)`.";
+        let out = stored_text(&dir, text, links::From::Yak, None);
+        assert_eq!(
+            out,
+            format!(
+                "See [potemkin-30c8]({p}/blob/yaks/potemkin/yaks/30/potemkin-30c8.md), \
+                 [a dok]({p}/blob/yaks/doks/x.md#setup), [dir]({p}/tree/HEAD/village/todo), \
+                 [commit]({p}/commit/5b68be59), [nobody](nobody:/doks/x.md), \
+                 ![shot]({p}/raw/3f2a9c1/a/x.png) and `[code](potemkin:commit:5b68be59)`."
+            )
+        );
+        // Stored text is stable: a second pass changes nothing.
+        assert_eq!(stored_text(&dir, &out, links::From::Yak, None), out);
+        // Without the setting nothing is a neighbour.
+        let bare = farm_with("herd: yaks\n");
+        assert_eq!(stored_text(&bare, text, links::From::Yak, None), text);
+        let _ = std::fs::remove_dir_all(&dir);
+        let _ = std::fs::remove_dir_all(&bare);
+    }
+
+    #[test]
+    fn a_stored_neighbour_url_reads_back_and_url_takes_the_short_forms() {
+        let dir = farm_with(NEIGHBORS);
+        let sp = Space::new(&dir, None);
+        let p = "https://github.com/fullstorydev/potemkin";
+        let stored = format!("{p}/blob/yaks/potemkin/yaks/30/potemkin-30c8.md");
+        let Link::Foreign(f) = sp.read_url(Link::Url(stored.clone())) else {
+            panic!("a farm-layout URL reads by shape");
+        };
+        assert_eq!(f.label(), "potemkin-30c8");
+        assert_eq!(links::label(&Link::Foreign(f.clone())), "potemkin-30c8");
+        // It resolves to a place that opens in the browser, with its URL.
+        let place = sp.resolve(&Link::Foreign(f));
+        assert!(matches!(place, Place::Foreign(_)));
+        assert_eq!(sp.web_url(&place, false).unwrap().url, stored);
+        // `yaks url`: each short form is the host URL, with or without a farm.
+        for (arg, want) in [
+            ("potemkin-30c8", stored.clone()),
+            ("potemkin:/doks/x.md", format!("{p}/blob/yaks/doks/x.md")),
+            (
+                "potemkin:code:src/a.rs:12-20",
+                format!("{p}/blob/HEAD/src/a.rs#L12-L20"),
+            ),
+            ("potemkin:commit:5b68be59", format!("{p}/commit/5b68be59")),
+        ] {
+            let link = parse_target(&sp, Path::new("."), arg);
+            assert_eq!(sp.web_url(&sp.resolve(&link), false).unwrap().url, want);
+        }
         let _ = std::fs::remove_dir_all(&dir);
     }
 

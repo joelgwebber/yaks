@@ -280,6 +280,156 @@ impl Repo {
     }
 }
 
+/// What a ref in a host URL is: a branch (moves) or a commit (a permalink).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum At {
+    Branch(String),
+    Commit(String),
+}
+
+impl At {
+    pub fn as_ref(&self) -> Ref<'_> {
+        match self {
+            At::Branch(b) => Ref::Branch(b),
+            At::Commit(c) => Ref::Commit(c),
+        }
+    }
+}
+
+/// What a page of some repository's host names, whichever repository it is
+/// ([`Repo::read_any`]).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Seen {
+    Commit(String),
+    /// A file or directory at a branch or a commit, with its fragment.
+    Path {
+        at: At,
+        path: String,
+        dir: bool,
+        lines: Option<(u32, u32)>,
+        heading: Option<String>,
+    },
+}
+
+fn is_sha(s: &str) -> bool {
+    (7..=40).contains(&s.len()) && s.bytes().all(|b| b.is_ascii_hexdigit())
+}
+
+/// `#L12`, `#L12-L20` or GitLab's `#L12-20` as 1-based inclusive lines.
+fn lines_of(frag: &str) -> Option<(u32, u32)> {
+    let r = frag.strip_prefix('L')?;
+    let (a, b) = match r.split_once('-') {
+        Some((a, b)) => (a, b.trim_start_matches('L')),
+        None => (r, r),
+    };
+    let (a, b): (u32, u32) = (a.parse().ok()?, b.parse().ok()?);
+    (a > 0 && b > 0).then(|| (a.min(b), a.max(b)))
+}
+
+impl Repo {
+    /// What `url` names on *whatever* repository it is on, read by the shape
+    /// of the URL alone: a commit page, or a file, raw file or directory page
+    /// at a commit or a branch. The repository is read from the URL itself
+    /// (`owner/repo`, or the path before `/-/` on GitLab); the host's kind is
+    /// detected from its name, or taken from the `known` repository on the
+    /// same host (how a custom domain is declared). `None` for anything else.
+    ///
+    /// A branch name may hold `/`, which a URL does not mark: `farm_path` says
+    /// whether a repo-relative path starts a place worth reading (a branch is
+    /// cut where the rest first does), else the branch is the first segment.
+    pub fn read_any(
+        url: &str,
+        known: &[Repo],
+        farm_path: impl Fn(&str) -> bool,
+    ) -> Option<(Repo, Seen)> {
+        let rest = url
+            .strip_prefix("https://")
+            .or_else(|| url.strip_prefix("http://"))?;
+        let (rest, frag) = match rest.split_once('#') {
+            Some((r, f)) => (r, Some(f)),
+            None => (rest, None),
+        };
+        let rest = rest.split('?').next().unwrap_or(rest);
+        let (host, path) = rest.split_once('/')?;
+        let host = host.to_ascii_lowercase();
+        let forge = known
+            .iter()
+            .find(|k| k.host == host)
+            .map(|k| k.forge)
+            .or_else(|| Forge::detect(&host))?;
+        let segs: Vec<&str> = path.trim_end_matches('/').split('/').collect();
+        let (repo_len, tail) = match forge {
+            Forge::GitLab => {
+                let dash = segs.iter().position(|s| *s == "-").filter(|i| *i >= 2)?;
+                (dash, &segs[dash + 1..])
+            }
+            _ => (2, segs.get(2..)?),
+        };
+        let repo = Repo {
+            forge,
+            host,
+            path: segs[..repo_len].join("/"),
+        };
+        let at_path = |at: At, path: &[&str], dir: bool| {
+            let path = path.join("/");
+            if path.is_empty() {
+                return None;
+            }
+            let lines = frag.and_then(lines_of);
+            let heading = frag
+                .filter(|f| lines.is_none() && !f.is_empty())
+                .map(decode);
+            Some(Seen::Path {
+                at,
+                path: decode(&path),
+                dir,
+                lines,
+                heading,
+            })
+        };
+        // `<ref...>/<path...>`: the ref is a commit when it is hex, else the
+        // shortest branch after which the path starts a place, else one segment.
+        let ref_path = |rest: &[&str], dir: bool| {
+            let first = *rest.first()?;
+            if is_sha(first) {
+                return at_path(At::Commit(first.to_ascii_lowercase()), &rest[1..], dir);
+            }
+            let cut = (1..rest.len())
+                .find(|i| farm_path(&decode(&rest[*i..].join("/"))))
+                .unwrap_or(1);
+            at_path(
+                At::Branch(decode(&rest[..cut].join("/"))),
+                rest.get(cut..)?,
+                dir,
+            )
+        };
+        let (kind, rest) = tail.split_first()?;
+        match (forge, *kind) {
+            (_, "commit") if rest.len() == 1 => {
+                is_sha(rest[0]).then(|| (repo, Seen::Commit(rest[0].to_ascii_lowercase())))
+            }
+            (Forge::GitHub | Forge::GitLab, "blob" | "raw") => {
+                ref_path(rest, false).map(|s| (repo, s))
+            }
+            (Forge::GitHub | Forge::GitLab, "tree") => ref_path(rest, true).map(|s| (repo, s)),
+            (Forge::Gitea, "src" | "raw") => {
+                let (how, rest) = rest.split_first()?;
+                let seen = match *how {
+                    "commit" => at_path(
+                        At::Commit(rest.first()?.to_ascii_lowercase()),
+                        &rest[1..],
+                        false,
+                    ),
+                    "branch" => ref_path(rest, false),
+                    _ => None,
+                }?;
+                Some((repo, seen))
+            }
+            _ => None,
+        }
+    }
+}
+
 /// The inverse of [`encode`] for a path: `%XX` back to its byte.
 fn decode(s: &str) -> String {
     let b = s.as_bytes();

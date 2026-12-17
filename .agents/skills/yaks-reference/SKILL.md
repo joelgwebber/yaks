@@ -87,6 +87,7 @@ A note can carry `key: value` fields, which the TUI shows in its header and `yak
 The `yaks` skill's "Links" has the four forms you use most (a yak, one note of a yak, repo code, a dok) and `yaks peek`. The rest:
 
 - A code commit: `commit:<sha>`, or paste the host's commit URL (`https://github.com/o/r/commit/<sha>`), which yaks reads as the same commit; a pinned host file URL reads as a pinned `code:` link. `yaks peek commit:<sha>` shows the commit. A bare hash in prose is not a link.
+- Another farm (a neighbour listed under `neighbors:` in `config.yaml`, each a `url`): `[x](potemkin-30c8)` for a yak of its herd, `potemkin:/doks/x.md`, `potemkin:code:src/a.rs@<sha>:12`, `potemkin:commit:<sha>`; stored as its host URL with your text kept, and read back by shape. `yaks url` takes the short forms; `peek` names it and does not read it. Relations stay farm-local.
 - A code directory: `code:docs/` (a trailing `/`, pinned `code:docs/@<sha>`); `yaks peek` lists it, `yaks url` gives its `tree/` page.
 - A directory: end the path in `/`: a dok's sibling directory (`[sketches](/doks/topics/x/)`), an attached directory (`<id>/proj/`), all of a yak's attachments (`<id>/`). The TUI opens it as a tree; `yaks peek` lists it.
 - `yaks url <link|id|path> [--pin]` prints the GitHub, GitLab or Gitea/Forgejo URL of a yak, dok, attachment or `code:` file or directory (for a PR, a message, a reader without yaks): the branch, or with `--pin` the commit. Stderr says when the remote does not have it yet. A custom git domain needs `git config yaks.host github|gitlab|gitea`.

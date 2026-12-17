@@ -46,6 +46,7 @@ const LAYERS: &[(&str, &[&str])] = &[
             "sources",
             "links",
             "locate",
+            "neighbors",
             "refs",
             "entries",
             "query",

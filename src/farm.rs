@@ -911,6 +911,9 @@ pub enum IssueKind {
     /// `timezone:` in `config.yaml` names a zone the tz database does not
     /// know (yaks-ac6a); the farm keeps the machine's zone meanwhile.
     BadTimezone,
+    /// A `neighbors:` entry of `config.yaml` that cannot be used, or a herd
+    /// claimed twice (yaks-1588).
+    BadNeighbor,
 }
 
 /// Finishing a yak whose children are not all finished (yaks-62f2,
@@ -998,6 +1001,7 @@ impl IssueKind {
             IssueKind::SchemaMismatch => "schema-mismatch",
             IssueKind::MergeConflict => "merge-conflict",
             IssueKind::BadTimezone => "bad-timezone",
+            IssueKind::BadNeighbor => "bad-neighbor",
         }
     }
 
@@ -1034,6 +1038,9 @@ impl IssueKind {
             }
             IssueKind::BadTimezone => {
                 "Bad timezone (timezone: in config.yaml is not an IANA zone name)"
+            }
+            IssueKind::BadNeighbor => {
+                "Bad neighbor (a neighbors: entry of config.yaml that cannot be used, or a herd claimed twice)"
             }
         }
     }
@@ -2010,7 +2017,28 @@ impl Farm {
                 });
             }
         }
+        let cfg = self.config();
+        let neighbors = crate::neighbors::Neighbors::of(&cfg);
+        let ids: std::collections::HashSet<&str> = tasks.iter().map(|t| t.id.as_str()).collect();
         for e in crate::links::edges(&self.root)? {
+            // A short form of a neighbour's link that no writer rewrote (a
+            // hand edit): it names the neighbour, but is not its URL yet.
+            if let Some(f) = neighbors.written(&e.dest, |s| ids.contains(s)) {
+                if e.dest.contains(':') {
+                    issues.push(Issue {
+                        kind: IssueKind::BrokenLink,
+                        message: format!(
+                            "{}:L{}: ({}) a link into a neighbour farm that is not stored as its URL; write {}",
+                            e.from,
+                            e.line,
+                            e.dest,
+                            f.url(false)
+                        ),
+                        ids: vec![e.from],
+                    });
+                }
+                continue;
+            }
             if crate::links::exists(&self.root, &e.link) == Some(false) {
                 let why = match &e.link {
                     crate::links::Link::Upward(s) => crate::links::upward_why(s),
@@ -2022,6 +2050,22 @@ impl Farm {
                     ids: vec![e.from],
                 });
             }
+        }
+
+        let mut local_herds = cfg.known_herds();
+        local_herds.extend(
+            tasks
+                .iter()
+                .map(|t| crate::layout::herd_of(&t.id).to_string()),
+        );
+        local_herds.sort();
+        local_herds.dedup();
+        for message in crate::neighbors::problems(&cfg, &local_herds) {
+            issues.push(Issue {
+                kind: IssueKind::BadNeighbor,
+                message,
+                ids: vec!["config.yaml".into()],
+            });
         }
 
         if let Some(message) = self.config().timezone_problem() {
@@ -4000,6 +4044,7 @@ fn issue_rank(k: IssueKind) -> u8 {
         IssueKind::SchemaMismatch => 12,
         IssueKind::MergeConflict => 13,
         IssueKind::BadTimezone => 14,
+        IssueKind::BadNeighbor => 15,
     }
 }
 

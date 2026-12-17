@@ -26,6 +26,7 @@ pub struct FarmFacts {
     /// The code checkout, found from the current directory on first use.
     code: OnceLock<Option<PathBuf>>,
     ids: OnceLock<HashSet<String>>,
+    neighbors: OnceLock<crate::neighbors::Neighbors>,
     tracked: OnceLock<Option<Tracked>>,
     /// Hex words already asked about, and whether each is a commit.
     commits: Mutex<HashMap<String, bool>>,
@@ -48,6 +49,7 @@ impl FarmFacts {
             root: root.to_path_buf(),
             code,
             ids: OnceLock::new(),
+            neighbors: OnceLock::new(),
             tracked: OnceLock::new(),
             commits: Mutex::new(HashMap::new()),
         }
@@ -129,6 +131,13 @@ impl Facts for FarmFacts {
         self.ids
             .get_or_init(|| store::all_ids(&self.root))
             .contains(id)
+    }
+
+    fn neighbor_yak(&self, id: &str) -> bool {
+        self.neighbors
+            .get_or_init(|| crate::neighbors::Neighbors::at(&self.root))
+            .yak_id(id)
+            .is_some()
     }
 
     fn commits(&self, words: &[String]) -> HashSet<String> {

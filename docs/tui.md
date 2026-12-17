@@ -672,7 +672,9 @@ nested headings, lists and code, code blocks and tables are never wrapped (a fen
 language shows as a dim label row above it; see below for scrolling), and
 `[text](url)` shows just its text (still followable with `Tab`/`Enter`; while
 the line cursor is on such a link the status bar shows its destination, dim and
-truncated, in place of the key hints). A link to a yak attachment
+truncated, in place of the key hints; a URL naming a page of another repository
+shows as its short form, `potemkin-30c8` or `potemkin:commit:5b68be5`, and Enter
+opens it in the browser). A link to a yak attachment
 (`<id>/<file>`) is marked `📎` and an image `🖼`; `Enter` opens a text
 attachment in the pane's viewer (below) and an image externally. A link to a **repo source file** is `code:` and a path from the repo root
 (`[code](code:src/foo.rs)`; the older `[code](../src/foo.rs)`, from when a yak

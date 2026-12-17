@@ -47,7 +47,7 @@ pub enum Kind {
     Enumeration,
     /// Adjacent lines that render joined.
     RunOn,
-    /// The bare id of a yak of this farm.
+    /// The bare id of a yak of this farm, or of a neighbour farm's herd.
     YakId,
     /// A bare hash of a commit of the code repository.
     Commit,
@@ -130,6 +130,12 @@ pub struct FarmHit {
 pub trait Facts {
     /// Is `id` a yak of this farm (any herd)?
     fn yak_exists(&self, id: &str) -> bool;
+    /// Is `id` shaped like a yak of a neighbour farm's herd (`neighbors:` in
+    /// `config.yaml`, yaks-1588)? Never says whether that yak exists: the
+    /// neighbour's farm is not here.
+    fn neighbor_yak(&self, _id: &str) -> bool {
+        false
+    }
     /// Which of these lowercase hex words (7 to 40 digits) name a commit of
     /// the code repository, asked in one batch. Empty without a checkout.
     fn commits(&self, words: &[String]) -> HashSet<String>;
@@ -342,6 +348,13 @@ pub fn lint_only(text: &str, facts: &dyn Facts, only: Option<Kind>) -> Vec<Findi
                         Kind::YakId,
                         w.span,
                         format!("`{s}` is a yak of this farm: link it"),
+                        Some(format!("[{s}]({s})")),
+                    );
+                } else if facts.neighbor_yak(s) {
+                    push(
+                        Kind::YakId,
+                        w.span,
+                        format!("`{s}` is a yak of a neighbour farm: link it"),
                         Some(format!("[{s}]({s})")),
                     );
                 }
@@ -706,11 +719,17 @@ mod tests {
         files: &'static [&'static str],
         dirs: &'static [&'static str],
         farm: &'static [&'static str],
+        /// Herds of a neighbour farm.
+        neighbor_herds: &'static [&'static str],
     }
 
     impl Facts for Fake {
         fn yak_exists(&self, id: &str) -> bool {
             self.ids.contains(&id)
+        }
+        fn neighbor_yak(&self, id: &str) -> bool {
+            id.split_once('-')
+                .is_some_and(|(h, _)| self.neighbor_herds.contains(&h))
         }
         fn commits(&self, words: &[String]) -> HashSet<String> {
             words
@@ -750,6 +769,7 @@ mod tests {
             files: &["src/main.rs", "Cargo.toml", "src/tui/app.rs"],
             dirs: &["src", "src/tui"],
             farm: &["doks/design/writing-links.md", "doks/design/other.md"],
+            neighbor_herds: &["potemkin"],
         }
     }
 
@@ -809,6 +829,18 @@ mod tests {
             let any = lint(t, &NoFacts).iter().any(|f| f.kind == Kind::RunOn);
             assert_eq!(any, doc_has_run_on(t), "{t:?}");
         }
+    }
+
+    #[test]
+    fn a_bare_id_of_a_neighbour_herd_is_linked() {
+        let f = lint("see potemkin-30c8.", &world());
+        assert_eq!(f.len(), 1, "{f:?}");
+        assert_eq!(f[0].kind, Kind::YakId);
+        assert_eq!(f[0].fix.as_deref(), Some("[potemkin-30c8](potemkin-30c8)"));
+        assert!(f[0].message.contains("neighbour farm"), "{}", f[0].message);
+        // Already a link, in code, or another herd: quiet.
+        assert!(found("see [potemkin-30c8](potemkin-30c8) and `potemkin-30c8`").is_empty());
+        assert!(found("see other-30c8").is_empty());
     }
 
     #[test]

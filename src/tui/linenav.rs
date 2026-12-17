@@ -575,7 +575,14 @@ pub(crate) fn yank_text(lines: &[DLine], lo: usize, hi: usize, blocks: &[&str]) 
 pub(crate) fn link_dest(target: Target) -> Option<String> {
     use crate::links::{Link, label};
     match target {
-        Target::Url(u) | Target::Artifact(u) => Some(u),
+        // A page of another repository shows as its short form (yaks-1588),
+        // read by the shape of the URL: `potemkin-30c8`, `potemkin:commit:5b68be5`.
+        Target::Url(u) => Some(
+            crate::neighbors::Foreign::from_url(&u, &[])
+                .map(|f| f.label())
+                .unwrap_or(u),
+        ),
+        Target::Artifact(u) => Some(u),
         Target::Source { path, lines, rev } => {
             Some(super::source::source_label(&path, lines, rev.as_deref()))
         }
@@ -647,6 +654,33 @@ mod tests {
         nav.jump_link(&lines, VP, 80, -1);
         assert_eq!(nav.line, 3, "and back to the last");
         assert!(nav.link_at(&lines).is_some());
+    }
+
+    /// yaks-1588: a URL naming a page of another repository shows as its
+    /// short form in the status bar; any other URL as it is.
+    #[test]
+    fn a_neighbours_url_shows_as_its_short_form() {
+        let dest = |u: &str| link_dest(Target::Url(u.into())).unwrap();
+        let p = "https://github.com/fullstorydev/potemkin";
+        assert_eq!(
+            dest(&format!("{p}/blob/yaks/potemkin/yaks/30/potemkin-30c8.md")),
+            "potemkin-30c8"
+        );
+        assert_eq!(
+            dest(&format!("{p}/commit/5b68be59f3")),
+            "potemkin:commit:5b68be5"
+        );
+        assert_eq!(
+            dest(&format!("{p}/blob/yaks/doks/design/x.md#setup")),
+            "potemkin:/doks/design/x.md#setup"
+        );
+        for same in [
+            p.to_string(),
+            format!("{p}/issues/3"),
+            "https://x.io/a".into(),
+        ] {
+            assert_eq!(dest(&same), same);
+        }
     }
 
     /// yaks-fc9e: several links on one row are each a Tab stop, and the one

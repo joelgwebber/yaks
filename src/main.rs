@@ -53,6 +53,7 @@ mod migrate10;
 mod migrate11;
 mod migrate12;
 mod model;
+mod neighbors;
 mod notes;
 mod preflight;
 mod privatefarm;
@@ -1452,7 +1453,10 @@ enum Command {
     /// `-1`, `-2` for later notes of the same second), `commit:3f2a9c1` (a code
     /// commit: author, date, message and changed files). A host URL of the
     /// code repository's own commit or pinned file reads as that commit or
-    /// file. Cheaper context than reading the whole file.
+    /// file. A link into a neighbour farm (`potemkin-30c8`, `potemkin:/doks/x.md`,
+    /// `potemkin:code:src/a.rs`, `potemkin:commit:5b68be5`, or its stored host
+    /// URL) is named, with its URL, and not read: it opens in a browser. Cheaper
+    /// context than reading the whole file.
     Peek {
         link: String,
         /// Widen a line range by this many lines either side.
@@ -1465,7 +1469,9 @@ enum Command {
     /// `<target>` is a link as written in a yak or dok (`yaks-1a2b`,
     /// `yaks-1a2b/log.txt`, `/doks/x.md#setup`, `code:src/foo.rs@3f2a9c1#L12-L20`,
     /// `code:docs/` (a repo directory: the host's `tree/` page),
-    /// `commit:3f2a9c1`: the host's commit page) or a path to a file in the farm or the code checkout. A farm file is
+    /// `commit:3f2a9c1`: the host's commit page; `potemkin-30c8` or
+    /// `potemkin:/doks/x.md`: a neighbour farm's page, from `neighbors:` in
+    /// `config.yaml`) or a path to a file in the farm or the code checkout. A farm file is
     /// linked on the farm branch's remote, a `code:` file on the code
     /// repository's (they differ when `yaks.farm` shares another repo's
     /// farm). Without `--pin` a link names the branch; with it, the commit
@@ -3420,7 +3426,11 @@ fn main() -> Result<()> {
             let cwd = env::current_dir()?;
             let code = links::code_base(farm.root(), Some(&cwd));
             let ids = store::all_ids(farm.root());
-            let parsed = links::parse(&link, links::From::Cli, |s| ids.contains(s));
+            let parsed =
+                match neighbors::Neighbors::at(farm.root()).written(&link, |s| ids.contains(s)) {
+                    Some(f) => links::Link::Foreign(f),
+                    None => links::parse(&link, links::From::Cli, |s| ids.contains(s)),
+                };
             // The code repo's own host URLs read as the commit or file they name.
             let parsed = locate::Space::new(farm.root(), code.clone()).read_url(parsed);
             let bases = links::Bases {

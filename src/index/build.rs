@@ -136,6 +136,7 @@ fn targets(link: &Link, out: &mut BTreeSet<String>) {
         Link::Code { path, .. } => format!("code:{path}"),
         Link::Commit { sha } => format!("commit:{sha}"),
         Link::Url(u) => u.clone(),
+        Link::Foreign(f) => f.url(false),
         Link::Local(_) | Link::Upward(_) => return,
     };
     out.insert(base);

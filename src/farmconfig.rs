@@ -56,6 +56,85 @@ pub struct Config {
     /// The farm's time zone as `timezone:` names it (an IANA name, yaks-ac6a).
     /// Farm-wide: not per herd. Read it through [`Config::zone`].
     pub timezone: Option<String>,
+    /// Other farms this one links into (`neighbors:`, yaks-1588), in file
+    /// order. Farm-wide: not per herd. Read them through
+    /// [`crate::neighbors::Neighbors`]; a malformed entry is in
+    /// [`Config::neighbor_problems`], not here.
+    pub neighbors: Vec<NeighborConfig>,
+    /// One line per `neighbors:` entry that could not be read (what `doctor`
+    /// reports).
+    pub neighbor_problems: Vec<String>,
+}
+
+/// One `neighbors:` entry of `config.yaml`, as written:
+///
+/// ```yaml
+/// neighbors:
+///   potemkin:
+///     url: https://github.com/fullstorydev/potemkin
+///     herds: [potemkin]   # optional: the herds it holds, default the name
+///     branch: yaks        # optional: its farm branch, default `yaks`
+///     host: github        # optional: the forge of a custom domain
+/// ```
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct NeighborConfig {
+    pub name: String,
+    pub url: String,
+    pub herds: Vec<String>,
+    pub branch: String,
+    pub host: Option<String>,
+}
+
+/// The farm branch of a neighbour that does not say.
+pub const DEFAULT_NEIGHBOR_BRANCH: &str = "yaks";
+
+/// The `neighbors:` map of a parsed `config.yaml`: the entries it could read,
+/// and a line for each it could not.
+fn read_neighbors(v: &crate::fields::Value) -> (Vec<NeighborConfig>, Vec<String>) {
+    use crate::fields::Value;
+    let (mut out, mut bad) = (Vec::new(), Vec::new());
+    let Value::Map(entries) = v else {
+        if !matches!(v, Value::Null) {
+            bad.push("neighbors: is not a map of name -> {url: ...}".to_string());
+        }
+        return (out, bad);
+    };
+    for (name, e) in entries {
+        let text = |k: &str| {
+            e.get(k)
+                .and_then(Value::as_str)
+                .map(|s| s.trim().to_string())
+        };
+        let Some(url) = text("url").filter(|u| !u.is_empty()) else {
+            bad.push(format!(
+                "neighbors: {name}: no `url:` (the neighbour's repository)"
+            ));
+            continue;
+        };
+        let herds: Vec<String> = match e.get("herds") {
+            None | Some(Value::Null) => vec![name.clone()],
+            Some(h) => h
+                .as_list()
+                .iter()
+                .filter_map(|x| x.as_str().map(|s| s.trim().to_string()))
+                .filter(|s| !s.is_empty())
+                .collect(),
+        };
+        if herds.is_empty() {
+            bad.push(format!("neighbors: {name}: `herds:` names no herd"));
+            continue;
+        }
+        out.push(NeighborConfig {
+            name: name.clone(),
+            url,
+            herds,
+            branch: text("branch")
+                .filter(|b| !b.is_empty())
+                .unwrap_or_else(|| DEFAULT_NEIGHBOR_BRANCH.to_string()),
+            host: text("host").filter(|h| !h.is_empty()),
+        });
+    }
+    (out, bad)
 }
 
 /// The TUI's background sync interval when `config.yaml` is silent.
@@ -166,8 +245,21 @@ pub fn read_config(root: &Path) -> Config {
         sync_interval: Some(DEFAULT_SYNC_INTERVAL),
         min_version: None,
         timezone: None,
+        neighbors: Vec::new(),
+        neighbor_problems: Vec::new(),
     };
     if let Ok(text) = fs::read_to_string(root.join("config.yaml")) {
+        // `neighbors:` nests deeper than the line pass below reads: the
+        // frontmatter parser (block and flow maps) reads that one entry.
+        let fields = crate::fields::Fields::parse(&text);
+        if fields.contains("neighbors") {
+            match fields.get("neighbors") {
+                Some(v) => (c.neighbors, c.neighbor_problems) = read_neighbors(&v),
+                None => c
+                    .neighbor_problems
+                    .push("neighbors: could not be read as YAML".to_string()),
+            }
+        }
         // A tiny indent-aware pass over the small YAML subset we emit: top-level
         // scalars, a nested `verify:` map, and a `herds:` map of per-herd blocks
         // (each with its own scalars + `verify:`). Canonical nesting is 2 spaces
@@ -177,6 +269,8 @@ pub fn read_config(root: &Path) -> Config {
             Top,
             GlobalVerify,
             Herds,
+            /// `neighbors:`, read above by the frontmatter parser: skipped here.
+            Neighbors,
         }
         let mut sec = Sec::Top;
         let mut cur_herd: Option<String> = None;
@@ -193,6 +287,9 @@ pub fn read_config(root: &Path) -> Config {
             }
             let indent = line.chars().take_while(|c| *c == ' ' || *c == '\t').count();
             let Some((k, v)) = line.split_once(':') else {
+                if sec == Sec::Neighbors && indent > 0 {
+                    continue;
+                }
                 sec = Sec::Top;
                 herd_verify = false;
                 cur_herd = None;
@@ -205,6 +302,9 @@ pub fn read_config(root: &Path) -> Config {
                 if !val.is_empty() {
                     c.verify.insert(key, val);
                 }
+                continue;
+            }
+            if sec == Sec::Neighbors && indent > 0 {
                 continue;
             }
             if sec == Sec::Herds && indent > 0 {
@@ -271,6 +371,7 @@ pub fn read_config(root: &Path) -> Config {
                 }
                 "verify" if val.is_empty() => sec = Sec::GlobalVerify,
                 "herds" if val.is_empty() => sec = Sec::Herds,
+                "neighbors" => sec = Sec::Neighbors,
                 _ => {}
             }
         }
