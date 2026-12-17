@@ -121,3 +121,15 @@ Tab completes after any link prefix: every herd's <herd>-, /, code: (git ls-file
 *herd-links · kind: landed · commit: f99a240c5b38669d72ea7058233426885c5a2504 · source: ad0117f54461728552a9b43bb0f66bb0ab01700b · branch: main*
 
 landed: [f99a240c](https://github.com/joelgwebber/yaks/commit/f99a240c5b38669d72ea7058233426885c5a2504) yaks-c636: Tab completes after any link prefix (every herd, code:, commit:, attachments, anchors), listed in F1
+
+#### 2026-12-17T05:17:32Z
+
+*herd-links*
+
+Landing check (yakherd `herd-links`), landed as `f99a240c`:
+
+- `cargo test -p yaks` on my build of the landed tree: exit 0, every suite ok; `cargo fmt --check` clean.
+- Looked at the worker's frames as PNG: `code:` picker, `commit:` picker (recorded commit first), F1 with the "Tab after a link prefix completes" group.
+- My own headless runs against the real farm: `code:src/tui/edi` + Tab offers `src/tui/editor.rs`; `commit:` + Tab lists commits; `](/doks/design/writing-links.md#` + Tab lists the dok's ten headings with slugs.
+- Found, not caused by this change (0.0.47 does it too): after a pick the comment editor is scrolled out of view; filed as a sibling bug.
+- Nit for later: the F1 prefix rows are sorted alphabetically (`](dest#` first); the plan's order (herd, `/`, `code:`, `commit:`, `<id>/`, `#`) reads better.
