@@ -169,3 +169,9 @@ Decision: a finding the fix settled prints as `fixed: <where> <line>:<col>: <mes
 *lint-1*
 
 Decision: `list --lint [<kind>]` is a `Rel::Lint` in the query tree, holding an `Arc` of the lint's facts (ids, `git ls-files` and commits asked once, lazily), so every command with the shared filter flags honours it. `--run-on` keeps its own `FilterSpec::run_on` bool (the TUI and saved views serialise it) and `--lint run-on` sets that bool: one predicate, two spellings. A saved view refuses `--lint` (it asks the code checkout, a view cannot keep that). Rejected: a post-filter in `list` only (`next`, `rollup`, `bulk` would ignore the flag silently); putting the facts in `query::Ctx` (seven construction sites and callers that have no farm root).
+
+#### 2026-12-17T04:19:04Z
+
+*lint-1*
+
+Decision: the matching is per word, not a regex over the text. The prose outside code, links, headings and HTML is split on whitespace, each word is trimmed of brackets, quotes and trailing punctuation (a trailing `...` kept, for a cut-off path), and it gets at most one finding, tried in the order flag or machine path, yak id, commit, farm path, repo path. Rejected: scanning the raw text with regexes per kind (a path inside a URL or a hash inside a path would match twice, and every kind would need its own exclusion of links and code).
