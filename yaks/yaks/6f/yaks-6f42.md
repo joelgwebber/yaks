@@ -1,7 +1,7 @@
 ---
 id: yaks-6f42
 title: Comment editor scrolls out of view after a link pick (picker changes detail_scroll, return does not restore it)
-status: shaving
+status: shorn
 type: bug
 priority: 3
 created: '2026-12-17T05:17:31Z'
@@ -97,3 +97,15 @@ verify: `cargo fmt --check && cargo test -p yaks --bin yaks tui::tests::block_ed
 Done. `yaks verify` recorded PASS; full gate `cargo test -p yaks`: EXIT 0, 1994 passed, 0 failed across all test binaries; `cargo fmt --check` clean.
 
 Changed files: `src/tui/handlers.rs` (`handle_key` keeps the open in-place editor on screen after every key, so a link pick or its cancel brings it back into view), `src/tui/tests.rs` (regression test). No docs or help change: no key or behaviour a user reads about changed.
+
+#### 2026-12-17T14:50:03Z
+
+*scroll-1 · kind: move · from: shaving · to: shorn · thread: ksQQ8iQyel9uQUCsCtZ7ZfdsppLOAL-GlZIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: shaving -> shorn
+
+#### 2026-12-17T14:50:03Z
+
+*scroll-1 · kind: change*
+
+The in-place comment and description editor stays on screen after you pick a link (or cancel the picker) instead of scrolling out of view.
