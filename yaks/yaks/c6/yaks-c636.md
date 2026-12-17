@@ -85,3 +85,9 @@ Decision: F1 rows are one extra group at the end of the popup, not rows spliced 
 [commit](yaks-c636/commit.txt "Text frame of the commit: picker (toque)")
 
 ![code](yaks-c636/code.svg "Picker after [the file](code:src/m and Tab: one row from git ls-files")
+
+#### 2026-12-17T05:02:02Z
+
+*complete-1 · kind: verify · result: pass*
+
+verify: `cargo test -p yaks` -> PASS (exit 0)
