@@ -98,3 +98,14 @@ The `yaks` skill's Links bullets become one table, "what you mention → what yo
 3. Other farms (section 3); local following waits on [yaks-9cbd](/yaks/yaks/9c/yaks-9cbd.md).
 4. Completion (section 4); its `<neighbour>:` row after section 3.
 5. Field rows show titles ([yaks-66af](/yaks/yaks/66/yaks-66af.md)), whenever.
+
+## Yaks
+
+All under [yaks-50df](/yaks/yaks/50/yaks-50df.md):
+
+- Lint on write: [yaks-87b1](/yaks/yaks/87/yaks-87b1.md)
+- `code:` directories: [yaks-93dd](/yaks/yaks/93/yaks-93dd.md)
+- Other farms: [yaks-1588](/yaks/yaks/15/yaks-1588.md), with local following in [yaks-38ed](/yaks/yaks/38/yaks-38ed.md)
+- Completion: [yaks-c636](/yaks/yaks/c6/yaks-c636.md)
+- Skills: [yaks-2e9e](/yaks/yaks/2e/yaks-2e9e.md)
+- Field rows: [yaks-66af](/yaks/yaks/66/yaks-66af.md)
