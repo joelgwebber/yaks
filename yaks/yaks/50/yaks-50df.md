@@ -1,7 +1,7 @@
 ---
 id: yaks-50df
 title: 'Links agents write: lint on write, one grammar, completion, other farms'
-status: hairy
+status: shaving
 type: epic
 priority: 2
 created: '2026-12-17T03:13:11Z'
@@ -18,3 +18,9 @@ Agreed with Joel, 2026-12-15:
 - An explicit `--fix-links` applies the replacements that have one answer.
 - `neighbors:` in `config.yaml` is for completing, rewriting and linting other farms' links; reading a stored host URL needs no setting.
 - Pull related link and completion work into this family where it fits.
+
+#### 2026-12-17T03:37:57Z
+
+*herd-links · kind: move · from: hairy · to: shaving · child: yaks-87b1 · thread: ksQQ8iQyel9uQUCsCtZ7ZfdsppLOALZVBpIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: hairy -> shaving

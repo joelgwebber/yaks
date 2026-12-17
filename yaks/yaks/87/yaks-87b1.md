@@ -1,7 +1,7 @@
 ---
 id: yaks-87b1
 title: 'Lint on write: findings with exact fixes from every prose writer, --fix-links, list --lint'
-status: hairy
+status: shaving
 type: feature
 priority: 3
 created: '2026-12-03T18:43:33Z'
@@ -34,3 +34,9 @@ Scope:
 - Docs and help in the same change: `docs/cli.md`, clap help, the brief's notes line.
 
 Evidence: the `sightkick-38e9` landing note and `fullstory-b154` replayed through `update --note` on a scratch copy print each finding with its fix; `--fix-links` output shown.
+
+#### 2026-12-17T03:37:57Z
+
+*herd-links · kind: move · from: hairy · to: shaving · thread: ksQQ8iQyel9uQUCsCtZ7ZfdsppLOALZVBpIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: hairy -> shaving
