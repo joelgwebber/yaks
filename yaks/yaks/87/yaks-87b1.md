@@ -65,3 +65,17 @@ Evidence: unit tests per kind (one that would false-positive: a hex word that is
 *lint-1*
 
 Started 2026-12-17T03:39:04Z. Farm file: /Users/joel/.local/share/yaks/farms/yaks-539d3edb/yaks/yaks/87/yaks-87b1.md. Checkout: /Users/joel/src/yaks/.delta/worktrees/7hf19pe5cct2/yaks.
+
+#### 2026-12-17T03:54:39Z
+
+*lint-1*
+
+Milestone 1 (about 1h in): the lint core and both surfaces work in a debug build, on a scratch farm.
+
+- `src/markdown_lint.rs`: `Finding { kind, line, col, message, fix, span }`, `Kind` (enumeration, run-on, yak-id, commit, repo-path, farm-path, code-text), a `Facts` trait, `lint`, `lint_body`, `apply_fixes`, `LintFilter`. Unit tests per kind with the near-misses (no-such-commit hex word, path in backticks, id in a link, fence, heading).
+- `src/lintfacts.rs` (new, L2 in `LAYERS`): the real `Facts`: ids from the farm, one `git ls-files -z`, one batched `git cat-file --batch-check`, farm paths through `entries`.
+- Hook: `Farm::stored`, the one function every prose writer's text already passes through (the canonical-link rewrite lives there too); the CLI turns it on with `Farm::linting_writes(fix)`, the TUI never does.
+- `--fix-links` is a flattened `LintFlags` on create, update, ask, answer, pickup, request, shorn, `dok new`/`dok set`, `session note`.
+- `list --lint [<kind>]` is a `Rel::Lint` in the query tree, so every command with the shared filter flags honours it.
+
+Still to do: tidy text in `notes.rs`, `check` count, docs and brief, the replay evidence, the full gate.
