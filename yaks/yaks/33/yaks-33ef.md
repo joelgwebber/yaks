@@ -25,3 +25,20 @@ Also seen: with `YAKS_DIR` set, the lint finds no code checkout from the current
 *herd-links · kind: move · from: hairy · to: shaving · thread: ksQQ8iQyel9uQUCsCtZ7ZfdsppLOALZVBpIBxBCA0aLJyrhJPreUvVwLftHG*
 
 moved: hairy -> shaving
+
+#### 2026-12-17T06:00:42Z
+
+*herd-links*
+
+Claim (yakherd `herd-links`). Owner: worker `fixstored-1` (claude-sonnet-5-5), base `53ecd381`.
+
+Scope:
+
+- `yaks update <id> --fix-links` with nothing else to write applies the one-answer lint fixes in place to the yak's latest note; `--all-notes` widens it to the description and every note. On a dok path it fixes the dok's body (and notes with `--all-notes`). Under the farm lock, one write, one commit. Prints `fixed:` lines and the warnings it left (enumerations, run-ons); prints `nothing to fix` and writes nothing when clean.
+- The warning block a write prints ends with one line naming that command (`fix them in place: yaks update <id> --fix-links`), only when some finding has a fix.
+- `YAKS_DIR` set: the lint still looks for the code checkout from the current directory (`lintfacts::FarmFacts::code`) — find why it comes back empty and make the commit and repo-path findings work there too, or `yaks ask` if that needs a discovery change.
+- Docs/help in the same change: clap help, `docs/cli.md` "Lint on write", the brief's notes line in `src/brief.rs` (replace "use it in your next text" with the in-place command).
+
+Out of scope: lint kinds and neighbour farms (worker `neighbors-1` adds a neighbour-id finding in `src/markdown_lint.rs`/`src/lintfacts.rs` — touch those only for the `code()` fix, and keep it small), TUI, skills.
+
+Evidence: tests (latest note fixed in place, `--all-notes`, a dok, clean text writes nothing, notes' headers and metadata untouched); a scratch-farm run pasted. Gate `cargo test -p yaks`, fmt, clippy git lint. Judge: the yakherd.
