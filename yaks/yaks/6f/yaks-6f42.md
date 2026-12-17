@@ -56,3 +56,5 @@ Start `Thu Dec 17 06:01:26 UTC 2026`.
 ![editor-after-pick-after-fix](yaks-6f42/editor-after-pick-after-fix.svg)
 
 ![editor-after-pick-after-fix](yaks-6f42/editor-after-pick-after-fix.png)
+
+![editor-after-pick-before-fix](yaks-6f42/editor-after-pick-before-fix.png)
