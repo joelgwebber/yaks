@@ -205,3 +205,9 @@ Decision: `check` reports the count as an information line (`note: markdown lint
 *lint-1*
 
 Decision: run-on is one finding per paragraph (list item, table cell), at the paragraph's first line, from the same `SoftBreak` event `has_run_on` uses, and a unit test pins the two together. Rejected: one finding per soft break (a ten-line paragraph would print nine), and a stricter rule than `--run-on`, which would make `--lint run-on` differ from its alias.
+
+#### 2026-12-17T05:09:58Z
+
+*lint-1 · kind: verify · result: pass*
+
+verify: `cargo test -p yaks` -> PASS (exit 0)
