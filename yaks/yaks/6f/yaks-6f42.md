@@ -109,3 +109,9 @@ moved: shaving -> shorn
 *scroll-1 · kind: change*
 
 The in-place comment and description editor stays on screen after you pick a link (or cancel the picker) instead of scrolling out of view.
+
+#### 2026-12-17T14:50:23Z
+
+*herd-links · kind: landed · commit: 1c8417e573b8b01060a0e945a80d218a74dcc39b · source: de95ded516a31545cc608500463d2e6f04951ee5 · branch: main*
+
+landed: [1c8417e5](https://github.com/joelgwebber/yaks/commit/1c8417e573b8b01060a0e945a80d218a74dcc39b) yaks-6f42: keep the in-place editor on screen after the link picker returns
