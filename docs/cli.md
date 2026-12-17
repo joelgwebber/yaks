@@ -106,7 +106,8 @@ Restart a running `yaks tui` afterwards.
 (id prefix) · `--path <prefix>` (the document's farm path is `<prefix>` or under it, by whole segments: `doks/topics` keeps `doks/topics/a.md`, never `doks/topicsx/`; a herd name keeps its yaks and doks; repeatable, as `path:` in a query) · `--search <query>` · `--where <key=[op]value>` · `--source <url>` (the yak whose own `source:` is that URL) · `--parent-of <id>` (descendants at any depth) · `--ready` ·
 `--tangled` (both imply `--status hairy`: a `--status` that excludes hairy leaves nothing, as `next` and `tangled` do) · `--needs` (any `needs` value, `human` or `agent`) · `--run-on` (the description or a note has
 run-on lines: adjacent lines that markdown joins into one paragraph, which a tidy splits into blocks; a hard
-break, a list or a code fence is not run-on). They compose (AND across flags, OR within a repeated
+break, a list or a code fence is not run-on) · `--lint [<kind>]` (the description or a note has a
+[lint finding](#lint-on-write) of that kind, or of any kind without one; `--lint run-on` is `--run-on`; not in a saved view). They compose (AND across flags, OR within a repeated
 flag), and back `list`, `search`, `next`, `tangled`, `path`, `log`, `inbox`, `rollup` and the
 `bulk` selector.
 
@@ -187,6 +188,40 @@ Rules, the same for all four commands:
 - `update` with several ids applies the same text to each.
 - Inline values are unchanged: the only inline value with a new meaning is the
   literal `-`.
+
+### Lint on write
+
+Prose is easier to read and to keep true when what it names is a link and what it
+enumerates is a list. So every command that stores prose (`create`, `update` with
+`--note` or `--description`, a dok's `--old`/`--new`, `ask`, `answer`, `pickup`, `request`,
+`shorn --change`, `dok new`, `dok set`, `session note`) lints the text it was given and prints
+what it found on stderr, one finding per line, never refusing and never changing what is written:
+
+```text
+warning: yaks-87b1 1:15: `src/main.rs` is a file of the code repository: link it
+  → [src/main.rs](code:src/main.rs)
+```
+
+The line is `warning: <yak id or document path> <line>:<column>: <message>`, the column in
+characters; the second line is the exact replacement, when there is one. A finding is only made
+when it is confirmed, so a word that merely looks like an id, a hash or a path stays quiet. Code
+spans, code blocks, link text and destinations, headings and HTML are never read. The kinds:
+
+| Kind | What it finds | Fix |
+|---|---|---|
+| `enumeration` | `(1) ... (2) ...` in one paragraph | none: make it a list |
+| `run-on` | adjacent lines that render as one paragraph (what `--run-on` selects) | none: a blank line, or a list |
+| `yak-id` | the bare id of a yak of this farm, any herd | `[id](id)` (stored as the yak's file path) |
+| `commit` | a bare 7 to 40 digit hash (a digit and a letter among them) of a commit of the code checkout; one batched `git cat-file --batch-check`, and no checkout means no finding | `[sha7](commit:sha)` |
+| `repo-path` | a bare path in `git ls-files` of the code checkout, a directory too, with an optional `:12` or `:12-40` | `[path](code:path)` (a directory `code:dir/`) |
+| `farm-path` | a bare farm path (`/doks/...`, `doks/...`, `sources/...`, `sessions/...`, `<herd>/yaks/...`) that exists, with an optional `#anchor`; one cut off with `...` completes when exactly one file has that prefix | `[title](/path)` (a yak: `[id](id)`) |
+| `code-text` | a `--flag`, `~/...`, `/Users/...` or `/home/...` outside code | the same text in backticks |
+
+`--fix-links` on those commands applies every fix before writing (the findings it settled print
+as `fixed:`, the others as `warning:`). It never rewrites an enumeration or a run-on, which need a
+person. `list --lint [<kind>]` finds the yaks that already have findings (the kinds are the names above,
+`--run-on` is `--lint run-on`), and [`check`](#check) prints how many there are, as a note: it never
+changes its exit code.
 
 ### Attribution
 
@@ -1014,7 +1049,7 @@ A second request on a `needs: agent` yak keeps the state and appends the note. O
 
 `--kind` records a canned chore whose whole instruction is written into the note, so the agent needs no skill to know what to do. The note is the kind's instruction (its first line names the kind), then `--note` (if any) after a blank line. Give `--kind`, `--note`, or both.
 
-- `tidy` (`Tidy request: ...`): reshape the description and every note so they render as CommonMark and scan easily (blank lines between blocks, lists for run-on facts, missing code formatting added: fences with a language for commands, code and pasted output, backticks for inline commands, paths, flags, ids and symbols; and an inline enumeration or a paragraph of several points split into a lead-in and a list); only the connecting words that needs change, never facts, names, note headers or frontmatter; edit the file at `yaks path <id>` directly; then `pickup --drop-request`, which removes the request note, so the yak shows only the tidied body.
+- `tidy` (`Tidy request: ...`): reshape the description and every note so they render as CommonMark and scan easily (blank lines between blocks, lists for run-on facts, missing code formatting added: fences with a language for commands, code and pasted output, backticks for inline commands, paths, flags and symbols, a link for what the [lint](#lint-on-write) finds bare; and an inline enumeration or a paragraph of several points split into a lead-in and a list); only the connecting words that needs change, never facts, names, note headers or frontmatter; edit the file at `yaks path <id>` directly; then `pickup --drop-request`, which removes the request note, so the yak shows only the tidied body.
 - `summarize` (`Summarize request: ...`): append one summary note (current state, decisions made, what is left), change nothing else, then `pickup --drop-request`.
 
 To queue a kind on many yaks at once, use [`bulk --request`](#bulk).
@@ -1311,6 +1346,8 @@ Hearth's nightly check minus what needs a model: what a person or an agent shoul
 - `code-gone`: an unpinned `code:<path>` whose file is not in the code checkout (`doks/x.md cites code:src/a.rs, which is gone from the code repo`); for a `code:<dir>/` link, a directory that is not there (a file where the link says directory counts as gone), whatever `verified:` says. A pinned link names history and is not checked, so a file deleted since is not reported. Same fix: update or drop the link, then set `verified:`.
 - **No code checkout:** the two code kinds need the code repo, found as `peek` finds it (the checkout you run from, else the farm's host checkout). With none reachable they are skipped and ONE `note: ...` line says so; a note is not a finding and leaves the exit code alone (with `--json` it goes to stderr, so stdout stays the array).
 - `broken-link`, `schema-mismatch`, `merge-conflict` and `dok-problem`: the same issues, in the same words, as [`doctor`](#doctor) reports them; `check` does not check anything about yaks themselves.
+
+After the findings, `check` may print information lines (`note: ...`): when a code checkout is missing, the checks that need one are skipped, and when yaks have [markdown lint](#lint-on-write) findings it says how many in how many yaks (`yaks list --lint` lists them). Notes are advice only and never change the exit code.
 
 ### `preflight`
 

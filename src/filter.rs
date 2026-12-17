@@ -34,6 +34,11 @@ pub struct FilterSpec {
     /// Keep only yaks whose description or any note has run-on lines (lines
     /// markdown joins into one paragraph; see [`crate::markdown_lint`]).
     pub run_on: bool,
+    /// Keep only yaks whose description or any note has a lint finding of
+    /// one kind, or of any kind ([`crate::markdown_lint::LintFilter`]). A
+    /// run-on finding is `run_on` above. CLI only: a saved view does not keep
+    /// it.
+    pub lint: Option<crate::markdown_lint::LintFilter>,
     /// Descendant-of scope (a task id); matches its descendants at any depth.
     pub parent: Option<String>,
     /// Herd scope: keep only yaks whose id prefix is in this set. Empty =
@@ -79,6 +84,7 @@ impl FilterSpec {
             needs_only: self.needs_only || base.needs_only,
             due_only: self.due_only || base.due_only,
             run_on: self.run_on || base.run_on,
+            lint: self.lint.or(base.lint),
         }
     }
 
@@ -93,6 +99,7 @@ impl FilterSpec {
             || self.ready_only
             || self.tangled_only
             || self.run_on
+            || self.lint.is_some()
             || !self.herds.is_empty()
             || self.source.is_some()
             || !self.wheres.is_empty()
@@ -137,6 +144,9 @@ impl FilterSpec {
         }
         if self.run_on {
             parts.push(Node::Rel(Rel::RunOn));
+        }
+        if let Some(l) = &self.lint {
+            parts.push(Node::Rel(Rel::Lint(l.clone())));
         }
         Node::and(parts)
     }

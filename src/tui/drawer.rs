@@ -177,6 +177,8 @@ impl Drawer {
             due_only: self.saved.due_only,
             // CLI-only (yaks-ef3b): the drawer has no run-on chip.
             run_on: false,
+            // CLI-only (yaks-87b1): the drawer has no lint chip.
+            lint: None,
             // CLI-only (yaks-bdae): the drawer has no source chip.
             source: None,
             parent: non_empty(&self.parent),

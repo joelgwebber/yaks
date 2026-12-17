@@ -272,6 +272,9 @@ pub enum Rel {
     Due,
     /// The description has run-on lines ([`crate::markdown_lint`]).
     RunOn,
+    /// The description or a note has a markdown lint finding
+    /// ([`crate::markdown_lint::LintFilter`]).
+    Lint(crate::markdown_lint::LintFilter),
     /// Inside the descendant set the [`Ctx`] carries (`--parent-of`).
     InScope,
     /// Not a dead yak (every other document passes): the default scope of a
@@ -450,6 +453,7 @@ fn rel(r: &Rel, s: &dyn Subject, cx: &Ctx) -> bool {
             .task()
             .is_some_and(|t| crate::recur::next_due(t, cx.regrows).is_some()),
         Rel::RunOn => crate::markdown_lint::has_run_on(s.body()),
+        Rel::Lint(l) => l.matches(s.body()),
         Rel::InScope => match (s.task(), cx.scope) {
             (Some(t), Some(scope)) => scope.contains(&t.id),
             _ => false,

@@ -43,6 +43,7 @@ mod land;
 mod layout;
 mod lens;
 mod links;
+mod lintfacts;
 mod locate;
 mod markdown_lint;
 mod matcher;
@@ -189,6 +190,19 @@ struct NoteFlags {
     note_file: Option<String>,
 }
 
+/// `--fix-links`, on every command that stores prose (yaks-87b1). Every such
+/// command prints what the markdown lint found in the text it wrote
+/// ([`markdown_lint`]); this one applies the one-answer fixes first.
+#[derive(Args, Default, Clone, Copy)]
+struct LintFlags {
+    /// Before writing, apply the fix yaks prints for each bare reference in
+    /// the text: a yak id, commit, path or farm path becomes a link, and a
+    /// `--flag` or machine path gets backticks. Inline enumerations and
+    /// run-on lines are never rewritten: those are the writer's to fix.
+    #[arg(long = "fix-links", help_heading = WRITE)]
+    fix_links: bool,
+}
+
 /// How `list` and `search` lay their rows out (the lens's arrangement,
 /// shared with the TUI's views: `lens::forest`, `lens::group`).
 #[derive(Args, Default)]
@@ -312,9 +326,49 @@ struct FilterFlags {
     /// break). Candidates for a tidy.
     #[arg(long = "run-on", help_heading = FILTER)]
     run_on: bool,
+    /// Keep only yaks whose description or any note has a markdown lint
+    /// finding of this kind, or of any kind without one: the findings
+    /// `create`, `update --note` and the other writers print. Kinds:
+    /// `enumeration` (`(1) ... (2) ...` in one paragraph), `run-on` (what
+    /// `--run-on` selects), `yak-id`, `commit`, `repo-path`, `farm-path` (a bare
+    /// reference that has a link), `code-text` (a `--flag` or `~/` path outside
+    /// backticks). Needs the code checkout for `commit` and `repo-path`.
+    #[arg(
+        long,
+        value_name = "KIND",
+        num_args = 0..=1,
+        default_missing_value = "any",
+        value_parser = clap::builder::PossibleValuesParser::new(
+            std::iter::once("any").chain(markdown_lint::Kind::ALL.map(markdown_lint::Kind::name)),
+        ),
+        help_heading = FILTER
+    )]
+    lint: Option<String>,
     /// Keep only the descendants of this yak, at any depth.
     #[arg(long = "parent-of", value_name = "ID", help_heading = FILTER)]
     parent_of: Option<String>,
+}
+
+impl Command {
+    /// `--fix-links` of the commands that store prose.
+    fn fix_links(&self) -> bool {
+        match self {
+            Command::Create { lint, .. }
+            | Command::Update { lint, .. }
+            | Command::Ask { lint, .. }
+            | Command::Answer { lint, .. }
+            | Command::Pickup { lint, .. }
+            | Command::Request { lint, .. }
+            | Command::Shorn { lint, .. }
+            | Command::Dok {
+                action: DokAction::New { lint, .. } | DokAction::Set { lint, .. },
+            }
+            | Command::Session {
+                action: SessionAction::Note { lint, .. },
+            } => lint.fix_links,
+            _ => false,
+        }
+    }
 }
 
 impl FilterFlags {
@@ -335,6 +389,7 @@ impl FilterFlags {
             || self.tangled
             || self.needs
             || self.run_on
+            || self.lint.is_some()
             || self.parent_of.is_some()
     }
 }
@@ -939,6 +994,8 @@ enum Command {
         /// Print the created task's id, path, and basic fields as JSON.
         #[arg(long, help_heading = OUTPUT)]
         json: bool,
+        #[command(flatten)]
+        lint: LintFlags,
     },
     /// Update fields, tags, or append a timestamped note.
     ///
@@ -1064,6 +1121,8 @@ enum Command {
             conflicts_with_all = ["new", "description", "description_file"]
         )]
         new_file: Option<String>,
+        #[command(flatten)]
+        lint: LintFlags,
     },
     /// Block a yak on a human decision and record the question.
     ///
@@ -1075,6 +1134,8 @@ enum Command {
         id: String,
         #[command(flatten)]
         note: NoteFlags,
+        #[command(flatten)]
+        lint: LintFlags,
         /// What the yak is waiting on. Defaults to `human`.
         #[arg(long, default_value = "human")]
         needs: String,
@@ -1091,6 +1152,8 @@ enum Command {
         id: String,
         #[command(flatten)]
         note: NoteFlags,
+        #[command(flatten)]
+        lint: LintFlags,
         /// Clear `needs` entirely instead of handing the yak to an agent.
         #[arg(long)]
         done: bool,
@@ -1104,6 +1167,8 @@ enum Command {
         id: String,
         #[command(flatten)]
         note: NoteFlags,
+        #[command(flatten)]
+        lint: LintFlags,
         /// Finish a done request cleanly: remove its `requested` note instead
         /// of adding a `picked up` one, so the yak shows only the result (git
         /// keeps the record). Refuses a yak awaiting an agent because of an
@@ -1135,6 +1200,8 @@ enum Command {
         kind: Option<store::RequestKind>,
         #[command(flatten)]
         note: NoteFlags,
+        #[command(flatten)]
+        lint: LintFlags,
     },
     /// List yaks awaiting a human or awaiting an agent.
     ///
@@ -1234,6 +1301,8 @@ enum Command {
         /// `section: none`.
         #[arg(long)]
         no_change: bool,
+        #[command(flatten)]
+        lint: LintFlags,
     },
     /// Regrow one or more shorn yaks (move back to hairy).
     ///
@@ -2277,6 +2346,8 @@ enum SessionAction {
         /// the environment names, if any.
         #[arg(long)]
         harness: Option<String>,
+        #[command(flatten)]
+        lint: LintFlags,
     },
     /// What you wrote in the farm since `--since`: each yak with links to
     /// your notes on it, then the doks, sources and schemas you changed.
@@ -2507,6 +2578,8 @@ enum DokAction {
         set: Vec<String>,
         #[command(flatten)]
         body: BodyFlags,
+        #[command(flatten)]
+        lint: LintFlags,
     },
     /// The old spelling of `yaks update <path>`, with `--body` for
     /// `--description`: set or remove a dok's fields, replace its body, or
@@ -2549,6 +2622,8 @@ enum DokAction {
             conflicts_with_all = ["new", "description", "description_file"]
         )]
         new_file: Option<String>,
+        #[command(flatten)]
+        lint: LintFlags,
     },
     /// Write one row of a table dok, addressed as `<dok>#<key>`.
     Row {
@@ -2901,6 +2976,14 @@ fn main() -> Result<()> {
             eprintln!("warning: {msg}");
         }
     }
+    // The prose a command stores is linted: findings on stderr after the
+    // write's text is known, never a refusal (yaks-87b1). Not under the TUI,
+    // whose screen stderr would tear.
+    let farm = if matches!(cli.command, Command::Tui { .. }) {
+        farm
+    } else {
+        farm.linting_writes(cli.command.fix_links())
+    };
     // The farm's clock, for every calendar date this command reads or writes.
     let zone = farm.zone();
 
@@ -2917,7 +3000,7 @@ fn main() -> Result<()> {
             let ShapeFlags { kind, due, sort } = shape;
             let mut include_dead = all;
             let mut kinds = parse_kinds(&kind)?;
-            let mut spec = build_spec(filter)?;
+            let mut spec = build_spec(farm.root(), filter)?;
             // `--due` is the Due view's predicate (open dated yaks, and shorn
             // recurring ones at their next occurrence).
             spec.due_only = due;
@@ -3054,7 +3137,7 @@ fn main() -> Result<()> {
             json,
         } => {
             let kinds = parse_kinds(&kind)?;
-            let mut spec = build_spec(filter)?;
+            let mut spec = build_spec(farm.root(), filter)?;
             spec.search = Some(q.clone());
             let text = query::text(&q, false);
             if arrange.active() {
@@ -3187,7 +3270,7 @@ fn main() -> Result<()> {
             json,
         } => {
             let entries = farm.log(
-                build_spec(filter)?,
+                build_spec(farm.root(), filter)?,
                 since.as_deref(),
                 by.as_deref(),
                 &kind,
@@ -3733,7 +3816,7 @@ fn main() -> Result<()> {
             }
         }
         Command::Next { filter, json } => {
-            let rows = farm.next(build_spec(filter)?)?;
+            let rows = farm.next(build_spec(farm.root(), filter)?)?;
             if json {
                 json::print(&stamped(&farm, json::tasks_array(&rows, zone)))?;
             } else if rows.is_empty() {
@@ -3749,7 +3832,7 @@ fn main() -> Result<()> {
             }
         }
         Command::Tangled { filter, json } => {
-            let rows = farm.tangled(build_spec(filter)?)?;
+            let rows = farm.tangled(build_spec(farm.root(), filter)?)?;
             if json {
                 json::print(&stamped(&farm, json::tangled_array(&rows, zone)))?;
             } else if rows.is_empty() {
@@ -3821,6 +3904,7 @@ fn main() -> Result<()> {
             every,
             wake,
             set,
+            lint: _,
             json,
         } => {
             if key.as_deref().is_some_and(|k| k.trim().is_empty()) {
@@ -3924,6 +4008,7 @@ fn main() -> Result<()> {
             old_file,
             new,
             new_file,
+            lint: _,
         } => {
             let addrs = ids
                 .iter()
@@ -4051,6 +4136,7 @@ fn main() -> Result<()> {
         Command::Ask {
             id,
             note: NoteFlags { note, note_file },
+            lint: _,
             needs,
         } => {
             let note = resolve_text("--note", note, note_file, &mut StdinText::real())?;
@@ -4076,6 +4162,7 @@ fn main() -> Result<()> {
         Command::Answer {
             id,
             note: NoteFlags { note, note_file },
+            lint: _,
             done,
         } => {
             let note = resolve_text("--note", note, note_file, &mut StdinText::real())?;
@@ -4096,6 +4183,7 @@ fn main() -> Result<()> {
         Command::Pickup {
             id,
             note: NoteFlags { note, note_file },
+            lint: _,
             drop_request,
         } => {
             let note = resolve_text("--note", note, note_file, &mut StdinText::real())?;
@@ -4129,6 +4217,7 @@ fn main() -> Result<()> {
             id,
             kind,
             note: NoteFlags { note, note_file },
+            lint: _,
         } => {
             let note = resolve_text("--note", note, note_file, &mut StdinText::real())?;
             let note = store::compose_request(&id, kind, note.as_deref());
@@ -4158,7 +4247,7 @@ fn main() -> Result<()> {
             audience,
             json,
         } => {
-            let rows = farm.inbox(build_spec(filter)?)?;
+            let rows = farm.inbox(build_spec(farm.root(), filter)?)?;
             render_inbox(&farm, &rows, audience, json, zone)?;
         }
         Command::Wait {
@@ -4180,7 +4269,7 @@ fn main() -> Result<()> {
             if opts.interval.is_zero() {
                 anyhow::bail!("--interval must be at least 1s");
             }
-            let spec = build_spec(filter)?;
+            let spec = build_spec(farm.root(), filter)?;
             let keep = |t: &Task| match audience {
                 Some(Audience::Human) => t.awaiting_human(),
                 Some(Audience::Agent) => t.awaiting_agent(),
@@ -4220,6 +4309,7 @@ fn main() -> Result<()> {
             change,
             section,
             no_change,
+            lint: _,
         } => {
             let note = if no_change {
                 Some(changeline::ChangeNote::none())
@@ -4595,7 +4685,7 @@ fn main() -> Result<()> {
             }
             let note = resolve_text("--note", note, None, &mut StdinText::real())?;
 
-            let rows = farm.list(build_spec(filter)?, false)?;
+            let rows = farm.list(build_spec(farm.root(), filter)?, false)?;
             if rows.is_empty() {
                 println!("No yaks matched the filter; nothing to do.");
                 return Ok(());
@@ -4672,7 +4762,7 @@ fn main() -> Result<()> {
             }
         }
         Command::Rollup(args) => {
-            let (groups, unsourced) = farm.rollup(&build_spec(args.filter)?)?;
+            let (groups, unsourced) = farm.rollup(&build_spec(farm.root(), args.filter)?)?;
             if args.keys {
                 let mut seen = std::collections::HashSet::new();
                 let keys: Vec<String> = groups
@@ -4947,7 +5037,7 @@ fn run_path(
         return Ok(1);
     }
     if ids.is_empty() {
-        for p in farm.paths(build_spec(filter)?, all)? {
+        for p in farm.paths(build_spec(farm.root(), filter)?, all)? {
             writeln!(out, "{}", p.display())?;
         }
         return Ok(0);
@@ -4989,7 +5079,19 @@ fn parse_wait_duration(flag: &str, s: &str) -> Result<std::time::Duration> {
 
 /// The shared filter flags as a [`FilterSpec`] (the query tree's builder).
 /// Fails on a malformed `--where`.
-fn build_spec(f: FilterFlags) -> Result<FilterSpec> {
+fn build_spec(root: &Path, f: FilterFlags) -> Result<FilterSpec> {
+    // `--lint run-on` is `--run-on`; any other kind (or none) asks the lint.
+    let kind = f.lint.as_deref().and_then(markdown_lint::Kind::parse);
+    let lint = f
+        .lint
+        .as_ref()
+        .filter(|_| kind != Some(markdown_lint::Kind::RunOn))
+        .map(|_| {
+            markdown_lint::LintFilter::new(
+                kind,
+                std::sync::Arc::new(lintfacts::FarmFacts::new(root)),
+            )
+        });
     let wheres = f
         .where_
         .iter()
@@ -5009,7 +5111,8 @@ fn build_spec(f: FilterFlags) -> Result<FilterSpec> {
         ready_only: f.ready,
         tangled_only: f.tangled,
         needs_only: f.needs,
-        run_on: f.run_on,
+        run_on: f.run_on || kind == Some(markdown_lint::Kind::RunOn),
+        lint,
         parent: f.parent_of,
     })
 }
@@ -5762,7 +5865,7 @@ fn bulk_docs(
             "bulk requires at least one mutation flag (--add-tag/--remove-tag/--set-type/--set/--unset)"
         );
     }
-    let spec = build_spec(filter)?;
+    let spec = build_spec(farm.root(), filter)?;
     let docs = query_docs(farm, &spec, &[kind], true, None)?;
     if docs.is_empty() {
         println!("No doks matched the filter; nothing to do.");
@@ -5966,7 +6069,10 @@ fn run_view(farm: &Path, action: ViewAction) -> Result<()> {
                     "a view lists yaks, every kind, or the documents: --kind dok --kind session --kind source"
                 )
             })?;
-            let mut spec = build_spec(filter)?;
+            if filter.lint.is_some() {
+                anyhow::bail!("a saved view cannot keep --lint (it asks the code checkout)");
+            }
+            let mut spec = build_spec(farm, filter)?;
             spec.due_only = due;
             if all && !spec.statuses.is_empty() {
                 anyhow::bail!("--all is every status; drop --status");
@@ -6960,6 +7066,7 @@ fn run_session(farm: &Farm, action: SessionAction) -> Result<()> {
                 },
             since,
             harness,
+            lint: _,
         } => {
             let Some(body) =
                 resolve_text("--description", body, body_file, &mut StdinText::real())?
@@ -7154,6 +7261,7 @@ fn run_dok(farm: &Farm, action: DokAction) -> Result<()> {
                     description: body,
                     description_file: body_file,
                 },
+            lint: _,
         } => {
             let fields = parse_dok_fields(&set, &[])?;
             let body = resolve_text("--description", body, body_file, &mut StdinText::real())?
@@ -7178,6 +7286,7 @@ fn run_dok(farm: &Farm, action: DokAction) -> Result<()> {
             old_file,
             new,
             new_file,
+            lint: _,
         } => update_document(
             farm,
             &path,

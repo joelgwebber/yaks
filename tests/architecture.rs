@@ -57,6 +57,7 @@ const LAYERS: &[(&str, &[&str])] = &[
             "schemas",
             "kinds",
             "markdown_lint",
+            "lintfacts",
             "archive",
             "address",
             "columns",

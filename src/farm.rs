@@ -115,6 +115,17 @@ pub struct Farm {
     /// Used by `create` below an explicit `--herd` and above the farm's
     /// config default.
     repo_herd: Option<String>,
+    /// Set by the CLI: lint the prose a writer stores ([`Farm::stored`]).
+    /// `None` (the TUI, tests, every library caller) says nothing.
+    lint: Option<WriteLint>,
+}
+
+/// What the CLI does with the markdown lint of text a writer stores
+/// (yaks-87b1): print each finding on stderr, and with `fix`, first apply the
+/// one-answer fixes ([`crate::markdown_lint::apply_fixes`]). Never a refusal.
+#[derive(Clone, Copy)]
+struct WriteLint {
+    fix: bool,
 }
 
 /// A `tags` value written to a document of any kind goes through the one tag
@@ -1030,7 +1041,11 @@ impl Farm {
                 return Err(OpenError::NeedsMigration(why));
             }
         }
-        Ok(Farm { root, repo_herd })
+        Ok(Farm {
+            root,
+            repo_herd,
+            lint: None,
+        })
     }
 
     /// The effective per-farm config (prefix, defaults, editor mode).
@@ -1062,7 +1077,62 @@ impl Farm {
     /// farm. `own` is the yak whose file the text lands in; `None` for a dok
     /// or a session note.
     fn stored(&self, text: &str, from: crate::links::From, own: Option<&str>) -> String {
+        let linted = self.linted(text, from, own);
+        self.stored_unlinted(&linted, from, own)
+    }
+
+    /// [`Farm::stored`] without the lint, for text yaks wrote itself or
+    /// already linted.
+    fn stored_unlinted(&self, text: &str, from: crate::links::From, own: Option<&str>) -> String {
         crate::locate::stored_text(&self.root, text, from, own)
+    }
+
+    /// Say what the CLI's writers do about lint (yaks-87b1): the returned
+    /// farm prints each finding of the text it stores, and with `fix` applies
+    /// the one-answer fixes first. The one hook every prose writer passes
+    /// through ([`Farm::stored`]); a farm without it, the TUI's, stays silent.
+    pub fn linting_writes(mut self, fix: bool) -> Farm {
+        self.lint = Some(WriteLint { fix });
+        self
+    }
+
+    /// `text` with the lint's fixes applied when this farm was asked to
+    /// ([`Farm::linting_writes`]), after printing what it found on stderr:
+    /// `warning: <where> <line>:<col>: <message>`, then `  → <fix>`. Findings
+    /// the fix settled print as `fixed:` instead. Advice only: nothing here
+    /// can fail a write.
+    fn linted(&self, text: &str, from: crate::links::From, own: Option<&str>) -> String {
+        use crate::markdown_lint as lint;
+        let Some(mode) = self.lint else {
+            return text.to_string();
+        };
+        if text.trim().is_empty() {
+            return text.to_string();
+        }
+        let place = match (own, from) {
+            (Some(id), _) => id.to_string(),
+            (None, crate::links::From::Dok(path)) => path.to_string(),
+            _ => "text".to_string(),
+        };
+        let found = lint::lint(text, &crate::lintfacts::FarmFacts::new(&self.root));
+        for f in &found {
+            let applied = mode.fix && f.fix.is_some();
+            eprintln!(
+                "{} {place} {}:{}: {}",
+                if applied { "fixed:" } else { "warning:" },
+                f.line,
+                f.col,
+                f.message
+            );
+            if let Some(fix) = &f.fix {
+                eprintln!("  \u{2192} {fix}");
+            }
+        }
+        if mode.fix {
+            lint::apply_fixes(text, &found).0
+        } else {
+            text.to_string()
+        }
     }
 
     /// [`Farm::stored`] for text of yak `id`.
@@ -2466,6 +2536,9 @@ impl Farm {
         origin: &crate::sessions::Origin,
     ) -> Result<String> {
         let info = crate::sessions::check_body(body)?;
+        // Only what the writer wrote is linted: the generated `## Saved` is
+        // yaks's own text, added below.
+        let body = &self.linted(body, crate::links::From::Cli, Some("session note"));
         let body = match saved {
             Some(s) if !info.has_saved => crate::sessions::with_saved(body, s),
             _ => body.to_string(),
@@ -2474,7 +2547,7 @@ impl Farm {
         let dok = crate::sessions::build(&self.root, title, &body, origin, chrono::Utc::now())?;
         // Its path is only known once built; its links read from there.
         let mut dok = dok;
-        dok.body = self.stored(&dok.body, crate::links::From::Dok(&dok.path), None);
+        dok.body = self.stored_unlinted(&dok.body, crate::links::From::Dok(&dok.path), None);
         crate::doks::save(&self.root, &dok)?;
         Ok(dok.0.path)
     }

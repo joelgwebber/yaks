@@ -198,12 +198,36 @@ pub fn run_at(farm: &Farm, now: DateTime<Utc>, code: Option<PathBuf>) -> Result<
         ),
         ids: vec![path],
     }));
+    let lint_note = prose_lint_note(farm, code.clone());
     let (moved, mut notes) = code_changes(&Space::new(root, code), &all_doks);
     out.extend(moved);
     notes.extend(release_note);
+    notes.extend(lint_note);
     Ok(Report {
         findings: out,
         notes,
+    })
+}
+
+/// The markdown lint's count over every yak (yaks-87b1), as an information
+/// line: advisory, never a finding, so it cannot change the exit code. `None`
+/// when there is nothing to say. `code` is the checkout its commit and path
+/// findings are confirmed in.
+fn prose_lint_note(farm: &Farm, code: Option<PathBuf>) -> Option<String> {
+    let facts = crate::lintfacts::FarmFacts::with_code(farm.root(), code);
+    let tasks = farm.list(Default::default(), true).ok()?;
+    let (mut findings, mut yaks) = (0, 0);
+    for t in &tasks {
+        let n = crate::markdown_lint::lint_body(&t.body, &facts, None).len();
+        findings += n;
+        yaks += usize::from(n > 0);
+    }
+    (findings > 0).then(|| {
+        format!(
+            "markdown lint: {findings} finding{} in {yaks} yak{} (`yaks list --lint` lists them; a write prints each with its fix)",
+            if findings == 1 { "" } else { "s" },
+            if yaks == 1 { "" } else { "s" },
+        )
     })
 }
 

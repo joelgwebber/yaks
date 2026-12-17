@@ -509,6 +509,7 @@ fn spec_from_json(d: Option<&Value>) -> FilterSpec {
         needs_only: flag("needs_only"),
         due_only: flag("due_only"),
         run_on: flag("run_on"),
+        lint: None,
         parent: opt_str("parent"),
     }
 }
@@ -1156,6 +1157,7 @@ mod tests {
             needs_only: true,
             due_only: true,
             run_on: true,
+            lint: None,
             parent: Some("yaks-fe9e".into()),
         };
         assert_eq!(spec_from_json(Some(&spec_to_json(&spec))), spec);
