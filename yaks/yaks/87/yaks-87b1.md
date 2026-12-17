@@ -5,6 +5,7 @@ status: hairy
 type: bug
 priority: 3
 created: '2026-12-03T18:43:33Z'
+parent: yaks-50df
 tags:
 - markdown
 - skills
