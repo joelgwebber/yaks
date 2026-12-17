@@ -89,3 +89,9 @@ Evidence:
 - `cargo test -p yaks` passed (58 test binaries ok), `cargo fmt --check`, clippy gate clean (six pre-existing dead-code warnings).
 - New tests: `tests/url.rs` (peek and url, unpinned, pinned, `--pin`, missing, malformed), `tests/check.rs` (code-gone, code-moved, file-as-directory), `src/links.rs` (parse, round trip, `upward_why`), `src/hosting.rs` (GitHub, GitLab, Gitea tree URLs), `src/entries.rs` (a commit's tree), `src/tui/dirview.rs` (following unpinned and pinned, history, take-out, a missing one).
 - Frame: attached `code-dir-tree.svg` (pinned `code:src/@ebb8db1`, `git/` unfolded), looked at as PNG.
+
+#### 2026-12-17T04:45:03Z
+
+*codedir-1 · kind: verify · result: pass*
+
+verify: `cargo test -p yaks` -> PASS (exit 0)
