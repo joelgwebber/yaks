@@ -42,3 +42,15 @@ Scope: [section 4 of the plan](/doks/design/writing-links.md#4-completion-tab-af
 Out of scope: `src/links.rs`, `src/locate.rs`, `src/hosting.rs` (worker `codedir-1`), `src/markdown_lint.rs` and CLI writers (worker `lint-1`), neighbour `<name>:` completion ([yaks-1588](/yaks/yaks/15/yaks-1588.md), later), narrowing chips ([yaks-4d69](/yaks/yaks/4d/yaks-4d69.md)).
 
 Evidence: unit tests per trigger (including `fullstory-` in a two-herd farm); toque headless frames of the picker after `code:` and after `commit:`, and of F1 listing the prefixes, attached as SVG and checked as PNG. Gate `cargo test -p yaks`, `cargo fmt --check`. Judge: the yakherd at landing, by looking at the frames.
+
+#### 2026-12-17T03:42:57Z
+
+*complete-1*
+
+Started at 2026-12-17T03:39:53Z (`date -u`).
+
+- farm file: `/Users/joel/.local/share/yaks/farms/yaks-539d3edb/yaks/yaks/c6/yaks-c636.md`
+- checkout: `/Users/joel/src/yaks/.delta/worktrees/zmj0g13pyqyp/yaks`
+- release binary built (`cargo build --release`).
+
+Plan: one `LinkForm` table in `src/tui/editor.rs` (prefix, kind, F1 text, docs text) drives `completion_context`, the F1 rows and the `docs/tui.md` list; a second picker row source (`FuzzyPick::picks`, beside the tag rows) carries the rows that are neither yaks nor doks (code files, commits, attachments, anchors).
