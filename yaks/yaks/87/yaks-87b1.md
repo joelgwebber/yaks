@@ -1,14 +1,15 @@
 ---
 id: yaks-87b1
-title: Better skill guidance on formatting markdown lists
+title: 'Lint on write: findings with exact fixes from every prose writer, --fix-links, list --lint'
 status: hairy
-type: bug
+type: feature
 priority: 3
 created: '2026-12-03T18:43:33Z'
 parent: yaks-50df
 tags:
 - markdown
 - skills
+- cli
 ---
 
 A recent example from another farm, that I see far too often:
