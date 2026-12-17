@@ -1,7 +1,7 @@
 ---
 id: yaks-93dd
 title: 'code: links to a directory: code:docs/ lists it, yaks url gives tree/, doctor checks it'
-status: hairy
+status: shaving
 type: bug
 priority: 3
 created: '2026-12-17T03:13:58Z'
@@ -15,3 +15,9 @@ tags:
 
 - A trailing `/` on a `code:` path names a repo directory: peek lists it, the TUI opens it as a tree (the existing directory view), `yaks url` gives the host's `tree/<branch>/path`, `doctor` reports one that is gone.
 - Pinned (`code:dir/@<sha>`) reads the tree at that commit.
+
+#### 2026-12-17T03:37:58Z
+
+*herd-links · kind: move · from: hairy · to: shaving · thread: ksQQ8iQyel9uQUCsCtZ7ZfdsppLOALZVBpIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: hairy -> shaving
