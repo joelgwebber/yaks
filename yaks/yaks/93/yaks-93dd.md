@@ -21,3 +21,19 @@ tags:
 *herd-links · kind: move · from: hairy · to: shaving · thread: ksQQ8iQyel9uQUCsCtZ7ZfdsppLOALZVBpIBxBCA0aLJyrhJPreUvVwLftHG*
 
 moved: hairy -> shaving
+
+#### 2026-12-17T03:38:18Z
+
+*herd-links*
+
+Claim (yakherd `herd-links`). Owner: worker `codedir-1` (claude-sonnet-5-5), base `ebb8db10`.
+
+Scope: [section 2 of the plan](/doks/design/writing-links.md#2-code-directories). A `code:` path ending in `/` names a repo directory.
+
+- `src/links.rs` parse and resolve (the `Code` variant: today `code:docs/` falls into the "climb out with ../" error), `src/locate.rs`, `src/hosting.rs` (`tree/<branch>/<path>` for a directory, `tree/<sha>/` when pinned), and the existing directory lister/opener (`links::dest` / `open_place`, see [the files dok](/doks/design/files-directories-archives.md)) so `yaks peek` lists it and the TUI opens it as a tree; `doctor`/`check` report one that no longer exists.
+- Pinned `code:dir/@<sha>` reads the tree at that commit (`git ls-tree`).
+- Docs: `docs/cli.md`/`docs/tui.md` where code links are described; `yaks-reference` skill's code-link line gets the directory form.
+
+Out of scope: lint and writers ([yaks-87b1](/yaks/yaks/87/yaks-87b1.md), another worker owns `src/markdown_lint.rs`, writer warnings in `src/main.rs`), completion, neighbour farms.
+
+Evidence: tests for parse, peek, url (unpinned and pinned) and doctor on a missing dir; `yaks peek code:docs/` and `yaks url code:docs/` in this repo pasted; a toque headless frame of the TUI opening a `code:` directory link, attached as SVG and looked at as PNG (`yaks render`). Gate `cargo test -p yaks`, `cargo fmt --check`. Judge: the yakherd at landing.
