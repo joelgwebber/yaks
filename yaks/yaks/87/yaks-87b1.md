@@ -211,3 +211,15 @@ Decision: run-on is one finding per paragraph (list item, table cell), at the pa
 *lint-1 · kind: verify · result: pass*
 
 verify: `cargo test -p yaks` -> PASS (exit 0)
+
+#### 2026-12-17T05:10:22Z
+
+*lint-1*
+
+Summary: every prose writer now lints the text it stores and prints findings with exact fixes on stderr; `--fix-links` applies them; `list --lint [<kind>]` finds existing offenders; `check` and the tidy request use the same list. `yaks verify` recorded PASS.
+
+- Core: `src/markdown_lint.rs` (findings, kinds, `Facts`, `apply_fixes`, `LintFilter`) and `src/lintfacts.rs` (ids, one `git ls-files`, one batched `git cat-file --batch-check`, farm paths). Hook: `Farm::stored`.
+- Surfaces: `--fix-links` on create, update, ask, answer, pickup, request, shorn, `dok new`, `dok set`, `session note`; `list --lint`; a `check` information line; the tidy text in `src/notes.rs`; `docs/cli.md` ("Lint on write"), clap help and the brief's notes line.
+- Tests: unit tests per kind with the near-misses; `tests/lint_on_write.rs` drives the binary (all nine writers, `--fix-links`, `list --lint`, `check`).
+
+Watch for the yakherd: the directory fix is `[dir/](code:dir/)` as the design says, and until [yaks-93dd](/yaks/yaks/93/yaks-93dd.md) lands `code:` directory resolution, `yaks check` reports such a link as a broken link (`climbs out with ../`). Saw it on the scratch farm. Docs and the brief do not mention it; `.agents/skills/` untouched, as asked.
