@@ -139,3 +139,9 @@ Not done: demo runtime-log slides (potemkin-30c8, filed: the deck's live stages 
 
 Hackathon this week (Logan, Clint) uses sightkick as the basis for a persona-simulation experiment, Doppelganger. Main dok: [Doppelganger](/doks/topics/doppelganger.md) (what it is, Clint's two designs mapped onto sightkick, state of the pieces, hackathon plan, open questions). Sources: Clint's 'features and noise' sketch (truncated after 4.2) and his interactive pipeline page. sightkick yaks this depends on: [sightkick-e93d](/sightkick/yaks/e9/sightkick-e93d.md) (weighted choice points + sampler), [sightkick-f03f](/sightkick/yaks/f0/sightkick-f03f.md) (rep: in recognition), [sightkick-52d2](/sightkick/yaks/52/sightkick-52d2.md) (Fullstory capture adapter), [sightkick-5d14](/sightkick/yaks/5d/sightkick-5d14.md) (signals as tool schemas). Hang further hackathon notes and doks off this yak.
 ```
+
+#### 2026-12-17T04:18:40Z
+
+*lint-1*
+
+Decision: the hook is `Farm::stored`, the one function every prose writer's text already passes through (it also canonicalises links), switched on by `Farm::linting_writes(fix)` in `main` for every command but the TUI. Rejected: calling a `warn_lint` per command the way `warn_unknown_tags` is called (ten call sites, one forgotten per new writer); lint always on in the library (the TUI's writes would print on a screen it owns).
