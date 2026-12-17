@@ -72,3 +72,14 @@ Decision: the yak had no `verify:` command, so I set one on it: `cargo fmt --che
 Decision: the fix lives in `handle_key` (`src/tui/handlers.rs`): after any key, while the in-place editor is open, `show_block_editor` keeps all of it on screen. It does not hand-patch the pick path (`finish_insert`) and the cancel path in `handle_overlay_key` separately; both return the editor the same way, and a third way back would need no new code.
 
 Cause: while the picker is open the overlay is not `BlockEdit`, so the detail pane lays the block out without the editor's rows and clamps `detail_scroll` to the shorter content (30 → 21 in the headless repro). The editor came back after that, and only the editor's own keys called `show_block_editor`.
+
+#### 2026-12-17T06:10:57Z
+
+*scroll-1*
+
+Fix in, evidence attached.
+
+- Test `tui::tests::block_edit::returning_from_the_link_picker_shows_the_editor_again` (pick and Ctrl-C cancel): fails before the fix (editor off-screen after the pick), passes after.
+- Headless repro from the description at 100x40: before the fix `detail_scroll` is 30 with the editor open, 21 after the pick and the frame has no editor rows; after the fix it is 25 and the frame ends with the `scroll-1 · now` editor holding `see [yaks-1588](/yaks/yaks/15/yaks-1588.md)`. I looked at the after frame as a PNG.
+- Attached: `editor-after-pick-before-fix` and `editor-after-pick-after-fix` as `.svg`, `.png` and the text frame.
+- `cargo fmt --check` clean; the full gate is running.
