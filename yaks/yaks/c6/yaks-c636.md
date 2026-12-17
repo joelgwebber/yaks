@@ -1,7 +1,7 @@
 ---
 id: yaks-c636
 title: 'Completion: Tab after any link prefix (every herd, code:, commit:, attachments, anchors), listed in F1'
-status: hairy
+status: shaving
 type: feature
 priority: 3
 created: '2026-12-17T03:14:06Z'
@@ -19,3 +19,9 @@ Section 4 of [the plan](/doks/design/writing-links.md#4-completion-tab-after-any
 - Narrowing with chips stays in [yaks-4d69](/yaks/yaks/4d/yaks-4d69.md).
 
 Evidence: rendered frames of the picker for `code:` and `commit:`, and of F1 listing the prefixes.
+
+#### 2026-12-17T03:39:26Z
+
+*herd-links · kind: move · from: hairy · to: shaving · thread: ksQQ8iQyel9uQUCsCtZ7ZfdsppLOALZVBpIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: hairy -> shaving
