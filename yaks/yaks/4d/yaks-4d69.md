@@ -20,3 +20,9 @@ Relatedly, it would be helpful to generalize this facility across all link targe
 *sched-1*
 
 Deferred out of the [yaks-cdcb](/yaks/yaks/cd/yaks-cdcb.md) arc (Joel, 2026-12-01). It depends on [yaks-fe9e](/yaks/yaks/fe/yaks-fe9e.md) because the [navigation design](/doks/design/navigation.md#8-order-of-work) builds the picker on a lens scope and the shared row, so narrowing becomes chips that edit that scope. When this comes back, start from there.
+
+#### 2026-12-17T03:14:10Z
+
+*links-plan*
+
+The trigger half of this yak ("generalize triggers like `prefix-[tab]`") moved to [yaks-c636](/yaks/yaks/c6/yaks-c636.md) under [yaks-50df](/yaks/yaks/50/yaks-50df.md); narrowing by type, status and tags stays here.
