@@ -9,6 +9,7 @@ parent: yaks-50df
 tags:
 - links
 - cli
+verify: cargo test -p yaks
 ---
 
 `yaks peek code:docs/` and `yaks url code:docs/` fail with "a link may not climb out with ../; link from the farm root" (0.0.47), the wrong message for a link that climbs nowhere. Farm directory links (`/doks/x/`) work. Section 2 of [the plan](/doks/design/writing-links.md#2-code-directories).
