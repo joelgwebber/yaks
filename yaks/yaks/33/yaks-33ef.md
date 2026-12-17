@@ -1,7 +1,7 @@
 ---
 id: yaks-33ef
 title: 'Fix what was just stored: update <id> --fix-links with no new text rewrites the last note in place'
-status: shaving
+status: shorn
 type: feature
 priority: 2
 created: '2026-12-17T05:31:21Z'
@@ -110,3 +110,15 @@ verify: `cargo test -p yaks` -> PASS (exit 0)
 *fixstored-1*
 
 Summary: `update <id-or-dok> --fix-links` with nothing else to write now fixes stored text in place (`--all-notes` widens it), the warning block ends with that command, and the `YAKS_DIR` lint finds the cwd's code checkout. `yaks verify` recorded PASS; gate 2000 passed, fmt and the clippy git lint clean. Committing the code now.
+
+#### 2026-12-17T15:06:17Z
+
+*fixstored-1 · kind: move · from: shaving · to: shorn · thread: ksQQ8iQyel9uQUCsCtZ7ZfdsppLOAL-BWZIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: shaving -> shorn
+
+#### 2026-12-17T15:06:17Z
+
+*fixstored-1 · kind: change*
+
+update <id> --fix-links with nothing else to write fixes the latest note (--all-notes: every note) in place; lint warnings end with that command; the lint finds the code checkout under YAKS_DIR
