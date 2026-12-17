@@ -1,0 +1,21 @@
+---
+id: yaks-c636
+title: 'Completion: Tab after any link prefix (every herd, code:, commit:, attachments, anchors), listed in F1'
+status: hairy
+type: feature
+priority: 3
+created: '2026-12-17T03:14:06Z'
+parent: yaks-50df
+tags:
+- tui
+- links
+---
+
+Section 4 of [the plan](/doks/design/writing-links.md#4-completion-tab-after-any-link-prefix). Today Tab completes after the default herd's prefix only (`App::ref_prefix = cfg.prefix`, so `fullstory-` in the joel farm does nothing) and after `/doks/`, `/<herd>/doks/`, `/sources/`, `/sessions/`; the F1 row says only "Complete a link to a yak or document".
+
+- One trigger table in `src/tui/editor.rs` drives `completion_context`, one F1 row per prefix, and the `docs/tui.md` list.
+- Prefixes: every known herd's `<herd>-`; `/`; `code:` (files and directories from `git ls-files`, the linking half of [yaks-a131](/yaks/yaks/a1/yaks-a131.md)); `commit:` (recent commits with subject and date, the yak's recorded ones first); `<id>/` attachments; `#` after a destination (headings, or a yak's notes).
+- `<neighbour>:` joins after [yaks-1588](/yaks/yaks/15/yaks-1588.md).
+- Narrowing with chips stays in [yaks-4d69](/yaks/yaks/4d/yaks-4d69.md).
+
+Evidence: rendered frames of the picker for `code:` and `commit:`, and of F1 listing the prefixes.
