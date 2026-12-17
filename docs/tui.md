@@ -1136,19 +1136,41 @@ row also close it (the click selects the row). `q` quits, as everywhere, and
 
 ![A yak's detail pane, its cursor on a link to a dok section, the same peek pane under the lines](assets/tui-yak-peek.svg)
 
-- **Completing a link**: in any multi-line editor, `Tab` after `<prefix>-…`
-  (a yak id) or after a farm-root document path (`/doks/…`, `/<herd>/doks/…`,
-  `/sources/…`, `/sessions/…`, typed as far as you like) opens the same picker
-  as `#` over every yak, dok, source and session note (never its
-  attachments, directories or sheds), seeded with what you
-  typed, and the hint line says `Tab → complete link`. `Enter` replaces the
-  typed token with a markdown link to the pick: `[yaks-1a2b](/yaks/yaks/1a/yaks-1a2b.md)`
-  for a yak, `[Title](/doks/design/x.md)` for a document (the file name when it
-  has no title). When the token sits right after `](`, as in `[text](/doks/de`,
-  only the destination is inserted. `Ctrl-C` (or `Esc` out of Normal mode)
-  leaves the text as typed. Heading anchors (`#…`) and relative links are not
-  completed. Add-dependency (`D`) and reparent (`R`) use the same picker
-  showing yaks only.
+- **Completing a link**: in any multi-line editor, `Tab` right after a link
+  form's own prefix opens a picker over what that form names, seeded with what
+  you typed after the prefix, and the hint line says `Tab → complete link`
+  (`F1` in an editor lists the same prefixes, one row each):
+  - `<herd>-` (the prefix of **every** herd of the farm, not only the default
+    one): the yaks, with the documents, sources and session notes in the same
+    picker as `#` shows them (never its attachments, directories or sheds).
+  - `/`: a farm path, typed as far as you like (`/doks/…`, `/<herd>/doks/…`,
+    `/sources/…`, `/sessions/…`; a bare `/` only right after `](`): the same
+    picker.
+  - `code:`: the files and directories of the code checkout, from `git
+    ls-files` (read once when the picker opens), the top of the tree first. A
+    pick is `[src/a.rs](code:src/a.rs)`, a directory `[src/](code:src/)`.
+  - `commit:`: the code repo's 300 latest commits (short hash, date, subject),
+    the commits the yak being written on already records first. A pick is
+    `[3f2a9c1](commit:<full hash>)`.
+  - `<id>/` (a yak's id, then a slash): that yak's attachments. A pick is
+    `[name](<id>/name)`, the name percent-encoded where a destination needs it.
+  - `](dest#`: a `#` right after a link's destination. For a farm document
+    (`/doks/x.md`) the rows are its headings, for a yak (`yaks-1a2b`, or its
+    `/<herd>/yaks/…md` file) its notes, newest first; a pick inserts the
+    anchor alone, the heading's slug or the note's timestamp slug that `yaks
+    update --note` links. A `#` anywhere else (prose, `code:` paths, a heading)
+    is just text.
+
+  `Enter` replaces the typed token (the prefix and what followed) with a
+  markdown link to the pick, as the forms above show; a yak is
+  `[yaks-1a2b](/yaks/yaks/1a/yaks-1a2b.md)`, a document `[Title](/doks/design/x.md)`
+  (the file name when it has no title). When the token sits right after `](`,
+  as in `[text](code:src/ma`, only the destination is inserted. `Ctrl-C` (or
+  `Esc` out of Normal mode) leaves the text as typed. When the form has
+  nothing to offer (no code checkout, a yak with no attachments) `Tab` says so
+  on the status line and the editor stays as it was. Relative links are not
+  completed. Add-dependency (`D`) and reparent (`R`) use the yak picker showing
+  yaks only.
 - **Completing a tag**: in any tags field (the create/edit form's `Tags`, the
   `T` editor, and the filter drawer's tags row), `Tab` on a partial tag (the
   text since the last comma or space) opens the same picker, seeded with it,

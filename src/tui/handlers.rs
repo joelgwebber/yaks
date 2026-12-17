@@ -672,13 +672,13 @@ pub(crate) enum EditKey {
 
 /// Route key `k` for editor `ed`: Ctrl-S (or Enter in a single-line field)
 /// commits, Ctrl-C / a double-Esc (or Esc in a single-line emacs field)
-/// cancels, Tab in a `<prefix>-…` context completes, `:` in vim Normal opens
+/// cancels, Tab after a link form's prefix ([`LINK_FORMS`]) completes, `:` in vim Normal opens
 /// the command line, and everything else flows to edtui.
 pub(crate) fn editor_key(
     ed: &mut Editor,
     k: KeyEvent,
     double_esc: bool,
-    ref_prefix: &str,
+    herds: &[String],
 ) -> EditKey {
     let ctrl = k.modifiers.contains(KeyModifiers::CONTROL);
     let commit =
@@ -696,7 +696,7 @@ pub(crate) fn editor_key(
     // out.
     let esc_cancels = ed.single_line && k.code == KeyCode::Esc && !ed.vim;
     let cancel = (ctrl && k.code == KeyCode::Char('c')) || esc_cancels || double_esc;
-    // Tab opens the completer when the cursor is in a `<prefix>-…` context (a
+    // Tab opens the completer when the cursor is after a link form's prefix (a
     // partial tag in the `T` field); otherwise it falls through as a normal
     // editor key.
     let complete = if k.code == KeyCode::Tab {
@@ -705,7 +705,7 @@ pub(crate) fn editor_key(
             // `<prefix>-…` tag is a tag, not a yak ref.
             tag_completion(&ed.state)
         } else {
-            completion_context(&ed.state, ref_prefix)
+            completion_context(&ed.state, herds)
         }
     } else {
         None
@@ -867,13 +867,13 @@ impl App {
                 self.cmdline = Some(String::new());
                 return;
             }
-            // Tab opens the ref completer when the cursor is in a `<prefix>-…`
+            // Tab opens the ref completer when the cursor is after a link prefix
             // context; otherwise Tab is a normal editor key here.
             let complete = if k.code == KeyCode::Tab {
                 match &self.overlay {
                     Overlay::Create(f) => f
                         .description_editor()
-                        .and_then(|e| completion_context(e, &self.ref_prefix)),
+                        .and_then(|e| completion_context(e, &self.link_herds())),
                     _ => None,
                 }
             } else {
@@ -1340,20 +1340,34 @@ impl App {
     /// Open the yak-ref picker over whatever editor overlay is active (the
     /// comment `Overlay::Edit` or the create/edit form `Overlay::Create`),
     /// stashing it so commit/cancel return to it. `c.len` is the typed token
-    /// (`<prefix>-…` or `/doks/…`) to drop before inserting the chosen id or
+    /// (`<herd>-…`, `/doks/…`, `code:…`) to drop before inserting the chosen id or
     /// dok path; a dok completion lists the farm's doks instead of the yaks.
     pub(crate) fn open_ref_picker(&mut self, c: &Completion) {
         let tag_items = match c.kind {
             CompleteKind::Tag => Some(self.tag_choices()),
-            CompleteKind::Link => None,
+            _ => None,
+        };
+        // The kinds with rows of their own (`code:`, `commit:`, `<id>/`, `#`)
+        // gather them now; with none to offer the editor stays as it is.
+        let rows = match self.link_rows(&c.kind) {
+            Some(Ok(rows)) if rows.is_empty() => {
+                self.notification = Some(format!("nothing to complete after {}", c.kind.what()));
+                return;
+            }
+            Some(Ok(rows)) => Some(super::linkpick::LinkRows::new(rows)),
+            Some(Err(why)) => {
+                self.notification = Some(why);
+                return;
+            }
+            None => None,
         };
         if c.kind == CompleteKind::Link {
             self.ensure_doks_loaded();
         }
         let back = std::mem::replace(&mut self.overlay, Overlay::None);
         let label = match c.kind {
-            CompleteKind::Link => "Insert link",
             CompleteKind::Tag => "Insert tag",
+            _ => "Insert link",
         };
         let mut fp = FuzzyPick::new(
             self.editor_vim(),
@@ -1366,6 +1380,7 @@ impl App {
         fp.replace_len = c.len;
         fp.dest_only = c.in_dest;
         fp.tags = tag_items;
+        fp.rows = rows;
         // Pre-filter by whatever tail was already typed after the trigger.
         if !c.seed.is_empty() {
             insert_into(&mut fp.handler, &fp.query, &c.seed);
@@ -2751,14 +2766,14 @@ impl App {
             return;
         }
         if matches!(self.overlay, Overlay::Edit(_) | Overlay::BlockEdit(_)) {
-            let ref_prefix = self.ref_prefix.clone();
+            let herds = self.link_herds();
             let (key, dirty) = match &mut self.overlay {
                 Overlay::Edit(ed) => {
-                    let key = editor_key(ed, k, double_esc, &ref_prefix);
+                    let key = editor_key(ed, k, double_esc, &herds);
                     (key, edit_is_dirty(ed))
                 }
                 Overlay::BlockEdit(be) => {
-                    let key = editor_key(&mut be.editor, k, double_esc, &ref_prefix);
+                    let key = editor_key(&mut be.editor, k, double_esc, &herds);
                     (key, be.is_dirty())
                 }
                 _ => unreachable!(),
@@ -2988,6 +3003,15 @@ impl App {
         if fp.tags.is_some() {
             let picked = tag_candidates(&fp).get(fp.sel).map(|(t, _)| t.clone());
             self.finish_insert(fp, picked);
+            return;
+        }
+        // A `code:`, `commit:`, `<id>/` or `#` pick.
+        if let Some(rows) = &fp.rows {
+            let link = rows
+                .ranked(&fp.query_text())
+                .get(fp.sel)
+                .map(|r| r.insertion(fp.dest_only));
+            self.finish_insert(fp, link);
             return;
         }
         let cands = candidates(self, &fp);

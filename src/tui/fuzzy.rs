@@ -53,6 +53,9 @@ pub(crate) struct FuzzyPick {
     /// pairs, best first (the farm's known tags, then those in use by count),
     /// instead of the candidates ([`tag_candidates`]).
     pub(crate) tags: Option<Vec<(String, String)>>,
+    /// A link completion that lists neither yaks nor documents (`code:`,
+    /// `commit:`, `<id>/`, `#`): these rows instead ([`super::linkpick`]).
+    pub(crate) rows: Option<super::linkpick::LinkRows>,
     /// The rows that are neither a yak nor a document entry (attachments,
     /// directories, sheds), gathered once when the `#` picker opens
     /// ([`goto_files`]); empty for every other picker, which is how they keep
@@ -136,6 +139,7 @@ impl FuzzyPick {
             replace_len: 0,
             dest_only: false,
             tags: None,
+            rows: None,
             files: Vec::new(),
             ranked: RefCell::new(None),
         }
@@ -637,6 +641,9 @@ pub(crate) fn fuzzy_total(app: &App, fp: &FuzzyPick) -> usize {
     if fp.tags.is_some() {
         return tag_candidates(fp).len();
     }
+    if let Some(rows) = &fp.rows {
+        return rows.ranked(&fp.query_text()).len();
+    }
     candidates(app, fp).len() + fp.allow_none as usize
 }
 
@@ -644,6 +651,9 @@ pub(crate) fn render_fuzzy_results(app: &App, fp: &FuzzyPick, frame: &mut Frame,
     let [head, body] = Layout::vertical([Constraint::Length(1), Constraint::Min(0)]).areas(area);
     if fp.tags.is_some() {
         return render_tag_results(fp, frame, area);
+    }
+    if let Some(rows) = &fp.rows {
+        return render_link_rows(fp, rows, frame, area);
     }
     let cands = candidates(app, fp);
     frame.render_widget(
@@ -745,6 +755,43 @@ fn render_tag_results(fp: &FuzzyPick, frame: &mut Frame, area: Rect) {
             ListItem::new(Line::from(vec![
                 Span::raw(format!("{tag}  ")),
                 Span::styled(text.clone(), Style::new().fg(Color::DarkGray)),
+            ]))
+        })
+        .collect();
+    let mut state = ListState::default();
+    if !cands.is_empty() {
+        state.select(Some(fp.sel.min(cands.len() - 1)));
+    }
+    frame.render_stateful_widget(
+        List::new(items).highlight_style(Style::new().bg(toque::theme::selected())),
+        body,
+        &mut state,
+    );
+}
+
+/// The rows of a `code:`, `commit:`, `<id>/` or `#` completion: the name, then
+/// what it says, dimmed.
+fn render_link_rows(
+    fp: &FuzzyPick,
+    rows: &super::linkpick::LinkRows,
+    frame: &mut Frame,
+    area: Rect,
+) {
+    let [head, body] = Layout::vertical([Constraint::Length(1), Constraint::Min(0)]).areas(area);
+    let cands = rows.ranked(&fp.query_text());
+    frame.render_widget(
+        Paragraph::new(Span::styled(
+            format!("{}  ({} matches)", fp.label, cands.len()),
+            Style::new().fg(Color::Cyan).add_modifier(Modifier::BOLD),
+        )),
+        head,
+    );
+    let items: Vec<ListItem> = cands
+        .iter()
+        .map(|r| {
+            ListItem::new(Line::from(vec![
+                Span::raw(format!("{}  ", r.name)),
+                Span::styled(r.detail.clone(), Style::new().fg(Color::DarkGray)),
             ]))
         })
         .collect();

@@ -242,33 +242,54 @@ pub(crate) fn edtui_can_handle(code: KeyCode) -> bool {
     )
 }
 
-/// The run of ref-chars ending at the cursor — the partial yak id being typed —
-/// as `(token, char_len)`.
-pub(crate) fn token_before_cursor(state: &RefCell<EditorState>) -> (String, usize) {
-    let st = state.borrow();
-    let full = st.lines.to_string();
-    let line = full.split('\n').nth(st.cursor.row).unwrap_or("");
-    let before: Vec<char> = line.chars().take(st.cursor.col).collect();
-    let mut i = before.len();
-    while i > 0 && crate::refs::is_ref_char(before[i - 1]) {
-        i -= 1;
-    }
-    let tok: String = before[i..].iter().collect();
-    let len = before.len() - i;
-    (tok, len)
-}
-
 /// What Tab completes at the cursor.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) enum CompleteKind {
-    /// A link to any yak, dok, source or session note: after `<prefix>-`
-    /// (a yak id) or at the start of a farm-root path (`/doks/`,
-    /// `/<herd>/doks/`, `/sources/`, `/sessions/`). One picker offers them all
+    /// A link to any yak, dok, source or session note: after `<herd>-` (a yak
+    /// id) or at the start of a farm-root path (`/doks/`, `/<herd>/doks/`,
+    /// `/sources/`, `/sessions/`). One picker offers them all
     /// ([`super::fuzzy::candidates`]).
     Link,
     /// A tag, in a tags field: the form's, the `T` editor's or the filter
     /// drawer's ([`tag_completion`]).
     Tag,
+    /// A file or directory of the code checkout, after `code:`.
+    Code,
+    /// A recent commit of the code repo, after `commit:`.
+    Commit,
+    /// An attachment of the yak, after `<id>/`.
+    Attachment(String),
+    /// A heading of a document or a note of a yak, after `#` right behind
+    /// the destination.
+    Anchor(AnchorOf),
+}
+
+impl CompleteKind {
+    /// The prefix this completes after, for a message.
+    pub(crate) fn what(&self) -> &'static str {
+        let form = match self {
+            CompleteKind::Link => Form::FarmPath,
+            CompleteKind::Tag => return "the tag",
+            CompleteKind::Code => Form::Code,
+            CompleteKind::Commit => Form::Commit,
+            CompleteKind::Attachment(_) => Form::Attachment,
+            CompleteKind::Anchor(_) => Form::Anchor,
+        };
+        LINK_FORMS
+            .iter()
+            .find(|f| f.form == form)
+            .map_or("the link", |f| f.prefix)
+    }
+}
+
+/// What a `#` after a link destination completes: the thing the destination
+/// names.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) enum AnchorOf {
+    /// A yak, by id: its notes.
+    Yak(String),
+    /// A farm document, by farm-relative path: its headings.
+    Doc(String),
 }
 
 /// A completion context at the cursor: the whole typed token to drop on
@@ -284,35 +305,95 @@ pub(crate) struct Completion {
     pub(crate) in_dest: bool,
 }
 
-/// The run of path chars ending at the cursor — a farm-root link being typed
-/// (`/doks/design/x`) — as `(token, char_len)`. Wider than a ref token: it
-/// takes `/`, `_` and uppercase too, and stops at `(`, `[` or `#`.
-fn path_before_cursor(state: &RefCell<EditorState>) -> (String, usize) {
-    let st = state.borrow();
-    let full = st.lines.to_string();
-    let line = full.split('\n').nth(st.cursor.row).unwrap_or("");
-    let before: Vec<char> = line.chars().take(st.cursor.col).collect();
-    let mut i = before.len();
-    while i > 0
-        && (before[i - 1].is_ascii_alphanumeric() || matches!(before[i - 1], '-' | '_' | '.' | '/'))
-    {
-        i -= 1;
-    }
-    let tok: String = before[i..].iter().collect();
-    (tok, before.len() - i)
+/// One link form Tab completes: the table [`completion_context`] reads, the
+/// `F1` editor rows list (`keymap/editor.rs`) and `docs/tui.md` ("Completing a
+/// link") says. A new form is a row here, a match arm in [`detect`] and a line
+/// in the docs (`tests::the_docs_list_every_link_form` fails until it is).
+pub(crate) struct LinkForm {
+    pub(crate) form: Form,
+    /// The prefix, as the popup and the docs write it.
+    pub(crate) prefix: &'static str,
+    /// What Tab after it offers, as a sentence's tail.
+    pub(crate) offers: &'static str,
 }
 
-/// Whether the `len` chars before the cursor are the start of a link's
-/// destination: a `(` right before them.
-fn in_link_dest(state: &RefCell<EditorState>, len: usize) -> bool {
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Form {
+    Herd,
+    FarmPath,
+    Code,
+    Commit,
+    Attachment,
+    Anchor,
+}
+
+/// The forms, in the order [`completion_context`] tries them: a longer
+/// context before a shorter one that could also match its tail (a path or a
+/// `code:` path before the `<herd>-…` its last segment can look like).
+pub(crate) const LINK_FORMS: &[LinkForm] = &[
+    LinkForm {
+        form: Form::Anchor,
+        prefix: "](dest#",
+        offers: "a heading, or a yak's note",
+    },
+    LinkForm {
+        form: Form::Code,
+        prefix: "code:",
+        offers: "a file or directory of the code repo",
+    },
+    LinkForm {
+        form: Form::Commit,
+        prefix: "commit:",
+        offers: "a recent commit of the code repo",
+    },
+    LinkForm {
+        form: Form::FarmPath,
+        prefix: "/",
+        offers: "a dok, source or session note",
+    },
+    LinkForm {
+        form: Form::Attachment,
+        prefix: "<id>/",
+        offers: "an attachment of that yak",
+    },
+    LinkForm {
+        form: Form::Herd,
+        prefix: "<herd>-",
+        offers: "a yak of any herd of the farm",
+    },
+];
+
+/// Whether `c` can be part of a link token: anything but a space or a
+/// bracket, quote or `#` that ends one.
+fn is_link_char(c: char) -> bool {
+    !c.is_whitespace()
+        && !matches!(
+            c,
+            '(' | ')' | '[' | ']' | '<' | '>' | '"' | '\'' | '`' | '#'
+        )
+}
+
+/// The chars of `before` back from `end` that are `ok`, as `(text, start)`.
+fn run_back(before: &[char], end: usize, ok: impl Fn(char) -> bool) -> (String, usize) {
+    let mut i = end;
+    while i > 0 && ok(before[i - 1]) {
+        i -= 1;
+    }
+    (before[i..end].iter().collect(), i)
+}
+
+/// The text of the cursor's line up to the cursor.
+fn line_before_cursor(state: &RefCell<EditorState>) -> Vec<char> {
     let st = state.borrow();
     let full = st.lines.to_string();
     let line = full.split('\n').nth(st.cursor.row).unwrap_or("");
-    st.cursor
-        .col
-        .checked_sub(len + 1)
-        .and_then(|i| line.chars().nth(i))
-        == Some('(')
+    line.chars().take(st.cursor.col).collect()
+}
+
+/// Whether the token starting at `start` sits right after `](`, the start of
+/// a link's destination.
+fn after_link_open(before: &[char], start: usize) -> bool {
+    start >= 2 && before[start - 2] == ']' && before[start - 1] == '('
 }
 
 /// Whether `tok` starts a farm-root document path: `/doks/…`,
@@ -336,29 +417,105 @@ fn is_doc_path(tok: &str) -> bool {
         && rest.starts_with("doks/")
 }
 
-/// The completion context at the cursor, if any. A document path (`/doks/…`,
-/// `/<herd>/doks/…`, `/sources/…`, `/sessions/…`) is checked first, since its
-/// last segment can itself look like a yak ref; then a `<prefix>-…` yak ref
-/// token. The path seeds the picker whole (minus the leading `/`), so it
-/// matches the candidates' paths by prefix.
-pub(crate) fn completion_context(state: &RefCell<EditorState>, prefix: &str) -> Option<Completion> {
-    let (path, path_len) = path_before_cursor(state);
-    if is_doc_path(&path) {
-        return Some(Completion {
-            len: path_len,
-            seed: path[1..].to_string(),
-            kind: CompleteKind::Link,
-            in_dest: in_link_dest(state, path_len),
-        });
-    }
-    let (tok, len) = token_before_cursor(state);
-    tok.strip_prefix(&format!("{prefix}-"))
-        .map(|tail| Completion {
-            len,
-            seed: tail.to_string(),
-            kind: CompleteKind::Link,
-            in_dest: in_link_dest(state, len),
+/// Whether `tok` is a yak id of one of `herds`: `<herd>-<rest>` with a rest.
+fn is_yak_id(tok: &str, herds: &[String]) -> bool {
+    tok.chars().all(crate::refs::is_ref_char)
+        && herds.iter().any(|h| {
+            tok.strip_prefix(h.as_str())
+                .and_then(|r| r.strip_prefix('-'))
+                .is_some_and(|r| !r.is_empty())
         })
+}
+
+/// The completion context at the cursor, if any: the first of [`LINK_FORMS`]
+/// whose prefix the text before the cursor ends with. `herds` are the farm's
+/// herds (the default one among them): each is a `<herd>-` prefix.
+pub(crate) fn completion_context(
+    state: &RefCell<EditorState>,
+    herds: &[String],
+) -> Option<Completion> {
+    detect(&line_before_cursor(state), herds)
+}
+
+/// [`completion_context`] on the line's chars before the cursor.
+fn detect(before: &[char], herds: &[String]) -> Option<Completion> {
+    LINK_FORMS
+        .iter()
+        .find_map(|f| detect_form(f.form, before, herds))
+}
+
+fn detect_form(form: Form, before: &[char], herds: &[String]) -> Option<Completion> {
+    let end = before.len();
+    // The whole link-ish token before the cursor, and where it starts.
+    let (tok, start) = run_back(before, end, is_link_char);
+    let len = end - start;
+    let in_dest = after_link_open(before, start);
+    let link = |kind: CompleteKind, seed: &str, len: usize, in_dest: bool| Completion {
+        len,
+        seed: seed.to_string(),
+        kind,
+        in_dest,
+    };
+    match form {
+        Form::Anchor => {
+            // `](<dest>#<partial>`: the partial anchor, then the `#`, then a
+            // destination that starts the link.
+            let (partial, p) = run_back(before, end, |c| {
+                c.is_alphanumeric() || matches!(c, '-' | '_' | ':' | '.')
+            });
+            if p == 0 || before[p - 1] != '#' {
+                return None;
+            }
+            let (dest, d) = run_back(before, p - 1, is_link_char);
+            if dest.is_empty() || !after_link_open(before, d) {
+                return None;
+            }
+            let of = match crate::links::parse(&dest, crate::links::From::Cli, |id| {
+                is_yak_id(id, herds)
+            }) {
+                crate::links::Link::Yak { id, .. } => AnchorOf::Yak(id),
+                crate::links::Link::Farm { path, .. }
+                    if dest.starts_with('/') && path.ends_with(".md") =>
+                {
+                    AnchorOf::Doc(path)
+                }
+                _ => return None,
+            };
+            Some(link(CompleteKind::Anchor(of), &partial, end - p, false))
+        }
+        Form::Code => tok
+            .strip_prefix("code:")
+            .map(|tail| link(CompleteKind::Code, tail, len, in_dest)),
+        Form::Commit => tok
+            .strip_prefix("commit:")
+            .map(|tail| link(CompleteKind::Commit, tail, len, in_dest)),
+        Form::FarmPath => {
+            // A bare `/` is a path only as a destination: in prose it is a
+            // slash.
+            let wanted = is_doc_path(&tok) || (tok == "/" && in_dest);
+            wanted.then(|| link(CompleteKind::Link, &tok[1..], len, in_dest))
+        }
+        Form::Attachment => {
+            let (id, tail) = tok.split_once('/')?;
+            is_yak_id(id, herds)
+                .then(|| link(CompleteKind::Attachment(id.to_string()), tail, len, in_dest))
+        }
+        Form::Herd => {
+            let (tok, start) = run_back(before, end, crate::refs::is_ref_char);
+            herds
+                .iter()
+                .filter_map(|h| tok.strip_prefix(h.as_str())?.strip_prefix('-'))
+                .min_by_key(|tail| tail.len())
+                .map(|tail| {
+                    link(
+                        CompleteKind::Link,
+                        tail,
+                        end - start,
+                        after_link_open(before, start),
+                    )
+                })
+        }
+    }
 }
 
 /// The tag completion at the cursor of a tags field (the form's, the `T`

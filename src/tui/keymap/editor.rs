@@ -11,9 +11,11 @@
 use edtui::EditorMode;
 
 use super::{Family, Key, PopupGroups};
+use crate::tui::editor::LINK_FORMS;
 use ratatui::crossterm::event::KeyEvent;
 
 /// One line of an editor's key table.
+#[derive(Clone, Copy)]
 pub(crate) struct Row {
     /// How the keys read in the popup.
     pub(super) show: &'static str,
@@ -35,6 +37,21 @@ pub(crate) struct EditorAt {
 }
 
 type Table = &'static [(&'static str, &'static [Row])];
+
+/// What Tab completes, one row per link form ([`LINK_FORMS`], the table
+/// `completion_context` reads), as the group the editors that take Tab list.
+const LINK_ROWS: [Row; LINK_FORMS.len()] = {
+    let mut rows = [row("", &[], ""); LINK_FORMS.len()];
+    let mut i = 0;
+    while i < rows.len() {
+        rows[i] = row(LINK_FORMS[i].prefix, &["Tab"], LINK_FORMS[i].offers);
+        i += 1;
+    }
+    rows
+};
+
+/// The group titled for [`LINK_ROWS`], listed by [`tables`] after the rest.
+const COMPLETE: (&str, &[Row]) = ("Tab after a link prefix completes", &LINK_ROWS);
 
 pub(super) const VIM_NORMAL: Table = &[
     (
@@ -100,11 +117,7 @@ pub(super) const VIM_INSERT: Table = &[
             row("Enter", &["Enter"], "New line (lists continue)"),
             row("Backspace", &["Backspace"], "Delete before"),
             row("Delete", &["Delete"], "Delete after"),
-            row(
-                "Tab",
-                &["Tab"],
-                "Complete a link to a yak or document, else tab",
-            ),
+            row("Tab", &["Tab"], "Complete a link (below), else tab"),
             row("Esc", &["Esc"], "Back to Normal"),
         ],
     ),
@@ -143,11 +156,7 @@ pub(super) const STANDARD: Table = &[
             row("Alt-D", &["Alt-D"], "Delete the next word"),
             row("Ctrl-U Ctrl-R", &["Ctrl-U", "Ctrl-R"], "Undo, redo"),
             row("Ctrl-Y", &["Ctrl-Y"], "Paste"),
-            row(
-                "Tab",
-                &["Tab"],
-                "Complete a link to a yak or document, else tab",
-            ),
+            row("Tab", &["Tab"], "Complete a link (below), else tab"),
         ],
     ),
 ];
@@ -157,7 +166,11 @@ pub(super) const LINE: Table = &[(
     "The field",
     &[
         row("Enter", &["Enter"], "Accept the field"),
-        row("Tab", &["Tab"], "Next field, or complete a link or tag"),
+        row(
+            "Tab",
+            &["Tab"],
+            "Next field, or complete a link (below) or tag",
+        ),
     ],
 )];
 
@@ -228,6 +241,11 @@ fn tables(family: Family, at: EditorAt) -> Vec<(&'static str, &'static [Row])> {
                 out.extend(SAVE_STANDARD_MULTI);
             }
         }
+    }
+    // The tables with a Tab row say last what it completes, one row per prefix.
+    let tab_row = at.single_line || family == Family::Standard || at.mode == EditorMode::Insert;
+    if tab_row {
+        out.push(COMPLETE);
     }
     out
 }

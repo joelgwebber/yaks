@@ -31,6 +31,7 @@ mod imageview;
 mod indexed;
 mod keymap;
 mod linenav;
+mod linkpick;
 mod markdown;
 mod mdrender;
 mod memo;

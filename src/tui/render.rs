@@ -1495,22 +1495,22 @@ pub(crate) fn render_status(app: &App, frame: &mut Frame, area: Rect) {
         render_query_line("find: ", &sb.query, frame, area);
         return;
     }
-    // While editing, a `<prefix>-…` ref context surfaces a Tab-to-complete hint
+    // While editing, a link-prefix context surfaces a Tab-to-complete hint
     // on the help bar (opt-in: nothing pops up until you press Tab).
     let ref_context = match &app.overlay {
-        Overlay::Edit(ed) if !ed.single_line => completion_context(&ed.state, &app.ref_prefix),
+        Overlay::Edit(ed) if !ed.single_line => completion_context(&ed.state, &app.link_herds()),
         Overlay::Drawer(d) if d.row == 3 => tag_completion(&d.tags),
-        Overlay::BlockEdit(be) => completion_context(&be.editor.state, &app.ref_prefix),
+        Overlay::BlockEdit(be) => completion_context(&be.editor.state, &app.link_herds()),
         Overlay::Create(f) if f.is_tags_row() => tag_completion(&f.tags),
         Overlay::Create(f) => f
             .description_editor()
-            .and_then(|e| completion_context(e, &app.ref_prefix)),
+            .and_then(|e| completion_context(e, &app.link_herds())),
         _ => None,
     };
     if let Some(c) = ref_context {
         let what = match c.kind {
-            CompleteKind::Link => "link",
             CompleteKind::Tag => "tag",
+            _ => "link",
         };
         frame.render_widget(
             Paragraph::new(Span::styled(

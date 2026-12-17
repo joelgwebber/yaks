@@ -82,6 +82,11 @@ pub(crate) struct BlockEdit {
 }
 
 impl BlockEdit {
+    /// The yak whose block this edits.
+    pub(crate) fn id(&self) -> &str {
+        &self.id
+    }
+
     /// The header label: the provisional one, then the draft badge if any.
     fn shown_label(&self) -> String {
         match (&self.draft, self.label.is_empty()) {
