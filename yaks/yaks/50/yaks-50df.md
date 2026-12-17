@@ -38,3 +38,19 @@ Batch 1 (yakherd `herd-links`, base `ebb8db10`, all on `claude-sonnet-5-5`):
 | `complete-1` | [yaks-c636](/yaks/yaks/c6/yaks-c636.md) | Tab completion trigger table in `src/tui/editor.rs`, `src/tui/fuzzy.rs`, F1 rows |
 
 Next, after landings: [yaks-1588](/yaks/yaks/15/yaks-1588.md) (needs `codedir-1`'s link changes in first), then [yaks-2e9e](/yaks/yaks/2e/yaks-2e9e.md) (needs the lint).
+
+#### 2026-12-17T06:01:37Z
+
+*herd-links*
+
+Batch 1 landed and pushed (local and origin `main` at `53ecd381`): [yaks-c636](/yaks/yaks/c6/yaks-c636.md) `f99a240c`, [yaks-93dd](/yaks/yaks/93/yaks-93dd.md) `b1c99a05`, [yaks-87b1](/yaks/yaks/87/yaks-87b1.md) `53ecd381`. Combined gate green. `cargo install` into `~/.cargo/bin` is blocked by this thread's sandbox (read-only executable caches), so Joel installs it himself.
+
+Batch 2 (base `53ecd381`, all on `claude-sonnet-5-5`):
+
+| Worker | Yak | Scope |
+|---|---|---|
+| `fixstored-1` | [yaks-33ef](/yaks/yaks/33/yaks-33ef.md) | `update <id> --fix-links` in place, the warning's last line, `YAKS_DIR` code lookup |
+| `neighbors-1` | [yaks-1588](/yaks/yaks/15/yaks-1588.md) | `neighbors:`, short forms stored as host URLs, foreign URLs read by shape, `yaks url`, neighbour-id lint |
+| `scroll-1` | [yaks-6f42](/yaks/yaks/6f/yaks-6f42.md) | editor stays in view after a pick |
+
+The yakherd takes [yaks-2e9e](/yaks/yaks/2e/yaks-2e9e.md) (skills) itself, landing it after `fixstored-1` and `neighbors-1`.
