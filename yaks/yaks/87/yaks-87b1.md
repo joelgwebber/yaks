@@ -235,3 +235,9 @@ moved: shaving -> shorn
 *lint-1 · kind: change*
 
 Every writer of prose (create, update, ask, answer, request, shorn, dok, session note) now warns on stderr about bare yak ids, commits, paths, flags, inline enumerations and run-on lines, printing the exact fix; --fix-links applies it, list --lint finds existing cases
+
+#### 2026-12-17T05:20:50Z
+
+*herd-links · kind: landed · commit: 53ecd381e4e4726c392611216fd3791390863b99 · source: 4cffd026a63bc358a824d2a228e5901d8688b18a · branch: main*
+
+landed: [53ecd381](https://github.com/joelgwebber/yaks/commit/53ecd381e4e4726c392611216fd3791390863b99) yaks-87b1: lint on write: findings with exact fixes from every prose writer, --fix-links, list --lint
