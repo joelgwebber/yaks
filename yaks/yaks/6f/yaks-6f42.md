@@ -89,3 +89,11 @@ Fix in, evidence attached.
 *scroll-1 · kind: verify · result: pass*
 
 verify: `cargo fmt --check && cargo test -p yaks --bin yaks tui::tests::block_edit` -> PASS (exit 0)
+
+#### 2026-12-17T14:50:02Z
+
+*scroll-1*
+
+Done. `yaks verify` recorded PASS; full gate `cargo test -p yaks`: EXIT 0, 1994 passed, 0 failed across all test binaries; `cargo fmt --check` clean.
+
+Changed files: `src/tui/handlers.rs` (`handle_key` keeps the open in-place editor on screen after every key, so a link pick or its cancel brings it back into view), `src/tui/tests.rs` (regression test). No docs or help change: no key or behaviour a user reads about changed.
