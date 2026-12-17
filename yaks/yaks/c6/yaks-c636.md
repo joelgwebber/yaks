@@ -54,3 +54,22 @@ Started at 2026-12-17T03:39:53Z (`date -u`).
 - release binary built (`cargo build --release`).
 
 Plan: one `LinkForm` table in `src/tui/editor.rs` (prefix, kind, F1 text, docs text) drives `completion_context`, the F1 rows and the `docs/tui.md` list; a second picker row source (`FuzzyPick::picks`, beside the tag rows) carries the rows that are neither yaks nor doks (code files, commits, attachments, anchors).
+
+#### 2026-12-17T04:06:14Z
+
+*complete-1*
+
+Milestone: implementation compiles and `cargo test -p yaks` is green (1614 unit tests plus the integration suites, no snapshot changed).
+
+- One table, `LINK_FORMS` in `src/tui/editor.rs` (prefix, form, what it offers), drives `completion_context` (`detect`), the F1 group "Tab after a link prefix completes" (`src/tui/keymap/editor.rs`, listed last in every table that has the Tab row) and the `docs/tui.md` list (a test fails when a prefix is missing from F1 or the docs).
+- Rows that are neither yaks nor doks live in the new `src/tui/linkpick.rs` (`FuzzyPick::rows`, beside the tag rows): `git ls-files` and `git log` through `crate::git::command`, read once per picker open.
+
+Decision: a `<id>/` or `#` form with nothing to offer (no attachments, no checkout) leaves the editor untouched and says so on the status line, instead of opening an empty picker. Rejected: opening the empty picker (Tab would feel swallowed).
+
+Decision: the `<id>/` trigger is by shape (`<known herd>-<rest>/`), not by whether the yak exists; the existence check would need the yak set cloned per keypress. A relative path under a directory named like an id just gets the status message.
+
+Decision: `#` completes only right after `](<dest>`, with a farm path (`/…md`) or a yak id/file as destination; `code:` files, relative links and URLs do not. Rejected: any `#` after a path token (it fires in prose and in `/doks/x#top` typing, which an existing test pins as a plain Tab).
+
+Decision: a bare `/` completes only right after `](`; in prose it is a slash. Today's `/doks/…`, `/<herd>/doks/…`, `/sources/…`, `/sessions/…` keep working anywhere.
+
+Decision: F1 rows are one extra group at the end of the popup, not rows spliced into the "Change the text" group, so the popup keeps "Save and leave" visible in a 24-row terminal (an existing test pins that).
