@@ -187,3 +187,9 @@ Decision: bare repo paths need an exact `git ls-files` match and, to be a candid
 *lint-1*
 
 Decision: a farm path's link label is the dok's title (`doks::load`), a yak's file is `[id](id)`, and a directory keeps its path; a path cut off with `...` completes only when exactly one entry of its directory has the prefix, listed through `entries::list` (the shared lister; a new `read_dir` is a ratchet failure). Rejected: the path as the label (design says `[title](/path)`); the first alphabetical match for a cut-off path (a guess is not a fix).
+
+#### 2026-12-17T04:19:15Z
+
+*lint-1*
+
+Decision: `session note` lints only what the writer wrote, before yaks adds its generated `## Saved` section: that section lists yak ids bare, and warning about text yaks wrote itself would be noise on every session note. Rejected: linting the assembled body; changing `render_saved` to emit links (another area).
