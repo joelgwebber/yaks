@@ -115,3 +115,9 @@ moved: shaving -> shorn
 *complete-1 · kind: change*
 
 Tab completes after any link prefix: every herd's <herd>-, /, code: (git ls-files), commit:, <id>/ attachments and # anchors, listed in F1
+
+#### 2026-12-17T05:02:54Z
+
+*herd-links · kind: landed · commit: f99a240c5b38669d72ea7058233426885c5a2504 · source: ad0117f54461728552a9b43bb0f66bb0ab01700b · branch: main*
+
+landed: [f99a240c](https://github.com/joelgwebber/yaks/commit/f99a240c5b38669d72ea7058233426885c5a2504) yaks-c636: Tab completes after any link prefix (every herd, code:, commit:, attachments, anchors), listed in F1
