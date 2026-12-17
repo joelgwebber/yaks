@@ -128,3 +128,9 @@ A `code:` path ending in `/` is a repo directory: `yaks peek code:docs/` lists i
 *herd-links · kind: landed · commit: b1c99a057f8748e07f77d18f4a7388a25f857574 · source: 2deb874ea42e5761323b1c31c7f93fd8bf6fe8cb · branch: main*
 
 landed: [b1c99a05](https://github.com/joelgwebber/yaks/commit/b1c99a057f8748e07f77d18f4a7388a25f857574) yaks-93dd: code: links to a directory (peek lists, url gives tree/, TUI opens, check reports a missing one)
+
+#### 2026-12-17T05:31:23Z
+
+*herd-links*
+
+Landing check (yakherd `herd-links`), landed as `b1c99a05`; combined gate green (see [yaks-87b1](/yaks/yaks/87/yaks-87b1.md)'s landing note). My own build: `peek code:docs/` lists it; `url code:docs/` → `tree/main/docs`; `url code:src/tui/@ebb8db10` → `tree/<sha>/src/tui`; `peek code:nope/` says "no such directory"; `code:../x` still says it climbs out. From potemkin's checkout `url code:village/todo/checks/captures/` gives its `tree/main/` URL, the case from the original example.
