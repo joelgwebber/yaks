@@ -5,6 +5,7 @@ status: hairy
 type: feature
 priority: 3
 created: '2026-12-03T17:32:53Z'
+parent: yaks-50df
 tags:
 - tui
 - doks
