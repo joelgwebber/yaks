@@ -83,3 +83,9 @@ Fix in, evidence attached.
 - Headless repro from the description at 100x40: before the fix `detail_scroll` is 30 with the editor open, 21 after the pick and the frame has no editor rows; after the fix it is 25 and the frame ends with the `scroll-1 · now` editor holding `see [yaks-1588](/yaks/yaks/15/yaks-1588.md)`. I looked at the after frame as a PNG.
 - Attached: `editor-after-pick-before-fix` and `editor-after-pick-after-fix` as `.svg`, `.png` and the text frame.
 - `cargo fmt --check` clean; the full gate is running.
+
+#### 2026-12-17T06:11:11Z
+
+*scroll-1 · kind: verify · result: pass*
+
+verify: `cargo fmt --check && cargo test -p yaks --bin yaks tui::tests::block_edit` -> PASS (exit 0)
