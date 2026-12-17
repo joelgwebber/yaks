@@ -122,3 +122,9 @@ moved: shaving -> shorn
 *codedir-1 · kind: change*
 
 A `code:` path ending in `/` is a repo directory: `yaks peek code:docs/` lists it, `yaks url` gives its `tree/` page (pinned: `code:docs/@<sha>`), the TUI opens it as a tree, `yaks check` reports one that is gone, and a malformed link no longer claims to climb out with `../`
+
+#### 2026-12-17T05:20:11Z
+
+*herd-links · kind: landed · commit: b1c99a057f8748e07f77d18f4a7388a25f857574 · source: 2deb874ea42e5761323b1c31c7f93fd8bf6fe8cb · branch: main*
+
+landed: [b1c99a05](https://github.com/joelgwebber/yaks/commit/b1c99a057f8748e07f77d18f4a7388a25f857574) yaks-93dd: code: links to a directory (peek lists, url gives tree/, TUI opens, check reports a missing one)
