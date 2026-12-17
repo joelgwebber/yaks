@@ -145,3 +145,9 @@ Hackathon this week (Logan, Clint) uses sightkick as the basis for a persona-sim
 *lint-1*
 
 Decision: the hook is `Farm::stored`, the one function every prose writer's text already passes through (it also canonicalises links), switched on by `Farm::linting_writes(fix)` in `main` for every command but the TUI. Rejected: calling a `warn_lint` per command the way `warn_unknown_tags` is called (ten call sites, one forgotten per new writer); lint always on in the library (the TUI's writes would print on a screen it owns).
+
+#### 2026-12-17T04:18:45Z
+
+*lint-1*
+
+Decision: the findings print as the text is stored, just before the write lands in the same call, not strictly after it. Rejected: buffering and flushing after the command (the writers `process::exit` in several places, so a flush point per exit); flushing in `Drop` (`process::exit` skips it). Cost: a write that then fails (a description conflict) has already printed; nothing is ever refused by the lint.
