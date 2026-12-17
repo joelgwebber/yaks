@@ -29,3 +29,15 @@ Frame 4 shows `overlay=block-edit` but no editor lines. Fix: returning from the 
 *herd-links · kind: move · from: hairy · to: shaving · thread: ksQQ8iQyel9uQUCsCtZ7ZfdsppLOALZVBpIBxBCA0aLJyrhJPreUvVwLftHG*
 
 moved: hairy -> shaving
+
+#### 2026-12-17T06:00:43Z
+
+*herd-links*
+
+Claim (yakherd `herd-links`). Owner: worker `scroll-1` (claude-sonnet-5-5), base `53ecd381`.
+
+Scope: the bug as described: returning from the link picker (`FuzzyPick` with `return_to`) to an in-place editor (block-edit, comment, description) restores the detail scroll it had, or scrolls the editor's cursor into view, so the editor and the inserted link are on screen. Code: where the picker opens and commits (`src/tui/handlers.rs`, `src/tui/fuzzy.rs`, `src/tui/linkpick.rs`) and the detail scroll (`detail_scroll`).
+
+Out of scope: everything else; completion behaviour itself.
+
+Evidence: a test that fails before (editor off-screen after a pick) and passes after; the headless repro from the description before and after, the after frame attached as SVG and looked at as PNG. Gate `cargo test -p yaks`, fmt. Judge: the yakherd.
