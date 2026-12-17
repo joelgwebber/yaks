@@ -130,6 +130,37 @@ struct WriteLint {
     fix: bool,
 }
 
+/// Which of a document's texts `update <id> --fix-links` rewrites in place
+/// (yaks-33ef): the one just stored, or all of them (`--all-notes`).
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum FixScope {
+    /// A yak's latest note (its description when it has no notes); a dok's
+    /// body (the text before its notes).
+    Latest,
+    /// The description and every note.
+    AllNotes,
+}
+
+impl FixScope {
+    /// The flag that asks for this scope, after `--fix-links`.
+    fn flag(self) -> &'static str {
+        match self {
+            FixScope::Latest => "",
+            FixScope::AllNotes => " --all-notes",
+        }
+    }
+}
+
+/// What [`Farm::fix_stored_yak`] and [`Farm::fix_stored_dok`] did: how many
+/// findings it fixed and how many it left (an enumeration, a run-on).
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Fixed {
+    pub fixed: usize,
+    pub left: usize,
+    /// A dok's hash after the write (or as it stays), for `--if-hash`.
+    pub hash: Option<String>,
+}
+
 /// A `tags` value written to a document of any kind goes through the one tag
 /// normalizer (yaks-362d): `tags=a,b` and `tags=[a, "b c"]` both split into
 /// canonical tags. An empty result clears the field. Other keys are left alone.
@@ -1095,7 +1126,24 @@ impl Farm {
     /// farm. `own` is the yak whose file the text lands in; `None` for a dok
     /// or a session note.
     fn stored(&self, text: &str, from: crate::links::From, own: Option<&str>) -> String {
-        let linted = self.linted(text, from, own);
+        self.stored_as(text, from, own, FixScope::Latest)
+    }
+
+    /// [`Farm::stored`], saying in the lint's closing line which
+    /// [`FixScope`] of `update <id> --fix-links` reaches this text.
+    fn stored_as(
+        &self,
+        text: &str,
+        from: crate::links::From,
+        own: Option<&str>,
+        scope: FixScope,
+    ) -> String {
+        let (place, target) = match (own, from) {
+            (Some(id), _) => (id, Some(id)),
+            (None, crate::links::From::Dok(path)) => (path, Some(path)),
+            _ => ("text", None),
+        };
+        let linted = self.linted(text, place, target.map(|t| (t, scope)));
         self.stored_unlinted(&linted, from, own)
     }
 
@@ -1115,26 +1163,35 @@ impl Farm {
     }
 
     /// `text` with the lint's fixes applied when this farm was asked to
-    /// ([`Farm::linting_writes`]), after printing what it found on stderr:
-    /// `warning: <where> <line>:<col>: <message>`, then `  → <fix>`. Findings
-    /// the fix settled print as `fixed:` instead. Advice only: nothing here
-    /// can fail a write.
-    fn linted(&self, text: &str, from: crate::links::From, own: Option<&str>) -> String {
-        use crate::markdown_lint as lint;
-        let Some(mode) = self.lint else {
-            return text.to_string();
-        };
-        if text.trim().is_empty() {
-            return text.to_string();
+    /// ([`Farm::linting_writes`]), after printing what it found
+    /// ([`Farm::lint_report`]). Advice only: nothing here can fail a write.
+    fn linted(&self, text: &str, place: &str, hint: Option<(&str, FixScope)>) -> String {
+        match self.lint {
+            Some(mode) => self.lint_report(text, place, mode.fix, hint).0,
+            None => text.to_string(),
         }
-        let place = match (own, from) {
-            (Some(id), _) => id.to_string(),
-            (None, crate::links::From::Dok(path)) => path.to_string(),
-            _ => "text".to_string(),
-        };
+    }
+
+    /// Print the findings of `text` on stderr, `warning: <where> <line>:<col>:
+    /// <message>` then `  → <fix>`, and return it with the fixes applied when
+    /// `fix` is set, with the findings. Findings the fix settled print as
+    /// `fixed:` instead. When a warning with a fix is left, the block ends
+    /// with the command that applies it to what is now stored (`hint`: the
+    /// yak or dok, and the [`FixScope`] that reaches this text).
+    fn lint_report(
+        &self,
+        text: &str,
+        place: &str,
+        fix: bool,
+        hint: Option<(&str, FixScope)>,
+    ) -> (String, Vec<crate::markdown_lint::Finding>) {
+        use crate::markdown_lint as lint;
+        if text.trim().is_empty() {
+            return (text.to_string(), Vec::new());
+        }
         let found = lint::lint(text, &crate::lintfacts::FarmFacts::new(&self.root));
         for f in &found {
-            let applied = mode.fix && f.fix.is_some();
+            let applied = fix && f.fix.is_some();
             eprintln!(
                 "{} {place} {}:{}: {}",
                 if applied { "fixed:" } else { "warning:" },
@@ -1146,11 +1203,21 @@ impl Farm {
                 eprintln!("  \u{2192} {fix}");
             }
         }
-        if mode.fix {
+        if !fix
+            && found.iter().any(|f| f.fix.is_some())
+            && let Some((target, scope)) = hint
+        {
+            eprintln!(
+                "fix them in place: yaks update {target} --fix-links{}",
+                scope.flag()
+            );
+        }
+        let out = if fix {
             lint::apply_fixes(text, &found).0
         } else {
             text.to_string()
-        }
+        };
+        (out, found)
     }
 
     /// [`Farm::stored`] for text of yak `id`.
@@ -2371,7 +2438,7 @@ impl Farm {
             changed = true;
         }
         if let Some(d) = edit.description {
-            let d = self.stored_yak(id, &d);
+            let d = self.stored_as(&d, crate::links::From::Yak, Some(id), FixScope::AllNotes);
             task.body = match edit.base {
                 None => d,
                 Some(base) => match rebase_description(&base, &task.body, d) {
@@ -2482,6 +2549,92 @@ impl Farm {
         Ok(SnoozeOutcome::Snoozed)
     }
 
+    /// Apply the lint's one-answer fixes in place to text already stored in
+    /// yak `id` (yaks-33ef), under the farm lock, in one write: its latest
+    /// note (its description when it has none), or with `every` the
+    /// description and every note. Headings, actors and metadata are never
+    /// touched. Prints what it fixed and what it left, as a write's lint does,
+    /// and writes nothing when there is nothing to fix. `Ok(None)`: no such
+    /// yak.
+    pub fn fix_stored_yak(&self, id: &str, every: bool) -> Result<Option<Fixed>> {
+        use crate::notes::Block;
+        let _lock = crate::farmlock::lock(&self.root)?;
+        let Some(mut task) = store::load_task_by_id(&self.root, id)? else {
+            return Ok(None);
+        };
+        let notes = store::parse_notes(&task.body);
+        let shape = store::body_shape(&task.body).unwrap_or_default();
+        let mut done = Fixed::default();
+        let body = store::map_texts(&task.body, |block, text| {
+            let (wanted, place) = match block {
+                Block::Description => (every || notes.is_empty(), id.to_string()),
+                Block::Note(i) => (
+                    every || i + 1 == notes.len(),
+                    format!("{id}#{}", crate::links::note_anchor(shape, &notes, i)),
+                ),
+            };
+            if !wanted {
+                return None;
+            }
+            self.fix_text(text, &place, &mut done, crate::links::From::Yak, Some(id))
+        });
+        if body != task.body {
+            task.body = body;
+            store::write::save(&self.root, &task)?;
+        }
+        Ok(Some(done))
+    }
+
+    /// [`Farm::fix_stored_yak`] for the dok at `path`: its body (the text
+    /// before its notes), or with `every` the body and every note.
+    pub fn fix_stored_dok(&self, path: &str, every: bool) -> Result<Option<Fixed>> {
+        use crate::notes::Block;
+        let _lock = crate::farmlock::lock(&self.root)?;
+        let Some(mut dok) = crate::doks::load(&self.root, path)? else {
+            return Ok(None);
+        };
+        let notes = store::parse_notes(&dok.body);
+        let shape = store::body_shape(&dok.body).unwrap_or_default();
+        let rel = dok.path.clone();
+        let mut done = Fixed::default();
+        let body = store::map_texts(&dok.body, |block, text| {
+            let place = match block {
+                Block::Description => rel.clone(),
+                Block::Note(i) => {
+                    format!("{rel}#{}", crate::links::note_anchor(shape, &notes, i))
+                }
+            };
+            if !every && block != Block::Description {
+                return None;
+            }
+            self.fix_text(text, &place, &mut done, crate::links::From::Dok(&rel), None)
+        });
+        if body != dok.body {
+            dok.body = body;
+            crate::doks::save(&self.root, &dok)?;
+        }
+        done.hash = Some(crate::doks::text_hash(&dok.render()));
+        Ok(Some(done))
+    }
+
+    /// The text of one block with its one-answer fixes applied and stored as
+    /// a writer's text is ([`Farm::stored_unlinted`]), or `None` when there
+    /// is nothing to fix. Findings print, and count into `done`.
+    fn fix_text(
+        &self,
+        text: &str,
+        place: &str,
+        done: &mut Fixed,
+        from: crate::links::From,
+        own: Option<&str>,
+    ) -> Option<String> {
+        let (fixed, found) = self.lint_report(text, place, true, None);
+        let n = found.iter().filter(|f| f.fix.is_some()).count();
+        done.fixed += n;
+        done.left += found.len() - n;
+        (n > 0).then(|| self.stored_unlinted(&fixed, from, own))
+    }
+
     /// Every dok of the farm (yaks-9af0), sorted by path.
     pub fn doks(&self) -> Result<Vec<crate::doks::Dok>> {
         crate::doks::load_all(&self.root)
@@ -2556,7 +2709,7 @@ impl Farm {
         let info = crate::sessions::check_body(body)?;
         // Only what the writer wrote is linted: the generated `## Saved` is
         // yaks's own text, added below.
-        let body = &self.linted(body, crate::links::From::Cli, Some("session note"));
+        let body = &self.linted(body, "session note", None);
         let body = match saved {
             Some(s) if !info.has_saved => crate::sessions::with_saved(body, s),
             _ => body.to_string(),
@@ -2663,7 +2816,12 @@ impl Farm {
                 .iter()
                 .map(|(k, v)| (k.as_str(), v.as_str()))
                 .collect();
-            let text = self.stored(&n.text, crate::links::From::Dok(&dok.path), None);
+            let text = self.stored_as(
+                &n.text,
+                crate::links::From::Dok(&dok.path),
+                None,
+                FixScope::AllNotes,
+            );
             dok.body = store::append_note_meta_in(
                 self.shape(),
                 &dok.body,

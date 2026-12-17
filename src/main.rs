@@ -198,7 +198,9 @@ struct LintFlags {
     /// Before writing, apply the fix yaks prints for each bare reference in
     /// the text: a yak id, commit, path or farm path becomes a link, and a
     /// `--flag` or machine path gets backticks. Inline enumerations and
-    /// run-on lines are never rewritten: those are the writer's to fix.
+    /// run-on lines are never rewritten: those are the writer's to fix. With
+    /// nothing else to write, `update <id> --fix-links` fixes the text
+    /// already stored instead.
     #[arg(long = "fix-links", help_heading = WRITE)]
     fix_links: bool,
 }
@@ -1016,6 +1018,13 @@ enum Command {
     /// `--meta`, `--commit`) appends to it. The yak-only flags (`--priority`,
     /// `--due`, ...) are refused there. A session note or source is written by
     /// yaks: refused.
+    ///
+    /// `--fix-links` with nothing else to write fixes what was just stored: it
+    /// applies the one-answer lint fixes in place to the yak's latest note
+    /// (its description when it has no notes; a dok's body), in one write.
+    /// `--all-notes` widens it to the description and every note. It prints
+    /// what it fixed and what it left (an enumeration or a run-on lines is
+    /// yours to restructure), or `nothing to fix` and writes nothing.
     Update {
         /// Yak ids, or a dok's farm path (`.md` optional).
         #[arg(required = true, num_args = 1..)]
@@ -1101,6 +1110,11 @@ enum Command {
         /// built from a stale read is not written over a newer body.
         #[arg(long = "if-hash", value_name = "HASH")]
         if_hash: Option<String>,
+        /// With `--fix-links` and nothing else to write: fix the description
+        /// and every note of a yak (a dok's body and notes) instead of the
+        /// latest note only.
+        #[arg(long = "all-notes", requires = "fix_links", help_heading = WRITE)]
+        all_notes: bool,
         /// A dok: replace this exact text of the body (with `--new`). It must
         /// match exactly once, else nothing is written. `-` reads stdin;
         /// trailing newlines are dropped.
@@ -4023,11 +4037,12 @@ fn main() -> Result<()> {
             meta,
             commit,
             if_hash,
+            all_notes,
             old,
             old_file,
             new,
             new_file,
-            lint: _,
+            lint,
         } => {
             let addrs = ids
                 .iter()
@@ -4087,7 +4102,46 @@ fn main() -> Result<()> {
                     if doc_flags.len() == 1 { "is" } else { "are" }
                 );
             }
-            if !docs.is_empty() {
+            // `--fix-links` with no text of its own to write fixes what is
+            // stored (yaks-33ef); with any edit it is the flag of that text.
+            let writes_nothing = title.is_none()
+                && kind.is_none()
+                && priority.is_none()
+                && description.is_none()
+                && description_file.is_none()
+                && add_tag.is_empty()
+                && remove_tag.is_empty()
+                && source.is_none()
+                && add_pr.is_empty()
+                && remove_pr.is_empty()
+                && verify.is_none()
+                && due.is_none()
+                && every.is_none()
+                && wake.is_none()
+                && set.is_empty()
+                && unset.is_empty()
+                && note.is_none()
+                && note_file.is_none()
+                && meta.is_empty()
+                && commit.is_none()
+                && doc_flags.is_empty();
+            if all_notes && !(lint.fix_links && writes_nothing) {
+                anyhow::bail!(
+                    "--all-notes goes with --fix-links alone: it fixes the text already \
+                     stored; to fix a text you are writing, `--fix-links` is enough"
+                );
+            }
+            if lint.fix_links && writes_nothing {
+                let mut any_failed = false;
+                for a in &addrs {
+                    if !fix_stored_one(&farm, a, all_notes)? {
+                        any_failed = true;
+                    }
+                }
+                if any_failed {
+                    std::process::exit(1);
+                }
+            } else if !docs.is_empty() {
                 if addrs.len() > 1 {
                     anyhow::bail!(
                         "update edits one document at a time (its hash is per file); give one path"
@@ -5628,6 +5682,34 @@ struct YakEditArgs {
     note_file: Option<String>,
     meta: Vec<String>,
     commit: Option<String>,
+}
+
+/// `update <id-or-dok> --fix-links` with nothing to write (yaks-33ef): the
+/// lint's one-answer fixes applied in place to what is stored. Says what it
+/// fixed; `false` when the yak or dok does not exist.
+fn fix_stored_one(farm: &Farm, a: &Address, all_notes: bool) -> Result<bool> {
+    let label = a.label();
+    let done = match a.yak() {
+        Some(id) => farm.fix_stored_yak(id, all_notes)?,
+        None => farm.fix_stored_dok(label, all_notes)?,
+    };
+    let Some(done) = done else {
+        eprintln!("error: {} {label} not found", a.kind().name);
+        return Ok(false);
+    };
+    let left = match done.left {
+        0 => String::new(),
+        n => format!("; left {n} for you (an enumeration or run-on lines)"),
+    };
+    if done.fixed == 0 {
+        println!("nothing to fix in {label}{left}");
+    } else {
+        println!("Fixed {} in {label}{left}", done.fixed);
+    }
+    if let Some(h) = done.hash {
+        println!("hash: {h}");
+    }
+    Ok(true)
 }
 
 /// `update <id>...`: the same edit applied to each yak.

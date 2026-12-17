@@ -219,7 +219,22 @@ spans, code blocks, link text and destinations, headings and HTML are never read
 
 `--fix-links` on those commands applies every fix before writing (the findings it settled print
 as `fixed:`, the others as `warning:`). It never rewrites an enumeration or a run-on, which need a
-person. `list --lint [<kind>]` finds the yaks that already have findings (the kinds are the names above,
+person. When a warning has a fix, the block ends with `fix them in place: yaks update <id> --fix-links`
+(`<id>` a dok's path for a dok): the fix for text already stored.
+
+`update <id-or-dok> --fix-links` with nothing else to write applies the same fixes in place, to
+what was just stored: the yak's latest note (its description while it has no notes), or a dok's
+body. `--all-notes` widens it to the description and every note (a dok's notes too). Only the text of
+those blocks is rewritten, never a note's heading, actor or metadata, and the file is written once,
+under the farm lock, as one commit. It prints what it fixed (`fixed: <id>#<note> <line>:<column>: ...`,
+the line counted in that note's text) and what it left (`warning:`: an enumeration or run-on lines,
+yours to restructure), then `Fixed <n> in <id>`, or `nothing to fix in <id>` and no write when
+the text is clean. With any text to write in the same command, `--fix-links` is the flag of that text
+and `--all-notes` is refused.
+
+The commit and repo-path kinds look in the code checkout: the one `code:` links resolve in
+(see [Links](#links)), and, for a `$YAKS_DIR` farm whose parent directory is no git checkout, the
+checkout of the current directory. `list --lint [<kind>]` finds the yaks that already have findings (the kinds are the names above,
 `--run-on` is `--lint run-on`), and [`check`](#check) prints how many there are, as a note: it never
 changes its exit code.
 
@@ -511,6 +526,8 @@ Every write (this, a status move, any command) rewrites only the frontmatter lin
 `--meta key=value` (repeatable) puts `key: value` lines under the note's marker (see [Note metadata](#note-metadata)). It needs a note (`--note`, `--note-file` or `--note -`); a missing `=`, a key that is not `[A-Za-z_][A-Za-z0-9_-]*`, or no note is an error and nothing is written. The value is everything after the first `=`.
 
 `--commit [<rev>]` (yaks-f009) records a code commit on the note as `commit: <full sha>`, so nobody types `--meta commit=$(git rev-parse HEAD)`. `--commit` alone is `HEAD`; `<rev>` is any rev, read in the code checkout (the current directory's, else the farm's host). It needs a note, and it conflicts with `--meta commit=...`. Put it after the yak id (`update <id> --commit`) so the id is not read as the rev. It refuses, writing nothing, a rev that does not resolve, and (yaks-ab81: runners lost work to checkpoints that were never pushed) a commit that is on no branch of the remote the checkout syncs with, as of the last fetch or push, naming the push command (`git push origin main`). It asks nothing of the network, so after pushing from elsewhere `git fetch` first. A checkout with no remote at all has nothing to have pushed to: it records the commit and warns.
+
+`--fix-links` alone (no text, field or note to write) fixes what is already stored, a yak's or a dok's, in place; `--all-notes` widens it ([Lint on write](#lint-on-write)).
 
 `--as <actor>` attributes the note. `--verify '<cmd>'` sets (or, empty, clears) the yak's verification command; `--source <url>` likewise sets (or, empty, clears) its external `source:`.
 

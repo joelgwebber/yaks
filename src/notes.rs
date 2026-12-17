@@ -879,6 +879,57 @@ pub fn description(body: &str) -> String {
     lines[..end].join("\n").trim().to_string()
 }
 
+/// A text of a body: its description, or the note at this index.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Block {
+    Description,
+    Note(usize),
+}
+
+/// `body` with the text of each block rewritten by `f`, which is given the
+/// block and its text (trimmed, as [`description`] and [`parse_notes`] read
+/// it) and answers the text to put in its place, or `None` to keep it.
+/// Everything else (every note's heading, actor and metadata, and the blank
+/// lines around each text) comes back byte for byte, so a body no `f` changes
+/// is returned unchanged.
+pub fn map_texts(body: &str, mut f: impl FnMut(Block, &str) -> Option<String>) -> String {
+    let lines: Vec<&str> = body.split('\n').collect();
+    let (shape, starts) = scan_notes(&lines);
+    let mut regions = vec![(
+        Block::Description,
+        0,
+        starts.first().copied().unwrap_or(lines.len()),
+    )];
+    if let Some(shape) = shape {
+        for (n, &i) in starts.iter().enumerate() {
+            let end = starts.get(n + 1).copied().unwrap_or(lines.len());
+            let after = parse_note_head(&lines, shape, i, end).after.min(end);
+            regions.push((Block::Note(n), after, end));
+        }
+    }
+    let mut out: Vec<String> = Vec::new();
+    let mut at = 0;
+    for (block, from, to) in regions {
+        out.extend(lines[at..from].iter().map(|l| l.to_string()));
+        at = to;
+        if from == to {
+            continue;
+        }
+        let region = lines[from..to].join("\n");
+        let text = region.trim();
+        match f(block, text) {
+            Some(new) if new != text => {
+                let lead = region.len() - region.trim_start().len();
+                let end = lead + text.len();
+                out.push(format!("{}{new}{}", &region[..lead], &region[end..]));
+            }
+            _ => out.push(region),
+        }
+    }
+    out.extend(lines[at..].iter().map(|l| l.to_string()));
+    out.join("\n")
+}
+
 /// `body` with its description (the text before the first note block, see
 /// [`description`]) replaced by `new`; the note blocks are carried over byte
 /// for byte, set off by one blank line. The body to hand [`TaskEdit::description`]
@@ -916,6 +967,64 @@ pub fn edited(old: &Task, new: &Task) -> bool {
         // keep: moving it is not an edit.
         || old.extra().without(&["updated"]) != new.extra().without(&["updated"])
         || description(&old.body) != description(&new.body)
+}
+
+#[cfg(test)]
+mod map_texts_tests {
+    use super::{Block, NoteShape, append_note_meta_in, map_texts};
+
+    fn body(shape: NoteShape) -> String {
+        let b = append_note_meta_in(
+            shape,
+            "desc  x\n",
+            "2026-01-01T00:00:00Z",
+            Some("a"),
+            &[("kind", "k")],
+            "one\n\n  two  ",
+        );
+        append_note_meta_in(shape, &b, "2026-01-02T00:00:00Z", None, &[], "three")
+    }
+
+    #[test]
+    fn rewrites_only_the_text_of_the_blocks_asked_for_in_either_shape() {
+        for shape in [NoteShape::Old, NoteShape::New] {
+            let b = body(shape);
+            // Nothing asked: byte for byte.
+            assert_eq!(map_texts(&b, |_, _| None), b);
+            // Same text back: unchanged too.
+            assert_eq!(map_texts(&b, |_, t| Some(t.to_string())), b);
+            let mut seen = Vec::new();
+            let out = map_texts(&b, |blk, t| {
+                seen.push((blk, t.to_string()));
+                (blk == Block::Note(0)).then(|| t.replace("two", "2"))
+            });
+            assert_eq!(
+                seen,
+                [
+                    (Block::Description, "desc  x".to_string()),
+                    (Block::Note(0), "one\n\n  two".to_string()),
+                    (Block::Note(1), "three".to_string()),
+                ],
+                "{shape:?}"
+            );
+            assert_eq!(out, b.replace("two", "2"));
+            // The headings, actors and metadata are all still there.
+            assert_eq!(super::parse_notes(&out)[0].actor.as_deref(), Some("a"));
+            assert_eq!(super::parse_notes(&out)[0].kind(), Some("k"));
+            assert_eq!(super::parse_notes(&out)[0].text, "one\n\n  2");
+        }
+    }
+
+    #[test]
+    fn a_body_without_notes_is_one_description() {
+        assert_eq!(
+            map_texts("  just text \n", |b, t| {
+                assert_eq!(b, Block::Description);
+                Some(format!("<{t}>"))
+            }),
+            "  <just text> \n"
+        );
+    }
 }
 
 #[cfg(test)]

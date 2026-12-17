@@ -57,7 +57,17 @@ impl FarmFacts {
         self.code
             .get_or_init(|| {
                 let cwd = std::env::current_dir().ok();
+                // A `YAKS_DIR` farm outside a farm branch has its parent
+                // directory for a code checkout ([`links::code_base`]), which
+                // is no checkout when the farm sits in a scratch directory:
+                // then the checkout is the working directory's, as for any
+                // other farm.
                 links::code_base(&self.root, cwd.as_deref())
+                    .filter(|base| toplevel(base).is_some_and(|t| same_dir(&t, base)))
+                    .or_else(|| {
+                        let top = toplevel(cwd.as_deref()?)?;
+                        (!same_dir(&top, &self.root)).then_some(top)
+                    })
             })
             .as_deref()
     }
@@ -179,6 +189,25 @@ impl Facts for FarmFacts {
         let slash = if first.is_dir { "/" } else { "" };
         Some(self.hit(&format!("{dir}/{}{slash}", first.name)))
     }
+}
+
+/// The top-level directory of the git work tree holding `dir`.
+fn toplevel(dir: &Path) -> Option<PathBuf> {
+    let out = git::command(git::Env::NoRepo)
+        .arg("-C")
+        .arg(dir)
+        .args(["rev-parse", "--show-toplevel"])
+        .stderr(Stdio::null())
+        .output()
+        .ok()
+        .filter(|o| o.status.success())?;
+    Some(PathBuf::from(String::from_utf8_lossy(&out.stdout).trim()))
+}
+
+fn same_dir(a: &Path, b: &Path) -> bool {
+    a.canonicalize()
+        .ok()
+        .is_some_and(|a| Some(a) == b.canonicalize().ok())
 }
 
 /// For each of `words` in order, whether it names a commit of the repository

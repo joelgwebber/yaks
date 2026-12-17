@@ -232,3 +232,190 @@ fn every_prose_writer_lints_its_text() {
     let (_, err) = f.run(&["request", &id2, "--kind", "tidy"]);
     assert!(!err.contains("warning:"), "{err}");
 }
+
+/// The text of a yak's notes, one string per note (heading and metadata
+/// included), as `show` prints them.
+fn note_blocks(shown: &str) -> Vec<String> {
+    shown
+        .split("\n#### ")
+        .skip(1)
+        .map(|b| format!("#### {b}"))
+        .collect()
+}
+
+#[test]
+fn fix_links_alone_fixes_the_latest_note_in_place_and_nothing_else() {
+    let f = Farm::new("inplace");
+    let id = f.create("Target", "desc: src/main.rs");
+    f.run_in("first: src/main.rs", &["update", &id, "--note", "-"]);
+    let second = format!("second: src/main.rs, --flag. Options (1) a (2) b, see {id}");
+    let (_, warned) = f.run_in(
+        &second,
+        &["update", &id, "--note", "-", "--meta", "kind=checkpoint"],
+    );
+    assert!(
+        warned.contains(&format!(
+            "fix them in place: yaks update {id} --fix-links\n"
+        )),
+        "{warned}"
+    );
+    let before = f.body(&id);
+
+    let (out, err) = f.run(&["update", &id, "--fix-links"]);
+    assert!(out.contains(&format!("Fixed 3 in {id}")), "{out}");
+    assert!(out.contains("left 1 for you"), "{out}");
+    assert!(
+        err.contains("fixed: ") && err.contains("inline enumeration"),
+        "{err}"
+    );
+    let after = f.body(&id);
+
+    // The latest note is fixed; the description and the first note are not.
+    let (b, a) = (note_blocks(&before), note_blocks(&after));
+    assert_eq!((b.len(), a.len()), (2, 2), "{after}");
+    assert_eq!(b[0], a[0], "an older note is untouched");
+    assert!(a[1].contains("[src/main.rs](code:src/main.rs)"), "{after}");
+    assert!(
+        a[1].contains("`--flag`") && a[1].contains("(1) a (2) b"),
+        "{after}"
+    );
+    assert!(
+        after.starts_with(before.split("\n#### ").next().unwrap()),
+        "{after}"
+    );
+    assert!(after.contains("desc: src/main.rs"), "{after}");
+    // Its heading, actor and metadata line are as written.
+    let head = |s: &str| s.lines().take(4).collect::<Vec<_>>().join("\n");
+    assert_eq!(head(&b[1]), head(&a[1]));
+    assert!(a[1].contains("kind: checkpoint"), "{a:?}");
+
+    // Run again: clean, so nothing is written.
+    let (out, _) = f.run(&["update", &id, "--fix-links"]);
+    assert!(out.contains("nothing to fix"), "{out}");
+    assert_eq!(f.body(&id), after);
+
+    // `--all-notes` reaches the description and the older note too.
+    let (out, _) = f.run(&["update", &id, "--fix-links", "--all-notes"]);
+    assert!(out.contains(&format!("Fixed 2 in {id}")), "{out}");
+    let all = f.body(&id);
+    assert_eq!(
+        all.matches("[src/main.rs](code:src/main.rs)").count(),
+        3,
+        "{all}"
+    );
+    assert_eq!(note_blocks(&all).len(), 2);
+}
+
+#[test]
+fn fix_links_alone_fixes_a_yak_without_notes_in_its_description() {
+    let f = Farm::new("desc");
+    let id = f.create("Target", "see src/main.rs");
+    let (out, _) = f.run(&["update", &id, "--fix-links"]);
+    assert!(out.contains(&format!("Fixed 1 in {id}")), "{out}");
+    assert!(f.body(&id).contains("[src/main.rs](code:src/main.rs)"));
+}
+
+#[test]
+fn fix_links_alone_fixes_a_doks_body_and_with_all_notes_its_notes() {
+    let f = Farm::new("dok");
+    f.run(&[
+        "dok",
+        "new",
+        "doks/x.md",
+        "--title",
+        "X",
+        "--description",
+        "body src/main.rs",
+    ]);
+    let (_, warned) = f.run(&["update", "doks/x.md", "--note", "note src/main.rs"]);
+    assert!(
+        warned.contains("fix them in place: yaks update doks/x.md --fix-links --all-notes"),
+        "{warned}"
+    );
+    let (out, _) = f.run(&["update", "doks/x.md", "--fix-links"]);
+    assert!(
+        out.contains("Fixed 1 in doks/x.md") && out.contains("hash: "),
+        "{out}"
+    );
+    let shown = f.run(&["show", "doks/x.md"]).0;
+    assert!(
+        shown.contains("body [src/main.rs](code:src/main.rs)"),
+        "{shown}"
+    );
+    assert!(
+        shown.contains("note src/main.rs"),
+        "the note waits for --all-notes: {shown}"
+    );
+    let (out, _) = f.run(&["update", "doks/x.md", "--fix-links", "--all-notes"]);
+    assert!(out.contains("Fixed 1 in doks/x.md"), "{out}");
+    let shown = f.run(&["show", "doks/x.md"]).0;
+    assert!(
+        shown.contains("note [src/main.rs](code:src/main.rs)"),
+        "{shown}"
+    );
+    let (out, _) = f.run(&["update", "doks/x.md", "--fix-links", "--all-notes"]);
+    assert!(out.contains("nothing to fix"), "{out}");
+}
+
+#[test]
+fn all_notes_needs_fix_links_alone() {
+    let f = Farm::new("allnotes");
+    let id = f.create("Target", "clean");
+    for args in [
+        vec!["update", &id, "--all-notes"],
+        vec!["update", &id, "--fix-links", "--all-notes", "--title", "T"],
+    ] {
+        let out = Command::cargo_bin("yaks")
+            .unwrap()
+            .current_dir(&f.dir)
+            .env("XDG_DATA_HOME", common::data_home(&f.dir))
+            .env("XDG_CACHE_HOME", common::data_home(&f.dir))
+            .env("YAKS_ACTOR", "tester")
+            .args(&args)
+            .output()
+            .unwrap();
+        assert!(!out.status.success(), "{args:?}");
+    }
+}
+
+/// With `YAKS_DIR` naming a plain directory outside any checkout, the code
+/// checkout is the current directory's, so commit and path findings work.
+#[test]
+fn a_yaks_dir_farm_still_finds_the_code_checkout_of_the_working_directory() {
+    let f = Farm::new("yaksdir");
+    let farm = std::env::temp_dir().join(format!("yaks-lint-yaksdir-farm-{}", std::process::id()));
+    common::cleanup(&farm);
+    let (path, _) = f.run(&["path"]);
+    let src = PathBuf::from(path.trim());
+    std::fs::create_dir_all(&farm).unwrap();
+    for name in ["config.yaml", "schema"] {
+        std::fs::copy(src.join(name), farm.join(name)).unwrap();
+    }
+    let run = |args: &[&str]| {
+        Command::cargo_bin("yaks")
+            .unwrap()
+            .current_dir(&f.dir)
+            .env("YAKS_DIR", &farm)
+            .env("XDG_DATA_HOME", common::data_home(&f.dir))
+            .env("XDG_CACHE_HOME", common::data_home(&f.dir))
+            .env("YAKS_ACTOR", "tester")
+            .args(args)
+            .output()
+            .unwrap()
+    };
+    let made = run(&[
+        "create",
+        "T",
+        "--herd",
+        "zz",
+        "--description",
+        "see src/main.rs",
+    ]);
+    assert!(made.status.success(), "{made:?}");
+    let err = String::from_utf8(made.stderr).unwrap();
+    common::cleanup(&farm);
+    assert!(
+        err.contains("`src/main.rs` is a file of the code repository"),
+        "{err}"
+    );
+}
