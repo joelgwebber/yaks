@@ -122,3 +122,9 @@ moved: shaving -> shorn
 *fixstored-1 · kind: change*
 
 update <id> --fix-links with nothing else to write fixes the latest note (--all-notes: every note) in place; lint warnings end with that command; the lint finds the code checkout under YAKS_DIR
+
+#### 2026-12-17T15:06:41Z
+
+*herd-links · kind: landed · commit: 2aaf6bf07c137d86dc8c970aa66c8b7ae9c75681 · source: cf390360ebde16fc5a7a9b461fb2177adb0693e8 · branch: main*
+
+landed: [2aaf6bf0](https://github.com/joelgwebber/yaks/commit/2aaf6bf07c137d86dc8c970aa66c8b7ae9c75681) yaks-33ef: update --fix-links fixes stored text in place (--all-notes), warnings end with the command, lint finds the code checkout under YAKS_DIR
