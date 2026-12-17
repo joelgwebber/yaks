@@ -126,6 +126,39 @@ pub fn member_of(farm: &Path, link: &Link) -> Option<(String, String)> {
     Some((archive.to_string(), inner))
 }
 
+/// The code directory `path` (a `code:` path, `docs/` or `docs`) names in the
+/// checkout at `code`, as a container and the path inside it: the working
+/// directory, or with `rev` the tree of that commit (`git ls-tree`). `Err` is
+/// the one line that says why there is none: what [`crate::entries`] then lists.
+pub fn code_dir_at(
+    code: &Path,
+    path: &str,
+    rev: Option<&str>,
+) -> Result<(crate::entries::Container, String), String> {
+    use crate::entries::{Container, Node, dir_at, safe_rel, stat};
+    let rel = path.trim_end_matches('/');
+    if !safe_rel(rel) {
+        return Err("not a path of this repository".into());
+    }
+    let Some(rev) = rev else {
+        return dir_at(code, rel).ok_or_else(|| format!("no such directory in {}", code.display()));
+    };
+    if let Some(why) = missing_commit(code, rev) {
+        return Err(why);
+    }
+    let c = Container::Tree {
+        repo: code.to_path_buf(),
+        rev: rev.to_string(),
+    };
+    match stat(&c, rel) {
+        Some(Node::Dir) => Ok((c, rel.to_string())),
+        _ => Err(format!(
+            "{rel}/ is not a directory in {}",
+            &rev[..rev.len().min(7)]
+        )),
+    }
+}
+
 /// What a link resolves to.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Place {
@@ -169,6 +202,14 @@ pub enum Place {
         rev: Option<String>,
         anchor: Option<Anchor>,
     },
+    /// A directory of the code repository (`code:docs/`), by its path from the
+    /// repo root with no trailing `/`, optionally as it was at commit `rev`.
+    /// Resolved lexically, like [`Place::CodeFile`]: whether it exists is for
+    /// the reader to say ([`code_dir_at`]).
+    CodeDir {
+        rel: String,
+        rev: Option<String>,
+    },
     /// A commit of the code repository (yaks-274c).
     Commit {
         sha: String,
@@ -176,6 +217,13 @@ pub enum Place {
     Url(String),
     /// Nothing to point at (an in-document anchor, a `../` link).
     Missing(String),
+}
+
+/// What a host shows at a path: a file's page, or a directory's listing.
+#[derive(Clone, Copy)]
+enum Page {
+    File,
+    Tree,
 }
 
 /// A web URL, and what the reader should be told about how it was chosen.
@@ -353,15 +401,17 @@ impl Space {
                 name: name.clone(),
                 anchor: anchor.clone(),
             },
+            Link::Code { path, rev, .. } if path.ends_with('/') => Place::CodeDir {
+                rel: path.trim_end_matches('/').to_string(),
+                rev: rev.clone(),
+            },
             Link::Code { path, rev, anchor } => Place::CodeFile {
                 rel: path.clone(),
                 rev: rev.clone(),
                 anchor: anchor.clone(),
             },
             Link::Commit { sha } => Place::Commit { sha: sha.clone() },
-            Link::Upward(s) => Place::Missing(format!(
-                "{s}: a link may not climb out with ../; link from the farm root (/doks/...)"
-            )),
+            Link::Upward(s) => Place::Missing(format!("{s}: {}", links::upward_why(s))),
             Link::Local(_) => Place::Missing("an in-document anchor needs its document".into()),
         }
     }
@@ -471,7 +521,7 @@ impl Space {
                 path,
                 rev: Some(rev),
                 anchor,
-            } => {
+            } if !path.ends_with('/') => {
                 let code = self.code.as_ref()?;
                 let branch = self.current_branch(code);
                 let (_, repo) = self.hosting_repo(code, branch.as_deref()).ok()?;
@@ -525,6 +575,11 @@ impl Space {
                 path: rel.clone(),
                 rev: rev.clone(),
                 anchor: anchor.clone(),
+            },
+            Place::CodeDir { rel, rev } => Link::Code {
+                path: format!("{rel}/"),
+                rev: rev.clone(),
+                anchor: None,
             },
             Place::Commit { sha } => Link::Commit { sha: sha.clone() },
             Place::Url(u) => Link::Url(u.clone()),
@@ -622,7 +677,7 @@ impl Space {
     /// or a place that names nothing.
     pub fn rel_path(&self, place: &Place) -> Option<String> {
         match place {
-            Place::CodeFile { rel, .. } => Some(rel.clone()),
+            Place::CodeFile { rel, .. } | Place::CodeDir { rel, .. } => Some(rel.clone()),
             other => self.farm_rel(other).map(|(rel, ..)| rel),
         }
     }
@@ -634,6 +689,9 @@ impl Space {
     pub fn local_path(&self, place: &Place) -> Result<(PathBuf, bool), String> {
         if let Place::Member { archive, inner, .. } = place {
             return extract_member(&self.farm, archive, inner).map(|p| (p, true));
+        }
+        if let Place::CodeDir { rel, .. } = place {
+            return Err(format!("code:{rel}/: a directory, not a file"));
         }
         if let Place::CodeFile { rel, rev, .. } = place {
             let Some(code) = &self.code else {
@@ -733,6 +791,27 @@ impl Space {
                 pin,
                 rel,
                 anchor,
+                Page::File,
+            );
+        }
+        if let Place::CodeDir { rel, rev } = place {
+            let Some(code) = &self.code else {
+                bail!("code:{rel}/: no code checkout to link from (run from one)");
+            };
+            code_dir_at(code, rel, rev.as_deref())
+                .map_err(|why| anyhow::anyhow!("code:{rel}/: {why}"))?;
+            let branch = self.current_branch(code);
+            let (remote, repo) = self.hosting_repo(code, branch.as_deref())?;
+            return self.file_web(
+                code,
+                &remote,
+                &repo,
+                branch.as_deref(),
+                rev.as_deref(),
+                pin,
+                rel,
+                &None,
+                Page::Tree,
             );
         }
         let (rel, rev, anchor) = self.farm_rel(place).expect("a farm place");
@@ -761,6 +840,11 @@ impl Space {
             pin,
             &format!("{prefix}{rel}"),
             &anchor,
+            if self.farm.join(&rel).is_dir() {
+                Page::Tree
+            } else {
+                Page::File
+            },
         )
     }
 
@@ -775,6 +859,7 @@ impl Space {
         pin: bool,
         repo_path: &str,
         anchor: &Option<Anchor>,
+        page: Page,
     ) -> Result<Web> {
         let frag = match anchor {
             None => Frag::None,
@@ -849,7 +934,10 @@ impl Space {
             ));
         }
         Ok(Web {
-            url: repo.file_url(r, repo_path, &frag),
+            url: match page {
+                Page::File => repo.file_url(r, repo_path, &frag),
+                Page::Tree => repo.tree_url(r, repo_path),
+            },
             note,
         })
     }

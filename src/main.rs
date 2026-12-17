@@ -1357,6 +1357,8 @@ enum Command {
     /// section), `code:src/foo.rs#L12-L40` (lines of a code file, from the
     /// code checkout yaks was started in), `code:src/foo.rs@3f2a9c1#L12` (as
     /// at a commit), `yaks-1a2b/log.txt#L5` (an attachment),
+    /// `code:docs/` (a repo directory: its top level, one entry a line;
+    /// `code:docs/@3f2a9c1` at a commit),
     /// `yaks-1a2b/code.zip/src/main.rs#L5` (a file inside an attached
     /// `.zip`, `.tar`, `.tar.gz` or `.tgz`; `yaks-1a2b/code.zip/` lists its
     /// top level, one entry a line),
@@ -1376,6 +1378,7 @@ enum Command {
     ///
     /// `<target>` is a link as written in a yak or dok (`yaks-1a2b`,
     /// `yaks-1a2b/log.txt`, `/doks/x.md#setup`, `code:src/foo.rs@3f2a9c1#L12-L20`,
+    /// `code:docs/` (a repo directory: the host's `tree/` page),
     /// `commit:3f2a9c1`: the host's commit page) or a path to a file in the farm or the code checkout. A farm file is
     /// linked on the farm branch's remote, a `code:` file on the code
     /// repository's (they differ when `yaks.farm` shares another repo's

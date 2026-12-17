@@ -679,7 +679,8 @@ attachment in the pane's viewer (below) and an image externally. A link to a **r
 file sat directly in `.yaks/`, still works in yaks); `#L12` or `#L12-L40` adds
 lines (GitHub's own fragment), and `@<sha>` before it (`code:src/foo.rs@3f2a9c1#L12`,
 or the older `../blob/<sha>/src/foo.rs#L12`) pins it to a commit (`<sha>` is 7 to 40 hex
-digits). It shows as plain link text; the status bar shows `src/foo.rs:L12-L40`
+digits). A path ending in `/` is a **repo directory** (`code:docs/`, `code:docs/@3f2a9c1`; no lines
+or heading). It shows as plain link text; the status bar shows `src/foo.rs:L12-L40`
 (`@<sha7>` when pinned). `Enter` opens it in the read-only
 [code viewer](#code-files-and-taking-things-out) at its lines, and `O` takes it out
 (an editor, the system, a path, a host link). A link
@@ -905,6 +906,15 @@ file as it was at that commit, whatever the working tree holds. `E` refuses
 (the file is the checkout's, not the farm's); `y` copies the selected lines (or
 the path). The editor shorthand `code:src/links.rs:100` (or `:100-120`) means
 the same as `#L100`.
+
+**`Enter` on a `code:` directory link** (`[docs](code:docs/)`) opens the
+[directory view](#browsing-a-directory) on that repo directory, `o` coming back:
+the same tree as a farm directory (dirs first, `l`/`h` fold, `Enter` opens a
+file as a followed `code:` file, `O` takes it out, `y` copies its path from the
+repo root). Unpinned it lists the working directory; pinned
+(`code:docs/@3f2a9c1`) it lists the tree of that commit, whatever the working
+tree holds, and its files open pinned. The pane's header and the history name
+it by its `code:` link, so a star on it is that link.
 
 **A line-range link opens narrowed.** Any link that names a range of lines,
 `#L100-L120` or `:100-120`, on a code file, a dok, an attachment or a file

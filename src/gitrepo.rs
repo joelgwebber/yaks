@@ -339,6 +339,63 @@ pub(crate) fn has_path(dir: &Path, rev: &str, path: &str) -> bool {
     git(dir, &["cat-file", "-e", &format!("{rev}:{path}")]).is_ok()
 }
 
+/// One entry of a git tree, as [`tree_entries`] lists it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct TreeEntry {
+    pub name: String,
+    pub is_dir: bool,
+    /// Bytes of a file (0 for a directory).
+    pub size: u64,
+}
+
+/// The entries of directory `path` (repo-relative, `""` for the top) at `rev`,
+/// read with `git ls-tree`: directories and regular files only (a symlink or a
+/// submodule is left out, as the farm's lister leaves symlinks out). `None`
+/// when `rev` or `path` is not there or is not a tree. With `deep`, every file
+/// below it too, as `a/b.rs` names (no directory entries).
+pub(crate) fn tree_entries(
+    dir: &Path,
+    rev: &str,
+    path: &str,
+    deep: bool,
+) -> Option<Vec<TreeEntry>> {
+    let path = path.trim_matches('/');
+    let spec = if path.is_empty() {
+        rev.to_string()
+    } else {
+        format!("{rev}:{path}")
+    };
+    let mut args = vec!["ls-tree", "-l", "-z"];
+    if deep {
+        args.push("-r");
+    }
+    args.push(&spec);
+    let raw = git_raw(dir, &args).ok()?;
+    Some(
+        raw.split('\0')
+            .filter_map(|rec| {
+                // `<mode> <type> <object> <size>\t<name>`; size is `-` for a tree.
+                let (meta, name) = rec.split_once('\t')?;
+                let mut f = meta.split_whitespace();
+                let (mode, kind, _, size) = (f.next()?, f.next()?, f.next()?, f.next()?);
+                match (kind, mode) {
+                    ("tree", _) => Some(TreeEntry {
+                        name: name.to_string(),
+                        is_dir: true,
+                        size: 0,
+                    }),
+                    ("blob", m) if m != "120000" => Some(TreeEntry {
+                        name: name.to_string(),
+                        is_dir: false,
+                        size: size.parse().unwrap_or(0),
+                    }),
+                    _ => None,
+                }
+            })
+            .collect(),
+    )
+}
+
 /// Whether `remote` has a branch `branch` as of the last fetch or push.
 pub(crate) fn remote_branch_exists(dir: &Path, remote: &str, branch: &str) -> bool {
     git(

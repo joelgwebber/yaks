@@ -551,11 +551,15 @@ fn code_refs(space: &Space, dok: &doks::Dok) -> Vec<CodeRef> {
         if !matches!(link, Link::Code { .. }) {
             continue;
         }
-        if let Place::CodeFile { rel, rev, .. } = space.resolve(&link) {
-            let r = CodeRef { path: rel, rev };
-            if !out.contains(&r) {
-                out.push(r);
-            }
+        // A directory (`code:docs/`) keeps its trailing `/`: the path says it.
+        let (path, rev) = match space.resolve(&link) {
+            Place::CodeFile { rel, rev, .. } => (rel, rev),
+            Place::CodeDir { rel, rev } => (format!("{rel}/"), rev),
+            _ => continue,
+        };
+        let r = CodeRef { path, rev };
+        if !out.contains(&r) {
+            out.push(r);
         }
     }
     out
@@ -646,7 +650,13 @@ from one)",
                 message,
                 ids: ids.clone(),
             };
-            if !code.join(&r.path).exists() {
+            // A directory link must still be a directory, a file link a file.
+            let there = if r.path.ends_with('/') {
+                code.join(&r.path).is_dir()
+            } else {
+                code.join(&r.path).exists()
+            };
+            if !there {
                 out.push(finding(
                     Kind::CodeGone,
                     format!(

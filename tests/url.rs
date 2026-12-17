@@ -239,6 +239,68 @@ fn farm_files_link_on_the_farm_branch_and_code_on_the_code_branch() {
     assert!(err.contains("not in origin/yaks"), "{err}");
 }
 
+/// A `code:` path ending in `/` is a directory (yaks-93dd): `peek` lists it,
+/// `url` gives the host's `tree/` page, pinned at the commit when pinned, and
+/// what cannot be a link says why.
+#[test]
+fn a_code_directory_lists_and_links_to_its_tree() {
+    let f = Farm::new("codedir");
+    std::fs::create_dir_all(f.dir.join("src/deep")).unwrap();
+    std::fs::write(f.dir.join("src/deep/b.rs"), "b\n").unwrap();
+    git(&f.dir, &["add", "."]);
+    git(&f.dir, &["commit", "-q", "-m", "more"]);
+    f.publish(&f.dir, "git@github.com:o/r.git", "main");
+    let head = git(&f.dir, &["rev-parse", "HEAD"]);
+    let short = &head[..10];
+
+    // Unpinned: the working tree, directories first.
+    let (text, _) = f.both(&["peek", "code:src/"]);
+    assert_eq!(text, "\u{2500}\u{2500} code:src/\ndeep/\na.rs");
+    let (url, err) = f.both(&["url", "code:src/"]);
+    assert_eq!(url, "https://github.com/o/r/tree/main/src");
+    assert_eq!(err, "");
+    let (url, _) = f.both(&["url", "code:src/deep/"]);
+    assert_eq!(url, "https://github.com/o/r/tree/main/src/deep");
+    let (url, _) = f.both(&["url", "--pin", "code:src/"]);
+    assert_eq!(url, format!("https://github.com/o/r/tree/{head}/src"));
+    // Pinned: the tree of that commit, `tree/<sha>/` on the host.
+    let (url, _) = f.both(&["url", &format!("code:src/@{short}")]);
+    assert_eq!(url, format!("https://github.com/o/r/tree/{head}/src"));
+
+    // A pinned directory is read from the commit, not the working tree.
+    std::fs::remove_dir_all(f.dir.join("src/deep")).unwrap();
+    std::fs::write(f.dir.join("src/new.rs"), "n\n").unwrap();
+    let (text, _) = f.both(&["peek", "code:src/"]);
+    assert_eq!(text, "\u{2500}\u{2500} code:src/\na.rs\nnew.rs");
+    let (text, _) = f.both(&["peek", &format!("code:src/@{short}")]);
+    assert_eq!(
+        text,
+        format!("\u{2500}\u{2500} code:src/@{}\ndeep/\na.rs", &short[..7])
+    );
+
+    // A directory that is not there, a file written as one, a pin without it.
+    assert!(
+        f.fails(&["peek", "code:nope/"])
+            .contains("no such directory")
+    );
+    assert!(
+        f.fails(&["url", "code:nope/"])
+            .contains("no such directory")
+    );
+    assert!(
+        f.fails(&["peek", "code:src/a.rs/"])
+            .contains("no such directory")
+    );
+    let err = f.fails(&["peek", &format!("code:nope/@{short}")]);
+    assert!(err.contains("is not a directory in"), "{err}");
+    // What still errors says why: only `..` climbs out.
+    let err = f.fails(&["peek", "code:../src/"]);
+    assert!(err.contains("climb out with ../"), "{err}");
+    let err = f.fails(&["peek", "code:./"]);
+    assert!(err.contains("takes a path from the repo root"), "{err}");
+    assert!(!err.contains("climb"), "{err}");
+}
+
 #[test]
 fn url_refuses_with_a_reason() {
     let f = Farm::new("refuse");

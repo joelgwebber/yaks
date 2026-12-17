@@ -164,6 +164,19 @@ impl Repo {
 }
 
 impl Repo {
+    /// The URL of directory `path` (repo-relative, with or without a trailing
+    /// `/`) at `r`: GitHub's `tree/`, GitLab's `-/tree/`; Gitea and Forgejo
+    /// show a directory at the same `src/` URL as a file.
+    pub fn tree_url(&self, r: Ref, path: &str) -> String {
+        let path = path.trim_end_matches('/');
+        let url = self.file_url(r, path, &Frag::None);
+        match self.forge {
+            Forge::GitHub => url.replacen("/blob/", "/tree/", 1),
+            Forge::GitLab => url.replacen("/-/blob/", "/-/tree/", 1),
+            Forge::Gitea => url,
+        }
+    }
+
     /// The URL that serves the bytes of file `path` (repo-relative) at commit
     /// `sha`, the form an `<img>` can load: GitHub's `raw/<sha>/<path>` (which,
     /// unlike `raw.githubusercontent.com`, serves Git LFS content rather than
@@ -407,6 +420,35 @@ mod tests {
                 .unwrap()
                 .forge,
             Forge::Gitea
+        );
+    }
+
+    #[test]
+    fn a_directory_is_a_tree_page_on_each_host() {
+        let url = |remote: &str, r: Ref| {
+            Repo::from_remote(remote, None)
+                .unwrap()
+                .tree_url(r, "docs/my dir/")
+        };
+        assert_eq!(
+            url("git@github.com:o/r.git", Ref::Branch("main")),
+            "https://github.com/o/r/tree/main/docs/my%20dir"
+        );
+        assert_eq!(
+            url("https://github.com/o/r", Ref::Commit("abc1234")),
+            "https://github.com/o/r/tree/abc1234/docs/my%20dir"
+        );
+        assert_eq!(
+            url("https://gitlab.com/g/s/r.git", Ref::Branch("main")),
+            "https://gitlab.com/g/s/r/-/tree/main/docs/my%20dir"
+        );
+        assert_eq!(
+            url("https://codeberg.org/o/r.git", Ref::Branch("main")),
+            "https://codeberg.org/o/r/src/branch/main/docs/my%20dir"
+        );
+        assert_eq!(
+            url("https://codeberg.org/o/r.git", Ref::Commit("abc1234")),
+            "https://codeberg.org/o/r/src/commit/abc1234/docs/my%20dir"
         );
     }
 

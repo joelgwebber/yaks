@@ -120,6 +120,7 @@ impl App {
             Place::FarmDir { .. }
             | Place::Member { .. }
             | Place::CodeFile { .. }
+            | Place::CodeDir { .. }
             | Place::Commit { .. } => true,
             Place::FarmFile { rel, rev: None, .. } => root.join(rel).is_file(),
             Place::FarmFile { rev: Some(_), .. } => true,
@@ -301,6 +302,20 @@ impl App {
                         pin.unwrap_or_default()
                     ),
                     name,
+                }
+            }
+            Place::CodeDir { rel, rev } => {
+                let (parent, name) = split(&rel);
+                let pin = rev.map(|r| format!("@{}", &r[..r.len().min(7)]));
+                PlaceLabel {
+                    icon: FOLDER,
+                    whence: format!(
+                        "code:{}{}{}",
+                        parent,
+                        if parent.is_empty() { "" } else { "/" },
+                        pin.unwrap_or_default()
+                    ),
+                    name: format!("{name}/"),
                 }
             }
             Place::Commit { sha } => PlaceLabel {

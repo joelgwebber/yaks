@@ -64,7 +64,9 @@ pub enum Link {
         name: String,
         anchor: Option<Anchor>,
     },
-    /// A file in the code repository, by its path from the repo root.
+    /// A file in the code repository, by its path from the repo root; a path
+    /// ending in `/` names a directory of it (`code:docs/`), as a farm path
+    /// does ([`Link::Farm`]).
     Code {
         path: String,
         rev: Option<String>,
@@ -153,7 +155,13 @@ pub fn parse(dest: &str, from: From, is_yak: impl Fn(&str) -> bool) -> Link {
     }
     if let Some(rest) = body.strip_prefix("code:") {
         let (path, rev) = split_rev(rest);
-        return match clean(path.trim_start_matches('/')) {
+        return match clean_farm(path.trim_start_matches('/')) {
+            // A directory has no lines or sections to point at.
+            Some(path) if path.ends_with('/') => Link::Code {
+                path,
+                rev,
+                anchor: None,
+            },
             Some(path) => Link::Code { path, rev, anchor },
             None => Link::Upward(dest.to_string()),
         };
@@ -488,9 +496,9 @@ fn clean_attachment(name: &str) -> Option<String> {
         .then(|| name.to_string())
 }
 
-/// A farm path as a link writes it: [`clean`], except that a trailing `/`
-/// names a directory (`doks/x/sketches/`, yaks-1d2b) and is kept, so the
-/// path says lexically that it is one.
+/// A farm path (or a `code:` path) as a link writes it: [`clean`], except
+/// that a trailing `/` names a directory (`doks/x/sketches/`, yaks-1d2b) and
+/// is kept, so the path says lexically that it is one.
 fn clean_farm(p: &str) -> Option<String> {
     match p.strip_suffix('/') {
         Some(dir) => clean(dir).map(|d| format!("{d}/")),
@@ -512,6 +520,23 @@ fn clean(p: &str) -> Option<String> {
         }
     }
     (!parts.is_empty()).then(|| parts.join("/"))
+}
+
+/// Why `s`, a destination that parsed as [`Link::Upward`], is not a link, for
+/// the message of `peek`, `url` and `doctor`. Only a `..` segment climbs out;
+/// a `code:` or `commit:` link that is merely malformed says what it takes.
+pub fn upward_why(s: &str) -> &'static str {
+    let path = s.split(['#', '@']).next().unwrap_or(s);
+    let path = path.strip_prefix("code:").unwrap_or(path);
+    if path.split('/').any(|seg| seg == "..") {
+        "a link may not climb out with ../; link from the farm root (/doks/...)"
+    } else if s.starts_with("commit:") {
+        "`commit:` takes 7 to 40 hex digits (`commit:3f2a9c1`)"
+    } else if s.starts_with("code:") {
+        "`code:` takes a path from the repo root (`code:src/lib.rs`; a directory ends in `/`, `code:src/`)"
+    } else {
+        "not a link yaks can follow"
+    }
 }
 
 /// Percent-encode what a markdown link destination cannot hold bare in a
@@ -1508,9 +1533,7 @@ pub fn peek(link: &Link, bases: &Bases, context: u32) -> Result<Peek> {
     let label = label(link);
     let text = match link {
         Link::Url(u) => bail!("{u}: a URL; open it in a browser"),
-        Link::Upward(s) => {
-            bail!("{s}: a link may not climb out with ../; link from the farm root (/doks/...)")
-        }
+        Link::Upward(s) => bail!("{s}: {}", upward_why(s)),
         Link::Local(_) => bail!("an in-document anchor needs its document"),
         Link::Yak { id, note } => {
             let path = crate::store::task_path(bases.farm, id);
@@ -1577,6 +1600,16 @@ pub fn peek(link: &Link, bases: &Bases, context: u32) -> Result<Peek> {
                 None,
             )?;
             span(name, &text, anchor, context)?
+        }
+        // A directory of the code repository: its top level, as a farm
+        // directory lists (the working tree, or the tree at the pinned commit).
+        Link::Code { path, rev, .. } if path.ends_with('/') => {
+            let Some(code) = bases.code else {
+                bail!("{label}: no code checkout to read it from (run from one)");
+            };
+            let (c, inner) = crate::locate::code_dir_at(code, path, rev.as_deref())
+                .map_err(|why| anyhow::anyhow!("{label}: {why}"))?;
+            crate::entries::listing(&c, &inner)
         }
         Link::Code { path, rev, anchor } => {
             let Some(code) = bases.code else {
@@ -2501,6 +2534,16 @@ mod tests {
                 rev: Some("abc1234".into()),
                 anchor: Some(Anchor::Lines(1, 2)),
             },
+            Link::Code {
+                path: "docs/".into(),
+                rev: None,
+                anchor: None,
+            },
+            Link::Code {
+                path: "docs/deep dir/".into(),
+                rev: Some("abc1234".into()),
+                anchor: None,
+            },
             Link::Commit {
                 sha: "3f2a9c1d00".into(),
             },
@@ -2513,6 +2556,49 @@ mod tests {
         }
         assert_eq!(dest(&Link::Local(Anchor::Heading("x".into()))), None);
         assert_eq!(dest(&Link::Upward("../x".into())), None);
+    }
+
+    /// yaks-93dd: a `code:` path ending in `/` names a repo directory, pinned
+    /// with `@<sha>` after the `/`; it has no lines or sections, so an anchor
+    /// is dropped; `..` and an empty path are still refused, with a reason
+    /// that fits (only a `..` climbs out).
+    #[test]
+    fn a_code_path_ending_in_a_slash_is_a_directory() {
+        let dir = |path: &str, rev: Option<&str>| Link::Code {
+            path: path.into(),
+            rev: rev.map(String::from),
+            anchor: None,
+        };
+        for from in [From::Cli, From::Yak, From::Dok("doks/x.md")] {
+            assert_eq!(parse("code:docs/", from, yak), dir("docs/", None));
+            assert_eq!(parse("code:/docs/sub/", from, yak), dir("docs/sub/", None));
+            assert_eq!(parse("code:./docs/", from, yak), dir("docs/", None));
+            assert_eq!(
+                parse("code:docs/@abc1234", from, yak),
+                dir("docs/", Some("abc1234"))
+            );
+            assert_eq!(parse("code:docs/#L3", from, yak), dir("docs/", None));
+            assert_eq!(parse("code:docs", from, yak), parse("code:docs", from, yak));
+            for bad in [
+                "code:../docs/",
+                "code:docs/../x/",
+                "code:/",
+                "code:./",
+                "code:",
+            ] {
+                assert_eq!(parse(bad, from, yak), Link::Upward(bad.into()), "{bad}");
+            }
+        }
+        assert!(matches!(
+            parse("code:docs", From::Cli, yak),
+            Link::Code { path, .. } if path == "docs"
+        ));
+        assert!(upward_why("code:../docs/").contains("climb out"));
+        assert!(upward_why("../x").contains("climb out"));
+        assert!(upward_why("code:/").contains("repo root"));
+        assert!(!upward_why("code:/").contains("climb"));
+        assert!(upward_why("commit:zz").contains("hex"));
+        assert!(!upward_why("commit:zz").contains("climb"));
     }
 
     /// yaks-15dc: the editor and compiler shorthand for lines, `path:12`,

@@ -259,6 +259,22 @@ impl App {
             )));
         }
         let rel = v.selected_rel()?;
+        // A file of a code directory is a code file, at the directory's pin.
+        if let super::dirview::DirOrigin::Code { rev } = &v.origin {
+            let place = Place::CodeFile {
+                rel,
+                rev: rev.clone(),
+                anchor: None,
+            };
+            let label = Space::link(&place)
+                .map(|l| links::label(&l))
+                .unwrap_or_default();
+            return Some(Ok(TakeOut {
+                place,
+                line: None,
+                label,
+            }));
+        }
         let label = links::label(&Link::Farm {
             path: rel.clone(),
             rev: None,

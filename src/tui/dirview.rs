@@ -123,12 +123,22 @@ pub(crate) struct DirRow {
     pub(crate) size: u64,
 }
 
+/// Whose directory a [`DirView`] lists: the farm's, or the code repository's
+/// (`code:docs/`, working tree or the tree at a pinned commit).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) enum DirOrigin {
+    Farm,
+    Code { rev: Option<String> },
+}
+
 /// A directory open in the pane: the visible rows, the folds that are open,
 /// the cursor. Only open folds are read from disk.
 pub(crate) struct DirView {
-    /// The directory's farm-relative path, no trailing `/`: the pane's header
-    /// and what the history re-reads it by.
+    /// The directory's path, no trailing `/`, from the farm root or (for a
+    /// code directory) the repo root: the pane's header and what the history
+    /// re-reads it by.
     pub(crate) rel: String,
+    pub(crate) origin: DirOrigin,
     /// What it lists, read through [`crate::entries`], and where in it the
     /// view starts (`""` unless `rel` is a directory inside an archive).
     container: Container,
@@ -151,6 +161,7 @@ impl DirView {
         };
         let mut v = DirView {
             rel: rel.to_string(),
+            origin: DirOrigin::Farm,
             total: crate::entries::count_files(&container, &base, COUNT_CAP),
             container,
             base,
@@ -161,6 +172,51 @@ impl DirView {
         };
         v.rebuild();
         Ok(v)
+    }
+
+    /// The view of code directory `rel` (from the repo root) of the checkout
+    /// at `code`, at commit `rev` when pinned.
+    pub(crate) fn open_code(code: &Path, rel: &str, rev: Option<&str>) -> Result<DirView, String> {
+        let rel = rel.trim_matches('/');
+        let (container, base) = crate::locate::code_dir_at(code, rel, rev)
+            .map_err(|why| format!("code:{rel}/: {why}"))?;
+        let mut v = DirView {
+            rel: rel.to_string(),
+            origin: DirOrigin::Code {
+                rev: rev.map(String::from),
+            },
+            total: crate::entries::count_files(&container, &base, COUNT_CAP),
+            container,
+            base,
+            open: BTreeSet::new(),
+            rows: Vec::new(),
+            cursor: 0,
+            scroll: Cell::new(0),
+        };
+        v.rebuild();
+        Ok(v)
+    }
+
+    /// The link to `path` below the directory (`""` for the directory itself,
+    /// which then ends in `/`): the name history, stars and the opener use.
+    pub(crate) fn link_to(&self, path: &str) -> crate::links::Link {
+        let full = if path.is_empty() {
+            format!("{}/", self.rel)
+        } else {
+            format!("{}/{path}", self.rel)
+        };
+        match &self.origin {
+            DirOrigin::Farm => crate::links::Link::Farm {
+                path: full,
+                rev: None,
+                anchor: None,
+            },
+            DirOrigin::Code { rev } => crate::links::Link::Code {
+                path: full,
+                rev: rev.clone(),
+                anchor: None,
+            },
+        }
     }
 
     fn rebuild(&mut self) {
@@ -211,7 +267,8 @@ impl DirView {
         self.rows.get(self.cursor)
     }
 
-    /// The farm-relative path of the selected row.
+    /// The path of the selected row from the farm root (from the repo root,
+    /// for a code directory).
     pub(crate) fn selected_rel(&self) -> Option<String> {
         self.selected().map(|r| format!("{}/{}", self.rel, r.path))
     }
@@ -312,7 +369,7 @@ pub(crate) fn render_dir(app: &App, v: &DirView, name: String, frame: &mut Frame
         "\u{1f4c1}",
         name,
         files_phrase(v.total),
-        app.is_starred(&format!("/{}/", v.rel)),
+        app.is_starred(&crate::links::dest(&v.link_to("")).unwrap_or_default()),
     );
     let body = super::render::pane_shell(frame, area, &header);
     app.hits.borrow_mut().doc = Some(body);
@@ -445,6 +502,24 @@ impl App {
         }
     }
 
+    /// Show code directory `rel` (from the repo root) in the pane, a jump.
+    pub(crate) fn open_code_dir(&mut self, rel: &str, rev: Option<&str>) {
+        let Some(code) = self.code_checkout() else {
+            self.notification = Some(format!(
+                "code:{rel}/: no code checkout to read it from (run from one)"
+            ));
+            return;
+        };
+        match DirView::open_code(&code, rel, rev) {
+            Ok(v) => {
+                let view = DocView::Dir(v);
+                self.notification = Some(format!("browsing {}", self.doc_name(&view)));
+                self.follow_to_doc(view);
+            }
+            Err(e) => self.notification = Some(e),
+        }
+    }
+
     /// Run a directory-view command. The global ones (`q`, `?`, `O`, `#`, `W`,
     /// `U`, `{`/`}`) are `App::run_cmd`'s own.
     pub(super) fn run_dir_cmd(&mut self, cmd: Cmd) {
@@ -497,12 +572,13 @@ impl App {
             self.notification = Some(archive_note(&row.name));
             return;
         }
-        if let Some(rel) = v.selected_rel() {
-            self.open_farm_doc(&rel, None, None);
+        if let Some(link) = v.selected().map(|r| v.link_to(&r.path)) {
+            let place = self.resolve(link);
+            self.open_place(&place);
         }
     }
 
-    /// `y`: copy the selected row's farm-relative path (a directory's too, which
+    /// `y`: copy the selected row's path from the farm root (the repo root, in a code directory) (a directory's too, which
     /// the take-out menu cannot give).
     fn dir_copy_path(&mut self) {
         let Some(v) = self.dir() else { return };
@@ -1010,5 +1086,146 @@ mod tests {
         };
         assert!(matches!(t.place, Place::FarmFile { .. }));
         let _ = std::fs::remove_dir_all(dir);
+    }
+
+    fn git_ok(dir: &Path, args: &[&str]) -> String {
+        let out = std::process::Command::new("git")
+            .arg("-C")
+            .arg(dir)
+            .args(["-c", "user.name=t", "-c", "user.email=t@t"])
+            .args(args)
+            .output()
+            .unwrap();
+        assert!(out.status.success(), "git {args:?}: {out:?}");
+        String::from_utf8(out.stdout).unwrap().trim().to_string()
+    }
+
+    /// A code checkout (the farm's parent) with `src/a.rs` and
+    /// `src/deep/b.rs` committed, and a yak linking `src/` and its pin.
+    fn code_tree() -> (PathBuf, String, App) {
+        let mut t = task("t0", "solo", Status::Hairy, 3, None);
+        let (proj, farm) = temp_farm(std::slice::from_ref(&t));
+        put(&proj, "src/a.rs", "fn a() {}\n");
+        put(&proj, "src/deep/b.rs", "fn b() {}\n");
+        git_ok(&proj, &["init", "-q", "-b", "main"]);
+        git_ok(&proj, &["add", "src"]);
+        git_ok(&proj, &["commit", "-q", "-m", "first"]);
+        let rev = git_ok(&proj, &["rev-parse", "--short=10", "HEAD"]);
+        t.body = format!("See [src](code:src/) and [then](code:src/@{rev}).");
+        crate::store::write::save(farm.root(), &t).unwrap();
+        let mut app = App::with_farm(farm).unwrap();
+        app.detail_page = 20;
+        (proj, rev, app)
+    }
+
+    /// yaks-93dd: following `code:src/` opens the repo directory in the
+    /// directory view, the same tree the farm's directories get; `Enter` on a
+    /// file is the followed `code:` file, and `o` comes back to the tree.
+    #[test]
+    fn following_a_code_directory_link_opens_it_as_a_tree() {
+        let (proj, rev, mut app) = code_tree();
+        enter_key(&mut app);
+        draw(&app, 100, 24);
+        tab_key(&mut app);
+        enter_key(&mut app);
+        assert_eq!(app.surface_ctx(), keymap::Ctx::Dir);
+        let d = app.dir().unwrap();
+        assert_eq!(d.rel, "src");
+        assert_eq!(d.origin, DirOrigin::Code { rev: None });
+        assert_eq!(names(&app), ["deep", "a.rs"]);
+        let shown = draw(&app, 100, 24);
+        assert!(shown.contains("code:src/"), "{shown}");
+        assert!(shown.contains("2 files"), "{shown}");
+        // The tree is the view's own: unfold, step in, open the file.
+        press(&mut app, "l");
+        press(&mut app, "j");
+        assert_eq!(names(&app), ["deep", "  b.rs", "a.rs"]);
+        enter_key(&mut app);
+        assert_eq!(
+            app.attach().expect("the file opens").target,
+            "code:src/deep/b.rs"
+        );
+        press(&mut app, "o");
+        let d = app.dir().expect("back to the tree");
+        assert_eq!(d.selected().unwrap().name, "b.rs");
+        assert_eq!(d.open_folds(), ["deep"]);
+        // History and stars name it by its link.
+        assert_eq!(
+            app.doc_link(&app.doc.as_ref().unwrap().view),
+            Some(crate::links::Link::Code {
+                path: "src/".into(),
+                rev: None,
+                anchor: None
+            })
+        );
+        // `O` on a file is a code file; on a directory it says so.
+        press(&mut app, "O");
+        let Overlay::TakeOut(t) = std::mem::replace(&mut app.overlay, Overlay::None) else {
+            panic!("the take-out menu should be up");
+        };
+        assert_eq!(t.label, "code:src/deep/b.rs");
+        assert!(matches!(t.place, Place::CodeFile { rev: None, .. }));
+        // The pinned link lists the commit's tree, whatever the files are now.
+        std::fs::remove_dir_all(proj.join("src/deep")).unwrap();
+        app.open_dest(&format!("code:src/@{rev}"));
+        assert_eq!(names(&app), ["deep", "a.rs"]);
+        assert_eq!(
+            app.dir().unwrap().origin,
+            DirOrigin::Code {
+                rev: Some(rev.clone())
+            }
+        );
+        press(&mut app, "l");
+        press(&mut app, "j");
+        enter_key(&mut app);
+        let v = app.attach().expect("a pinned file opens");
+        assert_eq!(
+            (v.target.as_str(), v.rev.as_deref()),
+            ("code:src/deep/b.rs", Some(rev.as_str()))
+        );
+        press(&mut app, "o");
+        press(&mut app, "O");
+        let Overlay::TakeOut(t) = std::mem::replace(&mut app.overlay, Overlay::None) else {
+            panic!("the take-out menu should be up");
+        };
+        assert!(matches!(t.place, Place::CodeFile { rev: Some(_), .. }));
+        // What is not there says so instead of opening an empty tree.
+        app.close_doc();
+        app.open_dest("code:nope/");
+        assert!(app.dir().is_none());
+        assert!(
+            app.notification
+                .as_deref()
+                .unwrap()
+                .contains("no such directory"),
+            "{:?}",
+            app.notification
+        );
+        let _ = std::fs::remove_dir_all(proj);
+    }
+
+    /// yaks-93dd: history restores a code directory by its link, folds and
+    /// cursor kept, and a star on it is its `code:` link.
+    #[test]
+    fn history_brings_a_code_directory_back() {
+        let (proj, rev, mut app) = code_tree();
+        enter_key(&mut app);
+        draw(&app, 100, 24);
+        app.open_dest(&format!("code:src/@{rev}"));
+        press(&mut app, "l");
+        press(&mut app, "j");
+        press(&mut app, "j");
+        assert_eq!(app.dir().unwrap().selected().unwrap().name, "a.rs");
+        let loc = app.current_location();
+        let pane = loc.pane.clone().expect("the pane is part of the location");
+        assert_eq!(pane.key, tree::Key::Dest(format!("code:src/@{rev}")));
+        assert_eq!(pane.folds, ["deep"]);
+        app.open_dest("code:src/");
+        app.history_back();
+        let d = app.dir().expect("back in the pinned tree");
+        assert_eq!(d.origin, DirOrigin::Code { rev: Some(rev) });
+        assert_eq!(d.selected().unwrap().name, "a.rs");
+        assert_eq!(d.open_folds(), ["deep"]);
+        let _ = std::fs::remove_dir_all(proj);
     }
 }

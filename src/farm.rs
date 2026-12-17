@@ -1858,9 +1858,7 @@ impl Farm {
         for e in crate::links::edges(&self.root)? {
             if crate::links::exists(&self.root, &e.link) == Some(false) {
                 let why = match &e.link {
-                    crate::links::Link::Upward(_) => {
-                        "climbs out with ../; link from the farm root (/doks/...)"
-                    }
+                    crate::links::Link::Upward(s) => crate::links::upward_why(s),
                     _ => "no such file in the farm",
                 };
                 issues.push(Issue {

@@ -121,7 +121,7 @@ impl<'a> LazySpace<'a> {
 
 impl App {
     /// The farm root, when there is a farm.
-    fn farm_root(&self) -> Option<PathBuf> {
+    pub(super) fn farm_root(&self) -> Option<PathBuf> {
         self.farm.as_ref().map(|f| f.root().to_path_buf())
     }
 
@@ -384,6 +384,7 @@ impl App {
             Place::Yak { id, note: None } => return self.goto_task(id),
             Place::Yak { id, note: Some(n) } => return self.goto_note(id, n),
             Place::FarmDir { rel } => return self.open_dir(rel),
+            Place::CodeDir { rel, rev } => return self.open_code_dir(rel, rev.as_deref()),
             Place::Commit { sha } => return self.open_commit(sha),
             Place::Url(u) => return self.os_open(u, u),
             Place::Missing(why) => {
@@ -486,6 +487,12 @@ impl App {
             Place::FarmDir { rel } => {
                 let root = self.farm_root().ok_or("no farm to read")?;
                 super::dirview::DirView::open(&root, rel).map(DocView::Dir)
+            }
+            Place::CodeDir { rel, rev } => {
+                let code = self.code_checkout().ok_or_else(|| {
+                    format!("code:{rel}/: no code checkout to read it from (run from one)")
+                })?;
+                super::dirview::DirView::open_code(&code, rel, rev.as_deref()).map(DocView::Dir)
             }
             Place::FarmFile { rel, rev, .. } => {
                 if rev.is_none() {
@@ -604,7 +611,7 @@ impl App {
                 Some(r) if r.join(&v.target) == v.path => Some(farm(&v.target, v.rev.clone())),
                 _ => attachment(&v.target),
             },
-            DocView::Dir(v) => Some(farm(&format!("{}/", v.rel), None)),
+            DocView::Dir(v) => Some(v.link_to("")),
             DocView::Commit(v) => Some(Link::Commit { sha: v.sha.clone() }),
         }
     }

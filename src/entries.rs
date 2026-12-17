@@ -53,6 +53,9 @@ pub enum Container {
     Zip(PathBuf),
     /// A `.tar` file, or a gzipped one (`.tar.gz`, `.tgz`).
     Tar { path: PathBuf, gz: bool },
+    /// The tree of a code commit, read with `git ls-tree` (a pinned
+    /// `code:dir/@<sha>` link): read-only, with no working files in it.
+    Tree { repo: PathBuf, rev: String },
 }
 
 /// What a name inside a container is.
@@ -175,6 +178,23 @@ pub fn stat(c: &Container, inner: &str) -> Option<Node> {
                 None
             }
         }
+        Container::Tree { repo, rev } => {
+            let inner = inner.trim_end_matches('/');
+            if inner.is_empty() {
+                return crate::gitrepo::tree_entries(repo, rev, "", false).map(|_| Node::Dir);
+            }
+            let (parent, name) = inner.rsplit_once('/').unwrap_or(("", inner));
+            crate::gitrepo::tree_entries(repo, rev, parent, false)?
+                .into_iter()
+                .find(|e| e.name == name)
+                .map(|e| {
+                    if e.is_dir {
+                        Node::Dir
+                    } else {
+                        Node::File(e.size)
+                    }
+                })
+        }
         _ => {
             let idx = index(c)?;
             let inner = inner.trim_end_matches('/');
@@ -204,6 +224,17 @@ pub fn list(c: &Container, inner: &str) -> Vec<Entry> {
             }
             list_dir(d, inner)
         }
+        Container::Tree { repo, rev } => crate::gitrepo::tree_entries(repo, rev, inner, false)
+            .unwrap_or_default()
+            .into_iter()
+            .filter(|e| !hidden(&e.name))
+            .map(|e| Entry {
+                name: e.name,
+                is_dir: e.is_dir,
+                size: e.size,
+                archive: false,
+            })
+            .collect(),
         _ => list_archive(c, inner),
     };
     out.sort_by(|a, b| {
@@ -322,6 +353,23 @@ pub fn read(c: &Container, inner: &str, max: u64) -> Result<Vec<u8>> {
             }
             bounded(&mut std::fs::File::open(&p)?)
         }
+        Container::Tree { repo, rev } => {
+            let Some(Node::File(size)) = stat(c, inner) else {
+                bail!("{inner}: no such file in {}", &rev[..rev.len().min(7)]);
+            };
+            if size > max {
+                return Err(too_big());
+            }
+            let out = crate::git::command(crate::git::Env::NoRepoNoIndex)
+                .arg("-C")
+                .arg(repo)
+                .args(["cat-file", "blob", &format!("{rev}:{inner}")])
+                .output()?;
+            if !out.status.success() {
+                bail!("{inner}: not readable at {}", &rev[..rev.len().min(7)]);
+            }
+            Ok(out.stdout)
+        }
         Container::Zip(path) => {
             let Some(Node::File(size)) = stat(c, inner) else {
                 bail!("{inner}: no such file in the archive");
@@ -395,6 +443,11 @@ pub fn count_files(c: &Container, inner: &str, cap: usize) -> usize {
                 *n += 1;
             }
         }
+    }
+    // A commit's tree is counted by one recursive `ls-tree`, not one per directory.
+    if let Container::Tree { repo, rev } = c {
+        return crate::gitrepo::tree_entries(repo, rev, inner, true)
+            .map_or(0, |v| v.len().min(cap));
     }
     let mut n = 0;
     walk(c, inner, cap, &mut n);
@@ -556,7 +609,7 @@ fn index(c: &Container) -> Option<Arc<Index>> {
     static CACHE: Mutex<Option<Cache>> = Mutex::new(None);
     let path = match c {
         Container::Zip(p) | Container::Tar { path: p, .. } => p,
-        Container::Dir(_) => return None,
+        Container::Dir(_) | Container::Tree { .. } => return None,
     };
     let m = std::fs::metadata(path).ok()?;
     let mtime = m
@@ -574,7 +627,7 @@ fn index(c: &Container) -> Option<Arc<Index>> {
     let built = match c {
         Container::Zip(p) => build_zip(p),
         Container::Tar { path, gz } => build_tar(path, *gz),
-        Container::Dir(_) => None,
+        Container::Dir(_) | Container::Tree { .. } => None,
     }
     .map(Arc::new);
     if let Ok(mut g) = CACHE.lock() {
@@ -811,6 +864,61 @@ mod tests {
             .unwrap();
         f.set_len(ARCHIVE_MAX_BYTES + 1).unwrap();
         assert_eq!(container_at(root, "a.zip"), None);
+        let _ = std::fs::remove_dir_all(root);
+    }
+
+    /// yaks-93dd: the tree of a commit lists, stats, reads and counts like a
+    /// directory (files and directories; a symlink is left out), whatever the
+    /// working tree holds now.
+    #[test]
+    fn a_commits_tree_reads_like_a_directory() {
+        let root = tempfile_dir();
+        let git = |args: &[&str]| {
+            let out = crate::git::command(crate::git::Env::NoRepoNoIndex)
+                .arg("-C")
+                .arg(&root)
+                .args(["-c", "user.name=t", "-c", "user.email=t@t"])
+                .args(args)
+                .output()
+                .unwrap();
+            assert!(out.status.success(), "git {args:?}: {out:?}");
+            String::from_utf8(out.stdout).unwrap().trim().to_string()
+        };
+        git(&["init", "-q", "-b", "main"]);
+        std::fs::create_dir_all(root.join("src/deep")).unwrap();
+        std::fs::write(root.join("src/a.rs"), "fn a() {}\n").unwrap();
+        std::fs::write(root.join("src/deep/b.rs"), "b").unwrap();
+        #[cfg(unix)]
+        std::os::unix::fs::symlink("a.rs", root.join("src/link.rs")).unwrap();
+        git(&["add", "src"]);
+        git(&["commit", "-q", "-m", "one"]);
+        let rev = git(&["rev-parse", "HEAD"]);
+        std::fs::remove_dir_all(root.join("src")).unwrap();
+
+        let c = Container::Tree {
+            repo: root.clone(),
+            rev,
+        };
+        assert_eq!(stat(&c, "src"), Some(Node::Dir));
+        assert_eq!(stat(&c, "src/a.rs"), Some(Node::File(10)));
+        assert_eq!(stat(&c, "src/nope"), None);
+        let names = |inner: &str| -> Vec<(String, bool)> {
+            list(&c, inner)
+                .into_iter()
+                .map(|e| (e.name, e.is_dir))
+                .collect()
+        };
+        assert_eq!(names(""), [("src".to_string(), true)]);
+        assert_eq!(
+            names("src"),
+            [("deep".to_string(), true), ("a.rs".to_string(), false)]
+        );
+        assert_eq!(listing(&c, "src"), "deep/\na.rs\n");
+        assert_eq!(read(&c, "src/deep/b.rs", 100).unwrap(), b"b");
+        assert!(read(&c, "src/a.rs", 3).is_err(), "over the cap");
+        assert!(read(&c, "src/deep", 100).is_err(), "a directory");
+        assert_eq!(count_files(&c, "src", 999), 2);
+        assert_eq!(count_files(&c, "src", 1), 1);
         let _ = std::fs::remove_dir_all(root);
     }
 

@@ -102,6 +102,12 @@ impl App {
         });
     }
 
+    /// The code checkout links resolve in (`links::code_base`), when there is one.
+    pub(crate) fn code_checkout(&self) -> Option<PathBuf> {
+        let root = self.farm_root()?;
+        source_base(&root, self.sheds.cwd.as_deref())
+    }
+
     /// The viewer for code file `path` at `rev`. A file or commit that cannot
     /// be read still gives a viewer, whose one row says why (and from which
     /// `O` still takes the link out: `g` needs nothing local). `Err` only

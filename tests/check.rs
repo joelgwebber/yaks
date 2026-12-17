@@ -483,6 +483,51 @@ fn a_dok_citing_code_that_moved_since_its_last_commit_is_a_finding() {
     );
 }
 
+/// A `code:` directory link is checked the way a file link is (yaks-93dd): a
+/// directory that is gone is `code-gone`, and one the code has moved on in is
+/// `code-moved`; a pinned one names a commit and is left alone.
+#[test]
+fn a_dok_citing_a_code_directory_that_is_gone_is_a_finding() {
+    let f = Farm::new("code-dir");
+    code_commit(&f.dir, "src/a.rs", "2020-01-01T00:00:00Z");
+    f.write(
+        "doks/c.md",
+        "---\ntype: note\ntitle: C\ndescription: d.\n---\n\nSee [src](code:src/), [none](code:nope/) and [old](code:nope/@abcdef1).\n",
+    );
+    let out = f
+        .cmd(&["commit", "-m", "dok"])
+        .env("GIT_COMMITTER_DATE", "2020-02-01T12:00:00Z")
+        .env("GIT_AUTHOR_DATE", "2020-02-01T12:00:00Z")
+        .output()
+        .unwrap();
+    assert!(out.status.success());
+    let (code, text) = f.check(&["--json"]);
+    assert_eq!(code, 1, "{text}");
+    let v: Value = serde_json::from_str(&text).unwrap();
+    assert_eq!(kinds(&text), ["code-gone"], "{text}");
+    assert_eq!(
+        finding(&v, "code-gone")[0]["ids"],
+        serde_json::json!(["doks/c.md", "code:nope/"])
+    );
+    // A directory the code has changed since the dok was written moved.
+    code_commit(&f.dir, "src/a.rs", "2020-03-01T00:00:00Z");
+    let (_, text) = f.check(&[]);
+    assert!(
+        text.contains("doks/c.md cites code:src/: 1 commit to it since the dok's last commit"),
+        "{text}"
+    );
+    // A file where the link says directory is as gone as no path at all.
+    f.write(
+        "doks/c.md",
+        "---\ntype: note\ntitle: C\ndescription: d.\n---\n\nSee [a](code:src/a.rs/).\n",
+    );
+    let (_, text) = f.check(&[]);
+    assert!(
+        text.contains("cites code:src/a.rs/, which is gone"),
+        "{text}"
+    );
+}
+
 /// A source file carries a readable slug (yaks-7729): `uncited` keys a
 /// source by its `<date>-<sha8>` id, so a citation of the slugged path, of
 /// the bare id, and of a `part_of` parent all count.
