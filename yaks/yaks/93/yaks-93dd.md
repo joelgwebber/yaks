@@ -38,3 +38,13 @@ Scope: [section 2 of the plan](/doks/design/writing-links.md#2-code-directories)
 Out of scope: lint and writers ([yaks-87b1](/yaks/yaks/87/yaks-87b1.md), another worker owns `src/markdown_lint.rs`, writer warnings in `src/main.rs`), completion, neighbour farms.
 
 Evidence: tests for parse, peek, url (unpinned and pinned) and doctor on a missing dir; `yaks peek code:docs/` and `yaks url code:docs/` in this repo pasted; a toque headless frame of the TUI opening a `code:` directory link, attached as SVG and looked at as PNG (`yaks render`). Gate `cargo test -p yaks`, `cargo fmt --check`. Judge: the yakherd at landing.
+
+#### 2026-12-17T03:39:28Z
+
+*codedir-1*
+
+Start 2026-12-17T03:39Z (date -u).
+
+- Farm file: `/Users/joel/.local/share/yaks/farms/yaks-539d3edb/yaks/yaks/93/yaks-93dd.md`
+- Checkout: `/Users/joel/src/yaks/.delta/worktrees/bmtm495hqpyb/yaks`
+- Base `ebb8db10`
