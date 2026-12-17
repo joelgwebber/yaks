@@ -40,3 +40,21 @@ Evidence: the `sightkick-38e9` landing note and `fullstory-b154` replayed throug
 *herd-links · kind: move · from: hairy · to: shaving · thread: ksQQ8iQyel9uQUCsCtZ7ZfdsppLOALZVBpIBxBCA0aLJyrhJPreUvVwLftHG*
 
 moved: hairy -> shaving
+
+#### 2026-12-17T03:38:18Z
+
+*herd-links*
+
+Claim (yakherd `herd-links`). Owner: worker `lint-1` (claude-sonnet-5-5), base `ebb8db10`.
+
+Scope: [section 1 of the plan](/doks/design/writing-links.md#1-lint-on-write).
+
+- `src/markdown_lint.rs`: a `Finding { kind, line, col, message, fix: Option<String> }` list over a markdown text, outside code spans, fences, link text and destinations, headings and note metadata lines. Kinds: inline enumeration, run-on, bare yak id of this farm (any herd, the id exists), bare commit hash (7-40 hex with a digit and a letter, resolved in one batched `git cat-file --batch-check` in the code checkout; no checkout, no finding), bare repo path (in `git ls-files`, directories too, as `code:dir/`), bare farm path that exists (a cut-off `...` one resolved by unique prefix), `--flag` and `~/`/`/Users/`/`/home/` paths outside code.
+- Writers print findings on stderr after writing, never refuse: `create`, `update --note`/`--description`, `ask`, `answer`, `request`, `shorn --change`, `dok new`/`update <dok>`, `session note`. Format, one per line: `warning: <where> <line>:<col>: <message>` then `  → <fix>` when there is one.
+- `--fix-links` on those writers applies the one-answer fixes before writing.
+- `list --lint [<kind>]` in the shared filters (`--run-on` stays, as an alias of `--lint run-on`); the tidy instruction in `src/notes.rs` names the findings; `yaks check` reports a count.
+- Docs and help in the same change: clap help, `docs/cli.md`, the brief's notes line in `src/brief.rs`.
+
+Out of scope: TUI, link grammar (`src/links.rs` read-only, reuse its parser), neighbour farms ([yaks-1588](/yaks/yaks/15/yaks-1588.md)), `code:` directory resolution ([yaks-93dd](/yaks/yaks/93/yaks-93dd.md), another worker: lint only needs `git ls-files` to say a directory exists), skills.
+
+Evidence: unit tests per kind (one that would false-positive: a hex word that is no commit, a path in backticks); the `sightkick-38e9` 2026-12-14T04:34 note and `fullstory-b154`'s note text replayed through `update --note` on a scratch farm with a code repo, output pasted; `--fix-links` result pasted. Gate `cargo test -p yaks`, `cargo fmt --check`. Judge: the yakherd at landing.
