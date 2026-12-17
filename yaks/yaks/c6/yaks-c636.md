@@ -26,3 +26,19 @@ Evidence: rendered frames of the picker for `code:` and `commit:`, and of F1 lis
 *herd-links · kind: move · from: hairy · to: shaving · thread: ksQQ8iQyel9uQUCsCtZ7ZfdsppLOALZVBpIBxBCA0aLJyrhJPreUvVwLftHG*
 
 moved: hairy -> shaving
+
+#### 2026-12-17T03:39:28Z
+
+*herd-links*
+
+Claim (yakherd `herd-links`). Owner: worker `complete-1` (claude-sonnet-5-5), base `ebb8db10`.
+
+Scope: [section 4 of the plan](/doks/design/writing-links.md#4-completion-tab-after-any-link-prefix), all in the TUI.
+
+- One trigger table in `src/tui/editor.rs` (prefix → `CompleteKind` → candidate source) drives `completion_context`, one F1 row per prefix in `src/tui/keymap/editor.rs`, and the list in `docs/tui.md` "Completing a link".
+- Prefixes: every herd of the farm (`config_herds`, not only `ref_prefix`); `/` farm paths (today's); `code:` (files and directories from `git ls-files` in the code checkout, inserted as `[path](code:path)`, a directory as `code:dir/`); `commit:` (recent commits, subject and date, the yak's recorded commits first, inserted as `[short](commit:sha)`); `<id>/` (that yak's attachments); `#` right after a link destination (that document's headings, or that yak's notes, inserting the anchor).
+- Candidate rows in `src/tui/fuzzy.rs` alongside today's `candidates`; keep `#` goto and `D`/`R`/`B` as they are.
+
+Out of scope: `src/links.rs`, `src/locate.rs`, `src/hosting.rs` (worker `codedir-1`), `src/markdown_lint.rs` and CLI writers (worker `lint-1`), neighbour `<name>:` completion ([yaks-1588](/yaks/yaks/15/yaks-1588.md), later), narrowing chips ([yaks-4d69](/yaks/yaks/4d/yaks-4d69.md)).
+
+Evidence: unit tests per trigger (including `fullstory-` in a two-herd farm); toque headless frames of the picker after `code:` and after `commit:`, and of F1 listing the prefixes, attached as SVG and checked as PNG. Gate `cargo test -p yaks`, `cargo fmt --check`. Judge: the yakherd at landing, by looking at the frames.
