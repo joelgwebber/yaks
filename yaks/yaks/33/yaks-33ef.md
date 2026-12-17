@@ -66,3 +66,35 @@ Decision: with no notes a yak's "latest text" is its description, so `create --d
 Decision: `--all-notes` is refused unless `--fix-links` stands alone (clap `requires`, plus a check that nothing else is being written): a text being written is already fixed by `--fix-links`.
 
 Still to do: unit tests, docs/cli.md, brief line, clap help, gate.
+
+#### 2026-12-17T14:51:56Z
+
+*fixstored-1*
+
+Evidence (scratch farm `target/scratch/s1`: `YAKS_DIR` plain directory, cwd a separate git repo; binary `target/release/yaks`).
+
+A write warns, ending with the command:
+
+```text
+warning: zz-b56d 1:9: `f05af30` is a commit of the code repository: link it
+  → [f05af30](commit:f05af3079)
+warning: zz-b56d 1:22: `src/a.rs` is a file of the code repository: link it
+  → [src/a.rs](code:src/a.rs)
+warning: zz-b56d 2:11: inline enumeration `(1) ... (2) ...`: make it a list
+fix them in place: yaks update zz-b56d --fix-links
+```
+
+The fix, on the latest note only:
+
+```text
+$ yaks update zz-b56d --fix-links
+fixed: zz-b56d#2026-12-17t061244z 1:9: `f05af30` is a commit of the code repository: link it
+warning: zz-b56d#2026-12-17t061244z 2:11: inline enumeration `(1) ... (2) ...`: make it a list
+Fixed 4 in zz-b56d; left 2 for you (an enumeration or run-on lines)
+$ yaks update zz-b56d --fix-links
+nothing to fix in zz-b56d; left 2 for you (an enumeration or run-on lines)
+```
+
+A dok: `update doks/x.md --fix-links` fixed the body only, `--all-notes` then its note; each run prints the new `hash:`. Before the `code()` change the same scratch farm printed no commit or repo-path finding at all (only `--flag`).
+
+Tests: `tests/lint_on_write.rs` (latest note fixed, older note, description and headings/metadata untouched, second run writes nothing, `--all-notes`, a yak without notes, a dok, `--all-notes` refused alone and with an edit, `YAKS_DIR` finds the cwd checkout) and `notes::map_texts_tests`. Gate `cargo test -p yaks`: 2000 passed, 0 failed; `cargo fmt --check` clean; the clippy git lint clean.
