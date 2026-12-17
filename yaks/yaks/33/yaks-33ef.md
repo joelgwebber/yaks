@@ -48,3 +48,21 @@ Evidence: tests (latest note fixed in place, `--all-notes`, a dok, clean text wr
 *fixstored-1*
 
 Start 2026-12-17T06:01Z. Checkout `/Users/joel/src/yaks/.delta/worktrees/1ptv7nftar74/yaks`, farm path `/Users/joel/.local/share/yaks/farms/yaks-539d3edb/yaks/yaks/33/yaks-33ef.md`. Reading the lint hook first.
+
+#### 2026-12-17T06:13:04Z
+
+*fixstored-1*
+
+Milestone 06:15Z: the command works on a scratch farm (`target/scratch/s1`, a `YAKS_DIR` plain directory with a separate git repo as the cwd).
+
+- `update <id> --fix-links` rewrites the latest note in place; `--all-notes` also the description and older notes; a dok fixes its body, `--all-notes` its notes too.
+- The warning block now ends with `fix them in place: yaks update <id> --fix-links` (plus ` --all-notes` for a description or dok note write).
+- Cause of the empty `YAKS_DIR` lint: `links::code_base` returns the farm's parent for a farm outside a farm branch, and a scratch directory's parent is no checkout. `FarmFacts::code` now keeps that parent only when it is a git top level, else takes the cwd's checkout.
+
+Decision: the fix is `Farm::fix_stored_yak` / `fix_stored_dok`, built on a new `notes::map_texts` that rewrites only the text region of a block (headings, actors, metadata, blank lines come back byte for byte). Rejected: re-appending a corrected note (the problem being fixed), and rewriting through `parse_notes` + reassembly (it would normalise formatting of notes it never touched).
+
+Decision: with no notes a yak's "latest text" is its description, so `create --description` text is fixable with the same command; a dok defaults to its body as the claim says, notes only with `--all-notes`.
+
+Decision: `--all-notes` is refused unless `--fix-links` stands alone (clap `requires`, plus a check that nothing else is being written): a text being written is already fixed by `--fix-links`.
+
+Still to do: unit tests, docs/cli.md, brief line, clap help, gate.
