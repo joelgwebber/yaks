@@ -181,3 +181,9 @@ Decision: the matching is per word, not a regex over the text. The prose outside
 *lint-1*
 
 Decision: bare repo paths need an exact `git ls-files` match and, to be a candidate at all, either a `/` or a file extension (so `Cargo.toml` and `src/` are found, a prose word like `docs` or `Makefile` is not); `:12` and `:12-40` after a file are kept in the link. Directories are written `code:dir/`, as the design says. Hashes must be lowercase 7 to 40 hex with a digit and a letter, and not touch `-`, `/`, `.`, `@` or `:` (so `abc1234.rs`, `v1.abc1234` and `@abc1234` are not hashes). Rejected: matching a path suffix (`main.rs` for `src/main.rs`: not an exact fact).
+
+#### 2026-12-17T04:19:12Z
+
+*lint-1*
+
+Decision: a farm path's link label is the dok's title (`doks::load`), a yak's file is `[id](id)`, and a directory keeps its path; a path cut off with `...` completes only when exactly one entry of its directory has the prefix, listed through `entries::list` (the shared lister; a new `read_dir` is a ratchet failure). Rejected: the path as the label (design says `[title](/path)`); the first alphabetical match for a cut-off path (a guess is not a fix).
