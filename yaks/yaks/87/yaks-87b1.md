@@ -199,3 +199,9 @@ Decision: `session note` lints only what the writer wrote, before yaks adds its 
 *lint-1*
 
 Decision: `check` reports the count as an information line (`note: markdown lint: N findings in M yaks ...`, in `Report::notes`), not as a finding, so the exit code and `--json` array stay as they were. It counts yaks only (the doks are checked on write and by `list --lint` over doks). Rejected: a finding kind (it would turn every farm with old prose into exit 1, against "keep it advisory").
+
+#### 2026-12-17T04:19:21Z
+
+*lint-1*
+
+Decision: run-on is one finding per paragraph (list item, table cell), at the paragraph's first line, from the same `SoftBreak` event `has_run_on` uses, and a unit test pins the two together. Rejected: one finding per soft break (a ten-line paragraph would print nine), and a stricter rule than `--run-on`, which would make `--lint run-on` differ from its alias.
