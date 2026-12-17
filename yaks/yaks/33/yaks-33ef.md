@@ -104,3 +104,9 @@ Tests: `tests/lint_on_write.rs` (latest note fixed, older note, description and 
 *fixstored-1 · kind: verify · result: pass*
 
 verify: `cargo test -p yaks` -> PASS (exit 0)
+
+#### 2026-12-17T15:06:16Z
+
+*fixstored-1*
+
+Summary: `update <id-or-dok> --fix-links` with nothing else to write now fixes stored text in place (`--all-notes` widens it), the warning block ends with that command, and the `YAKS_DIR` lint finds the cwd's code checkout. `yaks verify` recorded PASS; gate 2000 passed, fmt and the clippy git lint clean. Committing the code now.
