@@ -41,3 +41,12 @@ Scope: the bug as described: returning from the link picker (`FuzzyPick` with `r
 Out of scope: everything else; completion behaviour itself.
 
 Evidence: a test that fails before (editor off-screen after a pick) and passes after; the headless repro from the description before and after, the after frame attached as SVG and looked at as PNG. Gate `cargo test -p yaks`, fmt. Judge: the yakherd.
+
+#### 2026-12-17T06:03:47Z
+
+*scroll-1*
+
+Start `Thu Dec 17 06:01:26 UTC 2026`.
+
+- farm path: `/Users/joel/.local/share/yaks/farms/yaks-539d3edb/yaks/yaks/6f/yaks-6f42.md`
+- checkout: `/Users/joel/src/yaks/.delta/worktrees/a4xyntdtjn83/yaks`
