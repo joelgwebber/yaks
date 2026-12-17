@@ -151,3 +151,9 @@ Decision: the hook is `Farm::stored`, the one function every prose writer's text
 *lint-1*
 
 Decision: the findings print as the text is stored, just before the write lands in the same call, not strictly after it. Rejected: buffering and flushing after the command (the writers `process::exit` in several places, so a flush point per exit); flushing in `Drop` (`process::exit` skips it). Cost: a write that then fails (a description conflict) has already printed; nothing is ever refused by the lint.
+
+#### 2026-12-17T04:18:50Z
+
+*lint-1*
+
+Decision: `--fix-links` is a small flattened `LintFlags` on each writer (create, update, ask, answer, pickup, request, shorn, `dok new`, `dok set`, `session note`), read once by `Command::fix_links`. Rejected: a global flag (it would show on every read command and silently do nothing there); a field of `BodyFlags`/`NoteFlags` (`update` flattens both, so clap would see the id twice). `pickup` and `dok set` got it too, being writers on the same hook.
