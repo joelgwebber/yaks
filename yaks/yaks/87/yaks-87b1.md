@@ -1,7 +1,7 @@
 ---
 id: yaks-87b1
 title: 'Lint on write: findings with exact fixes from every prose writer, --fix-links, list --lint'
-status: shaving
+status: shorn
 type: feature
 priority: 3
 created: '2026-12-03T18:43:33Z'
@@ -223,3 +223,15 @@ Summary: every prose writer now lints the text it stores and prints findings wit
 - Tests: unit tests per kind with the near-misses; `tests/lint_on_write.rs` drives the binary (all nine writers, `--fix-links`, `list --lint`, `check`).
 
 Watch for the yakherd: the directory fix is `[dir/](code:dir/)` as the design says, and until [yaks-93dd](/yaks/yaks/93/yaks-93dd.md) lands `code:` directory resolution, `yaks check` reports such a link as a broken link (`climbs out with ../`). Saw it on the scratch farm. Docs and the brief do not mention it; `.agents/skills/` untouched, as asked.
+
+#### 2026-12-17T05:10:23Z
+
+*lint-1 · kind: move · from: shaving · to: shorn · thread: ksQQ8iQyel9uQUCsCtZ7ZfdsppLOAL6nWZIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: shaving -> shorn
+
+#### 2026-12-17T05:10:23Z
+
+*lint-1 · kind: change*
+
+Every writer of prose (create, update, ask, answer, request, shorn, dok, session note) now warns on stderr about bare yak ids, commits, paths, flags, inline enumerations and run-on lines, printing the exact fix; --fix-links applies it, list --lint finds existing cases
