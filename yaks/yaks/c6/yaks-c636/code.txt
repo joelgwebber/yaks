@@ -1,0 +1,161 @@
+=== frame 0 · 100x30 · focus=list · view=🦬 Hairy · cursor=0 · rows=1 · sel=yak-33cd · blocked=- · collapsed=0 · filter=(all) · overlay=none ===
+ 🦬 Hairy (1)   🪒 Shaving (0)   🐑 Shorn (0)   🧺 All (1)   📌 Pinned (0)   📖 Doks (0)   🛖 Sheds
+
+ yak-33cd  p3 task     🦬  Write the links
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Tab:view  j/k:move  Enter:detail  F:family  `:views  c/C:new  E:edit  X:del  S:state  D:dep  f:filte
+=== end ===
+=== frame 1 · 100x30 · focus=detail · view=🦬 Hairy · cursor=0 · rows=1 · sel=yak-33cd · blocked=- · collapsed=0 · filter=(all) · overlay=none · detail_scroll=0 ===
+ 🦬 Hairy (1)   🪒 Shaving (0)   🐑 Shorn (0)   🧺 All (1)   📌 Pinned (0)   📖 Doks (0)   🛖 Sheds
+
+◂  🦬 yak-33cd  task     p3  Write the links
+│ Title:       Write the links
+│ Status:      🦬 hairy
+│ Type:        task
+│ Priority:    p3
+│ Created:     just now
+│ Modified:    just now
+│ Tags:        -
+│
+│ Code:        commit 21d619d · just now
+│
+│ ▸ complete-1 · just now · commit 21d619d ────────────────────────────────────────────────────────
+│ Checkpoint.
+│
+│
+│
+│
+│
+│
+│
+│ ── peek ─────────────────────────────────────────────────────────────────────────────────────────
+│
+│
+│
+│
+│
+│
+Esc:list  j/k:move  Tab:link  Enter:follow  p:peek  O:take out  i/o:fwd/back  E:edit  M:comment  D:d
+=== end ===
+=== frame 2 · 100x30 · focus=detail · view=🦬 Hairy · cursor=0 · rows=1 · sel=yak-33cd · blocked=- · collapsed=0 · filter=(all) · overlay=block-edit · detail_scroll=0 ===
+ 🦬 Hairy (1)   🪒 Shaving (0)   🐑 Shorn (0)   🧺 All (1)   📌 Pinned (0)   📖 Doks (0)   🛖 Sheds
+
+◂  🦬 yak-33cd  task     p3  Write the links
+│ Title:       Write the links
+│ Status:      🦬 hairy
+│ Type:        task
+│ Priority:    p3
+│ Created:     just now
+│ Modified:    just now
+│ Tags:        -
+│
+│ Code:        commit 21d619d · just now
+│
+│ ▸ complete-1 · just now · commit 21d619d ────────────────────────────────────────────────────────
+│ Checkpoint.
+│
+│ ▸ complete-1 · now ────────────────────────────────────── editing · Ctrl-S save · Ctrl-C cancel ─
+│ ┃
+│ ┃
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+INSERT  Ctrl-S save · Ctrl-C / Esc Esc cancel
+=== end ===
+=== frame 3 · 100x30 · focus=detail · view=🦬 Hairy · cursor=0 · rows=1 · sel=yak-33cd · blocked=- · collapsed=0 · filter=(all) · overlay=block-edit · detail_scroll=0 ===
+ 🦬 Hairy (1)   🪒 Shaving (0)   🐑 Shorn (0)   🧺 All (1)   📌 Pinned (0)   📖 Doks (0)   🛖 Sheds
+
+◂  🦬 yak-33cd  task     p3  Write the links
+│ Title:       Write the links
+│ Status:      🦬 hairy
+│ Type:        task
+│ Priority:    p3
+│ Created:     just now
+│ Modified:    just now
+│ Tags:        -
+│
+│ Code:        commit 21d619d · just now
+│
+│ ▸ complete-1 · just now · commit 21d619d ────────────────────────────────────────────────────────
+│ Checkpoint.
+│
+│ ▸ complete-1 · now ────────────────────────────────────── editing · Ctrl-S save · Ctrl-C cancel ─
+│ ┃See [the file](code:src/m
+│ ┃
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+Tab → complete link · Esc dismiss
+=== end ===
+=== frame 4 · 100x30 · focus=detail · view=🦬 Hairy · cursor=0 · rows=1 · sel=yak-33cd · blocked=- · collapsed=0 · filter=(all) · overlay=fuzzy · detail_scroll=0 ===
+ 🦬 Hairy (1)   🪒 Shaving (0)   🐑 Shorn (0)   🧺 All (1)   📌 Pinned (0)   📖 Doks (0)   🛖 Sheds
+
+◂ Insert link  (1 matches)
+│ src/main.rs
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+search: src/m
+=== end ===
+=== wrote /Users/joel/src/yaks/.delta/worktrees/zmj0g13pyqyp/yaks/target/c636/code.svg ===

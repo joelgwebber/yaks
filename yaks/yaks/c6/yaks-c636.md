@@ -79,3 +79,5 @@ Decision: F1 rows are one extra group at the end of the popup, not rows spliced 
 ![commit](yaks-c636/commit.svg "Picker after commit: and Tab: recent commits, the yak's recorded commit first")
 
 ![f1](yaks-c636/f1.svg "F1 in the editor lists one row per link prefix (group Tab after a link prefix completes)")
+
+[code](yaks-c636/code.txt "Text frame of the code: picker (toque)")
