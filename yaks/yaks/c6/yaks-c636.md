@@ -91,3 +91,15 @@ Decision: F1 rows are one extra group at the end of the popup, not rows spliced 
 *complete-1 · kind: verify · result: pass*
 
 verify: `cargo test -p yaks` -> PASS (exit 0)
+
+#### 2026-12-17T05:02:17Z
+
+*complete-1*
+
+Done. Evidence recorded: `yaks verify yaks-c636` PASS.
+
+- Gate: `cargo test -p yaks` (1614 unit tests plus every integration suite) green, `cargo fmt --check` clean, `cargo clippy --bin yaks --locked -- -A clippy::all -D clippy::disallowed_methods` clean, `tests/architecture.rs` unchanged (no allowlist moved).
+- Attached frames (SVG, checked as PNG): `code.svg` (picker after `](code:src/m`), `commit.svg` (picker after `commit:`, the recorded commit first), `f1.svg` (F1 listing the prefixes), plus the toque text frames. No insta snapshot changed.
+- Docs: `docs/tui.md` "Completing a link" rewritten as a list per prefix; a unit test fails when a `LINK_FORMS` prefix is missing from F1 or from that section.
+
+Friction: toque's headless protocol cannot press F1 (`parse_key` maps `F1` to `KeyCode::Null`, and the editor then panics in edtui `input.rs:146`: not implemented), so the F1 frame comes from a throwaway in-process test with `toque::render_to_svg`, not a headless script.
