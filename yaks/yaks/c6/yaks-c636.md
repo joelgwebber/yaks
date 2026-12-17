@@ -9,6 +9,7 @@ parent: yaks-50df
 tags:
 - tui
 - links
+verify: cargo test -p yaks
 ---
 
 Section 4 of [the plan](/doks/design/writing-links.md#4-completion-tab-after-any-link-prefix). Today Tab completes after the default herd's prefix only (`App::ref_prefix = cfg.prefix`, so `fullstory-` in the joel farm does nothing) and after `/doks/`, `/<herd>/doks/`, `/sources/`, `/sessions/`; the F1 row says only "Complete a link to a yak or document".
