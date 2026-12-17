@@ -79,3 +79,63 @@ Milestone 1 (about 1h in): the lint core and both surfaces work in a debug build
 - `list --lint [<kind>]` is a `Rel::Lint` in the query tree, so every command with the shared filter flags honours it.
 
 Still to do: tidy text in `notes.rs`, `check` count, docs and brief, the replay evidence, the full gate.
+
+#### 2026-12-17T04:18:04Z
+
+*lint-1*
+
+Evidence: replay on a scratch farm (`yaks init` in a fresh git repo with three code commits, `docs/capture-format.md`, a `sightkick` herd of yaks and `doks/topics/doppelganger.md`), release build `./target/release/yaks`. Ids and shas of the real texts were swapped for ones in the scratch farm so the resolvers fire; ids with no such yak (`sightmap-a47b`, `potemkin-30c8`) and hashes with no such commit (`acdf0272`, `2531d6c1`) stay quiet, as they should.
+
+The `sightkick-38e9` note of 2026-12-14T04:34:42Z through `yaks update <id> --note -` prints (stderr, as written; the note is stored unchanged):
+
+```text
+warning: sightkick-f357 3:17: `bcb299d` is a commit of the code repository: link it
+  → [bcb299d](commit:bcb299d)
+warning: sightkick-f357 3:26: `10f7c7a` is a commit of the code repository: link it
+  → [10f7c7a](commit:10f7c7a)
+warning: sightkick-f357 3:35: `fb51423` is a commit of the code repository: link it
+  → [fb51423](commit:fb51423)
+warning: sightkick-f357 3:73: inline enumeration `(1) ... (2) ...`: make it a list
+warning: sightkick-f357 3:591: `--capture` is code or a path of this machine: put it in backticks
+  → `--capture`
+warning: sightkick-f357 3:607: `--capture` is code or a path of this machine: put it in backticks
+  → `--capture`
+warning: sightkick-f357 3:623: `--json` is code or a path of this machine: put it in backticks
+  → `--json`
+warning: sightkick-f357 3:654: `--checks` is code or a path of this machine: put it in backticks
+  → `--checks`
+warning: sightkick-f357 3:691: `docs/capture-format.md` is a file of the code repository: link it
+  → [docs/capture-format.md](code:docs/capture-format.md)
+warning: sightkick-f357 5:151: `~/.local/bin/sightmap-int` is code or a path of this machine: put it in backticks
+  → `~/.local/bin/sightmap-int`
+warning: sightkick-f357 7:67: `sightkick-f03f` is a yak of this farm: link it
+  → [sightkick-f03f](sightkick-f03f)
+warning: sightkick-f357 7:109: `/doks/topics/doppelganger.md` is a document of this farm: link it
+  → [Doppelganger](/doks/topics/doppelganger.md)
+```
+
+The same text with `--fix-links`: 11 findings fixed, only the enumeration remains a warning. Stored result (first note of the yak):
+
+```text
+#### 2026-12-17T04:17:26Z
+
+*lint-1*
+
+Built and landed.
+
+sightkick main ([bcb299d](commit:bcb299d), [10f7c7a](commit:10f7c7a), [fb51423](commit:fb51423); pushed to origin and local): (1) recognition over a change-driven state timeline: a capture may carry coverage; appear:/vanish: are transitions between consecutive samples; negated state, a state/edge inside without:, and hold: are judged over an interval; uncovered = unobserved, never a pass; no edge across a gap or replaced document. A check is found by its caused events and judged in a window ending at the person's next action (given at the start, condition in the window, drive as the app answered, then expect/without). (2) signals check `--capture` FILE [`--capture` ...] [`--json`] (chosen over recognize `--checks`: same verb, same verdicts). [docs/capture-format.md](code:docs/capture-format.md) is the contract for a recorder. dok section 20.
+
+sightmap: browser watch (sightmap-a47b under sightmap-cd4b), branch browser-watch acdf0272 off origin/main, merged into local/integration (2531d6c1); `~/.local/bin/sightmap-int` rebuilt. Not pushed to sightmap main.
+
+Numbers: old demo capture 3/15 checks counted. Follow-up filed as [sightkick-f03f](/sightkick/yaks/f0/sightkick-f03f.md) (rep: in recognition); see [Doppelganger](/doks/topics/doppelganger.md).
+
+Not done: demo runtime-log slides (potemkin-30c8, filed: the deck's live stages were already stale at HEAD).
+
+```
+
+`fullstory-b154`'s description through `update <id> --description -` warns for the dok path and the four ids (`warning: sightkick-1de7 1:125: ... → [Doppelganger](/doks/topics/doppelganger.md)`, then one per id), and with `--fix-links` stores:
+
+```text
+
+Hackathon this week (Logan, Clint) uses sightkick as the basis for a persona-simulation experiment, Doppelganger. Main dok: [Doppelganger](/doks/topics/doppelganger.md) (what it is, Clint's two designs mapped onto sightkick, state of the pieces, hackathon plan, open questions). Sources: Clint's 'features and noise' sketch (truncated after 4.2) and his interactive pipeline page. sightkick yaks this depends on: [sightkick-e93d](/sightkick/yaks/e9/sightkick-e93d.md) (weighted choice points + sampler), [sightkick-f03f](/sightkick/yaks/f0/sightkick-f03f.md) (rep: in recognition), [sightkick-52d2](/sightkick/yaks/52/sightkick-52d2.md) (Fullstory capture adapter), [sightkick-5d14](/sightkick/yaks/5d/sightkick-5d14.md) (signals as tool schemas). Hang further hackathon notes and doks off this yak.
+```
