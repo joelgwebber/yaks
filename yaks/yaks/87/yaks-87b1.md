@@ -19,3 +19,18 @@ Gathered from design-next/MIGRATION-*.md; each limit kept rules written that cou
 ```
 
 We need agents to stop using `(1) ... (2) ...` and focus on markdown-friendly list structures.
+
+#### 2026-12-17T03:13:56Z
+
+*links-plan*
+
+Re-scoped as section 1 of [the plan](/doks/design/writing-links.md#1-lint-on-write) under [yaks-50df](/yaks/yaks/50/yaks-50df.md): the list guidance already exists (since [yaks-075c](/yaks/yaks/07/yaks-075c.md)) and is ignored, so the inline-enumeration rule becomes one finding of a lint that runs on every write.
+
+Scope:
+
+- `src/markdown_lint.rs` returns findings (kind, line and column, message, replacement) for the table in the plan: inline enumeration, run-on lines, bare ids of this farm's yaks (any herd), bare commit hashes that resolve, bare repo and farm paths that exist (a cut-off `...` path by prefix), `--flags` and `~/` paths outside code. Neighbour ids join when [yaks-1588](/yaks/yaks/15/yaks-1588.md) lands.
+- Every prose writer prints them on stderr after writing; `--fix-links` applies the one-answer replacements first. Never refuses (Joel: no strict setting).
+- `list --lint [<kind>]` (`--run-on` stays as an alias), the tidy request's text and a `check` count use the same list.
+- Docs and help in the same change: `docs/cli.md`, clap help, the brief's notes line.
+
+Evidence: the `sightkick-38e9` landing note and `fullstory-b154` replayed through `update --note` on a scratch copy print each finding with its fix; `--fix-links` output shown.
