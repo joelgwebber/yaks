@@ -98,3 +98,9 @@ nothing to fix in zz-b56d; left 2 for you (an enumeration or run-on lines)
 A dok: `update doks/x.md --fix-links` fixed the body only, `--all-notes` then its note; each run prints the new `hash:`. Before the `code()` change the same scratch farm printed no commit or repo-path finding at all (only `--flag`).
 
 Tests: `tests/lint_on_write.rs` (latest note fixed, older note, description and headings/metadata untouched, second run writes nothing, `--all-notes`, a yak without notes, a dok, `--all-notes` refused alone and with an edit, `YAKS_DIR` finds the cwd checkout) and `notes::map_texts_tests`. Gate `cargo test -p yaks`: 2000 passed, 0 failed; `cargo fmt --check` clean; the clippy git lint clean.
+
+#### 2026-12-17T15:03:34Z
+
+*fixstored-1 · kind: verify · result: pass*
+
+verify: `cargo test -p yaks` -> PASS (exit 0)
