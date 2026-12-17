@@ -9,6 +9,7 @@ parent: yaks-50df
 tags:
 - cli
 - links
+verify: cargo test -p yaks
 ---
 
 Found checking [yaks-87b1](/yaks/yaks/87/yaks-87b1.md) at landing. A write prints its findings after the text is stored, but nothing fixes the text already stored: re-running with `--fix-links` adds a second note, and the brief only says "use it in your next text". So an agent that reads the warnings has no one-command way to correct the note it just wrote, and the farm keeps the bare references the lint named.
