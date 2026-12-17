@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="740" viewBox="0 0 860 740" font-family="ui-monospace,'SF Mono','DejaVu Sans Mono',Menlo,Consolas,monospace" font-size="14">
+<style>
+text{white-space:pre}
+.b0{fill:#303030}
+.b1{fill:#3a3a3a}
+.s0{fill-opacity:.6}
+.s1{fill:#8abeb7}
+.s2{fill:#81a2be;font-weight:bold}
+.s3{fill:#b294bb}
+.s4{font-weight:bold}
+.s5{fill:#969896}
+.s6{fill:#b5bd68}
+.s7{fill:#8abeb7;font-weight:bold}
+.s8{fill:#81a2be;text-decoration:underline}
+.s9{fill:#f0c674;font-weight:bold}
+</style>
+<rect x="0" y="0" width="860" height="740" rx="8" fill="#1d1f21"/>
+<rect class="b0" x="26.8" y="46.0" width="17.3" height="18.0"/>
+<rect class="b0" x="52.0" y="46.0" width="790.1" height="18.0"/>
+<rect class="b1" x="26.8" y="604.0" width="370.1" height="18.0"/>
+<g fill="#c5c8c6">
+<text xml:space="preserve" y="23.5"><tspan x="10.0" class="s0"> 📖</tspan><tspan x="35.2" class="s0"> Doks (177)</tspan><tspan x="144.4" class="s0"> 📌</tspan><tspan x="169.6" class="s0"> Pinned (8)</tspan><tspan x="278.8" class="s0"> ⏰</tspan><tspan x="304.0" class="s0"> Due (4)</tspan><tspan x="388.0" class="s0"> 📥</tspan><tspan x="413.2" class="s0"> Inbox (7)</tspan><tspan x="514.0" class="s0"> 🦬</tspan><tspan x="539.2" class="s0"> Hairy (128)</tspan><tspan x="656.8" class="s0"> 🪒</tspan><tspan x="682.0" class="s0"> Shaving (8)</tspan><tspan x="808.0">🛖</tspan><tspan x="833.2">Sh</tspan></text>
+<text xml:space="preserve" y="59.5"><tspan x="10.0" class="s1">◂</tspan><tspan x="35.2">🐑</tspan><tspan x="60.4" class="s2">yaks-0a0a</tspan><tspan x="152.8" class="s1">bug</tspan><tspan x="228.4" class="s3">p2</tspan><tspan x="262.0" class="s4">MERGE_HEAD/CHERRY_PICK_HEAD checked as files: wrong on reftable repos</tspan></text>
+<text xml:space="preserve" y="77.5"><tspan x="10.0" class="s1">│</tspan><tspan x="26.8" class="s1">▸ herd-files · Nov 19, 2026 18:42 -05:00 · move · from hairy · to shaving · thread ksQQ7I2z8nJeT6</tspan></text>
+<text xml:space="preserve" y="95.5"><tspan x="10.0" class="s1">│</tspan><tspan x="26.8">moved: hairy -&gt; shaving</tspan></text>
+<text xml:space="preserve" y="113.5"><tspan x="10.0" class="s1">│</tspan></text>
+<text xml:space="preserve" y="131.5"><tspan x="10.0" class="s1">│</tspan><tspan x="26.8" class="s1">▸ herd-files · Nov 19, 2026 18:52 -05:00</tspan><tspan x="371.2" class="s5">────────────────────────────────────────────────────────</tspan></text>
+<text xml:space="preserve" y="149.5"><tspan x="10.0" class="s1">│</tspan><tspan x="26.8">Done (herd-files).</tspan></text>
+<text xml:space="preserve" y="167.5"><tspan x="10.0" class="s1">│</tspan></text>
+<text xml:space="preserve" y="185.5"><tspan x="10.0" class="s1">│</tspan><tspan x="26.8" class="s1">•</tspan><tspan x="43.6" class="s6">changes::pending_operation</tspan><tspan x="262.0">: on a farm branch it still checks the file under the git dir (no git</tspan></text>
+<text xml:space="preserve" y="203.5"><tspan x="10.0" class="s1">│</tspan><tspan x="43.6">process per write; the spawn budget in</tspan><tspan x="371.2" class="s6">tests/autocommit.rs</tspan><tspan x="539.2">holds) unless the repository uses</tspan></text>
+<text xml:space="preserve" y="221.5"><tspan x="10.0" class="s1">│</tspan><tspan x="43.6">reftable (</tspan><tspan x="127.6" class="s6">uses_reftable</tspan><tspan x="236.8">:</tspan><tspan x="253.6" class="s6">reftable/</tspan><tspan x="337.6">in the common dir, following a linked worktree's</tspan><tspan x="749.2" class="s6">commondir</tspan><tspan x="824.8">),</tspan></text>
+<text xml:space="preserve" y="239.5"><tspan x="10.0" class="s1">│</tspan><tspan x="43.6">where it asks</tspan><tspan x="161.2" class="s6">git rev-parse --verify</tspan><tspan x="346.0">, as for any other farm.</tspan></text>
+<text xml:space="preserve" y="257.5"><tspan x="10.0" class="s1">│</tspan><tspan x="26.8" class="s1">•</tspan><tspan x="43.6">Tests no longer assume the files format:</tspan><tspan x="388.0" class="s6">land.rs</tspan><tspan x="455.2">(</tspan><tspan x="463.6" class="s6">has_ref</tspan><tspan x="522.4">),</tspan><tspan x="547.6" class="s6">tests/land_continue.rs</tspan><tspan x="740.8">(</tspan><tspan x="749.2" class="s6">picking</tspan><tspan x="808.0">),</tspan></text>
+<text xml:space="preserve" y="275.5"><tspan x="10.0" class="s1">│</tspan><tspan x="43.6" class="s6">commit.rs</tspan><tspan x="127.6">(asks</tspan><tspan x="178.0" class="s6">pending_operation</tspan><tspan x="320.8">).</tspan><tspan x="346.0" class="s6">tests/common::git_init</tspan><tspan x="539.2">pins</tspan><tspan x="581.2" class="s6">init.defaultRefFormat=files</tspan><tspan x="808.0">,</tspan></text>
+<text xml:space="preserve" y="293.5"><tspan x="10.0" class="s1">│</tspan><tspan x="43.6">since the spawn budgets count a files-format repository.</tspan></text>
+<text xml:space="preserve" y="311.5"><tspan x="10.0" class="s1">│</tspan></text>
+<text xml:space="preserve" y="329.5"><tspan x="10.0" class="s1">│</tspan><tspan x="26.8">Evidence:</tspan></text>
+<text xml:space="preserve" y="347.5"><tspan x="10.0" class="s1">│</tspan></text>
+<text xml:space="preserve" y="365.5"><tspan x="10.0" class="s1">│</tspan><tspan x="26.8" class="s1">•</tspan><tspan x="43.6">New tests:</tspan><tspan x="136.0" class="s6">changes::tests::a_pending_cherry_pick_is_seen_in_either_ref_format</tspan><tspan x="690.4">;</tspan></text>
+<text xml:space="preserve" y="383.5"><tspan x="10.0" class="s1">│</tspan><tspan x="43.6" class="s6">tests/autocommit.rs::commit_refuses_during_a_cherry_pick_in_either_ref_format</tspan><tspan x="690.4">, a farm-branch</tspan></text>
+<text xml:space="preserve" y="401.5"><tspan x="10.0" class="s1">│</tspan><tspan x="43.6">run of</tspan><tspan x="102.4" class="s6">yaks commit</tspan><tspan x="203.2">during a conflicting cherry-pick. With the old</tspan><tspan x="598.0" class="s6">changes.rs</tspan><tspan x="690.4">it fails for</tspan></text>
+<text xml:space="preserve" y="419.5"><tspan x="10.0" class="s1">│</tspan><tspan x="43.6">reftable (&quot;git commit failed ... the farm changes are staged, not committed&quot;).</tspan></text>
+<text xml:space="preserve" y="437.5"><tspan x="10.0" class="s1">│</tspan><tspan x="26.8" class="s1">•</tspan><tspan x="43.6">Real run in a reftable scratch repo: the installed</tspan><tspan x="472.0" class="s6">973a47e1</tspan><tspan x="547.6">binary left the farm changes staged</tspan></text>
+<text xml:space="preserve" y="455.5"><tspan x="10.0" class="s1">│</tspan><tspan x="43.6">under git's error; the new build refuses with yaks' own message.</tspan></text>
+<text xml:space="preserve" y="473.5"><tspan x="10.0" class="s1">│</tspan><tspan x="26.8" class="s1">•</tspan><tspan x="43.6">Gate:</tspan><tspan x="94.0" class="s6">cargo test -p yaks</tspan><tspan x="253.6">1525 passed, 0 failed (with Joel's reftable default in</tspan><tspan x="715.6" class="s6">~/.gitconfig</tspan><tspan x="816.4">);</tspan></text>
+<text xml:space="preserve" y="491.5"><tspan x="10.0" class="s1">│</tspan><tspan x="43.6" class="s6">cargo fmt --check</tspan><tspan x="194.8">clean.</tspan></text>
+<text xml:space="preserve" y="509.5"><tspan x="10.0" class="s1">│</tspan></text>
+<text xml:space="preserve" y="527.5"><tspan x="10.0" class="s1">│</tspan><tspan x="26.8" class="s1">▸ herd-files · Nov 19, 2026 18:52 -05:00 · move · from shaving · to shorn · thread ksQQ7I2z8nJeT6</tspan></text>
+<text xml:space="preserve" y="545.5"><tspan x="10.0" class="s1">│</tspan><tspan x="26.8">moved: shaving -&gt; shorn</tspan></text>
+<text xml:space="preserve" y="563.5"><tspan x="10.0" class="s1">│</tspan></text>
+<text xml:space="preserve" y="581.5"><tspan x="10.0" class="s1">│</tspan><tspan x="26.8" class="s1">▸ herd-files · Nov 21, 2026 17:31 -05:00 · change · section fixed</tspan><tspan x="581.2" class="s5">───────────────────────────────</tspan></text>
+<text xml:space="preserve" y="599.5"><tspan x="10.0" class="s1">│</tspan><tspan x="26.8" class="s6">yaks commit</tspan><tspan x="127.6">and</tspan><tspan x="161.2" class="s6">yaks land</tspan><tspan x="245.2">see a pending merge or cherry-pick in a repository using the reftable</tspan></text>
+<text xml:space="preserve" y="617.5"><tspan x="10.0" class="s1">│</tspan><tspan x="26.8">ref format (</tspan><tspan x="127.6" class="s6">init.defaultRefFormat=reftable</tspan><tspan x="379.6">).</tspan></text>
+<text xml:space="preserve" y="635.5"><tspan x="10.0" class="s1">│</tspan></text>
+<text xml:space="preserve" y="653.5"><tspan x="10.0" class="s1">│</tspan><tspan x="26.8" class="s7">▸ scroll-1 · now</tspan><tspan x="169.6" class="s5">────────────────────────────────────────</tspan><tspan x="514.0" class="s1">editing · Ctrl-S save · Ctrl-C cancel</tspan><tspan x="833.2" class="s5">─</tspan></text>
+<text xml:space="preserve" y="671.5"><tspan x="10.0" class="s1">│</tspan><tspan x="26.8" class="s1">┃</tspan><tspan x="35.2">see</tspan><tspan x="68.8" class="s5">[</tspan><tspan x="77.2" class="s8">yaks-1588</tspan><tspan x="152.8" class="s5">](/yaks/yaks/15/yaks-1588.md)</tspan></text>
+<text xml:space="preserve" y="689.5"><tspan x="10.0" class="s1">│</tspan><tspan x="26.8" class="s1">┃</tspan></text>
+<text xml:space="preserve" y="707.5"><tspan x="10.0" class="s1">│</tspan></text>
+<text xml:space="preserve" y="725.5"><tspan x="10.0" class="s9">INSERT</tspan><tspan x="77.2" class="s5">Ctrl-S save · Ctrl-C / Esc Esc cancel</tspan></text>
+</g>
+</svg>

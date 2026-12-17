@@ -52,3 +52,5 @@ Start `Thu Dec 17 06:01:26 UTC 2026`.
 - checkout: `/Users/joel/src/yaks/.delta/worktrees/a4xyntdtjn83/yaks`
 
 ![editor-after-pick-before-fix](yaks-6f42/editor-after-pick-before-fix.svg)
+
+![editor-after-pick-after-fix](yaks-6f42/editor-after-pick-after-fix.svg)
