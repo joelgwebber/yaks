@@ -241,3 +241,16 @@ Every writer of prose (create, update, ask, answer, request, shorn, dok, session
 *herd-links · kind: landed · commit: 53ecd381e4e4726c392611216fd3791390863b99 · source: 4cffd026a63bc358a824d2a228e5901d8688b18a · branch: main*
 
 landed: [53ecd381](https://github.com/joelgwebber/yaks/commit/53ecd381e4e4726c392611216fd3791390863b99) yaks-87b1: lint on write: findings with exact fixes from every prose writer, --fix-links, list --lint
+
+#### 2026-12-17T05:31:22Z
+
+*herd-links*
+
+Landing check (yakherd `herd-links`), landed as `53ecd381` on top of `b1c99a05` and `f99a240c`. Combined tree: `cargo test -p yaks` exit 0, `cargo fmt --check` clean, the clippy git-boundary lint clean.
+
+Replayed the real `sightkick-38e9` landing note on a scratch clone of sightkick with its farm branch (normal discovery):
+
+- bare commits `20c0a79`, `ab63cc0`, `a09f7f6` → `[sha](commit:sha)`; `docs/capture-format.md` → `code:`; a bare `sightkick-38e9` → link; `--capture`, `--json`, `--checks` and `~/.local/bin/sightmap-int` → backticks; the `(1) … (2)` enumeration warned with no fix.
+- Other farms' ids (`potemkin-30c8`, `sightmap-a47b`) and commits stay quiet, as designed until [yaks-1588](/yaks/yaks/15/yaks-1588.md).
+
+Gaps, filed as a sibling: no way to apply the fixes to the text already stored; with `YAKS_DIR` set the code repo is not found, so commit and path findings are silent. A command's flags get backticked one by one (`signals check `--capture` FILE`): the skill rewrite ([yaks-2e9e](/yaks/yaks/2e/yaks-2e9e.md)) should say a whole command goes in backticks.
