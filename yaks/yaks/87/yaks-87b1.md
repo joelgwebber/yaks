@@ -193,3 +193,9 @@ Decision: a farm path's link label is the dok's title (`doks::load`), a yak's fi
 *lint-1*
 
 Decision: `session note` lints only what the writer wrote, before yaks adds its generated `## Saved` section: that section lists yak ids bare, and warning about text yaks wrote itself would be noise on every session note. Rejected: linting the assembled body; changing `render_saved` to emit links (another area).
+
+#### 2026-12-17T04:19:19Z
+
+*lint-1*
+
+Decision: `check` reports the count as an information line (`note: markdown lint: N findings in M yaks ...`, in `Report::notes`), not as a finding, so the exit code and `--json` array stay as they were. It counts yaks only (the doks are checked on write and by `list --lint` over doks). Rejected: a finding kind (it would turn every farm with old prose into exit 1, against "keep it advisory").
