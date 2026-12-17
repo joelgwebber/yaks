@@ -65,3 +65,27 @@ Decision: unpinned `code:dir/` lists the working tree (what a `code:` file link 
 Decision: `Container::Tree` in `entries` rather than a second lister in `links`. Rejected: a git-only branch in `links::peek` and a separate TUI lister (the files dok's whole point).
 
 ![code-dir-tree](yaks-93dd/code-dir-tree.svg "TUI after following [code:src/@ebb8db1](code:src/@ebb8db10f3): the pinned repo directory in the directory view, 'git/' unfolded, cursor on its first file (toque headless, rasterized with yaks render)")
+
+#### 2026-12-17T04:25:20Z
+
+*codedir-1*
+
+Milestone: tests, docs and TUI frame done; waiting on the recorded `yaks verify` run.
+
+Decision: `Place::CodeDir` and a trailing `/` on `Link::Code.path`, exactly as `Link::Farm` / `Place::FarmDir` do it. Rejected: a new `Link::CodeDir` variant (every match over `Link` would grow an arm that means the same as `Code`, and `dest`/`label`/`parse` round-trip for free with the slash).
+
+Decision: `locate::Space::resolve` is lexical for `code:dir/` (no disk look), unlike `FarmDir`; existence is each reader's message (`peek`, `url`, the TUI notification, `check`). Rejected: resolving to `Missing` when absent, since `resolve_star` and history would then lose the link's identity.
+
+Decision: `DirView` gets an origin (`Farm`, or `Code { rev }`) rather than a second view type; `link_to` is the one place that names a row, so history, stars, `Enter` and take-out all agree. Rejected: a parallel `CodeDirView`.
+
+Decision: `yaks check` (`code-gone`, `code-moved`) is where a missing `code:` directory is reported, because `doctor`'s broken-link pass has no code checkout and never checked `code:` files either. A file where the link says directory counts as gone. Rejected: teaching `doctor` about the code checkout (a new dependency of that pass, and not what it does for files).
+
+Decision: `url` for a farm directory now also gives `tree/` (the same `Page` switch), a side effect that fixes a blob URL for a directory. Rejected: keeping the special case code-only.
+
+Decision: `host_form` leaves a pinned `code:dir/@sha` as written (stored links stay yaks form) and `read_url` does not yet read a `tree/<sha>/dir` host URL back. Follow-up, not in scope here.
+
+Evidence:
+
+- `cargo test -p yaks` passed (58 test binaries ok), `cargo fmt --check`, clippy gate clean (six pre-existing dead-code warnings).
+- New tests: `tests/url.rs` (peek and url, unpinned, pinned, `--pin`, missing, malformed), `tests/check.rs` (code-gone, code-moved, file-as-directory), `src/links.rs` (parse, round trip, `upward_why`), `src/hosting.rs` (GitHub, GitLab, Gitea tree URLs), `src/entries.rs` (a commit's tree), `src/tui/dirview.rs` (following unpinned and pinned, history, take-out, a missing one).
+- Frame: attached `code-dir-tree.svg` (pinned `code:src/@ebb8db1`, `git/` unfolded), looked at as PNG.
