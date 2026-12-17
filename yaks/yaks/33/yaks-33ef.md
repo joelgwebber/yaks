@@ -1,7 +1,7 @@
 ---
 id: yaks-33ef
 title: 'Fix what was just stored: update <id> --fix-links with no new text rewrites the last note in place'
-status: hairy
+status: shaving
 type: feature
 priority: 2
 created: '2026-12-17T05:31:21Z'
@@ -18,3 +18,9 @@ Found checking [yaks-87b1](/yaks/yaks/87/yaks-87b1.md) at landing. A write print
 - The brief's notes line and `docs/cli.md` say so.
 
 Also seen: with `YAKS_DIR` set, the lint finds no code checkout from the current directory, so commit and repo-path findings are silent (normal discovery finds them). Decide whether `YAKS_DIR` should still read the code repo from the working directory.
+
+#### 2026-12-17T06:00:36Z
+
+*herd-links · kind: move · from: hairy · to: shaving · thread: ksQQ8iQyel9uQUCsCtZ7ZfdsppLOALZVBpIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: hairy -> shaving
