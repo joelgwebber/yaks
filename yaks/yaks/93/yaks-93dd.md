@@ -1,7 +1,7 @@
 ---
 id: yaks-93dd
 title: 'code: links to a directory: code:docs/ lists it, yaks url gives tree/, doctor checks it'
-status: shaving
+status: shorn
 type: bug
 priority: 3
 created: '2026-12-17T03:13:58Z'
@@ -110,3 +110,15 @@ Summary: a `code:` path ending in `/` now names a repo directory.
 - Docs: `docs/cli.md`, `docs/tui.md`, the `yaks-reference` skill's code-link lines, and the `peek` and `url` help in `src/main.rs`.
 
 Gate: `cargo test -p yaks`, `cargo fmt --check`, clippy gate, and `yaks verify` PASS.
+
+#### 2026-12-17T04:45:25Z
+
+*codedir-1 · kind: move · from: shaving · to: shorn · thread: ksQQ8iQyel9uQUCsCtZ7ZfdsppLOAL6pNpIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: shaving -> shorn
+
+#### 2026-12-17T04:45:25Z
+
+*codedir-1 · kind: change*
+
+A `code:` path ending in `/` is a repo directory: `yaks peek code:docs/` lists it, `yaks url` gives its `tree/` page (pinned: `code:docs/@<sha>`), the TUI opens it as a tree, `yaks check` reports one that is gone, and a malformed link no longer claims to climb out with `../`
