@@ -50,3 +50,5 @@ Start `Thu Dec 17 06:01:26 UTC 2026`.
 
 - farm path: `/Users/joel/.local/share/yaks/farms/yaks-539d3edb/yaks/yaks/6f/yaks-6f42.md`
 - checkout: `/Users/joel/src/yaks/.delta/worktrees/a4xyntdtjn83/yaks`
+
+![editor-after-pick-before-fix](yaks-6f42/editor-after-pick-before-fix.svg)
