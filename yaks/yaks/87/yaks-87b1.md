@@ -59,3 +59,9 @@ Scope: [section 1 of the plan](/doks/design/writing-links.md#1-lint-on-write).
 Out of scope: TUI, link grammar (`src/links.rs` read-only, reuse its parser), neighbour farms ([yaks-1588](/yaks/yaks/15/yaks-1588.md)), `code:` directory resolution ([yaks-93dd](/yaks/yaks/93/yaks-93dd.md), another worker: lint only needs `git ls-files` to say a directory exists), skills.
 
 Evidence: unit tests per kind (one that would false-positive: a hex word that is no commit, a path in backticks); the `sightkick-38e9` 2026-12-14T04:34 note and `fullstory-b154`'s note text replayed through `update --note` on a scratch farm with a code repo, output pasted; `--fix-links` result pasted. Gate `cargo test -p yaks`, `cargo fmt --check`. Judge: the yakherd at landing.
+
+#### 2026-12-17T03:39:04Z
+
+*lint-1*
+
+Started 2026-12-17T03:39:04Z. Farm file: /Users/joel/.local/share/yaks/farms/yaks-539d3edb/yaks/yaks/87/yaks-87b1.md. Checkout: /Users/joel/src/yaks/.delta/worktrees/7hf19pe5cct2/yaks.
