@@ -63,3 +63,5 @@ Milestone: core works in `./target/release/yaks` (not yet tested or documented).
 Decision: unpinned `code:dir/` lists the working tree (what a `code:` file link reads), pinned lists `git ls-tree`. Rejected: always `ls-tree HEAD` (a new local directory would not list until committed, inconsistent with files).
 
 Decision: `Container::Tree` in `entries` rather than a second lister in `links`. Rejected: a git-only branch in `links::peek` and a separate TUI lister (the files dok's whole point).
+
+![code-dir-tree](yaks-93dd/code-dir-tree.svg "TUI after following [code:src/@ebb8db1](code:src/@ebb8db10f3): the pinned repo directory in the directory view, 'git/' unfolded, cursor on its first file (toque headless, rasterized with yaks render)")
