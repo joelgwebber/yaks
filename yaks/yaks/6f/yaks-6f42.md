@@ -9,7 +9,7 @@ parent: yaks-50df
 tags:
 - tui
 - links
-verify: cargo test -p yaks
+verify: cargo fmt --check && cargo test -p yaks --bin yaks tui::tests::block_edit
 ---
 
 Found while checking [yaks-c636](/yaks/yaks/c6/yaks-c636.md) at landing; also in the installed 0.0.47, so not new.
