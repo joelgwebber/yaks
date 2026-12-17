@@ -73,3 +73,5 @@ Decision: `#` completes only right after `](<dest>`, with a farm path (`/…md`)
 Decision: a bare `/` completes only right after `](`; in prose it is a slash. Today's `/doks/…`, `/<herd>/doks/…`, `/sources/…`, `/sessions/…` keep working anywhere.
 
 Decision: F1 rows are one extra group at the end of the popup, not rows spliced into the "Change the text" group, so the popup keeps "Save and leave" visible in a 24-row terminal (an existing test pins that).
+
+![code](yaks-c636/code.svg "Picker after typing [the file](code:src/m and Tab: one row from git ls-files, seeded src/m")
