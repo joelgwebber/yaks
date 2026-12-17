@@ -42,3 +42,9 @@ Scope:
 Out of scope: lint kinds and neighbour farms (worker `neighbors-1` adds a neighbour-id finding in `src/markdown_lint.rs`/`src/lintfacts.rs` — touch those only for the `code()` fix, and keep it small), TUI, skills.
 
 Evidence: tests (latest note fixed in place, `--all-notes`, a dok, clean text writes nothing, notes' headers and metadata untouched); a scratch-farm run pasted. Gate `cargo test -p yaks`, fmt, clippy git lint. Judge: the yakherd.
+
+#### 2026-12-17T06:01:12Z
+
+*fixstored-1*
+
+Start 2026-12-17T06:01Z. Checkout `/Users/joel/src/yaks/.delta/worktrees/1ptv7nftar74/yaks`, farm path `/Users/joel/.local/share/yaks/farms/yaks-539d3edb/yaks/yaks/33/yaks-33ef.md`. Reading the lint hook first.
