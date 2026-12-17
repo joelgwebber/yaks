@@ -1,7 +1,7 @@
 ---
 id: yaks-6f42
 title: Comment editor scrolls out of view after a link pick (picker changes detail_scroll, return does not restore it)
-status: hairy
+status: shaving
 type: bug
 priority: 3
 created: '2026-12-17T05:17:31Z'
@@ -22,3 +22,9 @@ printf 'key M\ntype see yaks-1588\nkey Tab\nkey Enter\nquit\n' | yaks tui --head
 ```
 
 Frame 4 shows `overlay=block-edit` but no editor lines. Fix: returning from the picker restores the scroll it had (or scrolls the editor's cursor into view).
+
+#### 2026-12-17T06:00:38Z
+
+*herd-links · kind: move · from: hairy · to: shaving · thread: ksQQ8iQyel9uQUCsCtZ7ZfdsppLOALZVBpIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: hairy -> shaving
