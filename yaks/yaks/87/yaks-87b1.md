@@ -10,6 +10,7 @@ tags:
 - markdown
 - skills
 - cli
+verify: cargo test -p yaks
 ---
 
 A recent example from another farm, that I see far too often:
