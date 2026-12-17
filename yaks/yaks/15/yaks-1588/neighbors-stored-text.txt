@@ -1,0 +1,10 @@
+
+All four forms, pasted again with the block config:
+
+- [a yak](https://github.com/sightmap/sightmap/blob/yaks/sightmap/yaks/00/sightmap-0052.md)
+- [a farm file](https://github.com/sightmap/sightmap/blob/yaks/config.yaml)
+- [a code file](https://github.com/sightmap/sightmap/blob/HEAD/README.md)
+- [a code dir](https://github.com/sightmap/sightmap/tree/HEAD/docs)
+- [a commit](https://github.com/sightmap/sightmap/commit/ec7365b61e9fb7827a7e7fb4c3503acb4707546b)
+- [pinned](https://github.com/sightmap/sightmap/blob/ec7365b/README.md?plain=1#L1-L5)
+- [mine](/sc/yaks/c7/sc-c75a.md) and [nobody](nobody:/doks/x.md)

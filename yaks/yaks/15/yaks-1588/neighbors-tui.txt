@@ -1,0 +1,32 @@
+=== frame 5 · 110x30 · focus=detail · view=🦬 Hairy · cursor=0 · rows=1 · sel=sc-c75a · blocked=- · collapsed=0 · filter=(all) · overlay=none · detail_scroll=0 ===
+ 🦬 Hairy (1)   🪒 Shaving (0)   🐑 Shorn (0)   🧺 All (1)   📌 Pinned (0)   📖 Doks (0)   🛖 Sheds (1)
+
+◂  🦬 sc-c75a  task     p3  scratch yak
+│ Title:       scratch yak
+│ Status:      🦬 hairy
+│ Type:        task
+│ Priority:    p3
+│ Created:     8h ago
+│ Modified:    just now
+│ Tags:        -
+│
+│ ▸ neighbors-1 · 8h ago ────────────────────────────────────────────────────────────────────────────────────
+│ Forms: potemkin-30c8, a dok, a dir, a file, a commit, unknown, mine.
+│
+│ ▸ neighbors-1 · just now ──────────────────────────────────────────────────────────────────────────────────
+│ All four forms, pasted:
+│
+│ • a yak
+│ • a farm file
+│ • a code file
+│ • a code dir
+│ • a commit
+│ ── peek ───────────────────────────────────────────────────────────────────────────────────────────────────
+│
+│
+│
+│
+│
+│
+→ potemkin:code:README.md
+=== end ===
