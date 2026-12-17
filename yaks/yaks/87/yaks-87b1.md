@@ -175,3 +175,9 @@ Decision: `list --lint [<kind>]` is a `Rel::Lint` in the query tree, holding an 
 *lint-1*
 
 Decision: the matching is per word, not a regex over the text. The prose outside code, links, headings and HTML is split on whitespace, each word is trimmed of brackets, quotes and trailing punctuation (a trailing `...` kept, for a cut-off path), and it gets at most one finding, tried in the order flag or machine path, yak id, commit, farm path, repo path. Rejected: scanning the raw text with regexes per kind (a path inside a URL or a hash inside a path would match twice, and every kind would need its own exclusion of links and code).
+
+#### 2026-12-17T04:19:09Z
+
+*lint-1*
+
+Decision: bare repo paths need an exact `git ls-files` match and, to be a candidate at all, either a `/` or a file extension (so `Cargo.toml` and `src/` are found, a prose word like `docs` or `Makefile` is not); `:12` and `:12-40` after a file are kept in the link. Directories are written `code:dir/`, as the design says. Hashes must be lowercase 7 to 40 hex with a digit and a letter, and not touch `-`, `/`, `.`, `@` or `:` (so `abc1234.rs`, `v1.abc1234` and `@abc1234` are not hashes). Rejected: matching a path suffix (`main.rs` for `src/main.rs`: not an exact fact).
