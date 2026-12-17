@@ -1,0 +1,43 @@
+=== frame 4 · 100x40 · focus=detail · view=🧺 All · cursor=404 · rows=1168 · sel=yaks-0a0a · blocked=[yaks-124b,yaks-38ed,yaks-76dd,yaks-7fbd,yaks-d262,yaks-d619,yaks-ff3c] · collapsed=91 · filter=(all) · overlay=block-edit · detail_scroll=21 ===
+ 📖 Doks (177)   📌 Pinned (8)   ⏰ Due (4)   📥 Inbox (7)   🦬 Hairy (128)   🪒 Shaving (8)   🛖 Sh
+
+◂  🐑 yaks-0a0a  bug      p2  MERGE_HEAD/CHERRY_PICK_HEAD checked as files: wrong on reftable repos
+│
+│ Repro: git init (with reftable default), make a conflicting cherry-pick: git rev-parse --verify
+│ CHERRY_PICK_HEAD succeeds, ls .git/CHERRY_PICK_HEAD fails.
+│
+│ ▸ herd-files · Nov 19, 2026 18:42 -05:00 · move · from hairy · to shaving · thread ksQQ7I2z8nJeT6
+│ moved: hairy -> shaving
+│
+│ ▸ herd-files · Nov 19, 2026 18:52 -05:00 ────────────────────────────────────────────────────────
+│ Done (herd-files).
+│
+│ • changes::pending_operation: on a farm branch it still checks the file under the git dir (no git
+│   process per write; the spawn budget in tests/autocommit.rs holds) unless the repository uses
+│   reftable (uses_reftable: reftable/ in the common dir, following a linked worktree's commondir),
+│   where it asks git rev-parse --verify, as for any other farm.
+│ • Tests no longer assume the files format: land.rs (has_ref), tests/land_continue.rs (picking),
+│   commit.rs (asks pending_operation). tests/common::git_init pins init.defaultRefFormat=files,
+│   since the spawn budgets count a files-format repository.
+│
+│ Evidence:
+│
+│ • New tests: changes::tests::a_pending_cherry_pick_is_seen_in_either_ref_format;
+│   tests/autocommit.rs::commit_refuses_during_a_cherry_pick_in_either_ref_format, a farm-branch
+│   run of yaks commit during a conflicting cherry-pick. With the old changes.rs it fails for
+│   reftable ("git commit failed ... the farm changes are staged, not committed").
+│ • Real run in a reftable scratch repo: the installed 973a47e1 binary left the farm changes staged
+│   under git's error; the new build refuses with yaks' own message.
+│ • Gate: cargo test -p yaks 1525 passed, 0 failed (with Joel's reftable default in ~/.gitconfig);
+│   cargo fmt --check clean.
+│
+│ ▸ herd-files · Nov 19, 2026 18:52 -05:00 · move · from shaving · to shorn · thread ksQQ7I2z8nJeT6
+│ moved: shaving -> shorn
+│
+│ ▸ herd-files · Nov 21, 2026 17:31 -05:00 · change · section fixed ───────────────────────────────
+│ yaks commit and yaks land see a pending merge or cherry-pick in a repository using the reftable
+│ ref format (init.defaultRefFormat=reftable).
+│
+INSERT  Ctrl-S save · Ctrl-C / Esc Esc cancel
+=== end ===
+=== wrote target/ev/before.svg ===
