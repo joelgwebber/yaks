@@ -83,3 +83,5 @@ Decision: F1 rows are one extra group at the end of the popup, not rows spliced 
 [code](yaks-c636/code.txt "Text frame of the code: picker (toque)")
 
 [commit](yaks-c636/commit.txt "Text frame of the commit: picker (toque)")
+
+![code](yaks-c636/code.svg "Picker after [the file](code:src/m and Tab: one row from git ls-files")
