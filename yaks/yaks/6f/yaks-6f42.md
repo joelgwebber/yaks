@@ -62,3 +62,13 @@ Start `Thu Dec 17 06:01:26 UTC 2026`.
 [editor-after-pick-before-fix](yaks-6f42/editor-after-pick-before-fix.txt)
 
 [editor-after-pick-after-fix](yaks-6f42/editor-after-pick-after-fix.txt)
+
+#### 2026-12-17T06:10:47Z
+
+*scroll-1*
+
+Decision: the yak had no `verify:` command, so I set one on it: `cargo fmt --check && cargo test -p yaks --bin yaks tui::tests::block_edit`, the editor tests including the new regression test. The full gate (`cargo test -p yaks`) runs separately, so the recorded PASS does not wait 15 minutes.
+
+Decision: the fix lives in `handle_key` (`src/tui/handlers.rs`): after any key, while the in-place editor is open, `show_block_editor` keeps all of it on screen. It does not hand-patch the pick path (`finish_insert`) and the cancel path in `handle_overlay_key` separately; both return the editor the same way, and a third way back would need no new code.
+
+Cause: while the picker is open the overlay is not `BlockEdit`, so the detail pane lays the block out without the editor's rows and clamps `detail_scroll` to the shorter content (30 → 21 in the headless repro). The editor came back after that, and only the editor's own keys called `show_block_editor`.
