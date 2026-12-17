@@ -7335,6 +7335,43 @@ mod block_edit {
         );
     }
 
+    /// yaks-6f42: the link picker takes the editor's rows out of the detail
+    /// pane while it is open (the scroll is clamped to what is left), so a pick
+    /// or a cancel must scroll the editor back into view.
+    #[test]
+    fn returning_from_the_link_picker_shows_the_editor_again() {
+        let mut t = task("t0", "solo", Status::Hairy, 3, None);
+        let long: Vec<String> = (0..60).map(|i| format!("- item {i}")).collect();
+        t.body = format!("Intro.\n\n{}", long.join("\n"));
+        for pick in [true, false] {
+            let (_d, farm) = temp_farm(&[t.clone()]);
+            let mut app = App::with_farm(farm).unwrap();
+            app.detail_page = 27;
+            enter_key(&mut app);
+            let _ = draw(&app, 90, 30);
+            handle_key(&mut app, key('M'));
+            typ(&mut app, "see yak-t0");
+            tab(&mut app);
+            assert!(matches!(app.overlay, Overlay::Fuzzy(_)), "picker open");
+            let _ = draw(&app, 90, 30);
+            if pick {
+                handle_key(&mut app, KeyEvent::new(KeyCode::Enter, KeyModifiers::NONE));
+            } else {
+                ctrl(&mut app, 'c');
+            }
+            assert!(app.block_edit().is_some(), "back in the editor");
+            let frame = draw(&app, 90, 30);
+            assert!(
+                frame.contains("see "),
+                "pick={pick}: the editor is on screen\n{frame}"
+            );
+            assert!(
+                frame.contains("now ─"),
+                "pick={pick}: its header too\n{frame}"
+            );
+        }
+    }
+
     #[test]
     fn typing_grows_the_editor_and_keeps_it_on_screen() {
         let (_d, mut app) = app_with_comments();

@@ -3622,6 +3622,12 @@ pub(crate) fn handle_key(app: &mut App, k: KeyEvent) {
     if was_editing && app.block_edit().is_none() {
         app.settle_detail_scroll();
     }
+    // Still editing in place: whatever the key did (a link pick or its cancel
+    // hands the editor back after its rows were gone from the pane, yaks-6f42),
+    // all of the editor is on screen.
+    if app.block_edit().is_some() {
+        app.show_block_editor();
+    }
     // A no-wrap block's sideways scroll lives only while the cursor is on it.
     app.drop_stale_hscroll();
 }
