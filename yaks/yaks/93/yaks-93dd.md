@@ -95,3 +95,18 @@ Evidence:
 *codedir-1 · kind: verify · result: pass*
 
 verify: `cargo test -p yaks` -> PASS (exit 0)
+
+#### 2026-12-17T04:45:23Z
+
+*codedir-1*
+
+Summary: a `code:` path ending in `/` now names a repo directory.
+
+- `yaks peek code:docs/` lists it (working tree; pinned `code:docs/@<sha>` lists the commit's tree through `git ls-tree`).
+- `yaks url code:docs/` gives `tree/<branch>/docs` (GitLab `-/tree/`, Gitea the `src/` page); pinned or `--pin` gives `tree/<sha>/docs`.
+- The TUI follows it into the existing directory view; history, stars and take-out name it by its `code:` link.
+- `yaks check` reports a missing directory as `code-gone` (and drift as `code-moved`).
+- Whatever still errors now says why (`upward_why`: only a `..` segment "climbs out").
+- Docs: `docs/cli.md`, `docs/tui.md`, the `yaks-reference` skill's code-link lines, and the `peek` and `url` help in `src/main.rs`.
+
+Gate: `cargo test -p yaks`, `cargo fmt --check`, clippy gate, and `yaks verify` PASS.
