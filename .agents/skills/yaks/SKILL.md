@@ -99,14 +99,13 @@ Bodies are GitHub-flavoured CommonMark. The TUI renders each note as its own doc
 
 - **A blank line between every block.** A single newline is only a space: lines with no blank line between them join into one paragraph. Separate each paragraph, list, heading, code fence and table from its neighbours by a blank line. Don't hard-wrap prose.
 - **Short blocks.** A paragraph makes one point in a few sentences. Parallel facts (results, files, per-case numbers, next steps, options) are a list, one item each, never enumerated inline (`(1) ... (2) ...`, or `X (option D), or Y (option A)` strung across clauses). A long body with distinct parts gets `##` headings.
-- Fence commands, code and pasted output, with a language (```` ```sh ````). Put ids, paths, flags and symbols in backticks.
-- A yak you refer to is a link, `[yak-0af1](yak-0af1)`: a bare id is plain text (see Links below).
+- A command, code or output on lines of its own goes in a fence with a language (```` ```sh ````). Inside a sentence, what a reader would type (a command, a flag, a symbol, a path on one machine) goes in backticks; what yaks can find (a yak, a commit, a repo or farm path) is a link (see Links below), never backticks.
 - Also rendered: tables, task lists (`- [ ]`), footnotes, strikethrough and alerts (`> [!NOTE]`, `TIP`, `IMPORTANT`, `WARNING`, `CAUTION`). HTML comments (`<!-- ... -->`) are hidden, as on GitHub. Not rendered: other inline HTML (shows as literal text), math, emoji shortcodes; mermaid shows as a code block.
 - Keep a `Decision:` note (the choice and the alternatives rejected) separate from progress notes.
 
 **Metadata.** A note can carry `key: value` fields (`yaks update <id> --note "..." --meta kind=checkpoint --meta branch=<branch>`; `--meta` needs a note). The commands stamp their own (`kind: move`, `ask`, `answer`, `request`, `pickup`, `verify`, `change`, `landed`); reserved keys are `kind`, `for`, `commit`, `branch`, `remote`, `thread`. Never write the note format by hand. The details (`--commit`, a dok's note log, the file shape) are in the `yaks-reference` skill.
 
-Not this (one run-on paragraph, because single newlines join):
+Not this (one run-on paragraph, because single newlines join, with a bare commit and a bare id nobody can follow):
 
 ```text
 G1 landed (d84aa65). Splits families into tokens; fullstory joins 161.
@@ -117,22 +116,38 @@ Next: G3's question, so it belongs with yak-7af5.
 This:
 
 ```markdown
-G1 landed (d84aa65): families are now split into their tokens.
+G1 landed ([d84aa65](commit:d84aa65)): families are now split into their tokens.
 
 - fullstory: 161 joins
 - no fixture yet: the hand-built one didn't reproduce the chain
 
-Next: G3's question, which belongs with yak-7af5.
+Next: G3's question, which belongs with [yak-7af5](yak-7af5).
 ```
 
-**Links.**
+**Links.** One rule: anything yaks can find is a link, never a bare id, hash or path; anything a reader would type is in backticks. Write the short form below: when yaks saves your text it stores the form GitHub and other hosts follow, and when something moves (`mv`, `rename-herd`, `promote`, `rename-attachment`) it rewrites every link to it. Plain text is neither followed nor rewritten.
 
-- Another yak: its **full id** (`yak-0af1`, never the bare `0af1`). Write it as a link, `[x](yak-0af1)`: yaks stores it as the path GitHub can follow, `/<herd>/yaks/0a/yak-0af1.md` (`0a`, a shard: the id's first two digits), whenever it saves your text (`create`, `update`, `dok new`/`set`, `session note`). A bare `yak-0af1` in prose is plain text, in the TUI as on GitHub: nothing links it for you. The TUI follows the link and `yaks refs <id> [--incoming]` lists the references, in either form (`--incoming` includes the doks and session notes that link it). Moving or renaming anything (`yaks rename`, `rename-herd`, `mv`, `promote`, `rename-attachment`) rewrites every link to it across the farm, frontmatter included: never fix links by hand after one.
-- One note of a yak: `[the answer](yak-0af1#2026-11-04T22:13:03Z)`, the note's timestamp as the anchor (`-1`, `-2` for later notes of the same second). `yaks update --note` prints the new note's link: copy it rather than building one. On a schema-9 farm it is a path a markdown host follows (`/<herd>/yaks/<s1>/<id>.md#2026-11-04t221303z`, the heading's slug); either form resolves in yaks.
-- Repo code: `code:` and a path from the repo root, with GitHub's line fragment: `[fn parse](code:src/foo.rs#L12-L40)`; `@<sha>` before the fragment pins it to a commit (`code:src/foo.rs@3f2a9c1#L12`). The editor shorthand `code:src/foo.rs:12-40` reads the same. Link the lines that matter: a range opens narrowed to them in the TUI and `peek` prints just them. The older `../src/foo.rs` and `../blob/<sha>/src/foo.rs` still work in yaks.
-- A dok: from the farm root, `[link grammar](/doks/design/link-grammar.md#heading)`; a relative link only goes down (`notes/detail.md`), never `../`. `@<sha>` pins a dok too; on a farm with a GitHub, GitLab or Gitea remote (not a private one) yaks stores a pinned farm link as the host's URL at that commit (`blob/<sha>/...`, `raw/<sha>/...` for an image, so an `<img>` loads), because a host reads `@<sha>` as part of the file name. yaks reads those URLs back as the pinned link, and an old `@<sha>` stays valid. Write whichever you like.
-- `yaks peek <link>` prints just what a link names (the lines, the section, or a dok's frontmatter and first paragraph): read that rather than a whole file. `yaks doctor` reports links that lead nowhere (a `/sources/YYYY/MM/<id>` link is that source's file, `sources/YYYY/MM/<id>.md`; `sources/` and `sessions/` sit beside `doks/`, so `/doks/sources/...` is wrong).
-- Commits, directories, `yaks url`, attachments (`yaks attach` writes the link; attach images and long output rather than pasting them), archives, image captions and sizes: the `yaks-reference` skill.
+| You mention | Write |
+|---|---|
+| a yak (its full id, never `0af1`) | `[yak-0af1](yak-0af1)` |
+| one note of a yak | `[the answer](yak-0af1#2026-11-04T22:13:03Z)`: `yaks update --note` prints the new note's link, `yaks show --json` lists older ones |
+| a dok or session note, or a heading in one | `[title](/doks/design/x.md#heading)`: from the farm root, with the leading `/`, never `../`; the anchor is the heading's GitHub slug |
+| a source | `[title](/sources/2026/12/2026-12-14-e5ba82d3)`: the date and hash are enough |
+| a file of the code repo, or lines of it | `[docs/cli.md](code:docs/cli.md)`, `[fn parse](code:src/foo.rs#L12-L40)`; pinned `code:src/foo.rs@3f2a9c1#L12` |
+| a directory of the code repo | `[docs/](code:docs/)` |
+| a commit of the code repo | `[3f2a9c1](commit:3f2a9c1)` |
+| a yak, dok, file or commit of a neighbour farm | `[potemkin-30c8](potemkin-30c8)` (its herd marks it as the neighbour's), `potemkin:/doks/x.md`, `potemkin:code:path`, `potemkin:commit:sha`; the neighbour must be named in `config.yaml`'s `neighbors:` (the `yaks-reference` skill) |
+| an attachment | `yaks attach` writes the link |
+| a command, flag, symbol or path on one machine | backticks, a whole command in one span: `` `signals check --capture FILE` `` |
+
+In a chat with the human (not in the farm), link a yak by its absolute file path, `yaks path <id>`, so they can open it in one click.
+
+**yaks checks what you wrote.** Every command that stores text prints `warning: <id> <line>:<col>: ...` on stderr for each reference left bare (a yak id, a commit hash, a repo or farm path, a flag or `~/` path outside backticks), with the exact fix on the next line, and for an inline enumeration or run-on lines. Act on them before you move on:
+
+- `yaks update <id> --fix-links` applies the fixes in place to the yak's latest note; `--all-notes` to its description and every note. Next time, put `--fix-links` on the writing command, which applies them before storing.
+- An enumeration or run-on has no fix: open the file (`yaks path <id>`) and rewrite that note's text as a list or paragraphs, leaving its `####` heading and the italic line under it alone. `yaks list --lint` finds yaks that still have findings.
+
+- `yaks peek <link>` prints just what a link names (the lines, the section, a directory's listing, or a dok's frontmatter and first paragraph): read that rather than a whole file. `yaks doctor` reports farm links that lead nowhere.
+- Directories, `yaks url`, attachments and archives, image captions and sizes, and linking a yak from your chat with the human: the `yaks-reference` skill.
 
 **Writing it.** Any note with a newline, a backtick or a `$` goes on stdin: `yaks update <id> --note - <<'EOF'` … `EOF` (quoted `'EOF'` keeps backticks and `$` literal). Never inside `$( )` or a double-quoted argument, where backticks run as commands. `--note-file` / `--description-file` read a file; the same `-` works for `create --description`, `ask --note` and `answer --note`.
 

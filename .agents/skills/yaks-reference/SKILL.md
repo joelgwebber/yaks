@@ -84,10 +84,15 @@ A note can carry `key: value` fields, which the TUI shows in its header and `yak
 
 ## Links in full
 
-The `yaks` skill's "Links" has the four forms you use most (a yak, one note of a yak, repo code, a dok) and `yaks peek`. The rest:
+The `yaks` skill's "Links" has the table of forms to write and the lint that checks them. The details:
 
+- Yak links: `yaks refs <id> [--incoming]` lists the references in either form (`--incoming` includes the doks and session notes that link it). A yak link is stored as `/<herd>/yaks/<s1>/<id>.md` (`<s1>`: the id's first two digits). Never fix links by hand after a move: the move rewrote them, frontmatter included.
+- Note anchors: the note's timestamp (`-1`, `-2` for later notes of the same second); stored as the heading's slug (`#2026-11-04t221303z`), and either form resolves.
+- Code links: the editor shorthand `code:src/foo.rs:12-40` reads like `#L12-L40`; a range opens narrowed in the TUI and `peek` prints just it. The older `../src/foo.rs` and `../blob/<sha>/src/foo.rs` still work.
+- Pins: `@<sha>` pins a dok or code link. On a farm with a GitHub, GitLab or Gitea remote (not a private one) yaks stores a pinned link as the host's URL at that commit (`blob/<sha>/...`, `raw/<sha>/...` for an image) and reads it back as the pin.
+- Farm paths: a `/sources/YYYY/MM/<id>` link is that source's file; `sources/` and `sessions/` sit beside `doks/`, so `/doks/sources/...` is wrong.
 - A code commit: `commit:<sha>`, or paste the host's commit URL (`https://github.com/o/r/commit/<sha>`), which yaks reads as the same commit; a pinned host file URL reads as a pinned `code:` link. `yaks peek commit:<sha>` shows the commit. A bare hash in prose is not a link.
-- Another farm (a neighbour listed under `neighbors:` in `config.yaml`, each a `url`): `[x](potemkin-30c8)` for a yak of its herd, `potemkin:/doks/x.md`, `potemkin:code:src/a.rs@<sha>:12`, `potemkin:commit:<sha>`; stored as its host URL with your text kept, and read back by shape. `yaks url` takes the short forms; `peek` names it and does not read it. Relations stay farm-local.
+- Another farm (a neighbour listed under `neighbors:` in `config.yaml`, each a `url`): `[x](potemkin-30c8)` for a yak of its herd, `potemkin:/doks/x.md`, `potemkin:code:src/a.rs@<sha>:12`, `potemkin:commit:<sha>`; stored as its host URL with your text kept, and read back by shape. `yaks url` takes the short forms; `peek` names it and does not read it. Relations stay farm-local. Add a neighbour with a `neighbors:` entry in `config.yaml`: `neighbors: {potemkin: {url: https://github.com/fullstorydev/potemkin}}` (optional `herds:`, default the name; `branch:`, default `yaks`); `yaks doctor` checks it.
 - A code directory: `code:docs/` (a trailing `/`, pinned `code:docs/@<sha>`); `yaks peek` lists it, `yaks url` gives its `tree/` page.
 - A directory: end the path in `/`: a dok's sibling directory (`[sketches](/doks/topics/x/)`), an attached directory (`<id>/proj/`), all of a yak's attachments (`<id>/`). The TUI opens it as a tree; `yaks peek` lists it.
 - `yaks url <link|id|path> [--pin]` prints the GitHub, GitLab or Gitea/Forgejo URL of a yak, dok, attachment or `code:` file or directory (for a PR, a message, a reader without yaks): the branch, or with `--pin` the commit. Stderr says when the remote does not have it yet. A custom git domain needs `git config yaks.host github|gitlab|gitea`.
