@@ -36,3 +36,9 @@ Cold read by a scout (only the two files, ten scenarios from the sightkick note)
 - what `3:8` means, and that `--fix-links` in place covers only the latest note.
 
 Still open for landing: the neighbour-config example in `yaks-reference` once `neighbors-1` fixes the syntax, and `--all-notes` if `fixstored-1` names it differently.
+
+#### 2026-12-19T17:54:43Z
+
+*herd-links*
+
+Landed as `931b2cec` with the batch-2 gate green (full suite, fmt, clippy git lint). The table names the forms [yaks-33ef](/yaks/yaks/33/yaks-33ef.md) and [yaks-1588](/yaks/yaks/15/yaks-1588.md) built, including `--all-notes` and the `neighbors:` example in `yaks-reference`.
