@@ -1,7 +1,7 @@
 ---
 id: yaks-2e9e
 title: 'Skills: one link table and ''take the fix the warning prints'', in place of the Links bullets'
-status: shaving
+status: shorn
 type: task
 priority: 3
 created: '2026-12-17T03:14:08Z'
@@ -42,3 +42,15 @@ Still open for landing: the neighbour-config example in `yaks-reference` once `n
 *herd-links*
 
 Landed as `931b2cec` with the batch-2 gate green (full suite, fmt, clippy git lint). The table names the forms [yaks-33ef](/yaks/yaks/33/yaks-33ef.md) and [yaks-1588](/yaks/yaks/15/yaks-1588.md) built, including `--all-notes` and the `neighbors:` example in `yaks-reference`.
+
+#### 2026-12-19T17:54:45Z
+
+*herd-links · kind: move · from: shaving · to: shorn · thread: ksQQ8iQyel9uQUCsCtZ7ZfdsppLOALZVBpIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: shaving -> shorn
+
+#### 2026-12-19T17:54:45Z
+
+*herd-links · kind: change*
+
+The yaks skill's link guidance is one table of what to write for each thing you mention, plus how to act on the lint's warnings
