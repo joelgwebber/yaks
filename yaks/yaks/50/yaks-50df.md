@@ -54,3 +54,16 @@ Batch 2 (base `53ecd381`, all on `claude-sonnet-5-5`):
 | `scroll-1` | [yaks-6f42](/yaks/yaks/6f/yaks-6f42.md) | editor stays in view after a pick |
 
 The yakherd takes [yaks-2e9e](/yaks/yaks/2e/yaks-2e9e.md) (skills) itself, landing it after `fixstored-1` and `neighbors-1`.
+
+#### 2026-12-19T17:54:46Z
+
+*herd-links*
+
+Batch 2 landed in the yakherd's clone, gate green on the combined tree (`931b2cec`), not yet pushed:
+
+- [yaks-6f42](/yaks/yaks/6f/yaks-6f42.md) `1c8417e5`
+- [yaks-33ef](/yaks/yaks/33/yaks-33ef.md) `2aaf6bf0`
+- [yaks-1588](/yaks/yaks/15/yaks-1588.md) `d083af35` (left shaving for [yaks-38ed](/yaks/yaks/38/yaks-38ed.md))
+- [yaks-2e9e](/yaks/yaks/2e/yaks-2e9e.md) `931b2cec` (yakherd)
+
+Left in the family: [yaks-38ed](/yaks/yaks/38/yaks-38ed.md) (waits on [yaks-9cbd](/yaks/yaks/9c/yaks-9cbd.md)), [yaks-66af](/yaks/yaks/66/yaks-66af.md).
