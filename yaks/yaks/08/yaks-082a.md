@@ -87,3 +87,9 @@ Decision: a path that is itself a file wins over `<path>.md`; a trailing `/` is 
 - Rejected: refusing a trailing `/` (the shell completes directories with one, and the attachment directory is what a user sees beside the dok).
 - Absolute paths follow the same rule, whether or not the attachment directory exists.
 - A yak's attachment directory with no `.md` beside it (`yaks/yaks/1a/yaks-1a2b/` alone) is still refused.
+
+#### 2026-12-21T18:20:56Z
+
+*addrpath-1 · kind: verify · result: pass*
+
+verify: `cargo test -p yaks` -> PASS (exit 0)
