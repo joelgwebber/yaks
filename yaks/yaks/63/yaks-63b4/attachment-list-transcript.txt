@@ -1,0 +1,86 @@
+# scratch farm yak yak-89d6 (dir hoa/ with a.pdf, Board/b.pdf, Gov/c.pdf, Gov/.dot); paths shown as <farm>
+
+## OLD (installed) yaks attachment list yak-89d6
+no attachments on yak-89d6
+exit 1
+
+## NEW yaks attachment list yak-89d6
+<farm>/yak/yaks/89/yak-89d6/hoa/
+exit 0
+
+## NEW yaks attachment list yak-89d6 -r
+<farm>/yak/yaks/89/yak-89d6/hoa/Board/b.pdf
+<farm>/yak/yaks/89/yak-89d6/hoa/Gov/.dot
+<farm>/yak/yaks/89/yak-89d6/hoa/Gov/c.pdf
+<farm>/yak/yaks/89/yak-89d6/hoa/a.pdf
+exit 0
+
+## NEW yaks attachment list yak-89d6 --json
+[
+  {
+    "kind": "attachment",
+    "path": "yak/yaks/89/yak-89d6/hoa/",
+    "name": "hoa/",
+    "owner": "yak-89d6",
+    "file": "<farm>/yak/yaks/89/yak-89d6/hoa"
+  }
+]
+exit 0
+
+## NEW yaks attachment list yak-89d6 hoa/
+<farm>/yak/yaks/89/yak-89d6/hoa/
+exit 0
+
+## NEW yaks attachment list yak-89d6 hoa/ -r
+<farm>/yak/yaks/89/yak-89d6/hoa/Board/b.pdf
+<farm>/yak/yaks/89/yak-89d6/hoa/Gov/.dot
+<farm>/yak/yaks/89/yak-89d6/hoa/Gov/c.pdf
+<farm>/yak/yaks/89/yak-89d6/hoa/a.pdf
+exit 0
+
+## NEW yaks attachment list yak-89d6 hoa/Board
+<farm>/yak/yaks/89/yak-89d6/hoa/Board/
+exit 0
+
+## NEW yaks attachment list yak-89d6 -r --json
+[
+  {
+    "kind": "attachment",
+    "path": "yak/yaks/89/yak-89d6/hoa/Board/b.pdf",
+    "name": "hoa/Board/b.pdf",
+    "owner": "yak-89d6",
+    "file": "<farm>/yak/yaks/89/yak-89d6/hoa/Board/b.pdf"
+  },
+  {
+    "kind": "attachment",
+    "path": "yak/yaks/89/yak-89d6/hoa/Gov/.dot",
+    "name": "hoa/Gov/.dot",
+    "owner": "yak-89d6",
+    "file": "<farm>/yak/yaks/89/yak-89d6/hoa/Gov/.dot"
+  },
+  {
+    "kind": "attachment",
+    "path": "yak/yaks/89/yak-89d6/hoa/Gov/c.pdf",
+    "name": "hoa/Gov/c.pdf",
+    "owner": "yak-89d6",
+    "file": "<farm>/yak/yaks/89/yak-89d6/hoa/Gov/c.pdf"
+  },
+  {
+    "kind": "attachment",
+    "path": "yak/yaks/89/yak-89d6/hoa/a.pdf",
+    "name": "hoa/a.pdf",
+    "owner": "yak-89d6",
+    "file": "<farm>/yak/yaks/89/yak-89d6/hoa/a.pdf"
+  }
+]
+exit 0
+
+## NEW yaks attachment list yak-89d6 nope/
+no attachment nope/ on yak-89d6
+exit 1
+
+## NEW, hearth-webber (read-only)
+/Users/joel/src/hearth-webber/family/doks/properties/400-summerhour/hoa/
+exit 0
+-r count:       19
+find -type f count:       19
