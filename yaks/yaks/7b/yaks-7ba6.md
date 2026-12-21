@@ -25,4 +25,4 @@ Foo: (1) bar, (2) baz, (3) toto
 
 *Joel Webber*
 
-[AGENTS.md](code:AGENTS.md)
+[.agents/](code:.agents/skills/land/SKILL.md)
