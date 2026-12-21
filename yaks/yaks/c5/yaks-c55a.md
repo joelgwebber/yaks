@@ -1,7 +1,7 @@
 ---
 id: yaks-c55a
 title: 'Attachments: the CLI and the TUI agree on what a document''s attachments are and what names a document'
-status: hairy
+status: shaving
 type: task
 priority: 2
 created: '2026-12-21T18:09:38Z'
@@ -25,3 +25,9 @@ Two children, one per divergence:
 
 - the listing: one lister for attachments, shared by the CLI and the TUI;
 - the naming: a document's path without `.md` names it, as a yak's id and a source's bare id already do.
+
+#### 2026-12-21T18:10:03Z
+
+*attach-lead · kind: move · from: hairy · to: shaving · child: yaks-63b4 · thread: ksQQUB5pNEcdRJOwtKtBV6z12ZLOAMMhRpIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: hairy -> shaving

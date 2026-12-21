@@ -1,7 +1,7 @@
 ---
 id: yaks-63b4
 title: 'attachment list goes through the farm''s one lister: directories are listed, --recursive lists their files, the CLI and TUI agree'
-status: hairy
+status: shaving
 type: bug
 priority: 2
 created: '2026-12-21T18:09:39Z'
@@ -31,3 +31,9 @@ The TUI lists the same directory through [`crate::entries`](code:src/entries.rs#
 - A test: a dok whose only attachment is a nested directory lists `dir/`, and `-r` lists its files; the count equals `dirview::count_files` on the same directory.
 - A transcript on a scratch farm (attach it): `attachment list` with and without `-r`, `--json`, the `FILE` form on a directory.
 - Docs and help: the `attachment list` clap help in `src/main.rs`, `docs/cli.md`, and the `yaks` skill's command-map line if it changes.
+
+#### 2026-12-21T18:10:03Z
+
+*attach-lead · kind: move · from: hairy · to: shaving · thread: ksQQUB5pNEcdRJOwtKtBV6z12ZLOAMMhRpIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: hairy -> shaving
