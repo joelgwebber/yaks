@@ -28,3 +28,20 @@ Fix: copy to the file's base name (the source's title is the base name too), rem
 *attach-lead · kind: move · from: hairy · to: shaving · thread: ksQQUB5pNEcdRJOwtKtBV6z12ZLOAMMhRpIBxBCA0aLJyrhJPreUvVwLftHG*
 
 moved: hairy -> shaving
+
+#### 2026-12-21T20:07:45Z
+
+*attach-lead*
+
+Fixed in the commit above (not pushed yet).
+
+- `promote_of` and `promote_doc_attachment` copy to the file's base name (`farm::promote_copy`), so a nested name no longer fails with `No such file or directory`; the source's title is the base name.
+- `attachments::prune_emptied_dirs` removes every directory the move empties, up to the attachment directory (replacing two `read_dir` checks; `READ_DIRS` for `farm.rs` lowered 4 -> 2).
+- `attachments::attachment_name_arg`: `list`'s FILE, `rename`'s old name and `promote`'s file accept the absolute path `attachment list` prints.
+- Promoting an attached directory says so and names `attachment list <owner> <dir>/ -r`.
+
+Evidence:
+
+- New test `a_nested_attachment_promotes_by_name_or_by_its_listed_path` in `tests/attachment_list.rs`; full `cargo test -p yaks` green, `cargo fmt --check` and the clippy lint clean.
+- On a fresh clone of hearth-webber, 0.0.48 fails (`Error: No such file or directory (os error 2)`); this build promotes `hoa/Governing/AOI.pdf` by name and a Board minutes PDF by its absolute path, and refuses `hoa/Board` with the directory message.
+- Docs: the `promote` FILE help in `src/main.rs`, `docs/cli.md`'s attachment section.
