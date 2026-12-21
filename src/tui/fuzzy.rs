@@ -289,7 +289,12 @@ pub(crate) fn goto_files(app: &App) -> Vec<PickFile> {
             });
             let files = address
                 .as_ref()
-                .map(|a| crate::attachments::attachments_of(root, a))
+                .map(|a| {
+                    // Directories are its own rows below.
+                    let mut v = crate::attachments::attachments_of(root, a);
+                    v.retain(|f| !f.is_dir);
+                    v
+                })
                 .unwrap_or_default();
             let open = format!("/{stem}");
             owned_files(

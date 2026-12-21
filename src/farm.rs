@@ -20,7 +20,9 @@ use crate::refs;
 use crate::rollup;
 use crate::store;
 
-pub use crate::attachments::{FoundAttachment, attachments_of, locate_attachment_of};
+pub use crate::attachments::{
+    FoundAttachment, attachment_files_of, attachments_of, find_attachment_of, locate_attachment_of,
+};
 pub use crate::store::{DepOutcome, MoveOutcome, Reparent};
 
 const NON_DEAD: [Status; 3] = [Status::Hairy, Status::Shaving, Status::Shorn];

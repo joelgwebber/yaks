@@ -207,7 +207,7 @@ Every command has `--help`, which lists all its flags; `yaks --help` groups the 
 |---|---|
 | `path [<id-or-path>...]` | Absolute file path of yaks or documents (by id, farm path or filters); no arguments: the farm in use |
 | `attach <id> <file-or-dir>...` | Store and link evidence; a directory keeps its layout, prefer it to an archive (`--caption`: the image's caption; `--no-link`: store only, for the parts of a document that links them itself); a dok's or session note's path works too |
-| `attachment list` / `rename` / `promote` | A yak's, dok's or session note's attachments: list their paths, rename one (links follow), make one a source (`--dok <path>`: a yak's markdown attachment becomes a dok) |
+| `attachment list` / `rename` / `promote` | A yak's, dok's or session note's attachments: list their paths (a directory is one entry, `-r` lists the files below), rename one (links follow), make one a source (`--dok <path>`: a yak's markdown attachment becomes a dok) |
 | `session note` / `touched` / `list` / `promote` | Session notes: one at the end of a working session (`--title`, `--description -`; `## Saved` is written from what you wrote), what you wrote since (`touched`), unreviewed ones (`list --unreviewed`), mark reviewed (`promote`): the **yaks-session** and **yaks-upkeep** skills |
 | `dok list` / `new` / `query` / `types` / `define` | The farm's doks (`doks/**.md`, `<herd>/doks/**.md`): see "Doks" below; `define <kind> --field name=type[!]` writes or extends `schemas/<kind>.md` |
 | `source add` / `list` / `mark` | Outside material as write-once sources; `mark <id> --uncited "<why>"` or `--superseded-by <id>` keeps one off `yaks check`'s uncited list (`--clear` undoes it) |

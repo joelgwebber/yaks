@@ -271,6 +271,7 @@ impl App {
         let found = crate::attachments::FoundAttachment {
             name: path.rsplit('/').next().unwrap_or(path).to_string(),
             path: self.farm_root()?.join(path),
+            is_dir: false,
         };
         if !crate::store::is_image_name(path) || !found.path.is_file() {
             return None;

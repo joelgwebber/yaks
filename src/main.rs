@@ -2503,14 +2503,21 @@ enum SourceAction {
 #[derive(Subcommand)]
 enum AttachmentAction {
     /// The absolute path of each attachment (or of the one FILE names: exit
-    /// 1 when there is no such attachment). Only the files directly in the
-    /// attachment directory: an attached directory is reached through its
-    /// link. Read-only.
+    /// 1 when there is no such attachment). An attached directory is one
+    /// entry, with a trailing `/`; `--recursive` lists the files below it
+    /// instead, as the TUI's `Attachments: N files` counts them. Beside a dok
+    /// or session note, its own `.md` files are documents, not attachments.
+    /// Read-only.
     List {
         /// A yak id, or a dok's, session note's or release dok's farm path.
         owner: String,
-        /// One attachment's file name (as in its link).
+        /// One attachment's name (as in its link): a file, or a directory
+        /// (`hoa/`; with `--recursive`, the files below it).
         file: Option<String>,
+        /// List every file below the attached directories (named from the
+        /// attachment directory, `hoa/Board/x.pdf`), not the directories.
+        #[arg(short, long)]
+        recursive: bool,
         /// Machine output (JSON).
         #[arg(long, help_heading = OUTPUT)]
         json: bool,
@@ -3801,7 +3808,12 @@ fn main() -> Result<()> {
         } => {
             let action = match (action, id) {
                 (Some(a), _) => a,
-                (None, Some(owner)) => AttachmentAction::List { owner, file, json },
+                (None, Some(owner)) => AttachmentAction::List {
+                    owner,
+                    file,
+                    recursive: false,
+                    json,
+                },
                 (None, None) => {
                     anyhow::bail!("name a subcommand: `attachment list|rename|promote <owner> ...`")
                 }
@@ -7963,18 +7975,24 @@ fn run_attachment(farm: &Farm, action: AttachmentAction) -> Result<()> {
         }
     };
     match action {
-        AttachmentAction::List { owner, file, json } => {
+        AttachmentAction::List {
+            owner,
+            file,
+            recursive,
+            json,
+        } => {
             let (owner, _) = owner_of(&owner)?;
             let label = owner.label();
             if !owner.exists(farm.root()) {
                 eprintln!("no such {}: {label}", owner.kind().name);
                 std::process::exit(1);
             }
-            let found = match &file {
-                Some(f) => farm::locate_attachment_of(farm.root(), &owner, f)
+            let found = match (&file, recursive) {
+                (_, true) => farm::attachment_files_of(farm.root(), &owner, file.as_deref()),
+                (Some(f), false) => farm::find_attachment_of(farm.root(), &owner, f)
                     .into_iter()
                     .collect(),
-                None => farm::attachments_of(farm.root(), &owner),
+                (None, false) => farm::attachments_of(farm.root(), &owner),
             };
             if json {
                 let items: Vec<serde_json::Value> = found
@@ -7982,11 +8000,14 @@ fn run_attachment(farm: &Farm, action: AttachmentAction) -> Result<()> {
                     .map(|a| {
                         // `path` is the farm-relative one, `file` the one on this
                         // machine (before the contract `path` held that).
+                        // A directory's `name` and `path` end in `/`, as its
+                        // link does; there is no separate key for it.
                         let dir = owner.attachment_dir().unwrap_or_default();
+                        let name = format!("{}{}", a.name, if a.is_dir { "/" } else { "" });
                         serde_json::json!({
                             "kind": "attachment",
-                            "path": format!("{dir}/{}", a.name),
-                            "name": a.name,
+                            "path": format!("{dir}/{name}"),
+                            "name": name,
                             "owner": label,
                             "file": a.path.display().to_string(),
                         })
@@ -7995,7 +8016,8 @@ fn run_attachment(farm: &Farm, action: AttachmentAction) -> Result<()> {
                 println!("{}", serde_json::to_string_pretty(&items)?);
             } else {
                 for a in &found {
-                    println!("{}", a.path.display());
+                    let slash = if a.is_dir { "/" } else { "" };
+                    println!("{}{slash}", a.path.display());
                 }
             }
             if found.is_empty() {

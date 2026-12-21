@@ -156,7 +156,6 @@ const STATICS: &[(&str, usize)] = &[
 /// directory or one level of a known layout.
 const READ_DIRS: &[(&str, usize)] = &[
     ("archive.rs", 1),
-    ("attachments.rs", 1),
     ("check.rs", 1),
     ("conflicts.rs", 1),
     ("discovery.rs", 1),

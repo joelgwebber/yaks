@@ -3,15 +3,18 @@
 //! (`links`, `locate`, `archive`, `relocate`, the migrations) can use them.
 
 use crate::address::Address;
+use crate::entries::{self, Container};
 use std::path::{Path, PathBuf};
 
-/// One attachment file of a yak: see [`list_attachments`].
+/// One attachment of a yak, a file or a directory: see [`list_attachments`].
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct FoundAttachment {
     /// The attachment's file name (`<herd>/yaks/<id>/<name>`).
     pub name: String,
-    /// Absolute path of the file.
+    /// Absolute path of the file or directory.
     pub path: PathBuf,
+    /// An attached directory (one link, its files below it), not a file.
+    pub is_dir: bool,
 }
 
 /// Where yak `id`'s attachment `name` lives in the farm at `root`, when it
@@ -22,6 +25,7 @@ pub fn locate_attachment(root: &Path, id: &str, name: &str) -> Option<FoundAttac
     path.is_file().then(|| FoundAttachment {
         name: name.to_string(),
         path,
+        is_dir: false,
     })
 }
 
@@ -49,52 +53,164 @@ fn attachment_path_in(dir: &Path, name: &str) -> Option<PathBuf> {
     Some(dir.join(name))
 }
 
-/// Every attachment of yak `id` in the farm at `root`, sorted by name.
-/// Only the files directly in its directory: an attached directory is one
-/// link, and its files are reached through it.
+/// Every attachment of yak `id` in the farm at `root` that is a file, in the
+/// listing's order ([`crate::entries::list`]): the files directly in its
+/// directory, for the callers that read or rewrite them (an attached
+/// directory is one link, reached through [`attachments_of`]).
 pub fn list_attachments(root: &Path, id: &str) -> Vec<FoundAttachment> {
-    list_attachments_in(&crate::layout::artifact_dir(root, id), false)
+    files_only(attachment_entries(
+        &crate::layout::artifact_dir(root, id),
+        false,
+    ))
 }
 
 /// [`list_attachments`] in a farm being migrated, whose attachment
 /// directories may still be at their pre-schema-11 place
 /// ([`crate::layout::artifact_dir_any`]).
 pub(crate) fn list_attachments_any(root: &Path, id: &str) -> Vec<FoundAttachment> {
-    list_attachments_in(&crate::layout::artifact_dir_any(root, id), false)
+    files_only(attachment_entries(
+        &crate::layout::artifact_dir_any(root, id),
+        false,
+    ))
 }
 
-/// The files directly in the attachment directory `dir`, sorted by name;
-/// with `docs_own`, not the `.md` files (beside a dok or session note those
-/// are documents of their own, never its attachments).
-fn list_attachments_in(dir: &Path, docs_own: bool) -> Vec<FoundAttachment> {
-    let Ok(rd) = std::fs::read_dir(dir) else {
-        return Vec::new();
-    };
-    let mut out: Vec<FoundAttachment> = rd
-        .flatten()
+fn files_only(v: Vec<FoundAttachment>) -> Vec<FoundAttachment> {
+    v.into_iter().filter(|a| !a.is_dir).collect()
+}
+
+/// What `dir`, an attachment directory, holds at its top, by the farm's one
+/// lister ([`crate::entries`], so the TUI's directory view and `Attachments:
+/// N files` agree): files and directories, directories first. Left out: a
+/// dot name (an attachment is never hidden, nor addressable that way), a
+/// directory with no file below it (nothing to attach), and, with `docs_own`,
+/// the `.md` files (beside a dok or session note those are documents of
+/// their own) and so a directory of only such documents. An archive
+/// (`.zip`, `.tar*`) is one file here; the TUI unfolds it.
+fn attachment_entries(dir: &Path, docs_own: bool) -> Vec<FoundAttachment> {
+    let c = Container::Dir(dir.to_path_buf());
+    entries::list(&c, "")
+        .into_iter()
+        .filter(|e| !e.name.starts_with('.'))
         .filter_map(|e| {
-            let name = e.file_name().to_string_lossy().into_owned();
-            let keep = !name.starts_with('.')
-                && e.path().is_file()
-                && !(docs_own && name.ends_with(".md"));
+            let is_dir = e.is_dir && !e.archive;
+            let keep = if is_dir {
+                !files_below(&c, &e.name, docs_own).is_empty()
+            } else {
+                !(docs_own && e.name.ends_with(".md"))
+            };
             keep.then(|| FoundAttachment {
-                name,
-                path: e.path(),
+                path: dir.join(&e.name),
+                name: e.name,
+                is_dir,
             })
         })
-        .collect();
-    out.sort_by(|a, b| a.name.cmp(&b.name));
+        .collect()
+}
+
+/// The files below `inner` of `c` (a directory), all the way down, as names
+/// relative to `c` (`inner/sub/x.pdf`), in the directory view's order. The
+/// walk [`entries::count_files`] counts: an archive is one file and its
+/// members are not listed. With `docs_own`, not the `.md` files.
+fn files_below(c: &Container, inner: &str, docs_own: bool) -> Vec<String> {
+    let mut out = Vec::new();
+    for e in entries::list(c, inner) {
+        let name = format!("{}/{}", inner.trim_end_matches('/'), e.name);
+        if e.is_dir && !e.archive {
+            out.extend(files_below(c, &name, docs_own));
+        } else if !(docs_own && e.name.ends_with(".md")) {
+            out.push(name);
+        }
+    }
     out
 }
 
-/// Every attachment of the yak or document `owner` (see
-/// [`list_attachments`]); empty for a kind without attachments.
-pub fn attachments_of(root: &Path, owner: &Address) -> Vec<FoundAttachment> {
+/// The attachment directory of `owner` and whether a `.md` in it is a
+/// document of its own: `None` for a kind without attachments.
+fn dir_of(root: &Path, owner: &Address) -> Option<(PathBuf, bool)> {
     match (owner, owner.attachment_dir()) {
-        (Address::Yak(id), _) => list_attachments(root, id),
-        (_, Some(dir)) => list_attachments_in(&root.join(dir), true),
-        (_, None) => Vec::new(),
+        (Address::Yak(id), _) => Some((crate::layout::artifact_dir(root, id), false)),
+        (_, Some(dir)) => Some((root.join(dir), true)),
+        (_, None) => None,
     }
+}
+
+/// Every attachment of the yak or document `owner`, files and directories
+/// (a directory is one entry, [`FoundAttachment::is_dir`]); empty for a kind
+/// without attachments.
+pub fn attachments_of(root: &Path, owner: &Address) -> Vec<FoundAttachment> {
+    dir_of(root, owner)
+        .map(|(dir, docs_own)| attachment_entries(&dir, docs_own))
+        .unwrap_or_default()
+}
+
+/// The files of `owner`'s attachments, all the way down: each attached
+/// directory unfolded, named from the attachment directory (`hoa/Board/x.pdf`).
+/// With `under`, only those below that attached directory (`hoa/`); a file
+/// named there is itself. The count is the TUI's `Attachments: N files`
+/// ([`entries::count_files`]; for a document, less its own `.md` files).
+pub fn attachment_files_of(
+    root: &Path,
+    owner: &Address,
+    under: Option<&str>,
+) -> Vec<FoundAttachment> {
+    let Some((dir, docs_own)) = dir_of(root, owner) else {
+        return Vec::new();
+    };
+    let c = Container::Dir(dir.clone());
+    let names = match under {
+        None => attachment_entries(&dir, docs_own)
+            .into_iter()
+            .flat_map(|a| {
+                if a.is_dir {
+                    files_below(&c, &a.name, docs_own)
+                } else {
+                    vec![a.name]
+                }
+            })
+            .collect(),
+        Some(name) => {
+            let name = name.trim_end_matches('/');
+            if attachment_path_in(&dir, name).is_none() || !entries::safe_rel(name) {
+                return Vec::new();
+            }
+            match entries::stat(&c, name) {
+                Some(entries::Node::Dir) => files_below(&c, name, docs_own),
+                Some(entries::Node::File(_)) if !(docs_own && name.ends_with(".md")) => {
+                    vec![name.to_string()]
+                }
+                _ => Vec::new(),
+            }
+        }
+    };
+    names
+        .into_iter()
+        .map(|name| FoundAttachment {
+            path: dir.join(&name),
+            name,
+            is_dir: false,
+        })
+        .collect()
+}
+
+/// Attachment `name` of `owner`, a file or a directory (`hoa/`): what
+/// `yaks attachment list <owner> <name>` names. A name that could leave the
+/// attachment directory, or a document's `.md` neighbour, is not one.
+pub fn find_attachment_of(root: &Path, owner: &Address, name: &str) -> Option<FoundAttachment> {
+    let (dir, docs_own) = dir_of(root, owner)?;
+    let name = name.strip_suffix('/').unwrap_or(name);
+    if (docs_own && name.ends_with(".md")) || !entries::safe_rel(name) {
+        return None;
+    }
+    let path = attachment_path_in(&dir, name)?;
+    let is_dir = match entries::stat(&Container::Dir(dir), name)? {
+        entries::Node::Dir => true,
+        entries::Node::File(_) => false,
+    };
+    Some(FoundAttachment {
+        name: name.to_string(),
+        path,
+        is_dir,
+    })
 }
 
 /// [`locate_attachment`] for any owner: its attachment `name`, when it is a
@@ -107,8 +223,55 @@ pub fn locate_attachment_of(root: &Path, owner: &Address, name: &str) -> Option<
             path.is_file().then(|| FoundAttachment {
                 name: name.to_string(),
                 path,
+                is_dir: false,
             })
         }
         _ => None,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A yak whose only attachment is a nested directory is listed as that
+    /// directory, `attachment_files_of` unfolds it, and its count is the
+    /// TUI's `Attachments: N files` for the same directory
+    /// (`dirview::count_files` is this call with its cap).
+    #[test]
+    fn a_nested_directory_is_one_entry_and_its_files_match_the_tuis_count() {
+        let root = std::env::temp_dir().join(format!("yaks-attlist-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        let dir = crate::layout::artifact_dir(&root, "y-1");
+        std::fs::create_dir_all(dir.join("hoa/Board")).unwrap();
+        std::fs::create_dir_all(dir.join("hoa/Empty")).unwrap();
+        std::fs::write(dir.join("hoa/a.pdf"), "a").unwrap();
+        std::fs::write(dir.join("hoa/.dot"), "d").unwrap();
+        std::fs::write(dir.join("hoa/Board/b.pdf"), "b").unwrap();
+        std::fs::write(dir.join("hoa/Board/c.md"), "c").unwrap();
+        let owner = Address::Yak("y-1".into());
+
+        let top = attachments_of(&root, &owner);
+        assert_eq!(top.len(), 1);
+        assert_eq!((top[0].name.as_str(), top[0].is_dir), ("hoa", true));
+        // The scanners that read files see none: the directory is a link.
+        assert!(list_attachments(&root, "y-1").is_empty());
+
+        let all = attachment_files_of(&root, &owner, None);
+        let names: Vec<&str> = all.iter().map(|a| a.name.as_str()).collect();
+        assert_eq!(
+            names,
+            ["hoa/Board/b.pdf", "hoa/Board/c.md", "hoa/.dot", "hoa/a.pdf"]
+        );
+        assert_eq!(
+            all.len(),
+            entries::count_files(&Container::Dir(dir.clone()), "", 999)
+        );
+        let under = attachment_files_of(&root, &owner, Some("hoa/Board/"));
+        assert_eq!(under.len(), 2);
+        assert!(find_attachment_of(&root, &owner, "hoa/").is_some_and(|a| a.is_dir));
+        assert!(find_attachment_of(&root, &owner, "hoa/a.pdf").is_some_and(|a| !a.is_dir));
+        assert!(find_attachment_of(&root, &owner, "../x").is_none());
+        let _ = std::fs::remove_dir_all(&root);
     }
 }
