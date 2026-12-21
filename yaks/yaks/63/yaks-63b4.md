@@ -152,3 +152,9 @@ moved: shaving -> shorn
 *attlist-1 · kind: change*
 
 `yaks attachment list` now lists an attached directory as one entry ending in `/` (it used to print nothing for a yak or dok whose attachments are directories), and `--recursive` lists every file below, the count the TUI shows
+
+#### 2026-12-21T18:33:50Z
+
+*attach-lead · kind: landed · commit: 554696149061f38ae0987e5c2fc2401c76028e06 · source: 935f40d7662ac1fc3d0b791dcb781fe246502126 · branch: main*
+
+landed: [55469614](https://github.com/joelgwebber/yaks/commit/554696149061f38ae0987e5c2fc2401c76028e06) yaks-63b4: attachment list goes through entries::list: directories listed, --recursive lists their files
