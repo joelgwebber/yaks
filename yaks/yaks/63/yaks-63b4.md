@@ -105,3 +105,9 @@ Decision: callers other than the CLI.
 - `src/tui/fuzzy.rs` (`#` picker): yak rows still use `list_attachments` (files); dok rows use `attachments_of` and drop the directory entries, since `owned_files` already adds its own directory rows from its one `read_dir`. Its `READ_DIRS` count stays 1.
 - Migrations (`list_attachments_any`), `links.rs`, `relocate.rs`, `archive.rs`: unchanged (files only, see the lister decision). Only their listing order changes, to the directory view's case-insensitive one.
 - `src/farm.rs`: one re-export line (`attachment_files_of`, `find_attachment_of`) so `main.rs` reaches them as it does `attachments_of`; `src/tui/follow.rs`: `is_dir: false` on one literal.
+
+#### 2026-12-21T18:19:45Z
+
+*attlist-1*
+
+Decision: `-r` with a FILE names the root: `attachment list <owner> hoa/ -r` lists the files below `hoa/` (names still from the attachment directory); a file named there is itself. The FILE form without `-r` accepts a file or a directory (new `find_attachment_of`; `locate_attachment_of`, used by rename and promote, stays files-only).
