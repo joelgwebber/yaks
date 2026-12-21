@@ -1,0 +1,33 @@
+---
+id: yaks-63b4
+title: 'attachment list goes through the farm''s one lister: directories are listed, --recursive lists their files, the CLI and TUI agree'
+status: hairy
+type: bug
+priority: 2
+created: '2026-12-21T18:09:39Z'
+parent: yaks-c55a
+tags:
+- cli
+- links
+---
+
+## The bug
+
+`yaks attachment list <owner>` prints nothing (`no attachments on ...`, exit 1) for an owner whose attachments are all inside attached directories. Its lister, `attachments::list_attachments_in` ([code](code:src/attachments.rs#L66-L88)), is a second `read_dir` walker that keeps only plain files directly in the attachment directory, so a directory is dropped entirely, though its own doc comment says "an attached directory is one link".
+
+The TUI lists the same directory through [`crate::entries`](code:src/entries.rs#L1-L16) (the directory view and the `Attachments: N files` count, `src/tui/dirview.rs`), which is documented as the farm's one lister so its readers agree. The TUI therefore shows 17 PDFs on hearth-webber's `family/doks/properties/400-summerhour.md` while the CLI shows none.
+
+## What to build
+
+- `attachments::list_attachments*` / `attachments_of` list through `entries::list` (a `Container::Dir`), not their own `read_dir`. Lower `attachments.rs` in `READ_DIRS` (`tests/architecture.rs`) in the same change.
+- `yaks attachment list <owner>` prints a directory as one entry, with a trailing `/` (`.../400-summerhour/hoa/`); `--json` rows say which (an `is_dir`-style field, or the trailing `/` in `name`/`path`: record the choice).
+- `--recursive` (`-r`) lists every file below, as farm-relative names (`hoa/Board/x.pdf`), so the count matches the TUI's `Attachments: N files`.
+- The one-`FILE` form keeps working and accepts a directory (`hoa/`).
+- Keep the rules that are about attachments, not listing: beside a dok or session note, a `.md` is a document of its own, not an attachment; record what happens to a sub-directory holding only `.md` documents. Archives (`.zip`, `.tar*`) stay one file entry here (the TUI unfolds them; `--recursive` does not).
+- Any other caller of `list_attachments` (the `#` picker in `src/tui/fuzzy.rs`, `linkpick.rs`, migrations through `list_attachments_any`) keeps its behaviour or gains the directory row deliberately: check each.
+
+## Evidence
+
+- A test: a dok whose only attachment is a nested directory lists `dir/`, and `-r` lists its files; the count equals `dirview::count_files` on the same directory.
+- A transcript on a scratch farm (attach it): `attachment list` with and without `-r`, `--json`, the `FILE` form on a directory.
+- Docs and help: the `attachment list` clap help in `src/main.rs`, `docs/cli.md`, and the `yaks` skill's command-map line if it changes.
