@@ -14,3 +14,9 @@ Bad [link](foobar) with (1) annoyingly, (2) inline, (3) lists.
 *Joel Webber · kind: move · from: hairy · to: shaving*
 
 moved: hairy -> shaving
+
+#### 2026-12-21T23:39:49Z
+
+*Joel Webber*
+
+Foo: (1) bar, (2) baz, (3) toto
