@@ -9,6 +9,11 @@
 //!   `sessions/2026/11/n.md`, `sources/YYYY/MM/<id>`), is the document of the kind
 //!   [`kinds::of_path`] gives it. A source is found by its bare
 //!   `<date>-<sha8>` id, with or without `.md` ([`locate::farm_file_in`]).
+//! - The `.md` may be left off any of them, as a yak's id leaves it off and as
+//!   the document's own attachment directory does: `doks/x`, `doks/x/` and
+//!   `yaks/yaks/1a/yaks-1a2b` name `doks/x.md` and `yaks/yaks/1a/yaks-1a2b.md`
+//!   when that file exists. For command-line arguments only: a link keeps its
+//!   `.md` (yaks-082a), so a markdown host follows it.
 //! - A path on this machine inside the farm (what `yaks path` prints) reads as
 //!   its farm path.
 //!
@@ -86,21 +91,49 @@ impl Address {
     }
 }
 
+/// A farm path with a `/` in it and no `.md`, with or without a trailing `/`,
+/// as the file `<path>.md` when that file exists and `<path>` is not a file
+/// itself (`doks/x/`, the document's attachment directory, names `doks/x.md`);
+/// otherwise the path without its trailing `/`. A source with no `.md` is left
+/// to [`locate::farm_file_in`], which also finds it by its bare id.
+fn with_extension(root: &Path, rel: String) -> String {
+    let bare = rel.trim_end_matches('/');
+    if !bare.contains('/') || bare.ends_with(".md") {
+        return rel;
+    }
+    let md = format!("{bare}.md");
+    if root.join(&md).is_file() && !root.join(bare).is_file() {
+        md
+    } else {
+        bare.to_string()
+    }
+}
+
 /// Read `arg` as an [`Address`] in the farm at `root`. Refuses an argument that
 /// is neither a yak id nor a farm document's path, naming the forms it takes.
 pub fn parse(root: &Path, arg: &str) -> Result<Address> {
     let raw = arg.trim();
     let p = Path::new(raw);
-    // A path on this machine inside the farm: its farm path.
-    let farm_rel = (p.is_absolute() && p.exists())
+    // A path on this machine inside the farm: its farm path. The path itself
+    // may be the document's attachment directory, or not exist: its `.md`
+    // beside it names the document just the same.
+    let farm_rel = p
+        .is_absolute()
         .then(|| {
-            let abs = crate::gitrepo::canonical(p);
-            abs.strip_prefix(crate::gitrepo::canonical(root))
-                .ok()
-                .map(|r| r.to_string_lossy().replace('\\', "/"))
+            let md = PathBuf::from(format!("{}.md", raw.trim_end_matches('/')));
+            [p, md.as_path()]
+                .into_iter()
+                .find(|q| q.exists())
+                .and_then(|q| {
+                    let abs = crate::gitrepo::canonical(q);
+                    abs.strip_prefix(crate::gitrepo::canonical(root))
+                        .ok()
+                        .map(|r| r.to_string_lossy().replace('\\', "/"))
+                })
         })
         .flatten();
     let rel = farm_rel.unwrap_or_else(|| doks::normalize(raw));
+    let rel = with_extension(root, rel);
     if !rel.contains('/') && !rel.ends_with(".md") && !rel.is_empty() {
         return Ok(Address::Yak(rel));
     }
@@ -115,7 +148,8 @@ pub fn parse(root: &Path, arg: &str) -> Result<Address> {
         Some(kind) => Ok(Address::Doc { rel, kind }),
         None => bail!(
             "{arg}: not a yak id or the farm path of a document (a dok `doks/x.md`, \
-             a session note `sessions/YYYY/MM/x.md`, a source `sources/YYYY/MM/<id>`)"
+             a session note `sessions/YYYY/MM/x.md`, a source `sources/YYYY/MM/<id>`; \
+             the `.md` may be left off when that file exists: `doks/x`)"
         ),
     }
 }
@@ -176,6 +210,90 @@ mod tests {
         for bad in ["schemas/yak.md", "yaks-1a2b/shot.png", "x.md"] {
             assert!(parse(&root, bad).is_err(), "{bad}");
         }
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    /// The `.md` may be left off, with or without a trailing `/`, for every
+    /// kind; messages keep naming the `.md` file (yaks-082a).
+    #[test]
+    fn a_path_without_md_names_the_file_beside_it() {
+        let root = farm("nomd");
+        let touch = |rel: &str, text: &str| {
+            let f = root.join(rel);
+            std::fs::create_dir_all(f.parent().unwrap()).unwrap();
+            std::fs::write(f, text).unwrap();
+        };
+        touch("doks/x.md", "---\ntitle: x\n---\n");
+        touch("doks/x/shot.png", "png");
+        touch("web/doks/y.md", "---\ntitle: y\n---\n");
+        touch("sessions/2026/11/n.md", "---\ntitle: n\n---\n");
+        touch("yaks/yaks/1a/yaks-1a2b.md", "---\nid: yaks-1a2b\n---\n");
+        let label = |a: &str| parse(&root, a).unwrap().label().to_string();
+        let kind = |a: &str| parse(&root, a).unwrap().kind().name;
+        for (bare, md, k) in [
+            ("doks/x", "doks/x.md", "dok"),
+            ("doks/x/", "doks/x.md", "dok"),
+            ("/doks/x", "doks/x.md", "dok"),
+            ("web/doks/y", "web/doks/y.md", "dok"),
+            ("doks/releases/v1", "doks/releases/v1.md", "release"),
+            ("doks/releases/v1/", "doks/releases/v1.md", "release"),
+            ("sessions/2026/11/n", "sessions/2026/11/n.md", "session"),
+            ("sessions/2026/11/n/", "sessions/2026/11/n.md", "session"),
+            (
+                "sources/2026/11/2026-11-03-81364278/",
+                "sources/2026/11/2026-11-03-81364278-a-paper.md",
+                "source",
+            ),
+        ] {
+            assert_eq!(label(bare), md, "{bare}");
+            assert_eq!(label(md), md, "{md}");
+            assert_eq!(kind(bare), k, "{bare}");
+        }
+        // A yak's own file, by its path without `.md`, is the yak.
+        for yak in [
+            "yaks/yaks/1a/yaks-1a2b",
+            "yaks/yaks/1a/yaks-1a2b/",
+            "/yaks/yaks/1a/yaks-1a2b",
+        ] {
+            assert_eq!(
+                parse(&root, yak).unwrap(),
+                Address::Yak("yaks-1a2b".into()),
+                "{yak}"
+            );
+        }
+        // An absolute path of the farm reads the same, existing directory or not.
+        let abs = root.join("doks/x");
+        assert_eq!(label(abs.to_str().unwrap()), "doks/x.md");
+        let abs = root.join("sessions/2026/11/n");
+        assert_eq!(label(abs.to_str().unwrap()), "sessions/2026/11/n.md");
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    /// No `<path>.md` beside it: still refused, and the refusal names the
+    /// extension-less form.
+    #[test]
+    fn a_path_with_no_md_beside_it_is_refused() {
+        let root = farm("nomd-refused");
+        std::fs::create_dir_all(root.join("doks/dir/sub")).unwrap();
+        std::fs::create_dir_all(root.join("yaks/yaks/1a/yaks-1a2b")).unwrap();
+        for bad in [
+            "doks/none",
+            "doks/none/",
+            "doks/dir",
+            "doks/dir/",
+            "doks/dir/sub",
+            "sessions/2026/11/none",
+            "schemas/yak",
+        ] {
+            let err = parse(&root, bad).unwrap_err().to_string();
+            assert!(
+                err.contains("not a yak id or the farm path"),
+                "{bad}: {err}"
+            );
+            assert!(err.contains("`.md` may be left off"), "{bad}: {err}");
+        }
+        // A yak's attachment directory is not the yak without its file.
+        assert!(parse(&root, "yaks/yaks/1a/yaks-1a2b").is_err());
         let _ = std::fs::remove_dir_all(&root);
     }
 

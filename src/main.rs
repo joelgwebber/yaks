@@ -465,7 +465,8 @@ enum Command {
     /// of the sha256 of the file's bytes. `dok show <path>` is the old
     /// spelling.
     Show {
-        /// A yak id, or a document's farm path (a leading `/` is accepted).
+        /// A yak id, or a document's farm path (a leading `/` is accepted;
+        /// the `.md` may be left off: `doks/x`).
         id: String,
         /// Machine output: the document as every command prints it (a yak's
         /// `notes` and `children` too, a document's `hash` and `body`).
@@ -486,7 +487,7 @@ enum Command {
     /// the farm is a branch): which farm am I on? A document's farm path
     /// (`doks/x.md`, `sources/YYYY/MM/<id>`) prints its file's absolute path.
     Path {
-        /// Yak ids or document farm paths to resolve.
+        /// Yak ids or document farm paths to resolve (`doks/x`, or `doks/x.md`).
         ids: Vec<String>,
         #[command(flatten)]
         filter: FilterFlags,
@@ -510,7 +511,7 @@ enum Command {
     /// out outside a code checkout), then the doks and session notes that
     /// link it.
     Refs {
-        /// A yak id, or a document's farm path.
+        /// A yak id, or a document's farm path (`.md` optional).
         id: String,
         /// Incoming references: every yak whose `parent:` or `depends_on:` names
         /// this one, or whose title, description or a note mentions its id (whole
@@ -609,7 +610,8 @@ enum Command {
     /// proj/link, ...`). `--name` stores it under another directory name;
     /// `--caption` is for an image, not a directory.
     Attach {
-        /// A yak id, or the farm path of a dok or session note.
+        /// A yak id, or the farm path of a dok or session note (`.md`
+        /// optional).
         id: String,
         /// Paths of the local files or directories to attach.
         #[arg(required = true)]
@@ -649,7 +651,8 @@ enum Command {
     Attachment {
         #[command(subcommand)]
         action: Option<AttachmentAction>,
-        /// (Old spelling) the owner: a yak id or a document's farm path.
+        /// (Old spelling) the owner: a yak id or a document's farm path
+        /// (`.md` optional).
         id: Option<String>,
         /// (Old spelling) one attachment's file name.
         file: Option<String>,
@@ -1014,7 +1017,7 @@ enum Command {
     /// `--due`, ...) are refused there. A session note or source is written by
     /// yaks: refused.
     Update {
-        /// Yak ids, or a dok's farm path.
+        /// Yak ids, or a dok's farm path (`.md` optional).
         #[arg(required = true, num_args = 1..)]
         ids: Vec<String>,
         /// A new title.
@@ -1566,7 +1569,7 @@ enum Command {
     /// source does not move: yaks names them.
     #[command(alias = "rename")]
     Mv {
-        /// A yak id, or the farm path of a dok.
+        /// A yak id, or the farm path of a dok (`.md` optional).
         from: String,
         /// The yak's new id, or the dok's new farm path.
         to: String,
@@ -2519,7 +2522,8 @@ enum AttachmentAction {
     /// attachment, and a `.md` name beside a document (it would read as
     /// another document). `rename-attachment` is the old spelling.
     Rename {
-        /// A yak id, or a dok's, session note's or release dok's farm path.
+        /// A yak id, or a dok's, session note's or release dok's farm path
+        /// (`.md` optional).
         owner: String,
         /// The current file name.
         old: String,
@@ -2531,7 +2535,8 @@ enum AttachmentAction {
     /// attachment is rewritten to the new place. `promote <id>/<file>` is
     /// the old spelling (`session promote` is another command).
     Promote {
-        /// A yak id, or a dok's, session note's or release dok's farm path.
+        /// A yak id, or a dok's, session note's or release dok's farm path
+        /// (`.md` optional).
         owner: String,
         /// The attachment's file name.
         file: String,
