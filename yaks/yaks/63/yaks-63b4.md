@@ -58,3 +58,9 @@ Start (attlist-1).
 - `yaks path yaks-63b4`: `/Users/joel/.local/share/yaks/farms/yaks-539d3edb/yaks/yaks/63/yaks-63b4.md`
 - checkout top-level: `/Users/joel/src/yaks/.delta/worktrees/e94jwfpexem2/yaks`
 - `yaks whoami --set` refused (sandbox, git config write); using the `YAKS_ACTOR` prefix.
+
+#### 2026-12-21T18:18:58Z
+
+*attlist-1 · kind: verify · result: fail*
+
+verify: `cargo test -p yaks` -> FAIL (exit 101)
