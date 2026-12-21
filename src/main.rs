@@ -2545,7 +2545,9 @@ enum AttachmentAction {
         /// A yak id, or a dok's, session note's or release dok's farm path
         /// (`.md` optional).
         owner: String,
-        /// The attachment's file name.
+        /// One file: its name, a path inside an attached directory
+        /// (`hoa/Board/x.pdf`), or the absolute path `attachment list`
+        /// prints. Directories it leaves empty are removed.
         file: String,
         /// Make it a dok at this path (`doks/topics/x.md`) instead of a source.
         #[arg(long)]
@@ -7987,6 +7989,7 @@ fn run_attachment(farm: &Farm, action: AttachmentAction) -> Result<()> {
                 eprintln!("no such {}: {label}", owner.kind().name);
                 std::process::exit(1);
             }
+            let file = file.map(|f| attachments::attachment_name_arg(farm.root(), &owner, &f));
             let found = match (&file, recursive) {
                 (_, true) => farm::attachment_files_of(farm.root(), &owner, file.as_deref()),
                 (Some(f), false) => farm::find_attachment_of(farm.root(), &owner, f)
@@ -8032,6 +8035,7 @@ fn run_attachment(farm: &Farm, action: AttachmentAction) -> Result<()> {
             use RenameAttachmentOutcome as R;
             let (owner, dir) = owner_of(&owner)?;
             let id = owner.label();
+            let old = attachments::attachment_name_arg(farm.root(), &owner, &old);
             match farm.rename_attachment_of(&owner, &old, &new)? {
                 R::Renamed { name, rewritten } => println!(
                     "renamed {old} -> {name} on {id} ({dir}/{name}); \
@@ -8057,6 +8061,7 @@ fn run_attachment(farm: &Farm, action: AttachmentAction) -> Result<()> {
         AttachmentAction::Promote { owner, file, dok } => {
             let (owner, dir) = owner_of(&owner)?;
             let actor = actor::resolve(None).unwrap_or_default();
+            let file = attachments::attachment_name_arg(farm.root(), &owner, &file);
             let to = farm.promote_of(&owner, &file, dok.as_deref(), &actor)?;
             // As its links name it: `<id>/<file>` for a yak's, the farm path
             // for a document's.

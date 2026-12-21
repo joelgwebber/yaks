@@ -153,6 +153,22 @@ pub(crate) fn normalize_tags_field(key: &str, value: &mut Value) {
 /// Pull-request URLs as given: trimmed, empties dropped, duplicates removed
 /// (first occurrence wins). The one normalizer for `create --pr` and
 /// `update --pr` / `--remove-pr`.
+/// The last segment of an attachment name (`hoa/Board/x.pdf` -> `x.pdf`).
+fn base_name(name: &str) -> &str {
+    name.rsplit('/').next().unwrap_or(name)
+}
+
+/// A copy of attachment `found` taken out of the farm (`sources::add` refuses
+/// a path inside it), under its base name in a fresh temporary directory:
+/// `(copy, directory)`. The caller removes the directory.
+fn promote_copy(found: &FoundAttachment) -> Result<(PathBuf, PathBuf)> {
+    let tmp = std::env::temp_dir().join(format!("yaks-promote-{}", std::process::id()));
+    std::fs::create_dir_all(&tmp)?;
+    let copy = tmp.join(base_name(&found.name));
+    std::fs::copy(&found.path, &copy)?;
+    Ok((copy, tmp))
+}
+
 fn dedup_prs(raw: Vec<String>) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
     for p in raw {
@@ -2775,6 +2791,15 @@ impl Farm {
         let _lock = crate::farmlock::lock(&self.root)?;
         let label = owner.label();
         let Some(found) = locate_attachment_of(&self.root, owner, name) else {
+            if crate::attachments::find_attachment_of(&self.root, owner, name)
+                .is_some_and(|a| a.is_dir)
+            {
+                let dir = name.trim_end_matches('/');
+                anyhow::bail!(
+                    "{label}: {dir}/ is an attached directory; promote takes one file in it \
+                     (`yaks attachment list {label} {dir}/ -r` lists them)"
+                );
+            }
             anyhow::bail!(
                 "{label}: no attachment {name} (`yaks attachment list {label}` lists them)"
             );
@@ -2787,15 +2812,12 @@ impl Farm {
             None => {
                 // `add` refuses a path inside the farm (cite it instead), so
                 // save a copy taken out of it; the attachment is removed after.
-                let tmp = std::env::temp_dir().join(format!("yaks-promote-{}", std::process::id()));
-                std::fs::create_dir_all(&tmp)?;
-                let copy = tmp.join(name);
-                std::fs::copy(&found.path, &copy)?;
+                let (copy, tmp) = promote_copy(&found)?;
                 let saved = crate::sources::add(
                     &self.root,
                     &crate::sources::Request {
                         path: copy,
-                        title: Some(name.to_string()),
+                        title: Some(base_name(name).to_string()),
                         url: None,
                         part_of: None,
                         text: None,
@@ -2850,11 +2872,8 @@ impl Farm {
             }
         };
         std::fs::remove_file(&found.path)?;
-        // An attachment directory left empty goes too.
-        let adir = store::artifact_dir(&self.root, id);
-        if std::fs::read_dir(&adir).is_ok_and(|mut d| d.next().is_none()) {
-            let _ = std::fs::remove_dir(&adir);
-        }
+        // Directories it leaves empty go too, the attachment directory included.
+        crate::attachments::prune_emptied_dirs(&found.path, &store::artifact_dir(&self.root, id));
         crate::relocate::run(
             &self.root,
             vec![crate::relocate::Move::Promoted {
@@ -2881,16 +2900,13 @@ impl Farm {
         if to_dok.is_some() {
             bail!("{name}: only a markdown attachment becomes a dok; promote it as a source");
         }
-        let tmp = std::env::temp_dir().join(format!("yaks-promote-{}", std::process::id()));
-        std::fs::create_dir_all(&tmp)?;
-        let copy = tmp.join(name);
-        std::fs::copy(&found.path, &copy)?;
+        let (copy, tmp) = promote_copy(found)?;
         let old = format!("{rel_dir}/{name}");
         let saved = crate::sources::add(
             &self.root,
             &crate::sources::Request {
                 path: copy,
-                title: Some(name.to_string()),
+                title: Some(base_name(name).to_string()),
                 actor: actor.to_string(),
                 origin: Some(old.clone()),
                 ..Default::default()
@@ -2899,10 +2915,7 @@ impl Farm {
         let _ = std::fs::remove_dir_all(&tmp);
         let new_path = crate::sources::source_file(saved?.dir());
         std::fs::remove_file(&found.path)?;
-        let adir = self.root.join(rel_dir);
-        if std::fs::read_dir(&adir).is_ok_and(|mut d| d.next().is_none()) {
-            let _ = std::fs::remove_dir(&adir);
-        }
+        crate::attachments::prune_emptied_dirs(&found.path, &self.root.join(rel_dir));
         // A path move whose source is gone already: only references follow.
         crate::relocate::run(
             &self.root,

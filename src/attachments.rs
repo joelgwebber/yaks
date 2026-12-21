@@ -213,6 +213,42 @@ pub fn find_attachment_of(root: &Path, owner: &Address, name: &str) -> Option<Fo
     })
 }
 
+/// The attachment name `arg` gives for `owner`: `arg` itself, or, for an
+/// absolute path inside the owner's attachment directory (what `yaks
+/// attachment list` prints), the name below that directory
+/// (`/…/doks/x/hoa/a.pdf` -> `hoa/a.pdf`). A directory keeps its trailing `/`.
+pub fn attachment_name_arg(root: &Path, owner: &Address, arg: &str) -> String {
+    let p = Path::new(arg);
+    let Some((dir, _)) = dir_of(root, owner).filter(|_| p.is_absolute()) else {
+        return arg.to_string();
+    };
+    let canon = |q: &Path| std::fs::canonicalize(q).unwrap_or_else(|_| q.to_path_buf());
+    match canon(p).strip_prefix(canon(&dir)) {
+        Ok(rel) if !rel.as_os_str().is_empty() => {
+            let rel = rel.to_string_lossy().replace('\\', "/");
+            if arg.ends_with('/') {
+                format!("{rel}/")
+            } else {
+                rel
+            }
+        }
+        _ => arg.to_string(),
+    }
+}
+
+/// Remove the directories `file` (just removed) leaves empty, from its own
+/// directory up to and including the attachment directory `adir`. Stops at
+/// the first one that is not empty; never goes above `adir`.
+pub fn prune_emptied_dirs(file: &Path, adir: &Path) {
+    let mut dir = file.parent();
+    while let Some(d) = dir {
+        if !d.starts_with(adir) || std::fs::remove_dir(d).is_err() || d == adir {
+            break;
+        }
+        dir = d.parent();
+    }
+}
+
 /// [`locate_attachment`] for any owner: its attachment `name`, when it is a
 /// file there (a document's `.md` neighbour is a document, never this).
 pub fn locate_attachment_of(root: &Path, owner: &Address, name: &str) -> Option<FoundAttachment> {

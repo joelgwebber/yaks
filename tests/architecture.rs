@@ -161,7 +161,7 @@ const READ_DIRS: &[(&str, usize)] = &[
     ("discovery.rs", 1),
     ("doks.rs", 2),
     ("entries.rs", 1),
-    ("farm.rs", 4),
+    ("farm.rs", 2),
     ("farmschema.rs", 1),
     ("index/mod.rs", 1),
     ("layout.rs", 3), // yak_files, herd_dirs, walk_files: the farm walks

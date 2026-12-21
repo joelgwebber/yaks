@@ -113,3 +113,43 @@ fn beside_a_dok_its_markdown_documents_are_not_attachments() {
         .collect();
     assert_eq!(names, ["sub/p.png", "top.png"]);
 }
+
+/// A file inside an attached directory promotes to a source (yaks-eaee): by
+/// its name below the attachment directory or by the absolute path `list`
+/// prints; the directories it empties go; a directory is refused by name.
+#[test]
+fn a_nested_attachment_promotes_by_name_or_by_its_listed_path() {
+    let r = Repo::new("attlist-promote");
+    r.run(&["dok", "new", "doks/p.md", "--title", "P"]);
+    let doc = "doks/p.md";
+    let root = r.run(&["path", doc]);
+    let dir = std::path::PathBuf::from(root.trim().trim_end_matches(".md"));
+    std::fs::create_dir_all(dir.join("hoa/Board")).unwrap();
+    std::fs::create_dir_all(dir.join("hoa/Gov")).unwrap();
+    std::fs::write(dir.join("hoa/Board/minutes.pdf"), "m").unwrap();
+    std::fs::write(dir.join("hoa/Gov/aoi.pdf"), "a").unwrap();
+
+    let out = r.cmd(&["attachment", "promote", doc, "hoa/"]);
+    assert!(!out.status.success());
+    let err = String::from_utf8_lossy(&out.stderr);
+    assert!(err.contains("is an attached directory"), "{err}");
+
+    let out = r.run(&["attachment", "promote", doc, "hoa/Board/minutes.pdf"]);
+    assert!(out.contains("-> sources/"), "{out}");
+    assert!(
+        !dir.join("hoa/Board").exists(),
+        "emptied directory left behind"
+    );
+    assert!(dir.join("hoa/Gov/aoi.pdf").exists());
+
+    let listed = r.run(&["attachment", "list", doc, "-r"]);
+    let abs = listed.trim();
+    assert!(abs.ends_with("hoa/Gov/aoi.pdf"), "{abs}");
+    r.run(&["attachment", "promote", doc, abs]);
+    assert!(!dir.exists(), "the emptied attachment directory goes too");
+    let sources = r.run(&["source", "list"]);
+    assert!(
+        sources.contains("minutes.pdf") && sources.contains("aoi.pdf"),
+        "{sources}"
+    );
+}
