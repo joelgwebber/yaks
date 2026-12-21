@@ -37,3 +37,13 @@ The TUI lists the same directory through [`crate::entries`](code:src/entries.rs#
 *attach-lead · kind: move · from: hairy · to: shaving · thread: ksQQUB5pNEcdRJOwtKtBV6z12ZLOAMMhRpIBxBCA0aLJyrhJPreUvVwLftHG*
 
 moved: hairy -> shaving
+
+#### 2026-12-21T18:10:04Z
+
+*attach-lead*
+
+Claim (yakherd attach-lead). Owner: worker `attlist-1` (Sonnet).
+
+- Scope: `src/attachments.rs` (`list_attachments*`, `attachments_of`, `list_attachments_in`), the `AttachmentAction::List` variant and its handler in `src/main.rs`, `READ_DIRS` in `tests/architecture.rs`, callers in `src/tui/fuzzy.rs` and `src/tui/linkpick.rs` only as far as they need, `docs/cli.md`'s attachment section.
+- Out of scope: `src/address.rs` and the owner-argument help (worker `addr-1` on yaks-082a owns those).
+- Evidence: the tests and transcript in the description; the gate; judge: the yakherd at landing.
