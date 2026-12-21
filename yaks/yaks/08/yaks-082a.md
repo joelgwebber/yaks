@@ -1,7 +1,7 @@
 ---
 id: yaks-082a
 title: 'A document''s path without .md names it: doks, session notes and yak files, as source ids already do'
-status: shaving
+status: shorn
 type: feature
 priority: 2
 created: '2026-12-21T18:09:39Z'
@@ -113,3 +113,15 @@ Evidence:
 
 - Real case, attached transcript (hearth-webber, read-only): `path`, `show` and `attachment list` on `family/doks/properties/400-summerhour` resolve the dok (`attachment list` prints "no attachments", exit 1: that is the attachment-list yak's part).
 - `cargo fmt --check` clean; clippy with `-D clippy::disallowed_methods` clean; the `verify` PASS note above.
+
+#### 2026-12-21T18:21:15Z
+
+*addrpath-1 · kind: move · from: shaving · to: shorn · thread: ksQQUB5pNEcdRJOwtKtBV6z12ZLOAMM17JIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: shaving -> shorn
+
+#### 2026-12-21T18:21:15Z
+
+*addrpath-1 · kind: change*
+
+A document's path without `.md` names it (`yaks show doks/x`, `yaks attachment list family/doks/properties/400-summerhour`): doks, release doks, session notes and a yak's own file, as source ids already do; links keep `.md`
