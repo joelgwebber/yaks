@@ -49,3 +49,9 @@ Claim (yakherd attach-lead). Owner: worker `addr-1` (Sonnet).
 - Out of scope: `src/attachments.rs`, the attachment listing.
 - Lean on the open point: CLI arguments only; links keep `.md`.
 - Evidence: the tests in the description; the gate; judge: the yakherd at landing.
+
+#### 2026-12-21T18:10:10Z
+
+*attach-lead*
+
+Owner renamed: worker `addrpath-1` (the name `addr-1` is taken in this farm).
