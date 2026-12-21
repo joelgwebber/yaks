@@ -128,3 +128,15 @@ Milestone: code, docs and tests are in; the scratch-farm transcript is attached:
 *attlist-1 · kind: verify · result: pass*
 
 verify: `cargo test -p yaks` -> PASS (exit 0)
+
+#### 2026-12-21T18:33:26Z
+
+*attlist-1*
+
+Summary: `yaks attachment list` now lists through `crate::entries`, the farm's one lister.
+
+- `attachments.rs` has no `read_dir` left (`READ_DIRS` 1 -> 0). An attached directory is one entry with a trailing `/`; `-r` lists the files below it (farm-relative names); the FILE form takes a directory.
+- Beside a dok or session note its `.md` files, and sub-directories of only `.md`, stay out (see the Decision notes). Archives are one file entry.
+- Docs and help: `AttachmentAction::List` clap help, `docs/cli.md` (command table, `attachment` section), the `yaks` skill's command-map line.
+- Evidence: `yaks verify` PASS above; `tests/attachment_list.rs`, the `attachments` unit test, the attached scratch-farm transcript (old binary: nothing; new: `hoa/`, `-r`, `--json`, FILE form) and the hearth-webber case (`hoa/`; `-r` 19 = `find -type f`).
+- Not changed: the `#` picker and link completion show what they showed (decision above); follow-up worth a yak: offer directory rows in `linkpick.rs`.
