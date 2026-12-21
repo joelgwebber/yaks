@@ -31,3 +31,14 @@ Two children, one per divergence:
 *attach-lead · kind: move · from: hairy · to: shaving · child: yaks-63b4 · thread: ksQQUB5pNEcdRJOwtKtBV6z12ZLOAMMhRpIBxBCA0aLJyrhJPreUvVwLftHG*
 
 moved: hairy -> shaving
+
+#### 2026-12-21T18:10:55Z
+
+*attach-lead*
+
+Batch (yakherd attach-lead), base `53ecd381`:
+
+- `attlist-1` on [yaks-63b4](/yaks/yaks/63/yaks-63b4.md), model `claude-sonnet-5-5`, Delta thread `ksQQUB5pNEcdRJOwtKtBV6z12ZLOAMMzwpIBxBCA0aLJyrhJPreUvVwLftHG`
+- `addrpath-1` on [yaks-082a](/yaks/yaks/08/yaks-082a.md), model `claude-sonnet-5-5`, Delta thread `ksQQUB5pNEcdRJOwtKtBV6z12ZLOAMM17JIBxBCA0aLJyrhJPreUvVwLftHG`
+
+Shared surface: `src/main.rs`; `attlist-1` owns the `AttachmentAction::List` variant, `addrpath-1` the other address-argument help.
