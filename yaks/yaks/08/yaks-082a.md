@@ -1,0 +1,34 @@
+---
+id: yaks-082a
+title: 'A document''s path without .md names it: doks, session notes and yak files, as source ids already do'
+status: hairy
+type: feature
+priority: 2
+created: '2026-12-21T18:09:39Z'
+parent: yaks-c55a
+tags:
+- cli
+- links
+---
+
+## Why
+
+Joel typed `yaks attachment list family/doks/properties/400-summerhour` and was refused. He left the `.md` off on the same principle a yak uses: a yak is named `family-a9fd` (its file is `family/yaks/a9/family-a9fd.md`, its attachments in `family-a9fd/`). The extension-less path is also the dok's attachment directory, so it is the natural name of the thing that owns it. The address resolver is inconsistent today:
+
+- a yak: its id, or its file with `.md` (`yaks/yaks/0a/yaks-0a0a.md`); the extension-less path `yaks/yaks/0a/yaks-0a0a` is refused;
+- a source: its bare id, with or without `.md` ([`locate::farm_file_in`](code:src/address.rs#L10-L11));
+- a dok or session note: only with `.md`.
+
+## What to build
+
+One rule in [`address::parse`](code:src/address.rs#L89-L121): a farm path without `.md` (and with or without a trailing `/`) names the document `<path>.md` when that file exists, for every kind: dok, release dok, session note, a yak's own file. Every verb that takes an address (`show`, `update`, `mv`, `refs`, `path`, `attach`, `attachment`, `peek`?) gets it at once because they share the resolver.
+
+- Messages keep naming the canonical `.md` path (`label()`).
+- When neither `<path>.md` nor a document exists, the error says so, and the help text lists the extension-less form.
+- Decide and record: does `peek`/the link grammar take the same form, or only CLI arguments? (Lean: CLI arguments only; links keep `.md` so GitHub follows them.)
+
+## Evidence
+
+- `address::tests` cases for each kind, with and without `.md` and trailing `/`, plus a path that is a directory with no `.md` beside it (still refused).
+- The hearth-webber command above, run against the real farm with the built binary.
+- Docs and help: `<OWNER>` and the other address arguments' clap help, `docs/cli.md`'s "any address" table, the `yaks` skill if it states the forms.
