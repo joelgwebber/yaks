@@ -1,7 +1,7 @@
 ---
 id: yaks-c55a
 title: 'Attachments: the CLI and the TUI agree on what a document''s attachments are and what names a document'
-status: shaving
+status: shorn
 type: task
 priority: 2
 created: '2026-12-21T18:09:38Z'
@@ -42,3 +42,15 @@ Batch (yakherd attach-lead), base `53ecd381`:
 - `addrpath-1` on [yaks-082a](/yaks/yaks/08/yaks-082a.md), model `claude-sonnet-5-5`, Delta thread `ksQQUB5pNEcdRJOwtKtBV6z12ZLOAMM17JIBxBCA0aLJyrhJPreUvVwLftHG`
 
 Shared surface: `src/main.rs`; `attlist-1` owns the `AttachmentAction::List` variant, `addrpath-1` the other address-argument help.
+
+#### 2026-12-21T18:40:34Z
+
+*attach-lead · kind: move · from: shaving · to: shorn · thread: ksQQUB5pNEcdRJOwtKtBV6z12ZLOAMMhRpIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: shaving -> shorn
+
+#### 2026-12-21T18:40:34Z
+
+*attach-lead · kind: change*
+
+yaks attachment list shows attached directories (and -r their files), and a document's path may be given without .md
