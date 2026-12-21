@@ -59,3 +59,17 @@ git -C ~/.local/share/delta/managed-repositories/524fe220-.../memcraft.git workt
 - Docs: a line in `docs/cli.md` on moved checkouts.
 
 Related: yaks-072c (sync mid-rebase, then "no worktree has the farm"), another case where the farm worktree's git state breaks and the message points the wrong way.
+
+#### 2026-12-21T18:09:50Z
+
+*attach-lead*
+
+Second case, hearth-webber (2026-12-21), with a twist: here repair would have been the wrong fix.
+
+- Same Delta move: the managed bare repo's registered farm worktree `~/.local/share/yaks/farms/hearth-webber-b04d502d` had a `.git` pointing at the old `user_<id>/managed-repositories/` path.
+- But that worktree was a stale copy: schema 10, 274 commits behind `origin/yaks`. The human's real farm is `~/src/hearth-webber`, a checkout of the repo that is itself on the `yaks` branch (a farm-only repo), and not at the farm home.
+- From a Delta clone, discovery took the managed host's registered worktree, so every command failed with "is on schema 10 ... run `yaks migrate`". Running that migrate would have forked a second farm off a months-old copy.
+
+What I did by hand (attach-lead): checked the stale worktree was clean and its commit is in `origin/yaks`, deleted it, `git worktree prune`d the managed repo, and set `git config yaks.farm /Users/joel/src/hearth-webber` in the managed bare repo, so Delta clones now share the human's farm. `yaks path` from the clone now prints `~/src/hearth-webber`.
+
+For the fix: before repairing, compare the registered worktree's branch tip with the upstream/the human checkout's; a far-behind copy should be named as stale (with the `yaks.farm` fix), not repaired or migrated.
