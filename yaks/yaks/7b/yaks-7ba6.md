@@ -20,9 +20,3 @@ moved: hairy -> shaving
 *Joel Webber*
 
 Foo: (1) bar, (2) baz, (3) toto
-
-#### 2026-12-21T23:43:06Z
-
-*Joel Webber*
-
-[5546961](commit:554696149061f38ae0987e5c2fc2401c76028e06)
