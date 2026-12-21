@@ -122,3 +122,9 @@ Milestone: code, docs and tests are in; the scratch-farm transcript is attached:
 - hearth-webber `400-summerhour.md`: new build prints `.../400-summerhour/hoa/`; `-r` prints 19 files and `find -type f` counts 19. The brief said 17 PDFs; the directory holds 19 (all PDFs), so the count agrees with the disk.
 - Tests: `tests/attachment_list.rs` (a yak whose only attachment is a nested directory; a dok with `.md` neighbours, a `.md`-only sub-directory) and `attachments::tests::a_nested_directory_is_one_entry_and_its_files_match_the_tuis_count`. I did not run them against the old code (the new flag does not exist there); the old binary's transcript is the before.
 - `READ_DIRS`: `attachments.rs` removed (1 -> 0).
+
+#### 2026-12-21T18:26:49Z
+
+*attlist-1 · kind: verify · result: pass*
+
+verify: `cargo test -p yaks` -> PASS (exit 0)
