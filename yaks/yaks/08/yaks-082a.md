@@ -76,3 +76,14 @@ Decision: CLI arguments only; links and `peek` keep the `.md` rule.
 - Rejected: generalizing `locate::farm_file_in` (shared with the link grammar, `peek`, `doctor`, the TUI) so every link also reads without `.md`. A link without `.md` is not one a markdown host follows, and `doctor` would stop flagging it.
 - `peek /doks/x` (no `.md`) already means the attachment directory `doks/x/`; it stays that, since a link without `.md` names the directory.
 - The rule lives in `address::parse` (`with_extension`), on top of `locate::farm_file_in`, which still finds a source by its bare id.
+
+#### 2026-12-21T18:14:13Z
+
+*addrpath-1*
+
+Decision: a path that is itself a file wins over `<path>.md`; a trailing `/` is dropped before resolving.
+
+- `doks/x/` (the attachment directory) and `doks/x` both name `doks/x.md` when it exists.
+- Rejected: refusing a trailing `/` (the shell completes directories with one, and the attachment directory is what a user sees beside the dok).
+- Absolute paths follow the same rule, whether or not the attachment directory exists.
+- A yak's attachment directory with no `.md` beside it (`yaks/yaks/1a/yaks-1a2b/` alone) is still refused.
