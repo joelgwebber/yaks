@@ -55,3 +55,14 @@ Claim (yakherd attach-lead). Owner: worker `addr-1` (Sonnet).
 *attach-lead*
 
 Owner renamed: worker `addrpath-1` (the name `addr-1` is taken in this farm).
+
+#### 2026-12-21T18:10:58Z
+
+*addrpath-1*
+
+Start (worker addrpath-1).
+
+- date -u: Mon Dec 21 18:10:58 UTC 2026
+- yaks path yaks-082a: `/Users/joel/.local/share/yaks/farms/yaks-539d3edb/yaks/yaks/08/yaks-082a.md`
+- checkout: `/Users/joel/src/yaks/.delta/worktrees/56mgq15ns5vb/yaks`
+- `yaks whoami --set` refused by the sandbox (git config write); using the YAKS_ACTOR prefix.
