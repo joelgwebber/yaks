@@ -1,7 +1,7 @@
 ---
 id: yaks-63b4
 title: 'attachment list goes through the farm''s one lister: directories are listed, --recursive lists their files, the CLI and TUI agree'
-status: shaving
+status: shorn
 type: bug
 priority: 2
 created: '2026-12-21T18:09:39Z'
@@ -140,3 +140,15 @@ Summary: `yaks attachment list` now lists through `crate::entries`, the farm's o
 - Docs and help: `AttachmentAction::List` clap help, `docs/cli.md` (command table, `attachment` section), the `yaks` skill's command-map line.
 - Evidence: `yaks verify` PASS above; `tests/attachment_list.rs`, the `attachments` unit test, the attached scratch-farm transcript (old binary: nothing; new: `hoa/`, `-r`, `--json`, FILE form) and the hearth-webber case (`hoa/`; `-r` 19 = `find -type f`).
 - Not changed: the `#` picker and link completion show what they showed (decision above); follow-up worth a yak: offer directory rows in `linkpick.rs`.
+
+#### 2026-12-21T18:33:27Z
+
+*attlist-1 · kind: move · from: shaving · to: shorn · thread: ksQQUB5pNEcdRJOwtKtBV6z12ZLOAMMzwpIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: shaving -> shorn
+
+#### 2026-12-21T18:33:27Z
+
+*attlist-1 · kind: change*
+
+`yaks attachment list` now lists an attached directory as one entry ending in `/` (it used to print nothing for a yak or dok whose attachments are directories), and `--recursive` lists every file below, the count the TUI shows
