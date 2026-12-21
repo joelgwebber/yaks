@@ -1,7 +1,7 @@
 ---
 id: yaks-082a
 title: 'A document''s path without .md names it: doks, session notes and yak files, as source ids already do'
-status: hairy
+status: shaving
 type: feature
 priority: 2
 created: '2026-12-21T18:09:39Z'
@@ -32,3 +32,9 @@ One rule in [`address::parse`](code:src/address.rs#L89-L121): a farm path withou
 - `address::tests` cases for each kind, with and without `.md` and trailing `/`, plus a path that is a directory with no `.md` beside it (still refused).
 - The hearth-webber command above, run against the real farm with the built binary.
 - Docs and help: `<OWNER>` and the other address arguments' clap help, `docs/cli.md`'s "any address" table, the `yaks` skill if it states the forms.
+
+#### 2026-12-21T18:10:03Z
+
+*attach-lead · kind: move · from: hairy · to: shaving · thread: ksQQUB5pNEcdRJOwtKtBV6z12ZLOAMMhRpIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: hairy -> shaving
