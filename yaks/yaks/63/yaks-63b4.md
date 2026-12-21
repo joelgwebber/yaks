@@ -74,3 +74,13 @@ Decision: JSON rows mark a directory by a trailing `/` in `name` and `path` (`"n
 - Rejected: an `is_dir` key. A new key in a contract shape needs `json::CONTRACT` bumped in `src/json.rs` and the `yaks api` example in `docs/cli.md`, both outside my scope, and `addrpath-1` is changing the same neighbourhood.
 - The trailing `/` is how a link and `attachment_path` already spell a directory, and `attachment list <owner> hoa` / `hoa/` both resolve. `-r` rows are all files, so none end in `/`.
 - Text output prints the absolute path with a trailing `/` for a directory.
+
+#### 2026-12-21T18:19:43Z
+
+*attlist-1*
+
+Decision: one lister, two views of it. `attachment_entries(dir, docs_own)` lists through `entries::list` (directories first, the TUI's order); `FoundAttachment` gains `is_dir`.
+
+- `attachments_of` (the CLI and the `#` picker's dok rows) returns files and directories.
+- `list_attachments` / `list_attachments_any` stay files-only: every caller (`links.rs`, `relocate.rs`, `archive.rs`, `migrate*.rs`) reads or rewrites `.md` files, so a directory row would only be filtered out again. Rejected: returning directories there and filtering in six callers.
+- A directory is listed only when a file lies below it (for a document: a non-`.md` file). So an empty directory is not an attachment, as before, and `fuzzy.rs`'s "only when there is something in it" now holds in the lister too.
