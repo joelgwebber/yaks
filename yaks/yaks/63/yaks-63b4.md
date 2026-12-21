@@ -94,3 +94,14 @@ Decision: beside a dok or session note a sub-directory holding only `.md` docume
 - Reason: `doks/x/sub/y.md` is a dok of its own (`dok_paths` walks `doks/` recursively), the same rule as the top level.
 - Consequence: for a document `-r` can list fewer files than the TUI's `Attachments: N files`, which counts everything in the sibling directory. For a yak, with no such rule, the two counts are equal (a unit test compares `entries::count_files`, which `dirview::count_files` wraps with its cap of 999).
 - Rejected: counting the `.md` files at depth, which would list documents as attachments.
+
+#### 2026-12-21T18:19:45Z
+
+*attlist-1*
+
+Decision: callers other than the CLI.
+
+- `src/tui/linkpick.rs` (`[](id/` completion): unchanged, files only. A directory is a legal link target, so offering `hoa/` there is a natural follow-up, but it is a picker change nobody asked for.
+- `src/tui/fuzzy.rs` (`#` picker): yak rows still use `list_attachments` (files); dok rows use `attachments_of` and drop the directory entries, since `owned_files` already adds its own directory rows from its one `read_dir`. Its `READ_DIRS` count stays 1.
+- Migrations (`list_attachments_any`), `links.rs`, `relocate.rs`, `archive.rs`: unchanged (files only, see the lister decision). Only their listing order changes, to the directory view's case-insensitive one.
+- `src/farm.rs`: one re-export line (`attachment_files_of`, `find_attachment_of`) so `main.rs` reaches them as it does `attachments_of`; `src/tui/follow.rs`: `is_dir: false` on one literal.
