@@ -64,3 +64,13 @@ Start (attlist-1).
 *attlist-1 · kind: verify · result: fail*
 
 verify: `cargo test -p yaks` -> FAIL (exit 101)
+
+#### 2026-12-21T18:19:42Z
+
+*attlist-1*
+
+Decision: JSON rows mark a directory by a trailing `/` in `name` and `path` (`"name": "hoa/"`), with no new key.
+
+- Rejected: an `is_dir` key. A new key in a contract shape needs `json::CONTRACT` bumped in `src/json.rs` and the `yaks api` example in `docs/cli.md`, both outside my scope, and `addrpath-1` is changing the same neighbourhood.
+- The trailing `/` is how a link and `attachment_path` already spell a directory, and `attachment list <owner> hoa` / `hoa/` both resolve. `-r` rows are all files, so none end in `/`.
+- Text output prints the absolute path with a trailing `/` for a directory.
