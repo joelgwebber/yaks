@@ -66,3 +66,13 @@ Start (worker addrpath-1).
 - yaks path yaks-082a: `/Users/joel/.local/share/yaks/farms/yaks-539d3edb/yaks/yaks/08/yaks-082a.md`
 - checkout: `/Users/joel/src/yaks/.delta/worktrees/56mgq15ns5vb/yaks`
 - `yaks whoami --set` refused by the sandbox (git config write); using the YAKS_ACTOR prefix.
+
+#### 2026-12-21T18:14:12Z
+
+*addrpath-1*
+
+Decision: CLI arguments only; links and `peek` keep the `.md` rule.
+
+- Rejected: generalizing `locate::farm_file_in` (shared with the link grammar, `peek`, `doctor`, the TUI) so every link also reads without `.md`. A link without `.md` is not one a markdown host follows, and `doctor` would stop flagging it.
+- `peek /doks/x` (no `.md`) already means the attachment directory `doks/x/`; it stays that, since a link without `.md` names the directory.
+- The rule lives in `address::parse` (`with_extension`), on top of `locate::farm_file_in`, which still finds a source by its bare id.
