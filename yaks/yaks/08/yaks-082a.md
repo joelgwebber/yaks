@@ -95,3 +95,21 @@ Decision: a path that is itself a file wins over `<path>.md`; a trailing `/` is 
 verify: `cargo test -p yaks` -> PASS (exit 0)
 
 [transcript-addrpath](yaks-082a/transcript-addrpath.txt)
+
+#### 2026-12-21T18:21:10Z
+
+*addrpath-1*
+
+Summary: a farm path without `.md`, with or without a trailing `/`, now names `<path>.md` when that file exists, for every kind (dok, release dok, session note, a yak's own file, a source as before).
+
+Shape of the fix:
+
+- `address::parse` gains `with_extension`, one step before the existing yak-file / `locate::farm_file_in` / `kinds::of_path` chain; it also covers an absolute path of the farm whose attachment directory does or does not exist.
+- A directory (or anything) with no `<path>.md` beside it is still refused; the refusal now says the `.md` may be left off.
+- `address::tests`: `a_path_without_md_names_the_file_beside_it` (dok, herd dok, release dok, session note, source, yak file, each bare / trailing `/` / leading `/` / absolute) and `a_path_with_no_md_beside_it_is_refused`.
+- Help text on the `Show`, `Path`, `Refs`, `Attach`, `Attachment` (old spelling), `Update`, `Mv` arguments and the `Rename`/`Promote` owners in `src/main.rs` (the `List` variant untouched); `docs/cli.md` "Any address"; the `yaks` skill's `show` row.
+
+Evidence:
+
+- Real case, attached transcript (hearth-webber, read-only): `path`, `show` and `attachment list` on `family/doks/properties/400-summerhour` resolve the dok (`attachment list` prints "no attachments", exit 1: that is the attachment-list yak's part).
+- `cargo fmt --check` clean; clippy with `-D clippy::disallowed_methods` clean; the `verify` PASS note above.
