@@ -84,3 +84,13 @@ Decision: one lister, two views of it. `attachment_entries(dir, docs_own)` lists
 - `attachments_of` (the CLI and the `#` picker's dok rows) returns files and directories.
 - `list_attachments` / `list_attachments_any` stay files-only: every caller (`links.rs`, `relocate.rs`, `archive.rs`, `migrate*.rs`) reads or rewrites `.md` files, so a directory row would only be filtered out again. Rejected: returning directories there and filtering in six callers.
 - A directory is listed only when a file lies below it (for a document: a non-`.md` file). So an empty directory is not an attachment, as before, and `fuzzy.rs`'s "only when there is something in it" now holds in the lister too.
+
+#### 2026-12-21T18:19:44Z
+
+*attlist-1*
+
+Decision: beside a dok or session note a sub-directory holding only `.md` documents is not an attachment, and `-r` skips `.md` files at every depth.
+
+- Reason: `doks/x/sub/y.md` is a dok of its own (`dok_paths` walks `doks/` recursively), the same rule as the top level.
+- Consequence: for a document `-r` can list fewer files than the TUI's `Attachments: N files`, which counts everything in the sibling directory. For a yak, with no such rule, the two counts are equal (a unit test compares `entries::count_files`, which `dirview::count_files` wraps with its cap of 999).
+- Rejected: counting the `.md` files at depth, which would list documents as attachments.
