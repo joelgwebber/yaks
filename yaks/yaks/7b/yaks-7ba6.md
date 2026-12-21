@@ -20,9 +20,3 @@ moved: hairy -> shaving
 *Joel Webber*
 
 Foo: (1) bar, (2) baz, (3) toto
-
-#### 2026-12-21T23:41:31Z
-
-*Joel Webber*
-
-[.agents/](code:.agents/skills/land/SKILL.md)
