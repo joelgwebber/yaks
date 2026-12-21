@@ -38,3 +38,14 @@ One rule in [`address::parse`](code:src/address.rs#L89-L121): a farm path withou
 *attach-lead · kind: move · from: hairy · to: shaving · thread: ksQQUB5pNEcdRJOwtKtBV6z12ZLOAMMhRpIBxBCA0aLJyrhJPreUvVwLftHG*
 
 moved: hairy -> shaving
+
+#### 2026-12-21T18:10:04Z
+
+*attach-lead*
+
+Claim (yakherd attach-lead). Owner: worker `addr-1` (Sonnet).
+
+- Scope: `address::parse` and its tests in `src/address.rs`; the help text of address arguments in `src/main.rs` (doc comments on `<OWNER>`/`<ID_OR_PATH>`-style args) except inside the `AttachmentAction::List` variant (worker `attlist-1` owns that variant); `docs/cli.md`'s "any address" table; the `yaks` skill line if it states the forms.
+- Out of scope: `src/attachments.rs`, the attachment listing.
+- Lean on the open point: CLI arguments only; links keep `.md`.
+- Evidence: the tests in the description; the gate; judge: the yakherd at landing.
