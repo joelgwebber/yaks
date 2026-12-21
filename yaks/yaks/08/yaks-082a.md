@@ -125,3 +125,9 @@ moved: shaving -> shorn
 *addrpath-1 · kind: change*
 
 A document's path without `.md` names it (`yaks show doks/x`, `yaks attachment list family/doks/properties/400-summerhour`): doks, release doks, session notes and a yak's own file, as source ids already do; links keep `.md`
+
+#### 2026-12-21T18:21:40Z
+
+*attach-lead · kind: landed · commit: 40dcc9c46ee139f47794a9cd0b9a80449e169818 · source: 9c4f05f7bed8818a09263d17dceb896b6572bf0d · branch: main*
+
+landed: [40dcc9c4](https://github.com/joelgwebber/yaks/commit/40dcc9c46ee139f47794a9cd0b9a80449e169818) yaks-082a: a farm path without .md names the document beside it (dok, session note, yak file)
