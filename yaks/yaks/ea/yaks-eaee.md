@@ -1,7 +1,7 @@
 ---
 id: yaks-eaee
 title: attachment promote fails with No such file or directory on a file inside an attached directory
-status: shaving
+status: shorn
 type: bug
 priority: 2
 created: '2026-12-21T19:59:41Z'
@@ -45,3 +45,15 @@ Evidence:
 - New test `a_nested_attachment_promotes_by_name_or_by_its_listed_path` in `tests/attachment_list.rs`; full `cargo test -p yaks` green, `cargo fmt --check` and the clippy lint clean.
 - On a fresh clone of hearth-webber, 0.0.48 fails (`Error: No such file or directory (os error 2)`); this build promotes `hoa/Governing/AOI.pdf` by name and a Board minutes PDF by its absolute path, and refuses `hoa/Board` with the directory message.
 - Docs: the `promote` FILE help in `src/main.rs`, `docs/cli.md`'s attachment section.
+
+#### 2026-12-21T20:07:45Z
+
+*attach-lead · kind: move · from: shaving · to: shorn · thread: ksQQUB5pNEcdRJOwtKtBV6z12ZLOAMMhRpIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: shaving -> shorn
+
+#### 2026-12-21T20:07:45Z
+
+*attach-lead · kind: change · section: fixed*
+
+`yaks attachment promote` works on a file inside an attached directory (by `hoa/Board/x.pdf` or the absolute path `attachment list` prints) and removes the directories it empties; it used to fail with 'No such file or directory'
