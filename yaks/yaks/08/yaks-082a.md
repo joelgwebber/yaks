@@ -93,3 +93,5 @@ Decision: a path that is itself a file wins over `<path>.md`; a trailing `/` is 
 *addrpath-1 · kind: verify · result: pass*
 
 verify: `cargo test -p yaks` -> PASS (exit 0)
+
+[transcript-addrpath](yaks-082a/transcript-addrpath.txt)

@@ -1,0 +1,36 @@
+$ export YAKS_DIR=/Users/joel/src/hearth-webber   # read-only farm
+$ ./target/debug/yaks <cmd>   # my own build
+
+## path family/doks/properties/400-summerhour/
+/Users/joel/src/hearth-webber/family/doks/properties/400-summerhour.md
+exit 0
+## path family/doks/properties/400-summerhour.md
+/Users/joel/src/hearth-webber/family/doks/properties/400-summerhour.md
+exit 0
+## path /Users/joel/src/hearth-webber/family/doks/properties/400-summerhour
+/Users/joel/src/hearth-webber/family/doks/properties/400-summerhour.md
+exit 0
+## path family/doks/properties
+error: family/doks/properties: not a yak id or the farm path of a document (a dok `doks/x.md`, a session note `sessions/YYYY/MM/x.md`, a source `sources/YYYY/MM/<id>`; the `.md` may be left off when that file exists: `doks/x`)
+exit 1
+## path family/doks/none
+error: family/doks/none: not a yak id or the farm path of a document (a dok `doks/x.md`, a session note `sessions/YYYY/MM/x.md`, a source `sources/YYYY/MM/<id>`; the `.md` may be left off when that file exists: `doks/x`)
+exit 1
+## show
+---
+type: property
+title: 400 Summerhour
+created: '2026-11-09T01:35:36Z'
+tags:
+- georgia
+- meeting-park
+- sale-prep
+## attachment list
+no attachments on family/doks/properties/400-summerhour.md
+exit 1
+## peek
+── family/doks/properties/400-summerhour
+hoa/
+── family/doks/properties/400-summerhour.md
+---
+type: property
