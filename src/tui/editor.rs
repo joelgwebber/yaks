@@ -262,23 +262,59 @@ pub(crate) enum CompleteKind {
     /// A heading of a document or a note of a yak, after `#` right behind
     /// the destination.
     Anchor(AnchorOf),
+    /// Something of a neighbour farm (yaks-ad4c): after its herd's `<herd>-`
+    /// or its `<name>:`.
+    Neighbor { name: String, of: NeighborOf },
+}
+
+/// What of a neighbour farm Tab offers.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) enum NeighborOf {
+    /// The neighbour's yaks of one herd, after `<herd>-`.
+    Yaks(String),
+    /// Its link forms (`/`, `code:`, `commit:`), after `<name>:`.
+    Forms,
+    /// Its doks, sources and session notes, after `<name>:/`.
+    Docs,
+    /// Its repo's files and directories, after `<name>:code:`.
+    Code,
+    /// Its repo's recent commits, after `<name>:commit:`.
+    Commit,
+}
+
+/// What Tab completes beyond the farm's own words: its herds, which are the
+/// `<herd>-` prefixes, and its neighbours.
+#[derive(Clone, Debug, Default)]
+pub(crate) struct LinkScope {
+    pub(crate) herds: Vec<String>,
+    pub(crate) neighbors: crate::neighbors::Neighbors,
 }
 
 impl CompleteKind {
     /// The prefix this completes after, for a message.
-    pub(crate) fn what(&self) -> &'static str {
+    pub(crate) fn what(&self) -> String {
         let form = match self {
             CompleteKind::Link => Form::FarmPath,
-            CompleteKind::Tag => return "the tag",
+            CompleteKind::Tag => return "the tag".into(),
             CompleteKind::Code => Form::Code,
             CompleteKind::Commit => Form::Commit,
             CompleteKind::Attachment(_) => Form::Attachment,
             CompleteKind::Anchor(_) => Form::Anchor,
+            CompleteKind::Neighbor { name, of } => {
+                return match of {
+                    NeighborOf::Yaks(herd) => format!("{herd}-"),
+                    NeighborOf::Forms => format!("{name}:"),
+                    NeighborOf::Docs => format!("{name}:/"),
+                    NeighborOf::Code => format!("{name}:code:"),
+                    NeighborOf::Commit => format!("{name}:commit:"),
+                };
+            }
         };
         LINK_FORMS
             .iter()
             .find(|f| f.form == form)
             .map_or("the link", |f| f.prefix)
+            .into()
     }
 }
 
@@ -325,16 +361,25 @@ pub(crate) enum Form {
     Commit,
     Attachment,
     Anchor,
+    NeighborHerd,
+    Neighbor,
 }
 
 /// The forms, in the order [`completion_context`] tries them: a longer
 /// context before a shorter one that could also match its tail (a path or a
-/// `code:` path before the `<herd>-…` its last segment can look like).
+/// `code:` path before the `<herd>-…` its last segment can look like; a
+/// neighbour's `<name>:code:…` before `code:`, and its herd after this
+/// farm's own, which a link to one of its yaks is never read as).
 pub(crate) const LINK_FORMS: &[LinkForm] = &[
     LinkForm {
         form: Form::Anchor,
         prefix: "](dest#",
         offers: "a heading, or a yak's note",
+    },
+    LinkForm {
+        form: Form::Neighbor,
+        prefix: "<name>:",
+        offers: "a neighbour's doks (/), files (code:) or commits (commit:)",
     },
     LinkForm {
         form: Form::Code,
@@ -360,6 +405,11 @@ pub(crate) const LINK_FORMS: &[LinkForm] = &[
         form: Form::Herd,
         prefix: "<herd>-",
         offers: "a yak of any herd of the farm",
+    },
+    LinkForm {
+        form: Form::NeighborHerd,
+        prefix: "<neighbour herd>-",
+        offers: "a yak of a neighbour farm",
     },
 ];
 
@@ -428,23 +478,29 @@ fn is_yak_id(tok: &str, herds: &[String]) -> bool {
 }
 
 /// The completion context at the cursor, if any: the first of [`LINK_FORMS`]
-/// whose prefix the text before the cursor ends with. `herds` are the farm's
-/// herds (the default one among them): each is a `<herd>-` prefix.
+/// whose prefix the text before the cursor ends with. The `scope` has the
+/// farm's herds (the default one among them), each a `<herd>-` prefix, and its
+/// neighbours.
 pub(crate) fn completion_context(
     state: &RefCell<EditorState>,
-    herds: &[String],
+    scope: &LinkScope,
 ) -> Option<Completion> {
-    detect(&line_before_cursor(state), herds)
+    detect(&line_before_cursor(state), scope)
 }
 
 /// [`completion_context`] on the line's chars before the cursor.
-fn detect(before: &[char], herds: &[String]) -> Option<Completion> {
+fn detect(before: &[char], scope: &LinkScope) -> Option<Completion> {
     LINK_FORMS
         .iter()
-        .find_map(|f| detect_form(f.form, before, herds))
+        .find_map(|f| detect_form(f.form, before, scope))
 }
 
-fn detect_form(form: Form, before: &[char], herds: &[String]) -> Option<Completion> {
+/// The link forms of a neighbour that follow its `<name>:`, in the order the
+/// offer lists them.
+const NEIGHBOR_FORMS: [&str; 3] = ["/", "code:", "commit:"];
+
+fn detect_form(form: Form, before: &[char], scope: &LinkScope) -> Option<Completion> {
+    let herds = &scope.herds;
     let end = before.len();
     // The whole link-ish token before the cursor, and where it starts.
     let (tok, start) = run_back(before, end, is_link_char);
@@ -499,6 +555,46 @@ fn detect_form(form: Form, before: &[char], herds: &[String]) -> Option<Completi
             let (id, tail) = tok.split_once('/')?;
             is_yak_id(id, herds)
                 .then(|| link(CompleteKind::Attachment(id.to_string()), tail, len, in_dest))
+        }
+        Form::Neighbor => {
+            let (name, tail) = tok.split_once(':')?;
+            scope.neighbors.by_name(name)?;
+            let name = name.to_string();
+            let (of, seed) = if let Some(t) = tail.strip_prefix('/') {
+                (NeighborOf::Docs, t)
+            } else if let Some(t) = tail.strip_prefix("code:") {
+                (NeighborOf::Code, t)
+            } else if let Some(t) = tail.strip_prefix("commit:") {
+                (NeighborOf::Commit, t)
+            } else if NEIGHBOR_FORMS.iter().any(|f| f.starts_with(tail)) {
+                (NeighborOf::Forms, tail)
+            } else {
+                return None;
+            };
+            Some(link(
+                CompleteKind::Neighbor { name, of },
+                seed,
+                len,
+                in_dest,
+            ))
+        }
+        Form::NeighborHerd => {
+            let (tok, start) = run_back(before, end, crate::refs::is_ref_char);
+            let (n, tail, herd) = scope.neighbors.iter().find_map(|n| {
+                n.herds.iter().find_map(|h| {
+                    let tail = tok.strip_prefix(h.as_str())?.strip_prefix('-')?;
+                    Some((n, tail, h))
+                })
+            })?;
+            Some(link(
+                CompleteKind::Neighbor {
+                    name: n.name.clone(),
+                    of: NeighborOf::Yaks(herd.to_string()),
+                },
+                tail,
+                end - start,
+                after_link_open(before, start),
+            ))
         }
         Form::Herd => {
             let (tok, start) = run_back(before, end, crate::refs::is_ref_char);

@@ -1,13 +1,14 @@
 //! The rows of the link completions that are neither a yak nor a document
 //! (yaks-c636): a file of the code checkout (`code:`), a recent commit
-//! (`commit:`), an attachment (`<id>/`), a heading or a note (`#`). They are
-//! gathered once, when the picker opens (one `git ls-files`, one `git log`, one
-//! directory read), and a keystroke only ranks them ([`LinkRows::ranked`]).
+//! (`commit:`), an attachment (`<id>/`), a heading or a note (`#`), and
+//! everything of a neighbour farm (yaks-ad4c). They are gathered once, when the
+//! picker opens (one `git ls-files`, one `git log`, one directory read), and a
+//! keystroke only ranks them ([`LinkRows::ranked`]).
 
 use std::cell::RefCell;
 
 use super::App;
-use super::editor::{AnchorOf, CompleteKind};
+use super::editor::{AnchorOf, CompleteKind, LinkScope, NeighborOf};
 
 /// One row of such a picker.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -21,6 +22,8 @@ pub(crate) struct LinkRow {
     /// What is inserted after the typed token, or inside `](…)`: the whole
     /// destination (`code:src/a.rs`), or for an anchor the anchor alone.
     pub(crate) dest: String,
+    /// The link's text when it is not `name`: a document's title.
+    text: Option<String>,
     /// `name` and `detail` lowercased, what a query is matched against.
     hay: String,
     /// An anchor is inserted bare: it completes a link that is already
@@ -35,8 +38,25 @@ impl LinkRow {
             name,
             detail,
             dest,
+            text: None,
             hay,
             bare: false,
+        }
+    }
+
+    fn with_text(self, text: &str) -> Self {
+        LinkRow {
+            text: Some(text.to_string()).filter(|t| !t.trim().is_empty()),
+            ..self
+        }
+    }
+
+    /// A row that completes the typed token to `dest` and no more: the
+    /// prefix of a neighbour's link forms.
+    fn prefix(name: String, detail: String, dest: String) -> Self {
+        LinkRow {
+            bare: true,
+            ..LinkRow::new(name, detail, dest)
         }
     }
 
@@ -53,7 +73,8 @@ impl LinkRow {
         if dest_only || self.bare {
             return self.dest.clone();
         }
-        let text = self.name.replace('[', "\\[").replace(']', "\\]");
+        let text = self.text.as_ref().unwrap_or(&self.name);
+        let text = text.trim().replace('[', "\\[").replace(']', "\\]");
         format!("[{text}]({})", self.dest)
     }
 }
@@ -125,8 +146,10 @@ impl LinkRows {
 }
 
 /// The tracked files of the checkout at `base` and the directories holding
-/// them, shallowest first (so an empty query lists the top of the tree).
-fn code_rows(base: &std::path::Path) -> Result<Vec<LinkRow>, String> {
+/// them, shallowest first (so an empty query lists the top of the tree). A
+/// destination is `<scheme>code:<path>`: the `scheme` is a neighbour's
+/// `<name>:`, empty for this farm's own checkout.
+fn code_rows(base: &std::path::Path, scheme: &str) -> Result<Vec<LinkRow>, String> {
     let out = crate::git::command(crate::git::Env::NoRepo)
         .arg("-C")
         .arg(base)
@@ -153,7 +176,7 @@ fn code_rows(base: &std::path::Path) -> Result<Vec<LinkRow>, String> {
     Ok(paths
         .into_iter()
         .map(|p| {
-            let dest = format!("code:{}", crate::links::percent_encode_path(&p));
+            let dest = format!("{scheme}code:{}", crate::links::percent_encode_path(&p));
             let detail = if p.ends_with('/') { "dir" } else { "" };
             LinkRow::new(p, detail.to_string(), dest)
         })
@@ -161,8 +184,13 @@ fn code_rows(base: &std::path::Path) -> Result<Vec<LinkRow>, String> {
 }
 
 /// The commits of the checkout at `base`: the ones `recorded` (shas as a yak's
-/// notes wrote them) first, then the latest on `HEAD`.
-fn commit_rows(base: &std::path::Path, recorded: &[String]) -> Result<Vec<LinkRow>, String> {
+/// notes wrote them) first, then the latest on `HEAD`. `scheme` is as for
+/// [`code_rows`].
+fn commit_rows(
+    base: &std::path::Path,
+    recorded: &[String],
+    scheme: &str,
+) -> Result<Vec<LinkRow>, String> {
     const FORMAT: &str = "--format=%H%x1f%cs%x1f%s";
     let log = |args: &[&str]| -> Option<String> {
         let out = crate::git::command(crate::git::Env::NoRepo)
@@ -183,14 +211,17 @@ fn commit_rows(base: &std::path::Path, recorded: &[String]) -> Result<Vec<LinkRo
             let (Some(sha), Some(date), Some(subject)) = (f.next(), f.next(), f.next()) else {
                 continue;
             };
-            if rows.iter().any(|r| r.dest == format!("commit:{sha}")) {
+            if rows
+                .iter()
+                .any(|r| r.dest == format!("{scheme}commit:{sha}"))
+            {
                 continue;
             }
             let mark = if recorded { "recorded · " } else { "" };
             rows.push(LinkRow::new(
                 sha[..sha.len().min(7)].to_string(),
                 format!("{mark}{date}  {subject}"),
-                format!("commit:{sha}"),
+                format!("{scheme}commit:{sha}"),
             ));
         }
     };
@@ -205,14 +236,17 @@ fn commit_rows(base: &std::path::Path, recorded: &[String]) -> Result<Vec<LinkRo
 }
 
 impl App {
-    /// The herds whose `<herd>-` Tab completes: every herd of the farm's
-    /// config, and the default one.
-    pub(crate) fn link_herds(&self) -> Vec<String> {
+    /// What Tab completes: the herds whose `<herd>-` it completes (every
+    /// herd of the farm's config, and the default one) and the neighbours.
+    pub(crate) fn link_scope(&self) -> LinkScope {
         let mut herds = self.config_herds.clone();
         if !herds.contains(&self.ref_prefix) {
             herds.push(self.ref_prefix.clone());
         }
-        herds
+        LinkScope {
+            herds,
+            neighbors: self.neighbors.clone(),
+        }
     }
 
     /// The yak a completion in the open editor is about: the one a comment
@@ -244,7 +278,7 @@ impl App {
         };
         Some(match kind {
             CompleteKind::Link | CompleteKind::Tag => return None,
-            CompleteKind::Code => base().and_then(|b| code_rows(&b)),
+            CompleteKind::Code => base().and_then(|b| code_rows(&b, "")),
             CompleteKind::Commit => base().and_then(|b| {
                 let recorded: Vec<String> = self
                     .completing_yak()
@@ -256,7 +290,7 @@ impl App {
                             .collect()
                     })
                     .unwrap_or_default();
-                commit_rows(&b, &recorded)
+                commit_rows(&b, &recorded, "")
             }),
             CompleteKind::Attachment(id) => {
                 let root = root.as_deref().ok_or("no farm to list attachments of");
@@ -275,7 +309,81 @@ impl App {
             }
             CompleteKind::Anchor(AnchorOf::Yak(id)) => Ok(self.note_rows(id)),
             CompleteKind::Anchor(AnchorOf::Doc(path)) => self.heading_rows(path),
+            CompleteKind::Neighbor { name, of } => self.neighbor_rows(name, of),
         })
+    }
+
+    /// The rows of a neighbour farm, read from its checkout on this machine:
+    /// found as a link to it is followed, by its repository's URL among the
+    /// farms there ([`crate::farms::Farms::by_repo_url`]; when several farms
+    /// are of the repository, the first by name and path). The pick is the
+    /// short form a writer stores as the neighbour's host URL.
+    fn neighbor_rows(&self, name: &str, of: &NeighborOf) -> Result<Vec<LinkRow>, String> {
+        let n = self
+            .neighbors
+            .by_name(name)
+            .ok_or_else(|| format!("{name}: not a neighbour of this farm"))?;
+        let farms = match &self.farms_base {
+            Some(base) => crate::farms::Farms::under(base),
+            None => crate::farms::Farms::on_machine(),
+        };
+        let farm = *farms
+            .by_repo_url(&n.repo.url())
+            .first()
+            .ok_or_else(|| format!("{name} is not checked out on this machine"))?;
+        let scheme = format!("{name}:");
+        let checkout = || {
+            farm.checkout
+                .as_deref()
+                .ok_or_else(|| format!("{name}: its farm is here but has no code checkout"))
+        };
+        match of {
+            NeighborOf::Forms => Ok([
+                ("/", "a dok, source or session note"),
+                ("code:", "a file or directory of its code"),
+                ("commit:", "a recent commit of its code"),
+            ]
+            .into_iter()
+            .map(|(f, what)| {
+                LinkRow::prefix(format!("{scheme}{f}"), what.into(), format!("{scheme}{f}"))
+            })
+            .collect()),
+            NeighborOf::Yaks(herd) => {
+                let farm = crate::farm::Farm::at(&farm.root).map_err(|_| {
+                    format!("{name}: its farm cannot be read here (schema or layout)")
+                })?;
+                let mut yaks: Vec<_> = farm
+                    .list(crate::filter::FilterSpec::default(), true)
+                    .map_err(|e| format!("{name}: {e:#}"))?
+                    .into_iter()
+                    .filter(|t| {
+                        t.id.strip_prefix(herd.as_str())
+                            .is_some_and(|r| r.starts_with('-'))
+                    })
+                    .collect();
+                // Open yaks first, newest first within each.
+                yaks.sort_by(|a, b| {
+                    let closed = |t: &crate::model::Task| !t.status.is_open();
+                    closed(a)
+                        .cmp(&closed(b))
+                        .then_with(|| b.created.cmp(&a.created))
+                });
+                Ok(yaks
+                    .into_iter()
+                    .map(|t| LinkRow::new(t.id.clone(), t.title.clone(), t.id))
+                    .collect())
+            }
+            NeighborOf::Docs => Ok(super::doks_tab::read_entries(&farm.root)
+                .map_err(|e| format!("{name}: {e:#}"))?
+                .into_iter()
+                .map(|e| {
+                    let dest = format!("{scheme}/{}", crate::links::percent_encode_path(&e.path));
+                    LinkRow::new(e.path, e.title.clone(), dest).with_text(&e.title)
+                })
+                .collect()),
+            NeighborOf::Code => code_rows(checkout()?, &scheme),
+            NeighborOf::Commit => commit_rows(checkout()?, &[], &scheme),
+        }
     }
 
     /// A yak's notes, newest first, each by the anchor a link to it takes
@@ -331,7 +439,8 @@ mod tests {
     use super::*;
     use crate::model::Status;
     use crate::tui::editor::{
-        AnchorOf, CompleteKind, Completion, EditAction, Editor, LINK_FORMS, completion_context,
+        AnchorOf, CompleteKind, Completion, EditAction, Editor, LINK_FORMS, LinkScope, NeighborOf,
+        completion_context,
     };
     use crate::tui::keymap::Family;
     use crate::tui::test_support::*;
@@ -346,9 +455,30 @@ mod tests {
 
     /// The completion with the cursor at the end of `text`.
     fn at_end(text: &str, h: &[&str]) -> Option<Completion> {
+        at_end_with(text, h, &[])
+    }
+
+    /// [`at_end`] in a farm with these neighbours: `(name, herds)`, each of
+    /// `https://github.com/acme/<name>`.
+    fn at_end_with(text: &str, h: &[&str], neighbors: &[(&str, &[&str])]) -> Option<Completion> {
+        let mut cfg = crate::farmconfig::read_config(Path::new("/nonexistent"));
+        cfg.neighbors = neighbors
+            .iter()
+            .map(|(name, herds)| crate::farmconfig::NeighborConfig {
+                name: name.to_string(),
+                url: format!("https://github.com/acme/{name}"),
+                herds: herds.iter().map(|h| h.to_string()).collect(),
+                branch: "yaks".into(),
+                host: None,
+            })
+            .collect();
         let mut st = EditorState::new(Lines::from(text));
         st.cursor = Index2::new(0, text.chars().count());
-        completion_context(&std::cell::RefCell::new(st), &herds(h))
+        let scope = LinkScope {
+            herds: herds(h),
+            neighbors: crate::neighbors::Neighbors::of(&cfg),
+        };
+        completion_context(&std::cell::RefCell::new(st), &scope)
     }
 
     fn kind(text: &str, h: &[&str]) -> Option<(CompleteKind, String, usize, bool)> {
@@ -470,6 +600,78 @@ mod tests {
         );
         assert_eq!(kind("and/or", &h), None);
         assert_eq!(kind("a /", &h), None);
+    }
+
+    fn nb_kind(text: &str) -> Option<(CompleteKind, String, usize, bool)> {
+        let nbs: &[(&str, &[&str])] = &[("other", &["other", "oth2"]), ("zed", &["zed"])];
+        at_end_with(text, &["yak"], nbs).map(|c| (c.kind, c.seed, c.len, c.in_dest))
+    }
+
+    fn nb(name: &str, of: NeighborOf) -> CompleteKind {
+        CompleteKind::Neighbor {
+            name: name.into(),
+            of,
+        }
+    }
+
+    #[test]
+    fn a_neighbours_herd_and_name_are_prefixes() {
+        // Every herd of the neighbour is a `<herd>-` prefix.
+        assert_eq!(
+            nb_kind("see oth2-1a"),
+            Some((
+                nb("other", NeighborOf::Yaks("oth2".into())),
+                "1a".into(),
+                7,
+                false
+            ))
+        );
+        assert_eq!(
+            nb_kind("[x](other-"),
+            Some((
+                nb("other", NeighborOf::Yaks("other".into())),
+                "".into(),
+                6,
+                true
+            ))
+        );
+        // The farm's own herd wins over a neighbour that claims it.
+        let both = at_end_with("see yak-1", &["yak"], &[("zed", &["yak"])]).unwrap();
+        assert_eq!(both.kind, CompleteKind::Link);
+        // Not a herd of any neighbour: no dash, a longer word.
+        assert_eq!(nb_kind("see other"), None);
+        assert_eq!(nb_kind("see xother-1"), None);
+        // `<name>:` offers the forms, then each form its own rows.
+        assert_eq!(
+            nb_kind("see other:"),
+            Some((nb("other", NeighborOf::Forms), "".into(), 6, false))
+        );
+        assert_eq!(
+            nb_kind("see other:co"),
+            Some((nb("other", NeighborOf::Forms), "co".into(), 8, false))
+        );
+        assert_eq!(
+            nb_kind("[x](other:/doks/de"),
+            Some((nb("other", NeighborOf::Docs), "doks/de".into(), 14, true))
+        );
+        assert_eq!(
+            nb_kind("other:code:src/a"),
+            Some((nb("other", NeighborOf::Code), "src/a".into(), 16, false))
+        );
+        assert_eq!(
+            nb_kind("other:commit:3f"),
+            Some((nb("other", NeighborOf::Commit), "3f".into(), 15, false))
+        );
+        // The neighbour's code path with a herd in it is a path.
+        assert_eq!(
+            nb_kind("other:code:src/zed-").map(|k| k.0),
+            Some(nb("other", NeighborOf::Code))
+        );
+        // Not a neighbour, or not one of its forms.
+        assert_eq!(nb_kind("see nobody:"), None);
+        assert_eq!(nb_kind("see other:x"), None);
+        assert_eq!(nb_kind("see xother:"), None);
+        assert_eq!(at_end("see other:", &["yak"]), None);
     }
 
     #[test]
@@ -705,6 +907,169 @@ mod tests {
         tab_key(&mut bare);
         assert!(matches!(bare.overlay, Overlay::Edit(_)));
         assert!(bare.notification.is_some());
+    }
+
+    /// A neighbour `other` of the fixture's farm, checked out under a farms
+    /// base of its own: its code repo (`src/lib.rs`, one commit, `origin`
+    /// `https://github.com/acme/other`) with its farm branch, whose yak
+    /// `other-1a2b` and dok `doks/x.md` are what Tab offers. A second
+    /// neighbour, `ghost`, has no checkout. Returns the commit's sha.
+    fn with_neighbors(app: &mut App) -> String {
+        let base = app
+            .farm
+            .as_ref()
+            .unwrap()
+            .root()
+            .parent()
+            .unwrap()
+            .join("nb");
+        let code = base.join("other");
+        std::fs::create_dir_all(code.join("src")).unwrap();
+        git(&code, &["init", "-q", "-b", "main"]);
+        std::fs::write(code.join("src/lib.rs"), "\n").unwrap();
+        git(&code, &["add", "."]);
+        git(&code, &["commit", "-q", "-m", "Their first"]);
+        let sha = git(&code, &["rev-parse", "HEAD"]);
+        git(
+            &code,
+            &[
+                "remote",
+                "add",
+                "origin",
+                "https://github.com/acme/other.git",
+            ],
+        );
+        let wt = base.join("farms/other-0001");
+        git(
+            &code,
+            &[
+                "worktree",
+                "add",
+                "-q",
+                "--orphan",
+                "-b",
+                "yaks",
+                &wt.display().to_string(),
+            ],
+        );
+        std::fs::write(wt.join("config.yaml"), "herd: other\n").unwrap();
+        std::fs::write(wt.join("schema"), format!("{}\n", crate::store::SCHEMA)).unwrap();
+        crate::store::write::save(
+            &wt,
+            &task("other-1a2b", "Their yak", Status::Hairy, 3, None),
+        )
+        .unwrap();
+        crate::store::write::save(
+            &wt,
+            &task("other-0001", "Done long ago", Status::Shorn, 3, None),
+        )
+        .unwrap();
+        std::fs::create_dir_all(wt.join("doks")).unwrap();
+        std::fs::write(
+            wt.join("doks/x.md"),
+            "---\ntitle: Their dok\ntype: note\n---\n\nbody\n",
+        )
+        .unwrap();
+        let mut cfg = crate::farmconfig::read_config(Path::new("/nonexistent"));
+        cfg.neighbors = ["other", "ghost"]
+            .iter()
+            .map(|n| crate::farmconfig::NeighborConfig {
+                name: n.to_string(),
+                url: format!("https://github.com/acme/{n}"),
+                herds: vec![n.to_string()],
+                branch: "yaks".into(),
+                host: None,
+            })
+            .collect();
+        app.neighbors = crate::neighbors::Neighbors::of(&cfg);
+        app.farms_base = Some(base.join("farms"));
+        sha
+    }
+
+    #[test]
+    fn a_neighbours_yaks_files_commits_and_doks_complete_as_short_forms() {
+        let (_proj, _, _, mut app) = fixture();
+        let sha = with_neighbors(&mut app);
+        // Its yaks: the open one first, then the shorn.
+        let rows = app
+            .link_rows(&CompleteKind::Neighbor {
+                name: "other".into(),
+                of: NeighborOf::Yaks("other".into()),
+            })
+            .unwrap()
+            .unwrap();
+        let ids: Vec<&str> = rows.iter().map(|r| r.name.as_str()).collect();
+        assert_eq!(ids, ["other-1a2b", "other-0001"]);
+        assert_eq!(
+            complete(&mut app, "see other-1a", ""),
+            "see [other-1a2b](other-1a2b)"
+        );
+        let (_proj, _, _, mut app) = fixture();
+        with_neighbors(&mut app);
+        assert_eq!(complete(&mut app, "[x](other-1a", ""), "[x](other-1a2b");
+        // Its files and its commits.
+        let (_proj, _, _, mut app) = fixture();
+        let sha2 = with_neighbors(&mut app);
+        assert_eq!(sha, sha2);
+        assert_eq!(
+            complete(&mut app, "see other:code:", "lib"),
+            "see [src/lib.rs](other:code:src/lib.rs)"
+        );
+        let (_proj, _, _, mut app) = fixture();
+        with_neighbors(&mut app);
+        assert_eq!(
+            complete(&mut app, "other:commit:", "first"),
+            format!("[{}](other:commit:{sha})", &sha[..7])
+        );
+        // Its doks, by title.
+        let (_proj, _, _, mut app) = fixture();
+        with_neighbors(&mut app);
+        assert_eq!(
+            complete(&mut app, "other:/", "x.md"),
+            "[Their dok](other:/doks/x.md)"
+        );
+        // After the name alone: its forms, completing the typed prefix.
+        let (_proj, _, _, mut app) = fixture();
+        with_neighbors(&mut app);
+        assert_eq!(complete(&mut app, "see other:co", "de"), "see other:code:");
+        let (_proj, _, _, mut app) = fixture();
+        with_neighbors(&mut app);
+        assert_eq!(complete(&mut app, "[x](other:", "/"), "[x](other:/");
+    }
+
+    #[test]
+    fn a_neighbour_with_no_checkout_here_says_so_and_tab_does_nothing() {
+        let (_proj, _, _, mut app) = fixture();
+        with_neighbors(&mut app);
+        for text in [
+            "ghost-1a",
+            "ghost:",
+            "ghost:code:",
+            "ghost:commit:",
+            "ghost:/",
+        ] {
+            let (_proj, _, _, mut app) = fixture();
+            with_neighbors(&mut app);
+            typ(&mut app, text);
+            tab_key(&mut app);
+            assert!(matches!(app.overlay, Overlay::Edit(_)), "{text:?}");
+            assert_eq!(
+                app.notification.as_deref(),
+                Some("ghost is not checked out on this machine"),
+                "{text:?}"
+            );
+        }
+        // No farms base at all holds nothing either.
+        app.farms_base = Some(app.farms_base.clone().unwrap().join("missing"));
+        typ(&mut app, "other:");
+        tab_key(&mut app);
+        assert!(matches!(app.overlay, Overlay::Edit(_)));
+        assert!(
+            app.notification
+                .as_deref()
+                .unwrap()
+                .contains("not checked out")
+        );
     }
 
     #[test]

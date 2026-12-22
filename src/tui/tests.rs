@@ -9236,6 +9236,21 @@ mod keys {
     }
 
     #[test]
+    fn the_editor_popup_lists_the_neighbour_link_forms() {
+        let mut app = editable();
+        open_body_editor(&mut app);
+        f1(&mut app);
+        let frame = draw(&app, 120, 40);
+        for f in crate::tui::editor::LINK_FORMS {
+            assert!(frame.contains(f.prefix), "no {} in\n{frame}", f.prefix);
+        }
+        assert!(frame.contains("<name>:") && frame.contains("<neighbour herd>-"));
+        if std::env::var_os("YAKS_PRINT_FRAME").is_some() {
+            println!("{frame}");
+        }
+    }
+
+    #[test]
     fn the_editor_popup_lists_the_active_familys_keys() {
         let mut vim = editable();
         open_body_editor(&mut vim);

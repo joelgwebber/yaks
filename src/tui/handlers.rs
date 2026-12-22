@@ -712,7 +712,7 @@ pub(crate) fn editor_key(
     ed: &mut Editor,
     k: KeyEvent,
     double_esc: bool,
-    herds: &[String],
+    scope: &LinkScope,
 ) -> EditKey {
     let ctrl = k.modifiers.contains(KeyModifiers::CONTROL);
     let commit =
@@ -739,7 +739,7 @@ pub(crate) fn editor_key(
             // `<prefix>-…` tag is a tag, not a yak ref.
             tag_completion(&ed.state)
         } else {
-            completion_context(&ed.state, herds)
+            completion_context(&ed.state, scope)
         }
     } else {
         None
@@ -907,7 +907,7 @@ impl App {
                 match &self.overlay {
                     Overlay::Create(f) => f
                         .description_editor()
-                        .and_then(|e| completion_context(e, &self.link_herds())),
+                        .and_then(|e| completion_context(e, &self.link_scope())),
                     _ => None,
                 }
             } else {
@@ -1399,13 +1399,14 @@ impl App {
             self.ensure_doks_loaded();
         }
         let back = std::mem::replace(&mut self.overlay, Overlay::None);
-        let label = match c.kind {
-            CompleteKind::Tag => "Insert tag",
-            _ => "Insert link",
+        let label = match &c.kind {
+            CompleteKind::Tag => "Insert tag".to_string(),
+            CompleteKind::Neighbor { name, .. } => format!("Insert link into {name}"),
+            _ => "Insert link".to_string(),
         };
         let mut fp = FuzzyPick::new(
             self.editor_vim(),
-            label.into(),
+            label,
             HashSet::new(),
             false,
             FuzzyAction::InsertRef,
@@ -2808,14 +2809,14 @@ impl App {
             return;
         }
         if matches!(self.overlay, Overlay::Edit(_) | Overlay::BlockEdit(_)) {
-            let herds = self.link_herds();
+            let scope = self.link_scope();
             let (key, dirty) = match &mut self.overlay {
                 Overlay::Edit(ed) => {
-                    let key = editor_key(ed, k, double_esc, &herds);
+                    let key = editor_key(ed, k, double_esc, &scope);
                     (key, edit_is_dirty(ed))
                 }
                 Overlay::BlockEdit(be) => {
-                    let key = editor_key(&mut be.editor, k, double_esc, &herds);
+                    let key = editor_key(&mut be.editor, k, double_esc, &scope);
                     (key, be.is_dirty())
                 }
                 _ => unreachable!(),

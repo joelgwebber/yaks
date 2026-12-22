@@ -402,6 +402,15 @@ pub struct App {
     /// The farm's declared herd set (`Config::known_herds`); unioned with the
     /// prefixes actually present to form the create-form herd picker's choices.
     config_herds: Vec<String>,
+    /// The farm's neighbours (`neighbors:` in `config.yaml`), whose herds and
+    /// `<name>:` forms Tab completes (yaks-ad4c).
+    neighbors: crate::neighbors::Neighbors,
+    /// Where this machine's farms are looked for when a completion needs a
+    /// neighbour's checkout: `None` is the farms base ([`Farms::on_machine`]);
+    /// a test names a scratch directory instead of the user's.
+    ///
+    /// [`Farms::on_machine`]: crate::farms::Farms::on_machine
+    farms_base: Option<PathBuf>,
     /// Timestamp of the last `Esc` in an editor overlay, for detecting a rapid
     /// double-`Esc` (a Ctrl-C-equivalent cancel gesture). See [`App::register_double_esc`].
     last_esc: Option<std::time::Instant>,
@@ -502,6 +511,8 @@ impl App {
             keys_popup: false,
             ref_prefix: "yak".to_string(),
             config_herds: Vec::new(),
+            neighbors: Default::default(),
+            farms_base: None,
             last_esc: None,
             dirty_cancel: None,
             cmdline: None,
@@ -564,6 +575,7 @@ impl App {
         app.inline_images = cfg.inline_images;
         app.clock = app.clock.in_zone(cfg.zone());
         app.config_herds = cfg.known_herds();
+        app.neighbors = crate::neighbors::Neighbors::of(&cfg);
         app.ref_prefix = cfg.prefix;
         app.collapsed = ui.collapsed;
         app.family_scope = ui.family;

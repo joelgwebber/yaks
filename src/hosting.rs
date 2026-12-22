@@ -128,6 +128,12 @@ impl Repo {
         })
     }
 
+    /// The repository's own URL, the key [`crate::farms::Farms::by_repo_url`]
+    /// finds the farms of a checkout by.
+    pub fn url(&self) -> String {
+        format!("https://{}/{}", self.host, self.path)
+    }
+
     /// The URL of file `path` (repo-relative) at `r`, at `frag`.
     pub fn file_url(&self, r: Ref, path: &str, frag: &Frag) -> String {
         let path = encode(path, false);

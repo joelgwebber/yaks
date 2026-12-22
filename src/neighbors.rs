@@ -447,6 +447,10 @@ impl Neighbors {
         Neighbors::of(&crate::farmconfig::read_config(root))
     }
 
+    pub fn iter(&self) -> std::slice::Iter<'_, Neighbor> {
+        self.0.iter()
+    }
+
     pub fn by_name(&self, name: &str) -> Option<&Neighbor> {
         self.0.iter().find(|n| n.name == name)
     }

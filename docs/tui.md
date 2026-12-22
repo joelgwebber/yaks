@@ -1183,12 +1183,31 @@ row also close it (the click selects the row). `q` quits, as everywhere, and
     `[3f2a9c1](commit:<full hash>)`.
   - `<id>/` (a yak's id, then a slash): that yak's attachments. A pick is
     `[name](<id>/name)`, the name percent-encoded where a destination needs it.
+  - `<name>:` (a neighbour farm of `config.yaml`'s `neighbors:`): its link
+    forms, `/`, `code:` and `commit:`, as one short list whose pick completes
+    the typed prefix. Then `Tab` after `<name>:/` offers that farm's doks,
+    sources and session notes (a pick is `[Title](<name>:/doks/x.md)`), after
+    `<name>:code:` the files and directories of its code checkout and after
+    `<name>:commit:` its latest commits, read as the same forms of this farm
+    are. A pick is the short form (`[src/a.rs](<name>:code:src/a.rs)`,
+    `[3f2a9c1](<name>:commit:<full hash>)`); the writer stores the neighbour's
+    host URL as it does for any typed short form.
+  - `<neighbour herd>-` (the prefix of a herd a neighbour holds): that farm's
+    yaks of the herd, open ones first, newest first. A pick is
+    `[potemkin-30c8](potemkin-30c8)`. This farm's own herds win over a
+    neighbour that claims one.
   - `](dest#`: a `#` right after a link's destination. For a farm document
     (`/doks/x.md`) the rows are its headings, for a yak (`yaks-1a2b`, or its
     `/<herd>/yaks/…md` file) its notes, newest first; a pick inserts the
     anchor alone, the heading's slug or the note's timestamp slug that `yaks
     update --note` links. A `#` anywhere else (prose, `code:` paths, a heading)
     is just text.
+
+  Everything of a neighbour is read from its checkout on this machine, found
+  by its repository URL among the farms here (`yaks farms`) and read once when
+  the picker opens. With no checkout (or, for `code:` and `commit:`, a farm
+  without a code checkout) `Tab` says so on the status line and the editor
+  stays as it was.
 
   `Enter` replaces the typed token (the prefix and what followed) with a
   markdown link to the pick, as the forms above show; a yak is
