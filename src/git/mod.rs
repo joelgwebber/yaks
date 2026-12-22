@@ -71,6 +71,30 @@ pub(crate) fn farm_command(env: Env) -> Command {
     c
 }
 
+/// The checkout's git dir: `<root>/.git` itself, or, for a linked worktree or
+/// submodule where `.git` is a file, the directory its `gitdir:` line names.
+/// Per checkout, so each Delta clone or worktree has its own. Reads two files
+/// at most and starts no process; the path need not exist (see
+/// [`git_dir_exists`]). (`skills` keeps its own copy: it is a vocabulary
+/// module and may not name this one.)
+fn git_dir(root: &std::path::Path) -> Option<std::path::PathBuf> {
+    let dot_git = root.join(".git");
+    if dot_git.is_dir() {
+        return Some(dot_git);
+    }
+    let text = std::fs::read_to_string(&dot_git).ok()?;
+    let target = text.lines().find_map(|l| l.strip_prefix("gitdir:"))?.trim();
+    Some(root.join(target)) // an absolute `target` replaces `root`
+}
+
+/// Whether the checkout at `root` still has its git dir: false for a linked
+/// worktree whose repository was deleted, or a directory that is no checkout.
+/// The cheap test (no process) that tells a dead worktree from a live one
+/// before asking git anything.
+pub(crate) fn git_dir_exists(root: &std::path::Path) -> bool {
+    git_dir(root).is_some_and(|d| d.is_dir())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

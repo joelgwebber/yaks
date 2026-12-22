@@ -28,6 +28,7 @@ mod farm;
 mod farmconfig;
 mod farmlock;
 mod farmops;
+mod farms;
 mod farmschema;
 mod fields;
 mod filter;
@@ -1837,6 +1838,27 @@ enum Command {
         #[arg(long)]
         off: bool,
     },
+    /// List this machine's farms, or those of the directories you name.
+    ///
+    /// One row per farm: its name, its herds, how many yaks wait on a human and
+    /// on an agent (what `inbox` counts), the code checkout it serves (for
+    /// `yaks -C <checkout> ...`) and the farm path. With no directory, every
+    /// farm checked out under the farms base (`$XDG_DATA_HOME/yaks/farms`, else
+    /// `~/.local/share/yaks/farms`): farm worktrees whose repository is gone are
+    /// skipped. With directories, each is resolved the way `-C <dir> path` does
+    /// (`$YAKS_DIR` does not apply) and a farm several directories share is
+    /// listed once; a directory in no farm adds none. `--json` is an array of
+    /// `{name, farm, checkout, origin, herds, inbox: {awaiting_human,
+    /// awaiting_agent}, error}`, `null` for what a farm lacks (a farm that cannot
+    /// be read keeps its row, with `inbox` null and `error` saying why).
+    /// Read-only; needs no farm.
+    Farms {
+        /// Directories to resolve (default: every farm of this machine).
+        dirs: Vec<PathBuf>,
+        /// Machine output: an array of farms.
+        #[arg(long, help_heading = OUTPUT)]
+        json: bool,
+    },
     /// Merge another farm's yaks into this one (consolidation).
     ///
     /// Copies every yak
@@ -2923,6 +2945,11 @@ fn main() -> Result<()> {
         }
         return Ok(());
     }
+    // `farms` reads every farm of the machine, or those of the named
+    // directories: none is "the" farm, so none is opened here.
+    if let Command::Farms { dirs, json } = &cli.command {
+        return run_farms(dirs, *json);
+    }
     // `land` runs in the code checkout and needs no farm.
     if let Command::Land {
         sha,
@@ -3412,6 +3439,7 @@ fn main() -> Result<()> {
         Command::Whoami { .. } => unreachable!("whoami is handled before opening a farm"),
         Command::Api { .. } => unreachable!("api is handled before opening a farm"),
         Command::Private { .. } => unreachable!("private is handled before opening a farm"),
+        Command::Farms { .. } => unreachable!("farms is handled before opening a farm"),
         Command::Land { .. } => unreachable!("land is handled before opening a farm"),
         Command::MergeDriver { .. } => {
             unreachable!("merge-driver is handled before opening a farm")
@@ -7710,6 +7738,25 @@ fn report_rename(out: RenameOutcome) {
 
 /// `yaks whoami [--set <name>]`.
 /// `yaks render`: see [`render`].
+/// `yaks farms`: this machine's farms, or those of `dirs`, with inbox counts.
+fn run_farms(dirs: &[PathBuf], json: bool) -> Result<()> {
+    for d in dirs.iter().filter(|d| !d.is_dir()) {
+        eprintln!("warning: {} is not a directory", d.display());
+    }
+    let farms = if dirs.is_empty() {
+        farms::Farms::on_machine()
+    } else {
+        farms::Farms::of_dirs(dirs)
+    };
+    let rows = farms::rows(&farms);
+    if json {
+        json::print(&farms::to_json(&rows))?;
+    } else {
+        print!("{}", farms::render(&rows));
+    }
+    Ok(())
+}
+
 fn run_render(svg: &str, output: Option<&str>, scale: f32) -> Result<()> {
     let cwd = env::current_dir()?;
     let farm = Farm::open(&cwd).ok();

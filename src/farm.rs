@@ -1066,8 +1066,9 @@ impl Farm {
 
     /// Open the farm root `root` (a `.yaks/` directory) directly, with the same
     /// schema gate as [`Farm::open`] but no discovery: what `YAKS_DIR` does.
-    /// Tests use it for a scratch farm outside any repository.
-    #[cfg(test)]
+    /// Tests use it for a scratch farm outside any repository, and
+    /// [`crate::farms`] for each farm of the machine: `$YAKS_DIR` and the cwd
+    /// do not decide which farm it is.
     pub(crate) fn at(root: &Path) -> std::result::Result<Farm, OpenError> {
         Self::open_root(root.to_path_buf(), None, false)
     }

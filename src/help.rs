@@ -65,6 +65,7 @@ pub const GROUPS: &[(&str, &[&str])] = &[
         "Farm",
         &[
             "init",
+            "farms",
             "sync",
             "commit",
             "status",

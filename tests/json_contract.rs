@@ -357,3 +357,23 @@ fn api_shape() {
     assert_eq!(v["version"], env!("CARGO_PKG_VERSION"));
     assert!(v["contract"].as_u64().unwrap() >= 1);
 }
+
+#[test]
+fn farms_shape() {
+    let r = Repo::new("jc-farms");
+    let v = json(&r, &["farms"]);
+    let row = &v[0];
+    has(
+        row,
+        &[
+            "name", "farm", "checkout", "origin", "herds", "inbox", "error",
+        ],
+        "farms",
+    );
+    has(
+        &row["inbox"],
+        &["awaiting_human", "awaiting_agent"],
+        "farms inbox",
+    );
+    assert!(row["herds"].is_array());
+}

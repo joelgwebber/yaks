@@ -395,7 +395,7 @@ goes up whenever a contract shape gains a key or changes. Check it once at
 start:
 
 ```sh
-yaks api --json    # {"version": "0.0.44", "contract": 4}
+yaks api --json    # {"version": "0.0.44", "contract": 5}
 ```
 
 A harness written for contract `N` runs on any contract `>= N` (new keys are
@@ -447,6 +447,7 @@ this machine, that is `file` (`create`, `attachment list`). Before the contract
 | `tick` | the `regrow-due` keys, then `within`, `overdue`, `due_soon`, `awaiting_human`, `awaiting_agent` (yaks), `stale`, `findings`, `unreviewed` (a count; null when unreadable), `unnoted` (`{actor, notes, last}`), `quiet` |
 | `inbox`, `wait` | an array of yaks |
 | `api` | `{version, contract}` |
+| `farms` | `[{name, farm, checkout, origin, herds, inbox, error}]`; `inbox` is `{awaiting_human, awaiting_agent}`, or null when the farm cannot be read (`error` says why); `checkout` and `origin` are null when there is none |
 
 **Diagnostic, not a contract.** The rest (`status`, `check`, `doctor`, `sheds`,
 `weight`, `index status`, `stats`, `rollup`, `commits`, `release changes`,
@@ -1192,6 +1193,7 @@ The farm itself: setup, sync and commits, integrity checks, the index, releases 
 | `lfs` | Store the farm's binary originals in Git LFS from now on. [Details](#weight) |
 | `private [--off]` | Mark this repository's farm private so it never leaves the machine: sets `git config yaks.private true` and installs a `pre-push` hook that refuses pushes of the farm branch. `--off` undoes it. [Details](#private) |
 | `init [--farm <checkout>]` | Start this repo's farm branch, or share another repo's (`--farm`), and install the skills. Idempotent. [Details](#init) |
+| `farms [<dir>...] [--json]` | List this machine's farms, or the farms of the directories you name, one row each with its herds and inbox counts. Read-only; needs no farm. [Details](#farms) |
 | `skills install` | Install all four bundled agent skills to `--dir <path>`, `--user` or the project's `./.agents/skills`. Edited copies are left alone unless `--force`. [Details](#skills) |
 | `skills status` | Per-skill verdict (`current`, `stale`, `adoptable`, `held`, `modified`, `unmanaged`, `source`, `retired`) from the provenance stamp. `--user` / `--dir` inspect another directory. See [skills.md](skills.md). [Details](#skills) |
 | `doctor` | Read-only integrity check: invalid status, duplicate id, misplaced file, dangling parent/deps, malformed tags, `needs:` that disagrees with the latest kinded ask/answer/request/pickup note, a shorn or dead yak over unfinished children. Exits non-zero on any issue. `--strict` also flags shorn yaks with no note or whose `verify:` did not last PASS. [Details](#doctor) |
@@ -1202,6 +1204,26 @@ The farm itself: setup, sync and commits, integrity checks, the index, releases 
 | `sync [--no-commit] [--no-pull] [--no-push] [-m <msg>]` | Commit, pull (rebasing with the yak merge driver; after an id-clash rename, merging) and push the farm branch. A private farm is never pushed. [Details](#sync) |
 | `commit [-m <msg>] [--dry-run]` | Commit the farm on its branch, from any checkout. `-m` overrides the generated message. Never pushes. [Details](#commit) |
 | `tui` | Open the interactive terminal UI (see [tui.md](tui.md)). |
+
+### `farms`
+
+`farms [<dir>...] [--json]`
+
+One row per farm: its name, its herds, how many yaks wait on a human and on an agent (what [`inbox`](#inbox) counts, whatever the status), the code checkout it serves (`-` when the repository has none here: Delta's managed bare repository, or a checkout since deleted) and the farm path (what `yaks path` prints there). The checkout is what to give `yaks -C <checkout>` to work in that farm. Rows are sorted by name, then path.
+
+```
+yaks  yaks  0 human, 7 agent  /Users/me/src/yaks  /Users/me/.local/share/yaks/farms/yaks-539d3edb
+```
+
+With no directory, it lists every farm checked out under the farms base (`$XDG_DATA_HOME/yaks/farms`, else `~/.local/share/yaks/farms`): every farm ever used on this machine. A directory there whose repository has been deleted (a throwaway test repository's farm worktree) or that holds no farm is skipped without a word.
+
+With directories, each is resolved the way `yaks -C <dir> path` does, so a directory inside a repository names that repository's farm; `$YAKS_DIR` does not apply. A farm several directories share is listed once, and a directory in no repository, or in one with no farm, adds none (a name that is not a directory at all draws a warning on stderr). A harness that knows the working directories of its open terminals asks "which farms am I working in" this way.
+
+The name is the repository's, from its `origin` URL, else its checkout's directory name. A farm this yaks cannot read (a schema newer than it supports, or one that needs `yaks migrate`) keeps its row, with `inbox unreadable`.
+
+`--json` is an array of `{name, farm, checkout, origin, herds, inbox: {awaiting_human, awaiting_agent}, error}`: every key is always there, `null` for what a farm lacks, and `inbox` is `null` with the reason in `error` for a farm that cannot be read ([JSON contract](#json-contract), contract 5). Read-only: it writes nothing and creates no farm worktree. On a machine with 190 farm directories (15 of them live) it takes about half a second.
+
+Inside yaks, the listing is a library (`src/farms.rs`): `Farms::on_machine` and `Farms::of_dirs` build it, and `by_repo_url` (any spelling of a repository's URL: `https://github.com/o/r`, `.../r.git`, `git@github.com:o/r.git`) and `by_herd` look a farm up in it, as pure reads that return every match.
 
 ### `merge`
 

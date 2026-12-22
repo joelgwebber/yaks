@@ -94,6 +94,7 @@ const LAYERS: &[(&str, &[&str])] = &[
         "L5 commands",
         &[
             "find",
+            "farms",
             "check",
             "preflight",
             "land",

@@ -196,22 +196,34 @@ pub fn farm_home(repo: &Path) -> PathBuf {
     farm_home_with(repo, |k| std::env::var(k).ok())
 }
 
+/// The directory every [`farm_home`] is in: `$XDG_DATA_HOME/yaks/farms`, else
+/// `$HOME/.local/share/yaks/farms`, else `%LOCALAPPDATA%\yaks\farms`. What
+/// [`crate::farms`] lists to find the farms of this machine.
+pub fn farms_base() -> PathBuf {
+    farms_base_with(|k| std::env::var(k).ok())
+}
+
+/// [`farms_base`] with the environment passed in.
+pub fn farms_base_with(env: impl Fn(&str) -> Option<String>) -> PathBuf {
+    let set = |k: &str| env(k).filter(|v| !v.is_empty()).map(PathBuf::from);
+    set("XDG_DATA_HOME")
+        .or_else(|| set("HOME").map(|h| h.join(".local").join("share")))
+        .or_else(|| set("LOCALAPPDATA"))
+        .unwrap_or_else(std::env::temp_dir)
+        .join("yaks")
+        .join("farms")
+}
+
 /// [`farm_home`] with the environment passed in, so tests need not touch the
 /// process environment or the real data dir.
 pub fn farm_home_with(repo: &Path, env: impl Fn(&str) -> Option<String>) -> PathBuf {
-    let set = |k: &str| env(k).filter(|v| !v.is_empty()).map(PathBuf::from);
-    let base = set("XDG_DATA_HOME")
-        .or_else(|| set("HOME").map(|h| h.join(".local").join("share")))
-        .or_else(|| set("LOCALAPPDATA"))
-        .unwrap_or_else(std::env::temp_dir);
-    let farms = base.join("yaks").join("farms");
+    let farms = farms_base_with(env);
     let named = |name: &str, key: &str| {
         let h = stable_hash(key);
         farms.join(format!("{name}-{}", &format!("{h:016x}")[..8]))
     };
     if let Some(id) = origin_identity(repo) {
-        let name = id.rsplit(['/', ':']).next().unwrap_or("repo");
-        return named(if name.is_empty() { "repo" } else { name }, &id);
+        return named(identity_name(&id).unwrap_or("repo"), &id);
     }
     let host = crate::gitrepo::host(repo);
     let git_dir = host.as_ref().map_or_else(
@@ -250,6 +262,13 @@ pub(crate) fn origin_identity(dir: &Path) -> Option<String> {
 }
 
 pub(crate) use crate::hosting::normalize_remote_url;
+
+/// The repository's own name in a normalized identity ([`origin_identity`]):
+/// its last path segment (`schism` for `github.com/o/schism`). `None` when
+/// there is none.
+pub(crate) fn identity_name(id: &str) -> Option<&str> {
+    id.rsplit(['/', ':']).next().filter(|n| !n.is_empty())
+}
 
 /// The worktree where `branch` is checked out for the repository containing
 /// `dir`: one its host has registered ([`crate::gitrepo::worktree_of_branch`]),
