@@ -73,3 +73,22 @@ Design (before code), from reading the tree:
 - `FarmInfo`: farm root, checkout (`gitrepo::host_checkout`, none for a bare host), name, raw origin URL, herds (`Config::known_herds`). The inbox counts are a separate method, so the lookups stay cheap: they never load a farm's yaks.
 - Lookups are methods on the `Farms` listing a caller holds (no cache, no static): `by_repo_url` (compares `hosting::normalize_remote_url` of both sides) and `by_herd`. Both return every match, in listing order.
 - `yaks farms [<dir>...] [--json]` is handled before a farm opens, next to `render`, so it never touches the skills auto-sync.
+
+#### 2026-12-22T01:05:07Z
+
+*farms-1*
+
+Milestone: library, command, tests and docs are written; running the gate next.
+
+- `src/farms.rs`: `Farms::{on_machine, under, of_dirs, by_repo_url, by_herd}`, `FarmInfo`, `Inbox`; `yaks farms [<dir>...] [--json]`.
+- Measured on this machine (193 farm directories, 15 live): `yaks farms` with inboxes takes about 0.55 s. The first version took about 4 s, because it ran git once per dead directory (about 11 ms each). Dead worktrees are now told apart with no process (`git::git_dir_exists`: the `.git` file's `gitdir:` target is gone), and the live farms are read in parallel threads.
+
+Decision: dead worktrees are dropped by a file test in `src/git/` (`git_dir_exists`), not by asking git. Rejected: `git rev-parse` per directory (about 2 s over 190 directories, too slow for a TUI link click); adding a `.git` literal to `gitrepo.rs` or `discovery.rs` (the ratchet says the owner of `.git` is `src/git/`). `skills.rs` keeps its own near-identical `git_dir`: it is a vocabulary module and may not name `git`.
+
+Decision: the directory listing goes through `entries::list` (the one directory lister), so `READ_DIRS` is unchanged. Rejected: a new `read_dir` in `discovery.rs`.
+
+Decision: the lookups return `Vec<&FarmInfo>` and the inbox counts are a separate method on `FarmInfo`. Rejected: one `Option` result (a herd such as the default `yak` is in many farms, and the caller must see that), and counts in the listing (they load every yak of every farm).
+
+Decision: `$YAKS_DIR` does not apply to named directories. Rejected: honouring it, which would collapse every directory into one farm.
+
+Decision: `farms --json` is a contract shape and `CONTRACT` goes 4 to 5, since Rex and the TUI will script it. Rejected: leaving it "diagnostic", which tells a harness not to build on it.
