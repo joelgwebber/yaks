@@ -1,0 +1,15 @@
+canon      canon           2 human, 2 agent  /Users/joel/src/canon                 /Users/joel/.local/share/yaks/farms/canon-1e2efb11
+dotfiles   dots            0 human, 0 agent  /Users/joel/dotfiles                  /Users/joel/.local/share/yaks/farms/dotfiles-d97bc82d
+gnusto     gnusto          2 human, 2 agent  /Users/joel/src/rs/gnusto             /Users/joel/.local/share/yaks/farms/gnusto-fa60ec71
+hearth     hearth          0 human, 5 agent  /Users/joel/src/hearth                /Users/joel/.local/share/yaks/farms/hearth-08c89da9
+j15r       j15r            0 human, 0 agent  /Users/joel/src/j15r                  /Users/joel/.local/share/yaks/farms/j15r-36fd697f
+joel       fullstory,joel  0 human, 3 agent  /Users/joel/src/fs/joel               /Users/joel/.local/share/yaks/farms/joel-215beeeb
+memcraft   mem             0 human, 0 agent  /Users/joel/src/rs/memcraft           /Users/joel/.local/share/yaks/farms/memcraft-2997e62d
+potemkin   potemkin        1 human, 0 agent  /Users/joel/src/fs/subtext/potemkin   /Users/joel/.local/share/yaks/farms/potemkin-046ada28
+schism     schism          1 human, 2 agent  /Users/joel/src/rs/schism             /Users/joel/.local/share/yaks/farms/schism-6afd61e7
+sightkick  sightkick       0 human, 0 agent  /Users/joel/src/fs/subtext/sightkick  /Users/joel/.local/share/yaks/farms/sightkick-fa78de97
+sightmap   sightmap        0 human, 0 agent  /Users/joel/src/fs/subtext/sightmap   /Users/joel/.local/share/yaks/farms/sightmap-6fe27405
+somation   somation        0 human, 1 agent  /Users/joel/src/rs/somation           /Users/joel/.local/share/yaks/farms/somation-e0e56359
+surveyor   survey          4 human, 5 agent  /Users/joel/src/fs/subtext/surveyor   /Users/joel/.local/share/yaks/farms/surveyor-72c315f3
+toque      yak             1 human, 0 agent  /Users/joel/src/toque                 /Users/joel/.local/share/yaks/farms/toque-961c9fb7/.yaks
+yaks       yaks            0 human, 7 agent  /Users/joel/src/yaks                  /Users/joel/.local/share/yaks/farms/yaks-539d3edb

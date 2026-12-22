@@ -92,3 +92,5 @@ Decision: the lookups return `Vec<&FarmInfo>` and the inbox counts are a separat
 Decision: `$YAKS_DIR` does not apply to named directories. Rejected: honouring it, which would collapse every directory into one farm.
 
 Decision: `farms --json` is a contract shape and `CONTRACT` goes 4 to 5, since Rex and the TUI will script it. Rejected: leaving it "diagnostic", which tells a harness not to build on it.
+
+[farms](yaks-9cbd/farms.out)
