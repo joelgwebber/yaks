@@ -9,6 +9,7 @@ parent: yaks-50df
 tags:
 - tui
 - links
+verify: cargo test -p yaks
 ---
 
 Left over from landing [yaks-38ed](/yaks/yaks/38/yaks-38ed.md) and [yaks-ad4c](/yaks/yaks/ad/yaks-ad4c.md), which ran in parallel:
