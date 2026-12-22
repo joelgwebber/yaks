@@ -66,3 +66,16 @@ Start: fieldrows-1.
 ![fieldrows-before](yaks-66af/fieldrows-before.png)
 
 ![fieldrows-after](yaks-66af/fieldrows-after.png)
+
+#### 2026-12-22T00:59:45Z
+
+*fieldrows-1*
+
+Milestone: the TUI viewer draws a dok's link-typed fields as titled links.
+
+- `links::titled` (display only) and `Farm::link_title`/`Farm::link_keys`; `detail::field_rows` takes an optional `FieldLinks`; `AttachView::rows` takes the farm.
+- Frames attached: `fieldrows-before` and `fieldrows-after` (svg and png) of `doks/research/graphicle.md`; the after frame has the cursor on the second `sources:` entry, the peek pane showing the source and the status line its stored path.
+
+Decision: one row per entry, label on the first, not a `, `-joined row. Rejected: the joined row, which wraps mid-title and cannot hold a cursor per entry.
+
+Decision: a broken entry keeps its raw text, in a new `palette::broken_link` (red, crossed out), and is not a link. Rejected: a link to nowhere (Enter would only show an error). The TUI had no broken-link style yet.
