@@ -48,3 +48,13 @@ Scope: the proposal in the description, display only, no change to what is store
 Out of scope: stored values, a generated `## Sources` block, link completion, `src/markdown_lint.rs`, cross-farm work (worker `farms-1` adds `src/farms.rs` and `yaks farms` in `src/main.rs`/`src/help.rs`).
 
 Evidence: tests for a resolving and a broken entry; a toque headless frame of a dok in the viewer with titled `sources:` rows and the cursor on one, before and after, attached as SVG and looked at as PNG. Gate `cargo test -p yaks`, fmt. Judge: the yakherd, by the frames.
+
+#### 2026-12-22T00:53:26Z
+
+*fieldrows-1*
+
+Start: fieldrows-1.
+
+- date: Tue Dec 22 00:53:23 UTC 2026
+- yak file: /Users/joel/.local/share/yaks/farms/yaks-539d3edb/yaks/yaks/66/yaks-66af.md
+- checkout: /Users/joel/src/yaks/.delta/worktrees/fgt1zm9dzcf9/yaks
