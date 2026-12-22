@@ -108,7 +108,7 @@ CLI next.
 
 Decision: `family` moves into `Lens` (the view's default); the UI cache keeps only a per-view override, and the family in effect is `Lens::family_in_effect(override)`.
 
-Rejected: leaving it only in the cache (what [yaks-41de](yak-41de) did). Sheds needs a default of lone and the Doks a default of all, which a single global default cannot give. A saved view now stores `family` too, and an old file reads as remaining.
+Rejected: leaving it only in the cache (what [yaks-41de](/yaks/yaks/41/yaks-41de.md) did). Sheds needs a default of lone and the Doks a default of all, which a single global default cannot give. A saved view now stores `family` too, and an old file reads as remaining.
 
 #### 2026-12-02T18:51:49Z
 
