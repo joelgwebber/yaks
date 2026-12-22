@@ -9,6 +9,7 @@ depends_on:
 - yaks-9cbd
 tags:
 - cli
+verify: cargo test -p yaks
 ---
 
 Split out of [yaks-9cbd](/yaks/yaks/9c/yaks-9cbd.md), which builds `yaks farms` and the library that finds this machine's farms.
