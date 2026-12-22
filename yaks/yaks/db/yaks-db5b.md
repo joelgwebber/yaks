@@ -114,3 +114,19 @@ Gate running: `cargo test -p yaks`.
 *nbclean-1 · kind: verify · result: pass*
 
 verify: `cargo test -p yaks` -> PASS (exit 0)
+
+#### 2026-12-22T03:35:59Z
+
+*nbclean-1*
+
+Summary: all three items done, gate green.
+
+- `cargo test -p yaks` (every target, architecture ratchet included): exit 0; `yaks verify yaks-db5b`: PASS; `cargo fmt --check` clean; `cargo clippy --bin yaks --locked -- -A clippy::all -D clippy::disallowed_methods` clean.
+- Item 1: `follow::MachineFarms` is the one machine listing on `App`; test `completion_reads_the_one_listing_of_the_machines_farms`.
+- Item 2: the text viewer's bottom bar is generated from `BINDINGS` (`hint_for` takes `foreign`); `E:edit` and `O:take out` (also the directory and commit views' `O`) are left out on a neighbour's document; tests `each_contexts_hint_is_what_it_was` (viewer row now has a hint) and `the_hint_on_a_neighbours_document_offers_no_key_that_refuses`. The image viewer's bar is still fixed text (out of scope), noted in `docs/tui.md`.
+- Item 3: `Foreign::of_local` (test in `neighbors.rs`), `place_of`, peek, images; tests `a_link_inside_a_neighbours_document_is_followed_in_that_neighbour`, `a_picture_in_a_neighbours_dok_is_the_neighbours_file`. No ask was needed: the third item did not need a wider change to the openers.
+- Docs: `docs/tui.md` (neighbour paragraph, completion paragraph, key-overrides note), `docs/cli.md` (links paragraph); `docs/assets` frames that drew the old viewer hint (`tui-archive-member`, `tui-code-missing`, `tui-code-viewer`, `tui-doks-dok`, `tui-doks-notes`, `tui-line-range`) have just their hint line updated; `snapshots/..doks_tab_dok.snap` likewise.
+
+Follow-up (not done): `cargo test -p yaks docshots -- --ignored` also rewrites `tui-doks*.svg` for fixture drift unrelated to this yak (source paths `sources/2026/10/...`); I kept those files as they were and patched only the hint line. Someone should regenerate them in their own commit.
+
+Decision: a narrow terminal truncates the viewer's hint at the right, so `E:edit  O:take out  q:quit` can fall off below about 115 columns; the old hand-written bar was as long. Rejected: shortening labels (they are the table's labels, shared with the other panes).
