@@ -53,3 +53,22 @@ Start (worker `nbcomplete-1`): 2026-12-22T01:29Z.
 
 - farm path: `/Users/joel/.local/share/yaks/farms/yaks-539d3edb/yaks/yaks/ad/yaks-ad4c.md`
 - checkout: `/Users/joel/src/yaks/.delta/worktrees/yzz78j4chtqp/yaks`
+
+#### 2026-12-22T01:35:45Z
+
+*nbcomplete-1*
+
+Milestone: implementation compiles; unit tests pass (`cargo test -p yaks linkpick`), docs/tui.md updated.
+
+- `LINK_FORMS` gains `<name>:` and `<neighbour herd>-` rows (the F1 rows and the docs test follow from the one table); `completion_context` takes a `LinkScope` (herds + `Neighbors`) instead of the herd list.
+- Rows are read in `link_rows` (`src/tui/linkpick.rs`), once when the picker opens.
+
+Decision: a `<name>:` Tab offers a three-row list (`/`, `code:`, `commit:`) whose pick only completes the typed prefix (a bare row); rejected: chaining straight into the next picker, which hides what was inserted.
+
+Decision: the neighbour's farm is the first of `Farms::by_repo_url` (the listing is sorted by name then path); rejected: asking which of several, there is one farm per repository in practice.
+
+Decision: `App.farms_base: Option<PathBuf>` (None = `Farms::on_machine()`) is the test seam for where this machine's farms are; rejected: `set_var` (forbidden) or a cfg(test) field. follow-1 may want the same seam: merge the two.
+
+Decision: small accessors outside my files, nothing else: `Neighbors::iter` in `src/neighbors.rs` and `Repo::url` in `src/hosting.rs` (the repo's own URL, the key `by_repo_url` takes).
+
+Decision: a neighbour yak is offered only for the herd typed (`other-`), open yaks first, newest first; rejected: all yaks of the farm (a link to another herd of it is not a short form the writer knows).
