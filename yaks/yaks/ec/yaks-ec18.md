@@ -17,3 +17,9 @@ Proposal 1 of [the No AI Slop findings](/doks/research/no-ai-slop-manifesto.md#w
 - Decisions from the ask (the leans Joel accepted): review stays optional and sampled, not required before shear; an agent may write a review, labelled as an agent's and never counted as the human's.
 
 It is the input [yaks-89d1](/yaks/yaks/89/yaks-89d1.md)'s rework measure and the reflection round need.
+
+#### 2026-12-22T20:57:50Z
+
+*delta:ksQQUyp6GeISQcGa4xj_EELWopLOAMgs4pIBxBCA*
+
+Input from the Entire research ([doks/research/entire.md](/doks/research/entire.md#trails-review-agents-findings-and-gates)): Entire's trail findings are a tested shape for a review note kind. Each finding belongs to a review of one head sha and has a stable client id, severity, confidence, a status (open, resolved, dismissed) with a required reason, and a location (line, range, file, whole change) carrying the selected text so it stays anchored. Stale (the code under it changed) is kept separate from resolved.
