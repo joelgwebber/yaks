@@ -100,3 +100,9 @@ moved: shaving -> shorn
 *xinbox-1 · kind: change*
 
 yaks inbox --farm <dir>... and --all-farms list the inboxes of several farms, each row naming its farm and checkout (JSON contract 6)
+
+#### 2026-12-22T17:06:00Z
+
+*herd-links · kind: landed · commit: 69d2d49f4f0b395ed422a99fe76b21b6c60c9d87 · source: 35055bebb3bc7a3c1f422310766298fd06fe3ec3 · branch: main*
+
+landed: [69d2d49f](https://github.com/joelgwebber/yaks/commit/69d2d49f4f0b395ed422a99fe76b21b6c60c9d87) yaks-01ba: yaks inbox --farm/--all-farms: inbox rows from several farms, each naming its farm
