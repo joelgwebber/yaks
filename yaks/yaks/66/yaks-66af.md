@@ -1,7 +1,7 @@
 ---
 id: yaks-66af
 title: 'Field rows: draw sources:, part_of: and superseded_by: entries as titled links, not raw dated paths'
-status: hairy
+status: shaving
 type: feature
 priority: 3
 created: '2026-12-03T17:32:53Z'
@@ -24,3 +24,9 @@ GitHub renders frontmatter as a table of plain text: `[title](/path)`, `[[wiki]]
 - The same for any schema field of type `link`.
 
 Not in scope: a generated `## Sources` block in dok bodies for GitHub. Joel did not take it; re-propose it if GitHub readability becomes a priority.
+
+#### 2026-12-22T00:53:05Z
+
+*herd-links · kind: move · from: hairy · to: shaving · thread: ksQQ8iQyel9uQUCsCtZ7ZfdsppLOALZVBpIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: hairy -> shaving
