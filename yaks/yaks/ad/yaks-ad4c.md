@@ -103,3 +103,9 @@ Decision: the pick for a neighbour's doc is `[Title](<name>:/doks/x.md)` (title 
 Decision: `CompleteKind::what()` now returns a `String` so the "nothing to complete after sightmap:/" message names the neighbour's own prefix.
 
 Docs: `docs/tui.md` "Completing a link" gains the two rows and one paragraph (checkout lookup, once-per-open, the no-checkout message); the F1 rows come from `LINK_FORMS`.
+
+#### 2026-12-22T01:50:39Z
+
+*nbcomplete-1 · kind: verify · result: pass*
+
+verify: `cargo test -p yaks` -> PASS (exit 0)
