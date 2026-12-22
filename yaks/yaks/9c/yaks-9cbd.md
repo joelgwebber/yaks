@@ -51,3 +51,13 @@ Scope: `yaks farms` and the library under it, as the description says, except th
 Out of scope: the cross-farm inbox ([yaks-01ba](/yaks/yaks/01/yaks-01ba.md)), local following and completion (later workers), deleting dead farms ([yaks-257f](/yaks/yaks/25/yaks-257f.md)), Rex.
 
 Evidence: tests (live and dead worktrees, a named directory that is not a farm, URL normalisation, herd lookup); `yaks farms` on this machine pasted (it is read-only), with the time it took. Gate `cargo test -p yaks`, fmt, clippy git lint. Judge: the yakherd.
+
+#### 2026-12-22T00:52:52Z
+
+*farms-1*
+
+Started (worker `farms-1`).
+
+- start: Tue Dec 22 00:52:49 UTC 2026
+- yak path: /Users/joel/.local/share/yaks/farms/yaks-539d3edb/yaks/yaks/9c/yaks-9cbd.md
+- checkout: /Users/joel/src/yaks/.delta/worktrees/bk8cmgms4etk/yaks
