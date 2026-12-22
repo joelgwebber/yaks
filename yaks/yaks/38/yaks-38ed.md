@@ -49,3 +49,20 @@ Start (worker `follow-1`).
 - start: 2026-12-22T01:28:58Z
 - farm file: `/Users/joel/.local/share/yaks/farms/yaks-539d3edb/yaks/yaks/38/yaks-38ed.md`
 - checkout: `/Users/joel/src/yaks/.delta/worktrees/s64j915fs5c1/yaks`
+
+#### 2026-12-22T01:35:10Z
+
+*follow-1*
+
+Milestone: `yaks peek` of a neighbour link reads it locally.
+
+- `neighbors::Foreign::local_link()` says what a URL names in the neighbour's own vocabulary (`Link::Yak`, `Farm`, `Code`, `Commit`); `neighbors::Home` (farm worktree, code checkout) and `neighbors::peek` read it with the existing `links::peek`; `farms::Farms::home_of` finds the Home by origin URL.
+- Tried on this machine from a sightkick clone with `neighbors: sightmap`: a yak, a code range, a directory, a commit, a file at `main` all print; a missing yak and a missing file fall back to the old "open it in a browser" error with the reason appended.
+
+Decision: a `Foreign` is turned into a local `Link` and read by the one existing reader against the neighbour's roots, rather than a second per-kind reader.
+
+- Rejected: a new `Place::NeighborX` family, because every kind of reader (peek, TUI, doctor) would grow a copy.
+
+Decision: the listing is loaded by the command (peek) or lazily once per TUI session (field on `App`), and passed in: `home_of` is a pure read of it.
+
+- Rejected: a process-wide cache (`tests/architecture.rs` forbids it).
