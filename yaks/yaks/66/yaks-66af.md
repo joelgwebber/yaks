@@ -99,3 +99,9 @@ Gate `cargo test -p yaks` running; `cargo fmt --check` clean.
 *fieldrows-1 · kind: verify · result: pass*
 
 verify: `cargo test -p yaks` -> PASS (exit 0)
+
+#### 2026-12-22T01:11:46Z
+
+*fieldrows-1*
+
+Gate green: `cargo test -p yaks` exit 0 (no failures in `target/gate.log`), `cargo fmt --check` clean, `yaks verify yaks-66af` PASS. Evidence attached: the `fieldrows-before` and `fieldrows-after` frames (svg and png).
