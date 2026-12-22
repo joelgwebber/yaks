@@ -130,3 +130,9 @@ Add `yaks farms [<dir>...] [--json]`: list this machine's farms, or the farms of
 *herd-links · kind: landed · commit: 3602750aa8fcf9dd3067ed0dd523ee6f3f093aac · source: 978181f05dc4db1c3e64e4ea934af69ac687ec10 · branch: main*
 
 landed: [3602750a](https://github.com/joelgwebber/yaks/commit/3602750aa8fcf9dd3067ed0dd523ee6f3f093aac) yaks-9cbd: yaks farms: list this machine's farms or resolve named directories, with inbox counts
+
+#### 2026-12-22T17:15:12Z
+
+*herd-links · kind: change · section: added*
+
+Add `yaks farms [<dir>...] [--json]`: list this machine's farms, or the farms of directories you name, with their herds and inbox counts
