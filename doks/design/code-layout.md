@@ -50,6 +50,13 @@ table only to exclude the local `.edtui` clone.
   `src/notes.rs` (the note format), `src/times.rs` (timestamps, durations).
   A yak's or document's attachments are `src/attachments.rs`; commit listings
   (`git_commits`, `farm_commits`) are `src/gitrepo.rs`.
+- Links and the lint (the [links plan](/doks/design/writing-links.md)):
+  `src/markdown_lint.rs` (findings over prose, `apply_fixes`) and
+  `src/lintfacts.rs` (what confirms them: ids, `git ls-files`, one batched
+  `git cat-file`), hooked into every writer at `Farm::stored`;
+  `src/neighbors.rs` (`neighbors:`, short forms to host URLs and back,
+  `Link::Foreign`); `src/farms.rs` (this machine's farms, `yaks farms`,
+  lookups by repo URL and herd).
 - `src/git/` — the one place a `git` process starts (`git::command`), the
   one registry of git facts (`git::facts`), and the one builder of farm commits
   (`git::write`: a caller passes `Stage`s and never names the plumbing).
