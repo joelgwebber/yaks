@@ -88,3 +88,18 @@ Decision: a neighbour yak is offered only for the herd typed (`other-`), open ya
 ![nb-no-checkout-message](yaks-ad4c/nb-no-checkout-message.svg "A neighbour not checked out on this machine: the status line says so and Tab does nothing")
 
 [nb-f1-editor-popup-frame](yaks-ad4c/nb-f1-editor-popup-frame.txt)
+
+#### 2026-12-22T01:40:06Z
+
+*nbcomplete-1*
+
+Milestone: evidence attached, gate running.
+
+- Real-farm frames (scratch sightkick farm whose `neighbors:` names the real sightmap and yaks farms, both read-only): picker after a neighbour's `<herd>-`, after `<name>:code:`, `<name>:commit:`, `<name>:` (the three forms), `<name>:/doks/design/`; the no-docs and no-checkout status lines; the F1 editor popup as a text frame from `the_editor_popup_lists_the_neighbour_link_forms`.
+- Checks run: `cargo fmt --check`, `cargo clippy --bin yaks --locked -- -A clippy::all -D clippy::disallowed_methods`, `cargo test -p yaks linkpick`.
+
+Decision: the pick for a neighbour's doc is `[Title](<name>:/doks/x.md)` (title as text, as for this farm's own docs); rejected: the path as text, which the writer would keep as noise.
+
+Decision: `CompleteKind::what()` now returns a `String` so the "nothing to complete after sightmap:/" message names the neighbour's own prefix.
+
+Docs: `docs/tui.md` "Completing a link" gains the two rows and one paragraph (checkout lookup, once-per-open, the no-checkout message); the F1 rows come from `LINK_FORMS`.
