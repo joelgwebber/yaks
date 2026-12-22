@@ -141,3 +141,23 @@ Tests added: `src/neighbors.rs` (local links, `below`, `Home::has`, `peek`), `sr
 *follow-1 · kind: verify · result: pass*
 
 verify: `cargo test -p yaks` -> PASS (exit 0)
+
+#### 2026-12-22T02:03:20Z
+
+*follow-1*
+
+Summary: a neighbour's link whose repository is checked out here is read locally; `yaks verify` recorded PASS.
+
+- `yaks peek`: reads the neighbour's yak, dok, code file or directory and commit in its own farm worktree and checkout (`neighbors::peek`, `Farms::home_of`).
+- TUI: opens it in the pane read-only with the short form in the header; `o` and `i` keep it in history; a directory's rows and a commit's files stay in that repository.
+- Not checked out here, or missing in the copy: the browser as before, with the reason on the status line (and in the `peek` error).
+- `doctor`: a `broken-link` for a missing yak or file of a local neighbour (`farms::neighbor_link_issues`); silent otherwise.
+- Docs: `docs/cli.md`, `docs/tui.md`, `peek` and `doctor` help, the `yaks-reference` skill.
+
+Gate: `cargo test -p yaks` exit 0 (62 result lines, 0 failed), `cargo fmt --check` clean, the clippy git lint clean.
+
+Left for later:
+
+- Links written for the neighbour inside its documents (`/doks/x.md`, a yak id) are not followed from the pane.
+- The TUI peek pane does not read a neighbour link (only `yaks peek` does).
+- Images of a neighbour's farm open in the browser (the text viewer refuses them).
