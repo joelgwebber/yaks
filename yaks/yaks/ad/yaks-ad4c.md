@@ -80,3 +80,5 @@ Decision: a neighbour yak is offered only for the herd typed (`other-`), open ya
 ![nb-forms-after-name](yaks-ad4c/nb-forms-after-name.svg "Tab after sightmap: the neighbour's three link forms (the pick completes the prefix)")
 
 ![nb-commit-after-name-commit](yaks-ad4c/nb-commit-after-name-commit.svg "Tab after sightmap:commit: the neighbour's latest commits")
+
+![nb-doks-after-name-slash](yaks-ad4c/nb-doks-after-name-slash.svg "Tab after yaksrepo:/doks/design/ the neighbour's doks with their titles")
