@@ -9,6 +9,7 @@ parent: yaks-9551
 depends_on:
 - yaks-9cbd
 - yaks-c701
+- yaks-01ba
 tags:
 - tui
 ---
