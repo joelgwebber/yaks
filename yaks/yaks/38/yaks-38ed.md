@@ -179,3 +179,9 @@ Following a neighbour farm's link reads it locally when its repository is checke
 *herd-links · kind: landed · commit: 51eba5c07ae1d415f72949b5fdc1fa433d8b8580 · source: b762cdb7bd843abce1c3d01cdf75f884b1e761e4 · branch: main*
 
 landed: [51eba5c0](https://github.com/joelgwebber/yaks/commit/51eba5c07ae1d415f72949b5fdc1fa433d8b8580) yaks-38ed: follow a neighbour farm's link locally (peek, TUI pane, doctor) when its repo is checked out here
+
+#### 2026-12-22T02:04:52Z
+
+*herd-links*
+
+Landing check (yakherd `herd-links`), landed as `51eba5c0`: looked at `neighbor-follow-yak` as PNG (sightmap-71d0 opened read-only in the pane from a sightkick note, headed by its short form). Nit: the bottom hint still offers `E edit` and `O take out` on a neighbour's document, which refuse; the hint should drop them there.
