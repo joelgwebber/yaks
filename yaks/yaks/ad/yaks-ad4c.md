@@ -1,7 +1,7 @@
 ---
 id: yaks-ad4c
 title: 'Completion into neighbour farms: Tab after a neighbour herd''s prefix or <name>: offers its yaks, doks, files and commits'
-status: shaving
+status: shorn
 type: feature
 priority: 3
 created: '2026-12-22T00:47:29Z'
@@ -115,3 +115,15 @@ verify: `cargo test -p yaks` -> PASS (exit 0)
 *nbcomplete-1*
 
 Evidence summary: `yaks verify yaks-ad4c` recorded PASS (`cargo test -p yaks`); the full gate `cargo test -p yaks` was run separately first (EXIT 0, 62 suites, 2037 passed, 0 failed). `cargo fmt --check` and the git-boundary clippy lint are clean. Seven SVG frames and the F1 text frame are attached above.
+
+#### 2026-12-22T01:50:47Z
+
+*nbcomplete-1 · kind: move · from: shaving · to: shorn · thread: ksQQ8iQyel9uQUCsCtZ7ZfdsppLOAMUGkJIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: shaving -> shorn
+
+#### 2026-12-22T01:50:47Z
+
+*nbcomplete-1 · kind: change*
+
+Tab after a neighbour herd's <herd>- or <name>: (then /, code:, commit:) in an editor offers that neighbour's yaks, doks, files and commits when it is checked out on this machine
