@@ -34,3 +34,20 @@ Either `yaks inbox --farm <dir>...` / `--all-farms`, or `yaks farms --inbox` pri
 *herd-links · kind: move · from: hairy · to: shaving · thread: ksQQ8iQyel9uQUCsCtZ7ZfdsppLOALZVBpIBxBCA0aLJyrhJPreUvVwLftHG*
 
 moved: hairy -> shaving
+
+#### 2026-12-22T00:52:31Z
+
+*herd-links*
+
+Claim (yakherd `herd-links`). Owner: worker `farms-1` (claude-sonnet-5-5), base `22c4d627`.
+
+Scope: `yaks farms` and the library under it, as the description says, except the cross-farm inbox, now [yaks-01ba](/yaks/yaks/01/yaks-01ba.md).
+
+- A library module (new, e.g. `src/farms.rs`, in `tests/architecture.rs`'s `LAYERS`): list the farm worktrees under the farms base (`store::farm_home_with`), skipping dead ones without error; resolve named directories through normal discovery and dedupe. Each farm: its path, the code checkout it serves (the farm worktree's main worktree / `git-common-dir`), its name, its origin URL, its herds (`config.yaml`), the inbox counts (awaiting a human, an agent).
+- Lookups the cross-farm link work needs ([yaks-38ed](/yaks/yaks/38/yaks-38ed.md), [yaks-ad4c](/yaks/yaks/ad/yaks-ad4c.md)): by repo URL (normalised, so `https://github.com/o/r`, `https://github.com/o/r.git` and `git@github.com:o/r.git` match) and by herd. Pure reads; fast enough to call when the TUI opens a link (measure on Joel's ~190 entries).
+- `yaks farms [<dir>...] [--json]`: one row per farm (name, herds, inbox counts, farm path, checkout); in the `Farm` group of `yaks --help` (`src/help.rs`).
+- Docs and help in the same change: clap help, `docs/cli.md`.
+
+Out of scope: the cross-farm inbox ([yaks-01ba](/yaks/yaks/01/yaks-01ba.md)), local following and completion (later workers), deleting dead farms ([yaks-257f](/yaks/yaks/25/yaks-257f.md)), Rex.
+
+Evidence: tests (live and dead worktrees, a named directory that is not a farm, URL normalisation, herd lookup); `yaks farms` on this machine pasted (it is read-only), with the time it took. Gate `cargo test -p yaks`, fmt, clippy git lint. Judge: the yakherd.
