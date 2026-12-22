@@ -79,3 +79,17 @@ Milestone: the TUI viewer draws a dok's link-typed fields as titled links.
 Decision: one row per entry, label on the first, not a `, `-joined row. Rejected: the joined row, which wraps mid-title and cannot hold a cursor per entry.
 
 Decision: a broken entry keeps its raw text, in a new `palette::broken_link` (red, crossed out), and is not a link. Rejected: a link to nowhere (Enter would only show an error). The TUI had no broken-link style yet.
+
+#### 2026-12-22T01:01:54Z
+
+*fieldrows-1*
+
+Decision: `yaks show` is not changed. On a dok it prints the file text verbatim (the `--if-hash` edit round trip reads it), so titling there would corrupt that contract; on a yak the only link-typed fields are in `Other fields:`, which nothing writes today. Rejected: titling the dok text. Say if the yak's `Other fields:` rows should be titled too.
+
+Decision: the yak detail pane's `Other fields:` rows stay raw (`field_rows(.., None)`); only a dok, source or session note viewer passes the link keys.
+
+Follow-up (not done): `detail::field` pads the label to 13 columns, so a longer label (`description:`, `superseded_by:`) runs into its value; the linked rows pad past the label, the other rows are unchanged.
+
+Docs: `docs/tui.md` (detail pane). Snapshot changed on purpose: `doks_tab_dok` (the `sources:` row now shows `pgvector README`). Tests: `link_fields_draw_as_titled_links_and_a_broken_one_keeps_its_text`, and `enter_opens_a_dok_with_its_frontmatter_above_the_body` now expects Tab to land on the `sources:` row first.
+
+Gate `cargo test -p yaks` running; `cargo fmt --check` clean.
