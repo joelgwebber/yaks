@@ -100,3 +100,15 @@ Decision: `farms --json` is a contract shape and `CONTRACT` goes 4 to 5, since R
 *farms-1 · kind: verify · result: pass*
 
 verify: `cargo test -p yaks` -> PASS (exit 0)
+
+#### 2026-12-22T01:16:32Z
+
+*farms-1*
+
+Evidence, all green:
+
+- Gate: `cargo test -p yaks` EXIT 0 (2032 passed, 0 failed); `cargo fmt --check` clean; `cargo clippy --bin yaks --locked -- -A clippy::all -D clippy::disallowed_methods` clean.
+- `yaks verify yaks-9cbd`: PASS (exit 0).
+- New tests: 7 unit tests in `src/farms.rs` (live and dead worktrees, a directory that is not a farm, an empty and a missing base, URL spellings, herd lookup, inbox counts and an unreadable farm, named directories deduped, a pure-read check that compares the file trees before and after); 3 CLI tests in `tests/farms.rs`; `farms_shape` in `tests/json_contract.rs`; `tests/architecture.rs` has `farms` in `LAYERS`.
+- `yaks farms` on this machine (read-only) is attached as `farms.out`: 15 live farms of 193 directories, about 0.55 to 0.8 s with the inbox counts (4 s before dead worktrees were skipped without git, and the live ones read in parallel).
+- Docs in the same change: clap help, `docs/cli.md` (command table, a `farms` section, the JSON contract table, contract 5), `src/help.rs` (Farm group).
