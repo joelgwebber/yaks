@@ -56,5 +56,5 @@ Evidence: tests for a resolving and a broken entry; a toque headless frame of a 
 Start: fieldrows-1.
 
 - date: Tue Dec 22 00:53:23 UTC 2026
-- yak file: /Users/joel/.local/share/yaks/farms/yaks-539d3edb/yaks/yaks/66/yaks-66af.md
-- checkout: /Users/joel/src/yaks/.delta/worktrees/fgt1zm9dzcf9/yaks
+- yak file: `/Users/joel/.local/share/yaks/farms/yaks-539d3edb/yaks/yaks/66/yaks-66af.md`
+- checkout: `/Users/joel/src/yaks/.delta/worktrees/fgt1zm9dzcf9/yaks`
