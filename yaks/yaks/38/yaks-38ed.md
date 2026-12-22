@@ -66,3 +66,24 @@ Decision: a `Foreign` is turned into a local `Link` and read by the one existing
 Decision: the listing is loaded by the command (peek) or lazily once per TUI session (field on `App`), and passed in: `home_of` is a pure read of it.
 
 - Rejected: a process-wide cache (`tests/architecture.rs` forbids it).
+
+#### 2026-12-22T01:42:05Z
+
+*follow-1*
+
+Milestone: the TUI opens a neighbour's yak, dok, code file (with its range), directory and commit in the pane, read-only; `o` comes back. Checked in a headless run of a sightkick farm copy whose yak links to sightmap (checkout `~/src/fs/subtext/sightmap`, read only).
+
+- `Place::Foreign` is read by `App::read_foreign`: it resolves `Foreign::local_link()` in a `Space` of the neighbour's `Home` and reuses the existing readers with explicit roots (`read_farm_doc_in`, `read_code_view_in`, `read_commit_view_in`).
+- The views carry the `Foreign` they show (`foreign` on `AttachView`, `DirView`, `CommitView`), so `doc_link` returns `Link::Foreign` and history, stars and the header keep the short form; a directory's rows and a commit's files open as links into that repository.
+- Not checked out, or the file is missing there: the browser as before, with the reason in the status line (`opened sightmap:code:NOPE.md (NOPE.md: no such file)`).
+- A yak opens as its file with its notes (`DocKind::Farm(YAK)`), not as a detail row of this farm's list.
+
+Decision: `E`, `M` and the take-out menu `O` refuse on a neighbour's document ("another farm's, read-only here").
+
+- Rejected: letting `O` build places against this farm: they would name this farm's files.
+
+Decision: a link inside a neighbour's document (`/doks/x.md`, a yak id) says it is not followed here; URLs and links into a third farm follow.
+
+- Rejected: resolving them against this farm (wrong files); resolving against the neighbour's `Space` with the same pane (needs every opener to take roots: a follow-up).
+
+Decision: the TUI peek pane for a neighbour link is unchanged (it reads per cursor stop, near the frame path); `yaks peek` is where it reads locally.
