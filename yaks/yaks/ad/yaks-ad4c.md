@@ -127,3 +127,9 @@ moved: shaving -> shorn
 *nbcomplete-1 · kind: change*
 
 Tab after a neighbour herd's <herd>- or <name>: (then /, code:, commit:) in an editor offers that neighbour's yaks, doks, files and commits when it is checked out on this machine
+
+#### 2026-12-22T02:53:59Z
+
+*herd-links · kind: landed · commit: 1e6e7c9ac3f3697f62cf845a9804fb55c64d0a31 · source: 5a592b98d4d9d96974bceb3495672ae9e7326db4 · branch: main*
+
+landed: [1e6e7c9a](https://github.com/joelgwebber/yaks/commit/1e6e7c9ac3f3697f62cf845a9804fb55c64d0a31) yaks-ad4c: Tab completes a neighbour farm's yaks, doks, files and commits
