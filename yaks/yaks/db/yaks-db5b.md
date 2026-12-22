@@ -23,3 +23,20 @@ Left over from landing [yaks-38ed](/yaks/yaks/38/yaks-38ed.md) and [yaks-ad4c](/
 *herd-links · kind: move · from: hairy · to: shaving · thread: ksQQ8iQyel9uQUCsCtZ7ZfdsppLOALZVBpIBxBCA0aLJyrhJPreUvVwLftHG*
 
 moved: hairy -> shaving
+
+#### 2026-12-22T03:09:30Z
+
+*herd-links*
+
+Claim (yakherd `herd-links`). Owner: worker `nbclean-1` (claude-sonnet-5-5), base `1e6e7c9a`.
+
+Scope: the three items in the description.
+
+- One handle on this machine's farms on `App`: completion (`src/tui/linkpick.rs`) reads the same cached listing following uses (`neighbor_farms`), and the test seam (`farms_base`) sets where that listing comes from, once.
+- On a neighbour's document the bottom hint (`help_hint`, generated from `BINDINGS`) does not offer keys that refuse there (`E`, `M`, `O`); keep it generated, not hand-written.
+- Links written inside a neighbour's document resolve against that neighbour (its farm root and code checkout) and open as neighbour views, so a dok in sightmap that links `/doks/x.md` or `sightmap-1d13` follows into sightmap, not this farm. Images and the TUI peek pane on a neighbour's document read from the neighbour too. If any of this turns out to need a wider change to the openers than the views carrying their `Foreign` (as [yaks-38ed](/yaks/yaks/38/yaks-38ed.md) did), do the first two items, land them, and `yaks ask` about the third with what it would take.
+- Docs: `docs/tui.md`.
+
+Out of scope: the CLI and `yaks inbox` (worker `xinbox-1`, `src/main.rs`, inbox code, `src/farms.rs` lookups only by reading).
+
+Evidence: tests for each item; headless frames of a sightmap dok opened from a sightkick note (scratch clone, real sightmap read-only) with the hint bar, and of following a link inside it into sightmap, attached as SVG and looked at as PNG. Gate `cargo test -p yaks`, fmt. Judge: the yakherd.
