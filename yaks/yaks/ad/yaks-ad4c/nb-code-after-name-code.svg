@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1028" height="560" viewBox="0 0 1028 560" font-family="ui-monospace,'SF Mono','DejaVu Sans Mono',Menlo,Consolas,monospace" font-size="14">
+<style>
+text{white-space:pre}
+.b0{fill:#c5c8c6}
+.b1{fill:#3a3a3a}
+.s0{fill:#1d1f21;font-weight:bold}
+.s1{fill-opacity:.6}
+.s2{fill:#969896}
+.s3{fill:#8abeb7}
+.s4{fill:#8abeb7;font-weight:bold}
+.s5{fill:#f0c674;font-weight:bold}
+</style>
+<rect x="0" y="0" width="1028" height="560" rx="8" fill="#1d1f21"/>
+<rect class="b0" x="10.0" y="10.0" width="17.3" height="18.0"/>
+<rect class="b0" x="35.2" y="10.0" width="101.3" height="18.0"/>
+<rect class="b1" x="26.8" y="64.0" width="983.3" height="18.0"/>
+<g fill="#c5c8c6">
+<text xml:space="preserve" y="23.5"><tspan x="10.0" class="s0"> 🦬</tspan><tspan x="35.2" class="s0"> Hairy (29)</tspan><tspan x="144.4" class="s1"> 🪒</tspan><tspan x="169.6" class="s1"> Shaving (1)</tspan><tspan x="287.2" class="s1"> 🐑</tspan><tspan x="312.4" class="s1"> Shorn (80)</tspan><tspan x="430.0">🧺</tspan><tspan x="455.2">All (127)</tspan><tspan x="547.6" class="s1"> 📌</tspan><tspan x="572.8" class="s1"> Pinned (0)</tspan><tspan x="682.0" class="s1"> 📖</tspan><tspan x="707.2" class="s1"> Doks (1)</tspan><tspan x="799.6" class="s1"> 🛖</tspan><tspan x="824.8" class="s1"> Sheds (1)</tspan><tspan x="1001.2" class="s2">●1</tspan></text>
+<text xml:space="preserve" y="59.5"><tspan x="10.0" class="s3">◂</tspan><tspan x="26.8" class="s4">Insert link into sightmap  (20 matches)</tspan></text>
+<text xml:space="preserve" y="77.5"><tspan x="10.0" class="s3">│</tspan><tspan x="26.8">web/src/</tspan><tspan x="110.8" class="s2">dir</tspan></text>
+<text xml:space="preserve" y="95.5"><tspan x="10.0" class="s3">│</tspan><tspan x="26.8">web/src/App.tsx</tspan></text>
+<text xml:space="preserve" y="113.5"><tspan x="10.0" class="s3">│</tspan><tspan x="26.8">web/src/building.css</tspan></text>
+<text xml:space="preserve" y="131.5"><tspan x="10.0" class="s3">│</tspan><tspan x="26.8">web/src/components/</tspan><tspan x="203.2" class="s2">dir</tspan></text>
+<text xml:space="preserve" y="149.5"><tspan x="10.0" class="s3">│</tspan><tspan x="26.8">web/src/data/</tspan><tspan x="152.8" class="s2">dir</tspan></text>
+<text xml:space="preserve" y="167.5"><tspan x="10.0" class="s3">│</tspan><tspan x="26.8">web/src/index.css</tspan></text>
+<text xml:space="preserve" y="185.5"><tspan x="10.0" class="s3">│</tspan><tspan x="26.8">web/src/lib/</tspan><tspan x="144.4" class="s2">dir</tspan></text>
+<text xml:space="preserve" y="203.5"><tspan x="10.0" class="s3">│</tspan><tspan x="26.8">web/src/main.tsx</tspan></text>
+<text xml:space="preserve" y="221.5"><tspan x="10.0" class="s3">│</tspan><tspan x="26.8">web/src/pages/</tspan><tspan x="161.2" class="s2">dir</tspan></text>
+<text xml:space="preserve" y="239.5"><tspan x="10.0" class="s3">│</tspan><tspan x="26.8">web/src/sightkick.css</tspan></text>
+<text xml:space="preserve" y="257.5"><tspan x="10.0" class="s3">│</tspan><tspan x="26.8">web/src/types/</tspan><tspan x="161.2" class="s2">dir</tspan></text>
+<text xml:space="preserve" y="275.5"><tspan x="10.0" class="s3">│</tspan><tspan x="26.8">web/src/components/AgentSection.tsx</tspan></text>
+<text xml:space="preserve" y="293.5"><tspan x="10.0" class="s3">│</tspan><tspan x="26.8">web/src/components/BlogCard.tsx</tspan></text>
+<text xml:space="preserve" y="311.5"><tspan x="10.0" class="s3">│</tspan><tspan x="26.8">web/src/components/BuildingBillboard.tsx</tspan></text>
+<text xml:space="preserve" y="329.5"><tspan x="10.0" class="s3">│</tspan><tspan x="26.8">web/src/components/CTASection.tsx</tspan></text>
+<text xml:space="preserve" y="347.5"><tspan x="10.0" class="s3">│</tspan><tspan x="26.8">web/src/components/CopyButton.tsx</tspan></text>
+<text xml:space="preserve" y="365.5"><tspan x="10.0" class="s3">│</tspan><tspan x="26.8">web/src/components/Footer.tsx</tspan></text>
+<text xml:space="preserve" y="383.5"><tspan x="10.0" class="s3">│</tspan><tspan x="26.8">web/src/components/Hero.tsx</tspan></text>
+<text xml:space="preserve" y="401.5"><tspan x="10.0" class="s3">│</tspan><tspan x="26.8">web/src/components/Logo.tsx</tspan></text>
+<text xml:space="preserve" y="419.5"><tspan x="10.0" class="s3">│</tspan><tspan x="26.8">web/src/components/Navigation.tsx</tspan></text>
+<text xml:space="preserve" y="437.5"><tspan x="10.0" class="s3">│</tspan></text>
+<text xml:space="preserve" y="455.5"><tspan x="10.0" class="s3">│</tspan></text>
+<text xml:space="preserve" y="473.5"><tspan x="10.0" class="s3">│</tspan></text>
+<text xml:space="preserve" y="491.5"><tspan x="10.0" class="s3">│</tspan></text>
+<text xml:space="preserve" y="509.5"><tspan x="10.0" class="s3">│</tspan></text>
+<text xml:space="preserve" y="527.5"><tspan x="10.0" class="s3">│</tspan></text>
+<text xml:space="preserve" y="545.5"><tspan x="10.0" class="s5">search:</tspan><tspan x="77.2">src</tspan></text>
+</g>
+</svg>

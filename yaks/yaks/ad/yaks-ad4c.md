@@ -74,3 +74,5 @@ Decision: small accessors outside my files, nothing else: `Neighbors::iter` in `
 Decision: a neighbour yak is offered only for the herd typed (`other-`), open yaks first, newest first; rejected: all yaks of the farm (a link to another herd of it is not a short form the writer knows).
 
 ![nb-yaks-after-herd](yaks-ad4c/nb-yaks-after-herd.svg "Tab after sightmap-d (a neighbour herd): that farm's yaks, read from its checkout")
+
+![nb-code-after-name-code](yaks-ad4c/nb-code-after-name-code.svg "Tab after sightmap:code:src: the neighbour's files and directories")
