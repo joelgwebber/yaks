@@ -70,3 +70,9 @@ Milestone: tests, docs and help written; `cargo fmt --check` and the clippy git 
 Docs touched: the `inbox` section, the JSON table and the `api` example in `docs/cli.md`; the `inbox` row of `README.md`; the clap help of `inbox`. The skills are unchanged (no procedure changed).
 
 Running the full `cargo test -p yaks` gate now, then `yaks verify yaks-01ba` (its verify command is that same `cargo test -p yaks`).
+
+#### 2026-12-22T03:26:04Z
+
+*xinbox-1 · kind: verify · result: pass*
+
+verify: `cargo test -p yaks` -> PASS (exit 0)
