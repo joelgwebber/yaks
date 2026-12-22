@@ -123,3 +123,9 @@ TUI: a dok's sources:, part_of:, superseded_by: and schema link fields draw as t
 *herd-links · kind: landed · commit: c91ccffc1920b7e9e33f30ce7453e7a280c031e9 · source: aec3f67e743b73cad50e6921c5e378e0eaf34e53 · branch: main*
 
 landed: [c91ccffc](https://github.com/joelgwebber/yaks/commit/c91ccffc1920b7e9e33f30ce7453e7a280c031e9) yaks-66af: draw link-typed field rows (sources:, part_of:, superseded_by:) as titled links
+
+#### 2026-12-22T01:12:49Z
+
+*herd-links*
+
+Landing check (yakherd `herd-links`), landed as `c91ccffc`: looked at the after frame (graphicle's five `sources:` as titled links, cursor on one, peek showing the source). Answer to the worker's question: leaving `yaks show` as it is, is right; it prints a dok verbatim for `--if-hash`, so a display rewrite belongs only in the TUI.
