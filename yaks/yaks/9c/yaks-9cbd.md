@@ -94,3 +94,9 @@ Decision: `$YAKS_DIR` does not apply to named directories. Rejected: honouring i
 Decision: `farms --json` is a contract shape and `CONTRACT` goes 4 to 5, since Rex and the TUI will script it. Rejected: leaving it "diagnostic", which tells a harness not to build on it.
 
 [farms](yaks-9cbd/farms.out)
+
+#### 2026-12-22T01:16:24Z
+
+*farms-1 · kind: verify · result: pass*
+
+verify: `cargo test -p yaks` -> PASS (exit 0)
