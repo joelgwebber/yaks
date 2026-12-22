@@ -111,3 +111,27 @@ Decision: the TUI peek pane for a neighbour link is unchanged (it reads per curs
 [neighbor-peek](yaks-38ed/neighbor-peek.txt)
 
 ![missing](yaks-38ed/missing.png)
+
+#### 2026-12-22T01:52:33Z
+
+*follow-1*
+
+Evidence (before the gate).
+
+`yaks peek` of real neighbour links, run in a clone of sightkick whose farm lists `neighbors: sightmap` (sightmap's own farm and checkout on this machine, read only): [neighbor-peek.txt](yaks-38ed/neighbor-peek.txt). A yak, a code range, a directory, a commit and a file at `main` print; a missing yak and file keep the old "open it in a browser" error with the reason; `yaks doctor` there flagged only the link to a missing file.
+
+TUI frames from a sightkick yak whose body links sightmap (headless, 120x40, each opened with Enter, text frame beside):
+
+![a sightmap yak opened in the pane](yaks-38ed/neighbor-follow-yak.svg "sightmap-71d0 opened from a sightkick yak: its file with notes, header `sightmap-71d0`")
+
+![a code range](yaks-38ed/neighbor-follow-code.svg "sightmap:code:README.md narrowed to lines 1-6")
+
+![a directory](yaks-38ed/neighbor-follow-dir.svg "sightmap:code:docs/")
+
+![a commit](yaks-38ed/neighbor-follow-commit.svg "sightmap:commit:4d39762")
+
+![a file missing there](yaks-38ed/neighbor-follow-missing.svg "the browser, with the reason on the status line: opened sightmap:code:NOPE.md (NOPE.md: no such file)")
+
+Text frames: [yak](yaks-38ed/neighbor-follow-yak.txt), [code](yaks-38ed/neighbor-follow-code.txt), [dir](yaks-38ed/neighbor-follow-dir.txt), [commit](yaks-38ed/neighbor-follow-commit.txt), [missing](yaks-38ed/neighbor-follow-missing.txt).
+
+Tests added: `src/neighbors.rs` (local links, `below`, `Home::has`, `peek`), `src/farms.rs` (`home_of`), `src/tui/follow.rs` (follow, read-only, `o`/`i`, directory rows, fallback with the reason), `tests/neighbors.rs` (two scratch farms on one machine: `peek`, short forms, `doctor`).
