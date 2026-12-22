@@ -93,3 +93,9 @@ Follow-up (not done): `detail::field` pads the label to 13 columns, so a longer 
 Docs: `docs/tui.md` (detail pane). Snapshot changed on purpose: `doks_tab_dok` (the `sources:` row now shows `pgvector README`). Tests: `link_fields_draw_as_titled_links_and_a_broken_one_keeps_its_text`, and `enter_opens_a_dok_with_its_frontmatter_above_the_body` now expects Tab to land on the `sources:` row first.
 
 Gate `cargo test -p yaks` running; `cargo fmt --check` clean.
+
+#### 2026-12-22T01:11:15Z
+
+*fieldrows-1 · kind: verify · result: pass*
+
+verify: `cargo test -p yaks` -> PASS (exit 0)
