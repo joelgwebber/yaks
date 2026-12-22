@@ -1,0 +1,379 @@
+=== frame 0 · 120x40 · focus=list · view=🦬 Hairy · cursor=0 · rows=31 · sel=sightkick-b60e · blocked=[sightkick-58f1,sightkick-dec9,sightkick-deeb] · collapsed=0 · filter=(all) · overlay=none ===
+ 🦬 Hairy (30)   🪒 Shaving (1)   🐑 Shorn (80)   🧺 All (128)   📌 Pinned (0)   📖 Doks (1)   🛖 Sheds (1)           ●1
+
+ sightkick-b60e    p2 epic     🦬  Runtime — single artifact (direct or extension-injected, identical semantic… #runtime
+   sightkick-3a57  p2 task     🦬  Standalone exporter: userscript + site-owner <script>                        #runtime
+ sightkick-bd79    p2 idea     🦬  Eval: agent-in-the-loop harness (does an LLM complete tasks via tools+guidance… #eval
+ sightkick-22ed    p2 task     🦬  returns as recursive projection: value|object|list, mutually nes… #generator #runtime
+ sightkick-b194    p2 bug      🦬  Runtime accessibleText misses input label association (aria-labe… #runtime #generator
+ sightkick-d408    p2 bug      🦬  Runtime click can't open trusted-click / pointer-gated components (react-ar… #runtime
+ sightkick-abdb    p2 feature  🦬  Structured, semantic tool errors: scoped-query match failures report the ma… #runtime
+ sightkick-d9b2    p2 task     🦬  Tool-authoring guidance: address controls by STABLE co… #authoring #skills #generator
+ sightkick-3e50    p2 bug      🦬  sightkick call --via webmcp can't drive a native document.modelC… #runtime #generator
+ sightkick-0b48    p2 bug      🦬  runtime click: below-fold option doesn't commit (and tools run slow) when a… #runtime
+ sightkick-6b6b    p2 task     🦬  Focus-gated widgets: enable CDP focus emulation so the … #sightmap #sightkick #driver
+ sightkick-9fb8    p2 spike    🦬  Spike: sightkick tools on a generated canvas (OpenUI or A2UI), where … #webmcp #spike
+ sightkick-3237    p3 idea     🦬  Multi-element actions (click-all / fill-all over a query match s… #generator #runtime
+ sightkick-8e33    p3 task     🦬  Guidance lint: orphan-tool coverage behind an intent marker (or --s… #generator #eval
+ sightkick-d093    p3 task     🦬  Rebase the dd6d eval harness onto eval-injection (drop demo self-boot) #eval #runtime
+ sightkick-a381    p3 bug      🦬  runtime clickElement: settle loop hangs forever when requestAnimationFrame … #runtime
+*sightkick-deeb    p3 chore    🦬  Simplify nextFrame() rAF/timeout race in dom.ts (idempotent resolve; cancel… #runtime
+ sightkick-c79c    p3 idea     🦬  Tool annotations and a confirm gate: map tool-layer and sightmap … #webmcp #generator
+ sightkick-680a    p3 idea     🦬  Generic snapshot tool: the sightmap-annotated view as a WebMCP tool… #webmcp #runtime
+ sightkick-3026    p3 spike    🦬  Spike: sightkick beside ui-sdk's agent bridge on a ui-sdk app, … #webmcp #eval #spike
+ sightkick-ae5a    p3 feature  🪒  Signals and procedures: one notation to recognize, perform and judge behaviour
+   sightkick-254d  p3 feature  🦬  Design: environments throughout signals, procedures and checks
+   sightkick-bd91  p3 feature  🦬  Checks that span environments (act on iOS, observe on web)
+   sightkick-985d  p3 idea     🦬  Idea: invariants, shared predicates judged over any record
+   sightkick-703a  p3 feature  🦬  Recognize rep:, a total after: over a composite, and submit:/end: events
+*  sightkick-58f1  p3 feature  🦬  Weighted choice points and a sampler policy (personas)
+   sightkick-d658  p3 task     🦬  Duration expectations tolerate timer jitter; drop latency min
+*  sightkick-dec9  p3 feature  🦬  Export performable signals as tool schemas, recognize-only ones as assertions
+   sightkick-ffa4  p3 feature  🦬  Fullstory adapter: produce a sightkick capture from a recorded Fullstory session
+   sightkick-147e  p3 feature  🦬  signals offered: which signals can start on the current page, with can… #doppelganger
+ sightkick-fefc    p3 task     🦬  Neighbour links scratch
+
+
+
+
+
+
+Tab:view  j/k:move  Enter:detail  F:family  `:views  c/C:new  E:edit  X:del  S:state  D:dep  f:filter  /:search  ?:help
+=== end ===
+=== frame 1 · 120x40 · focus=list · view=🦬 Hairy · cursor=0 · rows=31 · sel=sightkick-b60e · blocked=[sightkick-58f1,sightkick-dec9,sightkick-deeb] · collapsed=0 · filter=(all) · overlay=search ===
+ 🦬 Hairy (30)   🪒 Shaving (1)   🐑 Shorn (80)   🧺 All (128)   📌 Pinned (0)   📖 Doks (1)   🛖 Sheds (1)           ●1
+
+ sightkick-b60e    p2 epic     🦬  Runtime — single artifact (direct or extension-injected, identical semantic… #runtime
+   sightkick-3a57  p2 task     🦬  Standalone exporter: userscript + site-owner <script>                        #runtime
+ sightkick-bd79    p2 idea     🦬  Eval: agent-in-the-loop harness (does an LLM complete tasks via tools+guidance… #eval
+ sightkick-22ed    p2 task     🦬  returns as recursive projection: value|object|list, mutually nes… #generator #runtime
+ sightkick-b194    p2 bug      🦬  Runtime accessibleText misses input label association (aria-labe… #runtime #generator
+ sightkick-d408    p2 bug      🦬  Runtime click can't open trusted-click / pointer-gated components (react-ar… #runtime
+ sightkick-abdb    p2 feature  🦬  Structured, semantic tool errors: scoped-query match failures report the ma… #runtime
+ sightkick-d9b2    p2 task     🦬  Tool-authoring guidance: address controls by STABLE co… #authoring #skills #generator
+ sightkick-3e50    p2 bug      🦬  sightkick call --via webmcp can't drive a native document.modelC… #runtime #generator
+ sightkick-0b48    p2 bug      🦬  runtime click: below-fold option doesn't commit (and tools run slow) when a… #runtime
+ sightkick-6b6b    p2 task     🦬  Focus-gated widgets: enable CDP focus emulation so the … #sightmap #sightkick #driver
+ sightkick-9fb8    p2 spike    🦬  Spike: sightkick tools on a generated canvas (OpenUI or A2UI), where … #webmcp #spike
+ sightkick-3237    p3 idea     🦬  Multi-element actions (click-all / fill-all over a query match s… #generator #runtime
+ sightkick-8e33    p3 task     🦬  Guidance lint: orphan-tool coverage behind an intent marker (or --s… #generator #eval
+ sightkick-d093    p3 task     🦬  Rebase the dd6d eval harness onto eval-injection (drop demo self-boot) #eval #runtime
+ sightkick-a381    p3 bug      🦬  runtime clickElement: settle loop hangs forever when requestAnimationFrame … #runtime
+*sightkick-deeb    p3 chore    🦬  Simplify nextFrame() rAF/timeout race in dom.ts (idempotent resolve; cancel… #runtime
+ sightkick-c79c    p3 idea     🦬  Tool annotations and a confirm gate: map tool-layer and sightmap … #webmcp #generator
+ sightkick-680a    p3 idea     🦬  Generic snapshot tool: the sightmap-annotated view as a WebMCP tool… #webmcp #runtime
+ sightkick-3026    p3 spike    🦬  Spike: sightkick beside ui-sdk's agent bridge on a ui-sdk app, … #webmcp #eval #spike
+ sightkick-ae5a    p3 feature  🪒  Signals and procedures: one notation to recognize, perform and judge behaviour
+   sightkick-254d  p3 feature  🦬  Design: environments throughout signals, procedures and checks
+   sightkick-bd91  p3 feature  🦬  Checks that span environments (act on iOS, observe on web)
+   sightkick-985d  p3 idea     🦬  Idea: invariants, shared predicates judged over any record
+   sightkick-703a  p3 feature  🦬  Recognize rep:, a total after: over a composite, and submit:/end: events
+*  sightkick-58f1  p3 feature  🦬  Weighted choice points and a sampler policy (personas)
+   sightkick-d658  p3 task     🦬  Duration expectations tolerate timer jitter; drop latency min
+*  sightkick-dec9  p3 feature  🦬  Export performable signals as tool schemas, recognize-only ones as assertions
+   sightkick-ffa4  p3 feature  🦬  Fullstory adapter: produce a sightkick capture from a recorded Fullstory session
+   sightkick-147e  p3 feature  🦬  signals offered: which signals can start on the current page, with can… #doppelganger
+ sightkick-fefc    p3 task     🦬  Neighbour links scratch
+
+
+
+
+
+
+/
+=== end ===
+=== frame 2 · 120x40 · focus=list · view=🦬 Hairy · cursor=30 · rows=31 · sel=sightkick-fefc · blocked=[sightkick-58f1,sightkick-dec9,sightkick-deeb] · collapsed=0 · filter=(all) · overlay=search ===
+ 🦬 Hairy (1)   🪒 Shaving (0)   🐑 Shorn (0)   🧺 All (1)   📌 Pinned (0)   📖 Doks (0)   🛖 Sheds (0)   /"fefc" · 1 in
+
+ sightkick-b60e    p2 epic     🦬  Runtime — single artifact (direct or extension-injected, identical semantic… #runtime
+   sightkick-3a57  p2 task     🦬  Standalone exporter: userscript + site-owner <script>                        #runtime
+ sightkick-bd79    p2 idea     🦬  Eval: agent-in-the-loop harness (does an LLM complete tasks via tools+guidance… #eval
+ sightkick-22ed    p2 task     🦬  returns as recursive projection: value|object|list, mutually nes… #generator #runtime
+ sightkick-b194    p2 bug      🦬  Runtime accessibleText misses input label association (aria-labe… #runtime #generator
+ sightkick-d408    p2 bug      🦬  Runtime click can't open trusted-click / pointer-gated components (react-ar… #runtime
+ sightkick-abdb    p2 feature  🦬  Structured, semantic tool errors: scoped-query match failures report the ma… #runtime
+ sightkick-d9b2    p2 task     🦬  Tool-authoring guidance: address controls by STABLE co… #authoring #skills #generator
+ sightkick-3e50    p2 bug      🦬  sightkick call --via webmcp can't drive a native document.modelC… #runtime #generator
+ sightkick-0b48    p2 bug      🦬  runtime click: below-fold option doesn't commit (and tools run slow) when a… #runtime
+ sightkick-6b6b    p2 task     🦬  Focus-gated widgets: enable CDP focus emulation so the … #sightmap #sightkick #driver
+ sightkick-9fb8    p2 spike    🦬  Spike: sightkick tools on a generated canvas (OpenUI or A2UI), where … #webmcp #spike
+ sightkick-3237    p3 idea     🦬  Multi-element actions (click-all / fill-all over a query match s… #generator #runtime
+ sightkick-8e33    p3 task     🦬  Guidance lint: orphan-tool coverage behind an intent marker (or --s… #generator #eval
+ sightkick-d093    p3 task     🦬  Rebase the dd6d eval harness onto eval-injection (drop demo self-boot) #eval #runtime
+ sightkick-a381    p3 bug      🦬  runtime clickElement: settle loop hangs forever when requestAnimationFrame … #runtime
+*sightkick-deeb    p3 chore    🦬  Simplify nextFrame() rAF/timeout race in dom.ts (idempotent resolve; cancel… #runtime
+ sightkick-c79c    p3 idea     🦬  Tool annotations and a confirm gate: map tool-layer and sightmap … #webmcp #generator
+ sightkick-680a    p3 idea     🦬  Generic snapshot tool: the sightmap-annotated view as a WebMCP tool… #webmcp #runtime
+ sightkick-3026    p3 spike    🦬  Spike: sightkick beside ui-sdk's agent bridge on a ui-sdk app, … #webmcp #eval #spike
+ sightkick-ae5a    p3 feature  🪒  Signals and procedures: one notation to recognize, perform and judge behaviour
+   sightkick-254d  p3 feature  🦬  Design: environments throughout signals, procedures and checks
+   sightkick-bd91  p3 feature  🦬  Checks that span environments (act on iOS, observe on web)
+   sightkick-985d  p3 idea     🦬  Idea: invariants, shared predicates judged over any record
+   sightkick-703a  p3 feature  🦬  Recognize rep:, a total after: over a composite, and submit:/end: events
+*  sightkick-58f1  p3 feature  🦬  Weighted choice points and a sampler policy (personas)
+   sightkick-d658  p3 task     🦬  Duration expectations tolerate timer jitter; drop latency min
+*  sightkick-dec9  p3 feature  🦬  Export performable signals as tool schemas, recognize-only ones as assertions
+   sightkick-ffa4  p3 feature  🦬  Fullstory adapter: produce a sightkick capture from a recorded Fullstory session
+   sightkick-147e  p3 feature  🦬  signals offered: which signals can start on the current page, with can… #doppelganger
+ sightkick-fefc    p3 task     🦬  Neighbour links scratch
+
+
+
+
+
+
+/fefc
+=== end ===
+=== frame 3 · 120x40 · focus=list · view=🦬 Hairy · cursor=30 · rows=31 · sel=sightkick-fefc · blocked=[sightkick-58f1,sightkick-dec9,sightkick-deeb] · collapsed=0 · filter=(all) · overlay=none ===
+ 🦬 Hairy (1)   🪒 Shaving (0)   🐑 Shorn (0)   🧺 All (1)   📌 Pinned (0)   📖 Doks (0)   🛖 Sheds (0)   /"fefc" · 1 in
+
+ sightkick-b60e    p2 epic     🦬  Runtime — single artifact (direct or extension-injected, identical semantic… #runtime
+   sightkick-3a57  p2 task     🦬  Standalone exporter: userscript + site-owner <script>                        #runtime
+ sightkick-bd79    p2 idea     🦬  Eval: agent-in-the-loop harness (does an LLM complete tasks via tools+guidance… #eval
+ sightkick-22ed    p2 task     🦬  returns as recursive projection: value|object|list, mutually nes… #generator #runtime
+ sightkick-b194    p2 bug      🦬  Runtime accessibleText misses input label association (aria-labe… #runtime #generator
+ sightkick-d408    p2 bug      🦬  Runtime click can't open trusted-click / pointer-gated components (react-ar… #runtime
+ sightkick-abdb    p2 feature  🦬  Structured, semantic tool errors: scoped-query match failures report the ma… #runtime
+ sightkick-d9b2    p2 task     🦬  Tool-authoring guidance: address controls by STABLE co… #authoring #skills #generator
+ sightkick-3e50    p2 bug      🦬  sightkick call --via webmcp can't drive a native document.modelC… #runtime #generator
+ sightkick-0b48    p2 bug      🦬  runtime click: below-fold option doesn't commit (and tools run slow) when a… #runtime
+ sightkick-6b6b    p2 task     🦬  Focus-gated widgets: enable CDP focus emulation so the … #sightmap #sightkick #driver
+ sightkick-9fb8    p2 spike    🦬  Spike: sightkick tools on a generated canvas (OpenUI or A2UI), where … #webmcp #spike
+ sightkick-3237    p3 idea     🦬  Multi-element actions (click-all / fill-all over a query match s… #generator #runtime
+ sightkick-8e33    p3 task     🦬  Guidance lint: orphan-tool coverage behind an intent marker (or --s… #generator #eval
+ sightkick-d093    p3 task     🦬  Rebase the dd6d eval harness onto eval-injection (drop demo self-boot) #eval #runtime
+ sightkick-a381    p3 bug      🦬  runtime clickElement: settle loop hangs forever when requestAnimationFrame … #runtime
+*sightkick-deeb    p3 chore    🦬  Simplify nextFrame() rAF/timeout race in dom.ts (idempotent resolve; cancel… #runtime
+ sightkick-c79c    p3 idea     🦬  Tool annotations and a confirm gate: map tool-layer and sightmap … #webmcp #generator
+ sightkick-680a    p3 idea     🦬  Generic snapshot tool: the sightmap-annotated view as a WebMCP tool… #webmcp #runtime
+ sightkick-3026    p3 spike    🦬  Spike: sightkick beside ui-sdk's agent bridge on a ui-sdk app, … #webmcp #eval #spike
+ sightkick-ae5a    p3 feature  🪒  Signals and procedures: one notation to recognize, perform and judge behaviour
+   sightkick-254d  p3 feature  🦬  Design: environments throughout signals, procedures and checks
+   sightkick-bd91  p3 feature  🦬  Checks that span environments (act on iOS, observe on web)
+   sightkick-985d  p3 idea     🦬  Idea: invariants, shared predicates judged over any record
+   sightkick-703a  p3 feature  🦬  Recognize rep:, a total after: over a composite, and submit:/end: events
+*  sightkick-58f1  p3 feature  🦬  Weighted choice points and a sampler policy (personas)
+   sightkick-d658  p3 task     🦬  Duration expectations tolerate timer jitter; drop latency min
+*  sightkick-dec9  p3 feature  🦬  Export performable signals as tool schemas, recognize-only ones as assertions
+   sightkick-ffa4  p3 feature  🦬  Fullstory adapter: produce a sightkick capture from a recorded Fullstory session
+   sightkick-147e  p3 feature  🦬  signals offered: which signals can start on the current page, with can… #doppelganger
+ sightkick-fefc    p3 task     🦬  Neighbour links scratch
+
+
+
+
+
+
+Tab:view  j/k:move  Enter:detail  F:family  `:views  c/C:new  E:edit  X:del  S:state  D:dep  f:filter  Esc:clear  ?:help
+=== end ===
+=== frame 4 · 120x40 · focus=detail · view=🦬 Hairy · cursor=30 · rows=31 · sel=sightkick-fefc · blocked=[sightkick-58f1,sightkick-dec9,sightkick-deeb] · collapsed=0 · filter=(all) · overlay=none · detail_scroll=0 ===
+ 🦬 Hairy (1)   🪒 Shaving (0)   🐑 Shorn (0)   🧺 All (1)   📌 Pinned (0)   📖 Doks (0)   🛖 Sheds (0)   /"fefc" · 1 in
+
+◂  🦬 sightkick-fefc  task     p3  Neighbour links scratch
+│ Title:       Neighbour links scratch
+│ Status:      🦬 hairy
+│ Type:        task
+│ Priority:    p3
+│ Created:     11m ago
+│ Modified:    11m ago
+│ Tags:        -
+│
+│ Links into the sightmap farm and repo:
+│
+│ • the yak: sightmap-71d0
+│ • the code: README lines
+│ • the directory: docs
+│ • a commit: probe
+│ • not there: missing
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+Esc:list  j/k:move  Tab:link  Enter:follow  p:peek  O:take out  i/o:fwd/back  E:edit  M:comment  D:dep  S:state  f:filte
+=== end ===
+=== frame 5 · 120x40 · focus=detail · view=🦬 Hairy · cursor=30 · rows=31 · sel=sightkick-fefc · blocked=[sightkick-58f1,sightkick-dec9,sightkick-deeb] · collapsed=0 · filter=(all) · overlay=none · detail_scroll=0 ===
+ 🦬 Hairy (1)   🪒 Shaving (0)   🐑 Shorn (0)   🧺 All (1)   📌 Pinned (0)   📖 Doks (0)   🛖 Sheds (0)   /"fefc" · 1 in
+
+◂  🦬 sightkick-fefc  task     p3  Neighbour links scratch
+│ Title:       Neighbour links scratch
+│ Status:      🦬 hairy
+│ Type:        task
+│ Priority:    p3
+│ Created:     11m ago
+│ Modified:    11m ago
+│ Tags:        -
+│
+│ Links into the sightmap farm and repo:
+│
+│ • the yak: sightmap-71d0
+│ • the code: README lines
+│ • the directory: docs
+│ • a commit: probe
+│ • not there: missing
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+→ sightmap-71d0
+=== end ===
+=== frame 6 · 120x40 · focus=detail · view=🦬 Hairy · cursor=30 · rows=31 · sel=sightkick-fefc · blocked=[sightkick-58f1,sightkick-dec9,sightkick-deeb] · collapsed=0 · filter=(all) · overlay=none · detail_scroll=0 ===
+ 🦬 Hairy (1)   🪒 Shaving (0)   🐑 Shorn (0)   🧺 All (1)   📌 Pinned (0)   📖 Doks (0)   🛖 Sheds (0)   /"fefc" · 1 in
+
+◂  🦬 sightkick-fefc  task     p3  Neighbour links scratch
+│ Title:       Neighbour links scratch
+│ Status:      🦬 hairy
+│ Type:        task
+│ Priority:    p3
+│ Created:     11m ago
+│ Modified:    11m ago
+│ Tags:        -
+│
+│ Links into the sightmap farm and repo:
+│
+│ • the yak: sightmap-71d0
+│ • the code: README lines
+│ • the directory: docs
+│ • a commit: probe
+│ • not there: missing
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+→ sightmap:code:README.md:L1-L6
+=== end ===
+=== frame 7 · 120x40 · focus=detail · view=🦬 Hairy · cursor=30 · rows=31 · sel=sightkick-fefc · blocked=[sightkick-58f1,sightkick-dec9,sightkick-deeb] · collapsed=0 · filter=(all) · overlay=none · detail_scroll=0 ===
+ 🦬 Hairy (1)   🪒 Shaving (0)   🐑 Shorn (0)   🧺 All (1)   📌 Pinned (0)   📖 Doks (0)   🛖 Sheds (0)   /"fefc" · 1 in
+
+◂  🦬 sightkick-fefc  task     p3  Neighbour links scratch
+│ Title:       Neighbour links scratch
+│ Status:      🦬 hairy
+│ Type:        task
+│ Priority:    p3
+│ Created:     11m ago
+│ Modified:    11m ago
+│ Tags:        -
+│
+│ Links into the sightmap farm and repo:
+│
+│ • the yak: sightmap-71d0
+│ • the code: README lines
+│ • the directory: docs
+│ • a commit: probe
+│ • not there: missing
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+→ sightmap:code:docs/
+=== end ===
+=== frame 8 · 120x40 · focus=detail · view=🦬 Hairy · cursor=30 · rows=31 · sel=sightkick-fefc · blocked=[sightkick-58f1,sightkick-dec9,sightkick-deeb] · collapsed=0 · filter=(all) · overlay=none · doc=dir · detail_scroll=0 ===
+ 🦬 Hairy (1)   🪒 Shaving (0)   🐑 Shorn (0)   🧺 All (1)   📌 Pinned (0)   📖 Doks (0)   🛖 Sheds (0)   /"fefc" · 1 in
+viewing sightmap:code:docs/
+◂  📁 sightmap:code:docs/  999+ files
+│ ▸ .sightmap/
+│ ▸ authoring/
+│ ▸ changelog/
+│ ▸ cli/
+│ ▸ concepts/
+│ ▸ dist/
+│ ▸ images/
+│ ▸ node_modules/
+│ ▸ reference/
+│ ▸ scripts/
+│ ▸ sightkick/
+│ ▸ spec/
+│ ▸ start/
+│   .DS_Store                                                                                                   8.0 KiB
+│   .mintignore                                                                                                   310 B
+│   AGENTS.md                                                                                                   1.8 KiB
+│   changelog.mdx                                                                                             109.1 KiB
+│   docs.json                                                                                                   5.3 KiB
+│   favicon-dark.png                                                                                           13.9 KiB
+│   favicon.png                                                                                                17.8 KiB
+│   fullstory.js                                                                                                4.4 KiB
+│   index.mdx                                                                                                   4.2 KiB
+│   README.md                                                                                                   1.4 KiB
+│   sightkick.mdx                                                                                               5.0 KiB
+│   style.css                                                                                                     889 B
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+│
+Esc:close  j/k:move  Enter:open  y:copy path  O:take out  i/o:fwd/back  q:quit
+=== end ===
+=== wrote /Users/joel/src/yaks/.delta/worktrees/s64j915fs5c1/yaks/target/ev/dir.svg ===
