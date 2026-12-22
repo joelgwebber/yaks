@@ -19,7 +19,15 @@
 //!   (`<herd>/yaks/<s1>/<id>.md`, `doks/...` on the branch `yaks`) or that is a
 //!   commit, file or directory page of any recognised host is read by its shape
 //!   alone ([`Foreign::from_url`]) as a [`Foreign`]: [`Foreign::label`] is the
-//!   short form a person reads. Following one locally is yaks-38ed.
+//!   short form a person reads.
+//! - **Following one locally** (yaks-38ed) needs the neighbour's repository
+//!   checked out on this machine: [`crate::farms::Farms::home_of`] finds its
+//!   [`Home`] (the farm worktree and the code checkout) among the machine's
+//!   farms, [`Foreign::local_link`] says what the URL names there in the
+//!   vocabulary of that farm and checkout, and the one reader every link goes
+//!   through (`links::peek`, the TUI's `read_place`) reads it against the
+//!   `Home`. Not checked out here, or not there in the copy: the link stays a
+//!   URL, and [`peek`] says why.
 //!
 //! Relations (parent, dependencies) stay farm-local: nothing here touches them.
 
@@ -27,6 +35,7 @@ use crate::farmconfig::Config;
 use crate::hosting::{At, Frag, Repo, Seen};
 use crate::layout;
 use crate::links::{self, Anchor, Link};
+use std::path::PathBuf;
 
 /// What a link into another repository names.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -185,6 +194,187 @@ impl Foreign {
             format!("{name}:code:{path}{slash}{line}{pin}")
         }
     }
+}
+
+/// A neighbour's repository as found on this machine
+/// ([`crate::farms::Farms::home_of`]): the worktree of its farm and, when the
+/// link needs it, its code checkout.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Home {
+    pub farm: PathBuf,
+    pub code: Option<PathBuf>,
+}
+
+impl Foreign {
+    /// A path of the same repository: the file `rel` below this directory
+    /// link (`""` for the directory itself), what a directory view's rows
+    /// open. Pinned as this one is.
+    pub fn below(&self, rel: &str) -> Foreign {
+        let What::Path { at, path, .. } = &self.what else {
+            return self.clone();
+        };
+        let dir = path.trim_end_matches('/');
+        let (path, is_dir) = match rel {
+            "" => (dir.to_string(), true),
+            r => (format!("{dir}/{r}"), false),
+        };
+        Foreign {
+            repo: self.repo.clone(),
+            what: What::Path {
+                at: at.clone(),
+                path,
+                dir: is_dir,
+                anchor: None,
+            },
+        }
+    }
+
+    /// File `path` of the same repository at commit `sha`, at `line`: what a
+    /// commit view's patch row opens.
+    pub fn file_at(&self, sha: &str, path: &str, line: u32) -> Foreign {
+        Foreign {
+            repo: self.repo.clone(),
+            what: What::Path {
+                at: At::Commit(sha.to_string()),
+                path: path.to_string(),
+                dir: false,
+                anchor: Some(Anchor::Lines(line, line)),
+            },
+        }
+    }
+
+    /// Commit `sha` of the same repository.
+    pub fn commit(&self, sha: &str) -> Foreign {
+        Foreign {
+            repo: self.repo.clone(),
+            what: What::Commit(sha.to_string()),
+        }
+    }
+
+    /// This link naming the lines `a..=b` of its file, or no anchor at all
+    /// (`None`): the link of a view narrowed to a range, or of the whole.
+    pub fn anchored(&self, anchor: Option<Anchor>) -> Foreign {
+        let mut f = self.clone();
+        if let What::Path { anchor: a, .. } = &mut f.what {
+            *a = anchor;
+        }
+        f
+    }
+
+    /// The line range or heading this names, if it names one.
+    pub fn anchor(&self) -> Option<&Anchor> {
+        match &self.what {
+            What::Path { anchor, .. } => anchor.as_ref(),
+            What::Commit(_) => None,
+        }
+    }
+
+    /// Whether reading this needs the neighbour's code checkout (a commit or
+    /// a code path) rather than its farm worktree alone.
+    pub fn needs_code(&self) -> bool {
+        match &self.what {
+            What::Commit(_) => true,
+            What::Path { at, path, .. } => !Self::is_farm(at, path),
+        }
+    }
+
+    /// What this names in the neighbour's own farm and checkout: the link its
+    /// own documents would write. A farm path is a [`Link::Yak`] (a yak's own
+    /// file, with the note its anchor names) or a [`Link::Farm`]; a code path
+    /// a [`Link::Code`], at the commit a URL pins and at the checkout's files
+    /// for the host's `HEAD`; a commit a [`Link::Commit`]. A branch other than
+    /// `HEAD` names that branch's file, read through git.
+    pub fn local_link(&self) -> Link {
+        let (at, path, dir, anchor) = match &self.what {
+            What::Commit(sha) => return Link::Commit { sha: sha.clone() },
+            What::Path {
+                at,
+                path,
+                dir,
+                anchor,
+            } => (at, path.trim_end_matches('/').to_string(), *dir, anchor),
+        };
+        let farm = Self::is_farm(at, &path);
+        let rev = match at {
+            At::Commit(c) => Some(c.clone()),
+            // A farm is read as it is here, whatever branch the URL names.
+            At::Branch(_) if farm => None,
+            At::Branch(b) if b == CODE_REF => None,
+            At::Branch(b) => Some(b.clone()),
+        };
+        if farm && !dir && rev.is_none() {
+            if let Some((id, None)) = layout::yak_path_parts(&path) {
+                let note = match anchor {
+                    Some(Anchor::Heading(h)) => links::note_fragment(h),
+                    _ => None,
+                };
+                return Link::Yak {
+                    id: id.to_string(),
+                    note,
+                };
+            }
+        }
+        let path = if dir { format!("{path}/") } else { path };
+        let anchor = anchor.clone();
+        if farm {
+            Link::Farm { path, rev, anchor }
+        } else {
+            Link::Code { path, rev, anchor }
+        }
+    }
+}
+
+impl Home {
+    /// Whether what `f` names is in this copy: `None` when it cannot be told
+    /// from here (a commit, which a checkout may simply not have fetched; a
+    /// placeholder path in prose; no code checkout).
+    pub fn has(&self, f: &Foreign) -> Option<bool> {
+        match f.local_link() {
+            Link::Yak { id, note: None } => Some(self.farm.join(layout::yak_rel(&id)).is_file()),
+            l @ (Link::Yak { .. } | Link::Farm { .. }) => links::exists(&self.farm, &l),
+            Link::Code { path, rev, .. } => {
+                let code = self.code.as_deref()?;
+                let path = path.trim_end_matches('/');
+                match rev {
+                    None => Some(code.join(path).exists()),
+                    Some(r) => {
+                        crate::gitrepo::commit_of(code, &r)?;
+                        Some(crate::gitrepo::has_path(code, &r, &format!("./{path}")))
+                    }
+                }
+            }
+            _ => None,
+        }
+    }
+}
+
+/// `yaks peek` of a link into another repository: what it names in `home`
+/// (the neighbour's copy on this machine), read as any link is, headed by the
+/// short form. `home` is `Err` with the reason when the repository is not
+/// checked out here; that and a file the copy lacks both end in the error
+/// peek always gave, the URL to open instead, now with the reason.
+pub fn peek(f: &Foreign, home: &Result<Home, String>, context: u32) -> anyhow::Result<links::Peek> {
+    let label = f.label();
+    let why = match home {
+        Ok(h) => {
+            let bases = links::Bases {
+                farm: &h.farm,
+                code: h.code.as_deref(),
+            };
+            match links::peek(&f.local_link(), &bases, context) {
+                Ok(mut p) => {
+                    p.label = label;
+                    return Ok(p);
+                }
+                Err(e) => format!("{e:#}"),
+            }
+        }
+        Err(why) => why.clone(),
+    };
+    anyhow::bail!(
+        "{label}: in another repository, {}; open it in a browser ({why})",
+        f.url(false)
+    )
 }
 
 /// One neighbour, its `config.yaml` entry with the repository recognised.
@@ -651,6 +841,174 @@ mod tests {
             assert!(c.neighbor_problems.join("\n").contains(why), "{text}");
         }
         assert!(read("herd: x\n").neighbors.is_empty());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    fn foreign(url: &str) -> Foreign {
+        Foreign::from_url(url, &[]).unwrap()
+    }
+
+    #[test]
+    fn a_url_names_what_it_is_in_the_neighbours_own_vocabulary() {
+        let n = "https://github.com/o/nb";
+        let cases = [
+            (
+                format!("{n}/blob/yaks/nb/yaks/00/nb-0007.md"),
+                Link::Yak {
+                    id: "nb-0007".into(),
+                    note: None,
+                },
+            ),
+            (
+                format!("{n}/blob/yaks/nb/yaks/00/nb-0007.md#2026-12-17t031403z"),
+                Link::Yak {
+                    id: "nb-0007".into(),
+                    note: Some("2026-12-17t031403z".into()),
+                },
+            ),
+            (
+                format!("{n}/blob/yaks/doks/x.md#setup"),
+                Link::Farm {
+                    path: "doks/x.md".into(),
+                    rev: None,
+                    anchor: Some(Anchor::Heading("setup".into())),
+                },
+            ),
+            (
+                format!("{n}/blob/HEAD/src/a.rs#L2-L3"),
+                Link::Code {
+                    path: "src/a.rs".into(),
+                    rev: None,
+                    anchor: Some(Anchor::Lines(2, 3)),
+                },
+            ),
+            (
+                format!("{n}/blob/main/src/a.rs"),
+                Link::Code {
+                    path: "src/a.rs".into(),
+                    rev: Some("main".into()),
+                    anchor: None,
+                },
+            ),
+            (
+                format!("{n}/tree/HEAD/src"),
+                Link::Code {
+                    path: "src/".into(),
+                    rev: None,
+                    anchor: None,
+                },
+            ),
+            (
+                format!("{n}/commit/5b68be59"),
+                Link::Commit {
+                    sha: "5b68be59".into(),
+                },
+            ),
+        ];
+        for (url, want) in cases {
+            let f = foreign(&url);
+            assert_eq!(f.local_link(), want, "{url}");
+        }
+        // A pinned farm file stays a farm path at its commit.
+        let sha = "3f2a9c1d4e5f60718293a4b5c6d7e8f901234567";
+        let pinned = foreign(&format!("{n}/blob/{sha}/doks/x.md"));
+        assert!(matches!(
+            pinned.local_link(),
+            Link::Farm { rev: Some(r), .. } if r == sha
+        ));
+        assert!(!foreign(&format!("{n}/blob/yaks/doks/x.md")).needs_code());
+        assert!(foreign(&format!("{n}/blob/HEAD/src/a.rs")).needs_code());
+        assert!(foreign(&format!("{n}/commit/5b68be59")).needs_code());
+    }
+
+    #[test]
+    fn a_directory_links_its_rows_below_itself() {
+        let d = foreign("https://github.com/o/nb/tree/HEAD/src");
+        assert_eq!(
+            d.below("a/b.rs").label(),
+            "nb:code:src/a/b.rs",
+            "a row of the directory is a file of it"
+        );
+        assert_eq!(d.below("").label(), "nb:code:src/");
+        let f = foreign("https://github.com/o/nb/blob/HEAD/src/a.rs#L2-L3");
+        assert_eq!(f.anchored(None).label(), "nb:code:src/a.rs");
+        assert_eq!(f.anchor(), Some(&Anchor::Lines(2, 3)));
+        assert_eq!(f.commit("abcdef0123").label(), "nb:commit:abcdef0");
+    }
+
+    #[test]
+    fn a_home_says_whether_its_copy_has_what_a_link_names() {
+        let dir = std::env::temp_dir().join(format!("yaks-home-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let (farm, code) = (dir.join("farm"), dir.join("code"));
+        std::fs::create_dir_all(farm.join("nb/yaks/00")).unwrap();
+        std::fs::create_dir_all(farm.join("doks")).unwrap();
+        std::fs::create_dir_all(code.join("src")).unwrap();
+        std::fs::write(farm.join("nb/yaks/00/nb-0007.md"), "x").unwrap();
+        std::fs::write(farm.join("doks/x.md"), "x").unwrap();
+        std::fs::write(code.join("src/a.rs"), "x").unwrap();
+        let home = Home {
+            farm,
+            code: Some(code),
+        };
+        let n = "https://github.com/o/nb";
+        for (url, want) in [
+            (format!("{n}/blob/yaks/nb/yaks/00/nb-0007.md"), Some(true)),
+            (format!("{n}/blob/yaks/nb/yaks/00/nb-0008.md"), Some(false)),
+            (format!("{n}/blob/yaks/doks/x.md"), Some(true)),
+            (format!("{n}/blob/yaks/doks/y.md"), Some(false)),
+            (format!("{n}/blob/HEAD/src/a.rs"), Some(true)),
+            (format!("{n}/tree/HEAD/src"), Some(true)),
+            (format!("{n}/blob/HEAD/src/b.rs"), Some(false)),
+            // A commit may simply not be fetched here: not told.
+            (format!("{n}/commit/5b68be59"), None),
+        ] {
+            assert_eq!(home.has(&foreign(&url)), want, "{url}");
+        }
+        let no_code = Home {
+            code: None,
+            ..home.clone()
+        };
+        assert_eq!(
+            no_code.has(&foreign(&format!("{n}/blob/HEAD/src/a.rs"))),
+            None
+        );
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn peek_reads_the_home_and_says_why_when_it_cannot() {
+        let dir = std::env::temp_dir().join(format!("yaks-peek-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(dir.join("src")).unwrap();
+        std::fs::write(dir.join("src/a.rs"), "one\ntwo\nthree\n").unwrap();
+        let home = Ok(Home {
+            farm: dir.clone(),
+            code: Some(dir.clone()),
+        });
+        let f = foreign("https://github.com/o/nb/blob/HEAD/src/a.rs#L2");
+        let p = peek(&f, &home, 0).unwrap();
+        assert_eq!(p.label, "nb:code:src/a.rs:L2");
+        assert!(
+            p.text.contains("two") && !p.text.contains("three"),
+            "{}",
+            p.text
+        );
+        let gone = foreign("https://github.com/o/nb/blob/HEAD/src/b.rs");
+        let e = format!("{:#}", peek(&gone, &home, 0).unwrap_err());
+        assert!(
+            e.contains("open it in a browser") && e.contains("b.rs"),
+            "{e}"
+        );
+        let e = format!(
+            "{:#}",
+            peek(&f, &Err("o/nb is not checked out here".into()), 0).unwrap_err()
+        );
+        assert!(e.contains("o/nb is not checked out here"), "{e}");
+        assert!(
+            e.contains("https://github.com/o/nb/blob/HEAD/src/a.rs"),
+            "{e}"
+        );
         let _ = std::fs::remove_dir_all(&dir);
     }
 }

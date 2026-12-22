@@ -150,6 +150,8 @@ pub(crate) struct DirView {
     scroll: Cell<usize>,
     /// Files in all, counted when it was opened.
     total: usize,
+    /// The link into another farm this lists (yaks-38ed), when it is one.
+    pub(crate) foreign: Option<crate::neighbors::Foreign>,
 }
 
 impl DirView {
@@ -169,6 +171,7 @@ impl DirView {
             rows: Vec::new(),
             cursor: 0,
             scroll: Cell::new(0),
+            foreign: None,
         };
         v.rebuild();
         Ok(v)
@@ -192,6 +195,7 @@ impl DirView {
             rows: Vec::new(),
             cursor: 0,
             scroll: Cell::new(0),
+            foreign: None,
         };
         v.rebuild();
         Ok(v)
@@ -200,6 +204,9 @@ impl DirView {
     /// The link to `path` below the directory (`""` for the directory itself,
     /// which then ends in `/`): the name history, stars and the opener use.
     pub(crate) fn link_to(&self, path: &str) -> crate::links::Link {
+        if let Some(f) = &self.foreign {
+            return crate::links::Link::Foreign(f.below(path));
+        }
         let full = if path.is_empty() {
             format!("{}/", self.rel)
         } else {

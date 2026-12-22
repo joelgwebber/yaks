@@ -30,6 +30,40 @@ use super::linenav::{LineNav, Viewport};
 use super::*;
 use crate::links::{self, Anchor, Link};
 use crate::locate::{Place, Space};
+use crate::neighbors::{Foreign, Home};
+
+/// The anchor (`#L12`, `#heading`) a place's link names, if it has one.
+fn place_anchor(place: &Place) -> Option<&Anchor> {
+    match place {
+        Place::FarmFile { anchor, .. }
+        | Place::Member { anchor, .. }
+        | Place::Attachment { anchor, .. }
+        | Place::CodeFile { anchor, .. } => anchor.as_ref(),
+        Place::Foreign(f) => f.anchor(),
+        _ => None,
+    }
+}
+
+impl DocView {
+    /// The link into another farm this shows, when it is one (yaks-38ed).
+    pub(crate) fn foreign(&self) -> Option<&Foreign> {
+        match self {
+            DocView::Text(v) => v.foreign.as_ref(),
+            DocView::Dir(v) => v.foreign.as_ref(),
+            DocView::Commit(v) => v.foreign.as_ref(),
+            DocView::Image(_) => None,
+        }
+    }
+
+    fn set_foreign(&mut self, f: Foreign) {
+        match self {
+            DocView::Text(v) => v.foreign = Some(f),
+            DocView::Dir(v) => v.foreign = Some(f),
+            DocView::Commit(v) => v.foreign = Some(f),
+            DocView::Image(_) => {}
+        }
+    }
+}
 
 /// What a [`LineNav`] works over: the page's rows, its viewport and its width.
 pub(crate) struct Page {
@@ -135,6 +169,23 @@ impl App {
         let root = self
             .farm_root()
             .ok_or_else(|| format!("{path}: no farm to read"))?;
+        let mut v = self.read_farm_doc_in(&root, path, rev)?;
+        if rev.is_none() {
+            v.files = self.files_of(&v.target);
+        }
+        Ok(v)
+    }
+
+    /// [`App::read_farm_doc`] in the farm at `root`, which need not be this
+    /// one (a neighbour's, yaks-38ed); the directory of files that goes with
+    /// a dok is this farm's to offer, so it is left out.
+    pub(crate) fn read_farm_doc_in(
+        &self,
+        root: &Path,
+        path: &str,
+        rev: Option<&str>,
+    ) -> Result<AttachView, String> {
+        let root = root.to_path_buf();
         // `sources/YYYY/MM/<id>` names a source (the bare `<date>-<sha8>` of a slugged
         // one too): it reads as its file, `sources/YYYY/MM/<name>.md`.
         let path = &*crate::locate::farm_file_in(&root, path);
@@ -151,11 +202,12 @@ impl App {
         if text.contains('\0') || text.starts_with("(binary file") {
             return Err(format!("{path}: not a text file"));
         }
-        let mut v = AttachView::farm_doc(path, file, text, rev.map(String::from));
-        if rev.is_none() {
-            v.files = self.files_of(path);
-        }
-        Ok(v)
+        Ok(AttachView::farm_doc(
+            path,
+            file,
+            text,
+            rev.map(String::from),
+        ))
     }
 
     /// The text viewer's document, when the pane shows one.
@@ -328,6 +380,20 @@ impl App {
             Target::Url(u) => Link::Url(u.clone()),
             t => t.as_link()?,
         };
+        // A link inside another farm's document is written for that farm
+        // (`/doks/x.md`, a yak id): this one cannot resolve it. A URL still
+        // can, and so can a link into a third farm.
+        if self
+            .doc
+            .as_ref()
+            .is_some_and(|d| d.view.foreign().is_some())
+            && !matches!(link, Link::Url(_) | Link::Foreign(_))
+        {
+            return Some(Place::Missing(format!(
+                "{}: a link inside another farm's document; open it on the host (the neighbour's links are not followed here yet)",
+                links::label(&link)
+            )));
+        }
         Some(self.resolve(link))
     }
 
@@ -374,13 +440,7 @@ impl App {
     /// file (yaks-15dc): a `#heading` or `#L12` puts the cursor on that row;
     /// a range, `#L10-L14`, opens narrowed to those lines (`w` widens).
     pub(crate) fn open_place(&mut self, place: &Place) {
-        let anchor = match place {
-            Place::FarmFile { anchor, .. }
-            | Place::Member { anchor, .. }
-            | Place::Attachment { anchor, .. }
-            | Place::CodeFile { anchor, .. } => anchor.clone(),
-            _ => None,
-        };
+        let anchor = place_anchor(place).cloned();
         match place {
             Place::Yak { id, note: None } => return self.goto_task(id),
             Place::Yak { id, note: Some(n) } => return self.goto_note(id, n),
@@ -388,7 +448,16 @@ impl App {
             Place::CodeDir { rel, rev } => return self.open_code_dir(rel, rev.as_deref()),
             Place::Commit { sha } => return self.open_commit(sha),
             Place::Url(u) => return self.os_open(u, u),
-            Place::Foreign(f) => return self.os_open(&f.label(), &f.url(false)),
+            // A neighbour's repository checked out here opens like this
+            // farm's own; otherwise the browser, with the reason on the
+            // status line (yaks-38ed).
+            Place::Foreign(f) => match self.read_place(place) {
+                Ok(view) => self.follow_to_doc(view),
+                Err(why) => {
+                    self.os_open(&format!("{} ({why})", f.label()), &f.url(false));
+                    return;
+                }
+            },
             Place::Missing(why) => {
                 self.notification = Some(why.clone());
                 return;
@@ -416,7 +485,10 @@ impl App {
             return;
         }
         self.scroll_to_anchor(anchor.as_ref());
-        let label = Space::link(place).map(|l| links::label(&l));
+        let label = match place {
+            Place::Foreign(f) => Some(f.label()),
+            p => Space::link(p).map(|l| links::label(&l)),
+        };
         self.notification = Some(format!("viewing {}", label.unwrap_or_default()));
     }
 
@@ -465,14 +537,8 @@ impl App {
         // A range link (`#L10-L14`, not a single line) shows only its lines,
         // `w` widens (yaks-15dc): here, so following the link and history
         // restoring it read alike.
-        let range = match place {
-            Place::FarmFile { anchor, .. }
-            | Place::Member { anchor, .. }
-            | Place::Attachment { anchor, .. }
-            | Place::CodeFile { anchor, .. } => match anchor {
-                Some(Anchor::Lines(a, b)) if a != b => Some((*a, *b)),
-                _ => None,
-            },
+        let range = match place_anchor(place) {
+            Some(Anchor::Lines(a, b)) if a != b => Some((*a, *b)),
             _ => None,
         };
         if let (Some((a, b)), DocView::Text(v)) = (range, &mut view) {
@@ -532,8 +598,70 @@ impl App {
             Place::Missing(why) => Err(why.clone()),
             Place::Yak { id, .. } => Err(format!("{id}: a yak, not a document")),
             Place::Url(u) => Err(format!("{u}: a URL")),
-            Place::Foreign(f) => Err(format!("{}: in another repository", f.label())),
+            Place::Foreign(f) => self.read_foreign(f),
         }
+    }
+
+    /// The listing of the farms on this machine, read the first time it is
+    /// needed and kept for the session: not on any path a frame takes, only
+    /// when a link into another farm is followed.
+    fn neighbor_home(&self, f: &Foreign) -> Result<Home, String> {
+        self.neighbor_farms
+            .get_or_init(crate::farms::Farms::on_machine)
+            .home_of(f)
+    }
+
+    /// What a link into another farm shows, read from its checkout on this
+    /// machine as this farm's own links are: the same viewers, read-only, and
+    /// carrying the link so history, the header and what is opened from
+    /// inside (a directory's rows, a commit's files) stay in that repository.
+    /// `Err` says why it cannot be shown here: not checked out, or not there.
+    fn read_foreign(&self, f: &Foreign) -> Result<DocView, String> {
+        let home = self.neighbor_home(f)?;
+        let space = Space::new(&home.farm, home.code.clone());
+        let code = || {
+            home.code
+                .clone()
+                .ok_or_else(|| format!("{}: no code checkout here", f.label()))
+        };
+        let mut view = match space.resolve(&f.local_link()) {
+            Place::Yak { id, .. } => self
+                .read_farm_doc_in(&home.farm, &crate::layout::yak_rel(&id), None)
+                .map(DocView::Text)?,
+            Place::FarmFile { rel, rev, .. } => self
+                .read_farm_doc_in(&home.farm, &rel, rev.as_deref())
+                .map(DocView::Text)?,
+            Place::FarmDir { rel } => {
+                super::dirview::DirView::open(&home.farm, &rel).map(DocView::Dir)?
+            }
+            Place::CodeFile { rel, rev, anchor } => {
+                let marked = match anchor {
+                    Some(Anchor::Lines(a, b)) => Some((a, b)),
+                    _ => None,
+                };
+                let v = self.read_code_view_in(&home.farm, &code()?, &rel, rev.as_deref(), marked);
+                // The viewer says why a file cannot be read on its one row;
+                // for a neighbour's that is a reason to open the browser.
+                if let DocKind::Code { error: Some(e), .. } = &v.doc {
+                    return Err(e.clone());
+                }
+                DocView::Text(v)
+            }
+            Place::CodeDir { rel, rev } => {
+                super::dirview::DirView::open_code(&code()?, &rel, rev.as_deref())
+                    .map(DocView::Dir)?
+            }
+            Place::Commit { sha } => {
+                let v = self.read_commit_view_in(&home.farm, &code()?, &sha)?;
+                if let super::commitview::State::Missing(why) = v.state() {
+                    return Err(why.clone());
+                }
+                DocView::Commit(v)
+            }
+            _ => return Err(format!("{}: cannot be shown here", f.label())),
+        };
+        view.set_foreign(f.clone());
+        Ok(view)
     }
 
     /// File `inner` of the archive at farm path `archive`, in the viewer
@@ -584,6 +712,14 @@ impl App {
             rev,
             anchor: None,
         };
+        // Another farm's document is named by the link that opened it, the
+        // range it is narrowed to included.
+        if let Some(f) = view.foreign() {
+            return Some(Link::Foreign(match view {
+                DocView::Text(v) => f.anchored(v.narrowed().map(|(a, b)| Anchor::Lines(a, b))),
+                _ => f.clone(),
+            }));
+        }
         match view {
             // A view narrowed to a range is that range's link (yaks-15dc), so
             // history brings it back narrowed and a star names the range.
@@ -626,15 +762,7 @@ impl App {
     /// at; a pinned file adds its `@sha`. A range is no part of it: the header
     /// says which lines in a chip of its own.
     pub(crate) fn doc_name(&self, view: &DocView) -> String {
-        let link = self.doc_link(view).map(|mut l| {
-            if let Link::Farm { anchor, .. }
-            | Link::Code { anchor, .. }
-            | Link::Attachment { anchor, .. } = &mut l
-            {
-                *anchor = None;
-            }
-            l
-        });
+        let link = self.doc_link(view).map(links::without_anchor);
         match (link, view) {
             (Some(l), _) => links::label(&l),
             (None, DocView::Text(v)) => v.target.clone(),
@@ -1204,6 +1332,152 @@ mod tests {
         enter_key(&mut app);
         draw(&app, 120, 24);
         (proj, app)
+    }
+
+    const NB: &str = "https://github.com/acme/neighbour";
+
+    /// A live app on a yak linking another farm's yak, a code range, a
+    /// directory, a missing file and a file of a repository that is nowhere
+    /// on this machine; the machine's farms are `acme/neighbour`, a farm of
+    /// one yak (`nb-0007`) with a code checkout holding `src/a.rs`.
+    fn on_yak_with_neighbour_links() -> (PathBuf, PathBuf, App) {
+        let mut t = task("yaks-0001", "Search", crate::model::Status::Hairy, 2, None);
+        t.body = format!(
+            "- [the yak]({NB}/blob/yaks/nb/yaks/00/nb-0007.md)\n\
+             - [the code]({NB}/blob/HEAD/src/a.rs#L2-L3)\n\
+             - [the dir]({NB}/tree/HEAD/src)\n\
+             - [gone]({NB}/blob/HEAD/src/gone.rs)\n\
+             - [far]({NB}-far/blob/HEAD/src/a.rs)\n"
+        );
+        let (proj, farm) = temp_farm(&[t]);
+        let (nb_proj, nb_farm) = temp_farm(&[task(
+            "nb-0007",
+            "Over there",
+            crate::model::Status::Hairy,
+            2,
+            None,
+        )]);
+        std::fs::create_dir_all(nb_proj.join("src")).unwrap();
+        std::fs::write(
+            nb_proj.join("src/a.rs"),
+            "fn one() {}\nfn two() {}\nfn three() {}\nfn four() {}\n",
+        )
+        .unwrap();
+        let mut app = App::with_farm(farm).unwrap();
+        let info = |root: &Path, checkout: &Path, origin: &str| crate::farms::FarmInfo {
+            root: root.to_path_buf(),
+            checkout: Some(checkout.to_path_buf()),
+            name: "neighbour".into(),
+            origin: Some(origin.into()),
+            herds: vec!["nb".into()],
+        };
+        let farms = crate::farms::Farms::from_infos(vec![info(nb_farm.root(), &nb_proj, NB)]);
+        assert!(app.neighbor_farms.set(farms).is_ok());
+        app.detail_page = 21;
+        enter_key(&mut app);
+        draw(&app, 120, 24);
+        (proj, nb_proj, app)
+    }
+
+    fn os_opened() -> Vec<String> {
+        crate::tui::handlers::OS_OPENED.with(|o| o.borrow().clone())
+    }
+
+    #[test]
+    fn a_neighbour_link_opens_in_the_pane_read_only_with_its_short_form() {
+        let (proj, nb, mut app) = on_yak_with_neighbour_links();
+        crate::tui::handlers::OS_OPENED.with(|o| o.borrow_mut().clear());
+        // The yak: its file, the neighbour's short form in the header.
+        tab_key(&mut app);
+        enter_key(&mut app);
+        let frame = draw(&app, 120, 24);
+        assert!(frame.contains("Over there"), "{frame}");
+        assert_eq!(app.doc_name(&app.doc.as_ref().unwrap().view), "nb-0007");
+        assert!(frame.contains("viewing nb-0007"), "{frame}");
+        // Read-only: `E` and `M` say so, and `O` does not name this farm's files.
+        press(&mut app, "E");
+        assert!(
+            app.notification.as_deref().unwrap().contains("read-only"),
+            "{:?}",
+            app.notification
+        );
+        assert!(app.attach().is_some());
+        press(&mut app, "O");
+        assert!(
+            app.notification
+                .as_deref()
+                .unwrap()
+                .contains("another farm"),
+            "{:?}",
+            app.notification
+        );
+        // `o` comes back to this farm's yak.
+        press(&mut app, "o");
+        assert!(app.doc.is_none());
+        assert_eq!(app.selected_id().as_deref(), Some("yaks-0001"));
+        // The code range: narrowed to its lines, named by its short form.
+        tab_key(&mut app);
+        enter_key(&mut app);
+        let v = viewer(&app);
+        assert_eq!(v.narrowed(), Some((2, 3)));
+        assert!(v.text.contains("fn two()"));
+        assert_eq!(
+            app.doc_name(&app.doc.as_ref().unwrap().view),
+            "neighbour:code:src/a.rs"
+        );
+        // History keeps the link: back and forward read it again.
+        press(&mut app, "o");
+        assert!(app.doc.is_none());
+        press(&mut app, "i");
+        assert_eq!(viewer(&app).narrowed(), Some((2, 3)));
+        assert!(os_opened().is_empty(), "nothing went to the browser");
+        let _ = std::fs::remove_dir_all(proj);
+        let _ = std::fs::remove_dir_all(nb);
+    }
+
+    #[test]
+    fn a_neighbour_directory_opens_its_rows_in_the_neighbour() {
+        let (proj, nb, mut app) = on_yak_with_neighbour_links();
+        for _ in 0..3 {
+            tab_key(&mut app);
+        }
+        enter_key(&mut app);
+        assert!(app.dir().is_some(), "{}", draw(&app, 120, 24));
+        enter_key(&mut app); // the one file: src/a.rs
+        assert_eq!(viewer(&app).code_rel(), Some("src/a.rs"));
+        assert!(viewer(&app).foreign.is_some());
+        let _ = std::fs::remove_dir_all(proj);
+        let _ = std::fs::remove_dir_all(nb);
+    }
+
+    #[test]
+    fn a_neighbour_link_it_cannot_read_here_opens_the_browser_and_says_why() {
+        let (proj, nb, mut app) = on_yak_with_neighbour_links();
+        crate::tui::handlers::OS_OPENED.with(|o| o.borrow_mut().clear());
+        // Not in the copy.
+        for _ in 0..4 {
+            tab_key(&mut app);
+        }
+        enter_key(&mut app);
+        assert!(app.doc.is_none());
+        assert_eq!(os_opened(), [format!("{NB}/blob/HEAD/src/gone.rs")]);
+        let note = app.notification.clone().unwrap();
+        assert!(
+            note.contains("gone.rs") && note.contains("no such file"),
+            "{note}"
+        );
+        // Not checked out here.
+        tab_key(&mut app);
+        enter_key(&mut app);
+        assert!(app.doc.is_none());
+        assert_eq!(os_opened().len(), 2);
+        let note = app.notification.clone().unwrap();
+        assert!(
+            note.contains("acme/neighbour-far is not checked out here"),
+            "{note}"
+        );
+        let _ = std::fs::remove_dir_all(proj);
+        let _ = std::fs::remove_dir_all(nb);
     }
 
     #[test]

@@ -718,14 +718,7 @@ impl App {
             return None;
         }
         if let Some(DocPane { view, .. }) = &self.doc {
-            use crate::links::Link;
-            let mut link = self.doc_link(view)?;
-            if let Link::Farm { anchor, .. }
-            | Link::Code { anchor, .. }
-            | Link::Attachment { anchor, .. } = &mut link
-            {
-                *anchor = None;
-            }
+            let link = crate::links::without_anchor(self.doc_link(view)?);
             return crate::links::dest(&link).map(tree::Key::Dest);
         }
         if let Some(s) = self.selected_shed() {

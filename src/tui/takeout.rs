@@ -168,6 +168,15 @@ impl App {
             self.notification = Some("no farm to take anything out of".into());
             return;
         };
+        // The menu's places are this farm's and its checkout's; another
+        // farm's document is named by its link, which `y` copies.
+        if let Some(f) = self.doc.as_ref().and_then(|d| d.view.foreign()) {
+            self.notification = Some(format!(
+                "{}: in another farm's repository; y copies its path",
+                f.label()
+            ));
+            return;
+        }
         let subject = match ctx {
             Ctx::Viewer => self.viewer_subject(&space),
             Ctx::Image => self.image_subject(&space),

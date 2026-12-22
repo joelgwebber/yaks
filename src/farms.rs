@@ -39,11 +39,13 @@
 
 use crate::discovery;
 use crate::entries::{self, Container};
-use crate::farm::{Farm, OpenError};
+use crate::farm::{Farm, Issue, IssueKind, OpenError};
 use crate::farmconfig::read_config;
 use crate::filter::FilterSpec;
 use crate::gitrepo;
 use crate::hosting::normalize_remote_url;
+use crate::locate::Space;
+use crate::neighbors::{Foreign, Home};
 use serde_json::{Value, json};
 use std::path::{Path, PathBuf};
 
@@ -203,6 +205,12 @@ impl Farms {
         Farms(farms)
     }
 
+    /// A listing of `infos`, as a test makes one without git.
+    #[cfg(test)]
+    pub(crate) fn from_infos(infos: Vec<FarmInfo>) -> Farms {
+        Farms(infos)
+    }
+
     pub fn iter(&self) -> std::slice::Iter<'_, FarmInfo> {
         self.0.iter()
     }
@@ -231,6 +239,40 @@ impl Farms {
             .collect()
     }
 
+    /// Where the repository a link into another farm names is on this machine
+    /// (yaks-38ed): its farm worktree and, for a link that reads code, its
+    /// checkout. `Err` is the reason it cannot be read here, a few words for a
+    /// status line: no farm of that repository, or no checkout of it.
+    ///
+    /// A repository can have more than one farm here (two worktrees of its
+    /// branch): a yak's own herd picks the one that knows it, and then the
+    /// first by name and path, the order of this listing. A pure read.
+    pub fn home_of(&self, f: &Foreign) -> Result<Home, String> {
+        let url = format!("https://{}/{}", f.repo.host, f.repo.path);
+        let found = self.by_repo_url(&url);
+        let herd = match f.local_link() {
+            crate::links::Link::Yak { id, .. } => Some(crate::layout::herd_of(&id).to_string()),
+            _ => None,
+        };
+        let farm = found
+            .iter()
+            .find(|i| herd.as_ref().is_some_and(|h| i.herds.contains(h)))
+            .or_else(|| found.first())
+            .ok_or_else(|| format!("{} is not checked out here", f.repo.path))?;
+        let code =
+            if f.needs_code() {
+                Some(farm.checkout.clone().ok_or_else(|| {
+                    format!("{} has a farm here but no code checkout", f.repo.path)
+                })?)
+            } else {
+                farm.checkout.clone()
+            };
+        Ok(Home {
+            farm: farm.root.clone(),
+            code,
+        })
+    }
+
     /// The farms that know `herd` (an id prefix, `yaks` for `yaks-9cbd`). More
     /// than one farm may; the caller decides. A pure read.
     pub fn by_herd(&self, herd: &str) -> Vec<&FarmInfo> {
@@ -247,6 +289,44 @@ impl<'a> IntoIterator for &'a Farms {
     fn into_iter(self) -> Self::IntoIter {
         self.0.iter()
     }
+}
+
+/// `doctor`'s check of the links into a neighbour whose repository is on this
+/// machine (yaks-38ed): a `broken-link` for each that names a file or yak the
+/// local copy lacks. A neighbour that is not checked out here is not checked,
+/// and neither is a commit (a checkout may simply not have fetched it): never a
+/// finding. The machine's farms are listed only when a document has such a
+/// link, and once.
+pub fn neighbor_link_issues(farm: &Farm, cwd: &Path) -> Vec<Issue> {
+    let space = Space::new(farm.root(), crate::links::code_base(farm.root(), Some(cwd)));
+    let Ok(edges) = crate::links::edges(farm.root()) else {
+        return Vec::new();
+    };
+    let mut listing: Option<Farms> = None;
+    let mut out = Vec::new();
+    for e in edges {
+        let crate::links::Link::Url(_) = &e.link else {
+            continue;
+        };
+        let crate::links::Link::Foreign(f) = space.read_url(e.link.clone()) else {
+            continue;
+        };
+        let farms = listing.get_or_insert_with(Farms::on_machine);
+        let Ok(home) = farms.home_of(&f) else {
+            continue;
+        };
+        if home.has(&f) == Some(false) {
+            out.push(Issue {
+                kind: IssueKind::BrokenLink,
+                message: format!(
+                    "{}:L{}: ({}) not in the copy of {} on this machine",
+                    e.from, e.line, e.dest, f.repo.path
+                ),
+                ids: vec![e.from],
+            });
+        }
+    }
+    out
 }
 
 /// One row of `yaks farms`: a farm and its inbox counts.
@@ -607,6 +687,45 @@ mod tests {
         rows(&farms);
         Farms::of_dirs(&[code.clone()]);
         assert_eq!((tree(&base.join("farms")), tree(&code)), before);
+        let _ = fs::remove_dir_all(&base);
+    }
+
+    #[test]
+    fn a_neighbours_home_is_its_farm_and_checkout_or_why_not() {
+        let base = scratch();
+        let (code, wt) = repo_with_farm(&base, "nb", Some("git@github.com:o/nb.git"), "nb");
+        let farms = Farms::under(&base.join("farms"));
+        let at = |url: &str| Foreign::from_url(url, &[]).unwrap();
+        // A farm path needs the farm alone; a code path needs the checkout too.
+        let yak = at("https://github.com/o/nb/blob/yaks/nb/yaks/00/nb-0007.md");
+        let home = farms.home_of(&yak).unwrap();
+        assert_eq!(home.farm, gitrepo::canonical(&wt));
+        let code_link = at("https://github.com/o/nb/blob/HEAD/a.txt");
+        let home = farms.home_of(&code_link).unwrap();
+        assert_eq!(home.code, Some(gitrepo::canonical(&code)));
+        // Another repository: not here, and the reason names it.
+        let other = at("https://github.com/o/other/blob/HEAD/a.txt");
+        assert_eq!(
+            farms.home_of(&other),
+            Err("o/other is not checked out here".to_string())
+        );
+        // A farm whose code checkout is gone still serves a yak, not code.
+        let lone = Farms::from_infos(
+            farms
+                .iter()
+                .cloned()
+                .map(|mut i| {
+                    i.checkout = None;
+                    i
+                })
+                .collect(),
+        );
+        assert!(lone.home_of(&yak).is_ok());
+        assert!(
+            lone.home_of(&code_link)
+                .unwrap_err()
+                .contains("no code checkout")
+        );
         let _ = fs::remove_dir_all(&base);
     }
 }

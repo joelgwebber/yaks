@@ -99,7 +99,7 @@ fn patch_lines(diff: &str) -> Vec<PatchLine> {
 }
 
 /// What was read of the commit.
-enum State {
+pub(crate) enum State {
     Found(CommitInfo),
     /// Not in this checkout: the reason (`locate::missing_commit`).
     Missing(String),
@@ -122,6 +122,8 @@ pub(crate) struct CommitView {
     open: RefCell<Vec<String>>,
     /// Patches read so far, by path.
     patches: RefCell<HashMap<String, Vec<PatchLine>>>,
+    /// The link into another farm's repository this shows (yaks-38ed).
+    pub(crate) foreign: Option<crate::neighbors::Foreign>,
     cursor: Cell<usize>,
     /// Whether the cursor has been put on its first stop (needs the width).
     placed: Cell<bool>,
@@ -418,6 +420,12 @@ impl CommitView {
         rows.into_iter().nth(self.cursor.get())?.item
     }
 
+    /// What was read of the commit (a commit the checkout lacks is a state,
+    /// not an error).
+    pub(crate) fn state(&self) -> &State {
+        &self.state
+    }
+
     /// The history's position in this view: the cursor row.
     pub(crate) fn cursor(&self) -> usize {
         self.cursor.get()
@@ -536,7 +544,22 @@ impl App {
             .ok_or("no farm to resolve the link against")?;
         let base = source_base(&root, self.sheds.cwd.as_deref())
             .ok_or("no code checkout to resolve the link against")?;
-        let space = Space::new(&root, Some(base.clone()));
+        let mut v = self.read_commit_view_in(&root, &base, sha)?;
+        v.landed_as = self.landed_as(&v.sha);
+        v.yak = self.selected_id();
+        Ok(v)
+    }
+
+    /// [`App::read_commit_view`] in the checkout `base` of the farm at
+    /// `root`, which need not be this farm's (a neighbour's, yaks-38ed): the
+    /// yak and the landed note it adds are this farm's, so it leaves them out.
+    pub(crate) fn read_commit_view_in(
+        &self,
+        root: &Path,
+        base: &Path,
+        sha: &str,
+    ) -> Result<CommitView, String> {
+        let space = Space::new(root, Some(base.to_path_buf()));
         let state = match crate::gitrepo::commit_info(&base, sha) {
             Some(c) => State::Found(c),
             None => State::Missing(
@@ -553,12 +576,13 @@ impl App {
             .map(|w| w.url)
             .map_err(|e| format!("{:#}", e).lines().next().unwrap_or("").to_string());
         Ok(CommitView {
-            landed_as: self.landed_as(&full),
+            landed_as: None,
             sha: full,
             state,
             host,
-            yak: self.selected_id(),
-            base,
+            yak: None,
+            base: base.to_path_buf(),
+            foreign: None,
             open: RefCell::new(Vec::new()),
             patches: RefCell::new(HashMap::new()),
             cursor: Cell::new(0),
@@ -622,6 +646,19 @@ impl App {
     pub(super) fn commit_enter(&mut self) {
         let Some(v) = self.commit_view() else { return };
         let sha = v.sha.clone();
+        // A neighbour's commit opens its files and commits through links
+        // into its repository, not this one's.
+        if let Some(f) = v.foreign.clone() {
+            match v.selected() {
+                Some(Item::File(_)) => v.toggle(),
+                Some(Item::Patch(path, line)) => {
+                    self.open_place(&Place::Foreign(f.file_at(&sha, &path, line)))
+                }
+                Some(Item::Commit(to)) => self.open_place(&Place::Foreign(f.commit(&to))),
+                None => {}
+            }
+            return;
+        }
         match v.selected() {
             Some(Item::File(_)) => v.toggle(),
             Some(Item::Patch(path, line)) => self.open_code(&path, Some((line, line)), Some(&sha)),

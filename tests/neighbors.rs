@@ -12,14 +12,25 @@ const P: &str = "https://github.com/fullstorydev/potemkin";
 
 struct Farm {
     dir: PathBuf,
+    /// `XDG_DATA_HOME`: where the farm worktrees live, and so the machine's
+    /// farms `Farms::on_machine` lists. Two farms made to share it are on one
+    /// machine.
+    data: PathBuf,
 }
 
 impl Farm {
     fn new(tag: &str, neighbors: &str) -> Farm {
+        Farm::on_machine_of(tag, neighbors, None)
+    }
+
+    /// A farm on the machine `other` is on (its data home), or a machine of
+    /// its own.
+    fn on_machine_of(tag: &str, neighbors: &str, other: Option<&Farm>) -> Farm {
         let dir = std::env::temp_dir().join(format!("yaks-neigh-{tag}-{}", std::process::id()));
         common::cleanup(&dir);
         common::git_init(&dir);
-        let f = Farm { dir };
+        let data = other.map_or_else(|| common::data_home(&dir), |o| o.data.clone());
+        let f = Farm { dir, data };
         f.run(&["init", "--no-skills"]);
         let config = f.root().join("config.yaml");
         let mut text = std::fs::read_to_string(&config).unwrap();
@@ -32,7 +43,7 @@ impl Farm {
         Command::cargo_bin("yaks")
             .unwrap()
             .current_dir(&self.dir)
-            .env("XDG_DATA_HOME", common::data_home(&self.dir))
+            .env("XDG_DATA_HOME", &self.data)
             .env("XDG_CACHE_HOME", common::cache_home(&self.dir))
             .env("YAKS_SKILLS_AUTOSYNC", "0")
             .env("YAKS_ACTOR", "tester")
@@ -220,4 +231,114 @@ fn doctor_reports_a_bad_entry_a_twice_claimed_herd_and_an_unrewritten_short_form
             .contains(&format!("write {P}/blob/yaks/doks/x.md")),
         "{broken:?}"
     );
+}
+
+/// A neighbour that is a farm of its own on this machine: its code repository
+/// (`origin` the neighbour's URL, a committed `src/lib.rs`) and the farm
+/// `init` made in it. Returns it and the id of a yak in it.
+fn neighbour_here(tag: &str, mine: &Farm) -> (Farm, String) {
+    let n = Farm::on_machine_of(tag, "", Some(mine));
+    let git = |args: &[&str]| {
+        let out = std::process::Command::new("git")
+            .current_dir(&n.dir)
+            .args([
+                "-c",
+                "user.name=t",
+                "-c",
+                "user.email=t@t",
+                "-c",
+                "commit.gpgsign=false",
+            ])
+            .args(args)
+            .output()
+            .unwrap();
+        assert!(out.status.success(), "git {args:?}: {out:?}");
+    };
+    git(&["remote", "add", "origin", P]);
+    // Its yaks are of the herd `mine` calls it by (`potemkin-<hex>`).
+    git(&["config", "yaks.herd", "potemkin"]);
+    std::fs::create_dir_all(n.dir.join("src")).unwrap();
+    std::fs::write(n.dir.join("src/lib.rs"), "pub fn a() {}\npub fn b() {}\n").unwrap();
+    git(&["add", "."]);
+    git(&["commit", "-q", "-m", "the code"]);
+    let (id, _) = n.create("The neighbour's own words.");
+    (n, id)
+}
+
+/// The URL of yak `id` in the neighbour's farm, as a host shows it.
+fn yak_url(id: &str) -> String {
+    let (h, tail) = id.split_once('-').unwrap();
+    format!("{P}/blob/yaks/{h}/yaks/{}/{id}.md", &tail[..2])
+}
+
+#[test]
+fn a_neighbour_checked_out_here_is_peeked_and_doctor_checks_its_links() {
+    let f = Farm::new("local", BLOCK);
+    // Not checked out on this machine: the old error, now with the reason.
+    let lonely = f.cmd(&["peek", &format!("{P}/blob/main/src/lib.rs")]);
+    let err = String::from_utf8_lossy(&lonely.stderr);
+    assert!(!lonely.status.success(), "{err}");
+    assert!(err.contains("in another repository"), "{err}");
+    assert!(
+        err.contains("fullstorydev/potemkin is not checked out here"),
+        "{err}"
+    );
+
+    let (n, id) = neighbour_here("local-nb", &f);
+    let peek = |dest: &str| f.cmd(&["peek", dest]);
+    let said = |o: &std::process::Output| {
+        format!(
+            "{}{}",
+            String::from_utf8_lossy(&o.stdout),
+            String::from_utf8_lossy(&o.stderr)
+        )
+    };
+
+    // A yak and a code range, read in the neighbour's farm and checkout.
+    let o = peek(&yak_url(&id));
+    assert!(o.status.success(), "{}", said(&o));
+    let text = said(&o);
+    assert!(text.contains(&format!("── {id}")), "{text}");
+    assert!(text.contains("The neighbour's own words."), "{text}");
+    let o = peek(&format!("{P}/blob/main/src/lib.rs#L2"));
+    assert!(o.status.success(), "{}", said(&o));
+    let text = said(&o);
+    assert!(text.contains("potemkin:code:src/lib.rs"), "{text}");
+    assert!(
+        text.contains("pub fn b() {}") && !text.contains("pub fn a() {}"),
+        "{text}"
+    );
+    // The short forms read the same, through `neighbors:`.
+    let o = peek(&format!("potemkin-{}", id.split_once('-').unwrap().1));
+    assert!(
+        said(&o).contains("The neighbour's own words."),
+        "{}",
+        said(&o)
+    );
+
+    // Missing there: the browser's old error, with why.
+    let o = peek(&format!("{P}/blob/main/src/nope.rs"));
+    assert!(!o.status.success());
+    let text = said(&o);
+    assert!(text.contains("open it in a browser"), "{text}");
+    assert!(text.contains("nope.rs"), "{text}");
+    let o = peek(&yak_url("potemkin-ffff"));
+    assert!(!o.status.success());
+    assert!(said(&o).contains("open it in a browser"), "{}", said(&o));
+
+    // `doctor`: the links that are there are quiet, the missing ones broken.
+    f.create(&format!(
+        "[yak]({}) [code]({P}/blob/main/src/lib.rs#L1) [gone]({P}/blob/main/src/nope.rs) \
+         [commit]({P}/commit/0123456789abcdef)",
+        yak_url(&id)
+    ));
+    let broken: Vec<_> = f
+        .doctor()
+        .into_iter()
+        .filter(|(k, _)| k == "broken-link")
+        .collect();
+    assert_eq!(broken.len(), 1, "{broken:?}");
+    assert!(broken[0].1.contains("nope.rs"), "{broken:?}");
+    assert!(broken[0].1.contains("fullstorydev/potemkin"), "{broken:?}");
+    drop(n);
 }

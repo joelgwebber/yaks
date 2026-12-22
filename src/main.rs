@@ -1456,8 +1456,10 @@ enum Command {
     /// code repository's own commit or pinned file reads as that commit or
     /// file. A link into a neighbour farm (`potemkin-30c8`, `potemkin:/doks/x.md`,
     /// `potemkin:code:src/a.rs`, `potemkin:commit:5b68be5`, or its stored host
-    /// URL) is named, with its URL, and not read: it opens in a browser. Cheaper
-    /// context than reading the whole file.
+    /// URL) is read from the neighbour's checkout when that repository is on
+    /// this machine (found by its `origin` URL among `yaks farms`), as the same
+    /// link in its own farm is; else it is named, with its URL and why it was
+    /// not read. Cheaper context than reading the whole file.
     Peek {
         link: String,
         /// Widen a line range by this many lines either side.
@@ -1929,8 +1931,9 @@ enum Command {
     ///
     /// Reports an invalid `status:` value, one
     /// id in two yak files, dangling parent/depends_on references, and a
-    /// shorn or dead yak over hairy or shaving children, among others (see
-    /// docs/cli.md). Exits non-zero when any issue is found.
+    /// shorn or dead yak over hairy or shaving children, a link into a
+    /// neighbour farm that its checkout on this machine lacks, among others
+    /// (see docs/cli.md). Exits non-zero when any issue is found.
     Doctor {
         /// Emit the issues as JSON.
         #[arg(long, help_heading = OUTPUT)]
@@ -3461,11 +3464,21 @@ fn main() -> Result<()> {
                 };
             // The code repo's own host URLs read as the commit or file they name.
             let parsed = locate::Space::new(farm.root(), code.clone()).read_url(parsed);
+            // A link into another repository: read in its checkout on this
+            // machine when there is one (the listing is read only for this).
+            let foreign = match &parsed {
+                links::Link::Foreign(f) => Some(neighbors::peek(
+                    f,
+                    &farms::Farms::on_machine().home_of(f),
+                    context,
+                )),
+                _ => None,
+            };
             let bases = links::Bases {
                 farm: farm.root(),
                 code: code.as_deref(),
             };
-            match links::peek(&parsed, &bases, context) {
+            match foreign.unwrap_or_else(|| links::peek(&parsed, &bases, context)) {
                 Ok(p) => {
                     println!("── {}", p.label);
                     print!("{}", p.text);
@@ -4916,7 +4929,15 @@ fn main() -> Result<()> {
             }
         }
         Command::Doctor { json, strict } => {
-            let issues = farm.doctor(strict)?;
+            let mut issues = farm.doctor(strict)?;
+            // Links into a neighbour whose repository is checked out here:
+            // asked of the machine's farms, which the farm handle cannot see.
+            let cwd = env::current_dir()?;
+            let more = farms::neighbor_link_issues(&farm, &cwd);
+            if !more.is_empty() {
+                issues.extend(more);
+                farm::sort_issues(&mut issues);
+            }
             if json {
                 json::print(&json::doctor_array(&issues))?;
             } else {

@@ -2098,15 +2098,7 @@ impl Farm {
             });
         }
 
-        // Deterministic order: group by kind, then by the ids involved. Dedup
-        // drops any identical issue a duplicated-on-disk task could produce.
-        issues.sort_by(|a, b| {
-            issue_rank(a.kind)
-                .cmp(&issue_rank(b.kind))
-                .then_with(|| a.ids.first().cmp(&b.ids.first()))
-                .then_with(|| a.ids.get(1).cmp(&b.ids.get(1)))
-        });
-        issues.dedup();
+        sort_issues(&mut issues);
         Ok(issues)
     }
 
@@ -4039,6 +4031,20 @@ pub fn conflict_summary(c: &crate::conflicts::Conflict) -> String {
         ));
     }
     parts.join("; ")
+}
+
+/// Deterministic order: group by kind, then by the ids involved. Dedup drops
+/// any identical issue a duplicated-on-disk task could produce. What
+/// [`Farm::doctor`] ends with, and what a caller that adds issues of its own
+/// (a check that needs the machine's other farms, yaks-38ed) ends with too.
+pub fn sort_issues(issues: &mut Vec<Issue>) {
+    issues.sort_by(|a, b| {
+        issue_rank(a.kind)
+            .cmp(&issue_rank(b.kind))
+            .then_with(|| a.ids.first().cmp(&b.ids.first()))
+            .then_with(|| a.ids.get(1).cmp(&b.ids.get(1)))
+    });
+    issues.dedup();
 }
 
 fn issue_rank(k: IssueKind) -> u8 {

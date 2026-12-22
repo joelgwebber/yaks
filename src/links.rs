@@ -640,6 +640,19 @@ pub fn dest(link: &Link) -> Option<String> {
     })
 }
 
+/// `link` without the anchor (`#L12`, `#heading`) it names, for the name of a
+/// place rather than of a spot in it.
+pub fn without_anchor(mut link: Link) -> Link {
+    match &mut link {
+        Link::Farm { anchor, .. } | Link::Code { anchor, .. } | Link::Attachment { anchor, .. } => {
+            *anchor = None
+        }
+        Link::Foreign(f) => *f = f.anchored(None),
+        _ => {}
+    }
+    link
+}
+
 /// A farm path as a person reads it: a yak's own files are named by the yak,
 /// the form an attachment link has (`<id>/<file>`), never by where the farm
 /// keeps them (`<herd>/yaks/<s1>/<id>/<file>`). The yak's file is its `<id>`,

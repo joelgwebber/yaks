@@ -125,7 +125,20 @@ impl App {
             .ok_or("no farm to resolve the link against")?;
         let base = source_base(&root, self.sheds.cwd.as_deref())
             .ok_or("no code checkout to resolve the link against")?;
-        let space = crate::locate::Space::new(&root, Some(base.clone()));
+        Ok(self.read_code_view_in(&root, &base, path, rev, marked))
+    }
+
+    /// [`App::read_code_view`] in the checkout `base` of the farm at `root`,
+    /// which need not be this farm's (a neighbour's, yaks-38ed).
+    pub(crate) fn read_code_view_in(
+        &self,
+        root: &Path,
+        base: &Path,
+        path: &str,
+        rev: Option<&str>,
+        marked: Option<(u32, u32)>,
+    ) -> super::handlers::AttachView {
+        let space = crate::locate::Space::new(root, Some(base.to_path_buf()));
         let too_big = rev.is_none()
             && std::fs::metadata(base.join(path)).is_ok_and(|m| m.len() > CODE_MAX_BYTES);
         let text = if too_big {
@@ -141,13 +154,13 @@ impl App {
                 }
             })
         };
-        Ok(super::handlers::AttachView::code(
+        super::handlers::AttachView::code(
             path,
             base.join(path),
             text,
             rev.map(String::from),
             marked,
-        ))
+        )
     }
 }
 

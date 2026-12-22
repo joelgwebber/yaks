@@ -679,7 +679,8 @@ language shows as a dim label row above it; see below for scrolling), and
 the line cursor is on such a link the status bar shows its destination, dim and
 truncated, in place of the key hints; a URL naming a page of another repository
 shows as its short form, `potemkin-30c8` or `potemkin:commit:5b68be5`, and Enter
-opens it in the browser). A link to a yak attachment
+opens it in the pane when that repository is checked out on this machine, else in
+the browser; see below). A link to a yak attachment
 (`<id>/<file>`) is marked `📎` and an image `🖼`; `Enter` opens a text
 attachment in the pane's viewer (below) and an image externally. A link to a **repo source file** is `code:` and a path from the repo root
 (`[code](code:src/foo.rs)`; the older `[code](../src/foo.rs)`, from when a yak
@@ -990,8 +991,19 @@ It opens from:
 - **the code repository's own host commit URL** (`https://github.com/o/r/commit/<sha>`;
   GitLab and Gitea forms too), written as a plain link or a bare URL. `Enter`
   reads it back as the commit it names, and a file URL pinned to a commit opens
-  the code viewer at that commit; another repository's URL still goes to the
-  system opener;
+  the code viewer at that commit;
+- **a link into a neighbour farm's repository** (`neighbors:` in `config.yaml`;
+  its host URL or `potemkin-30c8`, `potemkin:code:src/a.rs`, `potemkin:commit:5b68be5`
+  written as links): when that repository is checked out on this machine (found
+  by its `origin` URL among the machine's farms, listed the first time such a
+  link is followed), `Enter` opens its yak, dok, code file at the lines named,
+  directory or commit in the pane, in the same viewers as this farm's own,
+  headed by the short form. It is read-only (`E`, `M` and the `O` take-out menu
+  say so), `o` comes back, a directory's rows and a commit's files open in that
+  repository, and a link written for that farm inside its document (`/doks/x.md`)
+  is not followed. A repository that is not checked out here, or a file or yak
+  its copy lacks, goes to the system opener and the status line says why. Any
+  other repository's URL goes to the system opener;
 - **a note's `commit:` and `source:` fields**: the header of a note that carries
   one (`yaks land` writes both) shows the hash as a short link,
   `coord · 31m ago · landed · commit b0a6d57 · source 37529dc · branch main`,

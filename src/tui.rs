@@ -427,6 +427,9 @@ pub struct App {
     index: IndexTab,
     /// Peeks read for the preview pane, by link (see [`follow::PeekCache`]).
     peeks: RefCell<follow::PeekCache>,
+    /// The farms on this machine, read the first time a link into another
+    /// farm is followed and kept for the session (yaks-38ed).
+    pub(crate) neighbor_farms: std::cell::OnceCell<crate::farms::Farms>,
     /// Whether the viewer shows its peek pane (`p` toggles).
     peek_shown: bool,
     /// The farm's uncommitted count and sync standing, for the tab-row chip
@@ -508,6 +511,7 @@ impl App {
             doks: DoksTab::default(),
             index: IndexTab::default(),
             peeks: RefCell::default(),
+            neighbor_farms: std::cell::OnceCell::new(),
             peek_shown: true,
             farm_sync: None,
             farm_sync_stale: false,

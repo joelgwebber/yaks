@@ -61,6 +61,9 @@ pub(crate) struct AttachView {
     /// inclusive of the whole file's lines (a dok's frontmatter counted), and
     /// whether the view shows only it (`w` toggles). `None` for a whole file.
     pub(crate) range: Option<((u32, u32), bool)>,
+    /// The link into another farm this shows (yaks-38ed): read-only, and the
+    /// one name history and the header keep. `None` for this farm's own.
+    pub(crate) foreign: Option<crate::neighbors::Foreign>,
 }
 
 /// Add `how` to the tag of row `key` in a find-references list: a row that
@@ -218,6 +221,7 @@ impl AttachView {
             rows_cache: RefCell::new(None),
             files: None,
             range: None,
+            foreign: None,
         })
     }
 
@@ -229,7 +233,11 @@ impl AttachView {
         // The registry's kind by its path (a dok of `type: release` is a
         // release), the rule every other reader of the farm uses.
         let dok = crate::doks::is_dok_path(rel).then(|| crate::doks::Dok::parse(rel, &text));
-        let doc = DocKind::Farm(crate::kinds::of_path(rel, dok.as_ref()));
+        // Another farm's yak is opened as its file (yaks-38ed): a yak by its
+        // path, with its note log.
+        let yak = matches!(crate::layout::yak_path_parts(rel), Some((_, None)))
+            .then_some(&crate::kinds::YAK);
+        let doc = DocKind::Farm(crate::kinds::of_path(rel, dok.as_ref()).or(yak));
         let markdown = crate::links::is_markdown_name(rel);
         AttachView {
             target: rel.to_string(),
@@ -243,6 +251,7 @@ impl AttachView {
             rows_cache: RefCell::new(None),
             files: None,
             range: None,
+            foreign: None,
         }
     }
 
@@ -281,6 +290,7 @@ impl AttachView {
             rows_cache: RefCell::new(None),
             files: None,
             range: None,
+            foreign: None,
         }
     }
 
@@ -341,6 +351,7 @@ impl AttachView {
             }
             DocKind::Attachment | DocKind::Farm(None) | DocKind::Member => "text".into(),
             DocKind::Farm(Some(k)) if *k == &crate::kinds::SOURCE => "source".into(),
+            DocKind::Farm(Some(k)) if *k == &crate::kinds::YAK => "yak".into(),
             DocKind::Farm(Some(_)) => crate::doks::Dok::parse(&self.target, &self.text).kind(),
             DocKind::Code { .. } if self.markdown => "markdown".into(),
             DocKind::Code { .. } => "code".into(),
@@ -1996,6 +2007,10 @@ impl App {
         let Some(v) = self.attach() else {
             return;
         };
+        if let Some(f) = &v.foreign {
+            self.notification = Some(format!("{}: another farm's, read-only here", f.label()));
+            return;
+        }
         if let Some(rev) = &v.rev {
             self.notification = Some(format!(
                 "{}@{}: a past version is read-only",
@@ -2051,6 +2066,10 @@ impl App {
     /// (`Farm::dok_set`, as `update <dok> --note` does).
     pub(crate) fn open_dok_note(&mut self) {
         let Some(v) = self.attach() else { return };
+        if let Some(f) = &v.foreign {
+            self.notification = Some(format!("{}: another farm's, read-only here", f.label()));
+            return;
+        }
         if !v.has_notes() || v.rev.is_some() {
             let why = if v.rev.is_some() {
                 "a past version is read-only"
