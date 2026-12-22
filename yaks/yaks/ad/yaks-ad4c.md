@@ -109,3 +109,9 @@ Docs: `docs/tui.md` "Completing a link" gains the two rows and one paragraph (ch
 *nbcomplete-1 · kind: verify · result: pass*
 
 verify: `cargo test -p yaks` -> PASS (exit 0)
+
+#### 2026-12-22T01:50:47Z
+
+*nbcomplete-1*
+
+Evidence summary: `yaks verify yaks-ad4c` recorded PASS (`cargo test -p yaks`); the full gate `cargo test -p yaks` was run separately first (EXIT 0, 62 suites, 2037 passed, 0 failed). `cargo fmt --check` and the git-boundary clippy lint are clean. Seven SVG frames and the F1 text frame are attached above.
