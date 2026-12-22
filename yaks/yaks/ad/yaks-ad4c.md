@@ -76,3 +76,5 @@ Decision: a neighbour yak is offered only for the herd typed (`other-`), open ya
 ![nb-yaks-after-herd](yaks-ad4c/nb-yaks-after-herd.svg "Tab after sightmap-d (a neighbour herd): that farm's yaks, read from its checkout")
 
 ![nb-code-after-name-code](yaks-ad4c/nb-code-after-name-code.svg "Tab after sightmap:code:src: the neighbour's files and directories")
+
+![nb-forms-after-name](yaks-ad4c/nb-forms-after-name.svg "Tab after sightmap: the neighbour's three link forms (the pick completes the prefix)")
