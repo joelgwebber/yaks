@@ -72,3 +72,5 @@ Decision: `App.farms_base: Option<PathBuf>` (None = `Farms::on_machine()`) is th
 Decision: small accessors outside my files, nothing else: `Neighbors::iter` in `src/neighbors.rs` and `Repo::url` in `src/hosting.rs` (the repo's own URL, the key `by_repo_url` takes).
 
 Decision: a neighbour yak is offered only for the herd typed (`other-`), open yaks first, newest first; rejected: all yaks of the farm (a link to another herd of it is not a short form the writer knows).
+
+![nb-yaks-after-herd](yaks-ad4c/nb-yaks-after-herd.svg "Tab after sightmap-d (a neighbour herd): that farm's yaks, read from its checkout")
