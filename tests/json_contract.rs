@@ -162,6 +162,15 @@ fn inbox_and_tick_rows_are_yaks_with_their_own_keys() {
     let row = &inbox[0];
     has(row, YAK, "inbox");
     has(row, &["needs", "replied", "why"], "inbox");
+    // Across farms (contract 6) each row also says which farm it is from.
+    let dir = f.r.dir.display().to_string();
+    let many = json(&f.r, &["inbox", "--farm", &dir]);
+    has(&many[0], YAK, "inbox --farm");
+    has(
+        &many[0],
+        &["needs", "replied", "why", "farm", "farm_path", "checkout"],
+        "inbox --farm",
+    );
     let tick = json(&f.r, &["tick"]);
     has(
         &tick,

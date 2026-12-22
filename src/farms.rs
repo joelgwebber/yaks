@@ -114,18 +114,24 @@ impl FarmInfo {
         })
     }
 
-    /// The inbox counts of this farm: loads its yaks, so it costs what
-    /// `yaks inbox` does. `Err` says why the farm cannot be read (a schema
+    /// This farm opened for reading. `Err` says why it cannot be (a schema
     /// newer than this yaks, or one that needs `yaks migrate`); the farm is
     /// still listed.
-    pub fn inbox(&self) -> Result<Inbox, String> {
-        let farm = Farm::at(&self.root).map_err(|e| match e {
+    pub fn open(&self) -> Result<Farm, String> {
+        Farm::at(&self.root).map_err(|e| match e {
             OpenError::NoFarm(m) | OpenError::OldLayout(m) | OpenError::NeedsMigration(m) => m,
             OpenError::SchemaTooNew { found, supported } => {
                 format!("schema v{found} is newer than this yaks supports (v{supported})")
             }
-        })?;
-        let rows = farm
+        })
+    }
+
+    /// The inbox counts of this farm: loads its yaks, so it costs what
+    /// `yaks inbox` does. `Err` is [`FarmInfo::open`]'s, or why its yaks could
+    /// not be loaded.
+    pub fn inbox(&self) -> Result<Inbox, String> {
+        let rows = self
+            .open()?
             .inbox(FilterSpec::default())
             .map_err(|e| format!("{e:#}"))?;
         Ok(Inbox {
@@ -175,11 +181,22 @@ impl Farms {
     /// The farm each of `dirs` belongs to, through normal discovery, each
     /// farm once. A directory with no farm adds none.
     pub fn of_dirs(dirs: &[PathBuf]) -> Farms {
-        let roots = dirs
-            .iter()
-            .filter_map(|d| discovery::discover_with(d, None).ok())
-            .map(|f| f.root);
-        Farms::of_roots(roots)
+        Farms::resolve(dirs).0
+    }
+
+    /// [`Farms::of_dirs`], and the directories that resolved to no farm (not a
+    /// directory, in no repository, or a repository without a farm), for a
+    /// caller that says so.
+    pub fn resolve(dirs: &[PathBuf]) -> (Farms, Vec<&Path>) {
+        let mut roots = Vec::new();
+        let mut missed = Vec::new();
+        for d in dirs {
+            match discovery::discover_with(d, None) {
+                Ok(f) => roots.push(f.root),
+                Err(_) => missed.push(d.as_path()),
+            }
+        }
+        (Farms::of_roots(roots.into_iter()), missed)
     }
 
     fn of_roots(roots: impl Iterator<Item = PathBuf>) -> Farms {

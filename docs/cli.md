@@ -395,7 +395,7 @@ goes up whenever a contract shape gains a key or changes. Check it once at
 start:
 
 ```sh
-yaks api --json    # {"version": "0.0.44", "contract": 5}
+yaks api --json    # {"version": "0.0.44", "contract": 6}
 ```
 
 A harness written for contract `N` runs on any contract `>= N` (new keys are
@@ -445,7 +445,7 @@ this machine, that is `file` (`create`, `attachment list`). Before the contract
 | `refs <dok path> --incoming` | `{kind, path, title, incoming: [...], releases_checked}`. An `incoming` row is one link: `{from, line, dest, target, exists}`, and when `from` is a yak also `title`, `status`, `closing` (`{ts, actor, text}`, or null) and `release` (the tag, or null). `releases_checked` is false when no code repository was available, so a null `release` means unknown, not unreleased |
 | `attachment list` | `[{kind: "attachment", path, name, owner, file}]` (`path` farm-relative) |
 | `tick` | the `regrow-due` keys, then `within`, `overdue`, `due_soon`, `awaiting_human`, `awaiting_agent` (yaks), `stale`, `findings`, `unreviewed` (a count; null when unreadable), `unnoted` (`{actor, notes, last}`), `quiet` |
-| `inbox`, `wait` | an array of yaks |
+| `inbox`, `wait` | an array of yaks; `inbox --farm` and `--all-farms` add `farm` (name), `farm_path` and `checkout` (null when none) to each |
 | `api` | `{version, contract}` |
 | `farms` | `[{name, farm, checkout, origin, herds, inbox, error}]`; `inbox` is `{awaiting_human, awaiting_agent}`, or null when the farm cannot be read (`error` says why); `checkout` and `origin` are null when there is none |
 
@@ -796,13 +796,15 @@ One search over the farm's prose. It reads yak files (title, description and not
 
 ### `inbox`
 
-`inbox [--for human|agent] [--json]`
+`inbox [--for human|agent] [--farm <dir>... | --all-farms] [--json]`
 
 Every yak with a `needs` value, across all statuses, in two sections: **Awaiting a human** (`needs: human`; marked `↩ replied` when its latest note after the ask is from someone other than the asker, i.e. a plain-note reply that did not use `answer`) and **Awaiting an agent** (`needs: agent`), each row marked `answered` or `requested`: whichever of an `ask` or a `request` note came last (a hand-set `needs: agent` with neither counts as `answered`).
 
 `--for` shows one section. `--status` narrows to yaks in that status (`inbox --status shorn`); without it every status is listed.
 
 `--json` is one array of [yaks](#json-contract), each with `needs`, a derived `replied` boolean, and a derived `why`: `"answered"` or `"requested"` for a yak awaiting an agent, else `null`.
+
+**Several farms.** `--farm <dir>` (repeatable; each directory is resolved the way [`farms`](#farms) resolves one) or `--all-farms` (every farm of this machine) lists their inboxes in one go, from any directory, farm or not (the two do not combine). Each farm that has rows gets a heading, `<name> (<checkout>)` (`<name> (no checkout; farm <path>)` when its repository has none here), over the usual two sections; farms with nothing waiting are left out, and farms come sorted by name as in `farms`. The checkout is what to give `yaks -C <checkout> tui --yak <id>` to open a row. `--for`, `--status` and the other [filter flags](#filter-flags-shared) apply in every farm (a `--where` or `--lint` is read against each farm's own files). A farm this yaks cannot read (a schema newer than it supports, or one that needs `yaks migrate`) and a `--farm` directory that is in no farm are a `warning:` on stderr, never a failure, and the exit status is still 0. With these flags `--json` is still one array of yaks, the farms' rows one after another, each also with `farm` (the farm's name), `farm_path` (what `yaks path` prints there) and `checkout` (`null` when there is none); the rows of a plain `inbox` do not have these keys ([JSON contract](#json-contract), contract 6). [`wait`](#wait) watches the current farm only.
 
 `ask` records an `asked: needs <who>` first line in its note: that is what `replied` is measured from, so a yak whose `needs:` was set by hand has no known asker and is never `replied`.
 

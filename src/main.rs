@@ -143,7 +143,7 @@ struct Cli {
 /// herd name keeps its yaks and doks). Shared by the filter flags, `find`
 /// and `dok query`; `--scope` (`find`) and `--prefix` (`dok query`) are the
 /// old names.
-#[derive(Args, Default)]
+#[derive(Args, Default, Clone)]
 struct PathFlags {
     /// Only documents at or under this farm path, by whole segments (`doks`,
     /// `doks/topics`, a herd); repeatable, ORs. `--scope`, `--prefix` are old names.
@@ -272,7 +272,7 @@ struct ShapeFlags {
 }
 
 /// Shared narrowing flags (AND across fields; OR within a repeated field).
-#[derive(Args, Default)]
+#[derive(Args, Default, Clone)]
 struct FilterFlags {
     /// Keep only this status: hairy, shaving, shorn, dead. Repeatable; ORs.
     #[arg(long, help_heading = FILTER)]
@@ -1230,14 +1230,30 @@ enum Command {
     /// (`needs: agent`; each marked `answered` or `requested`, from the latest
     /// ask/request note). `--for human|agent` shows one section. `--status`
     /// narrows to yaks in that status (every status when it is not given).
+    ///
+    /// `--farm <dir>` (repeatable; each resolved as `yaks farms <dir>` does) or
+    /// `--all-farms` (every farm of this machine) lists several farms at once,
+    /// from anywhere, farm or not: a heading per farm names it and its code
+    /// checkout (`yaks -C <checkout> tui --yak <id>` opens a row), the other
+    /// flags apply in each farm, and a farm that cannot be read is a warning on
+    /// stderr, not a failure. `--json` is then one array of yaks, each also with
+    /// `farm` (name), `farm_path` and `checkout` (null when there is none).
     Inbox {
         #[command(flatten)]
         filter: FilterFlags,
         /// Show only one section.
         #[arg(long = "for", value_enum)]
         audience: Option<Audience>,
+        /// List the farm of this directory instead of the current one.
+        /// Repeatable.
+        #[arg(long = "farm", value_name = "DIR", conflicts_with = "all_farms")]
+        farms: Vec<PathBuf>,
+        /// List every farm of this machine (as `yaks farms` does).
+        #[arg(long)]
+        all_farms: bool,
         /// JSON array of yaks, each with `needs`, `replied` and `why`
-        /// (`answered`|`requested` when awaiting an agent, else null).
+        /// (`answered`|`requested` when awaiting an agent, else null); with
+        /// `--farm` or `--all-farms` also `farm`, `farm_path` and `checkout`.
         #[arg(long, help_heading = OUTPUT)]
         json: bool,
     },
@@ -2953,6 +2969,19 @@ fn main() -> Result<()> {
     if let Command::Farms { dirs, json } = &cli.command {
         return run_farms(dirs, *json);
     }
+    // `inbox --farm/--all-farms` reads several farms, none of them "the" one.
+    if let Command::Inbox {
+        filter,
+        audience,
+        farms: dirs,
+        all_farms,
+        json,
+    } = &cli.command
+    {
+        if *all_farms || !dirs.is_empty() {
+            return run_inbox_farms(dirs, *all_farms, filter, *audience, *json);
+        }
+    }
     // `land` runs in the code checkout and needs no farm.
     if let Command::Land {
         sha,
@@ -4370,6 +4399,7 @@ fn main() -> Result<()> {
             filter,
             audience,
             json,
+            ..
         } => {
             let rows = farm.inbox(build_spec(farm.root(), filter)?)?;
             render_inbox(&farm, &rows, audience, json, zone)?;
@@ -6088,42 +6118,36 @@ enum Audience {
     Agent,
 }
 
-/// `inbox` output: a flat JSON array (each yak with `needs`, `replied` and
-/// `why`), or two text sections, "awaiting a human" and "awaiting an agent"
-/// (each agent row marked `answered` or `requested`).
-fn render_inbox(
-    farm: &Farm,
-    rows: &[Task],
-    audience: Option<Audience>,
-    json: bool,
-    zone: zone::Zone,
-) -> Result<()> {
-    let human: Vec<&Task> = rows
+/// The rows of `rows` awaiting a human and awaiting an agent, as `audience`
+/// keeps them.
+fn split_inbox(rows: &[Task], audience: Option<Audience>) -> (Vec<&Task>, Vec<&Task>) {
+    let human = rows
         .iter()
         .filter(|t| t.awaiting_human() && !matches!(audience, Some(Audience::Agent)))
         .collect();
-    let agent: Vec<&Task> = rows
+    let agent = rows
         .iter()
         .filter(|t| t.awaiting_agent() && !matches!(audience, Some(Audience::Human)))
         .collect();
-    if json {
-        let kept: Vec<&Task> = human.iter().chain(agent.iter()).copied().collect();
-        json::print(&stamped(farm, json::inbox_array(&kept, zone)))?;
-        return Ok(());
+    (human, agent)
+}
+
+/// What `inbox` prints when `audience` has nothing waiting.
+fn inbox_empty(audience: Option<Audience>) -> &'static str {
+    match audience {
+        Some(Audience::Human) => "Inbox empty: nothing awaiting a human.",
+        Some(Audience::Agent) => "Inbox empty: nothing awaiting an agent.",
+        None => "Inbox empty: nothing awaiting a human or an agent.",
     }
-    if human.is_empty() && agent.is_empty() {
-        println!(
-            "{}",
-            match audience {
-                Some(Audience::Human) => "Inbox empty: nothing awaiting a human.",
-                Some(Audience::Agent) => "Inbox empty: nothing awaiting an agent.",
-                None => "Inbox empty: nothing awaiting a human or an agent.",
-            }
-        );
-    }
+}
+
+/// The two text sections of an inbox, "awaiting a human" and "awaiting an
+/// agent" (each agent row marked `answered` or `requested`); a section with
+/// no rows is left out.
+fn print_inbox_sections(human: &[&Task], agent: &[&Task], zone: zone::Zone) {
     for (title, section) in [
-        ("Awaiting a human:", &human),
-        ("Awaiting an agent (`yaks pickup <id>`):", &agent),
+        ("Awaiting a human:", human),
+        ("Awaiting an agent (`yaks pickup <id>`):", agent),
     ] {
         if section.is_empty() {
             continue;
@@ -6142,6 +6166,104 @@ fn render_inbox(
             })
             .collect();
         print_columns(&cols);
+    }
+}
+
+/// `inbox` output: a flat JSON array (each yak with `needs`, `replied` and
+/// `why`), or the two text sections.
+fn render_inbox(
+    farm: &Farm,
+    rows: &[Task],
+    audience: Option<Audience>,
+    json: bool,
+    zone: zone::Zone,
+) -> Result<()> {
+    let (human, agent) = split_inbox(rows, audience);
+    if json {
+        let kept: Vec<&Task> = human.iter().chain(agent.iter()).copied().collect();
+        json::print(&stamped(farm, json::inbox_array(&kept, zone)))?;
+        return Ok(());
+    }
+    if human.is_empty() && agent.is_empty() {
+        println!("{}", inbox_empty(audience));
+    }
+    print_inbox_sections(&human, &agent, zone);
+    Ok(())
+}
+
+/// `yaks inbox --farm <dir>... | --all-farms`: the inbox of each farm, the
+/// filter flags applied in each. A directory with no farm and a farm that
+/// cannot be read are warnings on stderr; a bad filter is an error.
+fn run_inbox_farms(
+    dirs: &[PathBuf],
+    all_farms: bool,
+    filter: &FilterFlags,
+    audience: Option<Audience>,
+    json: bool,
+) -> Result<()> {
+    let farms = if all_farms {
+        farms::Farms::on_machine()
+    } else {
+        let (farms, missed) = farms::Farms::resolve(dirs);
+        for d in missed {
+            eprintln!("warning: no farm for {}", d.display());
+        }
+        farms
+    };
+    let mut out: Vec<serde_json::Value> = Vec::new();
+    let mut shown = false;
+    for info in &farms {
+        let farm = match info.open() {
+            Ok(f) => f,
+            Err(e) => {
+                eprintln!("warning: farm {} ({}): {e}", info.name, info.root.display());
+                continue;
+            }
+        };
+        let spec = build_spec(farm.root(), filter.clone())?;
+        let rows = match farm.inbox(spec) {
+            Ok(r) => r,
+            Err(e) => {
+                eprintln!(
+                    "warning: farm {} ({}): {e:#}",
+                    info.name,
+                    info.root.display()
+                );
+                continue;
+            }
+        };
+        let zone = farm.zone();
+        let (human, agent) = split_inbox(&rows, audience);
+        if human.is_empty() && agent.is_empty() {
+            continue;
+        }
+        if json {
+            let kept: Vec<&Task> = human.iter().chain(agent.iter()).copied().collect();
+            let mut array = stamped(&farm, json::inbox_array(&kept, zone));
+            for row in array.as_array_mut().into_iter().flatten() {
+                if let Some(m) = row.as_object_mut() {
+                    m.insert("farm".into(), serde_json::json!(info.name));
+                    m.insert("farm_path".into(), serde_json::json!(info.root));
+                    m.insert("checkout".into(), serde_json::json!(info.checkout));
+                }
+            }
+            out.extend(array.as_array().cloned().unwrap_or_default());
+        } else {
+            if shown {
+                println!();
+            }
+            shown = true;
+            match &info.checkout {
+                Some(c) => println!("{} ({})", info.name, c.display()),
+                None => println!("{} (no checkout; farm {})", info.name, info.root.display()),
+            }
+            print_inbox_sections(&human, &agent, zone);
+        }
+    }
+    if json {
+        json::print(&serde_json::Value::Array(out))?;
+    } else if !shown {
+        println!("{}", inbox_empty(audience));
     }
     Ok(())
 }
