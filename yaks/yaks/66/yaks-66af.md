@@ -31,3 +31,20 @@ Not in scope: a generated `## Sources` block in dok bodies for GitHub. Joel did 
 *herd-links · kind: move · from: hairy · to: shaving · thread: ksQQ8iQyel9uQUCsCtZ7ZfdsppLOALZVBpIBxBCA0aLJyrhJPreUvVwLftHG*
 
 moved: hairy -> shaving
+
+#### 2026-12-22T00:53:06Z
+
+*herd-links*
+
+Claim (yakherd `herd-links`). Owner: worker `fieldrows-1` (claude-sonnet-5-5), base `22c4d627`.
+
+Scope: the proposal in the description, display only, no change to what is stored.
+
+- In the TUI's field rows (`detail::field_rows` and wherever a dok's frontmatter rows are drawn in the viewer) each `sources:`, `part_of:` and `superseded_by:` entry, and any schema field of type `link`, draws as the target's title, a link the line cursor selects and Enter follows (through the existing link follower), with the path in the status line / peek pane as other links show theirs.
+- An entry that resolves to nothing keeps its raw text, marked as broken in the style a broken link already has.
+- `yaks show` (text output, not `--json`) prints the title with the path after it.
+- Docs: `docs/tui.md` where field rows are described; `docs/cli.md` for `show` if it describes the rows.
+
+Out of scope: stored values, a generated `## Sources` block, link completion, `src/markdown_lint.rs`, cross-farm work (worker `farms-1` adds `src/farms.rs` and `yaks farms` in `src/main.rs`/`src/help.rs`).
+
+Evidence: tests for a resolving and a broken entry; a toque headless frame of a dok in the viewer with titled `sources:` rows and the cursor on one, before and after, attached as SVG and looked at as PNG. Gate `cargo test -p yaks`, fmt. Judge: the yakherd, by the frames.
