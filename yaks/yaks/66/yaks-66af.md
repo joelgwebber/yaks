@@ -1,7 +1,7 @@
 ---
 id: yaks-66af
 title: 'Field rows: draw sources:, part_of: and superseded_by: entries as titled links, not raw dated paths'
-status: shaving
+status: shorn
 type: feature
 priority: 3
 created: '2026-12-03T17:32:53Z'
@@ -105,3 +105,15 @@ verify: `cargo test -p yaks` -> PASS (exit 0)
 *fieldrows-1*
 
 Gate green: `cargo test -p yaks` exit 0 (no failures in `target/gate.log`), `cargo fmt --check` clean, `yaks verify yaks-66af` PASS. Evidence attached: the `fieldrows-before` and `fieldrows-after` frames (svg and png).
+
+#### 2026-12-22T01:11:47Z
+
+*fieldrows-1 · kind: move · from: shaving · to: shorn · thread: ksQQ8iQyel9uQUCsCtZ7ZfdsppLOAMS95JIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: shaving -> shorn
+
+#### 2026-12-22T01:11:47Z
+
+*fieldrows-1 · kind: change*
+
+TUI: a dok's sources:, part_of:, superseded_by: and schema link fields draw as titled links, one row per entry, not raw paths; broken entries stay raw and red
