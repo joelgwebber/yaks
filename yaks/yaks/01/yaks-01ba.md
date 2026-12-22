@@ -21,3 +21,21 @@ Either `yaks inbox --farm <dir>...` / `--all-farms`, or `yaks farms --inbox` pri
 *herd-links · kind: move · from: hairy · to: shaving · thread: ksQQ8iQyel9uQUCsCtZ7ZfdsppLOALZVBpIBxBCA0aLJyrhJPreUvVwLftHG*
 
 moved: hairy -> shaving
+
+#### 2026-12-22T03:09:29Z
+
+*herd-links*
+
+Decision (Joel, in chat, 2026-12-22): extend the existing `inbox` syntax, "more consistent", rather than `yaks farms --inbox`.
+
+Claim (yakherd `herd-links`). Owner: worker `xinbox-1` (claude-sonnet-5-5), base `1e6e7c9a`.
+
+- `yaks inbox --farm <dir>...` (repeatable; each resolved through discovery as `yaks farms <dir>` does) and `yaks inbox --all-farms` (every live farm on this machine, `farms::Farms::on_machine`). Without either, unchanged.
+- Rows from several farms say which farm each comes from (a farm column, or a heading per farm, whichever reads best in the existing layout), and carry the checkout so a caller can run `yaks -C <checkout> tui --yak <id>`. `--for human|agent` and the shared filters apply in every farm.
+- `--json`: each row gains `farm` (name) and `checkout`; a farm that cannot be read (newer schema, needs migrate) is reported, not fatal. If the shape change needs a contract bump, bump `CONTRACT` and the table in `docs/cli.md`.
+- `yaks wait --for ...` is not changed.
+- Docs and help: clap help, `docs/cli.md`.
+
+Out of scope: TUI, Rex ([yaks-76dd](/yaks/yaks/76/yaks-76dd.md)), `src/tui/` (worker `nbclean-1`).
+
+Evidence: tests (two scratch farms, `--farm` both, `--all-farms` on a scratch base, an unreadable farm, `--json` shape); `yaks inbox --all-farms` on this machine pasted (read-only). Gate `cargo test -p yaks`, fmt, clippy git lint. Judge: the yakherd.
