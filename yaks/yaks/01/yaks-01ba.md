@@ -39,3 +39,12 @@ Claim (yakherd `herd-links`). Owner: worker `xinbox-1` (claude-sonnet-5-5), base
 Out of scope: TUI, Rex ([yaks-76dd](/yaks/yaks/76/yaks-76dd.md)), `src/tui/` (worker `nbclean-1`).
 
 Evidence: tests (two scratch farms, `--farm` both, `--all-farms` on a scratch base, an unreadable farm, `--json` shape); `yaks inbox --all-farms` on this machine pasted (read-only). Gate `cargo test -p yaks`, fmt, clippy git lint. Judge: the yakherd.
+
+#### 2026-12-22T03:10:04Z
+
+*xinbox-1*
+
+Started 2026-12-22T03:10Z (worker xinbox-1).
+
+- checkout: /Users/joel/src/yaks/.delta/worktrees/zzyyhqexwx93/yaks
+- farm path: /Users/joel/.local/share/yaks/farms/yaks-539d3edb/yaks/yaks/01/yaks-01ba.md
