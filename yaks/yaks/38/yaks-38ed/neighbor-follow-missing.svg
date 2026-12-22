@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1028" height="740" viewBox="0 0 1028 740" font-family="ui-monospace,'SF Mono','DejaVu Sans Mono',Menlo,Consolas,monospace" font-size="14">
+<style>
+text{white-space:pre}
+.b0{fill:#c5c8c6}
+.b1{fill:#303030}
+.b2{fill:#3a3a3a}
+.s0{fill:#1d1f21;font-weight:bold}
+.s1{fill-opacity:.6}
+.s2{fill:#8abeb7}
+.s3{fill:#f0c674;font-weight:bold}
+.s4{fill:#81a2be;font-weight:bold}
+.s5{fill:#f0c674}
+.s6{font-weight:bold}
+.s7{fill:#969896}
+.s8{fill:#81a2be;text-decoration:underline}
+.s9{fill:#81a2be;font-weight:bold;text-decoration:underline}
+</style>
+<rect x="0" y="0" width="1028" height="740" rx="8" fill="#1d1f21"/>
+<rect class="b0" x="10.0" y="10.0" width="17.3" height="18.0"/>
+<rect class="b0" x="35.2" y="10.0" width="92.9" height="18.0"/>
+<rect class="b1" x="26.8" y="46.0" width="17.3" height="18.0"/>
+<rect class="b1" x="52.0" y="46.0" width="958.1" height="18.0"/>
+<rect class="b2" x="26.8" y="316.0" width="168.5" height="18.0"/>
+<g fill="#c5c8c6">
+<text xml:space="preserve" y="23.5"><tspan x="10.0" class="s0"> 🦬</tspan><tspan x="35.2" class="s0"> Hairy (1)</tspan><tspan x="136.0" class="s1"> 🪒</tspan><tspan x="161.2" class="s1"> Shaving (0)</tspan><tspan x="278.8" class="s1"> 🐑</tspan><tspan x="304.0" class="s1"> Shorn (0)</tspan><tspan x="413.2">🧺</tspan><tspan x="438.4">All (1)</tspan><tspan x="514.0" class="s1"> 📌</tspan><tspan x="539.2" class="s1"> Pinned (0)</tspan><tspan x="648.4" class="s1"> 📖</tspan><tspan x="673.6" class="s1"> Doks (0)</tspan><tspan x="766.0" class="s1"> 🛖</tspan><tspan x="791.2" class="s1"> Sheds (0)</tspan><tspan x="900.4" class="s2">/&quot;fefc&quot; · 1 in</tspan></text>
+<text xml:space="preserve" y="41.5"><tspan x="10.0" class="s3">opened sightmap:code:NOPE.md (NOPE.md: no such file)</tspan></text>
+<text xml:space="preserve" y="59.5"><tspan x="10.0" class="s2">◂</tspan><tspan x="35.2">🦬</tspan><tspan x="60.4" class="s4">sightkick-fefc</tspan><tspan x="194.8" class="s2">task</tspan><tspan x="270.4" class="s5">p3</tspan><tspan x="304.0" class="s6">Neighbour links scratch</tspan></text>
+<text xml:space="preserve" y="77.5"><tspan x="10.0" class="s2">│</tspan><tspan x="26.8" class="s7">Title:</tspan><tspan x="136.0">Neighbour links scratch</tspan></text>
+<text xml:space="preserve" y="95.5"><tspan x="10.0" class="s2">│</tspan><tspan x="26.8" class="s7">Status:</tspan><tspan x="136.0">🦬</tspan><tspan x="161.2">hairy</tspan></text>
+<text xml:space="preserve" y="113.5"><tspan x="10.0" class="s2">│</tspan><tspan x="26.8" class="s7">Type:</tspan><tspan x="136.0">task</tspan></text>
+<text xml:space="preserve" y="131.5"><tspan x="10.0" class="s2">│</tspan><tspan x="26.8" class="s7">Priority:</tspan><tspan x="136.0">p3</tspan></text>
+<text xml:space="preserve" y="149.5"><tspan x="10.0" class="s2">│</tspan><tspan x="26.8" class="s7">Created:</tspan><tspan x="136.0">12m ago</tspan></text>
+<text xml:space="preserve" y="167.5"><tspan x="10.0" class="s2">│</tspan><tspan x="26.8" class="s7">Modified:</tspan><tspan x="136.0">12m ago</tspan></text>
+<text xml:space="preserve" y="185.5"><tspan x="10.0" class="s2">│</tspan><tspan x="26.8" class="s7">Tags:</tspan><tspan x="136.0">-</tspan></text>
+<text xml:space="preserve" y="203.5"><tspan x="10.0" class="s2">│</tspan></text>
+<text xml:space="preserve" y="221.5"><tspan x="10.0" class="s2">│</tspan><tspan x="26.8">Links into the sightmap farm and repo:</tspan></text>
+<text xml:space="preserve" y="239.5"><tspan x="10.0" class="s2">│</tspan></text>
+<text xml:space="preserve" y="257.5"><tspan x="10.0" class="s2">│</tspan><tspan x="26.8" class="s2">•</tspan><tspan x="43.6">the yak:</tspan><tspan x="119.2" class="s8">sightmap-71d0</tspan></text>
+<text xml:space="preserve" y="275.5"><tspan x="10.0" class="s2">│</tspan><tspan x="26.8" class="s2">•</tspan><tspan x="43.6">the code:</tspan><tspan x="127.6" class="s8">README lines</tspan></text>
+<text xml:space="preserve" y="293.5"><tspan x="10.0" class="s2">│</tspan><tspan x="26.8" class="s2">•</tspan><tspan x="43.6">the directory:</tspan><tspan x="169.6" class="s8">docs</tspan></text>
+<text xml:space="preserve" y="311.5"><tspan x="10.0" class="s2">│</tspan><tspan x="26.8" class="s2">•</tspan><tspan x="43.6">a commit:</tspan><tspan x="127.6" class="s8">probe</tspan></text>
+<text xml:space="preserve" y="329.5"><tspan x="10.0" class="s2">│</tspan><tspan x="26.8" class="s2">•</tspan><tspan x="43.6">not there:</tspan><tspan x="136.0" class="s9">missing</tspan></text>
+<text xml:space="preserve" y="347.5"><tspan x="10.0" class="s2">│</tspan></text>
+<text xml:space="preserve" y="365.5"><tspan x="10.0" class="s2">│</tspan></text>
+<text xml:space="preserve" y="383.5"><tspan x="10.0" class="s2">│</tspan></text>
+<text xml:space="preserve" y="401.5"><tspan x="10.0" class="s2">│</tspan></text>
+<text xml:space="preserve" y="419.5"><tspan x="10.0" class="s2">│</tspan></text>
+<text xml:space="preserve" y="437.5"><tspan x="10.0" class="s2">│</tspan></text>
+<text xml:space="preserve" y="455.5"><tspan x="10.0" class="s2">│</tspan></text>
+<text xml:space="preserve" y="473.5"><tspan x="10.0" class="s2">│</tspan></text>
+<text xml:space="preserve" y="491.5"><tspan x="10.0" class="s2">│</tspan></text>
+<text xml:space="preserve" y="509.5"><tspan x="10.0" class="s2">│</tspan></text>
+<text xml:space="preserve" y="527.5"><tspan x="10.0" class="s2">│</tspan></text>
+<text xml:space="preserve" y="545.5"><tspan x="10.0" class="s2">│</tspan></text>
+<text xml:space="preserve" y="563.5"><tspan x="10.0" class="s2">│</tspan></text>
+<text xml:space="preserve" y="581.5"><tspan x="10.0" class="s2">│</tspan></text>
+<text xml:space="preserve" y="599.5"><tspan x="10.0" class="s2">│</tspan></text>
+<text xml:space="preserve" y="617.5"><tspan x="10.0" class="s2">│</tspan></text>
+<text xml:space="preserve" y="635.5"><tspan x="10.0" class="s2">│</tspan></text>
+<text xml:space="preserve" y="653.5"><tspan x="10.0" class="s2">│</tspan></text>
+<text xml:space="preserve" y="671.5"><tspan x="10.0" class="s2">│</tspan></text>
+<text xml:space="preserve" y="689.5"><tspan x="10.0" class="s2">│</tspan></text>
+<text xml:space="preserve" y="707.5"><tspan x="10.0" class="s2">│</tspan></text>
+<text xml:space="preserve" y="725.5"><tspan x="10.0" class="s7">→ sightmap:code:NOPE.md</tspan></text>
+</g>
+</svg>

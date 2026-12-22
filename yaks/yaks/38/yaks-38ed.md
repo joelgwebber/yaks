@@ -103,3 +103,5 @@ Decision: the TUI peek pane for a neighbour link is unchanged (it reads per curs
 ![neighbor-follow-commit](yaks-38ed/neighbor-follow-commit.svg)
 
 [neighbor-follow-commit](yaks-38ed/neighbor-follow-commit.txt)
+
+![neighbor-follow-missing](yaks-38ed/neighbor-follow-missing.svg)
