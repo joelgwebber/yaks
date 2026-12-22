@@ -39,3 +39,13 @@ Scope:
 Out of scope: completion into neighbours ([yaks-ad4c](/yaks/yaks/ad/yaks-ad4c.md), worker `nbcomplete-1`, in `src/tui/editor.rs`/`src/tui/linkpick.rs`), writing to another farm, the cross-farm inbox.
 
 Evidence: tests with two scratch farms (one the neighbour of the other) for peek, doctor and the TUI follow; `yaks peek` of a real neighbour link on this machine (a sightkick farm copy with `neighbors:` for sightmap, read-only for sightmap) pasted; a headless frame of the TUI showing a sightmap yak opened from a sightkick note, attached as SVG and looked at as PNG. Gate `cargo test -p yaks`, fmt, clippy git lint. Judge: the yakherd.
+
+#### 2026-12-22T01:29:02Z
+
+*follow-1*
+
+Start (worker `follow-1`).
+
+- start: 2026-12-22T01:28:58Z
+- farm file: `/Users/joel/.local/share/yaks/farms/yaks-539d3edb/yaks/yaks/38/yaks-38ed.md`
+- checkout: `/Users/joel/src/yaks/.delta/worktrees/s64j915fs5c1/yaks`
