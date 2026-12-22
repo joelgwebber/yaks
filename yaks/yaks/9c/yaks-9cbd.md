@@ -7,6 +7,7 @@ priority: 3
 created: '2026-12-06T03:35:45Z'
 tags:
 - cli
+verify: cargo test -p yaks
 ---
 
 A building block for anything that works across farms: a cross-farm inbox, a "which project" picker, the weekly feedback collection. Agreed with Joel on 2026-12-05 while discussing Rex command-palette actions ([yaks-76dd](/yaks/yaks/76/yaks-76dd.md)); it needs no Rex.
