@@ -87,3 +87,5 @@ Decision: a link inside a neighbour's document (`/doks/x.md`, a yak id) says it 
 - Rejected: resolving them against this farm (wrong files); resolving against the neighbour's `Space` with the same pane (needs every opener to take roots: a follow-up).
 
 Decision: the TUI peek pane for a neighbour link is unchanged (it reads per cursor stop, near the frame path); `yaks peek` is where it reads locally.
+
+![neighbor-follow-yak](yaks-38ed/neighbor-follow-yak.svg)
