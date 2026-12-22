@@ -40,3 +40,19 @@ Scope: the three items in the description.
 Out of scope: the CLI and `yaks inbox` (worker `xinbox-1`, `src/main.rs`, inbox code, `src/farms.rs` lookups only by reading).
 
 Evidence: tests for each item; headless frames of a sightmap dok opened from a sightkick note (scratch clone, real sightmap read-only) with the hint bar, and of following a link inside it into sightmap, attached as SVG and looked at as PNG. Gate `cargo test -p yaks`, fmt. Judge: the yakherd.
+
+#### 2026-12-22T03:13:05Z
+
+*nbclean-1*
+
+Start (worker `nbclean-1`).
+
+- start: 2026-12-22T03:09:50Z
+- farm file: `/Users/joel/.local/share/yaks/farms/yaks-539d3edb/yaks/yaks/db/yaks-db5b.md`
+- checkout: `/Users/joel/src/yaks/.delta/worktrees/y7eame80fs27/yaks`
+
+Plan, after reading the code:
+
+- Item 1: one `MachineFarms` (listing plus test base) on `App`, replacing `neighbor_farms` and `farms_base`.
+- Item 2: the viewer's bottom hint is hand-written in `render.rs`, not in `BINDINGS`; generate it from the table with custom hints for `E`, `M`, `O` that drop out on a neighbour's document.
+- Item 3: a neighbour's document is rendered with the neighbour's yak ids, and links in it are turned into `Foreign` of the same repository (peek and images read the neighbour's root).
