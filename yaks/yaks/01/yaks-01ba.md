@@ -60,3 +60,13 @@ Decision: text output is a heading per farm (name and checkout) over the unchang
 Decision: `--json` stays one flat array of yaks; each row gains `farm` (name), `farm_path` (the farm root, since `checkout` can be null for a Delta-managed repository) and `checkout`, only under `--farm`/`--all-farms`. Rejected: a `{farms, errors}` wrapper object (breaks the array contract, and the shape would depend on a flag); keys on single-farm output too (the claim says unchanged).
 
 Decision: an unreadable farm and a `--farm` directory with no farm are `warning:` lines on stderr, exit 0, also under `--json`. Rejected: error rows inside the array.
+
+#### 2026-12-22T03:15:22Z
+
+*xinbox-1*
+
+Milestone: tests, docs and help written; `cargo fmt --check` and the clippy git lint are clean; `tests/farms.rs` (4 new tests: `--farm` headings and filters, `--all-farms` from outside any farm, JSON keys, an unreadable farm and a directory with no farm) and `tests/json_contract.rs` pass. `CONTRACT` is now 6.
+
+Docs touched: the `inbox` section, the JSON table and the `api` example in `docs/cli.md`; the `inbox` row of `README.md`; the clap help of `inbox`. The skills are unchanged (no procedure changed).
+
+Running the full `cargo test -p yaks` gate now, then `yaks verify yaks-01ba` (its verify command is that same `cargo test -p yaks`).
