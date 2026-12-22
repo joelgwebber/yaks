@@ -135,3 +135,9 @@ TUI frames from a sightkick yak whose body links sightmap (headless, 120x40, eac
 Text frames: [yak](yaks-38ed/neighbor-follow-yak.txt), [code](yaks-38ed/neighbor-follow-code.txt), [dir](yaks-38ed/neighbor-follow-dir.txt), [commit](yaks-38ed/neighbor-follow-commit.txt), [missing](yaks-38ed/neighbor-follow-missing.txt).
 
 Tests added: `src/neighbors.rs` (local links, `below`, `Home::has`, `peek`), `src/farms.rs` (`home_of`), `src/tui/follow.rs` (follow, read-only, `o`/`i`, directory rows, fallback with the reason), `tests/neighbors.rs` (two scratch farms on one machine: `peek`, short forms, `doctor`).
+
+#### 2026-12-22T02:00:01Z
+
+*follow-1 · kind: verify · result: pass*
+
+verify: `cargo test -p yaks` -> PASS (exit 0)
