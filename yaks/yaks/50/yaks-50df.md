@@ -1,7 +1,7 @@
 ---
 id: yaks-50df
 title: 'Links agents write: lint on write, one grammar, completion, other farms'
-status: shaving
+status: shorn
 type: epic
 priority: 2
 created: '2026-12-17T03:13:11Z'
@@ -99,3 +99,15 @@ Joel tested link rewriting, `list --lint`, a sightkick → sightmap neighbour li
 *herd-links*
 
 Every child is shorn; the last, [yaks-1616](/yaks/yaks/16/yaks-1616.md), is committed as `8afe9c9f` on main in the yakherd's clone, not yet pushed. Shearing the family.
+
+#### 2026-12-22T20:49:24Z
+
+*herd-links · kind: move · from: shaving · to: shorn · thread: ksQQ8iQyel9uQUCsCtZ7ZfdsppLOALZVBpIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: shaving -> shorn
+
+#### 2026-12-22T20:49:24Z
+
+*herd-links · kind: change · section: none*
+
+No user-facing change.
