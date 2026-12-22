@@ -1,7 +1,7 @@
 ---
 id: yaks-38ed
 title: 'Follow a neighbour farm''s link locally: open and peek it when its repo is checked out here'
-status: shaving
+status: shorn
 type: feature
 priority: 3
 created: '2026-12-17T03:14:04Z'
@@ -161,3 +161,15 @@ Left for later:
 - Links written for the neighbour inside its documents (`/doks/x.md`, a yak id) are not followed from the pane.
 - The TUI peek pane does not read a neighbour link (only `yaks peek` does).
 - Images of a neighbour's farm open in the browser (the text viewer refuses them).
+
+#### 2026-12-22T02:03:20Z
+
+*follow-1 · kind: move · from: shaving · to: shorn · thread: ksQQ8iQyel9uQUCsCtZ7ZfdsppLOAMUEDpIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: shaving -> shorn
+
+#### 2026-12-22T02:03:20Z
+
+*follow-1 · kind: change*
+
+Following a neighbour farm's link reads it locally when its repository is checked out here: yaks peek and the TUI pane open its yak, dok, code and commit read-only, doctor checks the link, else the browser with the reason
