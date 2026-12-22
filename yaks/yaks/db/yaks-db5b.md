@@ -56,3 +56,27 @@ Plan, after reading the code:
 - Item 1: one `MachineFarms` (listing plus test base) on `App`, replacing `neighbor_farms` and `farms_base`.
 - Item 2: the viewer's bottom hint is hand-written in `render.rs`, not in `BINDINGS`; generate it from the table with custom hints for `E`, `M`, `O` that drop out on a neighbour's document.
 - Item 3: a neighbour's document is rendered with the neighbour's yak ids, and links in it are turned into `Foreign` of the same repository (peek and images read the neighbour's root).
+
+#### 2026-12-22T03:20:09Z
+
+*nbclean-1*
+
+Milestone: all three items implemented, unit tests for each pass (`cargo test -p yaks --bin yaks follow:: linkpick`).
+
+- One listing: `follow::MachineFarms` on `App` (`farms`), read lazily once; completion (`linkpick::neighbor_rows`) and following (`neighbor_home`) both use it; `farms_base` and `neighbor_farms` are gone.
+- Hint: the text viewer's bottom bar was hand-written text in `render.rs`; its bindings now carry hint labels and the bar is `help_hint` like the others. `E:edit` and `O:take out` are custom hints (`WRITES_HINT`, `TAKE_OUT_HINT`) that `hint_for` drops when the open document is another farm's (also the directory and commit views' `O`).
+- Links inside a neighbour's document: laid out with the neighbour's yak ids (`MachineFarms::yak_ids`), `Foreign::of_local` turns a link in its own vocabulary into a `Foreign` of the same repository, `place_of` opens it, peek (`peek_foreign`) and inline pictures (`ImageSlot::root`) read from the neighbour.
+
+Next: headless frames against the real sightmap farm (read only), docs (`docs/tui.md`, `docs/cli.md` done), gate.
+
+Decision: one `MachineFarms` listing for the session, so completion no longer re-lists the farms at every picker open.
+
+- Rejected: keeping completion's per-open listing (two truths about where the farms are; a hot path for a picker); a farm cloned while the TUI runs is found by the next session, which the docs say.
+
+Decision: a link inside a neighbour's dok is turned into a `Foreign` of the same repository (`Foreign::of_local`, the inverse of `local_link`) and opened as `Place::Foreign`.
+
+- Rejected: making each opener (`open_farm_doc`, `open_dir`, `goto_task`, ...) take roots, the wider change [yaks-38ed](/yaks/yaks/38/yaks-38ed.md) feared: the one `Place::Foreign` reader already reads every kind against the neighbour's `Home`, so no opener changed and I did not need to ask about the third item.
+
+Decision: the hint is generated with `Hint::Custom` tags for the keys that refuse on a neighbour's document.
+
+- Rejected: a second `Ctx` for neighbour views (a whole duplicated table of bindings); filtering the finished string in `render.rs` (hand-written again).
