@@ -107,3 +107,5 @@ Decision: the TUI peek pane for a neighbour link is unchanged (it reads per curs
 ![neighbor-follow-missing](yaks-38ed/neighbor-follow-missing.svg)
 
 [neighbor-follow-missing](yaks-38ed/neighbor-follow-missing.txt)
+
+[neighbor-peek](yaks-38ed/neighbor-peek.txt)

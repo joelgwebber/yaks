@@ -1,0 +1,69 @@
+# yaks peek, run from a sightkick clone (farm copy with neighbors: sightmap); sightmap checked out at ~/src/fs/subtext/sightmap (read only)
+
+$ yaks peek https://github.com/sightmap/sightmap/blob/yaks/sightmap/yaks/71/sightmap-71d0.md
+── sightmap-71d0
+---
+id: sightmap-71d0
+title: 'Experiment: flag for human-like interactions'
+status: shorn
+type: idea
+priority: 3
+created: '2026-12-16T21:35:14Z'
+---
+
+Add a global flag (eg, `--human` or whatnot) to `sightmap browser|device` commands, that adds realistic interpolation among actions, so that the resulting session looks more "real". Eg:
+- Mouse moves between clicks, hovers, focus, et al.
+- Scrolling to elements before interacting with them.
+- Interpolating scroll positions.
+
+$ yaks peek sightmap:code:README.md:L1-L5
+── sightmap:code:README.md:L1-L5
+1  # Sightmap
+2  
+3  Sightmap is an open YAML format and CLI that maintain a shared memory of a web
+4  app for AI agents. A `.sightmap/` directory in your repo names the app's
+5  **views**, **components**, and **API requests**; any definition can carry a
+
+$ yaks peek https://github.com/sightmap/sightmap/tree/main/docs
+── sightmap:code:docs/@main
+.sightmap/
+authoring/
+changelog/
+cli/
+concepts/
+images/
+reference/
+scripts/
+sightkick/
+spec/
+start/
+.mintignore
+AGENTS.md
+
+$ yaks peek https://github.com/sightmap/sightmap/commit/4d397623
+── sightmap:commit:4d39762
+4d39762318b9  Joel Webber  2026-12-08T13:23:39-05:00
+
+device probe: test that a plugin-instrumented build gives the plain build's tree (#591)
+
+Trimmed probe dumps of Burrito's item and account screens, taken on a build
+instrumented by a session-capture SDK's SwiftUI plugin, project to exactly the
+tree the plain build's dumps do: the plugin's wrapper views are neither layout
+stacks nor accessible, so none of them shows.
+
+Signed-off-by: Joel Webber <joel@fullstory.com>
+
+   +19     -0  go/device/probe_stacks_test.go
+    +-     --  go/device/testdata/probe/graph/burrito-plugin-03-item.json.gz
+
+$ yaks peek https://github.com/sightmap/sightmap/blob/yaks/sightmap/yaks/71/nope-71ff.md
+error: sightmap:/sightmap/yaks/71/nope-71ff.md: in another repository, https://github.com/sightmap/sightmap/blob/yaks/sightmap/yaks/71/nope-71ff.md; open it in a browser (sightmap/yaks/71/nope-71ff.md: no such file)
+
+$ yaks peek https://github.com/sightmap/sightmap/blob/HEAD/NOPE.md
+error: sightmap:code:NOPE.md: in another repository, https://github.com/sightmap/sightmap/blob/HEAD/NOPE.md; open it in a browser (NOPE.md: no such file)
+
+$ yaks doctor
+Found 1 farm-integrity issue:
+
+Broken link (a farm path or attachment that does not exist, or a ../ link):
+  sightkick-fefc:L7: (https://github.com/sightmap/sightmap/blob/HEAD/NOPE.md) not in the copy of sightmap/sightmap on this machine
