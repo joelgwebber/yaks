@@ -48,3 +48,15 @@ Started 2026-12-22T03:10Z (worker xinbox-1).
 
 - checkout: /Users/joel/src/yaks/.delta/worktrees/zzyyhqexwx93/yaks
 - farm path: /Users/joel/.local/share/yaks/farms/yaks-539d3edb/yaks/yaks/01/yaks-01ba.md
+
+#### 2026-12-22T03:12:26Z
+
+*xinbox-1*
+
+Milestone: implemented `inbox --farm <dir>...` / `--all-farms` (`run_inbox_farms` in `src/main.rs`, `FarmInfo::open` and `Farms::resolve` in `src/farms.rs`); builds. Next: tests, docs, gate.
+
+Decision: text output is a heading per farm (name and checkout) over the unchanged two sections, not a farm column. Rejected: a farm column (widens every row, and a farm's checkout path would not fit); one merged list per audience (loses which farm a row's yak belongs to at a glance).
+
+Decision: `--json` stays one flat array of yaks; each row gains `farm` (name), `farm_path` (the farm root, since `checkout` can be null for a Delta-managed repository) and `checkout`, only under `--farm`/`--all-farms`. Rejected: a `{farms, errors}` wrapper object (breaks the array contract, and the shape would depend on a flag); keys on single-farm output too (the claim says unchanged).
+
+Decision: an unreadable farm and a `--farm` directory with no farm are `warning:` lines on stderr, exit 0, also under `--json`. Rejected: error rows inside the array.
