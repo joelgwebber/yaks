@@ -67,3 +67,18 @@ Batch 2 landed in the yakherd's clone, gate green on the combined tree (`931b2ce
 - [yaks-2e9e](/yaks/yaks/2e/yaks-2e9e.md) `931b2cec` (yakherd)
 
 Left in the family: [yaks-38ed](/yaks/yaks/38/yaks-38ed.md) (waits on [yaks-9cbd](/yaks/yaks/9c/yaks-9cbd.md)), [yaks-66af](/yaks/yaks/66/yaks-66af.md).
+
+#### 2026-12-22T00:53:27Z
+
+*herd-links*
+
+Batch 2 rebased onto `origin/main` (v0.0.49) without conflicts and re-gated green: `b98fb53f`, `521784f4`, `cbb5cfcf`, `22c4d627`. Joel checked link rewriting, `list --lint` and a sightkick → sightmap `neighbors:` link on his machine. Not pushed yet.
+
+Batch 3 (base `22c4d627`, `claude-sonnet-5-5`):
+
+| Worker | Yak | Scope |
+|---|---|---|
+| `farms-1` | [yaks-9cbd](/yaks/yaks/9c/yaks-9cbd.md) | `yaks farms`, and finding a farm by repo URL or herd (unblocks [yaks-38ed](/yaks/yaks/38/yaks-38ed.md) and [yaks-ad4c](/yaks/yaks/ad/yaks-ad4c.md)) |
+| `fieldrows-1` | [yaks-66af](/yaks/yaks/66/yaks-66af.md) | titled links in field rows |
+
+The cross-farm inbox split out of [yaks-9cbd](/yaks/yaks/9c/yaks-9cbd.md) as [yaks-01ba](/yaks/yaks/01/yaks-01ba.md). The F1 prefix-order nit is dropped: the rows follow the detection order, which is deliberate.
