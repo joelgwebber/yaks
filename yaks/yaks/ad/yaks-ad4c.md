@@ -86,3 +86,5 @@ Decision: a neighbour yak is offered only for the herd typed (`other-`), open ya
 ![nb-no-docs-message](yaks-ad4c/nb-no-docs-message.svg "A neighbour with nothing to offer: the status line says so, the editor stays")
 
 ![nb-no-checkout-message](yaks-ad4c/nb-no-checkout-message.svg "A neighbour not checked out on this machine: the status line says so and Tab does nothing")
+
+[nb-f1-editor-popup-frame](yaks-ad4c/nb-f1-editor-popup-frame.txt)
