@@ -82,3 +82,5 @@ Decision: a neighbour yak is offered only for the herd typed (`other-`), open ya
 ![nb-commit-after-name-commit](yaks-ad4c/nb-commit-after-name-commit.svg "Tab after sightmap:commit: the neighbour's latest commits")
 
 ![nb-doks-after-name-slash](yaks-ad4c/nb-doks-after-name-slash.svg "Tab after yaksrepo:/doks/design/ the neighbour's doks with their titles")
+
+![nb-no-docs-message](yaks-ad4c/nb-no-docs-message.svg "A neighbour with nothing to offer: the status line says so, the editor stays")
