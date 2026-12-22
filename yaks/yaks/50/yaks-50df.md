@@ -93,3 +93,9 @@ Batches 2 and 3 pushed to local and origin `main` at `1e6e7c9a` (on v0.0.49), af
 - [yaks-66af](/yaks/yaks/66/yaks-66af.md), [yaks-9cbd](/yaks/yaks/9c/yaks-9cbd.md), [yaks-38ed](/yaks/yaks/38/yaks-38ed.md), [yaks-ad4c](/yaks/yaks/ad/yaks-ad4c.md)
 
 Joel tested link rewriting, `list --lint`, a sightkick → sightmap neighbour link and local following on his machine. Left in the family: [yaks-db5b](/yaks/yaks/db/yaks-db5b.md) (cleanup from the parallel neighbour work).
+
+#### 2026-12-22T20:49:24Z
+
+*herd-links*
+
+Every child is shorn; the last, [yaks-1616](/yaks/yaks/16/yaks-1616.md), is committed as `8afe9c9f` on main in the yakherd's clone, not yet pushed. Shearing the family.
