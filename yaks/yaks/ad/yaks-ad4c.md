@@ -11,6 +11,7 @@ depends_on:
 tags:
 - tui
 - links
+verify: cargo test -p yaks
 ---
 
 The `<neighbour>:` row of [the completion table](/doks/design/writing-links.md#4-completion-tab-after-any-link-prefix), left out of [yaks-c636](/yaks/yaks/c6/yaks-c636.md) until [yaks-1588](/yaks/yaks/15/yaks-1588.md) landed.
