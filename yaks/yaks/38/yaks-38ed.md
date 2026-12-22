@@ -89,3 +89,5 @@ Decision: a link inside a neighbour's document (`/doks/x.md`, a yak id) says it 
 Decision: the TUI peek pane for a neighbour link is unchanged (it reads per cursor stop, near the frame path); `yaks peek` is where it reads locally.
 
 ![neighbor-follow-yak](yaks-38ed/neighbor-follow-yak.svg)
+
+[neighbor-follow-yak](yaks-38ed/neighbor-follow-yak.txt)
