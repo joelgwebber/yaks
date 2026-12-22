@@ -9,6 +9,7 @@ parent: yaks-50df
 tags:
 - tui
 - doks
+verify: cargo test -p yaks
 ---
 
 Joel, 2026-12-03: a dok's `sources:` list is the ugliest in the TUI, where each entry is a full dated path (`sources/2026/12/2026-12-01-5cb3a126-graphicle-readme-docs-commit-081e94e.md`) in the field rows. On GitHub it only overflows inside the frontmatter table's horizontal scroller. Back-burner; no migration needed.
