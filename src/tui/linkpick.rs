@@ -323,11 +323,9 @@ impl App {
             .neighbors
             .by_name(name)
             .ok_or_else(|| format!("{name}: not a neighbour of this farm"))?;
-        let farms = match &self.farms_base {
-            Some(base) => crate::farms::Farms::under(base),
-            None => crate::farms::Farms::on_machine(),
-        };
-        let farm = *farms
+        let farm = *self
+            .farms
+            .get()
             .by_repo_url(&n.repo.url())
             .first()
             .ok_or_else(|| format!("{name} is not checked out on this machine"))?;
@@ -982,7 +980,7 @@ mod tests {
             })
             .collect();
         app.neighbors = crate::neighbors::Neighbors::of(&cfg);
-        app.farms_base = Some(base.join("farms"));
+        app.farms = crate::tui::follow::MachineFarms::under(base.join("farms"));
         sha
     }
 
@@ -1037,6 +1035,25 @@ mod tests {
         assert_eq!(complete(&mut app, "[x](other:", "/"), "[x](other:/");
     }
 
+    /// Completion and following a neighbour's link share the session's one
+    /// listing of this machine's farms: it is read once, not at each picker.
+    #[test]
+    fn completion_reads_the_one_listing_of_the_machines_farms() {
+        let (proj, _, _, mut app) = fixture();
+        with_neighbors(&mut app);
+        assert_eq!(
+            complete(&mut app, "see other:code:", "lib"),
+            "see [src/lib.rs](other:code:src/lib.rs)"
+        );
+        // The listing is cached on the app: the farms directory can go.
+        std::fs::remove_dir_all(proj.join("nb/farms")).unwrap();
+        assert_eq!(app.farms.get().len(), 1);
+        assert_eq!(
+            complete(&mut app, "\nsee other:code:", "lib"),
+            "see [src/lib.rs](other:code:src/lib.rs)\nsee [src/lib.rs](other:code:src/lib.rs)"
+        );
+    }
+
     #[test]
     fn a_neighbour_with_no_checkout_here_says_so_and_tab_does_nothing() {
         let (_proj, _, _, mut app) = fixture();
@@ -1060,7 +1077,9 @@ mod tests {
             );
         }
         // No farms base at all holds nothing either.
-        app.farms_base = Some(app.farms_base.clone().unwrap().join("missing"));
+        app.farms = crate::tui::follow::MachineFarms::under(
+            std::env::temp_dir().join("yaks-no-such-farms-base"),
+        );
         typ(&mut app, "other:");
         tab_key(&mut app);
         assert!(matches!(app.overlay, Overlay::Edit(_)));

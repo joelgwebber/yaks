@@ -1578,20 +1578,6 @@ pub(crate) fn render_status(app: &App, frame: &mut Frame, area: Rect) {
         );
         return;
     }
-    // Attachment viewer: the destination of the link under the cursor, else
-    // the key hints.
-    if app.attach().is_some() && matches!(app.overlay, Overlay::None) {
-        let text = link_hint(app, area.width as usize).unwrap_or_else(|| {
-            let mv = if app.editor_vim() { "j/k" } else { "↑/↓" };
-            format!("{mv} · Tab:link Enter:follow · o/i back/fwd · p:peek · / find · v sel · E edit · O take out · Esc close · q quit")
-        });
-        let text = with_match_chip(app, text);
-        frame.render_widget(
-            Paragraph::new(Span::styled(text, Style::new().fg(Color::DarkGray))),
-            area,
-        );
-        return;
-    }
     // Image viewer hint.
     if app.image().is_some() && matches!(app.overlay, Overlay::None) {
         let v = app.image().expect("checked above");

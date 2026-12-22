@@ -1993,9 +1993,13 @@ impl App {
                 }
                 None => self.notification = Some(format!("no definition for [{n}]")),
             },
-            // Closes the viewer (the yak replaces it) and opens the yak.
-            detail::Target::Task(id) => self.goto_task(&id),
-            detail::Target::Note { id, anchor } => self.goto_note(&id, &anchor),
+            // Closes the viewer (the yak replaces it) and opens the yak: of
+            // this farm; a neighbour's own are its yaks, opened as its
+            // documents (the one opener below).
+            detail::Target::Task(id) if v.foreign.is_none() => self.goto_task(&id),
+            detail::Target::Note { id, anchor } if v.foreign.is_none() => {
+                self.goto_note(&id, &anchor)
+            }
             detail::Target::Local(a) => self.follow_local_anchor(lines, vp, &a),
             // Everything else names a place: the one opener (yaks-84fe).
             t => self.open_target(&t),

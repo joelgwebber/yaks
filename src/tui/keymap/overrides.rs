@@ -116,7 +116,7 @@ mod tests {
         let all = text(&help_content(&km));
         assert!(all.contains("  Ctrl-L          Next view"), "{all}");
         assert!(!all.contains("Tab / ] / }"));
-        let hint = hint_for(&km, Ctx::List, Some(Yak), false);
+        let hint = hint_for(&km, Ctx::List, Some(Yak), false, false);
         assert!(hint.starts_with("Ctrl-L:view  j/k:move"), "{hint}");
         assert!(hint.contains("Ctrl-F:filter  /:search"), "{hint}");
         let popup: Vec<_> = km

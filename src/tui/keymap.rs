@@ -76,6 +76,12 @@ type Section = toque::keys::Section<Cmd>;
 /// (`f:filter  /:search`, or `f:filter  Esc:clear`).
 const FILTER_HINT: Hint = Hint::Custom("filter");
 
+/// The viewer's `E:edit` and the `O:take out` of the viewer, the directory
+/// and the commit view: left out of the hint on another farm's document,
+/// where they refuse ("another farm's, read-only here"; [`hint_for`]).
+const WRITES_HINT: Hint = Hint::Custom("edit");
+const TAKE_OUT_HINT: Hint = Hint::Custom("take out");
+
 /// What the `?` popup says about the keys it had no room for.
 pub(crate) const POPUP_MORE: &str = "the full reference has them all";
 
@@ -568,11 +574,10 @@ static BINDINGS: &[Binding] = &[
     bind(Detail, &[c('q'), ctrl('c')], AppQuit, "Quit", hint("q:quit")),
 
     // -- the text viewer -------------------------------------------------------
-    bind(Viewer, &[k(Esc)], PanePeel, "Peel back: selection, then the search, then close", NoHint),
-    bind(Viewer, &[c('q'), ctrl('c')], AppQuit, "Quit", NoHint),
+    bind(Viewer, &[k(Esc)], PanePeel, "Peel back: selection, then the search, then close", hint("Esc:close")),
     bind(Viewer, &[c('h'), k(Left)], PaneScrollLeft, "Scroll the code block / table under the cursor left", NoHint),
     bind(Viewer, &[c('l'), k(Right)], PaneScrollRight, "Scroll the code block / table under the cursor right", NoHint),
-    bind(Viewer, &[c('j'), k(Down)], MoveDown, "Move the line cursor down", NoHint),
+    bind(Viewer, &[c('j'), k(Down)], MoveDown, "Move the line cursor down", hint_family("j/k:move", "↑/↓:move")),
     bind(Viewer, &[c('k'), k(Up)], MoveUp, "Move the line cursor up", NoHint),
     bind(Viewer, &[c('d'), ctrl('d')], MoveHalfDown, "Half-page down", NoHint),
     bind(Viewer, &[c('u'), ctrl('u')], MoveHalfUp, "Half-page up", NoHint),
@@ -580,16 +585,16 @@ static BINDINGS: &[Binding] = &[
     bind(Viewer, &[k(PageUp)], MovePageUp, "Full-page up", NoHint),
     bind(Viewer, &[c('g'), k(Home)], MoveTop, "Top", NoHint),
     bind(Viewer, &[c('G'), k(End)], MoveBottom, "Bottom", NoHint),
-    bind(Viewer, &[k(Tab), c(']')], LinkNext, "Next link (each link on a row is a stop)", NoHint),
+    bind(Viewer, &[k(Tab), c(']')], LinkNext, "Next link (each link on a row is a stop)", hint("Tab:link")),
     bind(Viewer, &[k(BackTab), c('[')], LinkPrev, "Previous link", NoHint),
-    bind(Viewer, &[k(Enter)], PaneEnter, "Yank the selection, else follow the link (o / i come back)", NoHint),
+    bind(Viewer, &[k(Enter)], PaneEnter, "Yank the selection, else follow the link (o / i come back)", hint("Enter:follow")),
     bind(Viewer, &[c('o')], NavBack, "History back: over a footnote or dok jump, then to where the dok was opened from", NoHint),
-    bind(Viewer, &[c('i')], NavForward, "History forward", NoHint),
-    bind(Viewer, &[c('v')], SelectVisual, "Visual select lines", NoHint),
+    bind(Viewer, &[c('i')], NavForward, "History forward", hint("i/o:fwd/back")),
+    bind(Viewer, &[c('v')], SelectVisual, "Visual select lines", hint("v:select")),
     bind(Viewer, &[shift(Down)], SelectExtendDown, "Extend the selection down", NoHint),
     bind(Viewer, &[shift(Up)], SelectExtendUp, "Extend the selection up", NoHint),
     bind(Viewer, &[c('y')], SelectYank, "Copy the selection (a .md file: its source), else the file's path", NoHint),
-    bind(Viewer, &[c('/'), ctrl('f')], FindOpen, "Find in the file (the same search as the yak detail)", NoHint),
+    bind(Viewer, &[c('/'), ctrl('f')], FindOpen, "Find in the file (the same search as the yak detail)", hint("/:find")),
     bind(Viewer, &[c('n'), k(F(3))], FindNext, "Next match after the cursor (wraps)", NoHint),
     bind(Viewer, &[c('N'), shift(F(3))], FindPrev, "Previous match before the cursor (wraps)", NoHint),
     bind(Viewer, &[c('J')], ItemNext, "Next dok of the Doks list (opened in place)", NoHint),
@@ -597,16 +602,17 @@ static BINDINGS: &[Binding] = &[
     bind(Viewer, &[c('}')], ViewNext, VIEW_PANE_NEXT, NoHint),
     bind(Viewer, &[c('{')], ViewPrev, VIEW_PANE_PREV, NoHint),
     bind(Viewer, &[c('w')], DocWiden, "A range link's view: the whole file, and back to the range", NoHint),
-    bind(Viewer, &[c('p')], PeekToggle, "Show / hide the peek pane under the dok (the same flag as the yak pane's)", NoHint),
+    bind(Viewer, &[c('p')], PeekToggle, "Show / hide the peek pane under the dok (the same flag as the yak pane's)", hint("p:peek")),
     bind(Viewer, &[c('B')], Backrefs, BACKREFS_DOC, NoHint),
     bind(Viewer, &[c('*')], YakStar, "Pin / unpin the file (Pinned view)", NoHint),
-    bind(Viewer, &[c('E')], DocEdit, "Edit the file in place (Ctrl-S saves; a past version or a source is read-only)", NoHint),
+    bind(Viewer, &[c('E')], DocEdit, "Edit the file in place (Ctrl-S saves; a past version or a source is read-only)", WRITES_HINT),
     bind(Viewer, &[c('M')], YakComment, "Add a note to the dok (one with a note log: a dok, a release dok), as on a yak", NoHint),
-    bind(Viewer, &[c('O')], TakeOut, TAKE_OUT_FILE, NoHint),
+    bind(Viewer, &[c('O')], TakeOut, TAKE_OUT_FILE, TAKE_OUT_HINT),
     bind(Viewer, &[c('#')], NavGoto, "Go to any yak, dok, file, directory or shed (closes the dok)", NoHint),
     bind(Viewer, &[c('W')], FarmCommit, "Commit the farm (yaks commit)", NoHint),
     bind(Viewer, &[c('U')], FarmSync, "Sync the farm: commit, pull, push (yaks sync)", NoHint),
     bind(Viewer, &[c('?'), k(F(1))], AppHelp, HELP_LINE, NoHint),
+    bind(Viewer, &[c('q'), ctrl('c')], AppQuit, "Quit", hint("q:quit")),
 
     // -- the image viewer ------------------------------------------------------
     bind(Image, &[k(Esc)], PaneClose, "Close", NoHint),
@@ -647,7 +653,7 @@ static BINDINGS: &[Binding] = &[
     bind(Dir, &[c('h'), k(Left)], TreeLeft, "Fold the directory, else go to the directory that holds the row", NoHint),
     bind(Dir, &[c('y')], RowCopy, "Copy the row's farm path", hint("y:copy path")),
     bind(Dir, &[c('*')], YakStar, "Pin / unpin the directory (Pinned view)", NoHint),
-    bind(Dir, &[c('O')], TakeOut, TAKE_OUT_FILE, hint("O:take out")),
+    bind(Dir, &[c('O')], TakeOut, TAKE_OUT_FILE, TAKE_OUT_HINT),
     bind(Dir, &[c('o')], NavBack, "History back", NoHint),
     bind(Dir, &[c('i')], NavForward, "History forward", hint("i/o:fwd/back")),
     bind(Dir, &[c('#')], NavGoto, "Go to any yak, dok, file, directory or shed (closes the view)", NoHint),
@@ -674,7 +680,7 @@ static BINDINGS: &[Binding] = &[
     bind(Commit, &[c('h'), k(Left)], TreeLeft, "Fold the diff, the cursor back on its file", NoHint),
     bind(Commit, &[c('y')], RowCopy, "Copy the commit hash", hint("y:copy hash")),
     bind(Commit, &[c('*')], YakStar, "Pin / unpin the commit (Pinned view)", NoHint),
-    bind(Commit, &[c('O')], TakeOut, TAKE_OUT_COMMIT, hint("O:take out")),
+    bind(Commit, &[c('O')], TakeOut, TAKE_OUT_COMMIT, TAKE_OUT_HINT),
     bind(Commit, &[c('o')], NavBack, "History back", NoHint),
     bind(Commit, &[c('i')], NavForward, "History forward", hint("i/o:fwd/back")),
     bind(Commit, &[c('#')], NavGoto, "Go to any yak, dok, file, directory or shed (closes the view)", NoHint),
@@ -758,14 +764,23 @@ const TAKE_OUT_ROW: &str = "Take out the row's file (the yak's file): a menu to 
 const HELP_LINE: &str = "Keys of this context in a popup; ? again opens this full reference";
 
 /// The bottom bar's hints for `ctx` on a row of `kind`; `filter_active` is
-/// whether a filter or query is set, which changes the drawer's label.
+/// whether a filter or query is set, which changes the drawer's label, and
+/// `foreign` whether the open document is another farm's, which leaves out the
+/// keys that refuse on it ([`WRITES_HINT`], [`TAKE_OUT_HINT`]).
 pub(crate) fn hint_for(
     km: &Keymap,
     ctx: Ctx,
     kind: Option<RowKind>,
     filter_active: bool,
+    foreign: bool,
 ) -> String {
-    km.hint_for(ctx, kind, |_filter, km| {
+    km.hint_for(ctx, kind, |tag, km| {
+        match tag {
+            "edit" | "take out" if foreign => return None,
+            "edit" => return Some(format!("{}:edit", km.first_label(ctx, DocEdit))),
+            "take out" => return Some(format!("{}:take out", km.first_label(ctx, TakeOut))),
+            _ => {}
+        }
         let (find, clear) = match ctx {
             Ctx::List => (SearchOpen, ViewRevert),
             _ => (FindOpen, PanePeel),
@@ -799,6 +814,7 @@ pub(crate) fn help_hint(app: &App) -> String {
         app.surface_ctx(),
         app.surface_kind(),
         filter_active,
+        app.doc.as_ref().is_some_and(|d| d.view.foreign().is_some()),
     )
 }
 
@@ -1178,7 +1194,7 @@ mod tests {
     }
 
     fn hint_for(ctx: Ctx, kind: Option<RowKind>, filter_active: bool) -> String {
-        super::hint_for(&Keymap::default(), ctx, kind, filter_active)
+        super::hint_for(&Keymap::default(), ctx, kind, filter_active, false)
     }
 
     fn text(lines: &[Line<'_>]) -> String {
@@ -1278,7 +1294,11 @@ mod tests {
                 Some(RowKind::Shed),
                 "Esc:list  y:copy name  i/o:fwd/back  q:quit",
             ),
-            (Ctx::Viewer, None, ""),
+            (
+                Ctx::Viewer,
+                None,
+                "Esc:close  j/k:move  Tab:link  Enter:follow  i/o:fwd/back  v:select  /:find  p:peek  E:edit  O:take out  q:quit",
+            ),
             (Ctx::Image, None, ""),
         ];
         for (ctx, kind, want) in cases {
@@ -1784,13 +1804,13 @@ mod tests {
 
     #[test]
     fn the_standard_hint_names_the_arrows() {
-        let hint = super::hint_for(&standard(), Ctx::List, Some(Yak), false);
+        let hint = super::hint_for(&standard(), Ctx::List, Some(Yak), false, false);
         assert!(
             hint.starts_with("Tab:view  \u{2191}/\u{2193}:move  Enter:detail"),
             "{hint}"
         );
         assert!(!hint.contains("j/k"), "{hint}");
-        let detail = super::hint_for(&standard(), Ctx::Detail, Some(Yak), false);
+        let detail = super::hint_for(&standard(), Ctx::Detail, Some(Yak), false, false);
         assert!(
             detail.starts_with("Esc:list  \u{2191}/\u{2193}:move"),
             "{detail}"

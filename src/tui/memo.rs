@@ -185,16 +185,23 @@ impl App {
             minute: self.clock.minute(),
         };
         let build = || {
-            let known: HashSet<&str> = self.all.iter().map(|t| t.id.as_str()).collect();
-            let space = super::follow::LazySpace::new(self);
+            // A neighbour's document is laid out in its farm: its links name
+            // its yaks, files and checkout, and its pictures are its own.
+            let home = v.foreign.as_ref().and_then(|f| self.neighbor_home(f).ok());
+            let theirs = home.as_ref().map(|h| self.farms.yak_ids(&h.farm));
+            let known: HashSet<&str> = match &theirs {
+                Some(ids) => ids.iter().map(String::as_str).collect(),
+                None => self.all.iter().map(|t| t.id.as_str()).collect(),
+            };
+            let space = super::follow::LazySpace::in_home(self, home.as_ref());
             let resolve = |l| space.resolve(l);
-            v.rows(
-                width,
-                &known,
-                self.image_env(&resolve).as_ref(),
-                &self.clock,
-                self.farm.as_ref(),
-            )
+            let env = self.image_env(&resolve).map(|e| match &home {
+                Some(h) => detail::ImageEnv { root: &h.farm, ..e },
+                None => e,
+            });
+            // Its link-typed fields would be titled from this farm's doks.
+            let farm = self.farm.as_ref().filter(|_| home.is_none());
+            v.rows(width, &known, env.as_ref(), &self.clock, farm)
         };
         if let Some(c) = &*v.rows_cache.borrow() {
             if c.key == key {

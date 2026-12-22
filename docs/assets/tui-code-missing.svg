@@ -37,6 +37,6 @@ text{white-space:pre}
 <text xml:space="preserve" y="347.5"><tspan x="10.0" class="s2">│</tspan></text>
 <text xml:space="preserve" y="365.5"><tspan x="10.0" class="s2">│</tspan></text>
 <text xml:space="preserve" y="383.5"><tspan x="10.0" class="s2">│</tspan></text>
-<text xml:space="preserve" y="401.5"><tspan x="10.0" class="s4">j/k · Tab:link Enter:follow · o/i back/fwd · p:peek · / find · v sel · E edit · O take out · Esc clo</tspan></text>
+<text xml:space="preserve" y="401.5"><tspan x="10.0" class="s4">Esc:close  j/k:move  Tab:link  Enter:follow  i/o:fwd/back  v:select  /:find  p:peek  E:edit  O:take</tspan></text>
 </g>
 </svg>

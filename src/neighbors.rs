@@ -324,6 +324,65 @@ impl Foreign {
     }
 }
 
+impl Foreign {
+    /// What `link`, written in a document of this repository, names there:
+    /// the inverse of [`Foreign::local_link`], for a link inside a
+    /// neighbour's dok or yak (`/doks/x.md`, a yak id of its own,
+    /// `code:src/a.rs`, `commit:<sha>`, `<id>/<file>`), which means what it
+    /// means in that farm. `None` for what is not a path of a repository: a
+    /// URL, an in-page anchor, a link the grammar refuses, one into a third
+    /// farm.
+    pub fn of_local(&self, link: &Link) -> Option<Foreign> {
+        let at = |rev: &Option<String>, default: &str| match rev {
+            Some(r) => At::Commit(r.clone()),
+            None => At::Branch(default.to_string()),
+        };
+        let farm_at = |rev: &Option<String>| at(rev, crate::farmconfig::DEFAULT_NEIGHBOR_BRANCH);
+        let path = |at: At, path: &str, anchor: Option<Anchor>| {
+            let dir = path.ends_with('/');
+            Foreign {
+                repo: self.repo.clone(),
+                what: What::Path {
+                    at,
+                    path: path.trim_end_matches('/').to_string(),
+                    dir,
+                    anchor,
+                },
+            }
+        };
+        Some(match link {
+            Link::Yak { id, note } => path(
+                farm_at(&None),
+                &layout::yak_rel(id),
+                match note {
+                    Some(n) => Some(Anchor::Heading(links::slug_note_anchor(n)?)),
+                    None => None,
+                },
+            ),
+            Link::Farm {
+                path: p,
+                rev,
+                anchor,
+            } => path(farm_at(rev), p, anchor.clone()),
+            Link::Attachment { id, name, anchor } => {
+                let dir = layout::yak_rel_dir(id);
+                let p = match name.as_str() {
+                    "" => format!("{dir}/"),
+                    n => format!("{dir}/{n}"),
+                };
+                path(farm_at(&None), &p, anchor.clone())
+            }
+            Link::Code {
+                path: p,
+                rev,
+                anchor,
+            } => path(at(rev, CODE_REF), p, anchor.clone()),
+            Link::Commit { sha } => self.commit(sha),
+            Link::Url(_) | Link::Local(_) | Link::Upward(_) | Link::Foreign(_) => return None,
+        })
+    }
+}
+
 impl Home {
     /// Whether what `f` names is in this copy: `None` when it cannot be told
     /// from here (a commit, which a checkout may simply not have fetched; a
@@ -923,6 +982,41 @@ mod tests {
         assert!(!foreign(&format!("{n}/blob/yaks/doks/x.md")).needs_code());
         assert!(foreign(&format!("{n}/blob/HEAD/src/a.rs")).needs_code());
         assert!(foreign(&format!("{n}/commit/5b68be59")).needs_code());
+    }
+
+    #[test]
+    fn a_link_written_in_the_neighbours_own_vocabulary_names_a_path_of_its_repository() {
+        let f = foreign("https://github.com/o/nb/blob/yaks/doks/x.md");
+        let own = [
+            "doks/y.md#setup",
+            "doks/dir/",
+            "nb-30c8",
+            "nb-30c8#2026-11-04t221303z",
+        ];
+        for dest in own {
+            let link = links::parse(dest, links::From::Cli, |s| s.starts_with("nb-"));
+            let g = f.of_local(&link).unwrap_or_else(|| panic!("{dest}"));
+            assert_eq!(g.local_link(), link, "{dest} reads back as written");
+        }
+        let code = links::parse("code:src/a.rs:L3@3f2a9c1", links::From::Cli, |_| false);
+        assert_eq!(f.of_local(&code).unwrap().local_link(), code);
+        let commit = links::parse("commit:5b68be59", links::From::Cli, |_| false);
+        assert_eq!(f.of_local(&commit).unwrap().label(), "nb:commit:5b68be5");
+        // A yak's file in an attachment directory is a path of the farm.
+        let att = Link::Attachment {
+            id: "nb-30c8".into(),
+            name: "run.log".into(),
+            anchor: None,
+        };
+        assert_eq!(f.of_local(&att).unwrap().label(), "nb-30c8/run.log");
+        // What is not a path of the repository is left to the caller.
+        for l in [
+            Link::Url("https://x.org/".into()),
+            Link::Local(Anchor::Heading("a".into())),
+            Link::Upward("../a".into()),
+        ] {
+            assert_eq!(f.of_local(&l), None);
+        }
     }
 
     #[test]

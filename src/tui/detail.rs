@@ -141,6 +141,9 @@ pub struct ImageSlot {
     /// The image file on disk (for a pinned image, where the farm has it
     /// today: its bytes are read at `rev`).
     pub path: PathBuf,
+    /// The root of the farm `path` is in (a neighbour's, for its document),
+    /// which a pinned image's bytes are read from.
+    pub root: PathBuf,
     /// The farm commit the picture is read at, for a pinned image.
     pub rev: Option<String>,
     /// Display columns the picture is indented by: its container's gutter.
@@ -976,6 +979,7 @@ fn image_slot(env: &ImageEnv, img: &mdrender::MdImage, pane_cols: usize) -> Opti
     let (cols, rows) = super::imagesize::cells(img.size, (w, h), env.cell_px, pane, env.max_rows);
     Some(ImageSlot {
         path,
+        root: env.root.to_path_buf(),
         rev,
         x: x.min(u16::MAX as usize) as u16,
         cols,

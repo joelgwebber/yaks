@@ -5675,7 +5675,8 @@ fn enter_on_a_markdown_attachment_opens_the_viewer_rendered() {
     );
     assert!(frame.contains("Some bold text that reflows."), "{frame}");
     assert!(frame.contains("• one"), "{frame}");
-    assert!(frame.contains("O take out"), "{frame}");
+    // The hint bar's keys, from the table (it is wider than 100 columns).
+    assert!(draw(&app, 130, 24).contains("O:take out"));
     esc_key(&mut app);
     assert!(app.doc.is_none(), "Esc closes the viewer");
 }
@@ -6686,7 +6687,7 @@ fn e_in_the_viewer_edits_the_attachment_and_saves_it_back() {
         frame.contains("new - one") && !frame.contains("**new**"),
         "{frame}"
     );
-    assert!(frame.contains("E edit"), "{frame}");
+    assert!(frame.contains("E:edit"), "{frame}");
 }
 
 /// A markdown attachment with links, a footnote and a repeated word, for the

@@ -32,6 +32,67 @@ use crate::links::{self, Anchor, Link};
 use crate::locate::{Place, Space};
 use crate::neighbors::{Foreign, Home};
 
+/// The listing of this machine's farms: read the first time a link into
+/// another farm is followed or a completion reaches into a neighbour, and kept
+/// for the session (yaks-38ed, yaks-ad4c). Not on any path a frame takes. A
+/// farm cloned while the TUI runs is found by the next session.
+#[derive(Default)]
+pub(crate) struct MachineFarms {
+    /// Where the farms are looked for: `None` is the user's farms base
+    /// ([`crate::farms::Farms::on_machine`]); a test names a scratch one.
+    base: Option<PathBuf>,
+    listing: std::cell::OnceCell<crate::farms::Farms>,
+    /// The yak ids of a neighbour's farm, by its root, read when one of its
+    /// documents is first laid out: what a bare id in that document names.
+    yak_ids: RefCell<HashMap<PathBuf, Rc<HashSet<String>>>>,
+}
+
+impl MachineFarms {
+    /// The listing, read now if it has not been.
+    pub(crate) fn get(&self) -> &crate::farms::Farms {
+        self.listing.get_or_init(|| match &self.base {
+            Some(base) => crate::farms::Farms::under(base),
+            None => crate::farms::Farms::on_machine(),
+        })
+    }
+
+    /// The ids of the yaks of the farm at `root`, read once per session; none
+    /// when the farm cannot be read here.
+    pub(crate) fn yak_ids(&self, root: &Path) -> Rc<HashSet<String>> {
+        if let Some(ids) = self.yak_ids.borrow().get(root) {
+            return ids.clone();
+        }
+        let ids: HashSet<String> = crate::farm::Farm::at(root)
+            .ok()
+            .and_then(|f| f.list(crate::filter::FilterSpec::default(), true).ok())
+            .map(|ts| ts.into_iter().map(|t| t.id).collect())
+            .unwrap_or_default();
+        let ids = Rc::new(ids);
+        self.yak_ids
+            .borrow_mut()
+            .insert(root.to_path_buf(), ids.clone());
+        ids
+    }
+
+    /// A test's machine: the farms under `base`.
+    #[cfg(test)]
+    pub(crate) fn under(base: PathBuf) -> MachineFarms {
+        MachineFarms {
+            base: Some(base),
+            ..Default::default()
+        }
+    }
+
+    /// A test's machine: exactly these farms.
+    #[cfg(test)]
+    pub(crate) fn listing(farms: crate::farms::Farms) -> MachineFarms {
+        MachineFarms {
+            listing: std::cell::OnceCell::from(farms),
+            ..Default::default()
+        }
+    }
+}
+
 /// The anchor (`#L12`, `#heading`) a place's link names, if it has one.
 fn place_anchor(place: &Place) -> Option<&Anchor> {
     match place {
@@ -136,19 +197,32 @@ fn resolve_in(space: Option<&Space>, link: Link) -> Place {
 /// document has no image to draw.
 pub(crate) struct LazySpace<'a> {
     app: &'a App,
+    /// The neighbour a document of another farm is read from; `None` for
+    /// this farm's own.
+    home: Option<&'a Home>,
     space: std::cell::OnceCell<Option<Space>>,
 }
 
 impl<'a> LazySpace<'a> {
     pub(crate) fn new(app: &'a App) -> Self {
+        Self::in_home(app, None)
+    }
+
+    /// The links of a document in `home` (a neighbour's farm and checkout)
+    /// resolve there; `None` is this farm.
+    pub(crate) fn in_home(app: &'a App, home: Option<&'a Home>) -> Self {
         LazySpace {
             app,
+            home,
             space: std::cell::OnceCell::new(),
         }
     }
 
     pub(crate) fn resolve(&self, link: Link) -> Place {
-        let space = self.space.get_or_init(|| self.app.space());
+        let space = self.space.get_or_init(|| match self.home {
+            Some(h) => Some(Space::new(&h.farm, h.code.clone())),
+            None => self.app.space(),
+        });
         resolve_in(space.as_ref(), link)
     }
 }
@@ -374,25 +448,32 @@ impl App {
     }
 
     /// What pane link `t` names; `None` for one that moves within the pane or
-    /// the list instead (a yak, a note, a footnote, an in-page anchor).
+    /// the list instead (a footnote, an in-page anchor, and in this farm's
+    /// own documents a yak or a note).
+    ///
+    /// A link inside another farm's document is written for that farm
+    /// (`/doks/x.md`, a yak id of its own, `code:src/a.rs`): it names a path
+    /// of that repository, a [`Place::Foreign`], whatever this farm holds
+    /// ([`Foreign::of_local`]). A URL and a link into a third farm are read
+    /// as anywhere.
     pub(crate) fn place_of(&self, t: &Target) -> Option<Place> {
-        let link = match t {
-            Target::Url(u) => Link::Url(u.clone()),
-            t => t.as_link()?,
+        let own = self.doc.as_ref().and_then(|d| d.view.foreign());
+        let link = match (t, own) {
+            (Target::Url(u), _) => Link::Url(u.clone()),
+            (Target::Task(id), Some(_)) => Link::Yak {
+                id: id.clone(),
+                note: None,
+            },
+            (Target::Note { id, anchor }, Some(_)) => Link::Yak {
+                id: id.clone(),
+                note: Some(anchor.clone()),
+            },
+            (t, _) => t.as_link()?,
         };
-        // A link inside another farm's document is written for that farm
-        // (`/doks/x.md`, a yak id): this one cannot resolve it. A URL still
-        // can, and so can a link into a third farm.
-        if self
-            .doc
-            .as_ref()
-            .is_some_and(|d| d.view.foreign().is_some())
-            && !matches!(link, Link::Url(_) | Link::Foreign(_))
-        {
-            return Some(Place::Missing(format!(
-                "{}: a link inside another farm's document; open it on the host (the neighbour's links are not followed here yet)",
-                links::label(&link)
-            )));
+        if let Some(f) = own {
+            if let Some(there) = f.of_local(&link) {
+                return Some(Place::Foreign(there));
+            }
         }
         Some(self.resolve(link))
     }
@@ -602,13 +683,10 @@ impl App {
         }
     }
 
-    /// The listing of the farms on this machine, read the first time it is
-    /// needed and kept for the session: not on any path a frame takes, only
-    /// when a link into another farm is followed.
-    fn neighbor_home(&self, f: &Foreign) -> Result<Home, String> {
-        self.neighbor_farms
-            .get_or_init(crate::farms::Farms::on_machine)
-            .home_of(f)
+    /// Where the neighbour `f` is on this machine, by the session's listing
+    /// of farms ([`MachineFarms`]).
+    pub(crate) fn neighbor_home(&self, f: &Foreign) -> Result<Home, String> {
+        self.farms.get().home_of(f)
     }
 
     /// What a link into another farm shows, read from its checkout on this
@@ -837,6 +915,9 @@ impl App {
         target: &Target,
         doc: Option<&AttachView>,
     ) -> Option<(String, Result<String, String>)> {
+        if let Some(f) = doc.and_then(|v| v.foreign.as_ref()) {
+            return self.peek_foreign(f, target);
+        }
         let link = match (target, doc) {
             (Target::Local(a), Some(v)) if v.doc != DocKind::Attachment => Link::Farm {
                 path: v.target.clone(),
@@ -861,6 +942,40 @@ impl App {
             code: code.as_deref(),
         };
         let r = links::peek(&link, &bases, 0)
+            .map(|p| p.text)
+            .map_err(|e| format!("{e:#}"));
+        let mut cache = self.peeks.borrow_mut();
+        if cache.at_gen != self.data_gen {
+            cache.at_gen = self.data_gen;
+            cache.map.clear();
+        }
+        cache.map.insert(label.clone(), r.clone());
+        Some((label, r))
+    }
+
+    /// [`App::peek_target`] for a link in a document of the neighbour `of`:
+    /// what it names in that repository, read from its checkout on this
+    /// machine ([`crate::neighbors::peek`]); the cache is the same, its keys
+    /// are the neighbour's short forms.
+    fn peek_foreign(
+        &self,
+        of: &Foreign,
+        target: &Target,
+    ) -> Option<(String, Result<String, String>)> {
+        let there = match target {
+            Target::Local(a) => of.anchored(Some(a.clone())),
+            t => of.of_local(&t.as_link()?)?,
+        };
+        let label = there.label();
+        {
+            let cache = self.peeks.borrow();
+            if cache.at_gen == self.data_gen {
+                if let Some(r) = cache.map.get(&label) {
+                    return Some((label, r.clone()));
+                }
+            }
+        }
+        let r = crate::neighbors::peek(&there, &self.neighbor_home(&there), 0)
             .map(|p| p.text)
             .map_err(|e| format!("{e:#}"));
         let mut cache = self.peeks.borrow_mut();
@@ -1004,7 +1119,7 @@ mod tests {
                 Target::Task(id) => id.clone(),
                 t => super::super::linenav::link_dest(t.clone()).unwrap_or_default(),
             };
-            if label == want {
+            if label.contains(want) {
                 return;
             }
         }
@@ -1350,13 +1465,18 @@ mod tests {
              - [far]({NB}-far/blob/HEAD/src/a.rs)\n"
         );
         let (proj, farm) = temp_farm(&[t]);
-        let (nb_proj, nb_farm) = temp_farm(&[task(
+        let mut over_there = task(
             "nb-0007",
             "Over there",
             crate::model::Status::Hairy,
             2,
             None,
-        )]);
+        );
+        // Links written for that farm: a yak of its own, a dok, its code.
+        over_there.body = "- [next](nb-0008)\n- [its dok](/doks/topics/vector-search.md#indexes)\n- [its code](code:src/a.rs#L2-L3)\n".into();
+        let next = task("nb-0008", "Next door", crate::model::Status::Hairy, 2, None);
+        let (nb_proj, nb_farm) = temp_farm(&[over_there, next]);
+        crate::tui::doks_tab::fixture::write(nb_farm.root());
         std::fs::create_dir_all(nb_proj.join("src")).unwrap();
         std::fs::write(
             nb_proj.join("src/a.rs"),
@@ -1372,7 +1492,7 @@ mod tests {
             herds: vec!["nb".into()],
         };
         let farms = crate::farms::Farms::from_infos(vec![info(nb_farm.root(), &nb_proj, NB)]);
-        assert!(app.neighbor_farms.set(farms).is_ok());
+        app.farms = MachineFarms::listing(farms);
         app.detail_page = 21;
         enter_key(&mut app);
         draw(&app, 120, 24);
@@ -1431,6 +1551,100 @@ mod tests {
         press(&mut app, "i");
         assert_eq!(viewer(&app).narrowed(), Some((2, 3)));
         assert!(os_opened().is_empty(), "nothing went to the browser");
+        let _ = std::fs::remove_dir_all(proj);
+        let _ = std::fs::remove_dir_all(nb);
+    }
+
+    #[test]
+    fn a_link_inside_a_neighbours_document_is_followed_in_that_neighbour() {
+        let (proj, nb, mut app) = on_yak_with_neighbour_links();
+        crate::tui::handlers::OS_OPENED.with(|o| o.borrow_mut().clear());
+        tab_key(&mut app);
+        enter_key(&mut app);
+        let name = |app: &App| app.doc_name(&app.doc.as_ref().unwrap().view);
+        assert_eq!(name(&app), "nb-0007");
+        // The yak id of its own is its yak, not a farm file of ours.
+        tab_to(&mut app, "nb-0008");
+        enter_key(&mut app);
+        assert_eq!(name(&app), "nb-0008");
+        assert!(draw(&app, 150, 34).contains("Next door"));
+        assert!(viewer(&app).foreign.is_some());
+        press(&mut app, "o");
+        assert_eq!(name(&app), "nb-0007");
+        // Its dok: peeked from the neighbour's checkout, then opened there.
+        tab_to(&mut app, "vector-search.md#indexes");
+        let frame = draw(&app, 150, 34);
+        assert!(
+            frame.contains("── peek: neighbour:/doks/topics/vector-search.md#indexes"),
+            "{frame}"
+        );
+        assert!(frame.contains("HNSW: fast queries"), "{frame}");
+        enter_key(&mut app);
+        assert_eq!(name(&app), "neighbour:/doks/topics/vector-search.md");
+        assert!(viewer(&app).foreign.is_some());
+        // A link inside that dok, relative to it, stays in the neighbour.
+        tab_to(&mut app, "full-text-search.md");
+        enter_key(&mut app);
+        assert_eq!(name(&app), "neighbour:/doks/topics/full-text-search.md");
+        assert!(draw(&app, 150, 34).contains("tsvector"));
+        // Its code, at the range it names.
+        press(&mut app, "o");
+        press(&mut app, "o");
+        tab_to(&mut app, "src/a.rs");
+        enter_key(&mut app);
+        assert_eq!(name(&app), "neighbour:code:src/a.rs");
+        assert_eq!(viewer(&app).narrowed(), Some((2, 3)));
+        assert!(os_opened().is_empty(), "nothing went to the browser");
+        let _ = std::fs::remove_dir_all(proj);
+        let _ = std::fs::remove_dir_all(nb);
+    }
+
+    #[test]
+    fn a_picture_in_a_neighbours_dok_is_the_neighbours_file() {
+        let (proj, nb, mut app) = on_yak_with_neighbour_links();
+        let docs = nb.join(".yaks/doks");
+        std::fs::create_dir_all(&docs).unwrap();
+        image::RgbImage::new(16, 16)
+            .save(docs.join("pic.png"))
+            .unwrap();
+        std::fs::write(
+            docs.join("pic.md"),
+            "---\ntitle: Pic\n---\n\n![p](pic.png)\n",
+        )
+        .unwrap();
+        let f = Foreign::from_url(&format!("{NB}/blob/yaks/doks/pic.md"), &[]).unwrap();
+        app.open_place(&Place::Foreign(f));
+        assert!(viewer(&app).foreign.is_some());
+        draw(&app, 120, 34);
+        let (rows, _) = app.attachment_rows().unwrap();
+        let slot = rows.iter().find_map(|r| r.image.as_ref());
+        let slot = slot.unwrap_or_else(|| panic!("no picture laid out:\n{}", draw(&app, 120, 34)));
+        assert_eq!(slot.root, nb.join(".yaks"));
+        assert_eq!(slot.path, nb.join(".yaks/doks/pic.png"));
+        let _ = std::fs::remove_dir_all(proj);
+        let _ = std::fs::remove_dir_all(nb);
+    }
+
+    #[test]
+    fn the_hint_on_a_neighbours_document_offers_no_key_that_refuses() {
+        let (proj, nb, mut app) = on_yak_with_neighbour_links();
+        let hint = |app: &App| crate::tui::keymap::help_hint(app);
+        tab_key(&mut app);
+        enter_key(&mut app);
+        let theirs = hint(&app);
+        assert!(theirs.contains("Tab:link"), "{theirs}");
+        assert!(
+            !theirs.contains("E:edit") && !theirs.contains("O:take out"),
+            "{theirs}"
+        );
+        // The same hint on one of this farm's own documents has them.
+        crate::tui::doks_tab::fixture::write(app.farm.as_ref().unwrap().root());
+        app.open_farm_doc("doks/topics/vector-search.md", None, None);
+        let own = hint(&app);
+        assert!(
+            own.contains("E:edit") && own.contains("O:take out"),
+            "{own}"
+        );
         let _ = std::fs::remove_dir_all(proj);
         let _ = std::fs::remove_dir_all(nb);
     }

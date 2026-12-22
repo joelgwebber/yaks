@@ -405,12 +405,6 @@ pub struct App {
     /// The farm's neighbours (`neighbors:` in `config.yaml`), whose herds and
     /// `<name>:` forms Tab completes (yaks-ad4c).
     neighbors: crate::neighbors::Neighbors,
-    /// Where this machine's farms are looked for when a completion needs a
-    /// neighbour's checkout: `None` is the farms base ([`Farms::on_machine`]);
-    /// a test names a scratch directory instead of the user's.
-    ///
-    /// [`Farms::on_machine`]: crate::farms::Farms::on_machine
-    farms_base: Option<PathBuf>,
     /// Timestamp of the last `Esc` in an editor overlay, for detecting a rapid
     /// double-`Esc` (a Ctrl-C-equivalent cancel gesture). See [`App::register_double_esc`].
     last_esc: Option<std::time::Instant>,
@@ -436,9 +430,9 @@ pub struct App {
     index: IndexTab,
     /// Peeks read for the preview pane, by link (see [`follow::PeekCache`]).
     peeks: RefCell<follow::PeekCache>,
-    /// The farms on this machine, read the first time a link into another
-    /// farm is followed and kept for the session (yaks-38ed).
-    pub(crate) neighbor_farms: std::cell::OnceCell<crate::farms::Farms>,
+    /// The farms on this machine: the one listing following a neighbour's
+    /// link and completing into a neighbour read their checkouts from.
+    pub(crate) farms: follow::MachineFarms,
     /// Whether the viewer shows its peek pane (`p` toggles).
     peek_shown: bool,
     /// The farm's uncommitted count and sync standing, for the tab-row chip
@@ -512,7 +506,6 @@ impl App {
             ref_prefix: "yak".to_string(),
             config_herds: Vec::new(),
             neighbors: Default::default(),
-            farms_base: None,
             last_esc: None,
             dirty_cancel: None,
             cmdline: None,
@@ -522,7 +515,7 @@ impl App {
             doks: DoksTab::default(),
             index: IndexTab::default(),
             peeks: RefCell::default(),
-            neighbor_farms: std::cell::OnceCell::new(),
+            farms: follow::MachineFarms::default(),
             peek_shown: true,
             farm_sync: None,
             farm_sync_stale: false,

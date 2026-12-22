@@ -227,9 +227,8 @@ fn build_inline(app: &App, slot: &detail::ImageSlot) -> Option<SlicedProtocol> {
     let img = match &slot.rev {
         None => decode_attachment(path, name)?,
         Some(rev) => {
-            let root = app.farm.as_ref()?.root();
-            let rel = path.strip_prefix(root).ok()?.to_str()?;
-            let bytes = crate::links::read_bytes_at(root, rel, Some(rev)).ok()?;
+            let rel = path.strip_prefix(&slot.root).ok()?.to_str()?;
+            let bytes = crate::links::read_bytes_at(&slot.root, rel, Some(rev)).ok()?;
             if bytes.len() as u64 > IMAGE_MAX_BYTES {
                 return None;
             }

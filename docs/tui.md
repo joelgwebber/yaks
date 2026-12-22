@@ -858,7 +858,8 @@ keys:
 - `?` and the bottom hint show the effective keys. The editors' own keys (vim
   and emacs modes), the pickers and the other modal prompts are not commands
   and cannot be rebound (`F1` in an editor lists them for the active family);
-  the viewers' bottom hint lines are fixed text.
+  the image viewer's bottom hint line is fixed text (the text, directory and
+  commit views' come from the table, so they follow the overrides).
 - The file is read once, when the TUI starts, by a small reader of the YAML
   subset above (only whole-line `#` comments).
 
@@ -996,12 +997,18 @@ It opens from:
   its host URL or `potemkin-30c8`, `potemkin:code:src/a.rs`, `potemkin:commit:5b68be5`
   written as links): when that repository is checked out on this machine (found
   by its `origin` URL among the machine's farms, listed the first time such a
-  link is followed), `Enter` opens its yak, dok, code file at the lines named,
+  link is followed or a completion reaches into a neighbour, and kept for the
+  session), `Enter` opens its yak, dok, code file at the lines named,
   directory or commit in the pane, in the same viewers as this farm's own,
   headed by the short form. It is read-only (`E`, `M` and the `O` take-out menu
-  say so), `o` comes back, a directory's rows and a commit's files open in that
-  repository, and a link written for that farm inside its document (`/doks/x.md`)
-  is not followed. A repository that is not checked out here, or a file or yak
+  say so, and the bottom hint does not offer them there), `o` comes back, a
+  directory's rows and a commit's files open in that repository. A link
+  written for that farm inside its document (`/doks/x.md`, a dok-relative
+  path, one of its own yak ids, `code:src/a.rs`, `commit:<sha>`) means what it
+  means there: it opens in that neighbour, never as a file of this farm, and
+  the peek pane under the page and the page's pictures read from the
+  neighbour's checkout too. A link to a URL or into a third farm is followed
+  as anywhere. A repository that is not checked out here, or a file or yak
   its copy lacks, goes to the system opener and the status line says why. Any
   other repository's URL goes to the system opener;
 - **a note's `commit:` and `source:` fields**: the header of a note that carries
@@ -1204,10 +1211,11 @@ row also close it (the click selects the row). `q` quits, as everywhere, and
     is just text.
 
   Everything of a neighbour is read from its checkout on this machine, found
-  by its repository URL among the farms here (`yaks farms`) and read once when
-  the picker opens. With no checkout (or, for `code:` and `commit:`, a farm
-  without a code checkout) `Tab` says so on the status line and the editor
-  stays as it was.
+  by its repository URL among the farms here (`yaks farms`), listed once per
+  session (the same listing following a neighbour's link uses: a farm cloned
+  after the TUI started is found by the next session). With no checkout (or,
+  for `code:` and `commit:`, a farm without a code checkout) `Tab` says so on
+  the status line and the editor stays as it was.
 
   `Enter` replaces the typed token (the prefix and what followed) with a
   markdown link to the pick, as the forms above show; a yak is
