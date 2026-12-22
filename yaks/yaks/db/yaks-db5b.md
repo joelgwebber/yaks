@@ -108,3 +108,9 @@ Evidence: frames from a scratch sightkick farm (`neighbors: sightmap`; the real 
 The sightmap farm has no doks, so the `/doks/x.md` form is covered by the unit test (`a_link_inside_a_neighbours_document_is_followed_in_that_neighbour`), with a dok-relative link, a code range, a yak id and a picture test (`a_picture_in_a_neighbours_dok_is_the_neighbours_file`).
 
 Gate running: `cargo test -p yaks`.
+
+#### 2026-12-22T03:35:39Z
+
+*nbclean-1 · kind: verify · result: pass*
+
+verify: `cargo test -p yaks` -> PASS (exit 0)
