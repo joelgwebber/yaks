@@ -173,3 +173,9 @@ moved: shaving -> shorn
 *follow-1 · kind: change*
 
 Following a neighbour farm's link reads it locally when its repository is checked out here: yaks peek and the TUI pane open its yak, dok, code and commit read-only, doctor checks the link, else the browser with the reason
+
+#### 2026-12-22T02:03:52Z
+
+*herd-links · kind: landed · commit: 51eba5c07ae1d415f72949b5fdc1fa433d8b8580 · source: b762cdb7bd843abce1c3d01cdf75f884b1e761e4 · branch: main*
+
+landed: [51eba5c0](https://github.com/joelgwebber/yaks/commit/51eba5c07ae1d415f72949b5fdc1fa433d8b8580) yaks-38ed: follow a neighbour farm's link locally (peek, TUI pane, doctor) when its repo is checked out here
