@@ -76,3 +76,15 @@ Running the full `cargo test -p yaks` gate now, then `yaks verify yaks-01ba` (it
 *xinbox-1 · kind: verify · result: pass*
 
 verify: `cargo test -p yaks` -> PASS (exit 0)
+
+#### 2026-12-22T03:26:12Z
+
+*xinbox-1*
+
+Evidence summary:
+
+- `yaks verify yaks-01ba` recorded PASS (`cargo test -p yaks`, all suites ok); the separate gate run `cargo test -p yaks > target/gate.log` also ended `EXIT 0` (62 suites ok).
+- `cargo fmt --check` clean; `cargo clippy --bin yaks --locked -- -A clippy::all -D clippy::disallowed_methods` clean.
+- Real machine: `./target/release/yaks inbox --all-farms` listed 9 farms (canon, gnusto, hearth, joel, potemkin, schism, somation, surveyor, toque, yaks) in about 1.2s, each under a `<name> (<checkout>)` heading.
+- Scratch tests: `--farm` (two farms, from outside any farm, `--for`/`--herd` applied in each), `--all-farms`, JSON keys (`farm`, `farm_path`, `checkout`; absent on a plain `inbox`), a farm on schema 999 (warning, exit 0) and a directory with no farm.
+- Docs-parity grep across `docs/`, `README.md`, `.agents/skills/`, `src/` for `all-farms|inbox --farm`: `docs/cli.md` (inbox section, JSON table), `README.md` (inbox row), clap help. Skills unchanged (procedure is the same).
