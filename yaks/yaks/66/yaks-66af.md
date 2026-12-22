@@ -58,3 +58,11 @@ Start: fieldrows-1.
 - date: Tue Dec 22 00:53:23 UTC 2026
 - yak file: `/Users/joel/.local/share/yaks/farms/yaks-539d3edb/yaks/yaks/66/yaks-66af.md`
 - checkout: `/Users/joel/src/yaks/.delta/worktrees/fgt1zm9dzcf9/yaks`
+
+![fieldrows-before](yaks-66af/fieldrows-before.svg)
+
+![fieldrows-after](yaks-66af/fieldrows-after.svg)
+
+![fieldrows-before](yaks-66af/fieldrows-before.png)
+
+![fieldrows-after](yaks-66af/fieldrows-after.png)
