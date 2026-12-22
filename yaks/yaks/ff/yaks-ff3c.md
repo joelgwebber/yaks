@@ -20,3 +20,9 @@ Archaeology primitive from [the Graphicle research](/doks/research/graphicle.md#
 
 - `yaks blame <code link>` lists each commit (sha, date, subject) and the yaks it names, with their status and title; `--json`.
 - A TUI take-out entry on a code link or a viewer selection shows the same.
+
+#### 2026-12-22T20:57:50Z
+
+*delta:ksQQUyp6GeISQcGa4xj_EELWopLOAMgs4pIBxBCA*
+
+Output shape from the Entire research ([doks/research/entire.md](/doks/research/entire.md#the-clis-archaeology-commands-blame-why-investigate)): `entire why file:line` answers in four lines (the line; tag, agent, checkpoint, session, commit; the original prompt; then `Full context: entire checkpoint explain <id>`). The same progressive disclosure fits here: name the yak, its status and decisive note, and end with the command that prints the rest.
