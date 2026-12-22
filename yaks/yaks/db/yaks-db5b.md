@@ -142,3 +142,9 @@ moved: shaving -> shorn
 *nbclean-1 · kind: change*
 
 TUI: neighbour farms share one machine listing; the viewer's hint is generated and omits keys that refuse on a neighbour's document; links inside a neighbour's documents (yak ids, doks, code, attachments) open in that neighbour, with peek and pictures read from it
+
+#### 2026-12-22T17:09:00Z
+
+*herd-links · kind: landed · commit: e5f1b5cd224f32a843af2fcba31cd6153154a340 · source: 680f6e00184a756cf50d3e72a5450705024fc177 · branch: main*
+
+landed: [e5f1b5cd](https://github.com/joelgwebber/yaks/commit/e5f1b5cd224f32a843af2fcba31cd6153154a340) yaks-db5b: one machine farm listing, a viewer hint without refused keys, links inside a neighbour's documents follow into it
