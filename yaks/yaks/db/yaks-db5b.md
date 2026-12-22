@@ -99,7 +99,7 @@ Decision: the hint is generated with `Hint::Custom` tags for the keys that refus
 
 Evidence: frames from a scratch sightkick farm (`neighbors: sightmap`; the real sightmap farm and checkout read only), a sightkick yak linking `sightmap-68cc` and `sightmap-ba02`, headless `--size 120x40`, rasterized and looked at as PNG.
 
-- `e1-hint-on-neighbour-yak.svg`: [sightmap-68cc](/yaks/yaks/68/sightmap-68cc.md) opened from the sightkick note; the bottom hint is `Esc:close  j/k:move  Tab:link  Enter:follow  i/o:fwd/back  v:select  /:find  p:peek  q:quit`, with no `E:edit` and no `O:take out` (text copy: `e2-hint-text-frame.txt`).
+- `e1-hint-on-neighbour-yak.svg`: [sightmap-68cc](https://github.com/sightmap/sightmap/blob/yaks/sightmap/yaks/68/sightmap-68cc.md) opened from the sightkick note; the bottom hint is `Esc:close  j/k:move  Tab:link  Enter:follow  i/o:fwd/back  v:select  /:find  p:peek  q:quit`, with no `E:edit` and no `O:take out` (text copy: `e2-hint-text-frame.txt`).
 - `e2-cursor-on-link-in-neighbour-yak.svg`: the cursor on the `go/cmd/sightmap/extension_extract.go` link written inside that yak; the peek pane reads it from the sightmap checkout (`peek: sightmap:code:go/cmd/...`).
 - `e3-followed-inside-sightmap.svg`: Enter on it opens `sightmap:code:go/cmd/sightmap/extension_extract.go` in sightmap, not a file of the sightkick farm.
 - `e4-yak-id-inside-sightmap.svg`: Enter on `sightmap-1bde`, a yak link written inside sightmap's yak, opens that sightmap yak.
