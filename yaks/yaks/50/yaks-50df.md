@@ -82,3 +82,14 @@ Batch 3 (base `22c4d627`, `claude-sonnet-5-5`):
 | `fieldrows-1` | [yaks-66af](/yaks/yaks/66/yaks-66af.md) | titled links in field rows |
 
 The cross-farm inbox split out of [yaks-9cbd](/yaks/yaks/9c/yaks-9cbd.md) as [yaks-01ba](/yaks/yaks/01/yaks-01ba.md). The F1 prefix-order nit is dropped: the rows follow the detection order, which is deliberate.
+
+#### 2026-12-22T03:00:35Z
+
+*herd-links*
+
+Batches 2 and 3 pushed to local and origin `main` at `1e6e7c9a` (on v0.0.49), after a green full gate on the combined tree, `cargo fmt --check` and the clippy git lint:
+
+- [yaks-6f42](/yaks/yaks/6f/yaks-6f42.md), [yaks-33ef](/yaks/yaks/33/yaks-33ef.md), [yaks-1588](/yaks/yaks/15/yaks-1588.md), [yaks-2e9e](/yaks/yaks/2e/yaks-2e9e.md)
+- [yaks-66af](/yaks/yaks/66/yaks-66af.md), [yaks-9cbd](/yaks/yaks/9c/yaks-9cbd.md), [yaks-38ed](/yaks/yaks/38/yaks-38ed.md), [yaks-ad4c](/yaks/yaks/ad/yaks-ad4c.md)
+
+Joel tested link rewriting, `list --lint`, a sightkick → sightmap neighbour link and local following on his machine. Left in the family: [yaks-db5b](/yaks/yaks/db/yaks-db5b.md) (cleanup from the parallel neighbour work).
