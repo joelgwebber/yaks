@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1028" height="740" viewBox="0 0 1028 740" font-family="ui-monospace,'SF Mono','DejaVu Sans Mono',Menlo,Consolas,monospace" font-size="14">
+<style>
+text{white-space:pre}
+.b0{fill:#c5c8c6}
+.b1{fill:#303030}
+.b2{fill:#3a3a3a}
+.s0{fill:#1d1f21;font-weight:bold}
+.s1{fill-opacity:.6}
+.s2{fill:#8abeb7}
+.s3{fill:#f0c674;font-weight:bold}
+.s4{fill:#8abeb7;font-weight:bold}
+.s5{fill:#969896}
+</style>
+<rect x="0" y="0" width="1028" height="740" rx="8" fill="#1d1f21"/>
+<rect class="b0" x="10.0" y="10.0" width="17.3" height="18.0"/>
+<rect class="b0" x="35.2" y="10.0" width="92.9" height="18.0"/>
+<rect class="b1" x="26.8" y="46.0" width="983.3" height="18.0"/>
+<rect class="b2" x="26.8" y="64.0" width="143.3" height="18.0"/>
+<g fill="#c5c8c6">
+<text xml:space="preserve" y="23.5"><tspan x="10.0" class="s0"> 🦬</tspan><tspan x="35.2" class="s0"> Hairy (1)</tspan><tspan x="136.0" class="s1"> 🪒</tspan><tspan x="161.2" class="s1"> Shaving (0)</tspan><tspan x="278.8" class="s1"> 🐑</tspan><tspan x="304.0" class="s1"> Shorn (0)</tspan><tspan x="404.8" class="s1"> 🧺</tspan><tspan x="430.0" class="s1"> All (2)</tspan><tspan x="514.0" class="s1"> 📌</tspan><tspan x="539.2" class="s1"> Pinned (0)</tspan><tspan x="648.4" class="s1"> 📖</tspan><tspan x="673.6" class="s1"> Doks (1)</tspan><tspan x="766.0" class="s1"> 🛖</tspan><tspan x="791.2" class="s1"> Sheds (0)</tspan><tspan x="900.4" class="s2">/&quot;follows into</tspan></text>
+<text xml:space="preserve" y="41.5"><tspan x="10.0" class="s3">viewing sightmap:code:go/cmd/sightmap/extension_extract.go</tspan></text>
+<text xml:space="preserve" y="59.5"><tspan x="10.0" class="s2">◂</tspan><tspan x="35.2">{ }</tspan><tspan x="68.8" class="s4">sightmap:code:go/cmd/sightmap/extension_extract.go</tspan><tspan x="505.6" class="s5">code</tspan></text>
+<text xml:space="preserve" y="77.5"><tspan x="10.0" class="s2">│</tspan><tspan x="35.2" class="s5">1 │</tspan><tspan x="68.8">package main</tspan></text>
+<text xml:space="preserve" y="95.5"><tspan x="10.0" class="s2">│</tspan><tspan x="35.2" class="s5">2 │</tspan></text>
+<text xml:space="preserve" y="113.5"><tspan x="10.0" class="s2">│</tspan><tspan x="35.2" class="s5">3 │</tspan><tspan x="68.8">import (</tspan></text>
+<text xml:space="preserve" y="131.5"><tspan x="10.0" class="s2">│</tspan><tspan x="35.2" class="s5">4 │</tspan><tspan x="102.4">&quot;encoding/json&quot;</tspan></text>
+<text xml:space="preserve" y="149.5"><tspan x="10.0" class="s2">│</tspan><tspan x="35.2" class="s5">5 │</tspan><tspan x="102.4">&quot;fmt&quot;</tspan></text>
+<text xml:space="preserve" y="167.5"><tspan x="10.0" class="s2">│</tspan><tspan x="35.2" class="s5">6 │</tspan><tspan x="102.4">&quot;io/fs&quot;</tspan></text>
+<text xml:space="preserve" y="185.5"><tspan x="10.0" class="s2">│</tspan><tspan x="35.2" class="s5">7 │</tspan><tspan x="102.4">&quot;os&quot;</tspan></text>
+<text xml:space="preserve" y="203.5"><tspan x="10.0" class="s2">│</tspan><tspan x="35.2" class="s5">8 │</tspan><tspan x="102.4">&quot;path/filepath&quot;</tspan></text>
+<text xml:space="preserve" y="221.5"><tspan x="10.0" class="s2">│</tspan><tspan x="35.2" class="s5">9 │</tspan><tspan x="68.8">)</tspan></text>
+<text xml:space="preserve" y="239.5"><tspan x="10.0" class="s2">│</tspan><tspan x="26.8" class="s5">10 │</tspan></text>
+<text xml:space="preserve" y="257.5"><tspan x="10.0" class="s2">│</tspan><tspan x="26.8" class="s5">11 │</tspan><tspan x="68.8">// ensureExtension extracts the embedded Chrome extension to</tspan></text>
+<text xml:space="preserve" y="275.5"><tspan x="10.0" class="s2">│</tspan><tspan x="26.8" class="s5">12 │</tspan><tspan x="68.8">// ~/.sightmap/extension/ if it is missing or out of date, and returns the path</tspan></text>
+<text xml:space="preserve" y="293.5"><tspan x="10.0" class="s2">│</tspan><tspan x="26.8" class="s5">13 │</tspan><tspan x="68.8">// to the extracted directory. A fresh `browser start` always launches a new</tspan></text>
+<text xml:space="preserve" y="311.5"><tspan x="10.0" class="s2">│</tspan><tspan x="26.8" class="s5">14 │</tspan><tspan x="68.8">// Chrome process with --load-extension pointing here, so Chrome picks up a</tspan></text>
+<text xml:space="preserve" y="329.5"><tspan x="10.0" class="s2">│</tspan><tspan x="26.8" class="s5">15 │</tspan><tspan x="68.8">// newly-extracted version directly — no service-worker hot-reload is needed.</tspan></text>
+<text xml:space="preserve" y="347.5"><tspan x="10.0" class="s2">│</tspan><tspan x="26.8" class="s5">16 │</tspan><tspan x="68.8">func ensureExtension() (string, error) {</tspan></text>
+<text xml:space="preserve" y="365.5"><tspan x="10.0" class="s2">│</tspan><tspan x="26.8" class="s5">17 │</tspan><tspan x="102.4">// 1. Read embedded manifest to get the bundled version.</tspan></text>
+<text xml:space="preserve" y="383.5"><tspan x="10.0" class="s2">│</tspan><tspan x="26.8" class="s5">18 │</tspan><tspan x="102.4">embeddedData, err := extensionFS.ReadFile(&quot;extension/manifest.json&quot;)</tspan></text>
+<text xml:space="preserve" y="401.5"><tspan x="10.0" class="s2">│</tspan><tspan x="26.8" class="s5">19 │</tspan><tspan x="102.4">if err != nil {</tspan></text>
+<text xml:space="preserve" y="419.5"><tspan x="10.0" class="s2">│</tspan><tspan x="26.8" class="s5">20 │</tspan><tspan x="136.0">return &quot;&quot;, fmt.Errorf(&quot;ensureExtension: read embedded manifest: %w&quot;, err)</tspan></text>
+<text xml:space="preserve" y="437.5"><tspan x="10.0" class="s2">│</tspan><tspan x="26.8" class="s5">21 │</tspan><tspan x="102.4">}</tspan></text>
+<text xml:space="preserve" y="455.5"><tspan x="10.0" class="s2">│</tspan><tspan x="26.8" class="s5">22 │</tspan><tspan x="102.4">var embeddedManifest struct {</tspan></text>
+<text xml:space="preserve" y="473.5"><tspan x="10.0" class="s2">│</tspan><tspan x="26.8" class="s5">23 │</tspan><tspan x="136.0">Version string `json:&quot;version&quot;`</tspan></text>
+<text xml:space="preserve" y="491.5"><tspan x="10.0" class="s2">│</tspan><tspan x="26.8" class="s5">24 │</tspan><tspan x="102.4">}</tspan></text>
+<text xml:space="preserve" y="509.5"><tspan x="10.0" class="s2">│</tspan><tspan x="26.8" class="s5">25 │</tspan><tspan x="102.4">if err := json.Unmarshal(embeddedData, &amp;embeddedManifest); err != nil {</tspan></text>
+<text xml:space="preserve" y="527.5"><tspan x="10.0" class="s2">│</tspan><tspan x="26.8" class="s5">26 │</tspan><tspan x="136.0">return &quot;&quot;, fmt.Errorf(&quot;ensureExtension: parse embedded manifest: %w&quot;, err)</tspan></text>
+<text xml:space="preserve" y="545.5"><tspan x="10.0" class="s2">│</tspan><tspan x="26.8" class="s5">27 │</tspan><tspan x="102.4">}</tspan></text>
+<text xml:space="preserve" y="563.5"><tspan x="10.0" class="s2">│</tspan><tspan x="26.8" class="s5">28 │</tspan><tspan x="102.4">embeddedVersion := embeddedManifest.Version</tspan></text>
+<text xml:space="preserve" y="581.5"><tspan x="10.0" class="s2">│</tspan><tspan x="26.8" class="s5">29 │</tspan></text>
+<text xml:space="preserve" y="599.5"><tspan x="10.0" class="s2">│</tspan><tspan x="26.8" class="s5">30 │</tspan><tspan x="102.4">// 2. Compute target directory.</tspan></text>
+<text xml:space="preserve" y="617.5"><tspan x="10.0" class="s2">│</tspan><tspan x="26.8" class="s5">31 │</tspan><tspan x="102.4">home, err := os.UserHomeDir()</tspan></text>
+<text xml:space="preserve" y="635.5"><tspan x="10.0" class="s2">│</tspan><tspan x="26.8" class="s5">32 │</tspan><tspan x="102.4">if err != nil {</tspan></text>
+<text xml:space="preserve" y="653.5"><tspan x="10.0" class="s2">│</tspan><tspan x="26.8" class="s5">33 │</tspan><tspan x="136.0">return &quot;&quot;, fmt.Errorf(&quot;ensureExtension: home dir: %w&quot;, err)</tspan></text>
+<text xml:space="preserve" y="671.5"><tspan x="10.0" class="s2">│</tspan><tspan x="26.8" class="s5">34 │</tspan><tspan x="102.4">}</tspan></text>
+<text xml:space="preserve" y="689.5"><tspan x="10.0" class="s2">│</tspan><tspan x="26.8" class="s5">35 │</tspan><tspan x="102.4">targetDir := filepath.Join(home, &quot;.sightmap&quot;, &quot;extension&quot;)</tspan></text>
+<text xml:space="preserve" y="707.5"><tspan x="10.0" class="s2">│</tspan><tspan x="26.8" class="s5">36 │</tspan></text>
+<text xml:space="preserve" y="725.5"><tspan x="10.0" class="s5">Esc:close  j/k:move  Tab:link  Enter:follow  i/o:fwd/back  v:select  /:find  p:peek  q:quit</tspan></text>
+</g>
+</svg>

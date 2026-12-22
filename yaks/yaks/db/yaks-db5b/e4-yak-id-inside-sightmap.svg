@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1028" height="740" viewBox="0 0 1028 740" font-family="ui-monospace,'SF Mono','DejaVu Sans Mono',Menlo,Consolas,monospace" font-size="14">
+<style>
+text{white-space:pre}
+.b0{fill:#c5c8c6}
+.b1{fill:#303030}
+.b2{fill:#3a3a3a}
+.s0{fill:#1d1f21;font-weight:bold}
+.s1{fill-opacity:.6}
+.s2{fill:#8abeb7}
+.s3{fill:#f0c674;font-weight:bold}
+.s4{fill:#8abeb7;font-weight:bold}
+.s5{fill:#969896}
+.s6{fill:#81a2be;text-decoration:underline}
+</style>
+<rect x="0" y="0" width="1028" height="740" rx="8" fill="#1d1f21"/>
+<rect class="b0" x="10.0" y="10.0" width="17.3" height="18.0"/>
+<rect class="b0" x="35.2" y="10.0" width="92.9" height="18.0"/>
+<rect class="b1" x="26.8" y="46.0" width="17.3" height="18.0"/>
+<rect class="b1" x="52.0" y="46.0" width="958.1" height="18.0"/>
+<rect class="b2" x="26.8" y="64.0" width="218.9" height="18.0"/>
+<g fill="#c5c8c6">
+<text xml:space="preserve" y="23.5"><tspan x="10.0" class="s0"> 🦬</tspan><tspan x="35.2" class="s0"> Hairy (1)</tspan><tspan x="136.0" class="s1"> 🪒</tspan><tspan x="161.2" class="s1"> Shaving (0)</tspan><tspan x="278.8" class="s1"> 🐑</tspan><tspan x="304.0" class="s1"> Shorn (0)</tspan><tspan x="404.8" class="s1"> 🧺</tspan><tspan x="430.0" class="s1"> All (2)</tspan><tspan x="514.0" class="s1"> 📌</tspan><tspan x="539.2" class="s1"> Pinned (0)</tspan><tspan x="648.4" class="s1"> 📖</tspan><tspan x="673.6" class="s1"> Doks (1)</tspan><tspan x="766.0" class="s1"> 🛖</tspan><tspan x="791.2" class="s1"> Sheds (0)</tspan><tspan x="900.4" class="s2">/&quot;follows into</tspan></text>
+<text xml:space="preserve" y="41.5"><tspan x="10.0" class="s3">viewing sightmap-1bde</tspan></text>
+<text xml:space="preserve" y="59.5"><tspan x="10.0" class="s2">◂</tspan><tspan x="35.2">📖</tspan><tspan x="60.4" class="s4">sightmap-1bde</tspan><tspan x="186.4" class="s5">yak</tspan></text>
+<text xml:space="preserve" y="77.5"><tspan x="10.0" class="s2">│</tspan><tspan x="26.8" class="s5">id:</tspan><tspan x="136.0">sightmap-1bde</tspan></text>
+<text xml:space="preserve" y="95.5"><tspan x="10.0" class="s2">│</tspan><tspan x="26.8" class="s5">title:</tspan><tspan x="136.0">Overlay renders empty: hover populates no children in #__sightmap-overlay</tspan></text>
+<text xml:space="preserve" y="113.5"><tspan x="10.0" class="s2">│</tspan><tspan x="26.8" class="s5">status:</tspan><tspan x="136.0">shorn</tspan></text>
+<text xml:space="preserve" y="131.5"><tspan x="10.0" class="s2">│</tspan><tspan x="26.8" class="s5">type:</tspan><tspan x="136.0">task</tspan></text>
+<text xml:space="preserve" y="149.5"><tspan x="10.0" class="s2">│</tspan><tspan x="26.8" class="s5">priority:</tspan><tspan x="136.0">2</tspan></text>
+<text xml:space="preserve" y="167.5"><tspan x="10.0" class="s2">│</tspan><tspan x="26.8" class="s5">created:</tspan><tspan x="136.0">2026-09-21T18:34:24Z</tspan></text>
+<text xml:space="preserve" y="185.5"><tspan x="10.0" class="s2">│</tspan></text>
+<text xml:space="preserve" y="203.5"><tspan x="10.0" class="s2">│</tspan><tspan x="26.8">Repro (local dev CLI, burrito on :5173): #__sightmap-overlay is present, display:block, visibility:visible, z-index</tspan></text>
+<text xml:space="preserve" y="221.5"><tspan x="10.0" class="s2">│</tspan><tspan x="26.8">2147483646, pointer-events:none — but children=0 and hovering any element renders no highlight/label. No console</tspan></text>
+<text xml:space="preserve" y="239.5"><tspan x="10.0" class="s2">│</tspan><tspan x="26.8">errors. So overlay CONTAINER injects fine but the hover-&gt;render path never populates it. Component matching itself</tspan></text>
+<text xml:space="preserve" y="257.5"><tspan x="10.0" class="s2">│</tspan><tspan x="26.8">works (click paths resolve correctly, except parameterized routes — see separate). Investigate the overlay</tspan></text>
+<text xml:space="preserve" y="275.5"><tspan x="10.0" class="s2">│</tspan><tspan x="26.8">hover/render handler; may be a dev-CLI regression. Reporter can poke live.</tspan></text>
+<text xml:space="preserve" y="293.5"><tspan x="10.0" class="s2">│</tspan></text>
+<text xml:space="preserve" y="311.5"><tspan x="10.0" class="s2">│</tspan><tspan x="26.8" class="s2">▸ Joel Webber · Sep 24, 2026 17:42 -04:00</tspan><tspan x="379.6" class="s5">───────────────────────────────────────────────────────────────────────────</tspan></text>
+<text xml:space="preserve" y="329.5"><tspan x="10.0" class="s2">│</tspan><tspan x="26.8">Root cause found + fixed. content.js gated hover on state.globals.length as its corpus-loaded signal, but</tspan></text>
+<text xml:space="preserve" y="347.5"><tspan x="10.0" class="s2">│</tspan><tspan x="26.8">corpus.globals is the OPTIONAL file-root components.yaml list and is omitempty on the wire. Any view-only corpus</tspan></text>
+<text xml:space="preserve" y="365.5"><tspan x="10.0" class="s2">│</tspan><tspan x="26.8">(burrito, turbotax, sightmap init default) serves no globals key, so the gate was permanently false: onMouseMove</tspan></text>
+<text xml:space="preserve" y="383.5"><tspan x="10.0" class="s2">│</tspan><tspan x="26.8">returned before resolving anything, which is why the overlay container injected but stayed at children=0 with no</tspan></text>
+<text xml:space="preserve" y="401.5"><tspan x="10.0" class="s2">│</tspan><tspan x="26.8">console error. Clicks kept working because emitEvent gates on state.version instead - that asymmetry is what made it</tspan></text>
+<text xml:space="preserve" y="419.5"><tspan x="10.0" class="s2">│</tspan><tspan x="26.8">look like a render bug. Same gate in pollVersion also made it re-fetch the whole corpus every 4s (visible as repeated</tspan></text>
+<text xml:space="preserve" y="437.5"><tspan x="10.0" class="s2">│</tspan><tspan x="26.8">'loaded 83 components' logs). Fix: single corpusLoaded() helper keyed on state.version, used by both paths; extension</tspan></text>
+<text xml:space="preserve" y="455.5"><tspan x="10.0" class="s2">│</tspan><tspan x="26.8">manifest bumped 0.1.19 -&gt; 0.1.20 so ensureExtension actually reinstalls. Verified live on burrito :5173 in a separate</tspan></text>
+<text xml:space="preserve" y="473.5"><tspan x="10.0" class="s2">│</tspan><tspan x="26.8">session (server 7893 / cdp 7894): before = 0 overlay children on hover, after = 3 boxes + populated tooltip, and poll</tspan></text>
+<text xml:space="preserve" y="491.5"><tspan x="10.0" class="s2">│</tspan><tspan x="26.8">spam gone. Added Go regression guard TestContentScriptDoesNotGateOnGlobals (confirmed it fails on the pre-fix file) +</tspan></text>
+<text xml:space="preserve" y="509.5"><tspan x="10.0" class="s2">│</tspan><tspan x="26.8">changeset overlay-globals-gate. Side finding, separate issue: burrito .sightmap/.session was stale (dead pid 62074)</tspan></text>
+<text xml:space="preserve" y="527.5"><tspan x="10.0" class="s2">│</tspan><tspan x="26.8">but its recorded ports had been recycled by the live turbotax session, so browser start reported 'already running'</tspan></text>
+<text xml:space="preserve" y="545.5"><tspan x="10.0" class="s2">│</tspan><tspan x="26.8">and would have driven the turbotax Chrome - isPortAlive is not an identity check.</tspan></text>
+<text xml:space="preserve" y="563.5"><tspan x="10.0" class="s2">│</tspan></text>
+<text xml:space="preserve" y="581.5"><tspan x="10.0" class="s2">│</tspan><tspan x="26.8" class="s2">▸ Joel Webber · Sep 25, 2026 12:20 -04:00</tspan><tspan x="379.6" class="s5">───────────────────────────────────────────────────────────────────────────</tspan></text>
+<text xml:space="preserve" y="599.5"><tspan x="10.0" class="s2">│</tspan><tspan x="26.8">Side finding filed separately as</tspan><tspan x="304.0" class="s6">sightmap-20b0</tspan><tspan x="421.6">(stale .session + recycled port adopts a foreign Chrome).</tspan></text>
+<text xml:space="preserve" y="617.5"><tspan x="10.0" class="s2">│</tspan></text>
+<text xml:space="preserve" y="635.5"><tspan x="10.0" class="s2">│</tspan><tspan x="26.8" class="s2">▸ Joel Webber · Sep 25, 2026 12:22 -04:00</tspan><tspan x="379.6" class="s5">───────────────────────────────────────────────────────────────────────────</tspan></text>
+<text xml:space="preserve" y="653.5"><tspan x="10.0" class="s2">│</tspan><tspan x="26.8">Fix staged as PR #465 (branch fix/overlay-globals-gate):</tspan><tspan x="505.6" class="s6">https://github.com/sightmap/sightmap/pull/465</tspan><tspan x="892.0">- CI</tspan></text>
+<text xml:space="preserve" y="671.5"><tspan x="10.0" class="s2">│</tspan><tspan x="26.8">build+test green. Left in shaving pending merge.</tspan></text>
+<text xml:space="preserve" y="689.5"><tspan x="10.0" class="s2">│</tspan></text>
+<text xml:space="preserve" y="707.5"><tspan x="10.0" class="s2">│</tspan></text>
+<text xml:space="preserve" y="725.5"><tspan x="10.0" class="s5">Esc:close  j/k:move  Tab:link  Enter:follow  i/o:fwd/back  v:select  /:find  p:peek  q:quit</tspan></text>
+</g>
+</svg>

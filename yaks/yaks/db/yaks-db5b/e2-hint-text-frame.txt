@@ -1,0 +1,3 @@
+viewing sightmap-68cc
+Esc:close  j/k:move  Tab:link  Enter:follow  i/o:fwd/back  v:select  /:find  p:peek  q:quit
+viewing sightmap:code:go/cmd/sightmap/extension_extract.go

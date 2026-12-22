@@ -80,3 +80,15 @@ Decision: a link inside a neighbour's dok is turned into a `Foreign` of the same
 Decision: the hint is generated with `Hint::Custom` tags for the keys that refuse on a neighbour's document.
 
 - Rejected: a second `Ctx` for neighbour views (a whole duplicated table of bindings); filtering the finished string in `render.rs` (hand-written again).
+
+![e1-hint-on-neighbour-yak](yaks-db5b/e1-hint-on-neighbour-yak.svg)
+
+![e2-cursor-on-link-in-neighbour-yak](yaks-db5b/e2-cursor-on-link-in-neighbour-yak.svg)
+
+![e3-followed-inside-sightmap](yaks-db5b/e3-followed-inside-sightmap.svg)
+
+![e4-yak-id-inside-sightmap](yaks-db5b/e4-yak-id-inside-sightmap.svg)
+
+![e5-peek-of-attachment-in-neighbour-yak](yaks-db5b/e5-peek-of-attachment-in-neighbour-yak.svg)
+
+[e2-hint-text-frame](yaks-db5b/e2-hint-text-frame.txt)
