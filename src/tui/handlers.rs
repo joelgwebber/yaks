@@ -404,8 +404,9 @@ impl AttachView {
         known: &HashSet<&str>,
         images: Option<&detail::ImageEnv>,
         clock: &super::when::Clock,
+        farm: Option<&crate::farm::Farm>,
     ) -> Vec<detail::DLine> {
-        let all = self.all_rows(width, known, images, clock);
+        let all = self.all_rows(width, known, images, clock, farm);
         self.cut_to_range(all)
     }
 
@@ -416,6 +417,7 @@ impl AttachView {
         known: &HashSet<&str>,
         images: Option<&detail::ImageEnv>,
         clock: &super::when::Clock,
+        farm: Option<&crate::farm::Farm>,
     ) -> Vec<detail::DLine> {
         let width = width.max(1) as usize;
         let row = |text: String, md, links, nowrap, src| detail::DLine {
@@ -456,7 +458,28 @@ impl AttachView {
         if self.doc.kind().is_some() {
             let blocks = self.blocks();
             let mut out = crate::store::split_frontmatter(&self.text)
-                .map(|(front, _)| detail::field_rows(&crate::fields::Fields::parse(front)))
+                .map(|(front, _)| {
+                    let fields = crate::fields::Fields::parse(front);
+                    // The link-typed fields (`sources:`, `part_of:`, ...) draw as
+                    // the titles of what they name, the stored paths unchanged.
+                    let kind = fields
+                        .get("type")
+                        .and_then(|v| v.as_str().map(String::from))
+                        .filter(|s| !s.is_empty())
+                        .unwrap_or_else(|| "note".to_string());
+                    let keys = farm.map(|f| f.link_keys(&kind)).unwrap_or_default();
+                    let title = |l: &crate::links::Link| {
+                        farm.map_or(crate::links::Titled::Plain, |f| f.link_title(l))
+                    };
+                    detail::field_rows(
+                        &fields,
+                        Some(&detail::FieldLinks {
+                            keys: &keys,
+                            known,
+                            title: &title,
+                        }),
+                    )
+                })
                 .unwrap_or_default();
             if let Some((label, rel, n)) = &self.files {
                 let target = detail::Target::Farm {

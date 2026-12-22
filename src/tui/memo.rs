@@ -193,6 +193,7 @@ impl App {
                 &known,
                 self.image_env(&resolve).as_ref(),
                 &self.clock,
+                self.farm.as_ref(),
             )
         };
         if let Some(c) = &*v.rows_cache.borrow() {

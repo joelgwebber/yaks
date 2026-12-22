@@ -763,16 +763,19 @@ mod tests {
             "{frame}"
         );
         assert!(frame.contains("tags:        #databases #search"), "{frame}");
-        assert!(
-            frame.contains("sources:     sources/2026/10/2026-10-22-1a2b3c4d.md"),
-            "{frame}"
-        );
+        // A source is drawn by its title, not its path.
+        assert!(frame.contains("sources:     pgvector README"), "{frame}");
+        assert!(!frame.contains("2026-10-22-1a2b3c4d"), "{frame}");
         // The body is rendered: heading markers hidden, bold drawn.
         assert!(
             frame.contains("Vector search") && !frame.contains("# Vector"),
             "{frame}"
         );
-        // The detail pane's navigation: Tab finds the body's links.
+        // The detail pane's navigation: Tab finds the links, the titled
+        // source in the frontmatter first, then the body's.
+        tab_key(&mut app);
+        let Some(v) = app.attach() else { panic!() };
+        assert_eq!(v.nav.line, 4, "the `sources:` row");
         tab_key(&mut app);
         let Some(v) = app.attach() else { panic!() };
         assert!(v.nav.line > 5, "past the frontmatter rows");
@@ -780,6 +783,55 @@ mod tests {
         esc_key(&mut app);
         assert!(matches!(app.overlay, Overlay::None));
         assert!(app.scope() == Scope::Docs);
+        let _ = std::fs::remove_dir_all(proj);
+    }
+
+    /// `sources:`, `part_of:` and `superseded_by:` entries draw as the title
+    /// of what they name, one row each, a link Tab reaches and Enter follows;
+    /// one that names nothing keeps its raw text, as no link (yaks-66af).
+    #[test]
+    fn link_fields_draw_as_titled_links_and_a_broken_one_keeps_its_text() {
+        let (proj, mut app) = on_doks();
+        let root = app.farm.as_ref().unwrap().root().to_path_buf();
+        std::fs::write(
+            root.join("doks/topics/cited.md"),
+            "---\ntype: topic\ntitle: Cited\nsources:\n  - /sources/2026/10/2026-10-22-1a2b3c4d.md\n  - sources/2026/10/2026-10-99-deadbeef-gone.md\nsuperseded_by: /doks/topics/full-text-search.md\n---\n\nBody.\n",
+        )
+        .unwrap();
+        app.reload_doks();
+        cursor_to_doc(&mut app, "doks/topics/cited.md");
+        enter_key(&mut app);
+        let frame = draw(&app, 140, 30);
+        // One row per entry, the label on the first, the value column past
+        // the longest label.
+        assert!(frame.contains("sources:     pgvector README"), "{frame}");
+        assert!(
+            frame.contains("             sources/2026/10/2026-10-99-deadbeef-gone.md"),
+            "{frame}"
+        );
+        assert!(frame.contains("superseded_by: Full-text search"), "{frame}");
+        assert!(!frame.contains("2026-10-22-1a2b3c4d"), "{frame}");
+        let Some(v) = app.attach() else { panic!() };
+        let rows = app.viewer_rows(v, 140);
+        let linked: Vec<_> = rows.iter().filter(|r| !r.links.is_empty()).collect();
+        assert_eq!(linked.len(), 2, "the source and the superseding dok");
+        let broken = rows
+            .iter()
+            .find(|r| r.text.contains("deadbeef"))
+            .expect("the broken entry");
+        assert!(broken.links.is_empty(), "a broken entry is not a link");
+        assert!(
+            broken
+                .md
+                .iter()
+                .any(|s| s.style == crate::tui::palette::broken_link()),
+            "it is marked broken"
+        );
+        // Tab reaches the first title, Enter follows it to the source.
+        tab_key(&mut app);
+        enter_key(&mut app);
+        let Some(v) = app.attach() else { panic!() };
+        assert_eq!(v.target, "sources/2026/10/2026-10-22-1a2b3c4d.md");
         let _ = std::fs::remove_dir_all(proj);
     }
 

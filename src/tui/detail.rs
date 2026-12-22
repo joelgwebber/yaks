@@ -250,7 +250,10 @@ pub(crate) fn tags_row(label: &str, value: &str) -> DLine {
 /// scalar, or a list of scalars joined with `, ` (tags in the tag style, as
 /// every surface shows them). A value a row can't flatten (a list of maps,
 /// a block) shows its YAML lines as written.
-pub(crate) fn field_rows(fields: &crate::fields::Fields) -> Vec<DLine> {
+pub(crate) fn field_rows(
+    fields: &crate::fields::Fields,
+    linked: Option<&FieldLinks>,
+) -> Vec<DLine> {
     use crate::fields::Value;
     let scalars = |items: &[Value]| {
         items
@@ -261,6 +264,12 @@ pub(crate) fn field_rows(fields: &crate::fields::Fields) -> Vec<DLine> {
     let mut out = Vec::new();
     for (key, value) in fields.iter() {
         let label = format!("{key}:");
+        if let Some(fl) = linked.filter(|f| f.keys.iter().any(|k| k == key)) {
+            if let Some(rows) = linked_rows(&label, value.as_ref(), fl) {
+                out.extend(rows);
+                continue;
+            }
+        }
         let flat = value.as_ref().and_then(|v| match v {
             Value::Null => Some(String::new()),
             Value::List(items) if key == "tags" => {
@@ -283,6 +292,82 @@ pub(crate) fn field_rows(fields: &crate::fields::Fields) -> Vec<DLine> {
         }
     }
     out
+}
+
+/// What draws a document's link-typed frontmatter fields (`sources:`,
+/// `part_of:`, `superseded_by:`, a schema's `link` fields) as the titles of
+/// what they name ([`field_rows`]).
+pub(crate) struct FieldLinks<'a> {
+    /// The frontmatter keys that hold links ([`crate::farm::Farm::link_keys`]).
+    pub keys: &'a [String],
+    /// The yak ids, to tell a yak id from a path.
+    pub known: &'a HashSet<&'a str>,
+    /// What a link is drawn as ([`crate::farm::Farm::link_title`]).
+    pub title: &'a dyn Fn(&crate::links::Link) -> crate::links::Titled,
+}
+
+/// A link-typed field, one row per entry: the entry's title as a link the
+/// cursor can follow (the stored path shows in the status line, as any
+/// link's destination does), the raw text in the broken-link style when it
+/// names nothing, and the raw text when it is not a document to read a title
+/// from. `None` when the value is not a scalar or a list of scalars (a list
+/// of maps keeps its YAML lines), or is empty.
+fn linked_rows(
+    label: &str,
+    value: Option<&crate::fields::Value>,
+    fl: &FieldLinks,
+) -> Option<Vec<DLine>> {
+    use crate::fields::Value;
+    use crate::links::{self, Titled};
+    let entries: Vec<&str> = match value? {
+        Value::List(items) => items.iter().map(|i| i.as_str()).collect::<Option<_>>()?,
+        v => vec![v.as_str()?],
+    };
+    if entries.iter().any(|e| e.trim().is_empty()) || entries.is_empty() {
+        return None;
+    }
+    // The value column: 13, or past a longer label (`superseded_by:`).
+    let start = label.chars().count().max(12) + 1;
+    let mut out = Vec::new();
+    for (i, entry) in entries.iter().enumerate() {
+        let entry = entry.trim();
+        let head = if i == 0 { label } else { "" };
+        let link = links::parse(entry, links::From::Cli, |s| fl.known.contains(s));
+        let mut row = field("", "");
+        let titled = (fl.title)(&link);
+        let shown = match &titled {
+            Titled::Title(t) => t.split_whitespace().collect::<Vec<_>>().join(" "),
+            Titled::Broken | Titled::Plain => entry.to_string(),
+        };
+        row.text = format!("{head:<start$}{shown}");
+        let len = shown.chars().count();
+        match titled {
+            Titled::Title(_) => {
+                row.links.push((
+                    start,
+                    len,
+                    mdrender::link_target(entry, links::From::Cli, fl.known),
+                ));
+                // A row with a link is not given the label colour by the
+                // renderer, so the label carries it.
+                if !head.is_empty() {
+                    row.md.push(MdSpan {
+                        start: 0,
+                        len: head.chars().count(),
+                        style: palette::marker(),
+                    });
+                }
+            }
+            Titled::Broken => row.md.push(MdSpan {
+                start,
+                len,
+                style: palette::broken_link(),
+            }),
+            Titled::Plain => {}
+        }
+        out.push(row);
+    }
+    Some(out)
 }
 
 fn field(label: &str, value: &str) -> DLine {
@@ -675,7 +760,7 @@ pub fn build_at(
     if !other.is_empty() {
         out.push(empty());
         out.push(section("Other fields:"));
-        out.extend(field_rows(&other));
+        out.extend(field_rows(&other, None));
     }
 
     out.extend(body_rows(task, &known, clock, width, edit, images));

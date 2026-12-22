@@ -35,7 +35,12 @@ interchangeable.
   (a yak's status, id, type, priority and title; a document's path and kind;
   a directory's, a commit's, an image's or a shed's name), then the body
   scrolling under it. A dok's frontmatter and a yak's unmodeled fields are
-  drawn by the same field rows. For a yak: fields, parent/deps/children, source and
+  drawn by the same field rows. In a document's field rows the link-typed
+  fields (`sources:`, `part_of:`, `superseded_by:`, and a schema's `link`
+  fields) draw one row per entry as the **title** of what it names, a link
+  `Tab` reaches and `Enter` follows (the stored path shows in the status line
+  and the peek pane, and stays what the file holds); an entry that names
+  nothing keeps its raw text, red and crossed out, and is not a link. For a yak: fields, parent/deps/children, source and
   pull requests (`PRs:`, one row per URL; set with `yaks update --pr`), the
   yak's code (`Code:`, see [Commits](#commits)), a `Needs:` line when blocked, and the body + timestamped notes. Task-id
   references and URLs in the body, the `Source:` URL and the `PRs:` URLs are

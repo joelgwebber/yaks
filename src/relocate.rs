@@ -542,7 +542,7 @@ fn changed_lines(a: &str, b: &str) -> Vec<usize> {
 
 /// The link-typed keys of a document of schema `kind`: [`LINK_KEYS`] and the
 /// schema's `link` fields.
-fn link_keys(root: &Path, kind: &str, built_in: bool) -> Vec<String> {
+pub(crate) fn link_keys(root: &Path, kind: &str, built_in: bool) -> Vec<String> {
     let mut keys: Vec<String> = if built_in {
         LINK_KEYS.iter().map(|k| k.to_string()).collect()
     } else {

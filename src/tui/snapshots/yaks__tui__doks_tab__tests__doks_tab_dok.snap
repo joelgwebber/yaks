@@ -9,7 +9,7 @@ expression: "draw(&app, 150, 26)"
      release               howto    Cut a release  │ title:       Vector search in Postgres
    topics/                                         │ description: pgvector, indexes and when to use them.
      full-text-search      topic    Full-text sear…│ tags:        #databases #search
-     vector-search         topic    Vector search …│ sources:     sources/2026/10/2026-10-22-1a2b3c4d.md
+     vector-search         topic    Vector search …│ sources:     pgvector README
  yaks/                                             │
    doks/                                           │ Vector search
      tui-layout            note     TUI layout #tui│

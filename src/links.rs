@@ -1261,6 +1261,47 @@ pub fn exists(root: &Path, link: &Link) -> Option<bool> {
     }
 }
 
+/// What a link in a frontmatter field is drawn as ([`titled`]).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Titled {
+    /// The markdown document or yak the link names, by its title.
+    Title(String),
+    /// A farm link or yak id whose target does not exist ([`exists`]).
+    Broken,
+    /// Anything else (a URL, a code link, a directory, an attachment): drawn
+    /// as written.
+    Plain,
+}
+
+/// [`Titled`] for `link` in the farm at `root`: the title of the markdown
+/// file (a dok, a source, a session note) or yak it names. Display only: the
+/// stored value stays the path, which `check`, `peek` and agents read.
+pub fn titled(root: &Path, link: &Link) -> Titled {
+    if let Link::Yak { id, note: None } = link {
+        return match crate::store::load_task_by_id(root, id) {
+            Ok(Some(t)) => Titled::Title(t.title),
+            Ok(None) => Titled::Broken,
+            Err(_) => Titled::Plain,
+        };
+    }
+    match (exists(root, link), link) {
+        (Some(false), _) => Titled::Broken,
+        (
+            Some(true),
+            Link::Farm {
+                path, rev: None, ..
+            },
+        ) if path.ends_with(".md") => {
+            let rel = crate::locate::farm_file_in(root, path);
+            match std::fs::read_to_string(root.join(&*rel)) {
+                Ok(text) => Titled::Title(crate::doks::Dok::parse(&rel, &text).title()),
+                Err(_) => Titled::Plain,
+            }
+        }
+        _ => Titled::Plain,
+    }
+}
+
 /// Whether `path` existed at `rev` in the git repository holding `root`
 /// (`git cat-file -e`, the farm-relative path as the pinned reader reads it).
 fn exists_at(root: &Path, path: &str, rev: &str) -> bool {

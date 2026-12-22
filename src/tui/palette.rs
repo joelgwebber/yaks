@@ -116,6 +116,13 @@ pub fn link_text() -> Style {
         .add_modifier(Modifier::UNDERLINED)
 }
 
+/// A frontmatter link whose target does not exist, drawn as written.
+pub fn broken_link() -> Style {
+    Style::new()
+        .fg(Color::Red)
+        .add_modifier(Modifier::CROSSED_OUT)
+}
+
 /// A link's URL when shown beside its text (dimmed; the text is the link).
 pub fn link_url() -> Style {
     marker()

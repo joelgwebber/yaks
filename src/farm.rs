@@ -1121,6 +1121,19 @@ impl Farm {
         &self.root
     }
 
+    /// How a frontmatter link is drawn: by the title of what it names, as
+    /// written, or as broken ([`crate::links::titled`]). Display only.
+    pub fn link_title(&self, link: &crate::links::Link) -> crate::links::Titled {
+        crate::links::titled(&self.root, link)
+    }
+
+    /// The frontmatter keys of a document of schema `kind` that hold links:
+    /// the built-in ones and the schema's `link` fields
+    /// ([`crate::relocate::link_keys`]).
+    pub fn link_keys(&self, kind: &str) -> Vec<String> {
+        crate::relocate::link_keys(&self.root, kind, true)
+    }
+
     /// The shape this farm writes new notes in, from its schema marker
     /// ([`store::NoteShape::of_farm`]): the old one below schema 9.
     pub(crate) fn shape(&self) -> store::NoteShape {
