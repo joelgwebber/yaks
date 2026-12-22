@@ -1,7 +1,7 @@
 ---
 id: yaks-9cbd
 title: 'yaks farms: list this machine''s farms, or resolve given directories, with inbox counts'
-status: hairy
+status: shaving
 type: feature
 priority: 3
 created: '2026-12-06T03:35:45Z'
@@ -27,3 +27,9 @@ Either `yaks inbox --farm <dir>...` / `--all-farms`, or `yaks farms --inbox` pri
 ## Other users
 
 [yaks-feaf](/yaks/yaks/fe/yaks-feaf.md) (collect feedback from other farms) finds farms with `ls ~/.local/share/yaks/farms/*/...` today; it could use this instead.
+
+#### 2026-12-22T00:52:30Z
+
+*herd-links · kind: move · from: hairy · to: shaving · thread: ksQQ8iQyel9uQUCsCtZ7ZfdsppLOALZVBpIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: hairy -> shaving
