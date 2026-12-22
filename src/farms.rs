@@ -421,7 +421,7 @@ pub fn to_json(rows: &[Row<'_>]) -> Value {
                 };
                 json!({
                     "name": r.farm.name,
-                    "farm": r.farm.root,
+                    "farm_path": r.farm.root,
                     "checkout": r.farm.checkout,
                     "origin": r.farm.origin,
                     "herds": r.farm.herds,

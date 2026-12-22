@@ -447,7 +447,7 @@ this machine, that is `file` (`create`, `attachment list`). Before the contract
 | `tick` | the `regrow-due` keys, then `within`, `overdue`, `due_soon`, `awaiting_human`, `awaiting_agent` (yaks), `stale`, `findings`, `unreviewed` (a count; null when unreadable), `unnoted` (`{actor, notes, last}`), `quiet` |
 | `inbox`, `wait` | an array of yaks; `inbox --farm` and `--all-farms` add `farm` (name), `farm_path` and `checkout` (null when none) to each |
 | `api` | `{version, contract}` |
-| `farms` | `[{name, farm, checkout, origin, herds, inbox, error}]`; `inbox` is `{awaiting_human, awaiting_agent}`, or null when the farm cannot be read (`error` says why); `checkout` and `origin` are null when there is none |
+| `farms` | `[{name, farm_path, checkout, origin, herds, inbox, error}]` (`farm_path` is what `yaks path` prints there, the same key the rows of `inbox --all-farms` carry); `inbox` is `{awaiting_human, awaiting_agent}`, or null when the farm cannot be read (`error` says why); `checkout` and `origin` are null when there is none |
 
 **Diagnostic, not a contract.** The rest (`status`, `check`, `doctor`, `sheds`,
 `weight`, `index status`, `stats`, `rollup`, `commits`, `release changes`,

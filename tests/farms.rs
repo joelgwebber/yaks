@@ -25,7 +25,7 @@ fn lists_the_farms_under_the_data_dir_with_inbox_counts() {
     let f = &v[0];
     assert_eq!(f["inbox"]["awaiting_human"], 1, "{v}");
     assert_eq!(f["inbox"]["awaiting_agent"], 1, "{v}");
-    let farm = f["farm"].as_str().unwrap();
+    let farm = f["farm_path"].as_str().unwrap();
     assert!(
         farm.contains("-data/yaks/farms/") || farm.contains("-data/yaks/farms"),
         "{farm}"

@@ -375,7 +375,13 @@ fn farms_shape() {
     has(
         row,
         &[
-            "name", "farm", "checkout", "origin", "herds", "inbox", "error",
+            "name",
+            "farm_path",
+            "checkout",
+            "origin",
+            "herds",
+            "inbox",
+            "error",
         ],
         "farms",
     );
