@@ -1,7 +1,7 @@
 ---
 id: yaks-01ba
 title: 'Cross-farm inbox: inbox rows from several farms, each naming its farm'
-status: shaving
+status: shorn
 type: feature
 priority: 3
 created: '2026-12-22T00:52:30Z'
@@ -88,3 +88,15 @@ Evidence summary:
 - Real machine: `./target/release/yaks inbox --all-farms` listed 9 farms (canon, gnusto, hearth, joel, potemkin, schism, somation, surveyor, toque, yaks) in about 1.2s, each under a `<name> (<checkout>)` heading.
 - Scratch tests: `--farm` (two farms, from outside any farm, `--for`/`--herd` applied in each), `--all-farms`, JSON keys (`farm`, `farm_path`, `checkout`; absent on a plain `inbox`), a farm on schema 999 (warning, exit 0) and a directory with no farm.
 - Docs-parity grep across `docs/`, `README.md`, `.agents/skills/`, `src/` for `all-farms|inbox --farm`: `docs/cli.md` (inbox section, JSON table), `README.md` (inbox row), clap help. Skills unchanged (procedure is the same).
+
+#### 2026-12-22T03:26:13Z
+
+*xinbox-1 · kind: move · from: shaving · to: shorn · thread: ksQQ8iQyel9uQUCsCtZ7ZfdsppLOAMVivpIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: shaving -> shorn
+
+#### 2026-12-22T03:26:13Z
+
+*xinbox-1 · kind: change*
+
+yaks inbox --farm <dir>... and --all-farms list the inboxes of several farms, each row naming its farm and checkout (JSON contract 6)
