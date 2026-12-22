@@ -1,7 +1,7 @@
 ---
 id: yaks-db5b
 title: 'Neighbour links: one farm listing on App, a hint without refused keys, links inside a neighbour''s documents'
-status: shaving
+status: shorn
 type: task
 priority: 3
 created: '2026-12-22T02:55:04Z'
@@ -130,3 +130,15 @@ Summary: all three items done, gate green.
 Follow-up (not done): `cargo test -p yaks docshots -- --ignored` also rewrites `tui-doks*.svg` for fixture drift unrelated to this yak (source paths `sources/2026/10/...`); I kept those files as they were and patched only the hint line. Someone should regenerate them in their own commit.
 
 Decision: a narrow terminal truncates the viewer's hint at the right, so `E:edit  O:take out  q:quit` can fall off below about 115 columns; the old hand-written bar was as long. Rejected: shortening labels (they are the table's labels, shared with the other panes).
+
+#### 2026-12-22T03:36:00Z
+
+*nbclean-1 · kind: move · from: shaving · to: shorn · thread: ksQQ8iQyel9uQUCsCtZ7ZfdsppLOAMVgKZIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: shaving -> shorn
+
+#### 2026-12-22T03:36:00Z
+
+*nbclean-1 · kind: change*
+
+TUI: neighbour farms share one machine listing; the viewer's hint is generated and omits keys that refuse on a neighbour's document; links inside a neighbour's documents (yak ids, doks, code, attachments) open in that neighbour, with peek and pictures read from it
