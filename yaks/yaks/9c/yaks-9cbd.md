@@ -1,7 +1,7 @@
 ---
 id: yaks-9cbd
 title: 'yaks farms: list this machine''s farms, or resolve given directories, with inbox counts'
-status: shaving
+status: shorn
 type: feature
 priority: 3
 created: '2026-12-06T03:35:45Z'
@@ -112,3 +112,15 @@ Evidence, all green:
 - New tests: 7 unit tests in `src/farms.rs` (live and dead worktrees, a directory that is not a farm, an empty and a missing base, URL spellings, herd lookup, inbox counts and an unreadable farm, named directories deduped, a pure-read check that compares the file trees before and after); 3 CLI tests in `tests/farms.rs`; `farms_shape` in `tests/json_contract.rs`; `tests/architecture.rs` has `farms` in `LAYERS`.
 - `yaks farms` on this machine (read-only) is attached as `farms.out`: 15 live farms of 193 directories, about 0.55 to 0.8 s with the inbox counts (4 s before dead worktrees were skipped without git, and the live ones read in parallel).
 - Docs in the same change: clap help, `docs/cli.md` (command table, a `farms` section, the JSON contract table, contract 5), `src/help.rs` (Farm group).
+
+#### 2026-12-22T01:16:33Z
+
+*farms-1 · kind: move · from: shaving · to: shorn · thread: ksQQ8iQyel9uQUCsCtZ7ZfdsppLOAMS5dJIBxBCA0aLJyrhJPreUvVwLftHG*
+
+moved: shaving -> shorn
+
+#### 2026-12-22T01:16:33Z
+
+*farms-1 · kind: change*
+
+Add `yaks farms [<dir>...] [--json]`: list this machine's farms, or the farms of directories you name, with their herds and inbox counts; JSON contract 5.
