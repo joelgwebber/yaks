@@ -103,7 +103,7 @@ Evidence: frames from a scratch sightkick farm (`neighbors: sightmap`; the real 
 - `e2-cursor-on-link-in-neighbour-yak.svg`: the cursor on the `go/cmd/sightmap/extension_extract.go` link written inside that yak; the peek pane reads it from the sightmap checkout (`peek: sightmap:code:go/cmd/...`).
 - `e3-followed-inside-sightmap.svg`: Enter on it opens `sightmap:code:go/cmd/sightmap/extension_extract.go` in sightmap, not a file of the sightkick farm.
 - `e4-yak-id-inside-sightmap.svg`: Enter on `sightmap-1bde`, a yak link written inside sightmap's yak, opens that sightmap yak.
-- `e5-peek-of-attachment-in-neighbour-yak.svg`: in [sightmap-ba02](/yaks/yaks/ba/sightmap-ba02.md) the attachment `range-signals-design` peeked from sightmap's farm; Enter opens it.
+- `e5-peek-of-attachment-in-neighbour-yak.svg`: in [sightmap-ba02](https://github.com/sightmap/sightmap/blob/yaks/sightmap/yaks/ba/sightmap-ba02.md) the attachment `range-signals-design` peeked from sightmap's farm; Enter opens it.
 
 The sightmap farm has no doks, so the `/doks/x.md` form is covered by the unit test (`a_link_inside_a_neighbours_document_is_followed_in_that_neighbour`), with a dok-relative link, a code range, a yak id and a picture test (`a_picture_in_a_neighbours_dok_is_the_neighbours_file`).
 
