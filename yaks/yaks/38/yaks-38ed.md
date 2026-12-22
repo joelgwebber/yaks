@@ -21,3 +21,21 @@ A host URL into another farm or its repo (recognised by shape, [yaks-1588](/yaks
 *herd-links · kind: move · from: hairy · to: shaving · thread: ksQQ8iQyel9uQUCsCtZ7ZfdsppLOALZVBpIBxBCA0aLJyrhJPreUvVwLftHG*
 
 moved: hairy -> shaving
+
+#### 2026-12-22T01:28:37Z
+
+*herd-links*
+
+Claim (yakherd `herd-links`). Owner: worker `follow-1` (claude-sonnet-5-5), base `3602750a`.
+
+Scope:
+
+- A neighbour link (`Link::Foreign` / `Place::Foreign`, from [yaks-1588](/yaks/yaks/15/yaks-1588.md), `src/neighbors.rs`) whose repo is checked out on this machine, found with `farms::Farms::on_machine()` and `by_repo_url` ([yaks-9cbd](/yaks/yaks/9c/yaks-9cbd.md), `src/farms.rs`), is read locally: a yak or dok from that farm's worktree, a `code:` file or directory from its code checkout (working tree, or `git show`/`ls-tree` at a pin), a commit with `git show` in that checkout.
+- `yaks peek` prints it (today it prints the name and URL); the TUI opens it in the pane as it opens this farm's yaks, doks, code files, directories and commits (read-only: no `E` on another farm's document), with the neighbour's short form in the header; `o` comes back. Not checked out here, or the file is missing there: as today (name and URL in peek, Enter opens the browser), with a status-line word saying why.
+- `doctor` checks a neighbour link when its repo is local (missing file, missing yak), and stays quiet when it is not.
+- Load the machine's farm listing once per command / lazily once per TUI session, never on the UI thread's hot path per frame.
+- Docs: `docs/cli.md` (the neighbours paragraph says local reading is later work: update it), `docs/tui.md`.
+
+Out of scope: completion into neighbours ([yaks-ad4c](/yaks/yaks/ad/yaks-ad4c.md), worker `nbcomplete-1`, in `src/tui/editor.rs`/`src/tui/linkpick.rs`), writing to another farm, the cross-farm inbox.
+
+Evidence: tests with two scratch farms (one the neighbour of the other) for peek, doctor and the TUI follow; `yaks peek` of a real neighbour link on this machine (a sightkick farm copy with `neighbors:` for sightmap, read-only for sightmap) pasted; a headless frame of the TUI showing a sightmap yak opened from a sightkick note, attached as SVG and looked at as PNG. Gate `cargo test -p yaks`, fmt, clippy git lint. Judge: the yakherd.
