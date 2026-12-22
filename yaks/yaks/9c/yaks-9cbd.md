@@ -61,3 +61,15 @@ Started (worker `farms-1`).
 - start: Tue Dec 22 00:52:49 UTC 2026
 - yak path: /Users/joel/.local/share/yaks/farms/yaks-539d3edb/yaks/yaks/9c/yaks-9cbd.md
 - checkout: /Users/joel/src/yaks/.delta/worktrees/bk8cmgms4etk/yaks
+
+#### 2026-12-22T00:55:30Z
+
+*farms-1*
+
+Design (before code), from reading the tree:
+
+- New module `src/farms.rs` in `LAYERS` L5. It lists the farms base with `entries::list` (the one directory lister, so no new `read_dir` and no `READ_DIRS` bump), and takes the base path from a new `discovery::farms_base_with`, which `farm_home_with` now also uses.
+- A farm is live when its dir holds a farm root (`discovery::farm_root_in`) and git still finds its repository (`gitrepo::host`). A dead worktree (host repo deleted) is skipped, never an error.
+- `FarmInfo`: farm root, checkout (`gitrepo::host_checkout`, none for a bare host), name, raw origin URL, herds (`Config::known_herds`). The inbox counts are a separate method, so the lookups stay cheap: they never load a farm's yaks.
+- Lookups are methods on the `Farms` listing a caller holds (no cache, no static): `by_repo_url` (compares `hosting::normalize_remote_url` of both sides) and `by_herd`. Both return every match, in listing order.
+- `yaks farms [<dir>...] [--json]` is handled before a farm opens, next to `render`, so it never touches the skills auto-sync.
