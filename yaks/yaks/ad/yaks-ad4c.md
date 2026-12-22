@@ -44,3 +44,12 @@ Scope: the description. Add the neighbour forms to the one trigger table (`LINK_
 Out of scope: following and peeking neighbour links ([yaks-38ed](/yaks/yaks/38/yaks-38ed.md), worker `follow-1`, in `src/tui/follow.rs`, `src/locate.rs`, `src/links.rs`, `src/neighbors.rs` resolution and peek), the writer.
 
 Evidence: unit tests per new trigger (including one with no checkout); headless frames of the picker after a neighbour's `<herd>-` and after `<name>:code:`, using a scratch farm whose `neighbors:` points at a real farm on this machine (read-only for that farm), attached as SVG and looked at as PNG, and F1 showing the new rows. Gate `cargo test -p yaks`, fmt. Judge: the yakherd.
+
+#### 2026-12-22T01:29:14Z
+
+*nbcomplete-1*
+
+Start (worker `nbcomplete-1`): 2026-12-22T01:29Z.
+
+- farm path: `/Users/joel/.local/share/yaks/farms/yaks-539d3edb/yaks/yaks/ad/yaks-ad4c.md`
+- checkout: `/Users/joel/src/yaks/.delta/worktrees/yzz78j4chtqp/yaks`
