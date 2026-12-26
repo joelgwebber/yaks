@@ -65,6 +65,32 @@ The first slice ([yaks-b836](/yaks/yaks/b8/yaks-b836.md)) is `npm/yaks/extension
 - **A yaks TUI quirk, independent of Pi:** it sometimes ignores a key pressed in its first seconds ([yaks-4f0b](/yaks/yaks/4f/yaks-4f0b.md)).
 - **Not exercised live:** the `agent_settled` and `tool_result` triggers, which need a model call. `npm/yaks/test-extension.mjs` covers them against a stub of Pi's API.
 
+## Links and clicks in the transcript (2026-12-26)
+
+Joel asked whether text in the message window can be made "live", so that selecting or clicking a yak or dok link opens its detail. What Pi 1.12.0 allows, from its source and an experiment:
+
+- **What is clickable.** Pi's Markdown renderer makes a link clickable only for `http(s)`, `mailto` and `file:` URLs, and for a relative path that exists (resolved against the cwd, a `:12` or `#L12` suffix dropped). Any other scheme is not rendered as a link at all, so `yaks://open/<id>` is out. The yaks link grammar (`[id](id)`, `/doks/...`, `code:...`) is plain text in Pi today.
+- **What a click does.** In fullscreen mode Pi captures the mouse, hit-tests the link itself, and runs a hard-wired opener (`open` on macOS, `xdg-open`, `rundll32`). There is no event or option for an extension to see or replace it. Outside fullscreen the terminal handles the click. Links need OSC 8 support (inside tmux, Pi emits them only if tmux forwards them; `PI_HYPERLINKS=1` or `terminal.hyperlinks` forces it).
+- **What an extension can do.** `pi.registerMarkdownTransformer` rewrites Markdown for display only (user, assistant, thinking and custom text; synchronous; it runs on every streaming update). Components an extension renders itself (overlays, widgets, tool and message renderers) get real `click` events (`MouseRegion`) and keys. There is no transcript cursor, so no keyboard way to follow a link in Pi's own text.
+- **Proved.** A throwaway extension turned `[yaks-3217](yaks-3217)` and a bare `yaks-b836` into `file://<farm>/yaks/yaks/32/yaks-3217.md` links; a mouse click injected into a tmux-hosted Pi at that cell made Pi run `open file:///.../yaks-3217.md` (logged by a shimmed `open`). It also showed what a real transformer must do: it rewrote an id inside a code span, and must link only ids that exist.
+
+| Option | Works today | Result |
+|---|---|---|
+| A. Transformer to `file:` links ([yaks-8de1](/yaks/yaks/8d/yaks-8de1.md)) | yes | click opens the farm file in the default app for `.md`, not in Pi |
+| B. Keyboard link picker overlay ([yaks-5329](/yaks/yaks/53/yaks-5329.md)) | yes | keyboard first; opens a detail overlay or the single-yak TUI; in-process |
+| C. Our own components (cards, overlays) | yes | fully live, mouse and keys; only for what we render, not for the agent's prose |
+| D. A custom scheme and an OS URL handler | **no** | the renderer rejects the scheme |
+| E. Shadow `open` on `PATH` from the extension | yes, but | a hack: it changes what every command the agent runs resolves; not recommended |
+| F. An upstream hook for link schemes and clicks ([yaks-da75](/yaks/yaks/da/yaks-da75.md)) | needs Pi | the clean fix: a click could open our overlay |
+
+Recommendation: A and B now (cheap, and they serve the mouse and the keyboard), C wherever we render something ourselves, and F as an upstream request. A draft:
+
+> **Let extensions handle link activation.** The Markdown renderer only makes `http(s)`, `mailto`, `file:` and existing relative paths clickable (`resolveLinkUrl`), and fullscreen mode opens them with a hard-wired `openBrowser`. An extension that renders its own link scheme (a task tracker's `task:123`) cannot make it clickable or handle the click. Proposal: `pi.registerLinkHandler(scheme, handler)`; the renderer treats a registered scheme as clickable and the click path calls the handler (with the URL and the extension context) before falling back to the opener. Use case: a task tracker whose references open a detail overlay inside Pi.
+
+## Sub-agents
+
+How `pi-subagents` and Delta's sub-agents work and relate, and where the actor, `yaks ask` and the inbox wake fit: [Pi sub-agents, Delta sub-agents, and where yaks fits](/doks/research/pi-and-delta-subagents.md) ([yaks-af65](/yaks/yaks/af/yaks-af65.md)).
+
 ## Decisions so far
 
 - **Read through the CLI's `--json`, not the files.** The files are authoritative, but notes are never written by hand and the JSON contract is the stable surface. Files are at most an invalidation signal.
@@ -95,6 +121,9 @@ The first slice ([yaks-b836](/yaks/yaks/b8/yaks-b836.md)) is `npm/yaks/extension
 | Warn on an edit with no shaving yak | [yaks-20d4](/yaks/yaks/20/yaks-20d4.md) |
 | A `yaks_note` tool | [yaks-007a](/yaks/yaks/00/yaks-007a.md) |
 | Where the extension lives and ships | [yaks-5af4](/yaks/yaks/5a/yaks-5af4.md) |
-| Leave the yaks skills out of the catalog where there is no farm | [yaks-ad5e](/yaks/yaks/ad/yaks-ad5e.md) |
 | Survey of other Pi extensions | [yaks-338d](/yaks/yaks/33/yaks-338d.md) |
+| Sub-agents: how they work, and where yaks fits | [yaks-af65](/yaks/yaks/af/yaks-af65.md) |
+| Clickable yaks links; a keyboard link picker; an upstream link hook | [yaks-8de1](/yaks/yaks/8d/yaks-8de1.md), [yaks-5329](/yaks/yaks/53/yaks-5329.md), [yaks-da75](/yaks/yaks/da/yaks-da75.md) |
+| A `yaks-worker` agent for pi-subagents | [yaks-9ad8](/yaks/yaks/9a/yaks-9ad8.md) |
+| Pi session id in session notes and `thread:` | [yaks-f318](/yaks/yaks/f3/yaks-f318.md) |
 | `yaks tui --yak <id>`, for a deep-linking `/yaks-tui` | [yaks-c701](/yaks/yaks/c7/yaks-c701.md) |
