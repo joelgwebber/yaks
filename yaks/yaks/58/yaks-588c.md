@@ -32,3 +32,9 @@ Norms for an interactive footer, found 2026-12-26 (Pi 1.12.0 docs and the `rpiv-
 - Delta's bar above the editor is a plain `setWidget` text block with `placement: "aboveEditor"`; its actions are slash commands (`/delta-share`, `/delta-resume`, ...). Nothing in it is clickable.
 
 So the likely shape here: keep the footer line as is; add a shortcut and `/yaks` that open one overlay with the three lists behind the counts (shaving, awaiting you, overdue), `Enter` on a row showing `yaks show` and, once [yaks-c701](/yaks/yaks/c7/yaks-c701.md) exists, handing off to the single-yak TUI. Optionally an above-editor widget for "the yaks I am shaving" now that an actor is a session ([yaks-3217](/yaks/yaks/32/yaks-3217.md)).
+
+#### 2026-12-26T23:00:01Z
+
+*pi-yaks*
+
+Two more pieces that belong with this overlay: the keyboard link picker ([yaks-5329](/yaks/yaks/53/yaks-5329.md)) shares its list-and-detail components, and a sub-agent view (what each child is on, and which yak) sits under the editor with Pi's own FleetView, so it should be one overlay, not a second widget ([the sub-agent research](/doks/research/pi-and-delta-subagents.md)).
