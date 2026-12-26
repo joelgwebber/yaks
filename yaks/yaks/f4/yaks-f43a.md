@@ -10,4 +10,32 @@ tags:
 - design
 ---
 
-Explore a deeper integration between yaks and the Pi coding agent. Full description follows once the children are filed.
+Explore a deeper integration between yaks and the Pi coding agent (`@earendil-works/pi-coding-agent`). Pi already runs the yaks skills and CLI through its bash tool, but shows nothing of the farm in its own UI and enforces none of what the skills only ask. Started from a conversation with Joel on 2026-12-26.
+
+Findings and design: [Pi integration](/doks/design/pi-integration.md). In short:
+
+- **Integrate at the CLI, not the files.** `--json` has a stated contract (`yaks api`). The files are at most a change signal, and every write goes through the CLI.
+- **Hand over the terminal; don't embed.** An extension can suspend Pi's TUI and give `yaks tui` the whole terminal (the pattern in Pi's `interactive-shell.ts` example), so the yaks UI is not reimplemented.
+- **Neutral facts go into yaks.** An orientation command serves every harness; the extension stays glue: a footer, commands and hooks.
+
+Start small. The first slice is a walking skeleton, to see how the extension API behaves against a real farm; the rest are ideas filed so they are not lost, each to be argued from what the skeleton teaches.
+
+## The family
+
+- [first slice: footer status and `/yaks-tui`](/yaks/yaks/b8/yaks-b836.md): the starting point
+- [a `/yaks` picker and yak-id autocomplete](/yaks/yaks/58/yaks-588c.md)
+- [a per-session actor name](/yaks/yaks/32/yaks-3217.md), so an agent's notes are not stamped as the human
+- [`yaks context`](/yaks/yaks/c7/yaks-c720.md): one orientation command for any harness; the second half of [yaks-1407](/yaks/yaks/14/yaks-1407.md)
+- [the digest injected once per session](/yaks/yaks/d7/yaks-d7be.md)
+- [waking on the inbox, answering in place](/yaks/yaks/70/yaks-703c.md)
+- [a warning on edits with no shaving yak](/yaks/yaks/20/yaks-20d4.md), measure first
+- [a `yaks_note` tool](/yaks/yaks/00/yaks-007a.md), measure first
+- [where the extension lives and ships](/yaks/yaks/5a/yaks-5af4.md): asked of Joel
+
+Related outside the family: [yaks-c701](/yaks/yaks/c7/yaks-c701.md) (`yaks tui --yak <id>`, for a deep-linking `/yaks-tui`).
+
+## Not doing
+
+- reimplementing the yaks TUI in TypeScript
+- an MCP server, or one typed tool per command: the schema rides on every request, for no gain over the CLI and the skills
+- writing farm files directly
