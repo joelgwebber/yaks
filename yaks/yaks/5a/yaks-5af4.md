@@ -52,3 +52,13 @@ Agreed on (A) -- let's do the simplest thing that connects it to the existing ya
 picked up
 
 Joel chose A: the simplest thing that connects the extension to the existing yaks packages.
+
+#### 2026-12-26T19:59:05Z
+
+*pi-yaks*
+
+Decision (Joel, 2026-12-26): **A**, in this repo and shipped from the same release, "the simplest thing that connects it to the existing yaks packages". Rejected: its own repository (a second place to keep in step with the `yaks api` contract) and personal-only (nothing ships).
+
+Shape: the extension lives in the `@j15r/yaks` npm package itself. `npm/yaks/` gains `extensions/yaks.ts`, a `pi.extensions` manifest in its `package.json` and `extensions/` in its `files`, so `pi install npm:@j15r/yaks` installs the launcher and the extension together, and the release workflow's version lockstep covers it with no new package. Not added yet: the `pi-package` keyword, which would list the package in Pi's public gallery; that waits until the first slice has taught us something.
+
+The first slice, [yaks-b836](/yaks/yaks/b8/yaks-b836.md), does this wiring. What stays open here: the release workflow's packaging of `extensions/` (check `scripts/build-npm.mjs`), a changelog for Pi's update notice, and the keyword.
