@@ -12,7 +12,7 @@ description: 'What yaks and the Pi coding agent each offer an integration, the t
 
 Pi (`@earendil-works/pi-coding-agent`, 1.12.0 when this was written) already runs the yaks skills and the `yaks` CLI through its bash tool. What it lacks is anything of the farm in its own UI, and anything that enforces what the skills only ask. This dok records what each side offers, where the seams are and what is worth building. The work is the family [yaks-f43a](/yaks/yaks/f4/yaks-f43a.md).
 
-Written 2026-12-26 from a read of the Pi extension docs and examples, the yaks CLI and docs, and measurements on the schism farm (190 yaks). Nothing here is built yet; a claim marked *untested* is an inference.
+Written 2026-12-26 from a read of the Pi extension docs and examples, the yaks CLI and docs, and measurements on the schism farm (190 yaks); the first slice has been built and tried since (see First light). A claim marked *untested* is an inference.
 
 ## The shape: three layers
 
@@ -38,12 +38,12 @@ From `docs/extensions.md` and `examples/extensions/` in the Pi install.
 - **Hooks:** `session_start` and `session_shutdown`, `before_agent_start` (inject a message or patch the system prompt), `tool_call` (block or mutate a call), `tool_result`, `agent_settled`, `user_bash`.
 - **UI:** `ctx.ui.setStatus` (footer), `setWidget`, `select`, `confirm` and `input` dialogs, `custom` components and overlays, autocomplete providers, `notify`.
 - **Commands and tools:** `pi.registerCommand`, `pi.registerTool`, `pi.registerShortcut`; `pi.exec` for child processes.
-- **Distribution:** extensions autoload from `~/.pi/agent/extensions/`, and packages are listed in `settings.json`. How this one ships is [yaks-5af4](/yaks/yaks/5a/yaks-5af4.md); Pi's `docs/packages.md` has not been read.
+- **Distribution:** extensions autoload from `~/.pi/agent/extensions/`, and packages are listed in `settings.json`, and a package declares its extensions under a `pi` key in `package.json` (`docs/packages.md`). This one ships inside the `@j15r/yaks` launcher package, so one release carries both ([yaks-5af4](/yaks/yaks/5a/yaks-5af4.md)).
 - **Constraints:** extensions run in-process with full permissions. In `print` and `rpc` modes there is no TUI (`ctx.mode`, `ctx.hasUI`). Background work starts from `session_start`, never from the extension's factory function, and ends at `session_shutdown`.
 
 ## The terminal question
 
-Can another process get part of Pi's terminal? Not part, but all of it, briefly. `examples/extensions/interactive-shell.ts` in the Pi install suspends Pi's TUI (`tui.stop()`), runs a child with `stdio: "inherit"` and resumes (`tui.start()`, then `requestRender(true)`). So `/yaks-tui` can hand the whole terminal to the real `yaks tui`, at full fidelity and with nothing reimplemented. *Untested* against `tuiMode: fullscreen`: the first slice, [yaks-b836](/yaks/yaks/b8/yaks-b836.md), answers it.
+Can another process get part of Pi's terminal? Not part, but all of it, briefly. `examples/extensions/interactive-shell.ts` in the Pi install suspends Pi's TUI (`tui.stop()`), runs a child with `stdio: "inherit"` and resumes (`tui.start()`, then `requestRender(true)`). So `/yaks-tui` can hand the whole terminal to the real `yaks tui`, at full fidelity and with nothing reimplemented. Tried on 2026-12-26 under `tuiMode: fullscreen`, in tmux: it works (see [First light](/doks/design/pi-integration.md#first-light-2026-12-26)).
 
 Embedding `yaks tui` in a Pi overlay was considered and set aside:
 
@@ -52,6 +52,17 @@ Embedding `yaks tui` in a Pi overlay was considered and set aside:
 
 Neither beats a handoff, which costs about twenty lines.
 
+## First light (2026-12-26)
+
+The first slice ([yaks-b836](/yaks/yaks/b8/yaks-b836.md)) is `npm/yaks/extensions/yaks.ts`: a footer line and `/yaks-tui`. It was run in a detached tmux session against an isolated Pi (`--agent-dir`), driven with `send-keys` and `capture-pane`.
+
+- **The handoff works under `fullscreen`.** `/yaks-tui` gives the yaks TUI the whole terminal. On `q` Pi redraws its banner, editor and footer, takes input again, and no child process is left.
+- **The footer is right and live.** It matched the CLI's own counts on this farm, followed shave, ask, answer, overdue and shorn made from another shell, and re-read on the way back from the TUI.
+- **Cost is not a problem.** Three parallel `--json` reads per refresh (0.2 to 0.35 s on a 700-yak farm), off the input path, once a minute and on events.
+- **Packaging needed one more edit than the manifest.** `scripts/build-npm.mjs` copies `bin/yaks.js` into the published launcher by hand, so it now copies `extensions/` too; `npm pack --dry-run` on its output lists the extension.
+- **A yaks TUI quirk, independent of Pi:** it sometimes ignores a key pressed in its first seconds ([yaks-4f0b](/yaks/yaks/4f/yaks-4f0b.md)).
+- **Not exercised live:** the `agent_settled` and `tool_result` triggers, which need a model call. `npm/yaks/test-extension.mjs` covers them against a stub of Pi's API.
+
 ## Decisions so far
 
 - **Read through the CLI's `--json`, not the files.** The files are authoritative, but notes are never written by hand and the JSON contract is the stable surface. Files are at most an invalidation signal.
@@ -59,7 +70,7 @@ Neither beats a handoff, which costs about twenty lines.
 - **Harness-neutral things go into yaks** ([yaks-c720](/yaks/yaks/c7/yaks-c720.md), `yaks context`); the extension stays glue.
 - **No native yaks UI in Pi.** Pi shows a status line and short pickers; anything larger is `/yaks-tui`. The yaks TUI docs alone run to about 1,450 lines.
 - **No MCP server and no tool per command.** The CLI plus the skills already do the job, and a tool's schema is sent on every request. At most one or two tools where the CLI is a bad fit ([yaks-007a](/yaks/yaks/00/yaks-007a.md)).
-- **Fail quiet.** No `yaks`, no farm, a contract below the one it needs, or no UI: the extension does nothing and says so once.
+- **Fail quiet.** No `yaks` on PATH, no farm for the directory, or no UI: the extension does nothing and says nothing. A yaks older than the contract it reads is the one case it says out loud, once.
 
 ## Risks and unknowns
 
