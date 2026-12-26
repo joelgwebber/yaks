@@ -1,0 +1,26 @@
+---
+id: yaks-703c
+title: 'Pi extension: wake on the inbox with `yaks wait`, and answer an ask in place'
+status: hairy
+type: feature
+priority: 3
+created: '2026-12-26T19:47:28Z'
+parent: yaks-f43a
+depends_on:
+- yaks-b836
+tags:
+- agent
+---
+
+The inbox is the human-agent handoff, and Pi is where the human often is. Two directions. Family: [yaks-f43a](/yaks/yaks/f4/yaks-f43a.md); builds on [yaks-b836](/yaks/yaks/b8/yaks-b836.md).
+
+- **Wake on an answer.** After an agent runs `yaks ask`, the extension runs `yaks wait --for agent --new` in the background and, when it returns, notifies the person and, if Pi is idle, sends the agent a message naming the yak (`pi.sendMessage` with `triggerTurn`). `yaks wait` exits 0 with the rows, 2 on timeout. Start it on demand or at `session_start`, never from the factory, and stop it at `session_shutdown`.
+- **Answer in place.** When a `needs: human` yak appears (`yaks wait --for human --new`), show it with `ctx.ui.input` and run `yaks answer`. This is the human's dialog: an agent never answers its own ask, so it must be reachable only from the person's input, never from a tool call.
+
+Related: [yaks-1ea3](/yaks/yaks/1e/yaks-1ea3.md) does the same inside the yaks TUI (an inbox overlay, answer in place). Share the vocabulary, not the code.
+
+Open:
+
+- polling cost: `wait` re-reads the farm every 2 s by default
+- whether several Pi sessions on one farm each raise the same row
+- how to limit a wake to the yak this session asked about, since `wait` filters rows, not yaks, by `--where`
