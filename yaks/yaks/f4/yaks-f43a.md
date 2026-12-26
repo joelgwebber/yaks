@@ -30,14 +30,17 @@ Start small. The first slice is a walking skeleton, to see how the extension API
 - [waking on the inbox, answering in place](/yaks/yaks/70/yaks-703c.md)
 - [a warning on edits with no shaving yak](/yaks/yaks/20/yaks-20d4.md), measure first
 - [a `yaks_note` tool](/yaks/yaks/00/yaks-007a.md), measure first
+- [leaving the yaks skills out of the catalog where there is no farm](/yaks/yaks/ad/yaks-ad5e.md)
 - [where the extension lives and ships](/yaks/yaks/5a/yaks-5af4.md): asked of Joel
+
+The survey of other Pi extensions: [Pi extensions in our area](/doks/research/pi-extension-landscape.md).
 
 Related outside the family: [yaks-c701](/yaks/yaks/c7/yaks-c701.md) (`yaks tui --yak <id>`, for a deep-linking `/yaks-tui`).
 
 ## Not doing
 
 - reimplementing the yaks TUI in TypeScript
-- an MCP server, or one typed tool per command: the schema rides on every request, for no gain over the CLI and the skills
+- an MCP server, or one typed tool per command, until a typed tool is shown to beat the CLI plus the skills for the model (cost is not the objection: Pi can defer a tool's schema, see [the survey](/doks/research/pi-extension-landscape.md))
 - writing farm files directly
 
 #### 2026-12-26T19:59:05Z
