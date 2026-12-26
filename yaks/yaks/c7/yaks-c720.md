@@ -36,3 +36,9 @@ Every part is derivable from `path`, `whoami`, `status`, `inbox`, `sheds`, `next
 ## Done when
 
 It is a contract shape: `CONTRACT` bumped in `src/json.rs`, a row in the JSON contract table of `docs/cli.md`, a test in `tests/json_contract.rs`; `--help` and the `yaks` skill's session-start step updated in the same change (the repo's docs-and-help rule). Evidence: the command's output on this farm and on a scratch farm, attached.
+
+#### 2026-12-26T22:21:42Z
+
+*pi-yaks*
+
+Now possible: "this actor's claims" in the digest. With [yaks-3217](/yaks/yaks/32/yaks-3217.md) each Pi session is its own actor, so `yaks sheds` can already say which yaks a session is shaving (its `working` list; diagnostic, not a contract today), and a promoted `context` shape can give that to a footer or an above-editor widget as "the yaks I am on", with the family around it.
