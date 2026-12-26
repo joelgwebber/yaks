@@ -1,0 +1,28 @@
+---
+id: yaks-8de1
+title: 'Pi extension: make the yaks link grammar clickable in the transcript (a Markdown transformer to file: URLs)'
+status: hairy
+type: feature
+priority: 3
+created: '2026-12-26T22:58:51Z'
+parent: yaks-f43a
+tags:
+- agent
+---
+
+Make the yaks link grammar clickable in Pi's transcript. The `yaks` skill tells agents to write yak, dok, `code:` and `commit:` links in a short form that a markdown host can follow; Pi cannot: its renderer only makes `http(s)`, `mailto` and `file:` URLs (and relative paths that exist) clickable, so `[yaks-3217](yaks-3217)` and `[x](/doks/design/pi-integration.md)` show as plain text. Findings and the click chain proven end to end: [Links and clicks in the transcript](/doks/design/pi-integration.md#links-and-clicks-in-the-transcript-2026-12-26). Family: [yaks-f43a](/yaks/yaks/f4/yaks-f43a.md).
+
+`pi.registerMarkdownTransformer` rewrites the Markdown for display only. A transformer that turns the grammar into `file://` URLs on the farm's files makes every such link clickable in fullscreen mode (Pi then runs `open <url>`: the file opens in the default app for `.md`).
+
+## Must
+
+- Skip code spans and fenced code (the first experiment rewrote an id inside backticks).
+- Link only ids and paths that exist: keep a cached set of ids from `yaks list --json` (the transformer is synchronous and runs on every streaming update, so it never spawns a process), refreshed with the footer.
+- Rewrite both forms: `[id](id)` and a bare `yaks-xxxx`; farm paths (`/doks/...`, `/sources/...`) to the farm root; `code:path#L12` to the checkout; leave everything else alone.
+- Skip streaming updates that end mid-link; fall back to the original Markdown on any error.
+- Hyperlinks are off in a terminal Pi cannot confirm supports OSC 8 (tmux without `hyperlinks` in its client features): then the link text shows as before, no worse than today.
+
+## Open
+
+- A click opens the file in the default `.md` app, not in Pi. Whether that is useful enough alone, or the keyboard [link picker](yaks-LINKPICK) is the real feature and this is its mouse cousin.
+- `commit:` links want the host URL (`yaks url`), which is a process per link: resolve lazily, or leave them.
