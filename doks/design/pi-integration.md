@@ -12,6 +12,8 @@ description: 'What yaks and the Pi coding agent each offer an integration, the t
 
 Pi (`@earendil-works/pi-coding-agent`, 1.12.0 when this was written) already runs the yaks skills and the `yaks` CLI through its bash tool. What it lacks is anything of the farm in its own UI, and anything that enforces what the skills only ask. This dok records what each side offers, where the seams are and what is worth building. The work is the family [yaks-f43a](/yaks/yaks/f4/yaks-f43a.md).
 
+Other extensions in this area, and what to take from them: [Pi extensions in our area](/doks/research/pi-extension-landscape.md).
+
 Written 2026-12-26 from a read of the Pi extension docs and examples, the yaks CLI and docs, and measurements on the schism farm (190 yaks); the first slice has been built and tried since (see First light). A claim marked *untested* is an inference.
 
 ## The shape: three layers
@@ -69,7 +71,7 @@ The first slice ([yaks-b836](/yaks/yaks/b8/yaks-b836.md)) is `npm/yaks/extension
 - **Writes go through the CLI**, with the session's actor in the environment.
 - **Harness-neutral things go into yaks** ([yaks-c720](/yaks/yaks/c7/yaks-c720.md), `yaks context`); the extension stays glue.
 - **No native yaks UI in Pi.** Pi shows a status line and short pickers; anything larger is `/yaks-tui`. The yaks TUI docs alone run to about 1,450 lines.
-- **No MCP server and no tool per command.** The CLI plus the skills already do the job, and a tool's schema is sent on every request. At most one or two tools where the CLI is a bad fit ([yaks-007a](/yaks/yaks/00/yaks-007a.md)).
+- **No MCP server and no tool per command, for now.** The CLI plus the skills already do the job. The first reason given here, that a tool's schema is sent on every request, holds only for `exposure: "direct"`: Pi also has `deferred` and `codemode` exposure, and other extensions ship dozens of tools that way ([the survey](/doks/research/pi-extension-landscape.md#4-pi-can-carry-many-tools-without-paying-for-them-a-correction)). The question that remains is whether a typed tool beats the CLI plus the skills for the model ([yaks-007a](/yaks/yaks/00/yaks-007a.md)).
 - **Fail quiet.** No `yaks` on PATH, no farm for the directory, or no UI: the extension does nothing and says nothing. A yaks older than the contract it reads is the one case it says out loud, once.
 
 ## Risks and unknowns
