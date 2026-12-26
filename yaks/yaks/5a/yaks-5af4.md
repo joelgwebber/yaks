@@ -9,7 +9,6 @@ parent: yaks-f43a
 tags:
 - agent
 - release
-needs: agent
 ---
 
 Where the Pi extension lives and how it reaches a user. The first slice goes in `integrations/pi/` in this repo so it is reviewable; this is the question of whether that stays. Family: [yaks-f43a](/yaks/yaks/f4/yaks-f43a.md).
@@ -45,3 +44,11 @@ Where should the Pi extension live and ship? It does not block the first slice, 
 *Joel Webber · kind: answer · needs: agent*
 
 Agreed on (A) -- let's do the simplest thing that connects it to the existing yaks packages.
+
+#### 2026-12-26T19:59:04Z
+
+*pi-yaks · kind: pickup*
+
+picked up
+
+Joel chose A: the simplest thing that connects the extension to the existing yaks packages.
