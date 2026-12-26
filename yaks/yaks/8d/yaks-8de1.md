@@ -24,5 +24,5 @@ Make the yaks link grammar clickable in Pi's transcript. The `yaks` skill tells 
 
 ## Open
 
-- A click opens the file in the default `.md` app, not in Pi. Whether that is useful enough alone, or the keyboard [link picker](yaks-LINKPICK) is the real feature and this is its mouse cousin.
+- A click opens the file in the default `.md` app, not in Pi. Whether that is useful enough alone, or the keyboard [link picker](/yaks/yaks/53/yaks-5329.md) is the real feature and this is its mouse cousin.
 - `commit:` links want the host URL (`yaks url`), which is a process per link: resolve lazily, or leave them.
