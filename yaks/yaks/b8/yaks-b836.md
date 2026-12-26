@@ -38,3 +38,31 @@ The extension loaded with `pi -e`; a screenshot or transcript of the footer with
 moved: hairy -> shaving
 
 ![footer-frame](yaks-b836/footer-frame.png "Footer in the scratch farm: 1 shaving, 1 awaiting you, 1 for agents, 1 overdue")
+
+#### 2026-12-26T20:08:07Z
+
+*pi-yaks*
+
+First light reached: the extension runs in a real Pi (1.12.0, `tuiMode: fullscreen`) and the footer and `/yaks-tui` work. Left shaving, not shorn, until Joel has tried it in his own Pi.
+
+## What exists (uncommitted in the code checkout)
+
+- `npm/yaks/extensions/yaks.ts`: the extension. `npm/yaks/extensions/status.ts`: the pure part (counts, the footer line, the guard), importable without Pi.
+- `npm/yaks/package.json`: a `pi.extensions` manifest, and `extensions/` in `files`. `scripts/build-npm.mjs` now copies `extensions/` into the published launcher; without that the manifest would point at nothing. `npm pack --dry-run` on its output lists both files.
+- `npm/yaks/test-extension.mjs`: runs under plain `node` against a stub of Pi's API (guard states, refresh triggers, shutdown, a late answer dropped). Two mutations of the extension (no stale-answer check; refresh on any bash command) each make it fail.
+- `docs/pi.md`, linked from `docs/README.md`.
+
+## Evidence
+
+- A frame of the footer with every segment lit, the transcript of the run, and the text frame: attached to this yak ([the frame](yaks-b836/footer-frame.png)).
+- The handoff, under `fullscreen`: `/yaks-tui` gives the yaks TUI the terminal; `q` returns to a clean Pi with a refreshed footer and no child process left.
+- The footer against the CLI: 5 shaving, 7 for agents, 4 overdue, as `yaks list`, `inbox` and `list --due` say. In a scratch farm it followed shave, ask, answer, an overdue yak and shorn made from another shell.
+
+## Found on the way
+
+- The yaks TUI sometimes ignores a `q` pressed in its first seconds, with no Pi involved: [yaks-4f0b](/yaks/yaks/4f/yaks-4f0b.md).
+- `tui --yak <id>` is still advertised before it exists: the extension asks `yaks tui --help` before passing it, so `/yaks-tui <id>` starts working when [yaks-c701](/yaks/yaks/c7/yaks-c701.md) lands.
+
+## Not verified
+
+The `agent_settled` and `tool_result` triggers were not run in a live Pi (that needs a model call); the unit test covers them against a stub. The extension also has not been run with the delta-pi package loaded.
