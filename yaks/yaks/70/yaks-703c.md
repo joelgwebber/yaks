@@ -24,3 +24,9 @@ Open:
 - polling cost: `wait` re-reads the farm every 2 s by default
 - whether several Pi sessions on one farm each raise the same row
 - limiting a wake to the yak this session asked about: `wait` takes the filter flags, so `--where id=<yak>` should do it (to check)
+
+#### 2026-12-26T20:25:03Z
+
+*pi-yaks*
+
+Delivery patterns worth copying, from [the survey](/doks/research/pi-extension-landscape.md#5-how-to-wake-an-agent-without-losing-or-repeating-a-message): `pi-dogsled` hands a wake to the session as one custom message and acknowledges it when Pi ends that message, so a crash repeats a message and never loses it; it watches its inbox directory with `fs.watch` instead of polling. `marshal-pi` injects through Pi's steering API, starting a turn when idle, and pulls the durable inbox before each turn to catch what arrived while the session was closed. Our rows stay until `yaks pickup`, which is already at-least-once; the lessons are one message per wake and the pull before a turn.
