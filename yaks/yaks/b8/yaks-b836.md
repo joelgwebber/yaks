@@ -36,3 +36,5 @@ The extension loaded with `pi -e`; a screenshot or transcript of the footer with
 *pi-yaks · kind: move · from: hairy · to: shaving*
 
 moved: hairy -> shaving
+
+![footer-frame](yaks-b836/footer-frame.png "Footer in the scratch farm: 1 shaving, 1 awaiting you, 1 for agents, 1 overdue")
