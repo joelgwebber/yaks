@@ -30,10 +30,12 @@ Start small. The first slice is a walking skeleton, to see how the extension API
 - [waking on the inbox, answering in place](/yaks/yaks/70/yaks-703c.md)
 - [a warning on edits with no shaving yak](/yaks/yaks/20/yaks-20d4.md), measure first
 - [a `yaks_note` tool](/yaks/yaks/00/yaks-007a.md), measure first
-- [leaving the yaks skills out of the catalog where there is no farm](/yaks/yaks/ad/yaks-ad5e.md)
+- [clickable yaks links](/yaks/yaks/8d/yaks-8de1.md), [a keyboard link picker](/yaks/yaks/53/yaks-5329.md), and [an upstream link hook](/yaks/yaks/da/yaks-da75.md): live links in the transcript
+- [a \`yaks-worker\` agent for pi-subagents](/yaks/yaks/9a/yaks-9ad8.md), and [the sub-agent exploration](/yaks/yaks/af/yaks-af65.md)
+- [the Pi session id in session notes](/yaks/yaks/f3/yaks-f318.md)
 - [where the extension lives and ships](/yaks/yaks/5a/yaks-5af4.md): asked of Joel
 
-The survey of other Pi extensions: [Pi extensions in our area](/doks/research/pi-extension-landscape.md).
+The survey of other Pi extensions:  [Pi extensions in our area](/doks/research/pi-extension-landscape.md).
 
 Related outside the family: [yaks-c701](/yaks/yaks/c7/yaks-c701.md) (`yaks tui --yak <id>`, for a deep-linking `/yaks-tui`).
 
