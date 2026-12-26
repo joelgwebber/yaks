@@ -30,3 +30,11 @@ Agreed with Joel on 2026-12-05 while discussing Rex command-palette actions ([ya
 ## Evidence
 
 A toque frame of the single-yak view and one after expanding, attached; `--help`, `docs/tui.md` and the skills updated.
+
+#### 2026-12-26T19:48:32Z
+
+*pi-yaks*
+
+Found while filing [yaks-f43a](/yaks/yaks/f4/yaks-f43a.md): `yaks tui --yak <id>` is already advertised, though the flag does not exist (`yaks tui --yak x` is refused as an unexpected argument, 0.0.50). The text is in the `inbox` command's help (the `--farm` paragraph in `src/main.rs`) and in `docs/cli.md`, both from the cross-farm inbox change. Fix the wording until this lands, or land this first.
+
+A second user: the Pi extension's `/yaks-tui <id>` ([yaks-b836](/yaks/yaks/b8/yaks-b836.md)) wants the same deep link.
