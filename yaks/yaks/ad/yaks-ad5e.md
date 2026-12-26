@@ -13,7 +13,7 @@ tags:
 
 The yaks skills are installed in `~/.agents/skills`, so all ten sit in the skill catalog of every Pi session in every repo, whether or not there is a farm; the catalog descriptions were measured at about 3 KB in [yaks-113d](/yaks/yaks/11/yaks-113d.md). The extension already knows whether the directory has a farm.
 
-`@srobroek/pi-beads-enforcer` does this for its own skill and tools where there is no store: a `before_agent_start` handler splices the skill out of `event.systemPromptOptions.skills`, and a tool's `prepareLoadout` hook returns `hiddenDeclarations`. Details and line references in [Pi extensions in our area](/doks/research/pi-extension-landscape.md#3-hide-what-a-directory-does-not-need-new-yak). Family: [yaks-f43a](/yaks/yaks/f4/yaks-f43a.md).
+`@srobroek/pi-beads-enforcer` does this for its own skill and tools where there is no store: a `before_agent_start` handler splices the skill out of `event.systemPromptOptions.skills`, and a tool's `prepareLoadout` hook returns `hiddenDeclarations`. Details and line references in [Pi extensions in our area](/doks/research/pi-extension-landscape.md#3-hide-what-a-directory-does-not-need). Family: [yaks-f43a](/yaks/yaks/f4/yaks-f43a.md).
 
 ## Questions
 
