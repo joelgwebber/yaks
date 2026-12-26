@@ -20,3 +20,9 @@ The yaks skills are installed in `~/.agents/skills`, so all ten sit in the skill
 - A person may want a yaks skill in a repo that has no farm yet (to `yaks init` one). Hide only the workflow skills and leave `yaks`, so the first command is still discoverable? Or hide all and rely on the user to ask?
 - Measure first: the bytes the catalog entries cost per request, in a repo without a farm, from a real session (Pi's startup `[Skills]` list shows what is loaded).
 - Hiding works only while the extension is loaded, so a session without it is unchanged.
+
+#### 2026-12-26T22:09:34Z
+
+*pi-yaks*
+
+Decision (Joel, 2026-12-26): not worth the complexity. He organizes where the yaks skills are installed himself, and does not want anything too clever with skills, which are becoming standard across harnesses. Slaughtered, not deleted: `yaks revive yaks-ad5e` brings it back if the catalog cost ever shows up in a measurement.
