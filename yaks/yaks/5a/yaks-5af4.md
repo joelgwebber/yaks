@@ -62,3 +62,9 @@ Decision (Joel, 2026-12-26): **A**, in this repo and shipped from the same relea
 Shape: the extension lives in the `@j15r/yaks` npm package itself. `npm/yaks/` gains `extensions/yaks.ts`, a `pi.extensions` manifest in its `package.json` and `extensions/` in its `files`, so `pi install npm:@j15r/yaks` installs the launcher and the extension together, and the release workflow's version lockstep covers it with no new package. Not added yet: the `pi-package` keyword, which would list the package in Pi's public gallery; that waits until the first slice has taught us something.
 
 The first slice, [yaks-b836](/yaks/yaks/b8/yaks-b836.md), does this wiring. What stays open here: the release workflow's packaging of `extensions/` (check `scripts/build-npm.mjs`), a changelog for Pi's update notice, and the keyword.
+
+#### 2026-12-26T20:25:03Z
+
+*pi-yaks*
+
+Two options for the version coupling, from [the survey](/doks/research/pi-extension-landscape.md#6-version-coupling): `pi-dogsled` requires the binary's version to equal the extension's, exactly; ours checks the `yaks api` contract number, which is looser and is what yaks promises harnesses. And since the extension ships in the launcher package, it could run its sibling `bin/yaks.js` (the same version by construction) instead of the first `yaks` on `PATH`; the cost is that a person's own `cargo install` build would not be the one the footer reads. No change made; decide when it matters.
