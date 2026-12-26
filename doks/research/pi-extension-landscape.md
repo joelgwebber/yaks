@@ -6,6 +6,14 @@ tags:
 - research
 - agent
 description: 'A survey of Pi extensions near the yaks extension (trackers, todo overlays, inboxes, status lines, session identity): what was read, nine ideas worth taking, each tied to its yak, and a correction to the tool-cost argument; read before building the next slice of the Pi extension.'
+sources:
+- /sources/2026/12/2026-12-26-2c3a39b8-readme-of-juicesharprpiv-todo-2160-a-live-todo.md
+- /sources/2026/12/2026-12-26-518b1cf4-readme-of-danypopspi-tickets-0295-github-gitlab.md
+- /sources/2026/12/2026-12-26-62210df5-readme-of-oisin-eepi-dogsled-05723-pi-extension.md
+- /sources/2026/12/2026-12-26-99ba9cd7-readme-of-srobroekpi-beads-enforcer-2113-beads.md
+- /sources/2026/12/2026-12-26-b8af0fa3-readme-of-alphacoder-v0pi-loops-0292-cron.md
+- /sources/2026/12/2026-12-26-f749630b-readme-of-agent-marshalmarshal-pi-0721-pi-bridge.md
+stale_after: P6M
 ---
 
 # Pi extensions in our area: what others built, and what to take
