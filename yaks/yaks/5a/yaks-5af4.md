@@ -1,0 +1,26 @@
+---
+id: yaks-5af4
+title: 'Pi extension: where it lives and how it ships (this repo, its own repo, or personal)'
+status: hairy
+type: task
+priority: 3
+created: '2026-12-26T19:46:52Z'
+parent: yaks-f43a
+tags:
+- agent
+- release
+---
+
+Where the Pi extension lives and how it reaches a user. The first slice goes in `integrations/pi/` in this repo so it is reviewable; this is the question of whether that stays. Family: [yaks-f43a](/yaks/yaks/f4/yaks-f43a.md).
+
+## Options
+
+- **A. In this repo, shipped from the same release.** `integrations/pi/` with a `package.json` carrying a `pi.extensions` manifest, published with the `@j15r/yaks` npm packages (or as its own `@j15r/yaks-pi`) and installed with `pi install npm:...` (Pi's `packages` setting). The contract number from `yaks api` is the coupling between extension and CLI, so one release train keeps them honest.
+- **B. Its own repository.** Free of the Rust gates and the release workflow; costs a second place to keep in step with the contract.
+- **C. Personal only.** `~/.pi/agent/extensions/yaks/` on one machine; nothing ships. Fine for exploring, wrong if anyone else uses Pi with yaks.
+
+**Lean:** A, unpublished until the first slice has taught us something. The extension checks `yaks api --json` and says so when the CLI is older than it needs, the way the skills already announce an upgrade.
+
+## Not yet read
+
+Pi's `docs/packages.md`: how a package declares extensions and skills, and whether one could also carry the yaks skills, which `yaks skills install` writes to `~/.agents/skills` today.
