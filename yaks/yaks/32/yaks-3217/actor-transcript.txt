@@ -1,0 +1,25 @@
+yaks-3217: the Pi session id as the harness actor, 2026-12-26.
+Run from the Pi agent session that wrote this (its bash tool exports PI_SESSION_ID); binary: ./target/debug/yaks built from the working tree.
+
+$ ./target/debug/yaks whoami                      # the agent's own commands
+actor: pi:d76260b2 (from harness environment)
+hint: name yourself once with `yaks whoami --set <name>`
+
+$ env -u PI_SESSION_ID ./target/debug/yaks whoami   # what a person's '!' command or /yaks-tui sees
+actor: Joel Webber (from git user.name)
+
+$ YAKS_ACTOR=worker-1 ./target/debug/yaks whoami    # a chosen name still wins
+actor: worker-1 (from $YAKS_ACTOR)
+
+$ yaks whoami                                      # 0.0.50 on PATH, the problem
+actor: Joel Webber (from git user.name)
+
+Probe of a real Pi 1.12.0 (a throwaway extension logging what a session sees):
+- an interactive session launched with PI_SESSION_ID unset: Pi's own process has no PI_SESSION_ID or PI_SESSION_FILE;
+  a person's '!' command sees PI_CODING_AGENT, PI_MODEL, PI_PROVIDER and the like, but no session id.
+- a child pi process started from the agent's bash command inherits the parent's PI_SESSION_ID (the session that ran
+  the command), while its own sessionManager id differs.
+- this session's header has a parentSession although it is not a sub-agent (it was started from another session).
+
+Gate: cargo fmt --check clean; cargo clippy --bin yaks --locked -- -A clippy::all -D clippy::disallowed_methods ok;
+cargo test --no-fail-fast: 62 suites, 2058 passed, 0 failed, 25 ignored. Removing the one HARNESSES line fails exactly the three new tests.
