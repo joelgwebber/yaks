@@ -31,7 +31,7 @@ Every part is derivable from `path`, `whoami`, `status`, `inbox`, `sheds`, `next
 
 - A new command, or `whoami --json` grown? Lean: new. `whoami` answers "who am I", and its name warnings are a different job.
 - The name: `context` (what to load into a session) or `orient` (yaks-1407's word). Lean: `context`.
-- A size budget for the text form (a screenful, a few hundred tokens), tied to the always-loaded budget in [yaks-7b92](/yaks/yaks/7b/yaks-7b92.md): this output should replace boilerplate in AGENTS.md and the skill, not add to it.
+- A size budget for the text form (a screenful, a few hundred tokens), tied to the always-loaded budget in [yaks-7b92](/yaks/yaks/7b/yaks-7b92.md): this output should replace boilerplate in [AGENTS.md](code:AGENTS.md) and the skill, not add to it.
 
 ## Done when
 
