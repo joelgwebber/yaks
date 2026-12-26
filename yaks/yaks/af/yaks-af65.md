@@ -1,0 +1,19 @@
+---
+id: yaks-af65
+title: Explore Pi sub-agents and their mapping to Delta sub-agents, and where yaks fits
+status: hairy
+type: spike
+priority: 2
+created: '2026-12-26T22:58:51Z'
+parent: yaks-f43a
+tags:
+- research
+- agent
+- delta
+---
+
+Joel (2026-12-26): he has used Delta sub-agents heavily and Pi's `pi-subagents` not at all, and assumed `/tree` was a sub-agent tree. Explore how the two execution models work, what Pi's UI shows for sub-agents, whether Pi and Delta sub-agents map onto each other, and where our own affordances (actor, `yaks ask`, the inbox wake, a brief) fit. Family: [yaks-f43a](/yaks/yaks/f4/yaks-f43a.md).
+
+Findings so far, from the docs and source (nothing run yet): [Pi sub-agents, Delta sub-agents and yaks](/doks/research/pi-and-delta-subagents.md).
+
+Needs a `/reload` in the thread before the hands-on part (the `subagent` tool is not loaded until then): the experiments are listed at the end of the dok.
