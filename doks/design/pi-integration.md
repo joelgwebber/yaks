@@ -95,4 +95,6 @@ The first slice ([yaks-b836](/yaks/yaks/b8/yaks-b836.md)) is `npm/yaks/extension
 | Warn on an edit with no shaving yak | [yaks-20d4](/yaks/yaks/20/yaks-20d4.md) |
 | A `yaks_note` tool | [yaks-007a](/yaks/yaks/00/yaks-007a.md) |
 | Where the extension lives and ships | [yaks-5af4](/yaks/yaks/5a/yaks-5af4.md) |
+| Leave the yaks skills out of the catalog where there is no farm | [yaks-ad5e](/yaks/yaks/ad/yaks-ad5e.md) |
+| Survey of other Pi extensions | [yaks-338d](/yaks/yaks/33/yaks-338d.md) |
 | `yaks tui --yak <id>`, for a deep-linking `/yaks-tui` | [yaks-c701](/yaks/yaks/c7/yaks-c701.md) |
