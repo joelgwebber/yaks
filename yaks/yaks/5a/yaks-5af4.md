@@ -9,6 +9,7 @@ parent: yaks-f43a
 tags:
 - agent
 - release
+needs: human
 ---
 
 Where the Pi extension lives and how it reaches a user. The first slice goes in `integrations/pi/` in this repo so it is reviewable; this is the question of whether that stays. Family: [yaks-f43a](/yaks/yaks/f4/yaks-f43a.md).
@@ -24,3 +25,17 @@ Where the Pi extension lives and how it reaches a user. The first slice goes in 
 ## Not yet read
 
 Pi's `docs/packages.md`: how a package declares extensions and skills, and whether one could also carry the yaks skills, which `yaks skills install` writes to `~/.agents/skills` today.
+
+#### 2026-12-26T19:48:37Z
+
+*pi-yaks · kind: ask · needs: human*
+
+asked: needs human
+
+Where should the Pi extension live and ship? It does not block the first slice, which starts in `integrations/pi/` in this repo; this decides whether that stays.
+
+- **A.** In this repo, shipped from the same release (a Pi package published with the `@j15r/yaks` packages, or as `@j15r/yaks-pi`).
+- **B.** Its own repository.
+- **C.** Personal only, in `~/.pi/agent/extensions/yaks/`; nothing ships.
+
+**My lean: A**, unpublished until the first slice has taught us something: the `yaks api` contract number couples extension and CLI, so one release train keeps them honest. The reasoning and what I have not yet read (Pi's `docs/packages.md`) are in the description.
