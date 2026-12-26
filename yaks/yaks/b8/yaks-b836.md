@@ -66,3 +66,11 @@ First light reached: the extension runs in a real Pi (1.12.0, `tuiMode: fullscre
 ## Not verified
 
 The `agent_settled` and `tool_result` triggers were not run in a live Pi (that needs a model call); the unit test covers them against a stub. The extension also has not been run with the delta-pi package loaded.
+
+#### 2026-12-26T22:58:26Z
+
+*pi-yaks*
+
+Shorn on Joel's say: he installed the package from the checkout, `/reload`ed it into a running Pi session, and confirmed the footer and `/yaks-tui` (fullscreen) work. The evidence is attached above; everything the first slice promised is done.
+
+Still true: the code (`npm/yaks/extensions/`, the `package.json` manifest, the `scripts/build-npm.mjs` copy, `docs/pi.md`, `npm/yaks/test-extension.mjs`) is uncommitted in the code checkout, so it reaches users with the release after 0.0.50. Follow-ups are their own yaks under [yaks-f43a](/yaks/yaks/f4/yaks-f43a.md): the picker and overlay ([yaks-588c](/yaks/yaks/58/yaks-588c.md)), the inbox wake ([yaks-703c](/yaks/yaks/70/yaks-703c.md)), and the link work filed today.
