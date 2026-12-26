@@ -78,7 +78,7 @@ The first slice ([yaks-b836](/yaks/yaks/b8/yaks-b836.md)) is `npm/yaks/extension
 
 - Pi's extension API may change between versions: the extension should name the Pi version it was built against.
 - A gate on edits ([yaks-20d4](/yaks/yaks/20/yaks-20d4.md)) is a soft guard, since bash can still write files, and its false positives cost more than its misses.
-- Session identity ([yaks-3217](/yaks/yaks/32/yaks-3217.md)): a Pi session id changes with each session, so a resumed or forked session may look like a new actor.
+- Session identity ([yaks-3217](/yaks/yaks/32/yaks-3217.md)): built in yaks from `PI_SESSION_ID`, so a resumed session (same session file, same id) keeps its actor and a fork is a new one. Not yet tried with sub-agent sessions.
 - Several Pi sessions on one farm each run their own watcher and footer refresh, so polling cost multiplies.
 - The skill is large (the `yaks` skill is about 35 KB). An extension cannot shrink it, but the session digest ([yaks-d7be](/yaks/yaks/d7/yaks-d7be.md)) can replace its session-start checklist.
 
