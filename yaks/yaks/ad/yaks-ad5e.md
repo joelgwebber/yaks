@@ -1,7 +1,7 @@
 ---
 id: yaks-ad5e
 title: 'Pi extension: leave the yaks skills out of the catalog where there is no farm'
-status: hairy
+status: dead
 type: idea
 priority: 3
 created: '2026-12-26T20:24:26Z'
@@ -26,3 +26,9 @@ The yaks skills are installed in `~/.agents/skills`, so all ten sit in the skill
 *pi-yaks*
 
 Decision (Joel, 2026-12-26): not worth the complexity. He organizes where the yaks skills are installed himself, and does not want anything too clever with skills, which are becoming standard across harnesses. Slaughtered, not deleted: `yaks revive yaks-ad5e` brings it back if the catalog cost ever shows up in a measurement.
+
+#### 2026-12-26T22:09:35Z
+
+*pi-yaks · kind: move · from: hairy · to: dead*
+
+moved: hairy -> dead
