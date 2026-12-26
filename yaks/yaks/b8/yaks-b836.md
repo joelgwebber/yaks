@@ -12,7 +12,7 @@ tags:
 
 The walking skeleton: the smallest extension that shows how Pi's extension API behaves against a real farm, so the other children are argued from something learned. Design: [Pi integration](/doks/design/pi-integration.md). Family: [yaks-f43a](/yaks/yaks/f4/yaks-f43a.md).
 
-Where it lives for now: `integrations/pi/yaks.ts` in this repo, loaded with `pi -e integrations/pi/yaks.ts`. Where it ships is [yaks-5af4](/yaks/yaks/5a/yaks-5af4.md); moving one file later is cheap.
+Where it lives: `npm/yaks/extensions/yaks.ts` in the `@j15r/yaks` launcher package, so `pi install npm:@j15r/yaks` installs it and the release's version lockstep covers it (Joel's decision on [yaks-5af4](/yaks/yaks/5a/yaks-5af4.md)). Try it from a checkout with `pi -e npm/yaks/extensions/yaks.ts`.
 
 ## Scope
 
