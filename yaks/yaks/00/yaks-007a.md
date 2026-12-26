@@ -19,3 +19,9 @@ Counter-weights, to measure before building:
 - The skill text it would replace, in bytes: the "Writing it" paragraph and the quoting warnings in the `yaks` skill.
 
 If the numbers are small, close this as not worth it. A decision from data, not an assumption.
+
+#### 2026-12-26T20:25:04Z
+
+*pi-yaks*
+
+Correction to the cost counter-weight above, from [the survey](/doks/research/pi-extension-landscape.md#4-pi-can-carry-many-tools-without-paying-for-them-a-correction): a tool's schema is sent on every request only at `exposure: "direct"`. Pi also has `deferred` (found by `tool_search`, one prompt line per namespace) and `codemode`, and `pi-dogsled` registers its CLI as an MCP server (`<bin> mcp`) with everyday tools direct and the rest deferred. So the remaining question is only whether a typed tool beats a heredoc for the model; measure that. If tools go ahead, persist their result `details` as a versioned, size-bounded shape, as `pi-tickets` does, so replaying an old session cannot throw.
