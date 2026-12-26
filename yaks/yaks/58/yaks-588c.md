@@ -19,3 +19,16 @@ After the first slice ([yaks-b836](/yaks/yaks/b8/yaks-b836.md)). Pi can show lis
 - **Writes** go through the CLI with the session's actor ([yaks-3217](/yaks/yaks/32/yaks-3217.md)), never to files.
 
 Open: whether the picker earns its keep beside `/yaks-tui`. Decide after living with the first slice.
+
+#### 2026-12-26T22:21:41Z
+
+*pi-yaks*
+
+Norms for an interactive footer, found 2026-12-26 (Pi 1.12.0 docs and the `rpiv-todo` and Delta extensions):
+
+- The footer text from `setStatus` is **not** interactive: no click targets, no focus. The line stays a readout.
+- Keyboard first is Pi's stated rule ("design every interaction with a keyboard path even when fullscreen mouse input is available", `docs/tui.md`). The pattern: a **registered shortcut** (`pi.registerShortcut`) and a slash command, both opening an overlay (`ctx.ui.custom(..., { overlay: true })`) with a list.
+- Mouse exists only in fullscreen mode, through components (`MouseRegion`), so a click needs a **widget** (`setWidget` with a factory), not a status string. `rpiv-todo` does both: an above-editor widget toggled by a configurable shortcut (`ctrl+shift+t`) and by clicking its heading.
+- Delta's bar above the editor is a plain `setWidget` text block with `placement: "aboveEditor"`; its actions are slash commands (`/delta-share`, `/delta-resume`, ...). Nothing in it is clickable.
+
+So the likely shape here: keep the footer line as is; add a shortcut and `/yaks` that open one overlay with the three lists behind the counts (shaving, awaiting you, overdue), `Enter` on a row showing `yaks show` and, once [yaks-c701](/yaks/yaks/c7/yaks-c701.md) exists, handing off to the single-yak TUI. Optionally an above-editor widget for "the yaks I am shaving" now that an actor is a session ([yaks-3217](/yaks/yaks/32/yaks-3217.md)).
