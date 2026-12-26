@@ -1,7 +1,7 @@
 ---
 id: yaks-b836
 title: 'Pi extension, first slice: farm status in the footer, and `/yaks-tui` hands the terminal to `yaks tui`'
-status: hairy
+status: shaving
 type: task
 priority: 2
 created: '2026-12-26T19:47:10Z'
@@ -30,3 +30,9 @@ Where it lives for now: `integrations/pi/yaks.ts` in this repo, loaded with `pi 
 ## Evidence
 
 The extension loaded with `pi -e`; a screenshot or transcript of the footer with a shaving yak and an inbox row; a `/yaks-tui` round trip (open, `q`, Pi redraws); `pi -p` run in a farm and outside one, with no error.
+
+#### 2026-12-26T19:59:05Z
+
+*pi-yaks · kind: move · from: hairy · to: shaving*
+
+moved: hairy -> shaving

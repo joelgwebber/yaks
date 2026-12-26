@@ -1,7 +1,7 @@
 ---
 id: yaks-f43a
 title: 'Pi integration: a yaks extension for the Pi coding agent'
-status: hairy
+status: shaving
 type: epic
 priority: 2
 created: '2026-12-26T19:45:36Z'
@@ -39,3 +39,9 @@ Related outside the family: [yaks-c701](/yaks/yaks/c7/yaks-c701.md) (`yaks tui -
 - reimplementing the yaks TUI in TypeScript
 - an MCP server, or one typed tool per command: the schema rides on every request, for no gain over the CLI and the skills
 - writing farm files directly
+
+#### 2026-12-26T19:59:05Z
+
+*pi-yaks · kind: move · from: hairy · to: shaving · child: yaks-b836*
+
+moved: hairy -> shaving
