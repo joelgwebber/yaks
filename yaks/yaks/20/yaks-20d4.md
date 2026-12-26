@@ -20,3 +20,9 @@ On `write` and `edit` (not `bash`, which cannot be policed this way), look up th
 - **Evidence before code.** Count how often the rule is actually broken: code commits made while the author had no shaving yak, from `yaks commits` and the notes' times. If it is rare, a skill line is enough and this closes unbuilt.
 - **Which yak is mine?** The same question as [yaks-9f71](/yaks/yaks/9f/yaks-9f71.md) (a `Yak:` trailer filled from the actor's shaving yak). Answer it once, in yaks, if both go ahead.
 - A project can say it does not want the gate: a setting in `config.yaml`.
+
+#### 2026-12-26T20:25:03Z
+
+*pi-yaks*
+
+A data point, from [the survey](/doks/research/pi-extension-landscape.md#2-enforcement-may-not-be-worth-shipping): the Beads plugin for Pi, a mature tracker integration called an "enforcer", ships the per-session actor stamp and nothing that refuses or warns; its README lists the advisories, claim tracking and stop nudge of its earlier OpenCode version as not provided. It does not say why. Not proof the gate fails, but one more reason to measure how often rule 1 is broken before building one.
