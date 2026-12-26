@@ -30,3 +30,13 @@ Open:
 *pi-yaks*
 
 Delivery patterns worth copying, from [the survey](/doks/research/pi-extension-landscape.md#5-how-to-wake-an-agent-without-losing-or-repeating-a-message): `pi-dogsled` hands a wake to the session as one custom message and acknowledges it when Pi ends that message, so a crash repeats a message and never loses it; it watches its inbox directory with `fs.watch` instead of polling. `marshal-pi` injects through Pi's steering API, starting a turn when idle, and pulls the durable inbox before each turn to catch what arrived while the session was closed. Our rows stay until `yaks pickup`, which is already at-least-once; the lessons are one message per wake and the pull before a turn.
+
+#### 2026-12-26T22:21:41Z
+
+*pi-yaks*
+
+What sub-agents look like in Pi, read from the docs (not tried): with `pi-subagents`, a parent session starts a child session for a named agent (`scout`, `worker`, `reviewer`, ...) with its own job and context. Foreground children run inside the parent Pi process and stream into the conversation; background children run in a detached runner and wake the parent when done. A child has no UI of its own to prompt the person. The package already has `contact_supervisor` (child to parent agent) and `subagent_reply` (parent answers a child's question).
+
+So `yaks ask` is the other channel: durable, to the **human**, surviving the run and the machine. The case for this yak: a child asks, its run ends, and today nobody is told. The parent session's extension sees the `needs: human` row (it can name the asker, now that each session is its own actor, [yaks-3217](/yaks/yaks/32/yaks-3217.md)), offers the dialog, runs `yaks answer`, and the child is resumed (`subagent_resume`) or a new one picks it up with `yaks pickup`. Caveats: foreground children do not load the parent's extensions unless `subagents.defaultSubagentOnlyExtensions` names them (Delta's README), which matters only if a child needs the extension itself; the parent's does the watching.
+
+Worth trying `pi-subagents` once by hand with a `yaks ask` in a worker's brief before designing more.
