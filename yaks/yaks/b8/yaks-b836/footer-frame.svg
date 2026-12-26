@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1112" height="452" viewBox="0 0 1112 452" font-family="ui-monospace,'SF Mono','DejaVu Sans Mono',Menlo,Consolas,monospace" font-size="14">
+<style>text{white-space:pre}</style>
+<rect width="1112" height="452" rx="8" fill="#1d1f21"/>
+<text x="18.4" y="23" fill="#c5c8c6" fill-opacity=".6" textLength="504.0" lengthAdjust="spacing">Press ctrl+o to show full startup help and loaded resources.</text>
+<text x="18.4" y="59" fill="#c5c8c6" fill-opacity=".6" textLength="714.0" lengthAdjust="spacing">Pi can explain its own features and look up its docs. Ask it how to use or extend Pi.</text>
+<text x="10.0" y="95" fill="#f0c674" textLength="67.2" lengthAdjust="spacing">[Skills]</text>
+<text x="10.0" y="113" fill="#c5c8c6" fill-opacity=".6" textLength="940.8" lengthAdjust="spacing">  changesets, find-skills, fsta-sightmap-browser, github-stacked-prs, rex, sightkick-authoring, sightkick-debug,</text>
+<text x="10.0" y="131" fill="#c5c8c6" textLength="1041.6" lengthAdjust="spacing">sightmap-authoring, sightmap-browser, yaks, yaks-coordinating, yaks-reference, yaks-research, yaks-scheduling, yaks-session,</text>
+<text x="10.0" y="149" fill="#c5c8c6" textLength="420.0" lengthAdjust="spacing">yaks-tick, yaks-tracker, yaks-upkeep, yaks-working</text>
+<text x="10.0" y="185" fill="#f0c674" textLength="100.8" lengthAdjust="spacing">[Extensions]</text>
+<text x="10.0" y="203" fill="#c5c8c6" fill-opacity=".6" textLength="75.6" lengthAdjust="spacing">  yaks.ts</text>
+<text x="18.4" y="239" fill="#f0c674" textLength="1058.4" lengthAdjust="spacing">This project is not trusted. Project .pi resources and packages are ignored. Use /trust to save a trust decision, then restart</text>
+<text x="18.4" y="257" fill="#f0c674" textLength="25.2" lengthAdjust="spacing">pi.</text>
+<text x="18.4" y="293" fill="#f0c674" textLength="1066.8" lengthAdjust="spacing">Warning: tmux extended-keys is off. Modified Enter keys may not work. Add `set -g extended-keys on` to ~/.tmux.conf and restart</text>
+<text x="18.4" y="311" fill="#f0c674" textLength="42.0" lengthAdjust="spacing">tmux.</text>
+<text x="10.0" y="347" fill="#8abeb7" textLength="1092.0" lengthAdjust="spacing">──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────</text>
+<rect x="10.0" y="352" width="8.4" height="18" fill="#c5c8c6"/>
+<text x="10.0" y="383" fill="#8abeb7" textLength="1092.0" lengthAdjust="spacing">──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────</text>
+<text x="10.0" y="401" fill="#c5c8c6" fill-opacity=".6" textLength="268.8" lengthAdjust="spacing">/private/tmp/scratch-farm (main)</text>
+<text x="10.0" y="419" fill="#c5c8c6" textLength="1092.0" lengthAdjust="spacing">0.0%/1.0M (auto)                                                                              (anthropic) claude-opus-5-5 • medium</text>
+<text x="10.0" y="437" fill="#c5c8c6" textLength="42.0" lengthAdjust="spacing">yaks </text>
+<text x="52.0" y="437" fill="#b294bb" textLength="75.6" lengthAdjust="spacing">1 shaving</text>
+<text x="127.6" y="437" fill="#c5c8c6" fill-opacity=".6" textLength="25.2" lengthAdjust="spacing"> · </text>
+<text x="152.8" y="437" fill="#f0c674" textLength="117.6" lengthAdjust="spacing">1 awaiting you</text>
+<text x="270.4" y="437" fill="#c5c8c6" fill-opacity=".6" textLength="25.2" lengthAdjust="spacing"> · </text>
+<text x="295.6" y="437" fill="#b294bb" textLength="100.8" lengthAdjust="spacing">1 for agents</text>
+<text x="396.4" y="437" fill="#c5c8c6" fill-opacity=".6" textLength="25.2" lengthAdjust="spacing"> · </text>
+<text x="421.6" y="437" fill="#cc6666" textLength="75.6" lengthAdjust="spacing">1 overdue</text>
+</svg>

@@ -1,0 +1,24 @@
+ Press ctrl+o to show full startup help and loaded resources.
+
+ Pi can explain its own features and look up its docs. Ask it how to use or extend Pi.
+
+[Skills]
+  changesets, find-skills, fsta-sightmap-browser, github-stacked-prs, rex, sightkick-authoring, sightkick-debug,
+sightmap-authoring, sightmap-browser, yaks, yaks-coordinating, yaks-reference, yaks-research, yaks-scheduling, yaks-session,
+yaks-tick, yaks-tracker, yaks-upkeep, yaks-working
+
+[Extensions]
+  yaks.ts
+
+ This project is not trusted. Project .pi resources and packages are ignored. Use /trust to save a trust decision, then restart
+ pi.
+
+ Warning: tmux extended-keys is off. Modified Enter keys may not work. Add `set -g extended-keys on` to ~/.tmux.conf and restart
+ tmux.
+
+──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+/private/tmp/scratch-farm (main)
+0.0%/1.0M (auto)                                                                              (anthropic) claude-opus-5-5 • medium
+yaks 1 shaving · 1 awaiting you · 1 for agents · 1 overdue

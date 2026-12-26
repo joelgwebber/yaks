@@ -1,0 +1,38 @@
+First light of the yaks extension for Pi, 2026-12-26.
+
+Setup
+  Pi 1.12.0 in a detached tmux session (150x36), `--agent-dir /tmp/pi-yaks-test` (isolated: no Delta package,
+  no sessions), settings `{"tuiMode":"fullscreen"}`, `--offline -na`, loaded with
+  `-e npm/yaks/extensions/yaks.ts`. Driven with `tmux send-keys` / `capture-pane`.
+
+1. This farm (yaks, ~700 yaks), cwd ~/src/yaks
+   footer after startup:   yaks 5 shaving · 7 for agents · 4 overdue
+   cross-checked against the CLI: 5 shaving (3 open + yaks-f43a + yaks-b836), 7 awaiting an agent (8 minus the
+   one just picked up), 4 overdue (`yaks list --due --json | jq '[.[]|select(.overdue==true)]|length'`).
+
+2. /yaks-tui under tuiMode: fullscreen
+   typed `/yaks-tui`, Enter  -> the yaks TUI took the whole terminal (tab row, "⏰ 4 overdue" chip, list).
+   quit with q               -> Pi redrew: banner, empty editor, footer with the refreshed yaks line.
+   typed text afterwards     -> accepted by Pi's editor (input is back with Pi).
+   No stray yaks child process left under Pi after the exit (checked with pgrep -P).
+
+3. Footer follows the farm (scratch farm, YAKS_PI_POLL_MS=3000, changes made from another shell)
+   start:            yaks 0 shaving
+   after shave:      yaks 1 shaving
+   after ask:        yaks 1 shaving · 1 awaiting you
+   after overdue:    yaks 1 shaving · 1 awaiting you · 1 overdue
+   after answer:     yaks 1 shaving · 1 for agents · 1 overdue
+   after shorn:      yaks 0 shaving · 1 overdue
+
+4. Refresh on return from the TUI (YAKS_PI_POLL_MS=0, so no timer)
+   baseline:                    yaks 0 shaving · 1 overdue
+   `yaks shave` run from another shell while the TUI was open, then q
+   footer after the exit:       yaks 1 shaving · 1 overdue
+
+Observed, not caused by the extension
+  The yaks TUI sometimes ignores a single `q` for the first seconds after it starts. Reproduced with no Pi
+  in the loop (`yaks tui` alone in tmux, one q after 3 s, 5 s, 6 s: still running; after 4 s, 7 s, 8 s: exited), and in a
+  3-yak scratch farm. Under tmux send-keys; not checked in a real terminal.
+
+Not exercised against a live Pi (no model call was made): the `agent_settled` and `tool_result` triggers.
+They are covered by npm/yaks/test-extension.mjs against a stub of Pi's API.
