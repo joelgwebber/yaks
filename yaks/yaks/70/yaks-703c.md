@@ -23,4 +23,4 @@ Open:
 
 - polling cost: `wait` re-reads the farm every 2 s by default
 - whether several Pi sessions on one farm each raise the same row
-- how to limit a wake to the yak this session asked about, since `wait` filters rows, not yaks, by `--where`
+- limiting a wake to the yak this session asked about: `wait` takes the filter flags, so `--where id=<yak>` should do it (to check)
