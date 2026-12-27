@@ -1,7 +1,7 @@
 ---
 id: yaks-8de1
 title: 'Pi extension: make the yaks link grammar clickable in the transcript (a Markdown transformer to file: URLs)'
-status: hairy
+status: shaving
 type: feature
 priority: 3
 created: '2026-12-26T22:58:51Z'
@@ -26,3 +26,9 @@ Make the yaks link grammar clickable in Pi's transcript. The `yaks` skill tells 
 
 - A click opens the file in the default `.md` app, not in Pi. Whether that is useful enough alone, or the keyboard [link picker](/yaks/yaks/53/yaks-5329.md) is the real feature and this is its mouse cousin.
 - `commit:` links want the host URL (`yaks url`), which is a process per link: resolve lazily, or leave them.
+
+#### 2026-12-27T02:42:27Z
+
+*pi-yaks · kind: move · from: hairy · to: shaving*
+
+moved: hairy -> shaving
