@@ -29,3 +29,9 @@ moved: hairy -> shaving
 *pi-yaks*
 
 Experiment 1 done (a foreground child gets its own session id and actor; see the dok). Next: a background child, what Delta shows for a child, a worker that asks, an isolated worktree.
+
+#### 2026-12-27T18:17:33Z
+
+*pi-yaks*
+
+Related, from the embedding research: whether a Pi run keeps going while a handed-off child holds the terminal (yes if the handoff is async; measured) and how Pi steers or stops sub-agents are in [Embedding TUIs across processes](/doks/research/embedding-tuis-across-processes.md#pis-lifecycle). The sub-agent experiments left here are unchanged.
