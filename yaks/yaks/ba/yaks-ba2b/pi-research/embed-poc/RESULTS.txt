@@ -1,0 +1,11 @@
+PoC: a Pi command (/yaks-embed) runs `yaks tui --headless --size WxH` as a child, renders each text frame as Pi component lines
+(screen replaced; monochrome: toque's text channel carries no colour), forwards Pi key data as toque actions (key j, key Tab, key Enter,
+key C-x, type ...), and sends `resize W H` when the component's width changes. ctrl+] kills the child and closes.
+Run in tmux against this farm (about 700 yaks), 138x28 child grid.
+
+first frame:            391 ms after launch
+key -> next frame:      3, 2, 1, 27, 2 ms   (j, j, Tab, Enter [opens a detail pane], resize)
+behaviour seen:         j moved the cursor (462 -> 464); Tab switched view All -> Pinned; Enter gave focus=detail with the yak's fields;
+                        a narrower terminal re-laid the child out; ctrl+] closed it.
+not done / rough:       no colour; emoji widths misalign some rows (padEnd counts code units); no mouse; no cursor position;
+                        no out-of-band events (open a URL, quit, title); framing is toque's text header, not a stable stream format.

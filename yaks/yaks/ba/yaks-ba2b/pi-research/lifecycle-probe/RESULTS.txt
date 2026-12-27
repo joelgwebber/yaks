@@ -1,0 +1,14 @@
+Pi 1.12.0, fullscreen, in tmux, isolated agent dir; a mock OpenAI-compatible server streams one token a second for 20 s.
+A probe extension logs a 100 ms heartbeat and a timestamp per message_update, and registers three HOTKEYS (no slash command):
+alt+u async spawn of `sh -c 'sleep 6'`, alt+i spawnSync of the same, alt+t async spawn of the real `yaks tui` (alternate screen).
+Each hotkey was pressed 3-4 s into a streaming agent run. Handoff = tui.stop(), child gets the terminal, tui.start().
+
+                                  window   heartbeats in window   longest gap   agent updates in window (before/after)
+A  async spawn, sleep 6            6.0 s    59                     102 ms        6   (5 / 11)      run finished: tick20
+B  spawnSync,   sleep 6            6.0 s     0                    6114 ms        0   (5 / 17)      run finished: tick20 (burst after return)
+C  async spawn, real yaks tui     12.1 s   120                     102 ms       12   (4 / 6)       run finished: tick20; clean return
+
+Reading: with spawnSync the whole Pi process is frozen while the child has the terminal (no timers, no stream reads, no tool I/O);
+with async spawn the event loop keeps running and the agent run continues underneath, even with a full-screen child.
+Pi's own ctrl+g external-editor handoff uses async spawn: dist/modes/interactive/external-editor.js ("Do not use spawnSync here").
+Also seen in C: the first `q` sent to yaks tui about 9 s after it started was ignored (a second one quit it): see the yak on dropped keypresses.
