@@ -1,0 +1,23 @@
+---
+id: yaks-be9f
+title: 'Rex 1.1 blocks: a sheds and inbox board with typed methods, and a flavor that opens farm documents (spike, after 1.1)'
+status: hairy
+type: idea
+priority: 3
+created: '2026-12-27T18:15:35Z'
+parent: yaks-9551
+tags:
+- tui
+- research
+---
+
+Rex 1.1 blocks are plugin processes that draw a cell grid, declare typed methods, react to events (including other blocks' program-status changes) and keep saved state, over a protocol Mitchell Hashimoto calls "just JSON over HTTP" ([the post and slides](/sources/2026/12/2026-12-27-7a22ab0d), [the dok](/doks/research/embedding-tuis-across-processes.md#rex-blocks)). Slide 1 is nearly `yaks sheds` (a board of agents and what each says), and slide 2 is nearly `yaks answer` (reply to an agent from a key). Not started: 1.1 is not released, the protocol is undocumented, and the preview server has not been run.
+
+When 1.1 is out (or on the preview channel):
+
+- Spike a **sheds and inbox board** block in Lua over `yaks ... --json`: each agent's yak and `needs` state, a key to answer an ask.
+- Try **typed methods** (`inbox`, `answer`, `next`), callable as `rex block call`, from another block or from an agent, and listed in the palette.
+- Find out whether a block in another language can draw (the `frame` vocabulary, styling), which decides whether a yaks block could be fed by the embed stream of [@C@](@C@).
+- Try `session.open_items` with a flavor that claims farm documents, and a floating layer for a detail popup.
+
+Do first: read the preview docs, install the preview server, and `rex api list` / `rex block inspect`. Family: [yaks-9551](/yaks/yaks/95/yaks-9551.md) (Rex integration).
