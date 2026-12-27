@@ -1,7 +1,7 @@
 ---
 id: yaks-ba2b
 title: 'Research: embedding TUIs across processes (Pi, Rex blocks, ACP, Neovim UI, PTYs) and what it means for yaks in Pi'
-status: hairy
+status: shaving
 type: spike
 priority: 2
 created: '2026-12-27T18:03:33Z'
@@ -23,3 +23,9 @@ Joel (2026-12-27): how do TUIs get embedded across processes, in Pi, in Rex and 
 ## Done when
 
 A research dok under `doks/research/` with every source saved and cited, the Pi lifecycle questions answered by an experiment where one can be run, and a recommendation for what the Pi extension does next, filed as yaks.
+
+#### 2026-12-27T18:03:33Z
+
+*pi-yaks · kind: move · from: hairy · to: shaving*
+
+moved: hairy -> shaving
