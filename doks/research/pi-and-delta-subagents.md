@@ -76,7 +76,7 @@ The practical consequence: a coordination pattern written for Delta threads (`ya
 
 ## To try after a `/reload`
 
-1. Launch a foreground `scout` that runs `yaks whoami` with this branch's debug build (`~/src/yaks/target/debug/yaks`): does the child's bash tool carry its own `PI_SESSION_ID`, and is the actor `pi:<its tail>`, not the parent's?
+1. **Done 2026-12-26.** A foreground `delegate` child ran `echo $PI_SESSION_ID; yaks whoami`: its bash tool carried its own `PI_SESSION_ID` (`...90e81b2886a7`, not the parent's `...32bdd76260b2`) and yaks said `pi:1b2886a7`, a different actor from the parent's `pi:d76260b2`, with no configuration. `PI_SUBAGENT_CHILD` was unset in its bash environment.
 2. The same with a background child.
 3. Do children load our extension or delta-pi with no `subagents` setting? (Expected: no.)
 4. What Delta shows for a child (a subthread? live or after the run?), and what its title and actor read like.
