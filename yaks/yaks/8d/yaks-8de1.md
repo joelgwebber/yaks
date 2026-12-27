@@ -32,3 +32,13 @@ Make the yaks link grammar clickable in Pi's transcript. The `yaks` skill tells 
 *pi-yaks · kind: move · from: hairy · to: shaving*
 
 moved: hairy -> shaving
+
+#### 2026-12-27T02:42:30Z
+
+*pi-yaks*
+
+Built with the picker ([yaks-5329](/yaks/yaks/53/yaks-5329.md)): `linkify` in `npm/yaks/extensions/links.ts`, registered with `pi.registerMarkdownTransformer` for user, assistant and custom text (a sub-agent's report is a custom message; Pi's default is user and assistant only). Run in a real Pi: with hyperlinks on, the link targets are no longer printed beside the text, and the earlier experiment showed a click in fullscreen makes Pi run `open file:///...`.
+
+Rewritten: a bare yak id; `[x](yaks-xxxx)`; `[x](/<herd>/yaks/<s1>/<id>.md)`; `[x](/doks/...md#anchor)` and the `sources/` and `sessions/` forms. Left alone: code spans and fenced blocks; anything not in the farm; links that are not ours (a URL with an id in it); and, so far, bare farm paths in prose, `code:` and `commit:` links. `YAKS_PI_LINKS=0` turns it off.
+
+Open, for Joel's call: a click opens the farm file in the default `.md` app, not in Pi. Whether that is worth having on by default, given the picker is the in-Pi route. And the upstream hook ([yaks-da75](/yaks/yaks/da/yaks-da75.md)) would let a click open the overlay.
