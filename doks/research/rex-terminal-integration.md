@@ -78,3 +78,9 @@ Checked on 2026-12-08 against Rex for Mac 1.0.1.
 ## Agents in Rex
 
 `rex skill setup` installs a skill and a session hook for Claude Code and Codex (the hook tells the agent its session and block). The docs' examples are an agent running things beside you (servers, tests, psql). The product expects many agents side by side, each in its own tab, watched through Activity, but never describes one agent managing others through Rex.
+
+#### 2026-12-27T18:17:34Z
+
+*pi-yaks*
+
+2026-12-27: "Today a block is always a terminal" is true of Rex 1.0 only. Rex Server 1.1 (preview) adds non-terminal blocks: plugin processes, in Lua or any language over JSON over HTTP, that draw a cell grid, declare typed methods, react to events and keep saved state. The published 1.0.x API already has the machinery (block creators and flavors, `block.method`, `block.event`, `session.open_items`, floating layers). Details, sources and what it means for yaks: [Embedding TUIs across processes](/doks/research/embedding-tuis-across-processes.md#rex-blocks); the spike is [yaks-be9f](/yaks/yaks/be/yaks-be9f.md).
