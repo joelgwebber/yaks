@@ -128,3 +128,8 @@ How `pi-subagents` and Delta's sub-agents work and relate, and where the actor, 
 | A `yaks-worker` agent for pi-subagents | [yaks-9ad8](/yaks/yaks/9a/yaks-9ad8.md) |
 | Pi session id in session notes and `thread:` | [yaks-f318](/yaks/yaks/f3/yaks-f318.md) |
 | `yaks tui --yak <id>`, for a deep-linking `/yaks-tui` | [yaks-c701](/yaks/yaks/c7/yaks-c701.md) |
+| Hand the terminal over asynchronously | [yaks-367c](/yaks/yaks/36/yaks-367c.md) |
+| Open a yak beside Pi in a multiplexer pane, over Pi otherwise | [yaks-28d3](/yaks/yaks/28/yaks-28d3.md) |
+| toque: an embeddable stream (styled frames, events) | [yaks-ca1b](/yaks/yaks/ca/yaks-ca1b.md) |
+| The yaks TUI in a Pi overlay, over that stream | [yaks-c82a](/yaks/yaks/c8/yaks-c82a.md) |
+| Rex 1.1 blocks: a sheds and inbox board (spike) | [yaks-be9f](/yaks/yaks/be/yaks-be9f.md) |
