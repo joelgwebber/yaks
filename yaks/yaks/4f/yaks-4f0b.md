@@ -41,3 +41,9 @@ In a 3-yak scratch farm, N=3: no. A second `q` always quits. So it is neither a 
 ## Done when
 
 A single key sent after the first frame is handled, in tmux and in a real terminal, or the cause is named and this yak says why it stays.
+
+#### 2026-12-27T18:17:33Z
+
+*pi-yaks*
+
+Another data point, with Pi in the loop: in an async handoff to `yaks tui` from a Pi hotkey, the first `q` about 9 s after it started was ignored and the second quit it. See [the research dok](/doks/research/embedding-tuis-across-processes.md#not-checked). Still only seen through tmux `send-keys`.
