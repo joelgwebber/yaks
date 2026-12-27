@@ -1,0 +1,36 @@
+
+ ▀▀█  v1.12.0
+ █▀ █ escape interrupt · ctrl+c/ctrl+d clear/exit · / commands · ! bash · ctrl+o more
+ Press ╭ yaks-3217 · Session identity under Pi: a per-session actor name, and Pi among the harnesses yaks recognises ───────────────╮
+       │ Session identity under Pi: a per-session actor name, and Pi among the harnesses yaks recognises                            │
+ Pi can│                                                                                                                            │
+       │ shaving · feature · p2 · parent yaks-f43a · #cli #sheds #agent                                                             │
+       │                                                                                                                            │
+[Contex│ Under Pi, yaks whoami says Joel Webber (from git user.name): an agent's notes are stamped as the human, so the trail       │
+  AGENT│ cannot tell them apart (this farm already holds 120 notes by that name). yaks-12a0 (/yaks/yaks/12/yaks-12a0.md) derives    │
+       │ a name from Delta's terminal environment, but a Pi session's bash environment has none of it, even in a session joined     │
+[Skills│ to a Delta thread, so that fallback never fires. yaks whoami --set (yaks-5d1c (/yaks/yaks/5d/yaks-5d1c.md)) is per         │
+  chang│ checkout, which is wrong in a checkout a human also uses: it would stamp the human as the agent. Family: yaks-f43a         │
+sightma│ (/yaks/yaks/f4/yaks-f43a.md).                                                                                              │
+yaks-up│                                                                                                                            │
+       │ What was built                                                                                                             │
+[Extens│                                                                                                                            │
+  seed.│ One entry in HARNESSES in src/actor.rs (code:src/actor.rs): PI_SESSION_ID, prefix pi:, with a UUID cut to its last 8 hex   │
+       │ digits (pi:d76260b2; a UUIDv7 starts with a millisecond timestamp that every session started in the same minute shares).   │
+ This p│ Pi sets that variable only for the agent's bash tool, per session, so:                                                     │
+       │                                                                                                                            │
+ Warnin│ - an agent's work is stamped pi:<id>, and two sessions are two actors;                                                     │.
+       │ - a person's ! commands and the extension's /yaks-tui have no such variable and keep the git name;                         │
+       │ - a sub-agent session should have its own id, so it is its own actor (not exercised: it needs a model call);               │
+ [seed]│ - Delta's variables are read first, and --as, $YAKS_ACTOR and whoami --set still win.                                      │
+       │                                                                                                                            │
+ Earlie│ No extension code. Friendly names (the session's name) would need the extension and a command rewrite or a replaced bash   │
+ /doks/│ tool; the Beads plugin settled for opaque ids, and so do we until they prove too hard to read. Prior art and the probe     │
+       │ findings are in the notes.                                                                                                 │
+       │                                                                                                                            │
+───────│ Done when                                                                                                                  │───────
+       ╰ ↑↓ scroll · space page · tab links · t yaks tui · o open file · esc back · 32% ────────────────────────────────────────────╯
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+~/src/yaks (main)
+0.0%/1.0M (auto)                                                                                        (anthropic) claude-opus-5-5 • medium
+yaks 6 shaving · 7 for agents · 4 overdue

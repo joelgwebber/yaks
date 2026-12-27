@@ -1,0 +1,36 @@
+
+ ▀▀█  v1.12.0
+ █▀ █ escape interrupt · ctrl+c/ctrl+d clear/exit · / commands · ! bash · ctrl+o more
+ Press ctrl+o to show full startup help and loaded resources.
+
+ Pi can explain its own features and look up its docs. Ask it how to use or extend Pi.
+
+
+[Context]
+  AGENTS.md
+
+[Skills]
+  changesets, find-skills, fsta-sightmap-browser, github-stacked-prs, rex, sightkick-authoring, sightkick-debug, sightmap-authoring,
+sightmap-browser, yaks, yaks-coordinating, yaks-reference, yaks-research, yaks-scheduling, yaks-session, yaks-tick, yaks-tracker,
+yaks-up╭ linked from yaks-3217 (6) ─────────────────────────────────────────────────────────────────────────────────────────────────╮
+       │▸ ✓ yaks-12a0    p2 feature  Resolve the actor from Delta's environment when neither --as nor YAKS_ACTOR is set ×2          │
+[Extens│  ✓ yaks-5d1c    p2 feature  Actor names that survive fresh shells: persistent per-checkout actor, title-prefix fallback,...│
+  seed.│  ● yaks-f43a    p2 epic     Pi integration: a yaks extension for the Pi coding agent ×3                                    │
+       │  ✓ yaks-f4ea    p3 feature  YAKS_THREAD: a harness-neutral thread id for moves and session notes ×2                        │
+ This p│  ○ yaks-8003    p3 idea     Idea: a stable thread id in harness actor stamps (pending evidence from other harnesses) ×2    │
+       │  ▤ doc          Pi extensions in our area: what others built, and what to take doks/research/pi-extension-landscape.md     │
+ Warnin╰ ↑↓ move · enter read · t yaks tui · o open file · esc back ────────────────────────────────────────────────────────────────╯.
+
+
+ [seed]
+
+ Earlier we shaved yaks-3217 and shore yaks-b836. The design is in Pi integration; the sub-agent notes are in
+ /doks/research/pi-and-delta-subagents.md. Related: the family, yaks-5af4 in code, and yaks-3217 once more. Not a yak: yaks-0000.
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+~/src/yaks (main)
+0.0%/1.0M (auto)                                                                                        (anthropic) claude-opus-5-5 • medium
+yaks 6 shaving · 7 for agents · 4 overdue
