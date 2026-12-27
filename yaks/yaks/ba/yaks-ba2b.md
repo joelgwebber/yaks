@@ -29,3 +29,27 @@ A research dok under `doks/research/` with every source saved and cited, the Pi 
 *pi-yaks · kind: move · from: hairy · to: shaving*
 
 moved: hairy -> shaving
+
+#### 2026-12-27T18:17:33Z
+
+*pi-yaks*
+
+Research done and written up: [Embedding TUIs across processes: Pi, Rex blocks and the prior art](/doks/research/embedding-tuis-across-processes.md). Left shaving for Joel to read; the follow-ups are filed, so shear once it has been discussed.
+
+## What was found
+
+- **Six... five levels, one frame model.** Everything researched crosses the process boundary at one of five levels (hand over the terminal, a PTY byte stream, a cell grid, semantic widgets, data and methods). They will not unify into one protocol; the shared denominator is the styled cell grid plus input events, which yaks already has in toque.
+- **Rex 1.1 blocks** are plugin processes that draw a grid, declare typed methods, react to events and keep saved state, over "just JSON over HTTP" (Mitchell's post and slides, read by OCR; the protocol is undocumented and 1.1 was not run). A block is a pane, so it sits beside Pi, never inside it.
+- **Measured in a real Pi** (a mock model streaming for 20 s, hotkeys that hand a child the terminal): an async handoff keeps the agent run going (59 heartbeats, 102 ms longest gap in 6 s; 120 in 12 s with the real `yaks tui`); `spawnSync`, which our extension uses, froze Pi for the whole handoff (0 heartbeats, a 6.1 s gap). Pi's own `ctrl+g` handoff is async.
+- **A PTY embed is not "too hacky"**: `pi-interactive-shell` ships one (zigpty, xterm headless, about 2,700 lines). It is the wrong layer for an app we control.
+- **A proof of concept** drew the real yaks TUI in a Pi component through toque's headless mode: first frame 391 ms, 1 to 27 ms key to frame, resize works, monochrome.
+- **Delta's extension API (v0.1)** reviews and blocks tool calls and adds slash commands; it has no UI surface. Pi is the richer host for a yaks view.
+
+## Filed
+
+- [yaks-367c](/yaks/yaks/36/yaks-367c.md): hand the terminal over asynchronously (small, and worth doing now).
+- [yaks-28d3](/yaks/yaks/28/yaks-28d3.md): open a yak beside Pi in a multiplexer pane, over it otherwise.
+- [yaks-ca1b](/yaks/yaks/ca/yaks-ca1b.md): a toque embed stream; [yaks-c82a](/yaks/yaks/c8/yaks-c82a.md): the yaks TUI in a Pi overlay over it.
+- [yaks-be9f](/yaks/yaks/be/yaks-be9f.md): a Rex 1.1 board block, under [yaks-9551](/yaks/yaks/95/yaks-9551.md), after 1.1.
+
+Evidence (the probe extension, mock server, analysis script, the proof of concept, and the numbers) is attached to this yak under `pi-research/`.
