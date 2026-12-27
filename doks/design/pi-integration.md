@@ -47,12 +47,11 @@ From `docs/extensions.md` and `examples/extensions/` in the Pi install.
 
 Can another process get part of Pi's terminal? Not part, but all of it, briefly. `examples/extensions/interactive-shell.ts` in the Pi install suspends Pi's TUI (`tui.stop()`), runs a child with `stdio: "inherit"` and resumes (`tui.start()`, then `requestRender(true)`). So `/yaks-tui` can hand the whole terminal to the real `yaks tui`, at full fidelity and with nothing reimplemented. Tried on 2026-12-26 under `tuiMode: fullscreen`, in tmux: it works (see [First light](/doks/design/pi-integration.md#first-light-2026-12-26)).
 
-Embedding `yaks tui` in a Pi overlay was considered and set aside:
+Embedding `yaks tui` in a Pi overlay was first set aside. The research of 2026-12-27 reverses part of that ([Embedding TUIs across processes](/doks/research/embedding-tuis-across-processes.md)):
 
-- `yaks tui --headless` takes actions on stdin (`key`, `type`, `click`, `scroll`, `resize`) and prints text frames. The text frames carry no colour (an `svg` action renders colour), and the mode exists for scripted tests, not as a stable surface.
-- A pseudo-terminal plus an emulator in Node would give full fidelity, at the price of a native dependency (`node-pty`), a build step and a new failure mode.
-
-Neither beats a handoff, which costs about twenty lines.
+- A pseudo-terminal plus an emulator, which `pi-interactive-shell` ships, works and is maintained, but it is the wrong layer for a program we control: it turns our cell grid into bytes for Pi to parse back.
+- `yaks tui --headless` already speaks a line protocol (actions in, frames out). A probe that drew its frames in a Pi component and forwarded keys worked: first frame in 391 ms, 1 to 27 ms from key to frame, resize included. It is monochrome, because toque's text frames carry no colour. A styled stream in toque ([yaks-ca1b](/yaks/yaks/ca/yaks-ca1b.md)) and a Pi component over it ([yaks-c82a](/yaks/yaks/c8/yaks-c82a.md)) are the route.
+- **A handoff must be async.** `spawnSync`, which this extension used, froze Pi for the whole handoff (0 heartbeats in 6 s); an async `spawn` kept the event loop and the agent run going, as Pi's own `ctrl+g` editor handoff does ([yaks-367c](/yaks/yaks/36/yaks-367c.md)).
 
 ## First light (2026-12-26)
 
