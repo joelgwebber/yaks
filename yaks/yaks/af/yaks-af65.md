@@ -23,3 +23,9 @@ Needs a `/reload` in the thread before the hands-on part (the `subagent` tool is
 *pi-yaks · kind: move · from: hairy · to: shaving*
 
 moved: hairy -> shaving
+
+#### 2026-12-27T02:42:32Z
+
+*pi-yaks*
+
+Experiment 1 done (a foreground child gets its own session id and actor; see the dok). Next: a background child, what Delta shows for a child, a worker that asks, an isolated worktree.
