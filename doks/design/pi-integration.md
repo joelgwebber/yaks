@@ -83,6 +83,8 @@ Joel asked whether text in the message window can be made "live", so that select
 | E. Shadow `open` on `PATH` from the extension | yes, but | a hack: it changes what every command the agent runs resolves; not recommended |
 | F. An upstream hook for link schemes and clicks ([yaks-da75](/yaks/yaks/da/yaks-da75.md)) | needs Pi | the clean fix: a click could open our overlay |
 
+Built 2026-12-26: A and B are in the extension (`links.ts`, `picker.ts`; [docs](code:docs/pi.md)), verified in a real Pi. A click on a rewritten link made Pi run `open file:///...`; the picker lists, reads, follows links and hands off to the TUI.
+
 Recommendation: A and B now (cheap, and they serve the mouse and the keyboard), C wherever we render something ourselves, and F as an upstream request. A draft:
 
 > **Let extensions handle link activation.** The Markdown renderer only makes `http(s)`, `mailto`, `file:` and existing relative paths clickable (`resolveLinkUrl`), and fullscreen mode opens them with a hard-wired `openBrowser`. An extension that renders its own link scheme (a task tracker's `task:123`) cannot make it clickable or handle the click. Proposal: `pi.registerLinkHandler(scheme, handler)`; the renderer treats a registered scheme as clickable and the click path calls the handler (with the URL and the extension context) before falling back to the opener. Use case: a task tracker whose references open a detail overlay inside Pi.
