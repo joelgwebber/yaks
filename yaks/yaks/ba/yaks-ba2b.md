@@ -38,7 +38,7 @@ Research done and written up: [Embedding TUIs across processes: Pi, Rex blocks a
 
 ## What was found
 
-- **Six... five levels, one frame model.** Everything researched crosses the process boundary at one of five levels (hand over the terminal, a PTY byte stream, a cell grid, semantic widgets, data and methods). They will not unify into one protocol; the shared denominator is the styled cell grid plus input events, which yaks already has in toque.
+- **Five levels, one frame model.** Everything researched crosses the process boundary at one of five levels (hand over the terminal, a PTY byte stream, a cell grid, semantic widgets, data and methods). They will not unify into one protocol; the shared denominator is the styled cell grid plus input events, which yaks already has in toque.
 - **Rex 1.1 blocks** are plugin processes that draw a grid, declare typed methods, react to events and keep saved state, over "just JSON over HTTP" (Mitchell's post and slides, read by OCR; the protocol is undocumented and 1.1 was not run). A block is a pane, so it sits beside Pi, never inside it.
 - **Measured in a real Pi** (a mock model streaming for 20 s, hotkeys that hand a child the terminal): an async handoff keeps the agent run going (59 heartbeats, 102 ms longest gap in 6 s; 120 in 12 s with the real `yaks tui`); `spawnSync`, which our extension uses, froze Pi for the whole handoff (0 heartbeats, a 6.1 s gap). Pi's own `ctrl+g` handoff is async.
 - **A PTY embed is not "too hacky"**: `pi-interactive-shell` ships one (zigpty, xterm headless, about 2,700 lines). It is the wrong layer for an app we control.
