@@ -1,7 +1,7 @@
 ---
 id: yaks-af65
 title: Explore Pi sub-agents and their mapping to Delta sub-agents, and where yaks fits
-status: shaving
+status: hairy
 type: spike
 priority: 2
 created: '2026-12-26T22:58:51Z'
@@ -43,3 +43,9 @@ Related, from the embedding research: whether a Pi run keeps going while a hande
 Stopping here, and giving the claim up so this does not read as live work. Done: the docs-and-source read, and experiment 1 (a foreground child gets its own session id and its own actor, now shipped as [yaks-3217](/yaks/yaks/32/yaks-3217.md)). The Pi lifecycle questions that overlapped (steering, a run continuing under a handoff) were answered in [Embedding TUIs across processes](/doks/research/embedding-tuis-across-processes.md#pis-lifecycle).
 
 Left, as listed at the end of [the dok](/doks/research/pi-and-delta-subagents.md): a background child; what Delta shows for a child (a subthread, live or after the run); a `worker` told to `yaks ask` (does the parent's footer count it under "awaiting you", and what does FleetView say meanwhile); an isolated-worktree child; how the footer and a widget sit with FleetView. Needs a `/reload` in the thread first, so the `subagent` tool is loaded.
+
+#### 2026-12-28T16:42:56Z
+
+*pi-yaks · kind: move · from: shaving · to: hairy*
+
+moved: shaving -> hairy
