@@ -1,7 +1,7 @@
 ---
 id: yaks-be9f
 title: 'Rex 1.1 blocks: a sheds and inbox board with typed methods, and a flavor that opens farm documents (spike, after 1.1)'
-status: hairy
+status: shaving
 type: idea
 priority: 3
 created: '2026-12-27T18:15:35Z'
@@ -21,3 +21,9 @@ When 1.1 is out (or on the preview channel):
 - Try `session.open_items` with a flavor that claims farm documents, and a floating layer for a detail popup.
 
 Do first: read the preview docs, install the preview server, and `rex api list` / `rex block inspect`. Family: [yaks-9551](/yaks/yaks/95/yaks-9551.md) (Rex integration).
+
+#### 2026-12-28T02:01:43Z
+
+*pi-yaks · kind: move · from: hairy · to: shaving*
+
+moved: hairy -> shaving
