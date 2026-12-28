@@ -53,3 +53,25 @@ Another data point, with Pi in the loop: in an async handoff to `yaks tui` from 
 *pi-yaks*
 
 A data point that narrows it, from the embed work: in `yaks tui --embed` (no terminal: stdin lines and a stream) a key was **never** dropped across every run, and in the embedded Pi view `q` closed it on the first try. The drops were all in the real full-screen TUI under tmux (3 s to 9 s after launch, with and without Pi). So the suspect is the terminal side of startup (replies to terminal queries, or input drained while the first load runs), not the key handler. Still only seen through tmux `send-keys`.
+
+#### 2026-12-28T23:20:58Z
+
+*pi-yaks*
+
+**Root cause found (2026-12-28), no tmux needed.** `ratatui-image` 11.1.0 runs its capability query (`Picker::from_query_stdio`) in a spawned thread that does a *blocking* `io::stdin().read(...)` (picker.rs `query_stdio_capabilities`). The caller waits `QueryStdioOptions::timeout` (2 s) on a channel and, when the terminal has not answered, returns `NoStdinResponse` and carries on, but the thread stays blocked in `read()` on the same stdin. The next byte the person types is read by that thread, not by our event loop; the thread then tries `tx.send(Busy)`, finds the receiver gone, and exits. So exactly one chunk is lost, and the second key always works: this bug's whole signature.
+
+Reproduced in a bare pty that answers no queries (a python `pty` harness; `yaks tui --open yaks-c701`, `q` at various times, release-independent):
+- `q` at 1.0 s (during the colour query's wait): buffered, handled at the first frame. Not lost.
+- `q` at 2.7 s (during the image query's wait): lost, and a later single `q` is lost too.
+- one `q` at 6.5 s or 8.0 s (long after the first frame): ignored. `q` at 6.0 s then 7.0 s: the first ignored, the second quits (exit at 7.02 s).
+
+Same harness, the startup timeline against a terminal that answers nothing: queries are written at 0.23 s (crossterm's keyboard-enhancement probe and DA1), 2.24 s (the colour queries `OSC 10/11`, `terminal-colorsaurus`, 1 s timeout... plus), 3.24 s (ratatui-image's kitty-graphics, DA1, cell size `CSI 16 t`), and the first frame is at **5.3 s**: three timeouts in a row before anything is drawn. Under tmux some of these are answered, which is why the original table (N=3 no, 4 yes, 5 no...) looked random: it depends on which query went unanswered.
+
+`terminal-colorsaurus` does not leave a thread behind (it polls its own tty fd); the lost key is the image query's.
+
+**Options** (not done: it changes startup in every terminal, so it wants Joel's say):
+1. *Probe first.* Before the image query, write `CSI 5 n` (a status report, which terminals answer) and `poll(2)` stdin for the reply with the library's own 2 s. No reply: skip the query and use the half-block fallback the query would have ended in anyway, with no thread left behind; a reply: run the full query, which then finishes (its loop ends on the status reply). Same worst-case wait, no lost key; a dead terminal's startup stops paying the second 2 s. About 25 lines in `src/tui/runtime.rs`; test with the pty harness (a `q` at 2.7 s and at 6.5 s must quit).
+2. *Fix `ratatui-image`:* `poll` with the remaining deadline before each `read`, so the thread exits at the timeout. Right fix, upstream, but `[patch]` or a vendored copy until it releases.
+3. *Do our own query* with crossterm's reader (needs the parser, which is not public).
+4. *Skip the query unless the environment names a terminal that answers* (kitty, WezTerm, iTerm2, ghostty...): fastest start, but loses images in terminals we do not list.
+My lean is 1, then offer 2 upstream.
