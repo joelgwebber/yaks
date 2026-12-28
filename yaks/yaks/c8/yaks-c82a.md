@@ -1,7 +1,7 @@
 ---
 id: yaks-c82a
 title: 'Pi extension: the yaks TUI in an overlay, fed by the toque embed stream'
-status: shaving
+status: shorn
 type: feature
 priority: 3
 created: '2026-12-27T18:15:35Z'
@@ -48,3 +48,15 @@ Done, **uncommitted**, over the stream of [yaks-ca1b](/yaks/yaks/ca/yaks-ca1b.md
 - The text, the svg and a png of the frame, and a transcript, are attached. The writer cannot view images, so the colour was checked in the escape codes.
 
 Not done, filed as [yaks-eb76](yaks-eb76): the mouse, opening on a given yak, a fallback for non-terminal Pi frontends, whether this replaces the link picker's Markdown detail.
+
+#### 2026-12-28T02:29:29Z
+
+*pi-yaks · kind: move · from: shaving · to: shorn*
+
+moved: shaving -> shorn
+
+#### 2026-12-28T02:29:29Z
+
+*pi-yaks · kind: change*
+
+The Pi extension opens the yaks TUI in an overlay with `/yaks-view` (`ctrl+shift+e`): Pi stays on screen around it and an agent run carries on underneath. It needs a yaks with `tui --embed`.
