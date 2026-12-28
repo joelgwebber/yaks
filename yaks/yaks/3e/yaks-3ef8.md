@@ -35,3 +35,11 @@ moved: hairy -> shaving
 *pi-yaks*
 
 Committed ([0d525661](commit:0d525661)); it takes effect on the next publish (the gallery lists a package by the keyword in a published version). Left out on purpose: a changelog for Pi's update notice. Pi parses `## [x.y.z]` headings and ours are `## [vX.Y.Z]`, so it finds 0 entries in our CHANGELOG.md; a notice would need a re-shaped copy in the package, for little. Also left: the gallery's optional preview image (`pi.image`), for you to choose. Closing this after the next release shows up in the gallery.
+
+#### 2026-12-28T21:19:38Z
+
+*pi-yaks*
+
+How the gallery picks a package up (checked 2026-12-28): Pi's docs say only that the `pi-package` keyword "makes an npm package eligible for discovery" in https://pi.dev/packages. The page shows npm download counts and "3 days ago" on each entry, and npm's own keyword search (`registry.npmjs.org/-/v1/search?text=keywords:pi-package`) returns 16,122 packages and finds pi-subagents, so it is a keyword-driven index over npm metadata. Nothing to submit. The keyword is in the package.json from 0d525661 but not in any published version (0.0.51 predates it), so the package appears after the next publish.
+
+Not known: how often the gallery re-indexes. After the next release, search pi.dev/packages for `@j15r/yaks` (it will not be on the front page, which is ordered by downloads) and close this yak when it is there.
