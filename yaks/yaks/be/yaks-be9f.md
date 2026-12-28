@@ -27,3 +27,18 @@ Do first: read the preview docs, install the preview server, and `rex api list` 
 *pi-yaks · kind: move · from: hairy · to: shaving*
 
 moved: hairy -> shaving
+
+#### 2026-12-28T02:05:10Z
+
+*pi-yaks*
+
+Done on the **Rex 1.1.0-preview.4** preview, run 2026-12-27 headless and **in isolation** beside the live Rex (its own `HOME`, state and socket; the live server was not touched). Findings, with the dok's new section [What running the preview showed](/doks/research/embedding-tuis-across-processes.md#what-running-the-preview-showed-2026-12-27); the plugins, the server's API listing and a transcript are attached to this yak under `rex-preview/`.
+
+- **Mitchell's slides run as shown.** The Notes and Board examples (typed from the OCR) load unchanged. Typed methods appear in `rex block inspect`, are called with `rex block call`, and are validated before the code runs.
+- **A yaks board block took about 80 lines of Lua** over `yaks ... --json`: Shaving and Inbox from the real farm, with `refresh`, `use` and `answer`. `answer` ran the real `yaks answer` in a scratch farm.
+- **It reacts to other blocks.** It stayed stale until another block reported OSC 7501 program status, then re-read the farm on its own.
+- **Non-terminal blocks are server-hosted cell grids with the terminal method set** (`format`, `input`, `resize`), so an agent can read a block's screen through the API with no client.
+- **Boundaries in preview.4:** a Lua block cannot yet declare `open` claims (ignored with a warning), so a yaks flavor cannot yet take farm documents; a write from a block inherits the server's identity, so it needs `--as`; `rex block stream` is not implemented.
+- **Not tested:** how the Mac or iOS app draws a block, key bindings, saved state across a restart, other plugin languages.
+
+The follow-up to make this a shipped block is [yaks-65d1](yaks-65d1).
