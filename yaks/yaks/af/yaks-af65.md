@@ -35,3 +35,11 @@ Experiment 1 done (a foreground child gets its own session id and actor; see the
 *pi-yaks*
 
 Related, from the embedding research: whether a Pi run keeps going while a handed-off child holds the terminal (yes if the handoff is async; measured) and how Pi steers or stops sub-agents are in [Embedding TUIs across processes](/doks/research/embedding-tuis-across-processes.md#pis-lifecycle). The sub-agent experiments left here are unchanged.
+
+#### 2026-12-28T16:42:56Z
+
+*pi-yaks*
+
+Stopping here, and giving the claim up so this does not read as live work. Done: the docs-and-source read, and experiment 1 (a foreground child gets its own session id and its own actor, now shipped as [yaks-3217](/yaks/yaks/32/yaks-3217.md)). The Pi lifecycle questions that overlapped (steering, a run continuing under a handoff) were answered in [Embedding TUIs across processes](/doks/research/embedding-tuis-across-processes.md#pis-lifecycle).
+
+Left, as listed at the end of [the dok](/doks/research/pi-and-delta-subagents.md): a background child; what Delta shows for a child (a subthread, live or after the run); a `worker` told to `yaks ask` (does the parent's footer count it under "awaiting you", and what does FleetView say meanwhile); an isolated-worktree child; how the footer and a widget sit with FleetView. Needs a `/reload` in the thread first, so the `subagent` tool is loaded.
