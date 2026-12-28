@@ -74,3 +74,9 @@ Left alone on purpose: it never fetches or writes (the sync line says "as of the
 *pi-yaks · kind: move · from: shaving · to: shorn*
 
 moved: shaving -> shorn
+
+#### 2026-12-28T19:32:20Z
+
+*pi-yaks · kind: change*
+
+`yaks context` orients a session in one read-only command: the farm and where it stands against its upstream, who you are, the yaks you hold, what awaits a human or an agent, what is ready and overdue, and what to read. `--json` is JSON contract 7; the `yaks` skill's session-start checklist is now `yaks sync`, then `yaks context`.
