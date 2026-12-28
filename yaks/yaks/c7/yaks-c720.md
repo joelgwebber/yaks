@@ -1,7 +1,7 @@
 ---
 id: yaks-c720
 title: '`yaks context`: one read-only command that orients an agent in a farm, as JSON'
-status: shaving
+status: shorn
 type: feature
 priority: 2
 created: '2026-12-26T19:47:11Z'
@@ -68,3 +68,9 @@ What writing it against the real farm taught, which a unit test would not have: 
 Docs updated in the same change: the clap `--help`, docs/cli.md (Coordinate table, the `context` section, the contract table), the README command table, and the `yaks` skill, whose session-start checklist (whoami, inbox, next) is now `yaks sync`, then `yaks context`.
 
 Left alone on purpose: it never fetches or writes (the sync line says "as of the last fetch"); it does not list the notes of any yak (a digest that carried them would no longer fit a session start); `read` names only doks/lessons.md for now.
+
+#### 2026-12-28T19:32:09Z
+
+*pi-yaks · kind: move · from: shaving · to: shorn*
+
+moved: shaving -> shorn
