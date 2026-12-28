@@ -44,3 +44,11 @@ A second user: the Pi extension's `/yaks-tui <id>` ([yaks-b836](/yaks/yaks/b8/ya
 *pi-yaks*
 
 A use for the focused mode from the Pi extension ([yaks-f43a](/yaks/yaks/f4/yaks-f43a.md)): a light overlay in Pi lists yaks (shaving, awaiting you, overdue); `Enter` on one should land on exactly this view, full-screen, with `q` back to Pi. That makes the single-yak start the natural "expand" target of every lightweight UI (an overlay in a harness, a palette action in Rex), and it argues for keeping its first frame cheap. The extension already asks `yaks tui --help` for `--yak` before passing it, so it starts using this the day it lands.
+
+#### 2026-12-28T21:19:02Z
+
+*pi-yaks*
+
+This is the keystone of the Pi placement work (design dok, "Placement: where the yaks UI shows in Pi"). `yaks tui --help` today has no launch argument at all (only --headless, --size, --diff, --embed), so each of these waits on it: a multiplexer pane beside Pi (yaks-28d3: `rex split --ratio 40 -- yaks tui --yak <id>`), a Pi overlay (`yaks tui --embed --yak <id>`), and the in-conversation yak links.
+
+From the narrow-width run (target/pi-research/sidebar/, attached to yaks-eb76): the single-yak start should also work at 40 to 60 columns, since that is where it will often live. Enter on a yak already shows the detail over the whole area at 60 columns, and reads well.
