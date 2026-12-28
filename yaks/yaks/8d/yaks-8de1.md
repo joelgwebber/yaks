@@ -1,7 +1,7 @@
 ---
 id: yaks-8de1
 title: 'Pi extension: make the yaks link grammar clickable in the transcript (a Markdown transformer to file: URLs)'
-status: shaving
+status: shorn
 type: feature
 priority: 3
 created: '2026-12-26T22:58:51Z'
@@ -48,3 +48,15 @@ Open, for Joel's call: a click opens the farm file in the default `.md` app, not
 *pi-yaks · commit: c1f7e33b33261d90b7813372df56e1a861aba712*
 
 Landed on main in [c1f7e33b](commit:c1f7e33b) with the rest of the Pi extension; shipping in the next release (0.0.51). Joel has used it; no open item was left on this yak.
+
+#### 2026-12-28T16:42:39Z
+
+*pi-yaks · kind: move · from: shaving · to: shorn*
+
+moved: shaving -> shorn
+
+#### 2026-12-28T16:42:39Z
+
+*pi-yaks · kind: change*
+
+The Pi extension makes the yaks link forms in the transcript clickable: a yak id, and links to a yak or a farm document, become `file:` links to the farm's files.
