@@ -1,7 +1,10 @@
 {
   "name": "@j15r/yaks-__TARGET__",
   "version": "0.0.0",
-  "description": "yaks prebuilt binary for __TARGET__",
+  "description": "The prebuilt yaks binary for __TARGET__. Install @j15r/yaks, which depends on it, instead of this package.",
+  "author": "Joel Webber <jgw@pobox.com> (https://github.com/joelgwebber)",
+  "homepage": "https://github.com/joelgwebber/yaks#readme",
+  "bugs": { "url": "https://github.com/joelgwebber/yaks/issues", "email": "jgw@pobox.com" },
   "repository": { "type": "git", "url": "git+https://github.com/joelgwebber/yaks.git" },
   "os": ["__OS__"],
   "cpu": ["__CPU__"],

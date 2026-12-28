@@ -50,6 +50,11 @@ for (const [triple, m] of Object.entries(MAP)) {
     .replace('"__CPU__"', JSON.stringify(m.cpu))
     .replace('"0.0.0"', JSON.stringify(version));
   writeFileSync(join(pkgDir, "package.json"), manifest);
+  // The npm page of a platform package says where to go: its README, with the target filled in.
+  writeFileSync(
+    join(pkgDir, "README.md"),
+    readFileSync(join(root, "npm", "platform-template", "README.md"), "utf8").replaceAll("__TARGET__", m.t),
+  );
   const dest = join(pkgDir, "bin", m.exe);
   copyFileSync(src, dest);
   chmodSync(dest, 0o755);
@@ -67,5 +72,7 @@ copyFileSync(join(root, "npm", "yaks", "bin", "yaks.js"), join(ldir, "bin", "yak
 // The Pi extension rides in the launcher (`pi install npm:@j15r/yaks`): package.json's `pi`
 // manifest and `files` name it, so it must be copied here or the manifest points at nothing.
 cpSync(join(root, "npm", "yaks", "extensions"), join(ldir, "extensions"), { recursive: true });
+// The launcher's npm page: what yaks is, what is in the package, where to go and whom to write to.
+copyFileSync(join(root, "npm", "yaks", "README.md"), join(ldir, "README.md"));
 console.log(`built launcher @j15r/yaks@${version}`);
 console.log(`\nPublish: for d in dist/npm/*/; do (cd "$d" && npm publish --access public); done`);

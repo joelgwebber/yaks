@@ -276,6 +276,13 @@ mode, which is its own convention rather than the `.agents/` one above):
 npx openskills install joelgwebber/yaks
 ```
 
+### In the Pi coding agent
+
+`pi install npm:@j15r/yaks` adds an extension to [Pi](https://pi.dev): the farm's counts in Pi's
+footer, the yaks TUI full-screen (`/yaks-tui`) or in an overlay with Pi still running
+(`/yaks-view`), a picker for the yaks a conversation mentions (`/yaks-links`), and clickable yak
+links. It runs the `yaks` on your `PATH`, so install the command too. See [docs/pi.md](docs/pi.md).
+
 ## Where the farm lives
 
 The farm is an orphan branch (`yaks`) whose root is the farm (since schema 9, so
@@ -327,6 +334,11 @@ Repo settings are git config: `yaks.branch` (the farm branch, default
 `yaks`), `yaks.farm` and `yaks.herd` (share another repo's farm),
 `yaks.private` (set by `yaks private`), `yaks.host` (the kind of a custom
 git domain for `yaks url`: `github`, `gitlab`, `gitea` or `forgejo`).
+
+## Contact
+
+Questions, bugs and ideas: [open an issue](https://github.com/joelgwebber/yaks/issues), or write to
+Joel Webber at <jgw@pobox.com>.
 
 ## License
 

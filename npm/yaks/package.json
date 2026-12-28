@@ -1,12 +1,16 @@
 {
   "name": "@j15r/yaks",
   "version": "0.0.51",
-  "description": "Filesystem-native task tracker (Rust) — npm launcher for the `yaks` binary",
+  "description": "yaks: a filesystem-native task tracker for people and coding agents. The yaks binary, plus an extension for the Pi coding agent that shows your tasks in Pi and opens the yaks TUI inside it.",
+  "keywords": ["pi-package", "pi-extension", "pi-coding-agent", "yaks", "task-tracker", "tasks", "todo", "ai-agents", "coding-agents", "markdown", "git", "tui", "cli"],
   "bin": { "yaks": "bin/yaks.js" },
   "files": ["bin/", "extensions/"],
   "pi": { "extensions": ["./extensions/yaks.ts"] },
+  "author": "Joel Webber <jgw@pobox.com> (https://github.com/joelgwebber)",
   "license": "Apache-2.0",
-  "repository": { "type": "git", "url": "git+https://github.com/joelgwebber/yaks.git" },
+  "homepage": "https://github.com/joelgwebber/yaks#readme",
+  "bugs": { "url": "https://github.com/joelgwebber/yaks/issues", "email": "jgw@pobox.com" },
+  "repository": { "type": "git", "url": "git+https://github.com/joelgwebber/yaks.git", "directory": "npm/yaks" },
   "optionalDependencies": {
     "@j15r/yaks-darwin-arm64": "0.0.1",
     "@j15r/yaks-darwin-x64": "0.0.1",
