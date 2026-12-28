@@ -1,0 +1,26 @@
+=== frame 0 · 60x24 · focus=detail · view=🧺 All · cursor=0 · rows=1265 · sel=yaks-c701 · blocked=[yaks-124b,yaks-28d3,yaks-76dd,yaks-7fbd,yaks-d262,yaks-d619,yaks-ff3c] · collapsed=93 · filter=(all) · overlay=none · pane_yak=yaks-c701 · detail_scroll=0 ===
+  🪒 yaks-c701  feature  p2  yaks tui --yak <id>: open on o
+ Title:       yaks tui --yak <id>: open on one yak's
+ detail, expandable into the full TUI
+ Status:      🪒 shaving
+ Type:        feature
+ Priority:    p2
+ Created:     Dec 5, 2026 22:35 -05:00
+ Modified:    26m ago
+ Tags:        #tui
+
+ Blocks:
+   🦬 yaks-28d3  Pi extension: open a yak beside Pi in a
+ multiplexer pane, and over Pi when there is none
+   🦬 yaks-76dd  Rex command-palette actions: open a
+ project's TUI, and a cross-farm inbox
+
+ Many requests are about one yak: answering an ask,
+ reviewing what an agent just did, looking at a yak someone
+ linked. Today that means opening the full TUI (which
+ starts in a list, slow on a big farm) and finding the yak.
+ Add a focused start: yaks tui --yak <id> opens with that
+ yak's detail filling the screen.
+
+Esc:quit  e:expand  j/k:move  Tab:link  Enter:follow  p:peek
+=== end ===

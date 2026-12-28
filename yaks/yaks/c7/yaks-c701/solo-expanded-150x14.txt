@@ -1,0 +1,16 @@
+=== frame 1 · 150x14 · focus=detail · view=🧺 All · cursor=0 · rows=1265 · sel=yaks-c701 · blocked=[yaks-124b,yaks-28d3,yaks-76dd,yaks-7fbd,yaks-d262,yaks-d619,yaks-ff3c] · collapsed=93 · filter=(all) · overlay=none · detail_scroll=0 ===
+ 📖 Doks (217)   📌 Pinned (12)   ⏰ Due (4)   📥 Inbox (7)   🦬 Hairy (154)   🪒 Shaving (8)   🛖 Sheds (3)                           ⏰ 4 overdue ↑1
+
+ yaks-c701                 p2 feature  🪒  yaks tu…│  🪒 yaks-c701  feature  p2  yaks tui --yak <id>: open on one yak's detail, expandable into the f
+ yaks-3ef8                 p3 task     🪒  Pi exte…│ Title:       yaks tui --yak <id>: open on one yak's detail, expandable into the full TUI
+ design/pi-integration     topic           Pi inte…│ Status:      🪒 shaving
+ yaks-02cb                 p3 idea     🦬  Pi exte…│ Type:        feature
+ yaks-1c40                 p3 bug      🦬  Pi exte…│ Priority:    p2
+ yaks-4fd5                 p3 feature  🦬  yaks tu…│ Created:     Dec 5, 2026 22:35 -05:00
+ yaks-6ee5                 p4 idea     🦬  Upstrea…│ Modified:    26m ago
+ yaks-c686                 p3 feature  🦬  The TUI…│ Tags:        #tui
+ yaks-eb76                 p3 feature  🦬  Embedde…│
+ yaks-588c                 p3 feature  🦬  Pi exte…│ Blocks:
+ yaks-5d41                 p3 idea     🦬  Cons… 📌│   🦬 yaks-28d3  Pi extension: open a yak beside Pi in a multiplexer pane, and over Pi when there
+Esc:list  j/k:move  Tab:link  Enter:follow  p:peek  O:take out  i/o:fwd/back  E:edit  M:comment  D:dep  S:state  f:filter  /:search  q:quit
+=== end ===

@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="541" height="560" viewBox="0 0 541 560" font-family="ui-monospace,'SF Mono','DejaVu Sans Mono',Menlo,Consolas,monospace" font-size="14">
+<style>
+text{white-space:pre}
+.b0{fill:#303030}
+.b1{fill:#3a3a3a}
+.s0{fill:#81a2be;font-weight:bold}
+.s1{fill:#8abeb7}
+.s2{fill:#b294bb}
+.s3{font-weight:bold}
+.s4{fill:#969896}
+.s5{fill:#f0c674;font-weight:bold}
+.s6{fill:#b294bb;fill-opacity:.6}
+.s7{fill:#8abeb7;font-weight:bold}
+.s8{fill:#81a2be;text-decoration:underline}
+.s9{fill:#b5bd68}
+</style>
+<rect x="0" y="0" width="541" height="560" rx="8" fill="#1d1f21"/>
+<rect class="b0" x="18.4" y="10.0" width="17.3" height="18.0"/>
+<rect class="b0" x="43.6" y="10.0" width="479.3" height="18.0"/>
+<rect class="b1" x="18.4" y="28.0" width="504.5" height="18.0"/>
+<g fill="#c5c8c6">
+<text xml:space="preserve" y="23.5"><tspan x="26.8">🪒</tspan><tspan x="52.0" class="s0">yaks-b517</tspan><tspan x="144.4" class="s1">feature</tspan><tspan x="220.0" class="s2">p2</tspan><tspan x="253.6" class="s3">HITL: needs-human frontmatter +</tspan></text>
+<text xml:space="preserve" y="41.5"><tspan x="18.4" class="s4">Title:</tspan><tspan x="127.6">HITL: needs-human frontmatter + inbox surfacing</tspan></text>
+<text xml:space="preserve" y="59.5"><tspan x="18.4" class="s4">Status:</tspan><tspan x="127.6">🪒</tspan><tspan x="152.8">shaving</tspan></text>
+<text xml:space="preserve" y="77.5"><tspan x="18.4" class="s5">Needs:       human</tspan></text>
+<text xml:space="preserve" y="95.5"><tspan x="18.4" class="s4">Type:</tspan><tspan x="127.6">feature</tspan></text>
+<text xml:space="preserve" y="113.5"><tspan x="18.4" class="s4">Priority:</tspan><tspan x="127.6">p2</tspan></text>
+<text xml:space="preserve" y="131.5"><tspan x="18.4" class="s4">Created:</tspan><tspan x="127.6">Sep 1, 2026 10:00 UTC</tspan></text>
+<text xml:space="preserve" y="149.5"><tspan x="18.4" class="s4">Modified:</tspan><tspan x="127.6">-</tspan></text>
+<text xml:space="preserve" y="167.5"><tspan x="18.4" class="s4">Tags:</tspan><tspan x="127.6" class="s6">#cli #ui</tspan></text>
+<text xml:space="preserve" y="203.5"><tspan x="18.4" class="s7">Blocks:</tspan></text>
+<text xml:space="preserve" y="221.5"><tspan x="35.2">🦬</tspan><tspan x="60.4" class="s8">yaks-70e5</tspan><tspan x="152.8">yaks diff &lt;refA&gt; &lt;refB&gt;: ref-generic farm</tspan></text>
+<text xml:space="preserve" y="239.5"><tspan x="18.4">diff</tspan></text>
+<text xml:space="preserve" y="275.5"><tspan x="18.4" class="s7">Parent:</tspan></text>
+<text xml:space="preserve" y="293.5"><tspan x="35.2">🪒</tspan><tspan x="60.4" class="s8">yaks-3901</tspan><tspan x="152.8">Coordination substrate for parallel</tspan></text>
+<text xml:space="preserve" y="311.5"><tspan x="18.4">yak-shaving</tspan></text>
+<text xml:space="preserve" y="347.5"><tspan x="18.4">Add a</tspan><tspan x="68.8" class="s9">needs:</tspan><tspan x="127.6">block agents raise via</tspan><tspan x="320.8" class="s9">ask</tspan><tspan x="354.4">and a human clears</tspan></text>
+<text xml:space="preserve" y="365.5"><tspan x="18.4">via</tspan><tspan x="52.0" class="s9">answer</tspan><tspan x="102.4">; surface blocked yaks in an Inbox view.</tspan></text>
+<text xml:space="preserve" y="401.5"><tspan x="18.4" class="s1">▸ wtA · Sunday 11:40 UTC</tspan><tspan x="228.4" class="s4">───────────────────────────────────</tspan></text>
+<text xml:space="preserve" y="419.5"><tspan x="18.4">Proposal drafted — see the drawer</tspan><tspan x="304.0" class="s9">inbox</tspan><tspan x="354.4">chip. Which glyph</tspan></text>
+<text xml:space="preserve" y="437.5"><tspan x="18.4">should mark a blocked row?</tspan></text>
+<text xml:space="preserve" y="473.5"><tspan x="18.4" class="s1">▸ joel · Sunday 12:00 UTC</tspan><tspan x="236.8" class="s4">──────────────────────────────────</tspan></text>
+<text xml:space="preserve" y="491.5"><tspan x="18.4">Go with the hourglass; ship it.</tspan></text>
+<text xml:space="preserve" y="545.5"><tspan x="10.0" class="s4">Esc:quit  e:expand  j/k:move  Tab:link  Enter:follow  p:peek</tspan></text>
+</g>
+</svg>

@@ -1,0 +1,16 @@
+=== frame 1 · 100x14 · focus=detail · view=🧺 All · cursor=0 · rows=1265 · sel=yaks-c701 · blocked=[yaks-124b,yaks-28d3,yaks-76dd,yaks-7fbd,yaks-d262,yaks-d619,yaks-ff3c] · collapsed=93 · filter=(all) · overlay=fuzzy · pane_yak=yaks-c701 · detail_scroll=0 ===
+ References to yaks-c701  (14 matches)
+  yaks-f43a                 p2 epic     🪒  [body:L28] Pi integration: a yaks exten… #agent #design
+  yaks-b836                 p2 task     🐑  [body:L9, note:2026-12-26T20:08:07Z [pi-yaks]] … #agent
+  yaks-9551                 p2 feature  🪒  [body:L11] Rex terminal integration: status, resu… #tui
+  yaks-4fd5                 p3 feature  🦬  [body:L1] yaks tui --view <name>: open on a view … #tui
+  yaks-eb76                 p3 feature  🦬  [body:L4, note:2026-12-28T21:19:03Z [pi-ya… #agent #tui
+  yaks-588c                 p3 feature  🦬  [body:L3, note:2026-12-26T22:21:41Z [pi-yaks], … #agent
+  yaks-28d3                 p3 feature  🦬  [depends, body:L7] Pi extension: open a yak bes… #agent
+  yaks-5329                 p3 feature  🐑  [body:L1, note:2026-12-27T02:42:30Z [pi-yaks]] … #agent
+  yaks-9cbd                 p3 feature  🐑  [body:L14] yaks farms: list this machine's farms,… #cli
+  yaks-01ba                 p3 feature  🐑  [body:L3] Cross-farm inbox: inbox rows from sever… #cli
+  yaks-76dd                 p3 feature  🦬  [depends, body:L3] Rex command-palette actions: o… #tui
+  design/pi-integration     topic           [L119, L145, L149] Pi integration: yaks… #design #agent
+search:
+=== end ===

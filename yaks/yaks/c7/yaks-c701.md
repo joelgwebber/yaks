@@ -82,3 +82,13 @@ Built and committed locally (not pushed: code lands on Joel's say). `yaks tui --
 **Not verified:** Rex or any terminal but tmux and a bare pty; the mouse in this layout (the hit map is built from what is drawn, which is why the tab row cannot be clicked, but I did not click); `--embed --open` under Pi's overlay (it combines in the code, not tried in Pi).
 
 **Known, pre-existing, and it bites this view harder:** the first key after startup is ignored (yaks-4f0b), so a quick `q` or `Esc` on open does nothing. Root cause found, see that yak.
+
+[solo-60x24](yaks-c701/solo-60x24.txt)
+
+[solo-expanded-150x14](yaks-c701/solo-expanded-150x14.txt)
+
+[solo-backrefs-100x14](yaks-c701/solo-backrefs-100x14.txt)
+
+![tui-solo](yaks-c701/tui-solo.svg)
+
+![tui-solo-expanded](yaks-c701/tui-solo-expanded.svg)
