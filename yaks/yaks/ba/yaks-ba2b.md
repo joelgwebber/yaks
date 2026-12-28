@@ -53,3 +53,15 @@ Research done and written up: [Embedding TUIs across processes: Pi, Rex blocks a
 - [yaks-be9f](/yaks/yaks/be/yaks-be9f.md): a Rex 1.1 board block, under [yaks-9551](/yaks/yaks/95/yaks-9551.md), after 1.1.
 
 Evidence (the probe extension, mock server, analysis script, the proof of concept, and the numbers) is attached to this yak under `pi-research/`.
+
+#### 2026-12-28T02:30:08Z
+
+*pi-yaks*
+
+Follow-up round (2026-12-27 to 28), all recorded in [the dok](/doks/research/embedding-tuis-across-processes.md):
+
+- **Rex 1.1 preview, run in isolation** beside the live Rex (not touched): Mitchell's slides run as shown, a yaks board block took about 80 lines of Lua, typed methods and cross-block events work, and `open` claims are not yet supported for Lua blocks ([yaks-be9f](/yaks/yaks/be/yaks-be9f.md), shorn; shipping it is [yaks-cbc4](/yaks/yaks/cb/yaks-cbc4.md)).
+- **Has anyone proposed a common protocol?** No neutral, adopted one: in-band block protocols (DomTerm, iTerm2, `tui-protocol`, a one-maintainer prototype that has even tried Pi's stock UI) solve revisable content; the protocols in use are owned by their host (Neovim, mosh, Zellij, Rex). So: no standard, a frame model with thin adapters.
+- **Built**: the async handoff ([yaks-367c](/yaks/yaks/36/yaks-367c.md)), the toque embed stream and `yaks tui --embed` ([yaks-ca1b](/yaks/yaks/ca/yaks-ca1b.md)), and the yaks TUI in a Pi overlay ([yaks-c82a](/yaks/yaks/c8/yaks-c82a.md)); the gaps are [yaks-eb76](/yaks/yaks/eb/yaks-eb76.md).
+
+The deliverables of this spike are in. Shorn; regrow it if more research is wanted.
