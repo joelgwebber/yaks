@@ -171,6 +171,21 @@ What is missing for a real one, all on the toque side except the last:
 
 Two patterns recur: **a drawn layer plus a semantic layer** (Neovim's externalized widgets, Zellij's components, Rex's `frame:list`, Pi's dialogs), and **discoverable typed operations** (Rex methods, MCP tools, ACP). Sources: [Neovim](/sources/2026/12/2026-12-27-9e62f0ed), [Zellij lifecycle](/sources/2026/12/2026-12-27-c39b22c3), [Zellij rendering](/sources/2026/12/2026-12-27-6b43bb16), [tmux](/sources/2026/12/2026-12-27-b604e61b), [ACP](/sources/2026/12/2026-12-27-35154f7f), [MCP Apps](/sources/2026/12/2026-12-27-d1cea41a), Pi `docs/rpc-extension-ui.md`.
 
+## Has anyone proposed a common protocol?
+
+Searched on 2026-12-28 with DuckDuckGo and GitHub queries; absence is not proven. **No neutral, adopted one turned up.** What did falls in three families:
+
+1. **In-band blocks over the PTY**: a program marks or mutates regions of terminal content with escape sequences, and a terminal that does not understand falls back to plain text.
+   - Deployed: OSC 133 shell integration and iTerm2's blocks (marks, folding), and [DomTerm's OSC 72 and 721](/sources/2026/12/2026-12-28-eff75576) (sanitized HTML inserted into the terminal, with a keyed element that can be replaced).
+   - Proposed: [`tui-protocol`](/sources/2026/12/2026-12-28-28b930f3), a 2026 research prototype by one maintainer, "not a standard or a stable protocol", 0 stars: Block and Operation primitives for mutable, identifiable terminal content, with reading anchors. Its only receivers are an xterm.js host and a Tabby plugin, and it records a trial of Pi's stock UI coexisting with protocol-owned history. Its [prior-art table](/sources/2026/12/2026-12-28-39a17a3d) names SpaceTerm's Terminal Block Protocol (MIME blocks with `open`, `patch` and `close`, capability negotiation, plain-text fallback) as the closest design; that repository could not be retrieved on 2026-12-28 (404).
+   - These solve *revisable content*, not an interactive foreign UI, and all meet the cold start `tui-protocol` names itself: a terminal has to implement the receiving side.
+2. **Screen-state sync between processes** (level 2), each tied to its host: Neovim's external UI (deployed, several GUI clients), [mosh's State Synchronization Protocol](/sources/2026/12/2026-12-28-881ce246) (client and server each keep a snapshot of the screen and synchronize it, "the state of any object": a generic engine with one application), and Zellij and Rex blocks above. WezTerm's `termwiz` has a cell `Surface` with a `Change` model; only its docs listing was seen.
+3. **Agent-to-UI protocols** (levels 3 and 4), built for GUIs: A2UI (Google's declarative, streamed generative UI), AG-UI (an event protocol between an agent and a frontend), MCP Apps and ACP above. Hermes Agent splits its agent from its TUI, desktop app and dashboard with a JSON-RPC gateway. A2UI, AG-UI and Hermes were seen only as search results and a summary page.
+
+**What this says.** The protocols in use are owned by their host (Neovim, mosh, Zellij, Rex). The neutral proposals are one person's, and need terminals to adopt them. So a neutral standard is not something to wait for, nor to design: an adapter per host over a shared frame model is.
+
+**For the toque stream** ([yaks-ca1b](/yaks/yaks/ca/yaks-ca1b.md)): do not propose a standard. Follow what works: Neovim's line-based grid events with a style table (send changes, name styles once), an ANSI rendering for hosts that just want lines, and capability options in the handshake so semantic widgets can be added later. ratatui's `Backend` trait is the seam: a backend that writes the buffer to a stream is how any ratatui app joins in (`egui_ratatui` draws a ratatui app inside an egui widget, seen as a listing). In-band blocks stay a possible *output* of `yaks tui` as a plain terminal program, if terminals ever adopt one.
+
 ## Can they unify?
 
 **Not into one protocol; into one frame model with thin adapters.** (This is judgement from the table above, not a finding.)
