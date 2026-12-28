@@ -109,6 +109,14 @@ How `pi-subagents` and Delta's sub-agents work and relate, and where the actor, 
 - Several Pi sessions on one farm each run their own watcher and footer refresh, so polling cost multiplies.
 - The skill is large (the `yaks` skill is about 35 KB). An extension cannot shrink it, but the session digest ([yaks-d7be](/yaks/yaks/d7/yaks-d7be.md)) can replace its session-start checklist.
 
+## What shipped: the orientation digest (0.0.52)
+
+`yaks context` ([yaks-c720](/yaks/yaks/c7/yaks-c720.md)) is the harness-neutral digest, and the extension puts it in the first prompt of a session ([yaks-d7be](/yaks/yaks/d7/yaks-d7be.md)). Three things the work taught, worth keeping:
+
+- **A digest has to be written against the real farm.** The first version listed `next` in id order: 142 "ready" yaks, the first a p4 idea, the inbox's own yaks repeated under it. The useful form leaves out what the inbox already lists, sorts by priority, says how many there are at each priority, and does not print an overdue yak twice. About 25 lines and 2 KB; the model's copy is about 450 tokens.
+- **Run it as the agent.** Pi puts `PI_SESSION_ID` in the bash tool's environment only. An extension that runs `yaks context` with `pi.exec` is the human, and the digest would say so (and its "held" count would be the human's). The extension runs it with the session id in the environment, the same as the agent's own shell.
+- **A message, not the system prompt.** A `before_agent_start` message is stored in the session: a resumed session already has its digest (no repeat), the person sees one folded line (`ctrl+o` expands the text the model gets), and nothing in the cached prefix changes. Pi puts it after the user's prompt as a second user-role message. The text says it is information, not instructions, since yak titles are written by people and other agents.
+
 ## Where each idea lives
 
 | Idea | Yak |
@@ -116,8 +124,8 @@ How `pi-subagents` and Delta's sub-agents work and relate, and where the actor, 
 | First slice: footer status and `/yaks-tui` | [yaks-b836](/yaks/yaks/b8/yaks-b836.md) |
 | `/yaks` picker and yak-id autocomplete | [yaks-588c](/yaks/yaks/58/yaks-588c.md) |
 | A per-session actor name; Pi among the known harnesses | [yaks-3217](/yaks/yaks/32/yaks-3217.md) |
-| `yaks context`, one orientation command for any harness | [yaks-c720](/yaks/yaks/c7/yaks-c720.md), from [yaks-1407](/yaks/yaks/14/yaks-1407.md) |
-| The `yaks context` digest, injected once per session | [yaks-d7be](/yaks/yaks/d7/yaks-d7be.md) |
+| `yaks context`, one orientation command for any harness (0.0.52) | [yaks-c720](/yaks/yaks/c7/yaks-c720.md), from [yaks-1407](/yaks/yaks/14/yaks-1407.md) |
+| The `yaks context` digest, injected once per session (0.0.52) | [yaks-d7be](/yaks/yaks/d7/yaks-d7be.md) |
 | Wake on the inbox, answer an ask in place | [yaks-703c](/yaks/yaks/70/yaks-703c.md) |
 | Warn on an edit with no shaving yak | [yaks-20d4](/yaks/yaks/20/yaks-20d4.md) |
 | A `yaks_note` tool | [yaks-007a](/yaks/yaks/00/yaks-007a.md) |
