@@ -55,3 +55,9 @@ Found on the way: no typecheck is in any gate. `npx typescript` against Pi's own
 *pi-yaks · kind: move · from: shaving · to: shorn*
 
 moved: shaving -> shorn
+
+#### 2026-12-28T19:32:21Z
+
+*pi-yaks · kind: change*
+
+The Pi extension puts `yaks context` in the first prompt of each session, folded to one line in the transcript (`ctrl+o` expands it); `YAKS_PI_CONTEXT=0` turns it off. Needs yaks 0.0.52.
