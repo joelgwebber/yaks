@@ -38,3 +38,9 @@ So the likely shape here: keep the footer line as is; add a shortcut and `/yaks`
 *pi-yaks*
 
 Two more pieces that belong with this overlay: the keyboard link picker ([yaks-5329](/yaks/yaks/53/yaks-5329.md)) shares its list-and-detail components, and a sub-agent view (what each child is on, and which yak) sits under the editor with Pi's own FleetView, so it should be one overlay, not a second widget ([the sub-agent research](/doks/research/pi-and-delta-subagents.md)).
+
+#### 2026-12-28T21:19:04Z
+
+*pi-yaks*
+
+Direction from Joel's use of the link picker: no TypeScript rendering of yaks. So the `/yaks <id|view>` command is the keyboard path to everything: `getArgumentCompletions` (Pi's own completion UI) lists the ids the conversation mentions first (newest mention first, with titles), then views (inbox, shaving, overdue), then the rest; running it opens the native viewer in the placement the environment allows (a multiplexer pane, else an overlay, else the full-screen handoff). It replaces the `ctrl+shift+y` picker, whose ctrl+shift chord also does not reach Pi in tmux with extended-keys off. Needs yaks-c701 (`--yak`); views need the `--view` yak.
