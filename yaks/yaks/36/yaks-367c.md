@@ -51,3 +51,9 @@ moved: shaving -> shorn
 *pi-yaks · kind: change · section: none*
 
 No user-facing change.
+
+#### 2026-12-28T16:42:40Z
+
+*pi-yaks · commit: c1f7e33b33261d90b7813372df56e1a861aba712*
+
+Landed on main in [c1f7e33b](commit:c1f7e33b) with the rest of the Pi extension.
