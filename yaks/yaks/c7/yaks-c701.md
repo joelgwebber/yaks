@@ -58,3 +58,27 @@ From the narrow-width run (target/pi-research/sidebar/, attached to yaks-eb76): 
 *pi-yaks · kind: move · from: hairy · to: shaving*
 
 moved: hairy -> shaving
+
+#### 2026-12-28T23:20:57Z
+
+*pi-yaks*
+
+Built and committed locally (not pushed: code lands on Joel's say). `yaks tui --open <link>` (`--yak` is the same flag, so the extension's `/yaks-tui <id>` and the text already in `inbox --help` and docs/cli.md now describe something that exists).
+
+**Shape.** The pane fills the screen: no tab row, no list, no divider column. `<link>` is anything `yaks peek` reads, because `peek`'s parser and `App::open_place` already existed: a yak, a note of one (`<id>#<timestamp>`, the pane lands on it), a dok at a heading, `commit:<sha>`, `code:path#L10-L14`. A URL, another repository's place and anything not there are refused in words before the terminal is taken (exit 1, nothing on stdout; a mistyped yak id says "no such yak"). `peek` and `tui` share one parser now (`cli_link` in main.rs).
+
+**Keys** (design questions answered): `Esc` and `q` leave (`Esc` still peels a selection and the search first, and closes a document followed from the yak back to the yak). `e` expands: the tabs and the list come back around the subject, the cursor on the yak when the view lists it. `e` is free in every pane context, lowercase because it only looks (case rule), same key in both families, listed by `?` and in the bottom hint (`Esc:quit  e:expand`). The commands about the list (`J K { } s f`) say so and do nothing. `B`, `#` and `/` work and stay in the view. `o` goes back through what was followed and stops at the subject. A dok as the subject has nothing under it, so `Esc` there leaves. Answers to the two other design questions: `--open` takes any farm path (docs too); the saved session of yaks-c961 does not exist yet, so nothing reads or writes it; when it lands, this view should not restore or save one.
+
+**Found by tests, not by reading:** the first cut let the pane borrow its yak from the list's cursor row, so shearing the yak (or an agent doing it while you look) left the Hairy list and the pane showed "(no task)" or slid to another yak. In this view the pane now owns its yak (`show_yak_at`); `e` hands it back to the cursor when the list has it. Also `back_to_list()` is called by state resets inside `o`, so it cannot be where "leave" lives: it is on the key path (`detail_peel`) only.
+
+**Not delivered, and the docs do not claim it:** the spec hoped for a cheap first frame on a big farm. Measured on a release build, 1,265 rows: `--headless` 216 ms bare, 205 ms with `--open` (9 runs each; the debug build's 0.75 s against 0.32 s was a debug artifact). The ~200 ms is reading the farm, which both do, and `open_place` builds the rows anyway. A faster start would need a lazy farm load: a different, larger change. Not measured: a farm of tens of thousands of yaks, where building the rows may matter.
+
+**Evidence** (attached): text frames from the real binary (60x24 first frame, after `e` at 150 columns, `B` references picker), the docshots SVGs (docs/assets/tui-solo.svg, tui-solo-expanded.svg: OCR-free, read as text), and the 62-column real-tty run below. I cannot view images, so every check was on text.
+- Real tty in tmux (62x28): first frame, `e` (tab row appears, pane covers the list with the chevron), `Esc` (list, cursor on the yak), `q` (exit 0).
+- Real Pi 1.12.0 (isolated agent dir, the checkout's extension, this binary): `/yaks-tui yaks-c701` opens the single-yak view, `Esc` returns to Pi with the footer, a bare `/yaks-tui` still opens the full TUI. No extension change was needed: it probes `tui --help` for `--yak`.
+- 14 new tests (12 in src/tui/solo.rs: layout, leaving, expand, history, refusals, dok, shear, an outside change, the hint; 2 against the real binary in tests/cli.rs). 11 mutations of the code, each caught by a test (two were not at first: a redundant guard, now deleted, and an assertion that looked after Esc had already cleared the evidence).
+- Gate: fmt, the clippy boundary lint, `cargo test --workspace --locked` = 62 binaries, 2,085 tests.
+
+**Not verified:** Rex or any terminal but tmux and a bare pty; the mouse in this layout (the hit map is built from what is drawn, which is why the tab row cannot be clicked, but I did not click); `--embed --open` under Pi's overlay (it combines in the code, not tried in Pi).
+
+**Known, pre-existing, and it bites this view harder:** the first key after startup is ignored (yaks-4f0b), so a quick `q` or `Esc` on open does nothing. Root cause found, see that yak.
