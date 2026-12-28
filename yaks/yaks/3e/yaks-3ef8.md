@@ -29,3 +29,9 @@ The third item (check the published package) is done as part of v0.0.51: `pi ins
 *pi-yaks · kind: move · from: hairy · to: shaving*
 
 moved: hairy -> shaving
+
+#### 2026-12-28T19:06:56Z
+
+*pi-yaks*
+
+Committed ([0d525661](commit:0d525661)); it takes effect on the next publish (the gallery lists a package by the keyword in a published version). Left out on purpose: a changelog for Pi's update notice. Pi parses `## [x.y.z]` headings and ours are `## [vX.Y.Z]`, so it finds 0 entries in our CHANGELOG.md; a notice would need a re-shaped copy in the package, for little. Also left: the gallery's optional preview image (`pi.image`), for you to choose. Closing this after the next release shows up in the gallery.
