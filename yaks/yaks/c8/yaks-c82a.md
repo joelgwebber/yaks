@@ -1,7 +1,7 @@
 ---
 id: yaks-c82a
 title: 'Pi extension: the yaks TUI in an overlay, fed by the toque embed stream'
-status: hairy
+status: shaving
 type: feature
 priority: 3
 created: '2026-12-27T18:15:35Z'
@@ -21,3 +21,9 @@ The yaks TUI inside a Pi overlay, over the embed stream of [yaks-ca1b](/yaks/yak
 - In `rpc` mode (no `custom()`), say so and offer the dialog and widget-lines fallback.
 
 Open: whether it replaces the link picker's detail overlay (which draws Markdown with Pi's renderer) or sits beside it. The real viewer is richer (links, family navigation, editing); the Markdown view is lighter and needs no child process.
+
+#### 2026-12-28T02:08:45Z
+
+*pi-yaks · kind: move · from: hairy · to: shaving*
+
+moved: hairy -> shaving
