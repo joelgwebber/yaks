@@ -1,7 +1,7 @@
 ---
 id: yaks-ba2b
 title: 'Research: embedding TUIs across processes (Pi, Rex blocks, ACP, Neovim UI, PTYs) and what it means for yaks in Pi'
-status: shaving
+status: shorn
 type: spike
 priority: 2
 created: '2026-12-27T18:03:33Z'
@@ -65,3 +65,15 @@ Follow-up round (2026-12-27 to 28), all recorded in [the dok](/doks/research/emb
 - **Built**: the async handoff ([yaks-367c](/yaks/yaks/36/yaks-367c.md)), the toque embed stream and `yaks tui --embed` ([yaks-ca1b](/yaks/yaks/ca/yaks-ca1b.md)), and the yaks TUI in a Pi overlay ([yaks-c82a](/yaks/yaks/c8/yaks-c82a.md)); the gaps are [yaks-eb76](/yaks/yaks/eb/yaks-eb76.md).
 
 The deliverables of this spike are in. Shorn; regrow it if more research is wanted.
+
+#### 2026-12-28T02:30:08Z
+
+*pi-yaks · kind: move · from: shaving · to: shorn*
+
+moved: shaving -> shorn
+
+#### 2026-12-28T02:30:08Z
+
+*pi-yaks · kind: change · section: none*
+
+No user-facing change.
