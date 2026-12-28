@@ -42,3 +42,9 @@ Built with the picker ([yaks-5329](/yaks/yaks/53/yaks-5329.md)): `linkify` in `n
 Rewritten: a bare yak id; `[x](yaks-xxxx)`; `[x](/<herd>/yaks/<s1>/<id>.md)`; `[x](/doks/...md#anchor)` and the `sources/` and `sessions/` forms. Left alone: code spans and fenced blocks; anything not in the farm; links that are not ours (a URL with an id in it); and, so far, bare farm paths in prose, `code:` and `commit:` links. `YAKS_PI_LINKS=0` turns it off.
 
 Open, for Joel's call: a click opens the farm file in the default `.md` app, not in Pi. Whether that is worth having on by default, given the picker is the in-Pi route. And the upstream hook ([yaks-da75](/yaks/yaks/da/yaks-da75.md)) would let a click open the overlay.
+
+#### 2026-12-28T16:42:39Z
+
+*pi-yaks · commit: c1f7e33b33261d90b7813372df56e1a861aba712*
+
+Landed on main in [c1f7e33b](commit:c1f7e33b) with the rest of the Pi extension; shipping in the next release (0.0.51). Joel has used it; no open item was left on this yak.
