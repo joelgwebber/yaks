@@ -1,7 +1,7 @@
 ---
 id: yaks-c701
 title: 'yaks tui --yak <id>: open on one yak''s detail, expandable into the full TUI'
-status: hairy
+status: shaving
 type: feature
 priority: 2
 created: '2026-12-06T03:35:43Z'
@@ -52,3 +52,9 @@ A use for the focused mode from the Pi extension ([yaks-f43a](/yaks/yaks/f4/yaks
 This is the keystone of the Pi placement work (design dok, "Placement: where the yaks UI shows in Pi"). `yaks tui --help` today has no launch argument at all (only --headless, --size, --diff, --embed), so each of these waits on it: a multiplexer pane beside Pi (yaks-28d3: `rex split --ratio 40 -- yaks tui --yak <id>`), a Pi overlay (`yaks tui --embed --yak <id>`), and the in-conversation yak links.
 
 From the narrow-width run (target/pi-research/sidebar/, attached to yaks-eb76): the single-yak start should also work at 40 to 60 columns, since that is where it will often live. Enter on a yak already shows the detail over the whole area at 60 columns, and reads well.
+
+#### 2026-12-28T22:53:41Z
+
+*pi-yaks · kind: move · from: hairy · to: shaving*
+
+moved: hairy -> shaving
