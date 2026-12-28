@@ -1,7 +1,7 @@
 ---
 id: yaks-ca1b
 title: 'toque: an embeddable stream (styled frames, explicit framing, cursor, events) so a yaks view can live in another process'
-status: shaving
+status: shorn
 type: feature
 priority: 3
 created: '2026-12-27T18:15:23Z'
@@ -48,3 +48,15 @@ Done, in two repositories, **uncommitted in both**.
 **To land:** commit and push toque first, then `cargo update -p toque` in yaks so `Cargo.lock` points at it (the yaks tree builds today only against the local checkout, through a per-command `--config patch`; no manifest was changed).
 
 Against the real farm: first frame in 596 ms, then 18, 3 and 224 ms for `j`, `Tab` and `Enter`. The Pi side is [yaks-c82a](/yaks/yaks/c8/yaks-c82a.md).
+
+#### 2026-12-28T02:29:10Z
+
+*pi-yaks · kind: move · from: shaving · to: shorn*
+
+moved: shaving -> shorn
+
+#### 2026-12-28T02:29:10Z
+
+*pi-yaks · kind: change*
+
+`yaks tui --embed` drives the TUI for another program to paint: the same actions on stdin, and on stdout one JSON object per line with styled rows (`toque.embed.v1`).
