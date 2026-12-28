@@ -117,6 +117,24 @@ How `pi-subagents` and Delta's sub-agents work and relate, and where the actor, 
 - **Run it as the agent.** Pi puts `PI_SESSION_ID` in the bash tool's environment only. An extension that runs `yaks context` with `pi.exec` is the human, and the digest would say so (and its "held" count would be the human's). The extension runs it with the session id in the environment, the same as the agent's own shell.
 - **A message, not the system prompt.** A `before_agent_start` message is stored in the session: a resumed session already has its digest (no repeat), the person sees one folded line (`ctrl+o` expands the text the model gets), and nothing in the cached prefix changes. Pi puts it after the user's prompt as a second user-role message. The text says it is information, not instructions, since yak titles are written by people and other agents.
 
+## Placement: where the yaks UI shows in Pi (a proposal, 2026-12-28)
+
+Joel's use of the first slices: the near-full-screen overlay (`/yaks-view`) works but hides the conversation, and the link picker is "hamstrung by its inability to use the native binary": it redraws yaks in TypeScript. The principle that follows: **the extension chooses the placement; yaks draws the content.** The extension passes a yak id or a view name on a command line, and everything visual is the native TUI's.
+
+What was measured (evidence attached to [yaks-eb76](/yaks/yaks/eb/yaks-eb76.md): `target/pi-research/sidebar/`):
+
+- **Pi's overlay is a cover, not a split.** `overlayOptions` has `anchor`, `width` and `maxHeight` as percentages, `margin`, `row`/`col`, `visible(termWidth, termHeight)` and `nonCapturing`, so a right-hand 38% panel is a three-line change (tried: `anchor: "top-right", width: "38%"`; the embedded child resizes to the width it is given). But Pi cannot reflow the conversation around it: with long assistant lines, the left 60% of each line stays readable and each line is cut off mid-sentence. Fine for a glance you dismiss; not for reading beside. Only a real split fixes that.
+- **A real split exists in the multiplexers.** `rex split --split=right --ratio 40 --focus=false -- <command>` places a block beside Pi's own (`$REX_BLOCK`), and tmux has `split-window -h -l 40%`: the native binary, mouse and editor included, with the conversation reflowed. This is [yaks-28d3](/yaks/yaks/28/yaks-28d3.md).
+- **A widget reflows.** `ctx.ui.setWidget()` puts a few rows above or below the editor and the conversation shrinks to fit: the right construct for a passive "what this thread is working on", not an overlay.
+- **`yaks tui` has no launch arguments** (only `--headless`, `--size`, `--diff`, `--embed`). A single yak ([yaks-c701](/yaks/yaks/c7/yaks-c701.md)), a view, or a narrow layout all need the TUI to accept them first.
+- **The TUI at sidebar widths** (`yaks tui --headless --size 60x30`): it already becomes single-pane under about 140 columns (Enter shows the detail over the whole area). But the list row spends about 38 columns on `id p2 task 🐑` before the title, so titles get ~15 characters at 60 columns and "…" at 44, and the tab row silently drops tabs (Inbox is gone at 44).
+- **A clicked yak link cannot reach the native viewer.** Pi opens `file:` links with the system opener and has no hook ([yaks-da75](/yaks/yaks/da/yaks-da75.md) is the upstream proposal). The keyboard path can: a `/yaks <id|view>` command with argument completion ([yaks-588c](/yaks/yaks/58/yaks-588c.md)), listing the ids the conversation mentions first. That replaces the picker with Pi's own completion UI and no TypeScript rendering.
+- **Links print as URLs where Pi cannot draw hyperlinks** (inside tmux without `PI_HYPERLINKS=1`): `yaks-0686 (file:///Users/…/yaks-0686.md)` in the transcript, longer than the id it replaced.
+
+The ladder, from the least to the most room, each with the same `<id|view>` argument: a **widget** (passive: this thread's yaks), a **side or centred overlay** (a glance; the in-Pi fallback), a **multiplexer pane** (to read beside; the default when `$REX_BLOCK` or `$TMUX` is set), and the full-screen **handoff** (`/yaks-tui`, as now). The footer names the commands (`/yaks inbox`) rather than being clickable (not verified: whether Pi hit-tests the footer).
+
+Order of work: `yaks tui --yak <id>` first, since the pane, the overlay and the link path all need it; then `--view` and the narrow layout; then `/yaks` with completions and the placement choice; the widget after [yaks-5d41](/yaks/yaks/5d/yaks-5d41.md) gives it a feed of recent changes. Not verified: `rex split` and tmux from inside an extension (read from `--help`, not run: a split would have changed the live Rex), the footer as a click target, and a light theme.
+
 ## Where each idea lives
 
 | Idea | Yak |
@@ -134,6 +152,9 @@ How `pi-subagents` and Delta's sub-agents work and relate, and where the actor, 
 | Sub-agents: how they work, and where yaks fits | [yaks-af65](/yaks/yaks/af/yaks-af65.md) |
 | Clickable yaks links; a keyboard link picker; an upstream link hook | [yaks-8de1](/yaks/yaks/8d/yaks-8de1.md), [yaks-5329](/yaks/yaks/53/yaks-5329.md), [yaks-da75](/yaks/yaks/da/yaks-da75.md) |
 | A `yaks-worker` agent for pi-subagents | [yaks-9ad8](/yaks/yaks/9a/yaks-9ad8.md) |
+| Placement: open on one yak; open on a view; the TUI at sidebar widths | [yaks-c701](/yaks/yaks/c7/yaks-c701.md), [yaks-4fd5](/yaks/yaks/4f/yaks-4fd5.md), [yaks-c686](/yaks/yaks/c6/yaks-c686.md) |
+| Placement: a pane beside Pi; a passive widget; an upstream docking overlay | [yaks-28d3](/yaks/yaks/28/yaks-28d3.md), [yaks-02cb](/yaks/yaks/02/yaks-02cb.md), [yaks-6ee5](/yaks/yaks/6e/yaks-6ee5.md) |
+| Links print as URLs where Pi cannot draw hyperlinks | [yaks-1c40](/yaks/yaks/1c/yaks-1c40.md) |
 | Pi session id in session notes and `thread:` | [yaks-f318](/yaks/yaks/f3/yaks-f318.md) |
 | `yaks tui --yak <id>`, for a deep-linking `/yaks-tui` | [yaks-c701](/yaks/yaks/c7/yaks-c701.md) |
 | Hand the terminal over asynchronously | [yaks-367c](/yaks/yaks/36/yaks-367c.md) |
