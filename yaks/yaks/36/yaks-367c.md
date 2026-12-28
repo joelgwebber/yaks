@@ -25,3 +25,17 @@ Evidence: re-run the probe's hotkey and heartbeat check against the changed code
 *pi-yaks · kind: move · from: hairy · to: shaving*
 
 moved: hairy -> shaving
+
+#### 2026-12-28T01:57:47Z
+
+*pi-yaks*
+
+Done. `runTui` in [npm/yaks/extensions/yaks.ts](code:npm/yaks/extensions/yaks.ts) now awaits an async `spawn` between `tui.stop()` and `tui.start()`, as Pi's own `ctrl+g` handoff does. It serves both `/yaks-tui` and the link picker's `t`: there was one handoff site.
+
+- **Event loop:** in a real Pi against a mock model, an agent run streamed to completion underneath the open `yaks tui`: 385 heartbeats in 38.8 s, longest gap 113 ms, with a handoff of about 20 s inside it. Before: 0 heartbeats and a 6.1 s gap in a 6 s handoff.
+- **On return,** Pi says "The agent finished a run while the yaks TUI was open" when one settled meanwhile (Pi draws nothing while stopped), and the footer is re-read. A non-zero exit or a signal is reported; a missing binary is an error, and Pi still restarts.
+- **`preserveScreen`:** Pi's editor handoff calls `tui.stop({ preserveScreen: true })` and dumps the transcript first, for a child that writes to the main screen. `yaks tui` uses the alternate screen and Pi redrew cleanly on return in every run, so it is not needed here; it would be for a child that prints.
+- **Test:** `npm/yaks/test-extension.mjs` runs a fake `yaks` that holds the "terminal" for 0.4 s and counts event-loop ticks; swapping `spawnSync` back in fails it with 0 ticks. `docs/pi.md` says Pi keeps running while it is away.
+- The first `q` to `yaks tui` was dropped again here: [yaks-4f0b](/yaks/yaks/4f/yaks-4f0b.md).
+
+Uncommitted in the code checkout, like the rest of the extension. Transcript attached.
