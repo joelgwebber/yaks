@@ -1,7 +1,7 @@
 ---
 id: yaks-367c
 title: 'Pi extension: hand the terminal over asynchronously, so an agent run is not frozen (`/yaks-tui`, the link picker)'
-status: shaving
+status: shorn
 type: task
 priority: 2
 created: '2026-12-27T18:15:23Z'
@@ -39,3 +39,15 @@ Done. `runTui` in [npm/yaks/extensions/yaks.ts](code:npm/yaks/extensions/yaks.ts
 - The first `q` to `yaks tui` was dropped again here: [yaks-4f0b](/yaks/yaks/4f/yaks-4f0b.md).
 
 Uncommitted in the code checkout, like the rest of the extension. Transcript attached.
+
+#### 2026-12-28T01:57:48Z
+
+*pi-yaks · kind: move · from: shaving · to: shorn*
+
+moved: shaving -> shorn
+
+#### 2026-12-28T01:57:48Z
+
+*pi-yaks · kind: change · section: none*
+
+No user-facing change.
