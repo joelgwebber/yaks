@@ -30,3 +30,9 @@ Hit again cutting v0.0.46 (memory-1, 2026-12-13, on j15r): the regenerated CHANG
 *memory-1*
 
 Hit again cutting v0.0.47: changelog regen moved the v0.0.43 date (2026-11-30 -> 12-01) and the archive-browser image pin; reverted by hand.
+
+#### 2026-12-28T17:35:29Z
+
+*pi-yaks*
+
+Seen again on 2026-12-28, regenerating the changelog for v0.0.51: the v0.0.41 section's image was re-pinned from `raw/a3ef155b…` to `raw/82abc5c9…`. No date moved this time. I kept the committed pin by restoring that one hunk before committing; the generator still wants to change it.
