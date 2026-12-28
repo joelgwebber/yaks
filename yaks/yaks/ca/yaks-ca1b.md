@@ -60,3 +60,9 @@ moved: shaving -> shorn
 *pi-yaks · kind: change*
 
 `yaks tui --embed` drives the TUI for another program to paint: the same actions on stdin, and on stdout one JSON object per line with styled rows (`toque.embed.v1`).
+
+#### 2026-12-28T16:42:40Z
+
+*pi-yaks · commit: 2c8393a4a19a27fef42a7674afc2ee750f2f1abe*
+
+Landed on main: toque [61ff601](https://github.com/joelgwebber/toque/commit/61ff601) first, then yaks [2c8393a4](commit:2c8393a4) with `Cargo.lock` moved to it. The gate ran as CI runs it (`--locked`, no patch): 62 test binaries, 2,061 tests, 0 failed.
