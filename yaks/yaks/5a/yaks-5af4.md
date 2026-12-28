@@ -1,7 +1,7 @@
 ---
 id: yaks-5af4
 title: 'Pi extension: where it lives and how it ships (this repo, its own repo, or personal)'
-status: hairy
+status: shorn
 type: task
 priority: 3
 created: '2026-12-26T19:46:52Z'
@@ -78,3 +78,15 @@ Shipped as decided (A): the extension rides in the `@j15r/yaks` launcher package
 Verified from the **registry**, not a path: `npm i @j15r/yaks@0.0.51` in a scratch directory gives a working `yaks 0.0.51`; `pi install npm:@j15r/yaks@0.0.51` into an isolated Pi lists `@j15r/yaks@0.0.51:yaks.ts`, and that Pi showed the footer, opened `/yaks-view`, took a key and closed it.
 
 What stays open from the decision lives in [yaks-3ef8](/yaks/yaks/3e/yaks-3ef8.md): the `pi-package` gallery keyword and a changelog for Pi's update notice.
+
+#### 2026-12-28T18:38:22Z
+
+*pi-yaks · kind: move · from: hairy · to: shorn*
+
+moved: hairy -> shorn
+
+#### 2026-12-28T18:38:22Z
+
+*pi-yaks · kind: change · section: none*
+
+No user-facing change.
