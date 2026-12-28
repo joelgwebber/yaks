@@ -132,4 +132,5 @@ How `pi-subagents` and Delta's sub-agents work and relate, and where the actor, 
 | Open a yak beside Pi in a multiplexer pane, over Pi otherwise | [yaks-28d3](/yaks/yaks/28/yaks-28d3.md) |
 | toque: an embeddable stream (styled frames, events) | [yaks-ca1b](/yaks/yaks/ca/yaks-ca1b.md) |
 | The yaks TUI in a Pi overlay, over that stream | [yaks-c82a](/yaks/yaks/c8/yaks-c82a.md) |
+| The embedded view's gaps: mouse, a yak to open on, a non-terminal fallback | [yaks-eb76](/yaks/yaks/eb/yaks-eb76.md) |
 | Rex 1.1 blocks: a sheds and inbox board (spike) | [yaks-be9f](/yaks/yaks/be/yaks-be9f.md) |
