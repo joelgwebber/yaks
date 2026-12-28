@@ -1,7 +1,7 @@
 ---
 id: yaks-be9f
 title: 'Rex 1.1 blocks: a sheds and inbox board with typed methods, and a flavor that opens farm documents (spike, after 1.1)'
-status: shaving
+status: shorn
 type: idea
 priority: 3
 created: '2026-12-27T18:15:35Z'
@@ -42,3 +42,15 @@ Done on the **Rex 1.1.0-preview.4** preview, run 2026-12-27 headless and **in is
 - **Not tested:** how the Mac or iOS app draws a block, key bindings, saved state across a restart, other plugin languages.
 
 The follow-up to make this a shipped block is [yaks-cbc4](yaks-cbc4).
+
+#### 2026-12-28T02:05:25Z
+
+*pi-yaks · kind: move · from: shaving · to: shorn*
+
+moved: shaving -> shorn
+
+#### 2026-12-28T02:05:25Z
+
+*pi-yaks · kind: change · section: none*
+
+No user-facing change.
