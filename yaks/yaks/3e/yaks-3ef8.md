@@ -17,3 +17,9 @@ The Pi extension ships inside `@j15r/yaks` as of 0.0.51 ([yaks-5af4](/yaks/yaks/
 - **A changelog for Pi's update notice.** Pi shows a package's changelog after an update, from `CHANGELOG.md` at the package root or `pi.changelogPath`; yaks's changelog is a projection of the farm's release doks and is not in the npm package. Point `pi.changelogPath` at a Pi-shaped excerpt, or leave the notice empty.
 
 Also check on the published package: that `pi install npm:@j15r/yaks` loads the extension from the registry (it was tried from a local path, and from the tarball layout).
+
+#### 2026-12-28T18:38:22Z
+
+*pi-yaks*
+
+The third item (check the published package) is done as part of v0.0.51: `pi install npm:@j15r/yaks@0.0.51` from the registry works, and the extension runs from the installed package (see [yaks-5af4](/yaks/yaks/5a/yaks-5af4.md)). Left: the gallery keyword (decide whether the whole launcher package, binary and all, belongs in Pi's gallery, or whether the extension wants a thin package of its own) and a changelog for Pi's update notice.
