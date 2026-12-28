@@ -1,0 +1,16 @@
+yaks-367c: /yaks-tui with the async handoff, the real extension in a real Pi 1.12.0 (fullscreen, tmux), mock model streaming 20 ticks.
+
+  t+3s   agent streaming (tick3); typed /yaks-tui, Enter
+  t+8s   the yaks TUI has the terminal; the mock server is still sending ticks (tick 8)
+  t+25s  the run has finished underneath (mock: "done", "client closed"); the yaks TUI is still open
+  q, q   (the first q was dropped: yaks-4f0b) back in Pi
+  Pi after return:  the transcript holds tick1..tick20
+                    "The agent finished a run while the yaks TUI was open"   (the new note)
+                    footer refreshed: yaks 10 shaving · 7 for agents · 4 overdue
+
+Event loop over the whole run (100 ms heartbeat): 385 heartbeats in 38.8 s, longest gap 113 ms, with a handoff of about 20 s inside it.
+Before (spawnSync, probe): 0 heartbeats and a 6.1 s gap in a 6 s handoff.
+
+npm/yaks/test-extension.mjs now covers the handoff against a fake `yaks`: the event loop ticks while the child runs (a spawnSync mutation of the
+extension fails it with 0 ticks), a non-zero exit warns, a missing binary errors and Pi still restarts, and "the agent finished a run while the
+yaks TUI was open" appears on return only when a run settled meanwhile.
