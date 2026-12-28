@@ -1,7 +1,7 @@
 ---
 id: yaks-d7be
 title: 'Pi extension: inject the `yaks context` digest once per session'
-status: shaving
+status: shorn
 type: feature
 priority: 3
 created: '2026-12-26T19:47:28Z'
@@ -49,3 +49,9 @@ Decisions to revisit with Joel, since he has opinions on how this should feel:
 Found on the way: no typecheck is in any gate. `npx typescript` against Pi's own .d.ts finds two type errors in picker.ts (yaks-5329's file); yaks.ts and digest.ts are clean. Filed separately.
 
 [EVIDENCE](yaks-d7be/EVIDENCE.txt)
+
+#### 2026-12-28T19:32:09Z
+
+*pi-yaks · kind: move · from: shaving · to: shorn*
+
+moved: shaving -> shorn
