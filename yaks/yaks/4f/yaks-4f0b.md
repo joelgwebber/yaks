@@ -47,3 +47,9 @@ A single key sent after the first frame is handled, in tmux and in a real termin
 *pi-yaks*
 
 Another data point, with Pi in the loop: in an async handoff to `yaks tui` from a Pi hotkey, the first `q` about 9 s after it started was ignored and the second quit it. See [the research dok](/doks/research/embedding-tuis-across-processes.md#not-checked). Still only seen through tmux `send-keys`.
+
+#### 2026-12-28T16:42:56Z
+
+*pi-yaks*
+
+A data point that narrows it, from the embed work: in `yaks tui --embed` (no terminal: stdin lines and a stream) a key was **never** dropped across every run, and in the embedded Pi view `q` closed it on the first try. The drops were all in the real full-screen TUI under tmux (3 s to 9 s after launch, with and without Pi). So the suspect is the terminal side of startup (replies to terminal queries, or input drained while the first load runs), not the key handler. Still only seen through tmux `send-keys`.
