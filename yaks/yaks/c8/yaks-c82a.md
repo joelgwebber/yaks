@@ -27,3 +27,5 @@ Open: whether it replaces the link picker's detail overlay (which draws Markdown
 *pi-yaks · kind: move · from: hairy · to: shaving*
 
 moved: hairy -> shaving
+
+![yaks-view-overlay](yaks-c82a/yaks-view-overlay.png "The yaks TUI's detail pane in a Pi overlay: Pi's banner shows through at the margins")
