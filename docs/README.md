@@ -60,6 +60,9 @@ yaks tui                       # or drive it all interactively
 - **[Skills & workflows](skills.md)** — the agent skills that ride on top of the
   tools, and the workflows they encode (solo, and careful multi-agent
   parallelism).
+- **[yaks in Pi](pi.md)** — the Pi coding agent extension: the farm in Pi's
+  footer, the yaks TUI full-screen or in an overlay, and a picker for the yaks a
+  conversation mentions.
 
 ## Where the farm lives
 

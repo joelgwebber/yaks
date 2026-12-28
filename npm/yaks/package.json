@@ -3,7 +3,8 @@
   "version": "0.0.50",
   "description": "Filesystem-native task tracker (Rust) — npm launcher for the `yaks` binary",
   "bin": { "yaks": "bin/yaks.js" },
-  "files": ["bin/"],
+  "files": ["bin/", "extensions/"],
+  "pi": { "extensions": ["./extensions/yaks.ts"] },
   "license": "Apache-2.0",
   "repository": { "type": "git", "url": "git+https://github.com/joelgwebber/yaks.git" },
   "optionalDependencies": {

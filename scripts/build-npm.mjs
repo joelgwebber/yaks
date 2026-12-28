@@ -6,7 +6,7 @@
 // platform, each carrying its binary). Dist dir names are flat so the publish
 // glob works; the package names inside are scoped (@j15r/yaks[-*]).
 // Publish each dist/npm/* with `npm publish`. Usage: node scripts/build-npm.mjs <version>
-import { existsSync, mkdirSync, copyFileSync, readFileSync, writeFileSync, chmodSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, copyFileSync, cpSync, readFileSync, writeFileSync, chmodSync, rmSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -64,5 +64,8 @@ const ldir = join(out, "yaks");
 mkdirSync(join(ldir, "bin"), { recursive: true });
 writeFileSync(join(ldir, "package.json"), JSON.stringify(launcher, null, 2) + "\n");
 copyFileSync(join(root, "npm", "yaks", "bin", "yaks.js"), join(ldir, "bin", "yaks.js"));
+// The Pi extension rides in the launcher (`pi install npm:@j15r/yaks`): package.json's `pi`
+// manifest and `files` name it, so it must be copied here or the manifest points at nothing.
+cpSync(join(root, "npm", "yaks", "extensions"), join(ldir, "extensions"), { recursive: true });
 console.log(`built launcher @j15r/yaks@${version}`);
 console.log(`\nPublish: for d in dist/npm/*/; do (cd "$d" && npm publish --access public); done`);
