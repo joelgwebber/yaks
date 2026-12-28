@@ -213,7 +213,7 @@ The first four are filed as yaks; the last two are stances, not work.
 
 ## Not checked
 
-- Rex 1.1 was not run: the block picture is three OCR'd slides and one post; the protocol, `frame` vocabulary and the preview docs are unread. The slides' images were not viewed by the writer, only their OCR.
+- Rex 1.1 was run only headlessly, in isolation, on preview.4 ([above](#what-running-the-preview-showed-2026-12-27)): no GUI client, no key bindings, no restart persistence, no non-Lua plugin. The slides' images were not viewed by the writer, only their OCR, though the examples typed from it ran.
 - Delta's extension API is from its docs only.
 - `pi-interactive-shell` and `pi-terminal-mux` were read, not run; the other packages are npm listings.
 - The Pi experiments ran on macOS, in tmux, in Pi 1.12.0 fullscreen mode, against a mock provider; not in a native terminal app, over SSH, or on Windows. The first `q` to `yaks tui` was dropped again in the async run ([yaks-4f0b](/yaks/yaks/4f/yaks-4f0b.md)).
