@@ -1,7 +1,7 @@
 ---
 id: yaks-3ef8
 title: 'Pi extension: the gallery keyword, a changelog for Pi''s update notice, and a check of the published package'
-status: hairy
+status: shaving
 type: task
 priority: 3
 created: '2026-12-28T16:42:56Z'
@@ -23,3 +23,9 @@ Also check on the published package: that `pi install npm:@j15r/yaks` loads the 
 *pi-yaks*
 
 The third item (check the published package) is done as part of v0.0.51: `pi install npm:@j15r/yaks@0.0.51` from the registry works, and the extension runs from the installed package (see [yaks-5af4](/yaks/yaks/5a/yaks-5af4.md)). Left: the gallery keyword (decide whether the whole launcher package, binary and all, belongs in Pi's gallery, or whether the extension wants a thin package of its own) and a changelog for Pi's update notice.
+
+#### 2026-12-28T19:04:18Z
+
+*pi-yaks · kind: move · from: hairy · to: shaving*
+
+moved: hairy -> shaving
