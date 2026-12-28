@@ -44,3 +44,9 @@ Two more pieces that belong with this overlay: the keyboard link picker ([yaks-5
 *pi-yaks*
 
 Direction from Joel's use of the link picker: no TypeScript rendering of yaks. So the `/yaks <id|view>` command is the keyboard path to everything: `getArgumentCompletions` (Pi's own completion UI) lists the ids the conversation mentions first (newest mention first, with titles), then views (inbox, shaving, overdue), then the rest; running it opens the native viewer in the placement the environment allows (a multiplexer pane, else an overlay, else the full-screen handoff). It replaces the `ctrl+shift+y` picker, whose ctrl+shift chord also does not reach Pi in tmux with extended-keys off. Needs yaks-c701 (`--yak`); views need the `--view` yak.
+
+#### 2026-12-28T23:20:58Z
+
+*pi-yaks*
+
+Joel (2026-12-28): placement must be configurable, not only our fallback order (see yaks-28d3, same note). For this command: `/yaks <id|view>` takes an optional `--in pane|overlay|fullscreen`, and the default comes from the same ordered setting. `yaks tui --open <link>` (yaks-c701) is the target the command launches for an id; a view name needs `--view` (yaks-4fd5).
