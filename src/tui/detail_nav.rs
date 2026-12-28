@@ -347,7 +347,9 @@ impl App {
     /// and stays).
     pub(crate) fn show_yak_at(&mut self, id: &str) {
         let on_row = self.row_yak().is_some_and(|t| t.id == id);
-        self.pane_yak = (!on_row).then(|| id.to_string());
+        // In the single-yak view the pane always owns its yak: there is no list for it to be a
+        // row of, and a yak that changes (sheared, moved) must not drop out from under it.
+        self.pane_yak = (!on_row || self.is_solo()).then(|| id.to_string());
         self.detail = LineNav::default();
     }
 
@@ -464,6 +466,9 @@ impl App {
             self.detail.anchor = None;
         } else if self.register.take().is_some() {
             self.detail.matched = None;
+        } else if self.is_solo() {
+            // The single-yak view has no list to go back to: out of the pane is out of the app.
+            self.quit = true;
         } else {
             self.back_to_list();
         }

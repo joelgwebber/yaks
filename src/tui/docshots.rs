@@ -209,6 +209,32 @@ fn write_svg(name: &str, app: &App, w: u16, h: u16) {
     eprintln!("wrote {path}");
 }
 
+/// The single-yak view (`yaks tui --open`, yaks-c701): at the width of a pane beside something
+/// else, then after `e` brings the tabs and the list back.
+#[test]
+#[ignore = "asset generator; run with --ignored to refresh docs/assets/tui-solo*.svg"]
+fn docshots_solo() {
+    let open = |app: &mut App| {
+        app.open_solo(crate::links::Link::Yak {
+            id: "yaks-b517".into(),
+            note: None,
+        });
+    };
+    let (w, h) = (62u16, 30u16);
+    let mut app = app_at(w, h);
+    open(&mut app);
+    write_svg("tui-solo", &app, w, h);
+
+    // After `e`: the Shaving tab, which lists the yak, so the cursor is on its row and the list
+    // sits beside the pane (wide enough not to cover it).
+    let (w, h) = (150u16, 22u16);
+    let mut app = app_at(w, h);
+    view_to(&mut app, "status:shaving");
+    open(&mut app);
+    press(&mut app, 'e');
+    write_svg("tui-solo-expanded", &app, w, h);
+}
+
 /// Regenerate every SVG in `docs/assets/`. Ignored by default; run explicitly:
 /// `cargo test -p yaks docshots -- --ignored`.
 #[test]

@@ -119,6 +119,7 @@ macro_rules! commands {
 commands! {
     AppQuit => "app.quit",
     AppHelp => "app.help",
+    SoloExpand => "app.expand",
     MoveDown => "move.down",
     MoveUp => "move.up",
     MoveTop => "move.top",
@@ -258,7 +259,7 @@ impl Cmd {
                 Group::View
             }
             FarmCommit | FarmSync | ListRefresh => Group::Farm,
-            AppQuit | AppHelp => Group::App,
+            AppQuit | AppHelp | SoloExpand => Group::App,
         }
     }
 
@@ -272,9 +273,9 @@ impl Cmd {
             | YakNewChild | YakEdit | YakDep | YakReparent | YakHerd | YakStar | YakComment
             | YakAttach | YakAnswer | YakAsk | YakSnooze | AttachmentRename | DokNew | DokEdit
             | DocEdit | ViewSave | FarmCommit | FarmSync => true,
-            AppQuit | AppHelp | MoveDown | MoveUp | MoveTop | MoveBottom | MoveHalfDown
-            | MoveHalfUp | MovePageDown | MovePageUp | ItemNext | ItemPrev | ViewNext
-            | ViewPrev | ViewPick | ViewRevert | FamilyCycle | TreeToggle | TreeLeft
+            AppQuit | AppHelp | SoloExpand | MoveDown | MoveUp | MoveTop | MoveBottom
+            | MoveHalfDown | MoveHalfUp | MovePageDown | MovePageUp | ItemNext | ItemPrev
+            | ViewNext | ViewPrev | ViewPick | ViewRevert | FamilyCycle | TreeToggle | TreeLeft
             | TreeRight | PaneOpen | PaneEnter | PanePeel | PaneClose | PaneScrollLeft
             | PaneScrollRight | RowCopy | ListRefresh | SearchOpen | SearchNarrow | ViewWiden
             | FilterDrawer | NavGoto | NavBack | NavForward | LinkNext | LinkPrev | TakeOut
@@ -572,6 +573,7 @@ static BINDINGS: &[Binding] = &[
     bind(Detail, &[c('U')], FarmSync, "Sync the farm: commit, pull, push (yaks sync)", NoHint),
     bind(Detail, &[c('?'), k(F(1))], AppHelp, HELP_LINE, NoHint),
     bind(Detail, &[c('q'), ctrl('c')], AppQuit, "Quit", hint("q:quit")),
+    bind(Detail, &[c('e')], SoloExpand, SOLO_EXPAND_LINE, NoHint),
 
     // -- the text viewer -------------------------------------------------------
     bind(Viewer, &[k(Esc)], PanePeel, "Peel back: selection, then the search, then close", hint("Esc:close")),
@@ -613,6 +615,7 @@ static BINDINGS: &[Binding] = &[
     bind(Viewer, &[c('U')], FarmSync, "Sync the farm: commit, pull, push (yaks sync)", NoHint),
     bind(Viewer, &[c('?'), k(F(1))], AppHelp, HELP_LINE, NoHint),
     bind(Viewer, &[c('q'), ctrl('c')], AppQuit, "Quit", hint("q:quit")),
+    bind(Viewer, &[c('e')], SoloExpand, SOLO_EXPAND_LINE, NoHint),
 
     // -- the image viewer ------------------------------------------------------
     bind(Image, &[k(Esc)], PaneClose, "Close", NoHint),
@@ -626,6 +629,7 @@ static BINDINGS: &[Binding] = &[
     bind(Image, &[c('k'), k(Up)], ImagePanUp, "Pan up", NoHint),
     bind(Image, &[c('j'), k(Down)], ImagePanDown, "Pan down", NoHint),
     bind(Image, &[c('q'), ctrl('c')], AppQuit, "Quit", NoHint),
+    bind(Image, &[c('e')], SoloExpand, SOLO_EXPAND_LINE, NoHint),
     bind(Image, &[c('o')], NavBack, "History back", NoHint),
     bind(Image, &[c('i')], NavForward, "History forward", NoHint),
     bind(Image, &[c('*')], YakStar, "Pin / unpin the image (Pinned view)", NoHint),
@@ -663,6 +667,7 @@ static BINDINGS: &[Binding] = &[
     bind(Dir, &[c('{')], ViewPrev, VIEW_PANE_PREV, NoHint),
     bind(Dir, &[c('?'), k(F(1))], AppHelp, HELP_LINE, NoHint),
     bind(Dir, &[c('q'), ctrl('c')], AppQuit, "Quit", hint("q:quit")),
+    bind(Dir, &[c('e')], SoloExpand, SOLO_EXPAND_LINE, NoHint),
 
     // -- the commit view ------------------------------------------------------
     bind(Commit, &[k(Esc)], PaneClose, "Close (o goes back to where it was opened from)", hint("Esc:close")),
@@ -690,6 +695,7 @@ static BINDINGS: &[Binding] = &[
     bind(Commit, &[c('{')], ViewPrev, VIEW_PANE_PREV, NoHint),
     bind(Commit, &[c('?'), k(F(1))], AppHelp, HELP_LINE, NoHint),
     bind(Commit, &[c('q'), ctrl('c')], AppQuit, "Quit", hint("q:quit")),
+    bind(Commit, &[c('e')], SoloExpand, SOLO_EXPAND_LINE, NoHint),
 
     // -- the list: document rows (the Doks view). Its movement, view and farm
     // -- keys are the list's; `` ` ``, `?` and `q` repeat theirs only so that the
@@ -761,6 +767,7 @@ const TAKE_OUT_COMMIT: &str =
 const TAKE_OUT_ROW: &str = "Take out the row's file (the yak's file): a menu to open it in your editor, with the system, or copy its path or host link";
 
 /// The `?` line of the help command: the popup first, the reference on a second press.
+const SOLO_EXPAND_LINE: &str = "In the single-yak view (yaks tui --open): bring back the tabs and the list around it; Esc or q leaves";
 const HELP_LINE: &str = "Keys of this context in a popup; ? again opens this full reference";
 
 /// The bottom bar's hints for `ctx` on a row of `kind`; `filter_active` is
@@ -809,13 +816,36 @@ pub(crate) enum PopupSubject {
 
 pub(crate) fn help_hint(app: &App) -> String {
     let filter_active = app.filter.content_active() || app.query.is_some();
-    hint_for(
+    let hint = hint_for(
         &app.keymap,
         app.surface_ctx(),
         app.surface_kind(),
         filter_active,
         app.doc.as_ref().is_some_and(|d| d.view.foreign().is_some()),
-    )
+    );
+    if !app.is_solo() {
+        return hint;
+    }
+    // The single-yak view: Esc leaves, `e` is the way to the list, and the list's own filter
+    // is not offered. (The items are two spaces apart, the label first.)
+    let ctx = app.surface_ctx();
+    let filter = format!("{}:filter", app.keymap.first_label(ctx, FilterDrawer));
+    let expand = format!("{}:expand", app.keymap.first_label(ctx, SoloExpand));
+    let mut items: Vec<String> = Vec::new();
+    for item in hint.split("  ").filter(|i| !i.is_empty()) {
+        match item {
+            i if i.ends_with(":list") || i.ends_with(":close") => {
+                let key = i.split(':').next().unwrap_or("Esc");
+                items.push(format!("{key}:quit"));
+                items.push(expand.clone());
+            }
+            i if i == filter => {}
+            // `q:quit` is said by Esc now.
+            i if i.ends_with(":quit") && items.iter().any(|x| x.ends_with(":quit")) => {}
+            i => items.push(i.to_string()),
+        }
+    }
+    items.join("  ")
 }
 
 /// The `?` overlay's rows that are not key bindings: the editors' own keys
@@ -1030,12 +1060,17 @@ impl App {
     /// where surfaces differ (what `move.down` moves, what Esc peels) the arm
     /// picks the target from `ctx`; the viewers run theirs themselves.
     pub(crate) fn run_cmd(&mut self, ctx: Ctx, cmd: Cmd) {
+        // The single-subject view has no list: what is about one says so and does nothing.
+        if self.solo_refuses(cmd) {
+            return;
+        }
         // The global commands run as anywhere; the rest of a viewer's are its own.
         // `*` stars the pane's subject on every surface ([`App::toggle_star`]).
         let global = matches!(
             cmd,
             AppQuit
                 | AppHelp
+                | SoloExpand
                 | NavGoto
                 | Backrefs
                 | FarmCommit
@@ -1055,6 +1090,7 @@ impl App {
         match cmd {
             AppQuit => self.quit = true,
             AppHelp => self.open_keys_popup(),
+            SoloExpand => self.solo_expand(),
             MoveDown | MoveUp | MoveTop | MoveBottom | MoveHalfDown | MoveHalfUp | MovePageDown
             | MovePageUp => self.run_move(ctx, cmd),
             ItemNext | ItemPrev => self.detail_next_task(if cmd == ItemNext { 1 } else { -1 }),

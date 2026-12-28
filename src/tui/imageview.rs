@@ -174,7 +174,7 @@ impl App {
             Cmd::ImagePanRight => v.pan(1, 0),
             Cmd::ImagePanUp => v.pan(0, -1),
             Cmd::ImagePanDown => v.pan(0, 1),
-            Cmd::PaneClose => self.close_doc(),
+            Cmd::PaneClose => self.close_doc_by_key(),
             Cmd::NavBack => self.history_back(),
             Cmd::NavForward => self.history_forward(),
             _ => {}

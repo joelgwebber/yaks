@@ -226,7 +226,8 @@ a character).
 | `W` | Commit the farm (`yaks commit`; also in the detail pane). The result is the notification: `committed <sha> <message>`, `nothing to commit`, or the error |
 | `U` | Sync the farm (`yaks sync`: commit, pull, push; also in the detail pane). Shows `syncing…` while it runs (it touches the network, so the TUI waits; the interval sync does the same in the background), then the sync report's last line, or the error |
 
-**Detail pane** — `Esc` back to the list (it peels a selection, then the search, first);
+**Detail pane** — `Esc` back to the list (it peels a selection, then the search, first; in the
+[single-yak view](#opening-on-one-thing) it leaves, and `e` brings the list back);
 `h`/`←` and `l`/`→` scroll the code block or table under the cursor left / right
 (nothing elsewhere, and never out of the pane); `j`/`k` scroll; `Tab`/`]` and `S-Tab`/`[`
 cycle links, every link a stop (several on one row each get one, the targeted one
@@ -1403,6 +1404,48 @@ functions produce it).
 ![yaks TUI Sheds tab with a shed's detail](assets/tui-sheds-detail.svg)
 
 ![yaks TUI Sheds tab with one of its yaks open](assets/tui-sheds-yak.svg)
+
+# Opening on one thing
+
+`yaks tui --open <link>` (`--yak` is the same flag) starts with the pane filling the screen: no tab
+row, no list. It is for the request that is about one yak (answer an ask, read what an agent just
+did, look at a yak someone linked), and for a host that puts the TUI beside or over something else,
+where a list would only be in the way.
+
+```sh
+yaks tui --open yaks-c701                        # a yak
+yaks tui --open 'yaks-c701#2026-12-28t211902z'   # one of its notes: the pane lands on it
+yaks tui --open '/doks/design/x.md#risks'        # a dok, at a heading
+yaks tui --open 'code:src/main.rs#L10-L14'       # lines of a file of the code repository
+yaks -C <checkout> tui --open <id>               # a yak of another farm
+```
+
+`<link>` is anything `yaks peek` reads: a yak or a note of one, a farm path, an attachment,
+`commit:<sha>`, a code file or a range of one. What the pane cannot show (a URL, a place in another
+repository) and what is not there is an error on stderr, exit 1, before the terminal is taken.
+
+It is the ordinary TUI with the list out of sight, so the pane's keys work as they do beside a
+list: follow a link (`Enter`), `o` and `i`, `#` to go to any yak, the editors, `a` to answer. What
+differs:
+
+| Key | In the single-yak view |
+|---|---|
+| `Esc`, `q` | Leave. `Esc` peels a selection and the search first, and closes a document you followed from the yak back to the yak, as always; on the yak itself, or on a document it was opened on, it leaves. |
+| `e` | **Expand**: bring the tabs and the list back around the subject, as if you had opened it from the list (the cursor is on the yak when the view lists it; `Esc` is then the full TUI's, back to the list). In the other panes `e` says it is already the full TUI. |
+| `J` `K` `{` `}` `s` `f` | What is about the list (next and previous yak, the views, widen, the filter drawer) says so and does nothing; `e` first. `B` (what points at the yak), `#` (go to any yak) and `/` (find in the pane) work, and stay in the view. |
+
+The pane owns its yak, so it stays on it when the yak changes: shear it, or let an agent shear it
+while you look, and it leaves the default list without the pane moving to another yak. `o` goes
+back through what you followed from the subject and stops there.
+
+It combines with `--headless` and `--embed`, so a host can paint the single-yak view: `yaks tui
+--embed --open yaks-c701 --size 60x24`.
+
+![yaks TUI single-yak view at 62 columns](assets/tui-solo.svg)
+
+After `e`, the same yak with the tabs and the list around it:
+
+![yaks TUI after e: the list beside the yak](assets/tui-solo-expanded.svg)
 
 # Embedding the TUI
 

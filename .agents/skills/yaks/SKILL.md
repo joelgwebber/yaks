@@ -139,7 +139,7 @@ Next: G3's question, which belongs with [yak-7af5](yak-7af5).
 | an attachment | `yaks attach` writes the link |
 | a command, flag, symbol or path on one machine | backticks, a whole command in one span: `` `signals check --capture FILE` `` |
 
-In a chat with the human (not in the farm), link a yak by its absolute file path, `yaks path <id>`, so they can open it in one click.
+In a chat with the human (not in the farm), link a yak by its absolute file path, `yaks path <id>`, so they can open it in one click, or give the command that opens it in the TUI on that yak alone: `yaks tui --open <id>` (`Esc` leaves, `e` brings the list back).
 
 **yaks checks what you wrote.** Every command that stores text prints `warning: <id> <line>:<col>: ...` on stderr for each reference left bare (a yak id, a commit hash, a repo or farm path, a flag or `~/` path outside backticks), with the exact fix on the next line, and for an inline enumeration or run-on lines. Act on them before you move on:
 

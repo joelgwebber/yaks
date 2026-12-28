@@ -2208,6 +2208,12 @@ enum Command {
         /// (`open` a link, `exit`). Implies --headless; no real terminal is used.
         #[arg(long)]
         embed: bool,
+        /// Open on one thing, with no list and no tab row: a yak (`yaks-c701`), a note of one
+        /// (`yaks-c701#<timestamp>`), a dok (`/doks/x.md#heading`), or anything else `yaks peek`
+        /// reads. `Esc` or `q` quits; `e` brings the tabs and the list back around it. An unknown
+        /// yak or path is an error before the terminal is taken. `--yak` is the same flag.
+        #[arg(long, value_name = "LINK", visible_alias = "yak")]
+        open: Option<String>,
     },
 }
 
@@ -3511,14 +3517,7 @@ fn main() -> Result<()> {
         Command::Peek { link, context } => {
             let cwd = env::current_dir()?;
             let code = links::code_base(farm.root(), Some(&cwd));
-            let ids = store::all_ids(farm.root());
-            let parsed =
-                match neighbors::Neighbors::at(farm.root()).written(&link, |s| ids.contains(s)) {
-                    Some(f) => links::Link::Foreign(f),
-                    None => links::parse(&link, links::From::Cli, |s| ids.contains(s)),
-                };
-            // The code repo's own host URLs read as the commit or file they name.
-            let parsed = locate::Space::new(farm.root(), code.clone()).read_url(parsed);
+            let parsed = cli_link(&farm, &link);
             // A link into another repository: read in its checkout on this
             // machine when there is one (the listing is read only for this).
             let foreign = match &parsed {
@@ -5196,7 +5195,20 @@ fn main() -> Result<()> {
             size,
             diff,
             embed,
+            open,
         } => {
+            // What to open on, checked before the terminal is taken: an error is a plain line on
+            // stderr, not a screen that flashes and goes.
+            let open = match open {
+                Some(arg) => match tui_target(&farm, &arg) {
+                    Ok(link) => Some(link),
+                    Err(e) => {
+                        eprintln!("error: {e}");
+                        std::process::exit(1);
+                    }
+                },
+                None => None,
+            };
             // Embedding is headless driving with another encoder.
             let headless = headless || embed;
             // Each saved field is a write; fold a quick burst into one commit.
@@ -5206,6 +5218,9 @@ fn main() -> Result<()> {
             // scripted frame should show a write's commit as it is today.
             autocommit::set_deferred(!headless);
             let mut app = tui::App::with_farm(farm)?;
+            if let Some(link) = open {
+                app.open_solo(link);
+            }
             if headless {
                 app.set_embedded(embed);
                 let (w, h) = parse_size(size.as_deref());
@@ -5231,6 +5246,48 @@ fn main() -> Result<()> {
         eprintln!("yaks: {e}");
     }
     Ok(())
+}
+
+/// What a link written on the command line names (`peek`, `tui --open`): a link of this farm, of
+/// a neighbour's, or the code repository's own host URL, which reads as the commit or file it
+/// names.
+fn cli_link(farm: &Farm, text: &str) -> links::Link {
+    let cwd = env::current_dir().ok();
+    let code = links::code_base(farm.root(), cwd.as_deref());
+    let ids = store::all_ids(farm.root());
+    let parsed = match neighbors::Neighbors::at(farm.root()).written(text, |s| ids.contains(s)) {
+        Some(f) => links::Link::Foreign(f),
+        None => links::parse(text, links::From::Cli, |s| ids.contains(s)),
+    };
+    locate::Space::new(farm.root(), code).read_url(parsed)
+}
+
+/// The link `yaks tui --open <arg>` opens on, or what is wrong with it. Anything the TUI's pane
+/// cannot show (a URL, a place in another repository) and anything that is not there is refused
+/// here, in words, before the terminal is taken.
+fn tui_target(farm: &Farm, arg: &str) -> Result<links::Link, String> {
+    let parsed = cli_link(farm, arg);
+    let cwd = env::current_dir().ok();
+    let code = links::code_base(farm.root(), cwd.as_deref());
+    let bases = links::Bases {
+        farm: farm.root(),
+        code: code.as_deref(),
+    };
+    // `peek` is the check: it reads what the link names, with the reasons it gives.
+    match links::peek(&parsed, &bases, 0) {
+        Ok(_) => Ok(parsed),
+        // An id-shaped word that is no yak is most likely a mistyped id; a farm path starts with `/`.
+        Err(_)
+            if !arg.contains(['/', '.', '#', ':'])
+                && arg.contains('-')
+                && matches!(&parsed, links::Link::Farm { .. }) =>
+        {
+            Err(format!(
+                "{arg}: no such yak (a farm path starts with `/`, as `/doks/x.md`)"
+            ))
+        }
+        Err(e) => Err(e.to_string()),
+    }
 }
 
 /// Parse a "WxH" size string; falls back to 80x24 on absence or bad input.

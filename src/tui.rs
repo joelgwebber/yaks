@@ -42,6 +42,7 @@ mod render;
 mod row;
 mod runtime;
 mod sheds_tab;
+mod solo;
 mod source;
 mod syntax;
 mod takeout;
@@ -447,6 +448,9 @@ pub struct App {
     /// The interval sync (`sync_interval`, yaks-f0db).
     auto_sync: AutoSync,
     quit: bool,
+    /// The single-subject view (`yaks tui --open <link>`, yaks-c701): the pane fills the screen,
+    /// with no tab row and no list, until `e` brings them back. See [`solo`].
+    solo: Option<solo::Solo>,
     /// Driven by another program that paints the frames (`yaks tui --embed`): opening a link
     /// is asked of that host, not done on this machine.
     embedded: bool,
@@ -528,6 +532,7 @@ impl App {
             pending_farm_op: None,
             auto_sync: AutoSync::off(),
             quit: false,
+            solo: None,
             embedded: false,
             host_events: Vec::new(),
             keymap: Keymap::default(),

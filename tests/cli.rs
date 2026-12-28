@@ -51,6 +51,17 @@ macro_rules! snap {
 /// shed has), and a scan from inside this repo would put whatever sheds the
 /// machine has into the golden frames.
 fn run_headless(args: &[&str], stdin: &str) -> String {
+    let out = run_headless_raw(args, stdin);
+    assert!(
+        out.status.success(),
+        "headless {args:?} failed: {:?}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    String::from_utf8(out.stdout).unwrap()
+}
+
+/// [`run_headless`], with the exit status and stderr left to the caller.
+fn run_headless_raw(args: &[&str], stdin: &str) -> std::process::Output {
     let src = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/farm");
     // One directory per call: the tests of this file run in parallel.
     static SEQ: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
@@ -69,13 +80,8 @@ fn run_headless(args: &[&str], stdin: &str) -> String {
         .write_stdin(stdin)
         .output()
         .unwrap();
-    assert!(
-        out.status.success(),
-        "headless {args:?} failed: {:?}",
-        String::from_utf8_lossy(&out.stderr)
-    );
     let _ = std::fs::remove_dir_all(&xdg);
-    String::from_utf8(out.stdout).unwrap()
+    out
 }
 
 fn copy_dir(from: &std::path::Path, to: &std::path::Path) {
@@ -96,6 +102,57 @@ fn headless_session() {
     // Initial frame + one cursor move; deterministic under isolated XDG.
     let out = run_headless(&["tui", "--headless", "--size", "72x12"], "key j\nquit\n");
     insta::assert_snapshot!("headless_session", out);
+}
+
+/// `yaks tui --open <link>` (yaks-c701), from the real binary: the pane fills the screen with no
+/// tab row, `--yak` is the same flag, and `e` brings the tabs back.
+#[test]
+fn tui_open_starts_on_one_yak_and_e_expands() {
+    for flag in ["--open", "--yak"] {
+        let out = run_headless(
+            &["tui", "--headless", flag, "fix-0001", "--size", "72x12"],
+            "snapshot\nkey e\nquit\n",
+        );
+        let frames: Vec<&str> = out.split("=== end ===").collect();
+        let first: Vec<&str> = frames[0].lines().collect();
+        assert!(first[0].contains("focus=detail"), "{flag}: {}", first[0]);
+        assert!(
+            first[1].contains("fix-0001"),
+            "{flag}: the pane's header is the first row:\n{}",
+            frames[0]
+        );
+        assert!(
+            first.last().unwrap().starts_with("Esc:quit  e:expand"),
+            "{flag}: the way out is the hint:\n{}",
+            frames[0]
+        );
+        // Frame 1 is the `snapshot`, frame 2 is after `e`: the tab strip is back.
+        let expanded = frames.iter().rev().nth(1).unwrap();
+        assert!(
+            expanded.contains("Hairy"),
+            "{flag}: tabs after e:\n{expanded}"
+        );
+    }
+}
+
+/// A yak that is not there, a URL and a path that is not there are refused in words before
+/// anything is drawn: exit 1, a line on stderr, nothing on stdout.
+#[test]
+fn tui_open_refuses_what_it_cannot_open_before_the_terminal() {
+    for (arg, said) in [
+        ("fix-9999", "no such yak"),
+        ("/doks/nope.md", "no such file"),
+        ("https://example.com/x", "a URL"),
+    ] {
+        let out = run_headless_raw(&["tui", "--headless", "--open", arg], "quit\n");
+        assert_eq!(out.status.code(), Some(1), "{arg}");
+        let err = String::from_utf8_lossy(&out.stderr);
+        assert!(
+            err.starts_with("error: ") && err.contains(said),
+            "{arg}: {err}"
+        );
+        assert!(out.stdout.is_empty(), "{arg}: nothing was drawn");
+    }
 }
 
 #[test]

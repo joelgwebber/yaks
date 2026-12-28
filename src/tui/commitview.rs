@@ -608,7 +608,7 @@ impl App {
     pub(super) fn run_commit_cmd(&mut self, cmd: Cmd) {
         let page = self.detail_page.saturating_sub(1).max(1) as i32;
         match cmd {
-            Cmd::PanePeel | Cmd::PaneClose => return self.close_doc(),
+            Cmd::PanePeel | Cmd::PaneClose => return self.close_doc_by_key(),
             Cmd::NavBack => return self.history_back(),
             Cmd::NavForward => return self.history_forward(),
             Cmd::PaneEnter => return self.commit_enter(),

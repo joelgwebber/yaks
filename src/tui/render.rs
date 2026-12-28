@@ -34,16 +34,21 @@ use toque::keys::Context as _;
 
 pub(crate) fn render(app: &App, frame: &mut Frame) {
     // Tab row, a blank gap, the main area, then the help bar (Python layout).
+    // The single-yak view (yaks-c701) has neither: its rows go to the pane.
+    let solo = app.is_solo();
+    let chrome = if solo { 0 } else { 1 };
     let [top, _gap, mid, bot] = Layout::vertical([
-        Constraint::Length(1),
-        Constraint::Length(1),
+        Constraint::Length(chrome),
+        Constraint::Length(chrome),
         Constraint::Min(0),
         Constraint::Length(1),
     ])
     .areas(frame.area());
     // Fresh hit map each frame: only panes drawn below get recorded (yaks-97a2).
     app.hits.replace(Default::default());
-    render_tabs(app, frame, top);
+    if !solo {
+        render_tabs(app, frame, top);
+    }
     // The list is full-width until the detail pane, a document or a right-pane
     // overlay is shown. We intentionally keep the filter drawer / fuzzy picker / view
     // picker on the RIGHT (diverging from Python's top drawer): in a wide, short
@@ -58,17 +63,27 @@ pub(crate) fn render(app: &App, frame: &mut Frame) {
                 | Overlay::ViewPicker(_)
                 | Overlay::Help(_)
         );
-    if app.focus == Focus::Detail || app.doc.is_some() || right_overlay {
-        let (left, right) = main_split(mid);
+    if solo || app.focus == Focus::Detail || app.doc.is_some() || right_overlay {
+        // The single-yak view is always the pane over the whole area, with no list behind it.
+        let (left, right) = if solo {
+            (Rect { width: 0, ..mid }, mid)
+        } else {
+            main_split(mid)
+        };
         let modal = left.width == 0;
         if !modal {
             render_list(app, frame, left);
         }
-        let inner = right_divider(frame, right, true);
+        // With no list beside it, the pane needs no divider (its padding stays).
+        let inner = if solo {
+            Block::new().padding(Padding::horizontal(1)).inner(right)
+        } else {
+            right_divider(frame, right, true)
+        };
         // The pane's width, whatever it shows: a viewer opened before its
         // first draw lays out at it (`App::show_doc`, yaks-b4d7).
         app.pane_width.set(inner.width);
-        if modal {
+        if modal && !solo {
             // Affordance: the pane covers the list, so tip its divider with a
             // back-chevron — the list is behind it, `Esc` returns to it.
             frame.render_widget(
@@ -1128,7 +1143,7 @@ pub(crate) fn render_detail(app: &App, frame: &mut Frame, area: Rect) {
     app.detail_width.set(area.width);
     // The shell's header names the yak, and says when the list lacks it.
     let mut header = yak_header(task, app.is_starred(&task.id));
-    header.not_listed = app.pane_yak_id().is_some();
+    header.not_listed = app.pane_yak_id().is_some() && !app.is_solo();
     let content_area = pane_shell(frame, area, &header);
     let lines = app.detail_dlines();
     // The peek pane under the lines (yaks-a004), as under a dok: what the

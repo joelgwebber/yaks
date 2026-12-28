@@ -55,8 +55,9 @@ Opens `yaks tui` full-screen: Pi steps aside, gives it the whole terminal, and
 comes back when you quit it (`q`). The footer is re-read on the way back.
 Pi keeps running while it is away: an agent run carries on underneath, and when
 you are back Pi says if one finished meanwhile.
-`/yaks-tui <id>` opens on that yak once `yaks tui --yak <id>` exists; until
-then it says so and opens the full TUI.
+`/yaks-tui <id>` opens on that yak alone (`yaks tui --yak <id>`, the [single-yak
+view](tui.md#opening-on-one-thing): `Esc` back to Pi, `e` for the whole TUI); a yaks older than
+0.0.52 says so and opens the full TUI.
 
 ## `/yaks-view`
 
@@ -68,7 +69,7 @@ by Pi, on the machine you are at. The view follows the terminal's size.
 
 It needs yaks 0.0.51 or later, which has `tui --embed` ([Embedding the TUI](tui.md#embedding-the-tui)); with an older
 one, `/yaks-view` says so and opens the full-screen TUI as `/yaks-tui` does. Not yet: the mouse,
-and a yak to open on (`yaks tui --yak <id>` does not exist yet).
+and a yak to open on (`yaks tui --open <id>` exists from 0.0.52; `/yaks-view` does not pass it yet).
 
 ## The yaks a conversation mentions: `/yaks-links`
 

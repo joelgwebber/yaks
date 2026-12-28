@@ -1909,10 +1909,10 @@ impl App {
                 if nav.anchor.is_some() {
                     nav.anchor = None;
                 } else {
-                    self.close_doc();
+                    self.close_doc_by_key();
                 }
             }
-            Cmd::PaneClose => self.close_doc(),
+            Cmd::PaneClose => self.close_doc_by_key(),
             Cmd::PaneScrollLeft => {
                 nav.scroll_block(&lines, width, -1);
             }
