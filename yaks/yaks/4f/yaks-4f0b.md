@@ -75,3 +75,9 @@ Same harness, the startup timeline against a terminal that answers nothing: quer
 3. *Do our own query* with crossterm's reader (needs the parser, which is not public).
 4. *Skip the query unless the environment names a terminal that answers* (kitty, WezTerm, iTerm2, ghostty...): fastest start, but loses images in terminals we do not list.
 My lean is 1, then offer 2 upstream.
+
+#### 2026-12-28T23:21:17Z
+
+*pi-yaks*
+
+Correction to the timeline above (my phrasing was loose). What the pty harness observed against a terminal that answers nothing: queries written at 0.23 s, 2.24 s and 3.24 s, first frame at 5.3 s, so the waits are about 2.0 s (crossterm's keyboard-enhancement probe, made in setup), 1.0 s (the colour queries) and 2.0 s (the image query, whose thread is the one that leaves the lost key behind).
