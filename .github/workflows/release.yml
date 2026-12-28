@@ -122,6 +122,11 @@ jobs:
             echo "::error::version mismatch (want '$v'; Cargo.toml='$crate' npm='$npmv'). Bump them in lockstep."
             exit 1
           fi
+          # The GitHub Release's body is this section: refuse before anything irreversible is published.
+          if ! grep -q "^## \[v${v}\]" CHANGELOG.md; then
+            echo "::error::CHANGELOG.md has no section for v${v}. Regenerate it in the release commit: yaks release changelog -o CHANGELOG.md"
+            exit 1
+          fi
           echo "version=$v" >> "$GITHUB_OUTPUT"
       - name: Assemble npm packages
         run: node scripts/build-npm.mjs "${{ steps.ver.outputs.version }}"
@@ -147,3 +152,31 @@ jobs:
           for d in dist/npm/*/; do
             ( cd "$d" && npm publish --access public $flag )
           done
+
+  # The GitHub Release for the tag, its body the changelog section: what the repo's "Latest
+  # release" badge and the releases feed show. Only for a tag push, and only once the packages
+  # are published. Idempotent, so a rerun of this job edits the Release instead of failing.
+  github-release:
+    needs: publish
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - name: Create or update the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="$GITHUB_REF_NAME"
+          # `yaks release changelog --release` prints this same section; CI has no farm or yaks.
+          awk -v h="## [$tag]" 'index($0, h) == 1 { p = 1; print; next } p && /^## \[/ { exit } p' CHANGELOG.md > notes.md
+          if [ ! -s notes.md ]; then
+            echo "::error::CHANGELOG.md has no section for $tag"
+            exit 1
+          fi
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release edit "$tag" --title "yaks $tag" --notes-file notes.md
+          else
+            gh release create "$tag" --verify-tag --title "yaks $tag" --notes-file notes.md --latest
+          fi

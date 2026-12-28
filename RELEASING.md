@@ -42,16 +42,32 @@ manual workflow run below covers the other platforms.
 `.github/workflows/release.yml` does the whole thing:
 
 - **Push a tag `vX.Y.Z`** -> it runs the tests, matrix-builds all five target
-  binaries, assembles `dist/npm/*` via `build-npm.mjs`, and publishes every
-  package to npm.
+  binaries, assembles `dist/npm/*` via `build-npm.mjs`, publishes every
+  package to npm, and then creates the **GitHub Release** for the tag, its body
+  the tag's section of `CHANGELOG.md` (see "Version bump" below).
 - **Run it manually** (Actions -> release -> Run workflow) -> identical pipeline
   but ends in `npm publish --dry-run`: nothing is published, no auth needed. Use
-  this to exercise the full cross-platform build before you tag.
+  this to exercise the full cross-platform build before you tag. It publishes
+  (as a dry run) the version in `Cargo.toml`, and npm refuses to publish over a
+  version that already exists, even with `--dry-run`: run it on the release commit
+  (after the bump), or expect `You cannot publish over the previously published
+  versions` from its last step, which is not a defect.
 
 The workflow enforces version lockstep: the tag (minus `v`) must equal both
-`Cargo.toml`'s version and `npm/yaks/package.json`'s version, or it fails before
-publishing. So the steady-state release ritual is: bump those two (below),
-commit, then `git tag vX.Y.Z && git push --tags`.
+`Cargo.toml`'s version and `npm/yaks/package.json`'s version, and `CHANGELOG.md`
+must have a section for the tag, or it fails before publishing. So the
+steady-state release ritual is: bump those two and regenerate the changelog
+(below), commit, push `main` and wait for CI, then `git tag -a vX.Y.Z -m "yaks
+vX.Y.Z" && git push origin vX.Y.Z`.
+
+**A job that fails or is cancelled is rerun, not re-tagged.** GitHub sometimes
+cancels the macOS builds after 15 minutes without a runner (v0.0.51 needed three
+reruns), and a loaded runner can fail one test (the flaky ones are tracked in the
+farm). `gh run rerun <run id> --failed` continues the same run; `publish` only
+starts once every build is green, so nothing is half-published. After the
+publish the registry takes a few minutes to show the new version everywhere, and
+`npm view` can serve a stale answer from the local cache: check with
+`--prefer-online`, and do not trust a stale `npm view` as a failed release.
 
 ### Auth: npm Trusted Publishing (OIDC), no stored token
 
@@ -149,5 +165,24 @@ release tags `HEAD` reaches, newest first, with an `Unreleased` section, or the
 release about to be cut when its dok exists and ends at `HEAD`). Never edit it
 by hand; fix the release dok or the change line and regenerate. Farm links in it
 are web URLs only when the farm branch is pushed, so run `yaks sync` first, or
-the links drop to plain text (stderr says so). The GitHub Release's body is one
-release's section: `yaks release changelog --release vX.Y.Z`.
+the links drop to plain text (stderr says so).
+
+## The GitHub Release
+
+Every tag gets a GitHub Release, its body one release's section of the changelog:
+what the repository's "Latest release" badge and the releases feed show. It has
+no assets: npm carries the binaries. The `release` workflow's last job makes it,
+from the `## [vX.Y.Z]` section of `CHANGELOG.md` in the tagged commit (the same
+text as `yaks release changelog --release vX.Y.Z`, which needs the farm and so
+is not used in CI), and edits it if it exists. That is why the release commit
+must carry the regenerated changelog: the workflow refuses a tag without the
+section, before it publishes anything.
+
+By hand, if the job failed or a release predates it:
+
+```sh
+yaks sync   # farm links in the body are web URLs only once the farm is pushed
+yaks release changelog --release vX.Y.Z > /tmp/notes.md
+gh release create vX.Y.Z --verify-tag --title "yaks vX.Y.Z" --notes-file /tmp/notes.md --latest
+```
+
