@@ -22,3 +22,13 @@ What the first embedded view ([yaks-c82a](/yaks/yaks/c8/yaks-c82a.md)) does not 
 - **A terminal when the app needs one.** Anything the TUI would spawn that wants a real terminal (an external editor) should be an event asking the host to hand the terminal over, as `/yaks-tui` does; today the TUI edits in its own editor, so nothing asks.
 - **Writes are slow.** An embedded TUI commits synchronously, as `--headless` does (a write waits for its commits, about 0.3 to 0.7 s on this farm), instead of on the worker the full-screen TUI uses. Measure it in the view and see whether the deferred commit can be used safely when the host keeps the process alive.
 - **The cursor.** The stream reports `null`: the TUI draws its own cursors. If a yaks input ever sets the hardware cursor, report it.
+
+#### 2026-12-28T21:19:03Z
+
+*pi-yaks*
+
+Joel, on the first slices: the near-full-screen overlay works but hides the conversation, and the link picker's TypeScript redraw of yaks is the wrong place to keep working: "it's too awkward to reproduce its rendering and behaviours in typescript". That answers the bullet "Replace the picker's detail overlay?": yes, the picker should stop rendering yaks and hand a yak id to the native viewer (yaks-c701, then a pane or overlay).
+
+Measured, for the sidebar idea (target/pi-research/sidebar/, text frames; the model cannot view images):
+- A right-anchored 38% overlay is a three-line change and the embedded view resizes to it (76 columns on a 200-column terminal: list titles and tags fit). But Pi has no split: the overlay covers the conversation, and each long line is cut mid-sentence. Fine for a glance.
+- `yaks tui --headless --size 60x30`: single pane already (Enter = detail over the whole area), but the list row spends about 38 columns before the title: titles of ~15 characters at 60 columns, "…" at 44. The tab row drops tabs (Inbox is gone at 44).
