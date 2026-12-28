@@ -68,3 +68,13 @@ The first slice, [yaks-b836](/yaks/yaks/b8/yaks-b836.md), does this wiring. What
 *pi-yaks*
 
 Two options for the version coupling, from [the survey](/doks/research/pi-extension-landscape.md#6-version-coupling): `pi-dogsled` requires the binary's version to equal the extension's, exactly; ours checks the `yaks api` contract number, which is looser and is what yaks promises harnesses. And since the extension ships in the launcher package, it could run its sibling `bin/yaks.js` (the same version by construction) instead of the first `yaks` on `PATH`; the cost is that a person's own `cargo install` build would not be the one the footer reads. No change made; decide when it matters.
+
+#### 2026-12-28T18:38:21Z
+
+*pi-yaks · commit: 7a9ddc251e4478a24a5461befd6058d7e903cd30*
+
+Shipped as decided (A): the extension rides in the `@j15r/yaks` launcher package. **Released as v0.0.51** (tag on `7a9ddc25`; the CI and release runs are green after reruns): the launcher tarball on npm holds `bin/yaks.js`, the five `extensions/` files and the `pi` manifest, with provenance attestations, and its platform packages are pinned to 0.0.51.
+
+Verified from the **registry**, not a path: `npm i @j15r/yaks@0.0.51` in a scratch directory gives a working `yaks 0.0.51`; `pi install npm:@j15r/yaks@0.0.51` into an isolated Pi lists `@j15r/yaks@0.0.51:yaks.ts`, and that Pi showed the footer, opened `/yaks-view`, took a key and closed it.
+
+What stays open from the decision lives in [yaks-3ef8](/yaks/yaks/3e/yaks-3ef8.md): the `pi-package` gallery keyword and a changelog for Pi's update notice.
