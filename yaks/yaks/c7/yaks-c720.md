@@ -1,7 +1,7 @@
 ---
 id: yaks-c720
 title: '`yaks context`: one read-only command that orients an agent in a farm, as JSON'
-status: hairy
+status: shaving
 type: feature
 priority: 2
 created: '2026-12-26T19:47:11Z'
@@ -48,3 +48,9 @@ Now possible: "this actor's claims" in the digest. With [yaks-3217](/yaks/yaks/3
 *Joel Webber*
 
 Related: yaks-5d41 suggests showing recent edits/comments, rather than entire yaks, in the sheds output. This may work better for the Pi integration's purposes.
+
+#### 2026-12-28T19:06:57Z
+
+*pi-yaks · kind: move · from: hairy · to: shaving*
+
+moved: hairy -> shaving
