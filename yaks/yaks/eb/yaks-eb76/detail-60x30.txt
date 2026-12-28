@@ -1,0 +1,32 @@
+=== frame 2 · 60x30 · focus=detail · view=🧺 All · cursor=496 · rows=1260 · sel=yaks-0a0a · blocked=[yaks-124b,yaks-28d3,yaks-76dd,yaks-7fbd,yaks-d262,yaks-d619,yaks-ff3c] · collapsed=93 · filter=(all) · overlay=none · detail_scroll=0 ===
+ 📖 Doks (217)   📌 Pinned (12)   ⏰ Due (4)   📥 Inbox (7)
+
+◂  🐑 yaks-0a0a  bug      p2  MERGE_HEAD/CHERRY_PICK_HEAD c
+│ Title:       MERGE_HEAD/CHERRY_PICK_HEAD checked as
+│ files: wrong on reftable repos
+│ (init.defaultrefformat=reftable)
+│ Status:      🐑 shorn
+│ Type:        bug
+│ Priority:    p2
+│ Created:     Nov 19, 2026 18:42 -05:00
+│ Modified:    Nov 21, 2026 17:31 -05:00
+│ Tags:        #git #cli
+│
+│ Found while gating yaks-b4d7 (herd-files). Since
+│ ~/.gitconfig gained init.defaultrefformat=reftable
+│ (2026-11-19 16:38), new repos keep pseudo-refs in the
+│ reftable, so .git/CHERRY_PICK_HEAD and .git/MERGE_HEAD
+│ are not files.
+│
+│ • Product: changes::pending_operation checks
+│   f.git_dir.join(head).is_file() for a farm branch, so on
+│   a reftable farm repo a pending merge or cherry-pick is
+│   not seen, and yaks commit would not refuse during one.
+│   Use git rev-parse -q --verify <head> in the farm
+│   worktree for both cases, as land.rs already does.
+│ • Tests:
+│   land::tests::a_conflicting_merge_falls_back_to_cherry_p
+│   ick_and_names_the_files fails today (it asserts
+│   .git/CHERRY_PICK_HEAD exists); land.rs (MERGE_HEAD
+Esc:list  j/k:move  Tab:link  Enter:follow  p:peek  O:take o
+=== end ===

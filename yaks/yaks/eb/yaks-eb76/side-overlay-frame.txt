@@ -1,0 +1,46 @@
+  "yaks-tick" collision:                                                                                                     yaks focus=list · view=🧺 All · cursor=496 · rows=1260 · sel=yaks-0a0a · bl
+    ✓ auto (project) ~/src/yaks/.agents/skills/yaks-tick/SKILL.md                                                            📖 Doks (217)   📌 Pinned (12)   ⏰ Due (4)   📥 Inbox (7)   🦬 Hairy (150)
+    ✗ ~/.agents/skills/yaks-tick/SKILL.md (skipped)
+  "yaks-tracker" collision:                                                                                                  releases/v0.0.36          release         yaks v0.0.36
+    ✓ auto (project) ~/src/yaks/.agents/skills/yaks-tracker/SKILL.md                                                         releases/v0.0.37          release         yaks v0.0.37
+    ✗ ~/.agents/skills/yaks-tracker/SKILL.md (skipped)                                                                       releases/v0.0.38          release         yaks v0.0.38
+  "yaks-upkeep" collision:                                                                                                   releases/v0.0.39          release         yaks v0.0.39
+    ✓ auto (project) ~/src/yaks/.agents/skills/yaks-upkeep/SKILL.md                                                          releases/v0.0.40          release         yaks v0.0.40
+    ✗ ~/.agents/skills/yaks-upkeep/SKILL.md (skipped)                                                                        yaks-bdec                 p1 task     🐑  Release 0.0.31: attachm… #release
+  "yaks-working" collision:                                                                                                  yaks-a5f8                 p1 task     🐑  Release 0.0.29: the far… #release
+    ✓ auto (project) ~/src/yaks/.agents/skills/yaks-working/SKILL.md                                                         yaks-04b8                 p1 task     🐑  Release v0.0.28          #release
+    ✗ ~/.agents/skills/yaks-working/SKILL.md (skipped)                                                                       yaks-6423                 p2 task     🐑  Release v0.0.25          #release
+                                                                                                                             yaks-dcf7                 p2 task     🐑  Release v0.0.24          #release
+                                                                                                                             yaks-0b8a                 p2 task     🐑  Release 0.0.23           #release
+ Warning: tmux extended-keys is off. Modified Enter keys may not work. Add `set -g extended-keys on` to ~/.tmux.conf and res yaks-9bd1                 p1 task     🐑  Release 0.0.22: farm br… #release
+                                                                                                                             yaks-dc63                 p2 task     🐑  Release 0.0.21           #release
+                                                                                                                             yaks-9974                 p2 task     🐑  Release v0.0.19          #release
+ what should I take first?                                                                                                   yaks-ade2                 p2 task     🐑  Release 0.0.20           #release
+                                                                                                                             yaks-4f6e                 p2 task     🐑  Release v0.0.17          #release
+                                                                                                                             yaks-d64e                 p2 task     🐑  Release v0.0.18          #release
+ yaks session start: you are pi:cc01320a · 0 held · 7 for agents · 138 ready · 4 overdue (ctrl+o to expand)                  yaks-8577                 p2 task     🐑  Release v0.0.16          #release
+                                                                                                                             yaks-7faf                 p3 task     🐑  Release v0.0.15          #release
+ ok, noted.                                                                                                                  yaks-3479                 p3 task     🐑  Release v0.0.13          #release
+                                                                                                                             yaks-137a                 p3 chore    🐑  Release v0.0.11
+                                                                                                                             yaks-0ba6                 p3 chore    🐑  Release v0.0.10
+ and then?                                                                                                                   yaks-156d                 p3 chore    🐑  Release v0.0.9
+                                                                                                                             yaks-a0a8                 p2 task     🐑  Cut v0.0.8 release (tui… #release
+                                                                                                                             yaks-04b1                 p2 task     🐑  Cut v0.0.5 release (yak… #release
+ The digest looks right to me: the farm is in step with its upstream, the inbox holds seven requests for an agent, and the f yaks-4d6d                 p2 task     🐑  Cut v0.0.7 release (ver… #release
+ would take first because it unblocks the rest. See yaks-0686 (file:///Users/joel/.local/share/yaks/farms/yaks-539d3edb/yaks yaks-7278                 p3 feature  🐑  CHANGELOG.md projection: yaks re…
+ (file:///Users/joel/.local/share/yaks/farms/yaks-539d3edb/yaks/yaks/40/yaks-4021.md) for the two that matter today. The dig yaks-c708                 p2 feature  🐑  Release doks: yaks release dok <…
+ holds seven requests for an agent, and the first is the weekly tidy that has been overdue since the sixteenth, which I woul yaks-045c                 p2 feature  🐑  yaks release changes: compute a …
+ (file:///Users/joel/.local/share/yaks/farms/yaks-539d3edb/yaks/yaks/06/yaks-0686.md) and yaks-4021 (file:///Users/joel/.loc yaks-c955                 p2 bug      🐑  @rev links read LFS files: smudg…
+ that matter today. The digest looks right to me: the farm is in step with its upstream, the inbox holds seven requests for  yaks-9f55                 p3 task     🐑  Use markdown renderer for s… #tui
+ sixteenth, which I would take first because it unblocks the rest. See yaks-0686 (file:///Users/joel/.local/share/yaks/farms yaks-b4d7                 p3 bug      🐑  Direct links to doks, with … #tui
+ (file:///Users/joel/.local/share/yaks/farms/yaks-539d3edb/yaks/yaks/40/yaks-4021.md) for the two that matter today. The dig yaks-93ee                 p4 idea     🐑  Browse and link into … #tui #doks
+ holds seven requests for an agent, and the first is the weekly tidy that has been overdue since the sixteenth, which I woul yaks-84fe                 p2 task     🐑  Refactor: one container lister a…
+ (file:///Users/joel/.local/share/yaks/farms/yaks-539d3edb/yaks/yaks/06/yaks-0686.md) and yaks-4021 (file:///Users/joel/.loc yaks-8218                 p2 bug      🐑  walk_dir follows syml… #cli #doks
+ that matter today.                                                                                                          yaks-4381                 p3 feature  🐑  Ability to pin/star any fil… #tui
+                                                                                                                             yaks-1d2b                 p3 bug      🐑  Links to a dok's or… #links #doks
+──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── yaks-15dc                 p3 task     🐑  Ensure all the internal lin… #tui
+                                                                                                                             yaks-0a0a                 p2 bug      🐑  MERGE_HEAD/CHERRY_PICK… #git #cli
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────Tab:view  j/k:move  Enter:detail  F:family  `:views  c/C:new  E:edit  X:del
+~/src/yaks (main)                                                                                                            q quits yaks · ctrl+] closes this view
+↑10 ↓6 0.0%/100k (auto)                                                                                                                                                                    (mock) mock-1
+yaks 7 shaving · 7 for agents · 4 overdue

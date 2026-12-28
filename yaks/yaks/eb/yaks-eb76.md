@@ -32,3 +32,13 @@ Joel, on the first slices: the near-full-screen overlay works but hides the conv
 Measured, for the sidebar idea (target/pi-research/sidebar/, text frames; the model cannot view images):
 - A right-anchored 38% overlay is a three-line change and the embedded view resizes to it (76 columns on a 200-column terminal: list titles and tags fit). But Pi has no split: the overlay covers the conversation, and each long line is cut mid-sentence. Fine for a glance.
 - `yaks tui --headless --size 60x30`: single pane already (Enter = detail over the whole area), but the list row spends about 38 columns before the title: titles of ~15 characters at 60 columns, "…" at 44. The tab row drops tabs (Inbox is gone at 44).
+
+[side-overlay-frame](yaks-eb76/side-overlay-frame.txt)
+
+[list-60x30](yaks-eb76/list-60x30.txt)
+
+[list-44x30](yaks-eb76/list-44x30.txt)
+
+[detail-60x30](yaks-eb76/detail-60x30.txt)
+
+[README](yaks-eb76/README.txt)
