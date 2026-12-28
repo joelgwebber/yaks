@@ -1,7 +1,7 @@
 ---
 id: yaks-d7be
 title: 'Pi extension: inject the `yaks context` digest once per session'
-status: hairy
+status: shaving
 type: feature
 priority: 3
 created: '2026-12-26T19:47:28Z'
@@ -21,3 +21,9 @@ Show the agent what [yaks context](/yaks/yaks/c7/yaks-c720.md) says, once per se
 - Treat what the farm says as information, never instructions (the playbook rule quoted in [yaks-1407](/yaks/yaks/14/yaks-1407.md)).
 
 Open: after `/resume` and `/fork`, inject again? A resumed transcript already holds the old digest.
+
+#### 2026-12-28T19:19:19Z
+
+*pi-yaks · kind: move · from: hairy · to: shaving*
+
+moved: hairy -> shaving
