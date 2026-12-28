@@ -7,7 +7,8 @@ priority: 3
 created: '2026-12-27T18:15:35Z'
 parent: yaks-f43a
 depends_on:
-- yaks-367c yaks-c701
+- yaks-367c
+- yaks-c701
 tags:
 - agent
 ---
