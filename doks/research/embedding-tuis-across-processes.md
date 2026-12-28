@@ -96,7 +96,7 @@ Rex 1.1.0-preview.4 (published 2026-12-23 on the `preview` channel, API revision
 - The slide 1 board is nearly **`yaks sheds`**, and slide 2's reply is nearly **`yaks answer`**: a Rex block listing each agent's yak and `needs` state, with a key that answers an ask, is a Lua file over `yaks ... --json`. That is a cheap spike once 1.1 is out.
 - The block's value for yaks is mostly **levels 3 and 4**, not drawing: typed methods addressable from `rex block call`, palette actions, events and saved state. A yaks TUI already runs in a Rex terminal pane, with the status and resume protocols of [yaks-9551](/yaks/yaks/95/yaks-9551.md); a block that merely re-draws the TUI adds little.
 - **`session.open_items` plus a yaks flavor** is the Rex-native form of "a link opens a real viewer beside": a flavor that claims farm documents. Floating layers are the form of "a big popup".
-- **Unknowns:** the protocol is undocumented, so whether a Rust plugin can draw through `frame` (and with what styling vocabulary) is unverified; the preview server was not run.
+- **Still unknown:** whether a plugin in another language can draw, and with what styling vocabulary; how a GUI client renders a block.
 
 ## Pi's lifecycle
 
