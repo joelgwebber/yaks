@@ -60,3 +60,9 @@ moved: shaving -> shorn
 *pi-yaks · kind: change*
 
 The Pi extension opens the yaks TUI in an overlay with `/yaks-view` (`ctrl+shift+e`): Pi stays on screen around it and an agent run carries on underneath. It needs a yaks with `tui --embed`.
+
+#### 2026-12-28T16:42:40Z
+
+*pi-yaks · commit: c1f7e33b33261d90b7813372df56e1a861aba712*
+
+Landed on main in [c1f7e33b](commit:c1f7e33b) with the rest of the Pi extension; needs yaks 0.0.51 for `tui --embed` (older yaks: it says so and opens the full-screen TUI).
