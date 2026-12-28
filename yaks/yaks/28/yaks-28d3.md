@@ -20,3 +20,11 @@ Open a yak or dok *beside* Pi when there is a multiplexer to ask, and *over* Pi 
 - In Rex, `session.open_items` and floating layers are the native forms of "open beside" and "a big popup"; a yaks block flavor that claims farm documents would make a link click open a real viewer. That waits for the Rex block protocol ([yaks-be9f](/yaks/yaks/be/yaks-be9f.md)).
 
 Needs `yaks tui --yak <id>` ([yaks-c701](/yaks/yaks/c7/yaks-c701.md)), which does not exist yet; until then the pane opens the full TUI.
+
+#### 2026-12-28T21:19:03Z
+
+*pi-yaks*
+
+Findings that sharpen this one (design dok, "Placement"): a multiplexer pane is the only placement that reflows the conversation. Pi's overlay covers it: tried a right-anchored 38% overlay in real Pi, and long assistant lines are cut off mid-sentence at the overlay's edge (target/pi-research/sidebar/side-overlay-frame.txt on yaks-eb76).
+
+Rex: `rex split --split=right --ratio 40 --focus=false -b "$REX_BLOCK" -- yaks tui --yak <id>`; $REX_BLOCK is set in Pi's environment, so no detection beyond reading it. tmux: `split-window -h -l 40%`, detected by $TMUX. Read from `rex split --help`, not run: a split changes the live Rex. Open question: reuse one pane for successive yaks (close the block and split again, or a way to tell a running `yaks tui` to navigate), or one pane per yak.
