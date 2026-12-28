@@ -1,0 +1,24 @@
+Rex 1.1.0-preview.4 (commit 7d21151e, built 2026-12-23, API revision 69), run 2026-12-27 on macOS, ISOLATED from the live Rex.
+Source: https://blob.superlogical.com/api/releases/rex/preview -> rex-darwin-arm64.zip (28 MB, sha256 checked) = a standalone `rex` binary.
+Isolation: its own HOME, XDG_STATE_HOME, REX_RUNTIME_DIR and socket under /tmp/rex-preview; REX_SERVER and REX_BLOCK unset; the live server
+(pid 1929, up since Dec 21) and its socket were not touched. Stopped and removed afterwards.
+
+1. `rex block types` on the bare preview server lists built-in NON-terminal blocks: file browser, file viewer, tunnels, audio, onboarding.
+   A viewer block on a farm doc, resized with `terminal.resize` (no client attached), returned its screen from `format`:
+   "pi.md  text  1-28/112", numbered lines, and a footer of key hints. Non-terminal blocks have the terminal method set (format, input, resize, modes).
+2. Mitchell's slide 3 (Notes, typed from the OCR) and slide 1 (Board) loaded unchanged: `rex.plugin`, `rex.block_type`, `Block:draw(frame)` with
+   `frame:print` / `frame:list`, `Block.methods.add = { description, args, run }`. Each plugin is a supervised process (pid in the server log).
+   `rex block inspect` listed `add`; `rex block call -b <notes> add '{"text":"ship 1.1"}'` returned {"count":1}; a wrong type was refused
+   with a 400 before the code ran; `format` showed the list.
+3. A yaks board block (plugins/yaksboard, about 80 lines of Lua over `yaks ... --json` via rex.exec) drew Shaving (11) and Inbox (7) from the real
+   farm. Typed methods: refresh, use {cwd}, answer {id, note}. In a scratch farm `answer` ran the real `yaks answer` (needs: human -> agent);
+   a missing argument was refused with a 400. The note was stamped with the SERVER's inherited identity (pi:d76260b2): a block that writes should pass --as.
+4. Events: with a yak shaved in the scratch farm behind its back, the board stayed stale until ANOTHER block (a terminal run with `rex run`)
+   reported OSC 7501 program status; its `Block.on["terminal.program_status_changed"]` handler re-read the farm and the screen showed "Shaving (2)".
+5. Boundaries seen in preview.4: `rex.block_type` ignores `open` ("not supported by this version of Rex"), so a Lua block cannot yet claim file types;
+   an unknown arg shorthand ("table") makes the block type invalid; `rex block stream` is "not implemented"; a block opened before a plugin reload
+   keeps its old method list (a new block has the new one); a plugin restarts on `rex config reload` after its Lua files change.
+6. Protocols in the server log and API: control = `rex.control.v1` (HTTP upgraded to a WebSocket at /api/control); data = `rex.data.terminal.v1`
+   and `rex.data.bytes.v1` through `data.connect` tickets. 170 API methods; `rex api list|describe|call help.all` documents the server itself.
+
+Not tested: how a GUI client (Mac, iOS) draws a block; keys (`Block.keys`); state surviving a restart; styling inside `frame:list`; several clients.

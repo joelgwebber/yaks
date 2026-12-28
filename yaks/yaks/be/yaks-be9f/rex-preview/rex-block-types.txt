@@ -1,0 +1,13 @@
+FLAVOR                                  TITLE          STATE      DESCRIPTION
+com.superlogical.audio.microphone       Microphone     available  Plays the owner's audio into Rex Microphone, a microphone of this machine.
+com.superlogical.audio.speaker          Speaker        available  Sends what programs play into Rex Speaker, a speaker of this machine, to the owner.
+com.superlogical.fs.browser             File browser   available  Shows the directories of the machine where the block is running, one at a time, and moves through them with the keyboard. It opens files in other blocks, copies paths to the clipboard, and takes the same file copies as the fs flavor, with relative paths in the directory on the screen. Files and folders can be dragged out of it, and files and folders dropped on it are copied into the directory on the screen.
+com.superlogical.fs.fs                  Filesystem     available  Copies files and directories between the machine where the block is running and a client. It has no view.
+com.superlogical.onboarding.onboarding  Onboarding     available  Steps for choosing how Rex looks and migrating an existing setup.
+com.superlogical.terminal.shell         Shell          available  A terminal that runs the user's shell, or a command you choose.
+com.superlogical.tunnel.dial            Dial tunnel    available  Connects to a fixed host and port, or a Unix socket, for each stream the owner opens, like ssh -L.
+com.superlogical.tunnel.listen          Listen tunnel  available  Listens on an address or a Unix socket and has the owner connect each accepted connection onward, like ssh -R.
+com.superlogical.viewer.file            Viewer         available  Shows one file from the machine where the block is running, as text, as hex, or as a card with its type, size, time and mode. For a folder, or a zip, tar or tar.gz archive, it lists what is inside and can show each file. It never changes the file. Drop another file on it to show that one instead.
+demo.mini.board                         Agents         available  Agents
+demo.notes.list                         Notes          available  Notes
+dev.yaks.board                          Yaks           available  Yaks
