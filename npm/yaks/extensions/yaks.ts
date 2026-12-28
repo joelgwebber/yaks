@@ -12,12 +12,15 @@
  * Also: `/yaks-links` (ctrl+shift+y) lists the yaks and farm documents the conversation mentions,
  * reads one in an overlay, and opens it in the yaks TUI or the default app; and yak ids and the
  * yaks link grammar in Pi's own text become clickable `file:` links (Pi opens only http(s),
- * mailto and file: links itself). Not here yet: the inbox wake, the edit gate.
+ * mailto and file: links itself). The first prompt of a session also carries `yaks context`, a
+ * digest of the farm, as a message (folded to one line in the transcript). Not here yet: the
+ * inbox wake, the edit gate.
  */
-import { spawn } from "node:child_process";
+import { execFile, spawn } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
+import { alreadySent, buildDigest, DIGEST_CONTRACT, DIGEST_TYPE, display, type Digest } from "./digest.ts";
 import { buildIndex, extractRefs, linkify, type YakIndex } from "./links.ts";
 import type { Row } from "./picker.ts";
 import {
@@ -38,6 +41,13 @@ const POLL_MS = Number(process.env.YAKS_PI_POLL_MS ?? 60_000);
 const DEBOUNCE_MS = 250;
 /** Make yak ids and the yaks link grammar clickable in Pi's text; `YAKS_PI_LINKS=0` turns it off. */
 const LINKS = process.env.YAKS_PI_LINKS !== "0";
+/**
+ * Put `yaks context` in front of the agent once per session, as its first message
+ * (`YAKS_PI_CONTEXT=0` turns it off): a digest of the farm, who it is, what it holds, what waits.
+ */
+const CONTEXT = process.env.YAKS_PI_CONTEXT !== "0";
+/** The first prompt waits at most this long for the digest; past it, the session goes on without. */
+const DIGEST_WAIT_MS = 4_000;
 /** The key for the embedded yaks view (`YAKS_PI_KEY_VIEW`, `none` for no key); `/yaks-view` always works. */
 const KEY_VIEW = process.env.YAKS_PI_KEY_VIEW ?? "ctrl+shift+e";
 /** The key for the link picker (`YAKS_PI_KEY_LINKS`, `none` for no key); `/yaks-links` always works. */
@@ -83,6 +93,11 @@ export default function (pi: ExtensionAPI) {
   let handingOff = false;
   let agentSettledDuringHandoff = false;
   let index: YakIndex | undefined;
+  // The session-start digest: fetched while the session starts, sent with the first prompt.
+  let digestReady: Promise<Digest | undefined> = Promise.resolve(undefined);
+  let digestSent = false;
+  // Pi's text component, for the digest's renderer: loaded once the session has started.
+  let TextCtor: (new (text: string, paddingX: number, paddingY: number) => unknown) | undefined;
   const docExists = (rel: string) => !!index && existsSync(join(index.farm, rel));
 
   async function run(ctx: ExtensionContext, args: string[]): Promise<Ran | undefined> {
@@ -92,6 +107,33 @@ export default function (pi: ExtensionAPI) {
     } catch {
       return undefined; // could not start (no such program)
     }
+  }
+
+  /**
+   * Run `yaks` as the agent's own shell would. Pi puts the session id in the bash tool's
+   * environment and yaks names the actor from it (`pi:<id>`); this process does not have it,
+   * so a `yaks context` run with `pi.exec` would say the agent is the human who started Pi.
+   */
+  function runAsAgent(ctx: ExtensionContext, args: string[]): Promise<Ran | undefined> {
+    let id: string | undefined;
+    try {
+      id = ctx.sessionManager?.getSessionId?.();
+    } catch {
+      // no session to name
+    }
+    const env = id ? { ...process.env, PI_SESSION_ID: id } : process.env;
+    return new Promise((resolve) => {
+      execFile("yaks", args, { cwd: ctx.cwd, env, timeout: EXEC_TIMEOUT_MS, maxBuffer: 4 << 20 }, (err, stdout) => {
+        const code = (err as { code?: unknown } | null)?.code;
+        if (err && typeof code !== "number") return resolve(undefined); // could not start, or timed out
+        resolve({ code: err ? (code as number) : 0, stdout: String(stdout) });
+      });
+    });
+  }
+
+  async function fetchDigest(ctx: ExtensionContext): Promise<Digest | undefined> {
+    const [text, json] = await Promise.all([runAsAgent(ctx, ["context"]), runAsAgent(ctx, ["context", "--json"])]);
+    return buildDigest(text, json);
   }
 
   async function rows(ctx: ExtensionContext, args: string[]) {
@@ -170,26 +212,68 @@ export default function (pi: ExtensionAPI) {
     }
   }
 
-  async function start(ctx: ExtensionContext) {
-    const mine = generation;
-    const [api, path] = await Promise.all([run(ctx, ["api", "--json"]), run(ctx, ["path"])]);
-    if (mine !== generation) return;
-    probe = interpretProbe(api, path);
-    if (probe.state === "old") ctx.ui.notify(offMessage(probe), "warning");
-    if (probe.state !== "ok") return;
-    enabled = true;
-    await refresh(ctx);
-    if (POLL_MS > 0 && mine === generation) {
-      poll = setInterval(() => void refresh(ctx), POLL_MS);
-      poll.unref?.();
+  /** `settleDigest` is this session's: every way out of here settles it, so no prompt waits on it forever. */
+  async function start(ctx: ExtensionContext, settleDigest: (d: Digest | undefined) => void) {
+    let digestPending = true;
+    try {
+      const mine = generation;
+      const [api, path] = await Promise.all([run(ctx, ["api", "--json"]), run(ctx, ["path"])]);
+      if (mine !== generation) return;
+      probe = interpretProbe(api, path);
+      if (probe.state === "old") ctx.ui.notify(offMessage(probe), "warning");
+      if (probe.state !== "ok") return;
+      enabled = true;
+      if (CONTEXT && !digestSent && probe.contract >= DIGEST_CONTRACT) {
+        digestPending = false; // the fetch settles it
+        void fetchDigest(ctx).then((d) => settleDigest(mine === generation ? d : undefined));
+      }
+      await refresh(ctx);
+      if (POLL_MS > 0 && mine === generation) {
+        poll = setInterval(() => void refresh(ctx), POLL_MS);
+        poll.unref?.();
+      }
+    } finally {
+      if (digestPending) settleDigest(undefined);
     }
   }
 
   pi.on("session_start", (_event, ctx) => {
     stop(ctx);
-    if (!ctx.hasUI) return; // print and JSON modes: nothing to draw
+    let settleDigest: (d: Digest | undefined) => void = () => {};
+    digestReady = new Promise((resolve) => (settleDigest = resolve));
+    // A resumed or reloaded session already has its digest in the transcript.
+    try {
+      digestSent = alreadySent(ctx.sessionManager?.getBranch?.() as { type?: string; customType?: string }[] | undefined);
+    } catch {
+      digestSent = false;
+    }
+    if (!ctx.hasUI) return settleDigest(undefined); // print and JSON modes: nothing to draw
+    import("@earendil-works/pi-tui").then((m) => (TextCtor = m.Text), () => {});
     // Not awaited: the probe is two child processes, and the session need not wait for them.
-    void start(ctx);
+    void start(ctx, settleDigest);
+  });
+
+  // The first prompt of a session carries the digest, once. The wait is bounded: a slow yaks
+  // costs the digest, never the prompt.
+  pi.on("before_agent_start", async (event) => {
+    if (digestSent || (event as { messageType?: string }).messageType === "custom") return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const giveUp = new Promise<undefined>((resolve) => {
+      timer = setTimeout(() => resolve(undefined), DIGEST_WAIT_MS);
+      timer.unref?.();
+    });
+    const d = await Promise.race([digestReady, giveUp]);
+    clearTimeout(timer);
+    if (!d || digestSent) return;
+    digestSent = true;
+    return { message: { customType: DIGEST_TYPE, content: d.content, display: true, details: { summary: d.summary } } };
+  });
+
+  pi.registerMessageRenderer?.(DIGEST_TYPE, (message, options, theme) => {
+    const hint = options.expanded ? "" : (options.keyHint?.("app.tools.expand", "to expand") ?? "");
+    const text = display(message, options.expanded, (c, t) => theme.fg(c, t), hint);
+    if (TextCtor) return new TextCtor(text, options.outputPad ?? 1, 0) as never;
+    return { render: (width: number) => text.split("\n").map((l) => l.slice(0, width)), invalidate() {} } as never;
   });
 
   pi.on("session_shutdown", (_event, ctx) => {

@@ -5,13 +5,13 @@ already runs the [yaks skills](skills.md) and the `yaks` CLI through its bash
 tool; the extension puts the farm on Pi's own screen and gives you the yaks TUI
 without leaving Pi.
 
-It shows the farm in the footer, opens the yaks TUI from Pi (full-screen, or in an
-overlay), lists the yaks a conversation mentions, and makes the yaks link forms
-clickable. The extension itself only reads the farm, through `yaks ... --json` and
+It shows the farm in the footer, hands the agent a digest of the farm when a session
+starts, opens the yaks TUI from Pi (full-screen, or in an overlay), lists the yaks a
+conversation mentions, and makes the yaks link forms clickable. The extension itself only reads the farm, through `yaks ... --json` and
 the farm's own files; the TUI it opens can write, as it always can.
 
-It needs yaks 0.0.51 or later for `/yaks-view`; the rest works with any yaks that
-has JSON contract 6.
+It needs yaks 0.0.51 or later for `/yaks-view` and 0.0.52 or later for the session
+digest; the rest works with any yaks that has JSON contract 6.
 
 ## Install
 
@@ -109,6 +109,26 @@ fenced blocks are left alone. `code:` and `commit:` links are not rewritten yet.
 supports hyperlinks (OSC 8); inside tmux that needs tmux to forward them, or
 `PI_HYPERLINKS=1` / the `terminal.hyperlinks` setting.
 
+## The digest at the start of a session
+
+The first prompt of a session carries [`yaks context`](cli.md#context): one message
+with the farm and where it stands against its upstream, who the agent is, the yaks it
+holds, what waits on a human or an agent, what is ready and overdue, and what to
+read. The agent need not spend its first turns on `whoami`, `inbox` and `next`.
+
+In the transcript it is one folded line (`yaks session start: you are pi:93f39070 · 0
+held · 7 for agents · 137 ready · 4 overdue`); `ctrl+o` expands it to the whole text,
+which is what the model gets (about 450 tokens). It is a message, so it is stored with
+the session and costs nothing again: a resumed session has its digest already, a new
+one gets a fresh one, and `/reload` does not repeat it. It is as of the start: the
+footer is the live view, and `yaks context` run again is a fresh digest.
+
+It is run as the agent, with the session id in its environment, so the actor in it is
+the agent's (`pi:<8 hex digits>`), not your git name. It is information, not
+instructions: the text says so, because yak titles are written by people and other
+agents. The first prompt waits at most four seconds for it; a slow or failing `yaks`
+costs the digest, never the prompt. `YAKS_PI_CONTEXT=0` turns it off.
+
 ## Who the agent is
 
 Notes and moves are stamped with an actor. In a Pi session yaks names the
@@ -124,4 +144,5 @@ still wins.
 - No `yaks` on `PATH`, or no farm for Pi's directory: silent.
 - No UI (`pi -p`, JSON mode): silent.
 - A yaks older than JSON contract 6 (`yaks api --json`): one warning, then off.
-  Upgrade with `npm i -g @j15r/yaks@latest`.
+  Upgrade with `npm i -g @j15r/yaks@latest`. A yaks with contract 6 (before 0.0.52)
+  works without the session digest.
