@@ -41,4 +41,4 @@ Done on the **Rex 1.1.0-preview.4** preview, run 2026-12-27 headless and **in is
 - **Boundaries in preview.4:** a Lua block cannot yet declare `open` claims (ignored with a warning), so a yaks flavor cannot yet take farm documents; a write from a block inherits the server's identity, so it needs `--as`; `rex block stream` is not implemented.
 - **Not tested:** how the Mac or iOS app draws a block, key bindings, saved state across a restart, other plugin languages.
 
-The follow-up to make this a shipped block is [yaks-65d1](yaks-65d1).
+The follow-up to make this a shipped block is [yaks-cbc4](yaks-cbc4).
