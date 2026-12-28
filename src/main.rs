@@ -20,6 +20,7 @@ mod clipboard;
 mod columns;
 mod commit;
 mod conflicts;
+mod context;
 mod discovery;
 mod document;
 mod doks;
@@ -1349,6 +1350,24 @@ enum Command {
     Regrow {
         #[arg(required = true, num_args = 1..)]
         ids: Vec<String>,
+    },
+    /// Orient a session in the farm: one read-only digest.
+    ///
+    /// Prints the farm and where it stands against its upstream (as of the last
+    /// fetch: it never fetches, syncs or writes), who you are and why, the yaks
+    /// you hold, what waits on a human or an agent, what is ready (as `next`) and
+    /// what is overdue, and what to read first. A screenful by default.
+    /// `--limit` sets how many yaks each section lists (the counts are always
+    /// the whole farm's), and `--json` is the stable shape for a harness
+    /// (JSON contract 7). It replaces a session's opening round of `whoami`,
+    /// `status`, `inbox` and `next`; syncing stays a command of its own.
+    Context {
+        /// How many yaks each section lists.
+        #[arg(long, value_name = "N", default_value_t = context::DEFAULT_LIMIT)]
+        limit: usize,
+        /// Machine output (JSON).
+        #[arg(long, help_heading = OUTPUT)]
+        json: bool,
     },
     /// Kick off a scheduling round: reopen what is due, then say what needs you.
     ///
@@ -4546,6 +4565,43 @@ fn main() -> Result<()> {
                     tick::render(&digest, |t| columns::Layout::PIPED
                         .line(&yak_columns(t, zone)))
                 );
+            }
+        }
+        Command::Context { limit, json } => {
+            let root = farm.root();
+            let sync = status::sync_state(root);
+            let uncommitted = status::collect(root)
+                .ok()
+                .map(|r| r.yaks.len() + r.other.len());
+            let lessons = root.join("doks/lessons.md");
+            let ctx = context::build(context::Inputs {
+                open: &tick::open_tasks(root)?,
+                inbox: &farm.inbox(FilterSpec::default())?,
+                ready: &farm.next(FilterSpec::default())?,
+                farm: context::FarmInfo {
+                    path: root.display().to_string(),
+                    branch: sync.as_ref().map(|s| s.branch.clone()),
+                    herds: store::read_config(root).known_herds(),
+                    sync,
+                    uncommitted,
+                },
+                actor: context::current_actor(root),
+                read: if lessons.is_file() {
+                    vec![context::Pointer {
+                        path: "doks/lessons.md".into(),
+                        why: "how to work in this project, learned from earlier sessions",
+                    }]
+                } else {
+                    vec![]
+                },
+                now: chrono::Utc::now(),
+                zone,
+                limit,
+            });
+            if json {
+                json::print(&context::to_json(&ctx))?;
+            } else {
+                print!("{}", context::render(&ctx));
             }
         }
         Command::Snooze { ids, to } => {

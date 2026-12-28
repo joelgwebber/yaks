@@ -104,6 +104,7 @@ const LAYERS: &[(&str, &[&str])] = &[
             "init",
             "brief",
             "tick",
+            "context",
             "json",
             "render",
             "views",

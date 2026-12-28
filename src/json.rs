@@ -24,14 +24,14 @@ use crate::zone::Zone;
 /// The JSON contract's number (`yaks api`): bumped whenever a contract shape
 /// gains a key or changes, so a harness can test `contract >= N` once at start.
 /// Removing or renaming a key also needs a release note.
-pub const CONTRACT: u32 = 6;
+pub const CONTRACT: u32 = 7;
 
 /// `yaks api --json`: the version and the contract number.
 pub fn api_value() -> Value {
     json!({"version": env!("CARGO_PKG_VERSION"), "contract": CONTRACT})
 }
 
-fn status_str(s: Status) -> &'static str {
+pub(crate) fn status_str(s: Status) -> &'static str {
     match s {
         Status::Hairy => "hairy",
         Status::Shaving => "shaving",

@@ -58,7 +58,7 @@ pub const GROUPS: &[(&str, &[&str])] = &[
         "Coordinate",
         &[
             "ask", "answer", "request", "pickup", "wait", "sheds", "brief", "land", "whoami",
-            "tick",
+            "context", "tick",
         ],
     ),
     (

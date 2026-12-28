@@ -402,7 +402,7 @@ goes up whenever a contract shape gains a key or changes. Check it once at
 start:
 
 ```sh
-yaks api --json    # {"version": "0.0.44", "contract": 6}
+yaks api --json    # {"version": "0.0.52", "contract": 7}
 ```
 
 A harness written for contract `N` runs on any contract `>= N` (new keys are
@@ -452,6 +452,7 @@ this machine, that is `file` (`create`, `attachment list`). Before the contract
 | `refs <dok path> --incoming` | `{kind, path, title, incoming: [...], releases_checked}`. An `incoming` row is one link: `{from, line, dest, target, exists}`, and when `from` is a yak also `title`, `status`, `closing` (`{ts, actor, text}`, or null) and `release` (the tag, or null). `releases_checked` is false when no code repository was available, so a null `release` means unknown, not unreleased |
 | `attachment list` | `[{kind: "attachment", path, name, owner, file}]` (`path` farm-relative) |
 | `tick` | the `regrow-due` keys, then `within`, `overdue`, `due_soon`, `awaiting_human`, `awaiting_agent` (yaks), `stale`, `findings`, `unreviewed` (a count; null when unreadable), `unnoted` (`{actor, notes, last}`), `quiet` |
+| `context` | `{version, contract, limit, farm, actor, claims, inbox, next, overdue, shaving_others, read}`. `farm` is `{path, branch, herds, sync, uncommitted}` (`sync` is `{upstream, ahead, behind}` as of the last fetch, or null), `actor` is `{name, source, derived, thread, warnings}` or null, `claims` are the yaks this actor holds. `inbox` is `{awaiting_human, awaiting_agent}`, and with `next` (which also has `by_priority`) and `overdue` each is `{count, rows}`, `count` being the whole farm's and `rows` the first `limit`. A row is a **summary**, not a yak document: `{id, path, title, status, type, priority}` and, when set, `needs`, `why` and `due` (a claim adds `last_note`); `yaks show` has the rest. `read` is `[{path, why}]` |
 | `inbox`, `wait` | an array of yaks; `inbox --farm` and `--all-farms` add `farm` (name), `farm_path` and `checkout` (null when none) to each |
 | `api` | `{version, contract}` |
 | `farms` | `[{name, farm_path, checkout, origin, herds, inbox, error}]` (`farm_path` is what `yaks path` prints there, the same key the rows of `inbox --all-farms` carry); `inbox` is `{awaiting_human, awaiting_agent}`, or null when the farm cannot be read (`error` says why); `checkout` and `origin` are null when there is none |
@@ -1039,6 +1040,7 @@ Asking and answering, handing work to agents, briefing and landing their work.
 | Command | What it does |
 |---|---|
 | `sheds [--all]` | Who is working on what: one row per actor (the stamp on notes and moves), read from the farm alone: what it is `shaving`, `asking`, and wrote `recent`ly, `active`/`stale`/`idle`, and how fresh the farm is (`--json` for scripts). Read-only. [Details](#sheds) |
+| `context [--limit N] [--json]` | Orient a session: the farm and its sync state, who you are, the yaks you hold, the inbox, what is ready and what is overdue, what to read. One read-only digest. [Details](#context) |
 | `tick` | The scheduling round you kick off by hand: `regrow-due`, then one report of what needs you ([below](#due-dates-and-recurring-yaks)) |
 | `ask <id> --note '<question>'` | Block a yak on a human: sets the `needs` field, dropping it out of `next`. Also `--note -` (stdin) / `--note-file PATH`. [Details](#ask) |
 | `answer <id> --note '<reply>'` | Answer a question (human-reserved): records the reply and sets `needs: agent`; `--done` clears `needs` instead. [Details](#answer) |
@@ -1115,6 +1117,36 @@ Block until the inbox for that audience (both sections when `--for` is omitted),
 - `--new` ignores yaks already in the inbox when the wait starts. A row is a yak plus its `needs` value, so a yak answered during the wait (human to agent) counts as new, and so does one that is picked up and later comes back.
 - `--json` prints the hit as `inbox --json` does.
 - `--interval DUR` (default `2s`) is how often it re-reads the farm. It polls the files and takes no lock; there is no daemon or watcher.
+
+### `context`
+
+`context [--limit <N>] [--json]`
+
+One read-only digest that orients a session in a farm, in place of the opening round of `whoami`, `status`, `inbox` and `next` that the `yaks` skill used to prescribe. A screenful (about 25 lines and 2 KB on a farm with hundreds of yaks):
+
+```text
+yaks 0.0.52 (JSON contract 7)
+farm   ~/.local/share/yaks/farms/yaks-539d3edb · branch yaks · herd yaks
+sync   3 ahead, 0 behind origin/yaks (as of the last fetch) · nothing uncommitted
+you    pi:d76260b2 (from harness environment, derived: nobody chose it)
+shaving  nothing of yours · 8 held by others (`yaks sheds`)
+inbox  0 awaiting a human, 7 awaiting an agent
+  agent  yaks-0686 p3 task Tidy the doks (requested, due 2026-12-22)
+  … 6 more: `yaks inbox --for agent`
+next   137 ready (p1 1 · p2 26 · p3 94 · p4 16)
+  yaks-4021 p1 bug Stop emitting delta (and presumably other) thread ids …
+  … 136 more: `yaks next`
+overdue  4 (3 listed above)
+read   /doks/lessons.md: how to work in this project, learned from earlier sessions (`yaks peek /doks/lessons.md`)
+```
+
+- **It never fetches, syncs or writes.** The sync line is where the farm branch stood at the last fetch; `yaks sync` is its own command.
+- **`you`** is `yaks whoami`'s answer: the actor and where it came from, and, in a harness, whether nobody chose the name. A warning `whoami` prints on stderr (a name another worker's notes already carry) is a line here and a field in the JSON.
+- **`shaving`** lists the yaks this actor holds (the shed `yaks sheds` shows for its name) and counts the others' (`sheds` lists those).
+- **`inbox`** splits `yaks inbox` into the yaks awaiting a human and those awaiting an agent, as `tick` does, with how each awaiting an agent got there (`answered`, `requested`).
+- **`next`** is `yaks next` without the yaks already in the inbox, most urgent first (priority, then id), with how many there are at each priority. **`overdue`** is `tick`'s, most overdue first, and the text does not list a yak twice.
+- **`read`** points at what to read before starting: `doks/lessons.md` when the farm has one.
+- `--limit` sets how many yaks each section lists (default 5, `0` for counts only); a count is always the whole farm's. `--json` is the [contract shape](#json-contract): a yak row is a summary (no notes, no body), so a host can keep the whole digest in a prompt.
 
 ### `whoami`
 

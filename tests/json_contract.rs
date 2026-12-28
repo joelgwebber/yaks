@@ -358,6 +358,76 @@ fn attachment_shape() {
     assert!(std::path::Path::new(row["file"].as_str().unwrap()).is_file());
 }
 
+/// `context` (contract 7): the digest a session starts from. Its yak rows are summaries (no
+/// notes, no body), so they carry fewer keys than a yak document on purpose.
+#[test]
+fn context_shape() {
+    let f = farm("context");
+    let mine = f.r.create("Mine", "task", None);
+    f.r.run(&["shave", &mine]);
+    f.r.run(&["ask", &f.yak, "--note", "which one?"]);
+    let v = json(&f.r, &["context"]);
+    has(
+        &v,
+        &[
+            "version",
+            "contract",
+            "limit",
+            "farm",
+            "actor",
+            "claims",
+            "inbox",
+            "next",
+            "overdue",
+            "shaving_others",
+            "read",
+        ],
+        "context",
+    );
+    assert!(v["contract"].as_u64().unwrap() >= 7);
+    has(
+        &v["farm"],
+        &["path", "branch", "herds", "sync", "uncommitted"],
+        "context farm",
+    );
+    has(
+        &v["actor"],
+        &["name", "source", "derived", "thread", "warnings"],
+        "context actor",
+    );
+    assert_eq!(v["actor"]["name"], "tester");
+    // The yak this actor shaved is its claim, with the time of its newest note.
+    const ROW: &[&str] = &["id", "path", "title", "status", "type", "priority"];
+    has(&v["claims"][0], ROW, "context claim");
+    has(&v["claims"][0], &["last_note"], "context claim");
+    assert_eq!(v["claims"][0]["id"], mine.as_str());
+    // The ask is on the human side of the inbox, as a summary row.
+    has(
+        &v["inbox"],
+        &["awaiting_human", "awaiting_agent"],
+        "context inbox",
+    );
+    has(
+        &v["inbox"]["awaiting_human"],
+        &["count", "rows"],
+        "context inbox",
+    );
+    let row = &v["inbox"]["awaiting_human"]["rows"][0];
+    has(row, ROW, "context inbox row");
+    has(row, &["needs"], "context inbox row");
+    assert_eq!(row["id"], f.yak.as_str());
+    assert!(
+        row.get("description").is_none(),
+        "a summary row carries no body"
+    );
+    has(
+        &v["next"],
+        &["count", "by_priority", "rows"],
+        "context next",
+    );
+    has(&v["overdue"], &["count", "rows"], "context overdue");
+}
+
 #[test]
 fn api_shape() {
     let r = Repo::new("jc-api");
