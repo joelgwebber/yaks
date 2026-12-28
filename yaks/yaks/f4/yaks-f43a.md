@@ -50,3 +50,9 @@ Related outside the family: [yaks-c701](/yaks/yaks/c7/yaks-c701.md) (`yaks tui -
 *pi-yaks · kind: move · from: hairy · to: shaving · child: yaks-b836*
 
 moved: hairy -> shaving
+
+#### 2026-12-28T18:38:23Z
+
+*pi-yaks*
+
+**Released as v0.0.51** ([release dok](/doks/releases/v0.0.51.md)): the Pi extension (footer, `/yaks-tui`, `/yaks-view`, `/yaks-links`, clickable links), `yaks tui --embed`, and `pi:<id>` actors for agent sessions, with toque's embed stream landed first. The family stays open for what is still ahead: the `yaks context` digest ([yaks-c720](/yaks/yaks/c7/yaks-c720.md)), the inbox wake ([yaks-703c](/yaks/yaks/70/yaks-703c.md)), the picker and autocomplete ([yaks-588c](/yaks/yaks/58/yaks-588c.md)), a beside-Pi pane ([yaks-28d3](/yaks/yaks/28/yaks-28d3.md)), the embedded view's gaps ([yaks-eb76](/yaks/yaks/eb/yaks-eb76.md)), the gallery keyword ([yaks-3ef8](/yaks/yaks/3e/yaks-3ef8.md)), and the rest.
