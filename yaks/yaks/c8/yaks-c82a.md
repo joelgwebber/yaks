@@ -47,4 +47,4 @@ Done, **uncommitted**, over the stream of [yaks-ca1b](/yaks/yaks/ca/yaks-ca1b.md
 - **The agent run is not frozen**: with a mock model streaming under the open view, `j` still moved the cursor, the run finished underneath, and the view kept answering: 296 heartbeats in 30 s, longest gap 108 ms.
 - The text, the svg and a png of the frame, and a transcript, are attached. The writer cannot view images, so the colour was checked in the escape codes.
 
-Not done, filed as [yaks-d2f1](yaks-d2f1): the mouse, opening on a given yak, a fallback for non-terminal Pi frontends, whether this replaces the link picker's Markdown detail.
+Not done, filed as [yaks-eb76](yaks-eb76): the mouse, opening on a given yak, a fallback for non-terminal Pi frontends, whether this replaces the link picker's Markdown detail.
