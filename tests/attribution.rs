@@ -36,6 +36,7 @@ impl Farm {
             .env_remove("YAKS_ACTOR")
             .env_remove("DELTA_THREAD_TITLE")
             .env_remove("DELTA_CURRENT_THREAD_ID")
+            .env_remove("PI_SESSION_ID")
             .env_remove("YAKS_THREAD");
         for (k, v) in env {
             cmd.env(k, v);

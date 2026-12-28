@@ -39,6 +39,7 @@ impl Farm {
             .env("YAKS_SKILLS_AUTOSYNC", "0")
             .env("YAKS_ACTOR", "tester")
             .env_remove("DELTA_CURRENT_THREAD_ID")
+            .env_remove("PI_SESSION_ID")
             .env_remove("DELTA_THREAD_TITLE")
             .env_remove("YAKS_THREAD")
             .args(args);

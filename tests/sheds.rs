@@ -40,6 +40,7 @@ fn yaks_as(actor: &str, cwd: &Path, args: &[&str]) -> String {
         .env_remove("YAKS_DIR")
         .env_remove("DELTA_THREAD_TITLE")
         .env_remove("DELTA_CURRENT_THREAD_ID")
+        .env_remove("PI_SESSION_ID")
         .env_remove("YAKS_THREAD")
         .env("YAKS_NO_BOOTSTRAP", "1")
         .env("XDG_CACHE_HOME", common::shared_cache_home())

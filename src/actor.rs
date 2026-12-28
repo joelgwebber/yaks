@@ -38,7 +38,7 @@ pub enum Source {
     Env,
     /// `git config yaks.actor` in this checkout.
     Config,
-    /// Derived from a harness's environment (a Delta thread title or id).
+    /// Derived from a harness's environment (a Delta thread title or id, a Pi session id).
     Harness,
     /// The git `user.name`.
     GitUser,
@@ -76,6 +76,10 @@ const MAX_HARNESS_NAME: usize = 40;
 const HARNESSES: &[(&str, &str)] = &[
     ("DELTA_THREAD_TITLE", "delta:"),
     ("DELTA_CURRENT_THREAD_ID", "delta:"),
+    // Pi puts the session that ran a command in the environment of its agent's bash
+    // tool only: a person's `!` commands and Pi's own process do not have it, so a
+    // human working in Pi keeps their git name. Each (sub-agent) session has its own.
+    ("PI_SESSION_ID", "pi:"),
 ];
 
 /// Trim to a non-empty owned string, or `None`. An actor is written inside
@@ -106,6 +110,26 @@ fn tidy_harness_name(s: &str) -> Option<String> {
     clean(&cut)
 }
 
+/// A UUID cut to its last 8 hex digits, lower-cased: `01a2b35a-88e5-75f0-9fa1-32bdd76260b2`
+/// gives `d76260b2`. A UUIDv7 (Pi's session ids) starts with a millisecond timestamp, so the
+/// first digits are shared by every session started in the same minute; the tail is random.
+/// Eight digits are enough to tell sessions apart in a farm, and are found in the session's
+/// file name. Anything not shaped like a UUID is `None`.
+fn short_uuid(s: &str) -> Option<String> {
+    let s = s.trim();
+    let b = s.as_bytes();
+    let dashes = [8, 13, 18, 23];
+    let ok = b.len() == 36
+        && b.iter().enumerate().all(|(i, c)| {
+            if dashes.contains(&i) {
+                *c == b'-'
+            } else {
+                c.is_ascii_hexdigit()
+            }
+        });
+    ok.then(|| s[28..].to_ascii_lowercase())
+}
+
 /// The actor derived from the first harness variable that yields a name. A
 /// title that starts with a worker name (`door-2: add doors`, the spawn-title
 /// convention in `yaks-coordinating`) gives just that name (`delta:door-2`):
@@ -114,7 +138,9 @@ fn tidy_harness_name(s: &str) -> Option<String> {
 fn harness_actor(get: impl Fn(&str) -> Option<String>) -> Option<String> {
     HARNESSES.iter().find_map(|(var, prefix)| {
         let raw = get(var)?;
-        let name = title_name(&raw).or_else(|| tidy_harness_name(&raw))?;
+        let name = short_uuid(&raw)
+            .or_else(|| title_name(&raw))
+            .or_else(|| tidy_harness_name(&raw))?;
         Some(format!("{prefix}{name}"))
     })
 }
@@ -479,6 +505,98 @@ mod tests {
         assert_eq!(
             harness_actor(vars(&[("DELTA_THREAD_TITLE", &wide)])),
             Some(format!("delta:{}", "é".repeat(40)))
+        );
+    }
+    #[test]
+    fn a_pi_session_id_names_the_actor_by_its_random_tail() {
+        let id = "01a2b35a-88e5-75f0-9fa1-32bdd76260b2";
+        assert_eq!(
+            harness_actor(vars(&[("PI_SESSION_ID", id)])),
+            Some("pi:d76260b2".into())
+        );
+        // Two sessions started in the same minute share the timestamp head, not the tail.
+        let sibling = "01a2b35a-88f1-7a3c-8e07-5c1e4b9f0a11";
+        assert_ne!(
+            harness_actor(vars(&[("PI_SESSION_ID", sibling)])),
+            harness_actor(vars(&[("PI_SESSION_ID", id)]))
+        );
+        // Surrounding whitespace and upper case do not change the name.
+        assert_eq!(
+            harness_actor(vars(&[(
+                "PI_SESSION_ID",
+                " 01A2B35A-88E5-75F0-9FA1-32BDD76260B2 \n"
+            )])),
+            Some("pi:d76260b2".into())
+        );
+    }
+
+    #[test]
+    fn only_uuid_shaped_values_are_shortened() {
+        assert_eq!(
+            short_uuid("01a2b35a-88e5-75f0-9fa1-32bdd76260b2").as_deref(),
+            Some("d76260b2")
+        );
+        for not in [
+            "",
+            "abc",
+            "01a2b35a88e575f09fa132bdd76260b2",      // no dashes
+            "01a2b35a-88e5-75f0-9fa1-32bdd76260b",   // one short
+            "01a2b35a-88e5-75f0-9fa1-32bdd76260bz",  // not hex
+            "01a2b35a-88e5-75f0-9fa1-32bdd76260b2x", // one long
+            "01a2b35a_88e5-75f0-9fa1-32bdd76260b2",  // wrong separator
+        ] {
+            assert_eq!(short_uuid(not), None, "{not:?}");
+        }
+        // A Pi id that is not a UUID is kept whole, like any harness value.
+        assert_eq!(
+            harness_actor(vars(&[("PI_SESSION_ID", "session-7")])),
+            Some("pi:session-7".into())
+        );
+        // A Delta id keeps its old behaviour: truncated, never shortened.
+        let delta = "ksQQ1MVZfHitQDmfYXn7SMD7LpLOAMJEmpIBxBCg_8DSgeNASrgoPHtnOl5O";
+        assert_eq!(
+            harness_actor(vars(&[("DELTA_CURRENT_THREAD_ID", delta)])),
+            Some(format!("delta:{}", &delta[..40]))
+        );
+    }
+
+    #[test]
+    fn pi_sits_after_delta_and_before_git_and_never_beats_a_chosen_name() {
+        let id = "01a2b35a-88e5-75f0-9fa1-32bdd76260b2";
+        let pi_env = [("PI_SESSION_ID", id)];
+        let pi = vars(&pi_env);
+        // No other source: the Pi session names the agent, where git would name the human.
+        assert_eq!(
+            resolve_with(None, None, &pi, git).as_deref(),
+            Some("pi:d76260b2")
+        );
+        // A Delta thread that is also a Pi session keeps its Delta name.
+        let both_env = [
+            ("DELTA_THREAD_TITLE", "door-2: add doors"),
+            ("PI_SESSION_ID", id),
+        ];
+        let both = vars(&both_env);
+        assert_eq!(
+            resolve_with(None, None, both, git).as_deref(),
+            Some("delta:door-2")
+        );
+        // `--as` and `$YAKS_ACTOR` still win, as everywhere.
+        assert_eq!(
+            resolve_with(Some("me"), None, &pi, git).as_deref(),
+            Some("me")
+        );
+        assert_eq!(
+            resolve_with(None, Some("worker-1"), &pi, git).as_deref(),
+            Some("worker-1")
+        );
+        // An unset or blank session id falls through to git.
+        assert_eq!(
+            resolve_with(None, None, vars(&[("PI_SESSION_ID", "  ")]), git).as_deref(),
+            Some("git-name")
+        );
+        assert_eq!(
+            resolve_with(None, None, vars(&[]), git).as_deref(),
+            Some("git-name")
         );
     }
 }

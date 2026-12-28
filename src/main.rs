@@ -849,7 +849,8 @@ enum Command {
     /// The actor is `--as`, else `$YAKS_ACTOR`, else this checkout's
     /// `git config yaks.actor` (what `--set` writes), else a name derived from
     /// the harness (a Delta thread title's leading `<name>:`, as `delta:<name>`,
-    /// else the whole title, else the thread id), else the git `user.name`.
+    /// else the whole title, else the thread id; or a Pi agent session's id, as
+    /// `pi:<its last 8 hex digits>`), else the git `user.name`.
     /// Prints the name and where it came from, and `thread: <id>` inside a
     /// harness thread (`$YAKS_THREAD`, else Delta's `$DELTA_CURRENT_THREAD_ID`).
     ///
