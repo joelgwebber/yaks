@@ -47,3 +47,5 @@ Decisions to revisit with Joel, since he has opinions on how this should feel:
 4. Not tried: a Pi older than 1.12.0; a yaks older than 0.0.52 in real Pi (the unit test covers contract 6: no `context` call); a light theme; a Delta thread actor.
 
 Found on the way: no typecheck is in any gate. `npx typescript` against Pi's own .d.ts finds two type errors in picker.ts (yaks-5329's file); yaks.ts and digest.ts are clean. Filed separately.
+
+[EVIDENCE](yaks-d7be/EVIDENCE.txt)

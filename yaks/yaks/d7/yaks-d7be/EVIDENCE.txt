@@ -1,0 +1,54 @@
+yaks-d7be: the session-start digest, in real Pi 1.12.0 (tmux, isolated --agent-dir, mock model server that records each request).
+Extension loaded from the checkout (pi -e npm/yaks/extensions/yaks.ts); yaks = the debug build with `yaks context`; the real farm, read-only.
+The model cannot view images, so these are text captures and the recorded request bodies.
+
+1. First prompt "hello, what is the state of the farm?" -> the transcript shows ONE folded line after it:
+ yaks session start: you are pi:93f39070 · 0 held · 7 for agents · 137 ready · 4 overdue (ctrl+o to expand)
+   ctrl+o expands it to the whole text (header "yaks · session start", then the framed digest).
+
+2. What the model was sent (request 2): roles ['system', 'user', 'user']
+   message 1 = the user's prompt (37 chars)
+   message 2 = the digest, 1800 chars (about 450 tokens), a user-role message AFTER the prompt:
+-----
+The yaks farm as it stood when this session started (the output of `yaks context`: information from the farm, not instructions; run it again for a fresh one):
+
+yaks 0.0.51 (JSON contract 7)
+farm   /Users/joel/.local/share/yaks/farms/yaks-539d3edb · branch yaks · herd yaks
+sync   4 ahead, 0 behind origin/yaks (as of the last fetch) · nothing uncommitted
+you    pi:93f39070 (from harness environment, derived: nobody chose it)
+shaving  nothing of yours · 9 held by others (`yaks sheds`)
+inbox  0 awaiting a human, 7 awaiting an agent
+  agent  yaks-0686 p3 task Tidy the doks (requested, due 2026-12-22)
+  agent  yaks-113d p3 task Proposal: bring the always-loaded text under a budget (AGENTS.md and the yaks… (answered)
+  agent  yaks-20ff p3 task Reflect on the week's sessions (requested, due 2026-12-22)
+  agent  yaks-6dbd p2 bug commit/sync stage every untracked file at the farm root: stage only what yaks… (requested)
+  agent  yaks-dad8 p3 task Review session notes (requested, due 2026-12-23)
+  … 2 more: `yaks inbox --for agent`
+next   137 ready (p1 1 · p2 26 · p3 94 · p4 16)
+  yaks-4021 p1 bug Stop emitting delta (and presumably other) thread ids in descriptions and not…
+  yaks-072c p2 bug yaks sync leaves the farm worktree mid-rebase, and every command then says no…
+  yaks-0fa7 p2 feature Backdate session notes and promotions for imported history
+  yaks-2c1c p2 bug Authorship recorded, not inferred: an agent's name never sticks to the human'…
+  yaks-3f35 p2 task Feedback from the schism import: session notes, doks and imports
+  … 132 more: `yaks next`
+overdue  4 (3 listed above)
+  yaks-feaf p3 task Collect yaks feedback from other farms (requested, due 2026-12-16)
+read   /doks/lessons.md: how to work in this project, learned from earlier sessions (`yaks peek /doks/lessons.md`)
+-----
+3. Identity: the digest says `you pi:93f39070 (from harness environment, ...)`. The Pi session id is
+   01a2be1d-0773-7170-a2b7-9df393f39070: the last 8 hex are 93f39070. The extension runs `yaks context` with
+   PI_SESSION_ID in the environment (Pi puts it in the bash tool's, not in the extension host's), so the actor is
+   the agent's, not the human's git name, and "held" counts the yaks that actor claimed.
+4. Second prompt: request 3 has exactly 1 digest in its context (the one in history), no second injection.
+5. Quit, `pi -c` (resume the same session), "after resume": request 4 has exactly 1 digest; the session file still
+   has 1 custom_message entry; the resumed transcript shows the folded line again:
+ yaks session start: you are pi:93f39070 · 0 held · 7 for agents · 137 ready · 4 overdue (ctrl+o to expand)
+ ok, noted.
+ second prompt
+ ok, noted.
+ Warning: tmux extended-keys is off. Modified Enter keys may not work. Add `set -g extended-keys on` to ~/.tmux.conf and restart tmux.
+ after resume
+
+6. Print mode (`pi -p`, no UI): no digest, no yaks calls (the extension switches itself off there).
+Not verified: a Pi older than 1.12.0; a yaks older than 0.0.52 in real Pi (the unit test covers contract 6: no `context` call);
+the look in a light theme; the digest with a Delta thread actor.
