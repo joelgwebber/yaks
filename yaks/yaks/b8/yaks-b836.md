@@ -86,3 +86,9 @@ moved: shaving -> shorn
 *pi-yaks · kind: change*
 
 A Pi extension ships in the `@j15r/yaks` package: the farm's shaving, awaiting-you, waiting-for-agent and overdue counts in Pi's footer, and `/yaks-tui` to open the yaks TUI full-screen from inside Pi and return to it.
+
+#### 2026-12-28T16:42:40Z
+
+*pi-yaks · commit: c1f7e33b33261d90b7813372df56e1a861aba712*
+
+Landed on main in [c1f7e33b](commit:c1f7e33b) with the rest of the Pi extension.
