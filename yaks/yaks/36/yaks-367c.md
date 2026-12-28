@@ -1,7 +1,7 @@
 ---
 id: yaks-367c
 title: 'Pi extension: hand the terminal over asynchronously, so an agent run is not frozen (`/yaks-tui`, the link picker)'
-status: hairy
+status: shaving
 type: task
 priority: 2
 created: '2026-12-27T18:15:23Z'
@@ -19,3 +19,9 @@ Pi's own `ctrl+g` editor handoff is async and says "Do not use spawnSync here". 
 - Decide what the person sees about the run while the child has the terminal (the footer is not drawn either): nothing, or a line on return saying what finished.
 
 Evidence: re-run the probe's hotkey and heartbeat check against the changed code, and `npm/yaks/test-extension.mjs` still green. Family: [yaks-f43a](/yaks/yaks/f4/yaks-f43a.md).
+
+#### 2026-12-28T01:54:52Z
+
+*pi-yaks · kind: move · from: hairy · to: shaving*
+
+moved: hairy -> shaving
