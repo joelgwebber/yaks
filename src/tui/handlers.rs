@@ -1746,6 +1746,13 @@ impl App {
             self.notification = Some(super::dirview::archive_note(arg));
             return;
         }
+        // Embedded in another program's UI: that program owns the screen and the machine the
+        // person is at, so it is asked, not this process's machine (a remote one, perhaps).
+        if self.embedded {
+            self.host_events.push(toque::HostEvent::new("open", arg));
+            self.notification = Some(format!("asked the host to open {target}"));
+            return;
+        }
         #[cfg(test)]
         OS_OPENED.with(|o| o.borrow_mut().push(arg.to_string()));
         #[cfg(not(test))]

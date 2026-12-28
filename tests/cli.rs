@@ -109,6 +109,47 @@ fn headless_state_header_tracks_focus() {
     assert!(out.contains("focus=detail"));
 }
 
+/// `yaks tui --embed`: the stream another program paints, from the real binary: a `hello`, a
+/// styled `frame` after each action, an `exit` at the end, and no text framing.
+#[test]
+fn embed_stream_from_the_binary() {
+    let out = run_headless(
+        &["tui", "--embed", "--size", "72x12"],
+        "key j\nkey Enter\nfrobnicate\nquit\n",
+    );
+    assert!(
+        !out.contains("=== frame"),
+        "text framing in the stream:\n{out}"
+    );
+    let v: Vec<serde_json::Value> = out
+        .lines()
+        .map(|l| serde_json::from_str(l).unwrap_or_else(|e| panic!("not JSON ({e}): {l:?}")))
+        .collect();
+    let kinds: Vec<&str> = v.iter().map(|x| x["type"].as_str().unwrap()).collect();
+    assert_eq!(
+        kinds,
+        ["hello", "frame", "frame", "frame", "error", "event"]
+    );
+    assert_eq!(v[0]["protocol"], "toque.embed.v1");
+    assert_eq!(v[1]["width"], 72);
+    assert_eq!(v[1]["lines"].as_array().unwrap().len(), 12);
+    assert!(v[1]["state"].as_str().unwrap().contains("focus=list"));
+    assert!(
+        v[3]["state"].as_str().unwrap().contains("focus=detail"),
+        "Enter opens the detail"
+    );
+    assert!(
+        v[1]["lines"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|l| l.as_str().unwrap().contains("\u{1b}[")),
+        "no styling in the first frame"
+    );
+    assert_eq!(v[4]["type"], "error");
+    assert_eq!(v[5]["name"], "exit");
+}
+
 /// yaks-2e3d: a headless script's mouse actions reach the TUI's own mouse
 /// handler. Row 0 is the tabs and row 1 a gap, so the list starts at row 2:
 /// a click on its second row moves the cursor there, as `key j` does.

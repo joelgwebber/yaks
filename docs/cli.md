@@ -1212,7 +1212,7 @@ The farm itself: setup, sync and commits, integrity checks, the index, releases 
 | `status [--check] [--json]` | What the farm has changed that git does not have yet, one line per yak, in yak terms. Read-only. `--check` exits 1 when the farm is dirty; `--json`. [Details](#status) |
 | `sync [--no-commit] [--no-pull] [--no-push] [-m <msg>]` | Commit, pull (rebasing with the yak merge driver; after an id-clash rename, merging) and push the farm branch. A private farm is never pushed. [Details](#sync) |
 | `commit [-m <msg>] [--dry-run]` | Commit the farm on its branch, from any checkout. `-m` overrides the generated message. Never pushes. [Details](#commit) |
-| `tui` | Open the interactive terminal UI (see [tui.md](tui.md)). |
+| `tui [--headless] [--embed] [--size WxH]` | Open the interactive terminal UI (see [tui.md](tui.md)). `--headless` is driven by actions on stdin and prints text snapshots; `--embed` prints one JSON object per line with styled rows, for another program to paint ([Embedding the TUI](tui.md#embedding-the-tui)). |
 
 ### `farms`
 

@@ -46,6 +46,11 @@ impl HeadlessApp for App {
         self.quit
     }
 
+    /// What an embedded TUI asks of its host: open this link.
+    fn host_events(&mut self) -> Vec<toque::HostEvent> {
+        std::mem::take(&mut self.host_events)
+    }
+
     /// Wait for a running Sheds-tab scan, so a headless frame shows the
     /// settled state rather than `scanning…` (yaks-98f1), and run a queued
     /// `W`/`U` commit or sync (the live loop does so after drawing
@@ -93,6 +98,7 @@ mod tests {
                 width: 60,
                 height: 10,
                 diff: false,
+                ..Default::default()
             },
         );
         let mut out: Vec<u8> = Vec::new();
@@ -125,6 +131,7 @@ mod tests {
                 width: 60,
                 height: 10,
                 diff: false,
+                ..Default::default()
             },
         );
         assert_eq!(s.app().page, 8);
@@ -143,6 +150,7 @@ mod tests {
                 width: 50,
                 height: 8,
                 diff: true,
+                ..Default::default()
             },
         );
         let mut out: Vec<u8> = Vec::new();
@@ -171,6 +179,7 @@ mod tests {
                 width: 60,
                 height: 10,
                 diff: false,
+                ..Default::default()
             },
         );
         let mut out: Vec<u8> = Vec::new();
@@ -183,5 +192,80 @@ mod tests {
         assert!(!last.contains("detail_scroll=0"), "{last}");
         assert!(!last.contains("Title:"), "the fields scrolled off: {last}");
         assert!(last.contains("a0") && last.contains("Root A"), "{last}");
+    }
+
+    /// `yaks tui --embed`: the host paints the screen and sits at the machine the person is at, so
+    /// a link is asked of it (an `open` event after the frame), not opened on this machine.
+    #[test]
+    fn an_embedded_tui_asks_its_host_to_open_a_link() {
+        use crate::tui::handlers::OS_OPENED;
+        OS_OPENED.with(|o| o.borrow_mut().clear());
+
+        let mut app = App::new(vec![sample_task("a0", "Root A")]);
+        app.set_embedded(true);
+        app.os_open("the page", "https://example.com/x");
+        assert_eq!(
+            HeadlessApp::host_events(&mut app),
+            vec![toque::HostEvent::new("open", "https://example.com/x")]
+        );
+        assert!(HeadlessApp::host_events(&mut app).is_empty(), "taken once");
+        assert!(
+            OS_OPENED.with(|o| o.borrow().is_empty()),
+            "nothing was opened on this machine"
+        );
+
+        // A TUI that is not embedded still opens it itself.
+        let mut plain = App::new(vec![sample_task("a0", "Root A")]);
+        plain.os_open("the page", "https://example.com/y");
+        assert!(HeadlessApp::host_events(&mut plain).is_empty());
+        assert_eq!(
+            OS_OPENED.with(|o| o.borrow().clone()),
+            vec!["https://example.com/y"]
+        );
+    }
+
+    /// The stream a host reads: a handshake, then a styled frame per action. The selected row is
+    /// reverse video, so it needs an escape sequence, not just text.
+    #[test]
+    fn the_embed_stream_carries_styled_frames() {
+        let mut app = App::new(vec![
+            sample_task("a0", "Root A"),
+            sample_task("a1", "Child A1"),
+        ]);
+        app.set_embedded(true);
+        let mut s = Session::new(
+            app,
+            DriverOpts {
+                width: 60,
+                height: 10,
+                format: toque::Format::Embed,
+                ..Default::default()
+            },
+        );
+        let mut out: Vec<u8> = Vec::new();
+        s.start(&mut out).unwrap();
+        s.step("key j", &mut out).unwrap();
+        s.finish(&mut out).unwrap();
+        let v: Vec<serde_json::Value> = String::from_utf8(out)
+            .unwrap()
+            .lines()
+            .map(|l| serde_json::from_str(l).unwrap())
+            .collect();
+        assert_eq!(v[0]["type"], "hello");
+        assert_eq!(v[1]["type"], "frame");
+        assert!(v[1]["state"].as_str().unwrap().contains("cursor=0"));
+        assert!(v[2]["state"].as_str().unwrap().contains("cursor=1"));
+        let rows: Vec<&str> = v[2]["lines"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|l| l.as_str().unwrap())
+            .collect();
+        assert!(rows.iter().any(|r| r.contains("Child A1")));
+        assert!(
+            rows.iter().any(|r| r.contains("\u{1b}[")),
+            "no styling in the frame: {rows:?}"
+        );
+        assert_eq!(v.last().unwrap()["name"], "exit");
     }
 }

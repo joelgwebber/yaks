@@ -2183,6 +2183,12 @@ enum Command {
         /// Headless: after the first frame, emit only changed body lines.
         #[arg(long)]
         diff: bool,
+        /// Drive the TUI for another program to paint (a Pi overlay, a Zellij plugin): the
+        /// same actions on stdin, and on stdout one JSON object per line (`toque.embed.v1`):
+        /// a `hello`, then a `frame` with styled rows after each action, and `event`s
+        /// (`open` a link, `exit`). Implies --headless; no real terminal is used.
+        #[arg(long)]
+        embed: bool,
     },
 }
 
@@ -5133,15 +5139,19 @@ fn main() -> Result<()> {
             headless,
             size,
             diff,
+            embed,
         } => {
+            // Embedding is headless driving with another encoder.
+            let headless = headless || embed;
             // Each saved field is a write; fold a quick burst into one commit.
             autocommit::set_coalesce(true);
             // And commit on a worker holding the farm lock, so a write does not
             // wait for its dozen `git` processes (yaks-768f). Not headless: a
             // scripted frame should show a write's commit as it is today.
             autocommit::set_deferred(!headless);
-            let app = tui::App::with_farm(farm)?;
+            let mut app = tui::App::with_farm(farm)?;
             if headless {
+                app.set_embedded(embed);
                 let (w, h) = parse_size(size.as_deref());
                 toque::run(
                     app,
@@ -5149,6 +5159,11 @@ fn main() -> Result<()> {
                         width: w,
                         height: h,
                         diff,
+                        format: if embed {
+                            toque::Format::Embed
+                        } else {
+                            toque::Format::Text
+                        },
                     },
                 )?;
             } else {

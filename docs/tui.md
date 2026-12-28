@@ -1404,6 +1404,35 @@ functions produce it).
 
 ![yaks TUI Sheds tab with one of its yaks open](assets/tui-sheds-yak.svg)
 
+# Embedding the TUI
+
+`yaks tui --embed` runs the TUI for another program to paint: the same actions on stdin as
+`--headless` (`key j`, `key C-x`, `type ...`, `click col row`, `scroll ...`, `resize w h`, `quit`;
+toque's README lists them), and on stdout one JSON object per line, in toque's embed stream
+(`toque.embed.v1`):
+
+```text
+{"type":"hello","protocol":"toque.embed.v1","width":110,"height":24,"formats":["ansi-lines"]}
+{"type":"frame","seq":0,"width":110,"height":24,"cursor":null,"state":"focus=list · view=…","lines":["\u001b[0;2m 📖 Doks (216) …", …]}
+{"type":"event","name":"open","detail":"https://example.com"}
+{"type":"event","name":"exit","detail":""}
+```
+
+- `hello` comes once and names the protocol and what it sends (`formats`); a host that does not
+  speak it should stop.
+- A `frame` follows every action. `lines` is one string per row, SGR escapes and text, at most
+  `width` cells wide (trailing unstyled blanks are dropped: pad). `state` is the line the text
+  snapshot's header shows. `cursor` is `null`: the TUI draws its own cursors.
+- An `open` event is what the TUI does in place of launching a browser or viewer: a link or file
+  it was asked to open goes to the host, which is at the machine the person is at. `exit` ends the
+  stream. A bad action is an `error` object, never a text line.
+- Writes made from an embedded TUI commit as `--headless` ones do, one after another, not on the
+  background worker the full-screen TUI uses.
+
+The [Pi extension](pi.md) paints it in an overlay (`/yaks-view`). It is not a standard: it is the
+narrowest thing a host needs from a ratatui app, with the structure other hosts' protocols share
+(a handshake, a frame per action, out-of-band events).
+
 # Screenshots
 
 These are generated headlessly: the [`toque`](https://github.com/joelgwebber/toque) crate

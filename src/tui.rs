@@ -447,6 +447,12 @@ pub struct App {
     /// The interval sync (`sync_interval`, yaks-f0db).
     auto_sync: AutoSync,
     quit: bool,
+    /// Driven by another program that paints the frames (`yaks tui --embed`): opening a link
+    /// is asked of that host, not done on this machine.
+    embedded: bool,
+    /// What the embedding host is asked to do (open this URL), sent after the frame that
+    /// caused it; never filled unless `embedded`.
+    host_events: Vec<toque::HostEvent>,
     /// The keys in effect: the table's, plus the user's overrides.
     keymap: Keymap,
     /// Bumped by [`App::touch`] whenever `all` or the sheds snapshot is
@@ -522,6 +528,8 @@ impl App {
             pending_farm_op: None,
             auto_sync: AutoSync::off(),
             quit: false,
+            embedded: false,
+            host_events: Vec::new(),
             keymap: Keymap::default(),
             data_gen: 0,
             rows_cache: RefCell::new(None),
@@ -529,6 +537,12 @@ impl App {
             held_cache: RefCell::default(),
             dlines_cache: RefCell::new(None),
         }
+    }
+
+    /// Mark this TUI as embedded in another program's UI (`yaks tui --embed`): links are
+    /// opened by asking the host (an `open` event), not on this machine.
+    pub fn set_embedded(&mut self, on: bool) {
+        self.embedded = on;
     }
 
     /// Live constructor: loads the current farm view and keeps the handle so

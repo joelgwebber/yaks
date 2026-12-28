@@ -352,6 +352,7 @@ fn docshots_session() {
             width: w,
             height: h,
             diff: false,
+            ..Default::default()
         },
     );
     let mut transcript = Vec::new();
