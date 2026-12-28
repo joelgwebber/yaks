@@ -1,7 +1,7 @@
 ---
 id: yaks-12ef
 title: 'Releases: a GitHub Release per tag, made by the workflow from CHANGELOG.md; backfill v0.0.48 to v0.0.51'
-status: hairy
+status: shaving
 type: task
 priority: 3
 created: '2026-12-28T19:02:48Z'
@@ -21,3 +21,9 @@ tags:
 - Backfill v0.0.48 to v0.0.51 from the farm's generator, so "Latest" is right.
 
 Family of [yaks-7278](/yaks/yaks/72/yaks-7278.md) and [yaks-c754](/yaks/yaks/c7/yaks-c754.md) (the other release-pipeline yak).
+
+#### 2026-12-28T19:02:49Z
+
+*pi-yaks · kind: move · from: hairy · to: shaving*
+
+moved: hairy -> shaving
