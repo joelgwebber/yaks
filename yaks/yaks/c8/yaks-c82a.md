@@ -29,3 +29,22 @@ Open: whether it replaces the link picker's detail overlay (which draws Markdown
 moved: hairy -> shaving
 
 ![yaks-view-overlay](yaks-c82a/yaks-view-overlay.png "The yaks TUI's detail pane in a Pi overlay: Pi's banner shows through at the margins")
+
+#### 2026-12-28T02:29:10Z
+
+*pi-yaks*
+
+Done, **uncommitted**, over the stream of [yaks-ca1b](/yaks/yaks/ca/yaks-ca1b.md).
+
+- **`npm/yaks/extensions/embed.ts`**: `EmbedView`, a Pi component over a `yaks tui --embed` child. It imports nothing from Pi (the TUI helpers come in as an argument), so node tests it. It checks the handshake, draws each frame's styled rows (`truncateToWidth` pads them to Pi's width), maps Pi's key data to toque actions (`keyToAction`), follows the overlay's width with `resize`, hands an `open` event to the host's opener, and stops the child on close, on `exit` and at session shutdown.
+- **`/yaks-view`** and **`ctrl+shift+e`** (`YAKS_PI_KEY_VIEW`, `none` to turn off), an overlay 94% wide. With a yaks that has no `tui --embed` it says so and opens the full-screen TUI. `docs/pi.md` has a section.
+- **Keys:** `parseKey` ids, so the kitty protocol works: `shift+j` arrives as `J`, a key release is dropped, `ctrl+]` closes the view without asking yaks, a paste is typed, alt combinations are not forwarded. The mapping test also runs against Pi's own `parseKey` when Pi is installed.
+
+## Run in a real Pi (1.12.0, fullscreen, tmux; the real farm)
+
+- `j`, `Tab` and `Enter` drove the real TUI; the detail pane of a real yak rendered in the overlay; a terminal resize re-laid it out; `q` closed it on the first try with no child left; colour arrives (22 distinct SGR sequences in the captured frame).
+- **The hotkey works** in a tmux with `extended-keys on` (without it, as in Joel's tmux, `ctrl+shift+…` does not reach Pi at all).
+- **The agent run is not frozen**: with a mock model streaming under the open view, `j` still moved the cursor, the run finished underneath, and the view kept answering: 296 heartbeats in 30 s, longest gap 108 ms.
+- The text, the svg and a png of the frame, and a transcript, are attached. The writer cannot view images, so the colour was checked in the escape codes.
+
+Not done, filed as [yaks-d2f1](yaks-d2f1): the mouse, opening on a given yak, a fallback for non-terminal Pi frontends, whether this replaces the link picker's Markdown detail.
