@@ -146,6 +146,17 @@ Delta has its own terminals; delta-pi syncs "completed tool and shell output" in
 - **For a program we control, it is the wrong layer**: it turns our cell grid into bytes so Pi can parse them back into a grid. If someone needs *any* TUI inside Pi, `pi-interactive-shell` exists; we should not rebuild it.
 - Pi ships no emulator (`@xterm/headless` is a dev dependency of `pi-tui`), and Node has no built-in PTY.
 
+## What was built (2026-12-28)
+
+The proof of concept became the real thing, in two repositories, uncommitted when this was written.
+
+- **toque** ([yaks-ca1b](/yaks/yaks/ca/yaks-ca1b.md)): `Format::Embed` makes a session speak `toque.embed.v1`: a `hello`, a `frame` per action with styled rows (SGR strings), `event` objects, and `error` objects instead of `! …` lines; `HeadlessApp::host_events` lets an app send its own events. The encoder is `src/embed.rs`; the README says it is not a standard. The text format is unchanged.
+- **yaks** ([yaks-ca1b](/yaks/yaks/ca/yaks-ca1b.md)): `yaks tui --embed`. An embedded TUI asks its host to open a link (an `open` event) instead of launching a viewer on its own machine.
+- **Pi** ([yaks-c82a](/yaks/yaks/c8/yaks-c82a.md)): `EmbedView` in `npm/yaks/extensions/embed.ts`, a component over the child, shown by `/yaks-view` and `ctrl+shift+e` in an overlay. It maps Pi's key data (kitty protocol included) to actions, follows the overlay's width, and stops the child on close and at shutdown.
+- **Measured** against the real farm: first frame 596 ms, 18, 3 and 224 ms from `j`, `Tab` and `Enter`. In a real Pi, the view drove the real TUI, re-laid out on a resize, closed cleanly with no child left, and **the agent run kept streaming underneath** (296 heartbeats in 30 s, longest gap 108 ms) while the view answered keys.
+- **Not done**, filed as [yaks-eb76](/yaks/yaks/eb/yaks-eb76.md): the mouse, a yak to open on, a fallback for non-terminal frontends, slow synchronous writes.
+- **One trap on the way:** the toque checkout used for the first edit was seven commits behind `origin/main`, so the stream was re-applied on top of upstream's mouse and `svg` actions before it built against yaks.
+
 ## Proof of concept: the yaks TUI in a Pi overlay
 
 [toque](https://github.com/joelgwebber/toque), which drives `yaks tui --headless`, renders the app into a ratatui `Buffer`, takes a line protocol of actions (`key j`, `key C-c`, `type ...`, `click`, `scroll`, `resize`) and prints a framed snapshot after each one. Its encoders today are plain text, SVG and PNG. The probe (`pi-research/embed-poc/`, attached to [yaks-ba2b](/yaks/yaks/ba/yaks-ba2b.md)) runs that as a child, draws each frame as component lines and forwards keys. Run in tmux against this farm (about 700 yaks):
