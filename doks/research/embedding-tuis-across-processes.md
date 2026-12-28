@@ -23,6 +23,10 @@ sources:
 - /sources/2026/12/2026-12-27-9a01be07-readme-of-pi-interactive-shell-0180-agent-and.md
 - /sources/2026/12/2026-12-27-61dc13bd-readme-of-pi-terminal-mux-069-one-surface-api.md
 - /sources/2026/12/2026-12-06-af8d75de-rex-custom-ui-rexuiinput-and-rexuipick.md
+- /sources/2026/12/2026-12-28-28b930f3-readme-of-tui-protocol-a-protocol-for-mutable.md
+- /sources/2026/12/2026-12-28-39a17a3d-tui-protocol-prior-art-and-project-evidence.md
+- /sources/2026/12/2026-12-28-eff75576-domterm-wire-byte-protocol-osc-72-and-721-html.md
+- /sources/2026/12/2026-12-28-881ce246-mosh-the-mobile-shell-the-state-synchronization.md
 stale_after: P3M
 description: 'How a UI built in one process is shown by another (hand over the terminal, PTY, cell grid, semantic widgets, data), what Rex 1.1 blocks are, what Pi does while a child holds the terminal (measured), what the prior art shares, and what to build for yaks in Pi: read before designing any embedded or cross-process yaks view.'
 ---
