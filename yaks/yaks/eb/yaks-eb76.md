@@ -42,3 +42,9 @@ Measured, for the sidebar idea (target/pi-research/sidebar/, text frames; the mo
 [detail-60x30](yaks-eb76/detail-60x30.txt)
 
 [README](yaks-eb76/README.txt)
+
+#### 2026-12-28T23:21:17Z
+
+*pi-yaks*
+
+Unblocked: `yaks tui --open <link>` exists (yaks-c701, committed locally, not yet landed), so `/yaks-view <id>` can pass it. Note the option for the overlay (`--embed --open`) and for a pane beside Pi (`--open`), both from the same flag.
