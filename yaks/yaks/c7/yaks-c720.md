@@ -54,3 +54,17 @@ Related: yaks-5d41 suggests showing recent edits/comments, rather than entire ya
 *pi-yaks · kind: move · from: hairy · to: shaving*
 
 moved: hairy -> shaving
+
+#### 2026-12-28T19:31:39Z
+
+*pi-yaks*
+
+Landed `yaks context` in 92c9cb23 (pushed to main; CI will run it). Gate as CI runs it: fmt, the clippy boundary lint, `cargo test --workspace --locked` = 62 binaries, 2,071 tests, 0 failed, 10 of them new (nine unit tests of the digest with a fixed clock, and `context_shape` against the real binary in tests/json_contract.rs). `context` joined the command layer in tests/architecture.rs, so the ratchet is green.
+
+JSON contract is now 7 (a new command's shape; docs/cli.md has the row and the "contract 7" example).
+
+What writing it against the real farm taught, which a unit test would not have: the first cut listed `next` in id order, 142 yaks with a p4 idea first, and repeated the inbox's own yaks under it and under `overdue`. Fixed: `next` leaves out what is in the inbox, sorts by priority then id, and says how many there are at each priority; the text lists a yak once; and it says how many yaks others are shaving. Result on this farm: 22 lines, 1.6 KB as text (about 450 tokens), 5 KB as JSON.
+
+Docs updated in the same change: the clap `--help`, docs/cli.md (Coordinate table, the `context` section, the contract table), the README command table, and the `yaks` skill, whose session-start checklist (whoami, inbox, next) is now `yaks sync`, then `yaks context`.
+
+Left alone on purpose: it never fetches or writes (the sync line says "as of the last fetch"); it does not list the notes of any yak (a digest that carried them would no longer fit a session start); `read` names only doks/lessons.md for now.
