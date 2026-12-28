@@ -28,3 +28,9 @@ Needs `yaks tui --yak <id>` ([yaks-c701](/yaks/yaks/c7/yaks-c701.md)), which doe
 Findings that sharpen this one (design dok, "Placement"): a multiplexer pane is the only placement that reflows the conversation. Pi's overlay covers it: tried a right-anchored 38% overlay in real Pi, and long assistant lines are cut off mid-sentence at the overlay's edge (target/pi-research/sidebar/side-overlay-frame.txt on yaks-eb76).
 
 Rex: `rex split --split=right --ratio 40 --focus=false -b "$REX_BLOCK" -- yaks tui --yak <id>`; $REX_BLOCK is set in Pi's environment, so no detection beyond reading it. tmux: `split-window -h -l 40%`, detected by $TMUX. Read from `rex split --help`, not run: a split changes the live Rex. Open question: reuse one pane for successive yaks (close the block and split again, or a way to tell a running `yaks tui` to navigate), or one pane per yak.
+
+#### 2026-12-28T23:20:58Z
+
+*pi-yaks*
+
+Joel (2026-12-28): worth exploring, and the choice must be configurable, "so users aren't stuck with just our fallback order". Design for it now rather than hard-code the order: a user setting, an ordered list of placements the extension tries, the first that applies winning: `pane` (a multiplexer split, when `$REX_BLOCK` or `$TMUX` is set), `overlay` (the in-Pi view, centred or side), `fullscreen` (the terminal handoff, as `/yaks-tui` is), plus `off`. Default `pane, overlay, fullscreen`. Where it lives: Pi's own settings are not ours to extend, so an env var as the other `YAKS_PI_*` are (`YAKS_PI_PLACEMENT=overlay,fullscreen`), and a per-call override on the command (`/yaks <id> --in pane`). The multiplexer command itself should be overridable too (a template such as `rex split --split=right --ratio 40 -- {cmd}`), since people run zellij, wezterm, kitty, or their own. The single-yak view this needs exists now: `yaks tui --open <link>` (yaks-c701).
