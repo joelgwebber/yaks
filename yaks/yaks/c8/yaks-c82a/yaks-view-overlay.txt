@@ -1,0 +1,36 @@
+
+ ▀▀█  v1.12.0
+ █▀  yaks focus=detail · view=📌 Pinned · cursor=0 · rows=11 · sel=yaks-64c4 · blocked=[yaks-124b,yaks-20d4,yaks-28d
+ Pre 📖 Doks (216)   📌 Pinned (11)   ⏰ Due (4)   📥 Inbox (7)   🦬 Hairy (148)   🪒 Shaving (12)   🛖 Sheds (3)
+
+ Pi ◂  🦬 yaks-64c4  idea     p4  Yak archaeology: fast retrieval of past reasoning & provenance stitching       📌
+    │ Title:       Yak archaeology: fast retrieval of past reasoning & provenance stitching
+    │ Status:      🦬 hairy
+[Con│ Type:        idea
+  AG│ Priority:    p4
+    │ Created:     Sep 8, 2026 20:38 -04:00
+[Ski│ Modified:    Dec 13, 2026 15:31 -05:00
+  ch│ Tags:        #cli #search
+sigh│
+yaks│ Depends on:
+    │   🐑 yaks-9bcd  Derived per-user index: postings, link edges, fields, modified times (prototype storage
+[Ext│ first)
+  ya│
+    │ Children:
+ Thi│   💀 yaks-77a5  Case study: reconstruct the 2026-09-23 UI lightning round (11 lanes + 3 scouts)               hen
+ res│   🐑 yaks-bda5  What came of a dok: refs --incoming with each yak's status, closing note and release
+    │   🦬 yaks-c059  Deferred with no yak: list design-dok lines that defer something and link no yak
+ War│
+ and│ Umbrella/holding-pen (no concrete design yet) for making it fast for humans AND agents to do yak archaeology:
+    │ ── peek ─────────────────────────────────────────────────────────────────────────────────────────────────────
+    │
+    │
+    │
+    │
+    │
+────│                                                                                                               ────
+    Esc:list  j/k:move  Tab:link  Enter:follow  p:peek  O:take out  i/o:fwd/back  E:edit  M:comment  D:dep  S:state
+──── q quits yaks · ctrl+] closes this view                                                                         ────
+~/src/yaks (main)
+0.0%/1.0M (auto)                                                                    (anthropic) claude-opus-5-5 • medium
+yaks 12 shaving · 7 for agents · 4 overdue

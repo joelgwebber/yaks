@@ -1,0 +1,25 @@
+The yaks TUI in a Pi overlay (yaks-c82a) over the toque embed stream (yaks-ca1b), 2026-12-27/28.
+Real Pi 1.12.0 (fullscreen, tmux), the real extension, a dev build of yaks with `tui --embed` first on PATH, the real farm (about 700 yaks).
+
+The stream, from the real binary (python reading stdout, writing actions):
+  hello: toque.embed.v1, 110x24, formats [ansi-lines]
+  first frame after 596 ms (cursor=489 of 1253 rows); row 0 = "ESC[0;2m 📖 Doks (216) ESC[0m ..." (dim tabs), row 2 has coloured id, priority, type, tags
+  key j -> frame in 18 ms | key Tab -> 3 ms | key Enter (opens a detail) -> 224 ms | quit -> {"type":"event","name":"exit"}
+
+In Pi (`/yaks-view`, and the hotkey ctrl+shift+e in a tmux with extended-keys on):
+  the overlay is centred (94% wide); Pi's banner shows through at the margins; the footer stays live behind it
+  j: cursor 489 -> 490 | Tab: view All -> Pinned | Enter: focus=detail, the yak's fields rendered in the overlay
+  resize 150x44 -> 120x36: the app re-laid out to the narrower overlay (a `resize` action followed render(width))
+  q: the view closed on the first try; Pi back with its footer; no `yaks tui --embed` child left (ps)
+  colour: 22 distinct SGR sequences in the captured overlay frame (175 total)
+
+Agent keeps running under the overlay (mock model streaming 20 ticks, view opened 3 s in):
+  tick2 before; j moved the cursor while streaming (489 -> 490); the run finished under the view; the view still answered (-> 491)
+  after closing: 20 distinct ticks in the transcript; event loop: 296 heartbeats in 30.0 s, longest gap 108 ms
+
+Tests: toque 63 (all features), yaks 62 test binaries / 2,061 tests, 0 failed; npm/yaks/test-extension.mjs (key mapping against Pi's real parseKey,
+EmbedView against a fake `yaks tui --embed`: handshake, render, keys, resize, open event, wrong protocol, dead child, close key; the fallback
+when this yaks has no --embed). cargo fmt --check clean; the git-boundary clippy lint clean.
+
+Not done: the mouse; a hardware cursor (the TUI places none); opening on a given yak (needs `tui --yak`); a dialog fallback in rpc mode; a colour check by eye
+(the writer cannot view images: the frame is attached as svg and png, and the SGR content was checked in the text).
