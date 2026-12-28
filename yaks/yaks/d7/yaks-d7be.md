@@ -27,3 +27,23 @@ Open: after `/resume` and `/fork`, inject again? A resumed transcript already ho
 *pi-yaks · kind: move · from: hairy · to: shaving*
 
 moved: hairy -> shaving
+
+#### 2026-12-28T19:31:49Z
+
+*pi-yaks*
+
+Landed in 32032f45 (pushed). The first prompt of a Pi session now carries `yaks context`, as a `before_agent_start` message: one folded line in the transcript, `ctrl+o` for the text the model gets (about 450 tokens). `YAKS_PI_CONTEXT=0` turns it off.
+
+Verified in real Pi 1.12.0, not just the stub (evidence attached: EVIDENCE.txt): tmux, isolated --agent-dir, a mock model server that records every request body, the real farm.
+- The model received it once, as a second user-role message after the prompt (1,800 chars).
+- The actor in it is `pi:93f39070`, the last 8 hex of the session id: the extension runs `yaks context` with PI_SESSION_ID in the environment. Pi sets that only in the bash tool's environment, so `pi.exec` would have named the human (git user.name) and counted the human's claims. That was the one design trap here.
+- A second prompt and a quit plus `pi -c` resume each carry exactly one digest; the session file keeps one `custom_message`. Print mode runs nothing.
+- Mutation-tested: five breakages (no session id in the env, never marked sent, custom runs not skipped, no contract gate, resumed session re-injected) each fail the tests.
+
+Decisions to revisit with Joel, since he has opinions on how this should feel:
+1. A message after the prompt vs. a system-prompt section. I chose the message: stored with the session (no repeat on resume), visible to the person, and no cache churn. The cost: it arrives as a second user message, after the question.
+2. Folded to one line, expandable. The person sees a summary; the model sees all of it.
+3. It is a snapshot of session start. A resumed session keeps the old one; the footer is the live view. A long-running session's digest goes stale, and nothing refreshes it.
+4. Not tried: a Pi older than 1.12.0; a yaks older than 0.0.52 in real Pi (the unit test covers contract 6: no `context` call); a light theme; a Delta thread actor.
+
+Found on the way: no typecheck is in any gate. `npx typescript` against Pi's own .d.ts finds two type errors in picker.ts (yaks-5329's file); yaks.ts and digest.ts are clean. Filed separately.
