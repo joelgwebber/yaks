@@ -6,12 +6,12 @@ tool; the extension puts the farm on Pi's own screen and gives you the yaks TUI
 without leaving Pi.
 
 It shows the farm in the footer, hands the agent a digest of the farm when a session
-starts, opens the yaks TUI from Pi (full-screen, or in an overlay), lists the yaks a
-conversation mentions, and makes the yaks link forms clickable. The extension itself only reads the farm, through `yaks ... --json` and
+starts, opens the yaks TUI from Pi on a yak, a dok or a view (`/yaks`: in a split beside Pi,
+over the conversation, or full-screen, as you choose), and makes the yaks link forms clickable. The extension itself only reads the farm, through `yaks ... --json` and
 the farm's own files; the TUI it opens can write, as it always can.
 
-It needs yaks 0.0.51 or later for `/yaks-view` and 0.0.52 or later for the session
-digest; the rest works with any yaks that has JSON contract 6.
+It needs yaks 0.0.52 or later for opening on a yak or a view and for the session digest, and
+0.0.51 for the overlay; the footer works with any yaks that has JSON contract 6.
 
 ## Install
 
@@ -46,52 +46,60 @@ newer than this yaks): it clears on the next successful read.
 
 The line is read at session start, when the agent finishes a run, after the
 agent runs a `yaks` command in the bash tool, when you come back from
-`/yaks-tui`, and every 60 seconds, so other actors' work shows up. Set
+`/yaks`, and every 60 seconds, so other actors' work shows up. Set
 `YAKS_PI_POLL_MS` to change the interval (`0` turns the timer off).
 
-## `/yaks-tui`
+## `/yaks`: open the TUI on something, somewhere
 
-Opens `yaks tui` full-screen: Pi steps aside, gives it the whole terminal, and
-comes back when you quit it (`q`). The footer is re-read on the way back.
-Pi keeps running while it is away: an agent run carries on underneath, and when
-you are back Pi says if one finished meanwhile.
-`/yaks-tui <id>` opens on that yak alone (`yaks tui --yak <id>`, the [single-yak
-view](tui.md#opening-on-one-thing): `Esc` back to Pi, `e` for the whole TUI); a yaks older than
-0.0.52 says so and opens the full TUI.
+```text
+/yaks                         the whole TUI
+/yaks yaks-3217               one yak, alone (the TUI's single-yak view)
+/yaks inbox                   a list: inbox, shaving, hairy, due, sheds, all, doks, pinned, or a view you saved
+/yaks /doks/design/x.md       a dok;  /yaks yaks-3217#<note>  a note;  /yaks commit:<sha>  a commit
+/yaks yaks-3217 --in overlay  and where, for this once
+```
 
-## `/yaks-view`
+What opens is the **native TUI**, so everything it does is there: follow links, answer an ask, edit,
+the editors, the mouse. The extension only decides where it appears. A yak is `yaks tui --open
+<link>` ([the single-yak view](tui.md#opening-on-one-thing): `Esc` leaves, `e` brings the list
+back), a view is `yaks tui --view <name>`; both need yaks 0.0.52, and an older one says so and
+opens the whole TUI.
 
-Opens the yaks TUI **inside a Pi overlay** (`ctrl+shift+e`; `YAKS_PI_KEY_VIEW` changes the key,
-`none` turns it off). Pi stays on screen around it and nothing is handed over, so an agent run
-carries on underneath and the footer stays live. Your keys go to the yaks TUI: `q` quits it, which
-closes the view, and `ctrl+]` closes the view without asking yaks. A link the TUI opens is opened
-by Pi, on the machine you are at. The view follows the terminal's size.
+**Completion.** Type `/yaks ` and the menu lists the yaks and doks this conversation mentions,
+newest first, with their titles; then the views; then, as you type, any yak by id prefix or by a
+word of its title (`/yaks foot`). That is the quick lookup, and it replaces the old link picker,
+which drew yaks itself: the TUI draws them now. (The session-start digest names yaks of its own;
+they are not counted as mentions.)
 
-It needs yaks 0.0.51 or later, which has `tui --embed` ([Embedding the TUI](tui.md#embedding-the-tui)); with an older
-one, `/yaks-view` says so and opens the full-screen TUI as `/yaks-tui` does. Not yet: the mouse,
-and a yak to open on (`yaks tui --open <id>` exists from 0.0.52; `/yaks-view` does not pass it yet).
+**Where.** The first of your list that applies, in this order unless you say otherwise:
 
-## The yaks a conversation mentions: `/yaks-links`
-
-`/yaks-links`, or `ctrl+shift+y`, opens an overlay listing the yaks and farm
-documents (`/doks/...`, `/sources/...`) the conversation mentions, newest first,
-with how often (`×3`), each yak's state and priority, and `⚠ awaiting you` when
-it needs a human. It reads the user's and the assistant's text and custom
-messages, and counts only yaks that exist in the farm.
-
-| Key | In the list | In a yak or document |
+| Placement | Where it opens | Applies when |
 |---|---|---|
-| `↑` `↓` `j` `k` | move | scroll (`space` and `pageDown` page; `g` `G` the ends) |
-| `enter` or `l` | read it, rendered as Markdown with its notes | |
-| `tab` or `l` | | list what its text mentions (its parent, dependencies, other yaks and doks), then `enter` to read one |
-| `t` | open the yak in the yaks TUI (full-screen; Pi comes back when you quit) | the same |
-| `o` | open the file in the default app | the same |
-| `esc` or `h` | one level back; closes at the top | back |
-| `q` | close | close |
+| `pane` | a split beside Pi, 40% wide: the conversation reflows and the TUI has a whole pane (mouse and editors included) | Pi runs in tmux (`$TMUX`) or Rex (`$REX_BLOCK`), or `YAKS_PI_PANE_CMD` is set |
+| `overlay` | inside Pi, over the conversation: a panel on the right (`side`, 42% wide) or most of the screen (`center`) | Pi has its interactive TUI and yaks has `tui --embed` (0.0.51) |
+| `fullscreen` | Pi steps aside and the TUI takes the terminal; Pi comes back when you quit it | Pi has its interactive TUI |
 
-`YAKS_PI_KEY_LINKS` sets another key (`none` for no key; the command always
-works). Plain `ctrl+<letter>` keys are all taken by Pi, which is why the default
-is a shifted one; it needs a terminal that reports modified keys.
+- `YAKS_PI_PLACEMENT=overlay,fullscreen` is your order: the placements to try, first that applies
+  wins, and one you leave out is never used (`none` opens nothing). The default is `pane,overlay,fullscreen`.
+- `--in pane|overlay|fullscreen` picks one for a single open; it says so when that one does not apply.
+- **Panes.** In tmux a second open reuses the pane (the command is respawned in it) while it lives, and splits
+  again once you have closed it. `YAKS_PI_PANE_PERCENT` sets the share (default 40). For another
+  multiplexer set `YAKS_PI_PANE_CMD` to its split command with `{cmd}` where `yaks tui ...` goes:
+  `YAKS_PI_PANE_CMD='zellij run --direction right -- {cmd}'`, `'wezterm cli split-pane --right -- {cmd}'`.
+  In Rex the command is `rex split --split=right --ratio 40 -b $REX_BLOCK -- yaks tui ...`.
+- **Overlay.** `YAKS_PI_OVERLAY=center` for the near-full-screen shape. An overlay covers the
+  conversation where it is drawn (Pi cannot reflow around it), so the side panel hides the right of
+  each long line; a pane does not. Your keys go to the TUI: `q` quits it, which closes the view, and `ctrl+]` closes it without
+  asking yaks. A link the TUI opens is opened by Pi, on the machine you are at. The agent keeps
+  running underneath, and the footer stays live.
+- **Full-screen.** Pi keeps running while it is away: an agent run carries on underneath, and when you
+  are back Pi says if one finished meanwhile.
+
+`/yaks-tui` and `/yaks-view` (and `ctrl+shift+e`, `YAKS_PI_KEY_VIEW`, `none` for no key) are the same
+command with the placement named: full-screen and overlay.
+
+The footer's segments are the views: `/yaks inbox` is what `1 awaiting you` and `7 for agents` count,
+`/yaks shaving`, `/yaks overdue`.
 
 ## Clickable links
 

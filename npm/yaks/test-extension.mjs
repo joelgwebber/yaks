@@ -107,6 +107,11 @@ const json = (v) => ({ code: 0, stdout: JSON.stringify(v) });
   const once = lf("see yaks-3217 and [b](yaks-b836)");
   assert.equal(lf(once), once, "rewriting is idempotent");
   assert.equal(links.fileUrl("/a b/c#d.md"), "file:///a%20b/c%23d.md");
+  // Pi's word on hyperlinks: only a "no" stops the rewriting
+  assert.equal(links.shouldLinkify(undefined), true, "not read yet");
+  assert.equal(links.shouldLinkify({}), true, "not said");
+  assert.equal(links.shouldLinkify({ hyperlinks: true }), true);
+  assert.equal(links.shouldLinkify({ hyperlinks: false }), false, "Pi will not draw them: ids stay plain");
 }
 
 // ---- the digest: pure parts -------------------------------------------------------
@@ -318,11 +323,11 @@ for (const answers of [
   assert.match(rpc.notes.at(-1)[0], /interactive TUI/);
 }
 
-// links: the picker's command and key are registered; the transformer links what the farm has
+// links: the transformer links what the farm has (the picker is gone: `/yaks` completes instead)
 {
   const x = load(farm);
-  assert.ok(x.commands["yaks-links"], "the command is registered");
-  assert.ok(x.shortcuts["ctrl+shift+y"], "the default key is registered");
+  assert.equal(x.commands["yaks-links"], undefined, "the old picker is retired");
+  assert.equal(x.shortcuts["ctrl+shift+y"], undefined);
   assert.equal(x.transformers.length, 1);
   const [transform] = x.transformers;
   assert.equal(transform("see yaks-3217"), "see yaks-3217", "before the farm is read, text is left alone");
@@ -333,20 +338,6 @@ for (const answers of [
   assert.equal(transform("no ids here"), "no ids here");
   await x.emit("session_shutdown", { reason: "quit" }, ctx);
   assert.equal(transform("see yaks-3217"), "see yaks-3217", "after shutdown, the index is gone and text is left alone");
-
-  // the picker says why it cannot open: no TUI, or no farm
-  const rpc = ctxFor({ mode: "rpc" });
-  const y = load(farm);
-  await y.emit("session_start", { reason: "startup" }, rpc);
-  await settle();
-  await y.commands["yaks-links"].handler("", rpc);
-  assert.match(rpc.notes.at(-1)[0], /interactive TUI/);
-  const none = load({ ...farm, path: { code: 1, stdout: "" } });
-  const c2 = ctxFor();
-  await none.emit("session_start", { reason: "startup" }, c2);
-  await settle();
-  await none.commands["yaks-links"].handler("", c2);
-  assert.match(c2.notes.at(-1)[0], /no yaks farm/);
 }
 
 
@@ -505,6 +496,291 @@ await withPath(async () => {
   }
 });
 
+// ---- opening the TUI on something, somewhere: /yaks ----------------------------------------------
+const open = await import("./extensions/open.ts");
+{
+  const views = [
+    { name: "🦬 Hairy", key: "status:hairy" },
+    { name: "📥 Inbox", key: "inbox" },
+    { name: "⏰ Due", key: "due" },
+    { name: "My own", key: "mine" },
+  ];
+  // the placement order
+  assert.deepEqual(open.parseOrder(undefined), ["pane", "overlay", "fullscreen"]);
+  assert.deepEqual(open.parseOrder(""), ["pane", "overlay", "fullscreen"]);
+  assert.deepEqual(open.parseOrder("overlay, fullscreen"), ["overlay", "fullscreen"]);
+  assert.deepEqual(open.parseOrder("Fullscreen,pane,pane,bogus"), ["fullscreen", "pane"], "in the order given, once each, unknown words dropped");
+  assert.deepEqual(open.parseOrder("bogus"), ["pane", "overlay", "fullscreen"], "nothing recognised is the default");
+  assert.deepEqual(open.parseOrder("none"), [], "none opens nothing");
+
+  // a request line
+  assert.deepEqual(open.parseRequest(""), {});
+  assert.deepEqual(open.parseRequest("yaks-3217"), { target: "yaks-3217" });
+  assert.deepEqual(open.parseRequest("  inbox --in pane "), { target: "inbox", in: "pane" });
+  assert.deepEqual(open.parseRequest("--in=overlay yaks-3217"), { target: "yaks-3217", in: "overlay" });
+  assert.match(open.parseRequest("x --in sideways").error, /--in takes pane, overlay, fullscreen \(not "sideways"\)/);
+  assert.match(open.parseRequest("x --in").error, /--in takes/);
+  assert.match(open.parseRequest("--bogus").error, /unknown option --bogus/);
+  assert.match(open.parseRequest("a b").error, /one target at a time/);
+
+  // a view, or a link
+  assert.deepEqual(open.classify(undefined, views), { kind: "tui" });
+  assert.deepEqual(open.classify("inbox", views), { kind: "view", name: "inbox" });
+  assert.deepEqual(open.classify("Inbox", views), { kind: "view", name: "inbox" }, "any case");
+  assert.deepEqual(open.classify("hairy", views), { kind: "view", name: "status:hairy" }, "by name, resolved to the key");
+  assert.deepEqual(open.classify("status:hairy", views), { kind: "view", name: "status:hairy" }, "or by key");
+  assert.deepEqual(open.classify("overdue", views), { kind: "view", name: "due" }, "overdue is the Due view");
+  assert.deepEqual(open.classify("my own".replace(" ", ""), views), { kind: "open", link: "myown" }, "a name with a space is not one word");
+  assert.deepEqual(open.classify("yaks-3217", views), { kind: "open", link: "yaks-3217" });
+  assert.deepEqual(open.classify("/doks/x.md#risks", views), { kind: "open", link: "/doks/x.md#risks" });
+  assert.deepEqual(open.tuiArgv({ kind: "view", name: "inbox" }), ["tui", "--view", "inbox"]);
+  assert.deepEqual(open.tuiArgv({ kind: "open", link: "yaks-3217#2026-12-28t211902z" }), ["tui", "--open", "yaks-3217#2026-12-28t211902z"]);
+  assert.deepEqual(open.tuiArgv({ kind: "tui" }), ["tui"]);
+  assert.deepEqual(open.parseViews(JSON.stringify([{ name: "x", key: "k", more: 1 }, { nope: 1 }])), [{ name: "x", key: "k" }]);
+  assert.deepEqual(open.parseViews("not json"), []);
+
+  // a pane: the person's command, else tmux, else Rex
+  const argv = ["tui", "--open", "yaks-3217#a b"];
+  assert.equal(open.paneCommand({}, "/w", argv), undefined, "nowhere to split");
+  const tmux = open.paneCommand({ TMUX: "/tmp/t,1,0", REX_BLOCK: "b1" }, "/w", argv);
+  assert.equal(tmux.program, "tmux", "tmux wins inside Rex: it is the innermost");
+  assert.deepEqual(tmux.args, ["split-window", "-h", "-l", "40%", "-c", "/w", "-P", "-F", "#{pane_id}", "yaks tui --open 'yaks-3217#a b'"]);
+  assert.deepEqual(open.paneCommand({ REX_BLOCK: "b1", YAKS_PI_PANE_PERCENT: "30" }, "/w", argv).args, ["split", "--split=right", "--ratio", "30", "-b", "b1", "--", "yaks", ...argv]);
+  assert.equal(open.paneCommand({ REX_BLOCK: "b1", YAKS_PI_PANE_PERCENT: "999" }, "/w", argv).args[3], "80", "the share is kept sensible");
+  const own = open.paneCommand({ TMUX: "x", YAKS_PI_PANE_CMD: "zellij run -d right -- {cmd}" }, "/w", ["tui"]);
+  assert.deepEqual(own, { program: "sh", args: ["-c", "zellij run -d right -- yaks tui"] }, "the person's template wins");
+  assert.deepEqual(open.paneCommand({ YAKS_PI_PANE_CMD: "wezterm cli split-pane --right --" }, "/w", ["tui"]).args, ["-c", "wezterm cli split-pane --right -- yaks tui"], "no {cmd}: appended");
+  assert.equal(open.shellQuote("it's"), "'it'\\''s'");
+
+  // where: the first of the order that applies; a named one or nothing
+  const can = (pane, overlay, fullscreen) => ({ pane, overlay, fullscreen });
+  assert.equal(open.choose(["pane", "overlay", "fullscreen"], can(true, true, true)), "pane");
+  assert.equal(open.choose(["pane", "overlay", "fullscreen"], can(false, true, true)), "overlay");
+  assert.equal(open.choose(["pane", "overlay", "fullscreen"], can(false, false, true)), "fullscreen");
+  assert.equal(open.choose(["overlay"], can(true, false, true)), undefined, "a person who left fullscreen out does not get it");
+  assert.equal(open.choose(["pane"], can(true, true, true), "overlay"), "overlay", "named, it need not be in the order");
+  assert.equal(open.choose(["pane"], can(false, true, true), "pane"), undefined, "but it must apply");
+
+  // completion: mentions (newest first), then views, then the rest by id or title words
+  const known = {
+    mentioned: [{ kind: "yak", key: "yaks-3217" }, { kind: "doc", key: "doks/design/x.md" }, { kind: "yak", key: "yaks-b836" }],
+    titles: new Map([
+      ["yaks-3217", { title: "Session identity", status: "shorn" }],
+      ["yaks-b836", { title: "The footer", status: "shorn" }],
+      ["yaks-c701", { title: "yaks tui --open: the single-yak view", status: "shorn" }],
+      ["yaks-ffff", { title: "Something else", status: "hairy" }],
+      ["yaks-aaaa", { title: "Inbox wake via yaks wait", status: "hairy" }],
+    ]),
+    views,
+  };
+  const labels = (items) => items?.map((i) => i.label);
+  assert.deepEqual(labels(open.complete("", known)), ["yaks-3217", "/doks/design/x.md", "yaks-b836", "hairy", "inbox", "due", "my own"], "mentions first, in order, then views");
+  assert.equal(open.complete("", known)[0].description, "Session identity (shorn) · mentioned");
+  assert.deepEqual(labels(open.complete("in", known)), ["inbox"], "two letters: ids and views, not every title with a word starting `in`");
+  assert.deepEqual(labels(open.complete("wak", known)), ["yaks-aaaa"], "three or more: a title word, by prefix");
+  assert.deepEqual(labels(open.complete("yaks-c", known)), ["yaks-c701"], "an id prefix finds a yak nobody mentioned");
+  assert.deepEqual(labels(open.complete("single", known)), ["yaks-c701"], "a title word finds it too (one word: a second would be a second target)");
+  assert.equal(open.complete("zzz", known), null, "nothing: no menu");
+  assert.deepEqual(labels(open.complete("--", known)), ["--in"]);
+  assert.deepEqual(labels(open.complete("yaks-3217 --in ", known)), ["pane", "overlay", "fullscreen"]);
+  assert.equal(open.complete("yaks-3217 --in pa", known)[0].value, "yaks-3217 --in pane", "the words before stay as typed");
+  assert.equal(open.complete("inb", known)[0].value, "inbox");
+}
+
+// A fake tmux and rex on PATH log what they are asked, so the real exec path runs.
+const binDir = mkdtempSync(join(tmpdir(), "fake-mux-"));
+const muxLog = join(binDir, "calls.log");
+writeFileSync(
+  join(binDir, "tmux"),
+  `#!/bin/sh
+echo "tmux $*" >> "${muxLog}"
+case "$1" in
+  split-window) echo "%7";;
+  display-message) [ "$FAKE_TMUX_GONE" = 1 ] && exit 1; echo "%7";;
+esac
+exit 0
+`,
+);
+writeFileSync(join(binDir, "rex"), `#!/bin/sh\necho "rex $*" >> "${muxLog}"\nexit "\${FAKE_REX_EXIT:-0}"\n`);
+chmodSync(join(binDir, "tmux"), 0o755);
+chmodSync(join(binDir, "rex"), 0o755);
+const muxCalls = () => {
+  try {
+    return readFileSync(muxLog, "utf8").split("\n").filter(Boolean);
+  } catch {
+    return [];
+  }
+};
+const clearMux = () => writeFileSync(muxLog, "");
+
+const openFarm = {
+  ...farm7,
+  "tui --help": { code: 0, stdout: "--headless --embed --open --view --size" },
+  "view list --json": json([
+    { name: "📥 Inbox", key: "inbox" },
+    { name: "🪒 Shaving", key: "status:shaving" },
+    { name: "⏰ Due", key: "due" },
+  ]),
+  "list --all --json": json([
+    { id: "yaks-3217", title: "Session identity", status: "shorn" },
+    { id: "yaks-b836", title: "The footer", status: "shorn" },
+  ]),
+};
+const muxCtx = (over = {}) =>
+  ctxFor({
+    cwd: binDir,
+    sessionManager: {
+      getSessionId: () => "s-1",
+      getBranch: () => [
+        { type: "message", message: { role: "user", content: "what about yaks-b836?" } },
+        { type: "message", message: { role: "assistant", content: "and then yaks-3217, which came after" } },
+      ],
+    },
+    ...over,
+  });
+async function withMux(env, fn) {
+  const saved = { PATH: process.env.PATH, TMUX: process.env.TMUX, REX_BLOCK: process.env.REX_BLOCK, CMD: process.env.YAKS_PI_PANE_CMD, GONE: process.env.FAKE_TMUX_GONE, REXX: process.env.FAKE_REX_EXIT };
+  delete process.env.TMUX;
+  delete process.env.REX_BLOCK;
+  delete process.env.YAKS_PI_PANE_CMD;
+  delete process.env.FAKE_TMUX_GONE;
+  delete process.env.FAKE_REX_EXIT;
+  process.env.PATH = `${binDir}:${saved.PATH}`;
+  Object.assign(process.env, env);
+  clearMux();
+  try {
+    await fn();
+  } finally {
+    for (const [k, v] of [["PATH", saved.PATH], ["TMUX", saved.TMUX], ["REX_BLOCK", saved.REX_BLOCK], ["YAKS_PI_PANE_CMD", saved.CMD], ["FAKE_TMUX_GONE", saved.GONE], ["FAKE_REX_EXIT", saved.REXX]]) {
+      if (v === undefined) delete process.env[k];
+      else process.env[k] = v;
+    }
+  }
+}
+async function started(over) {
+  const x = load(openFarm);
+  const ctx = muxCtx(over);
+  await x.emit("session_start", { reason: "startup" }, ctx);
+  await settle(120);
+  return { x, ctx };
+}
+
+// tmux: a split beside Pi; the next open reuses that pane (respawned) while it lives, and splits again once it is gone
+await withMux({ TMUX: "/tmp/tmux-1/default,1,0" }, async () => {
+  const { x, ctx } = await started();
+  await x.commands.yaks.handler("yaks-3217", ctx);
+  assert.deepEqual(muxCalls(), [`tmux split-window -h -l 40% -c ${binDir} -P -F #{pane_id} yaks tui --open yaks-3217`], "the default order picks a pane when there is one");
+  await x.commands.yaks.handler("inbox", ctx);
+  assert.deepEqual(muxCalls().slice(1), ["tmux display-message -p -t %7 #{pane_id}", "tmux respawn-pane -k -t %7 yaks tui --view inbox", "tmux select-pane -t %7"], "a view: --view, in the same pane");
+  process.env.FAKE_TMUX_GONE = "1";
+  await x.commands.yaks.handler("overdue --in pane", ctx);
+  assert.match(muxCalls().at(-1), /^tmux split-window .* yaks tui --view due$/, "the pane was closed: split again (and overdue is the Due view)");
+  assert.deepEqual(ctx.notes.filter(([, l]) => l === "warning" || l === "error"), []);
+});
+
+// Rex: a split of the block Pi is in
+await withMux({ REX_BLOCK: "blk-9" }, async () => {
+  const { x, ctx } = await started();
+  await x.commands.yaks.handler("shaving", ctx);
+  await x.commands.yaks.handler("'/doks/x.md#risks'".replace(/'/g, ""), ctx);
+  assert.deepEqual(muxCalls(), ["rex split --split=right --ratio 40 -b blk-9 -- yaks tui --view status:shaving", "rex split --split=right --ratio 40 -b blk-9 -- yaks tui --open /doks/x.md#risks"]);
+  process.env.FAKE_REX_EXIT = "2";
+  await x.commands.yaks.handler("--in pane", ctx);
+  assert.match(ctx.notes.at(-1)[0], /rex could not open the pane/);
+  assert.equal(ctx.notes.at(-1)[1], "error");
+});
+
+// the person's own command
+await withMux({ YAKS_PI_PANE_CMD: `echo {cmd} >> "${muxLog}"` }, async () => {
+  const { x, ctx } = await started();
+  await x.commands.yaks.handler("yaks-3217", ctx);
+  await settle(200);
+  assert.deepEqual(muxCalls(), ["yaks tui --open yaks-3217"], "a zellij or wezterm command runs the same line");
+});
+
+// nowhere to split: named, it says so; unnamed, the order moves on (here: no UI to move on to either)
+await withMux({}, async () => {
+  const { x, ctx } = await started();
+  await x.commands.yaks.handler("yaks-3217 --in pane", ctx);
+  assert.match(ctx.notes.at(-1)[0], /Cannot open pane here \(no tmux, Rex or YAKS_PI_PANE_CMD\)/);
+  assert.deepEqual(muxCalls(), []);
+  await x.commands.yaks.handler("--in sideways", ctx);
+  assert.match(ctx.notes.at(-1)[0], /--in takes pane, overlay, fullscreen/);
+  await x.commands.yaks.handler("a b", ctx);
+  assert.match(ctx.notes.at(-1)[0], /one target at a time/);
+});
+
+// an older yaks has no --open: it says so and opens the whole TUI in the pane
+await withMux({ TMUX: "/tmp/tmux-1/default,1,0" }, async () => {
+  const x = load({ ...openFarm, "tui --help": { code: 0, stdout: "--headless --embed" } });
+  const ctx = muxCtx();
+  await x.emit("session_start", { reason: "startup" }, ctx);
+  await settle(120);
+  await x.commands.yaks.handler("yaks-3217", ctx);
+  assert.match(ctx.notes.at(-1)[0], /no `tui --open` \/ `--view` yet/);
+  assert.match(muxCalls()[0], /yaks tui$/);
+});
+
+// completion, through the registered command: what the conversation mentions, newest first
+await withMux({}, async () => {
+  const { x, ctx } = await started();
+  const complete = x.commands.yaks.getArgumentCompletions;
+  assert.equal(typeof complete, "function");
+  const first = await complete("");
+  assert.deepEqual(first.slice(0, 2).map((i) => i.label), ["yaks-3217", "yaks-b836"], "the newest mention first");
+  assert.ok(first.some((i) => i.label === "inbox"), "views follow");
+  await settle(120); // the titles arrive in the background
+  const again = await complete("");
+  assert.equal(again[0].description, "Session identity (shorn) · mentioned");
+  assert.deepEqual((await complete("foot")).map((i) => i.label), ["yaks-b836"], "a title word finds a yak");
+  // off: no farm, no menu
+  const off = load({ ...openFarm, path: { code: 1, stdout: "" } });
+  await off.emit("session_start", { reason: "startup" }, muxCtx());
+  await settle(60);
+  assert.equal(await off.commands.yaks.getArgumentCompletions(""), null);
+});
+
+// the session-start digest names yaks of its own: it does not count as a mention
+await withMux({}, async () => {
+  const x = load(openFarm);
+  const ctx = muxCtx({
+    sessionManager: {
+      getSessionId: () => "s-2",
+      getBranch: () => [
+        { type: "message", message: { role: "user", content: "about yaks-b836" } },
+        { type: "custom_message", customType: "yaks-context", content: "next: yaks-3217 is ready" },
+      ],
+    },
+  });
+  await x.emit("session_start", { reason: "startup" }, ctx);
+  await settle(120);
+  const items = await x.commands.yaks.getArgumentCompletions("yaks");
+  assert.deepEqual(items.filter((i) => /mentioned/.test(i.description)).map((i) => i.label), ["yaks-b836"], "the digest's yaks are not the conversation's");
+  assert.equal(items[0].description, "The footer (shorn) · mentioned", "and the titles were ready before the first menu");
+});
+
+// the order is the person's: read from YAKS_PI_PLACEMENT when the extension loads
+await withMux({ TMUX: "/tmp/tmux-1/default,1,0" }, async () => {
+  process.env.YAKS_PI_PLACEMENT = "none";
+  const { default: none } = await import("./extensions/yaks.ts?placement-none");
+  process.env.YAKS_PI_PLACEMENT = "fullscreen";
+  const { default: full } = await import("./extensions/yaks.ts?placement-fullscreen");
+  delete process.env.YAKS_PI_PLACEMENT;
+  for (const [ext, label] of [[none, "none"], [full, "fullscreen"]]) {
+    const x = load(openFarm, { ext });
+    const ctx = muxCtx();
+    await x.emit("session_start", { reason: "startup" }, ctx);
+    await settle(120);
+    clearMux();
+    let handoffs = 0;
+    ctx.ui.custom = async () => (handoffs++, { status: 0 }); // the full-screen handoff, when it is chosen
+    await x.commands.yaks.handler("yaks-3217", ctx);
+    assert.deepEqual(muxCalls(), [], `${label}: tmux was not used although Pi is in it`);
+    assert.equal(handoffs, label === "fullscreen" ? 1 : 0, `${label}: the handoff`);
+    if (label === "none") assert.match(ctx.notes.at(-1)[0], /YAKS_PI_PLACEMENT is none/);
+  }
+});
+
 // ---- the handoff is async: Pi's event loop (so an agent run) keeps going under the child ----
 // A fake `yaks` on PATH stands in for the TUI: it holds "the terminal" for 0.4 s, then exits with $FAKE_YAKS_EXIT.
 const fakeDir = mkdtempSync(join(tmpdir(), "fake-yaks-"));
@@ -552,7 +828,7 @@ async function handoffVia(command, { exit = "0", args = "", settleDuring = false
   const during = r.events.slice(stop, start).filter((e) => e === "tick").length;
   assert.ok(during >= 8, `the event loop kept running while the child had the terminal (${during} ticks; spawnSync gives 0)`);
   assert.equal(r.events[start + 1], "render", "Pi repaints after starting again");
-  assert.ok(r.ctx.notes.some(([m]) => /no `tui --yak <id>`/.test(m)), "an id this yaks cannot open on is said, then the full TUI opens");
+  assert.ok(r.ctx.notes.some(([m]) => /no `tui --open` \/ `--view` yet/.test(m)), "an id this yaks cannot open on is said, then the full TUI opens");
   assert.ok(!r.ctx.notes.some(([, l]) => l === "warning" || l === "error"), "a clean exit is quiet");
 }
 {
@@ -731,4 +1007,4 @@ function view(over = {}, env = {}) {
   assert.ok(r.events.includes("stop") && r.events.includes("start"), "and the handoff ran");
 }
 
-console.log("ok: pi extension status, guard, refresh triggers, shutdown, /yaks-tui guards, session-start digest, async handoff, embedded view");
+console.log("ok: pi extension status, guard, refresh triggers, shutdown, /yaks-tui guards, session-start digest, /yaks open (placement, panes, completion), async handoff, embedded view");

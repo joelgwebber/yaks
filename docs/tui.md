@@ -1485,7 +1485,7 @@ toque's README lists them), and on stdout one JSON object per line, in toque's e
 - Writes made from an embedded TUI commit as `--headless` ones do, one after another, not on the
   background worker the full-screen TUI uses.
 
-The [Pi extension](pi.md) paints it in an overlay (`/yaks-view`). It is not a standard: it is the
+The [Pi extension](pi.md) paints it in an overlay (`/yaks --in overlay`). It is not a standard: it is the
 narrowest thing a host needs from a ratatui app, with the structure other hosts' protocols share
 (a handshake, a frame per action, out-of-band events).
 

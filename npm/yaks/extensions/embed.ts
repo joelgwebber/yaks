@@ -90,13 +90,25 @@ export interface EmbedOpts {
   onDone(reason: string): void;
   /** The child asks the host to open a link or file. */
   onOpen?(target: string): void;
+  /** `side`: a panel on the right; `center` (the default): most of the screen. */
+  layout?: "center" | "side";
   /** The key that closes the overlay without the app's say (a Pi key id), default `ctrl+]`. */
   closeKey?: string;
   spawnFn?: typeof spawn;
 }
 
-/** The terminal size to give the child for a given Pi terminal: the overlay is most of the screen. */
-export function sizeFor(terminalColumns: number, terminalRows: number): { cols: number; rows: number } {
+/**
+ * The terminal size to give the child for a given Pi terminal: most of the screen (`center`), or the
+ * panel on the right (`side`, 42% of the width and the full height, matching the overlay's options).
+ */
+export function sizeFor(terminalColumns: number, terminalRows: number, layout: "center" | "side" = "center"): { cols: number; rows: number } {
+  if (layout === "side") {
+    return {
+      cols: Math.max(20, Math.floor(terminalColumns * 0.42)),
+      // less the title line and the footer line this view adds
+      rows: Math.max(6, terminalRows - 2),
+    };
+  }
   return {
     cols: Math.max(20, Math.floor(terminalColumns * 0.94)),
     // less the title line and the footer line this view adds
@@ -120,7 +132,7 @@ export class EmbedView {
 
   constructor(opts: EmbedOpts) {
     this.opts = opts;
-    const size = sizeFor(opts.tui.terminal.columns, opts.tui.terminal.rows);
+    const size = sizeFor(opts.tui.terminal.columns, opts.tui.terminal.rows, opts.layout);
     this.cols = size.cols;
     this.rows = size.rows;
     const run = opts.spawnFn ?? spawn;
@@ -227,7 +239,7 @@ export class EmbedView {
   render(width: number): string[] {
     const { theme, host } = this.opts;
     // The overlay's width is Pi's to say: follow it, so the app lays out for what is drawn.
-    const rows = sizeFor(this.opts.tui.terminal.columns, this.opts.tui.terminal.rows).rows;
+    const rows = sizeFor(this.opts.tui.terminal.columns, this.opts.tui.terminal.rows, this.opts.layout).rows;
     if ((width !== this.cols || rows !== this.rows) && width >= 20) {
       this.cols = width;
       this.rows = rows;

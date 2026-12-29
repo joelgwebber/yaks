@@ -30,13 +30,13 @@ pi install npm:@j15r/yaks
 - the farm's counts (shaving, awaiting you, waiting for an agent, overdue) in Pi's footer;
 - `yaks context`, a digest of the farm (who the agent is, what it holds, what waits, what is ready),
   with the first prompt of each session, folded to one line in the transcript (0.0.52 or later);
-- `/yaks-tui` opens the yaks TUI full-screen, and `/yaks-view` (`ctrl+shift+e`) shows it in an
-  overlay with Pi still on screen and an agent run still going underneath;
-- `/yaks-links` (`ctrl+shift+y`) lists the yaks and documents a conversation mentions;
+- `/yaks [yak | dok | view]` opens the yaks TUI on what you name: in a tmux or Rex split beside Pi, in
+  an overlay with Pi still on screen, or full-screen (your order, `YAKS_PI_PLACEMENT`), and `/yaks `
+  completes from the yaks and documents the conversation mentions;
 - yak links in the transcript become clickable.
 
-The extension runs the `yaks` on your `PATH`, so install the command as well (0.0.51 or later for
-`/yaks-view`, 0.0.52 for the digest). It says nothing in a project without a farm. Details: [yaks in
+The extension runs the `yaks` on your `PATH`, so install the command as well (0.0.52 or later for
+opening on a yak or a view and for the digest). It says nothing in a project without a farm. Details: [yaks in
 Pi](https://github.com/joelgwebber/yaks/blob/main/docs/pi.md).
 
 ## More

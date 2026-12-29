@@ -9,6 +9,16 @@
 //    become `file:` URLs on the farm's files. Pi renders only http(s), mailto, file: and
 //    existing relative paths as clickable links, so that is the one form it can open.
 
+/**
+ * Whether to rewrite ids into links at all: not when Pi has said it will not draw hyperlinks (a
+ * terminal without OSC 8, tmux that does not forward it). Pi then prints each link as its text and,
+ * after it, its target in parentheses, so every `yaks-3217` would grow a `(file:///…/yaks-3217.md)`.
+ * Unknown (Pi's capabilities not read yet, or not readable) rewrites, as it always did.
+ */
+export function shouldLinkify(caps: { hyperlinks?: boolean } | undefined): boolean {
+  return caps?.hyperlinks !== false;
+}
+
 /** Every yak in the farm: id -> absolute file path (from `yaks path --all`), plus the farm root. */
 export interface YakIndex {
   farm: string;
