@@ -56,3 +56,18 @@ moved: hairy -> shaving
 *pi-yaks*
 
 **Released as v0.0.51** ([release dok](/doks/releases/v0.0.51.md)): the Pi extension (footer, `/yaks-tui`, `/yaks-view`, `/yaks-links`, clickable links), `yaks tui --embed`, and `pi:<id>` actors for agent sessions, with toque's embed stream landed first. The family stays open for what is still ahead: the `yaks context` digest ([yaks-c720](/yaks/yaks/c7/yaks-c720.md)), the inbox wake ([yaks-703c](/yaks/yaks/70/yaks-703c.md)), the picker and autocomplete ([yaks-588c](/yaks/yaks/58/yaks-588c.md)), a beside-Pi pane ([yaks-28d3](/yaks/yaks/28/yaks-28d3.md)), the embedded view's gaps ([yaks-eb76](/yaks/yaks/eb/yaks-eb76.md)), the gallery keyword ([yaks-3ef8](/yaks/yaks/3e/yaks-3ef8.md)), and the rest.
+
+#### 2026-12-29T23:23:10Z
+
+*pi-yaks*
+
+Where the epic stands after v0.0.52 (2026-12-29). 26 children: 15 shorn, 1 shaving (yaks-3ef8, only the gallery listing to confirm), 9 hairy, 1 dead.
+
+Shipped: footer, async full-screen handoff, session identity (`pi:<id>`), the embedded overlay, clickable links, `yaks context` and its once-per-session digest, `/yaks` (pane / overlay / full-screen in the person's order, completion from the conversation), the held-yaks widget, and the TUI side it needed (`--open`, `--view`, a narrow-pane layout, no lost first key). Joel has used the pane, single yaks, doks and completion and says they work.
+
+Hairy, with where each is:
+- yaks-703c wake on the inbox, answer an ask in place; yaks-20d4 an edit gate (measure first); yaks-007a a `yaks_note` tool (measure first): the three "agent behaviour" ideas, none started.
+- yaks-eb76 what the embedded overlay still lacks: the mouse, RPC-mode fallback, slow writes, an external editor, the cursor.
+- yaks-9ad8, yaks-af65 sub-agents: a yaks-worker for pi-subagents, and how Pi's map to Delta's. yaks-f318 the session id as the harness name in session notes.
+- Upstream asks: yaks-da75 a link-click hook, yaks-6ee5 a docking overlay. Both want writing up as Pi issues.
+Not verified anywhere: Rex (the `rex split` command is built and tested but never run on a live Rex), and a zellij or wezterm `YAKS_PI_PANE_CMD`.
