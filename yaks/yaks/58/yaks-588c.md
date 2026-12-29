@@ -56,3 +56,19 @@ Joel (2026-12-28): placement must be configurable, not only our fallback order (
 *pi-yaks · kind: move · from: hairy · to: shaving*
 
 moved: hairy -> shaving
+
+#### 2026-12-29T19:20:26Z
+
+*pi-yaks*
+
+Done in fa65c4c3 (pushed, installed, CI running). `/yaks [yak | dok | view] [--in pane|overlay|fullscreen]` replaces `/yaks-tui`, `/yaks-view` (both kept as the same command with the placement named) and the link picker (picker.ts deleted, Joel's call: "too awkward to reproduce its rendering in typescript").
+
+**Placement is the person's order**, as Joel asked: `YAKS_PI_PLACEMENT` (default pane, overlay, fullscreen; first that applies wins; one left out is never used; `none` opens nothing) and `--in` for one open. Panes: tmux (`split-window`, a second open `respawn-pane`s the same pane, and splits again once it is closed), Rex (`rex split --split=right --ratio 40 -b $REX_BLOCK -- yaks tui ...`), or `YAKS_PI_PANE_CMD` with `{cmd}` for anything else (zellij, wezterm). tmux wins inside Rex (innermost). `YAKS_PI_PANE_PERCENT`, `YAKS_PI_OVERLAY=center|side`.
+
+**Verified in real Pi 1.12.0 inside tmux** (isolated agent dir, this checkout's extension): `/yaks yaks-c701` split a pane 80 of 200 columns beside a reflowed Pi (the point of a pane: nothing covered); `/yaks inbox` respawned the same pane, showing the Inbox with the narrow-pane tabs and rows from yaks-c686; closing it with `q` and opening again split anew; the completion menu (mentions newest first with titles, then views); the side overlay at 42%; ids left plain where Pi will not draw links. Text captures only (I cannot view images).
+
+**Not verified: Rex.** `rex split` was never run (a split changes the live Rex, which Joel is using). The command is built and unit-tested, and read from `rex split --help`. One line to try by hand from a Pi in Rex: `/yaks yaks-c701 --in pane`. Also: only a shell `echo` tested `YAKS_PI_PANE_CMD`, not zellij or wezterm themselves; and reuse of a Rex pane is not implemented (each open splits again; the block id `rex split` prints is not parsed).
+
+**Two flaws that real use found**, both fixed and tested: the session-start digest names yaks of its own and Pi stores it after the first prompt, so it outranked the yaks you had typed in the completion menu (it no longer counts as a mention); and titles loaded on first use, so the first menu had none (they load at startup, in the background: 0.3 s and 5 MB once).
+
+**One finding for later:** completion matches a title word by prefix from three letters, one word only (a second word would be a second target on the line). An id prefix and a view name match from one letter.
