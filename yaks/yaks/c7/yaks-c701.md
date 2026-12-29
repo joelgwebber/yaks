@@ -1,7 +1,7 @@
 ---
 id: yaks-c701
 title: 'yaks tui --yak <id>: open on one yak''s detail, expandable into the full TUI'
-status: shaving
+status: shorn
 type: feature
 priority: 2
 created: '2026-12-06T03:35:43Z'
@@ -92,3 +92,15 @@ Built and committed locally (not pushed: code lands on Joel's say). `yaks tui --
 ![tui-solo](yaks-c701/tui-solo.svg)
 
 ![tui-solo-expanded](yaks-c701/tui-solo-expanded.svg)
+
+#### 2026-12-29T18:46:52Z
+
+*pi-yaks · kind: move · from: shaving · to: shorn*
+
+moved: shaving -> shorn
+
+#### 2026-12-29T18:46:52Z
+
+*pi-yaks · kind: change*
+
+`yaks tui --open <link>` (also `--yak`) opens the TUI on one yak, note, dok, commit or code range with no list and no tab row: `Esc`/`q` leave, `e` brings the tabs and list back. Pi's `/yaks-tui <id>` uses it.
