@@ -47,3 +47,29 @@ I cannot reproduce "j/k dead over ssh" from this Mac, and need something from th
 2. On the remote: `yaks --version`, how it was installed (cargo, npm, a copy), the OS, and `git -C "$(yaks path)" remote -v`.
 3. What you see when it is "dead": nothing at all, a prompt at the bottom (`Username for`, `Enter passphrase`, `authenticity of host`), an overlay (a form, a search box), or characters like `]11;rgb:` typed into something? Do arrows, `Tab`, `?` or `q` work? Does it start dead, or after a few minutes?
 4. Does `YAKS_NO_AUTOSYNC=1 yaks tui` on the remote behave differently? (If yes, it is [yaks-b578](/yaks/yaks/b5/yaks-b578.md).)
+
+#### 2026-12-29T19:27:31Z
+
+*pi-ssh-keys*
+
+**Cause found, no reply needed to the questions above** (the earlier ones about the host, version and what the dead screen looks like).
+
+Driven through the real Rex app with `rex window new -- ssh -t HOST 'yaks tui'`, `rex send-key` and `rex capture`, on a scratch farm on each host:
+
+| host | yaks | `~/.config/yaks/config.yaml` | `j j k j` | bottom hint |
+|---|---|---|---|---|
+| hearth (Linux aarch64) | 0.0.51 | `vim_mode: false` | selection stays on row 1 | `↑/↓:move` |
+| hearth, `XDG_CONFIG_HOME` at a dir with `vim_mode: true` | 0.0.51 | `vim_mode: true` | lands on row 3, as it should | `j/k:move` |
+| j15r (Linux) | 0.0.47 | none | lands on row 3 | `j/k:move` |
+
+So on hearth the TUI runs in the **standard key family**, where `j`/`k`, `h`/`l`, `g`/`G`, `d`/`u` and the other vim keys are not bound (arrows, PgUp/PgDn and Home/End are). `vim_mode: false` is the legacy alias for `keys: standard` (`src/tui/keymap/overrides.rs`), and that file on hearth says `vim_mode: false`. The Mac's says `true`. Nothing to do with ssh, Rex or Terminal: it is a per-machine config file, which is why every ssh session looked broken. The hint bar already says `↑/↓:move` there, but nobody reads it.
+
+What is odd, and the decision for a human: the config file's own comment calls `vim_mode` "Vim-style line editing in all text inputs", and nothing in it says that `false` also turns off `j`/`k` in the list. The text I can see on hearth predates this repo's history (no commit has it), so I do not know what wrote `false` there, a first-run template or a hand edit.
+
+Options:
+
+1. No code: set `vim_mode: true` (or `keys: vim`) on hearth. Fastest; leaves the trap for the next machine.
+2. Keep the alias, but say so: a one-time line in the TUI when the family comes from `vim_mode: false` (`keys: standard` already says what it is), and a `?`/docs line saying the key family can be changed.
+3. Stop reading `vim_mode` as a key-family alias (only `keys: standard|vim` picks the family; `vim_mode` stays editor-only). Cleanest, but changes the behaviour of anyone whose `vim_mode: false` means "arrows".
+
+My lean is 2, then 3 if it is the only way the trap gets avoided. Not started. [yaks-b578](/yaks/yaks/b5/yaks-b578.md) stays a real, separate bug.
