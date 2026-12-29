@@ -27,3 +27,9 @@ Family of [yaks-7278](/yaks/yaks/72/yaks-7278.md) and [yaks-c754](/yaks/yaks/c7/
 *pi-yaks · kind: move · from: hairy · to: shaving*
 
 moved: hairy -> shaving
+
+#### 2026-12-29T23:23:09Z
+
+*pi-yaks*
+
+Verified on the first real tag, v0.0.52 (run 52632923615): the `github-release` job ran after `publish` and succeeded; `gh release view v0.0.52` shows it published, not a draft, marked Latest (v0.0.51 and the backfilled 0.0.48 to 0.0.50 behind it), no assets, and its body is the changelog section byte for byte (heading line included). The release commit carried the regenerated CHANGELOG.md, which is what the workflow's new guard checks before anything is published. No manual step was needed; nothing was re-tagged.
