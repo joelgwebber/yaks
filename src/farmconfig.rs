@@ -30,8 +30,6 @@ pub struct Config {
     pub prefix_declared: bool,
     pub default_type: String,
     pub default_priority: u8,
-    /// When true, embedded editors use vim keybindings; otherwise emacs.
-    pub vim_mode: bool,
     /// When true (the default), the TUI draws the images of a top-level
     /// body paragraph in place under it (yaks-0bf0, yaks-0370); false keeps it a `🖼 alt` link row.
     /// For a terminal whose image protocol misbehaves.
@@ -238,7 +236,6 @@ pub fn read_config(root: &Path) -> Config {
         prefix_declared: false,
         default_type: "task".to_string(),
         default_priority: 3,
-        vim_mode: true,
         inline_images: true,
         verify: std::collections::HashMap::new(),
         herds: std::collections::HashMap::new(),
@@ -356,7 +353,6 @@ pub fn read_config(root: &Path) -> Config {
                         c.default_priority = n;
                     }
                 }
-                "vim_mode" => c.vim_mode = matches!(val.as_str(), "true" | "True" | "yes" | "1"),
                 "inline_images" => {
                     c.inline_images = matches!(val.as_str(), "true" | "True" | "yes" | "1")
                 }
@@ -514,12 +510,11 @@ pub fn declare_herds(root: &Path, new_herds: &[String]) -> Result<Vec<String>> {
 
 /// The values [`init`] seeds a new farm's `config.yaml` with. The `Default`
 /// impl mirrors the built-in fallbacks in [`read_config`] (prefix "yak",
-/// type "task", priority 3, vim keybindings).
+/// type "task", priority 3).
 pub struct InitConfig {
     pub prefix: String,
     pub default_type: String,
     pub default_priority: u8,
-    pub vim_mode: bool,
 }
 
 impl Default for InitConfig {
@@ -528,7 +523,6 @@ impl Default for InitConfig {
             prefix: "yak".to_string(),
             default_type: "task".to_string(),
             default_priority: 3,
-            vim_mode: true,
         }
     }
 }
@@ -555,8 +549,8 @@ pub fn init(root: &Path, cfg: &InitConfig) -> Result<InitOutcome> {
     }
     fs::create_dir_all(root).with_context(|| format!("creating {}", root.display()))?;
     let config = format!(
-        "herd: {}\ndefault_type: {}\ndefault_priority: {}\nvim_mode: {}\n",
-        cfg.prefix, cfg.default_type, cfg.default_priority, cfg.vim_mode,
+        "herd: {}\ndefault_type: {}\ndefault_priority: {}\n",
+        cfg.prefix, cfg.default_type, cfg.default_priority,
     );
     let config_path = root.join("config.yaml");
     fs::write(&config_path, config)
@@ -597,7 +591,6 @@ mod init_tests {
             prefix: "acme".into(),
             default_type: "chore".into(),
             default_priority: 1,
-            vim_mode: false,
         };
         assert!(matches!(init(&root, &cfg).unwrap(), InitOutcome::Created));
 
@@ -615,7 +608,15 @@ mod init_tests {
         assert_eq!(read.prefix, "acme");
         assert_eq!(read.default_type, "chore");
         assert_eq!(read.default_priority, 1);
-        assert!(!read.vim_mode);
+
+        // The key family is the person's, not the farm's (yaks-1b7b): a new
+        // farm's config does not carry one, and an old farm's `vim_mode:` line
+        // reads as nothing at all.
+        let text = fs::read_to_string(root.join("config.yaml")).unwrap();
+        assert!(!text.contains("vim_mode"), "{text}");
+        fs::write(root.join("config.yaml"), format!("{text}vim_mode: false\n")).unwrap();
+        let old = read_config(&root);
+        assert_eq!((old.prefix.as_str(), old.default_priority), ("acme", 1));
 
         // A fresh farm opens through YAKS_DIR and is empty.
         assert_eq!(

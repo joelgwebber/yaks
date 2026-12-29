@@ -199,7 +199,7 @@ those). Example: `yaks bulk --tag auth --set-priority 1 --yes`.
 
 `yaks tui` opens a full-screen browser over the farm — views by state, a detail
 pane, inline create/edit, dependency and reparent pickers, search, and an
-embedded modal editor (the `vim` or `standard` key family, per your `config.yaml` or the farm's). It
+embedded modal editor (the `vim` or `standard` key family, per your own `config.yaml`). It
 auto-refreshes when the files change underneath it, so it stays in sync if you
 (or an agent) edit yaks from elsewhere. It takes the mouse too (wheel scroll,
 click to select / open / switch view). Mark rows with `m` for a bulk state
@@ -325,7 +325,6 @@ The farm's settings live in its `config.yaml`:
 herd: yak              # default herd / id prefix (`yaks init` writes it; `create` errors without one)
 default_type: task     # default --type
 default_priority: 3    # default --priority
-vim_mode: true         # TUI keys: vim (true) or standard (false); a `keys:` family in your own config.yaml wins
 inline_images: true    # TUI: draw body images in place (false: a link row)
 sync_interval: 5m      # TUI: sync the farm in the background this often (30s, 5m, 2h; 0 or off: never)
 timezone: America/New_York  # the farm's calendar: "today", `+2d`, date-only `due:` and what `every:` keeps (IANA name; absent: this machine's zone)

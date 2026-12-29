@@ -106,7 +106,9 @@ use fuzzy::*;
 use handlers::{handle_event, handle_paste};
 use handlers::{handle_key, pump_events};
 use indexed::IndexTab;
-use keymap::{Cmd, Family, Keymap, PopupSubject, help_content};
+#[cfg(test)]
+use keymap::Family;
+use keymap::{Cmd, Keymap, PopupSubject, help_content};
 use render::*;
 pub use runtime::run;
 use sheds_tab::*;
@@ -619,8 +621,8 @@ impl App {
         app.clamp_cursor();
         // The user's key overrides (`keys:` in their config.yaml). Read here,
         // not in `new`, so a snapshot test never depends on the machine.
-        // The family is the user's (`keys:`, else `vim_mode:`), else the farm's.
-        let (keymap, notice) = keymap::load_user(Family::from_vim_mode(cfg.vim_mode));
+        // The family is the user's alone (`keys:`), else vim (yaks-1b7b).
+        let (keymap, notice) = keymap::load_user();
         app.keymap = keymap;
         if let Some(notice) = notice {
             app.notification = Some(notice);

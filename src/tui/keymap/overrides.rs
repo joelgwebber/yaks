@@ -13,9 +13,8 @@
 //! The same file picks the key family for the whole TUI (yaks-7c6e), `vim`
 //! (the default) or `standard`: `keys: standard` as a scalar, or `family:
 //! standard` inside the map above (it is not a command's name, so it cannot
-//! clash with one). The legacy `vim_mode: false` is an alias for
-//! `standard`. The user's `keys` family beats their `vim_mode`, which beats the
-//! farm's `vim_mode`, which beats vim ([`Keymap::load_user`]).
+//! clash with one). It is the user's alone (yaks-1b7b): a farm's `config.yaml`
+//! has no say, and the old `vim_mode:` line, in either file, is not read.
 //!
 //! A key is written as [`Key::label`] prints it. An override replaces the
 //! command's keys in every context it is bound in. Whatever cannot be used (an
@@ -28,12 +27,12 @@
 
 use super::*;
 
-/// The user's keymap, from their config file; the table's keys in the
-/// `default` family (the farm's `vim_mode`) when there is no file. The notice
-/// says what was left out, in one line.
-pub(crate) fn load_user(default: Family) -> (Keymap, Option<String>) {
+/// The user's keymap, from their config file; the table's keys in the vim
+/// family when there is no file. The notice says what was left out, in one
+/// line.
+pub(crate) fn load_user() -> (Keymap, Option<String>) {
     let path = crate::views::config_home().join("yaks").join("config.yaml");
-    Keymap::load(&path, default)
+    Keymap::load(&path, Family::default())
 }
 
 #[cfg(test)]
@@ -168,22 +167,19 @@ mod tests {
     }
 
     #[test]
-    fn the_family_is_the_users_keys_scalar_else_their_vim_mode_else_the_farms() {
+    fn the_family_is_the_users_keys_scalar_else_vim() {
         use Family::{Standard, Vim};
-        // No word from the user: the farm's `vim_mode` (the default is vim).
+        // No word from the user: vim.
         assert_eq!(family("", Vim).0, Vim);
-        assert_eq!(family("", Standard).0, Standard);
-        assert_eq!(family("sync_interval: 5m\n", Standard).0, Standard);
-        // `keys: <family>` as a scalar beats everything.
+        assert_eq!(family("sync_interval: 5m\n", Vim).0, Vim);
+        // `keys: <family>` as a scalar.
         assert_eq!(family("keys: standard\n", Vim), (Standard, vec![]));
         assert_eq!(family("keys: vim\n", Standard), (Vim, vec![]));
-        assert_eq!(
-            family("keys: \"standard\"\nvim_mode: true\n", Vim).0,
-            Standard
-        );
-        // The legacy `vim_mode:` is an alias, and beats the farm's.
-        assert_eq!(family("vim_mode: false\n", Vim).0, Standard);
-        assert_eq!(family("vim_mode: true\n", Standard).0, Vim);
+        assert_eq!(family("keys: \"standard\"\n", Vim).0, Standard);
+        // The old `vim_mode:` is not read, whichever way it points (yaks-1b7b).
+        assert_eq!(family("vim_mode: false\n", Vim).0, Vim);
+        assert_eq!(family("vim_mode: true\n", Standard).0, Standard);
+        assert_eq!(family("vim_mode: false\nkeys: standard\n", Vim).0, Standard);
         // `family:` inside the overrides map, beside the overrides.
         let (f, problems) = family(
             "keys:\n  family: standard\n  view.next: [\"Ctrl-L\"]\n",
@@ -205,17 +201,12 @@ mod tests {
             None,
             "and the family applied"
         );
-        assert_eq!(
-            family("keys:\n  family: standard\nvim_mode: true\n", Vim).0,
-            Standard,
-            "the keys family beats vim_mode"
-        );
     }
 
     #[test]
-    fn a_family_that_does_not_read_is_reported_and_the_next_source_wins() {
+    fn a_family_that_does_not_read_is_reported_and_the_default_stands() {
         let (f, problems) = family("keys: emacs\nvim_mode: false\n", Family::Vim);
-        assert_eq!(f, Family::Standard, "vim_mode is next");
+        assert_eq!(f, Family::Vim, "vim_mode is not read");
         assert_eq!(
             problems,
             vec!["keys: no such family \"emacs\" (vim, standard)".to_string()]

@@ -954,7 +954,7 @@ const EXTRAS: &[toque::keys::Extra] = &[
             ),
             (
                 "keys: standard",
-                "The same file picks the key family for the whole TUI: vim (default) or standard (arrows, PgUp/PgDn, Home/End, Ctrl-F find; emacs-style editors). vim_mode: false is its alias",
+                "The same file picks the key family for the whole TUI: vim (default) or standard (arrows, PgUp/PgDn, Home/End, Ctrl-F find; emacs-style editors). It is yours alone: a farm's config.yaml has no say",
             ),
         ],
     ),

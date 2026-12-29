@@ -3309,7 +3309,7 @@ checksum = "fd3ca314f692efd6c868f8408f53fe444634a845f96c028b97d35f6a1f79f0ee"
 [[package]]
 name = "toque"
 version = "0.1.0"
-source = "git+https://github.com/joelgwebber/toque?branch=main#61ff6013d0cf55813acc9962cfaa99da0a477ac9"
+source = "git+https://github.com/joelgwebber/toque?branch=main#f172e020d403b599275fb0e729f39e736582b9de"
 dependencies = [
  "image",
  "ratatui",

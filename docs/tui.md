@@ -182,10 +182,10 @@ keys: standard
 Both families: `F3` / `Shift-F3` next / previous match; `Ctrl-↓` / `Ctrl-↑` next /
 previous content block (beside `Ctrl-N` / `Ctrl-P` in vim); `Ctrl-D`/`Ctrl-U`
 half-page; `{` / `}` previous / next view; `F1` the keys of whatever is
-focused; the arrows, `Enter`, `Esc`, `Tab`, and every Shift key. The legacy
-`vim_mode: false` (farm or user config) is an alias for `keys: standard`; the
-order is the user's `keys` family, then their `vim_mode`, then the farm's
-`vim_mode`, then vim. The tables below list the vim keys, with the keys both
+focused; the arrows, `Enter`, `Esc`, `Tab`, and every Shift key. Only the
+user's `keys` family counts, else vim: a farm's `config.yaml` has no say, and
+the old `vim_mode:` line (an alias for `keys: standard` until yaks-1b7b) is read
+in neither file. The tables below list the vim keys, with the keys both
 families share beside them.
 
 The pickers, the filter drawer and the form's chip rows follow the family too
@@ -841,8 +841,8 @@ keys:
 
 - **The key family** is chosen in the same file: `keys: standard` (or `keys:
   vim`) as a scalar, or `family: standard` inside the map as above (it is not a
-  command's name, so it cannot clash with one). The legacy `vim_mode: false` is
-  an alias. See [Key families and rules](#key-families-and-rules).
+  command's name, so it cannot clash with one). The old `vim_mode:` line is not
+  read. See [Key families and rules](#key-families-and-rules).
 - **Command names** are the ones `?` prints beside each key (`view.next`,
   `farm.sync`, `yak.new`, ...). An override *replaces* that command's keys in
   every context it is bound in (the list, the detail pane, the viewers), so

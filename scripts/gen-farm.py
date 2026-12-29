@@ -66,7 +66,7 @@ def main():
     ydir = os.path.join(out, "yak", "yaks")
     os.makedirs(ydir, exist_ok=True)
     with open(os.path.join(out, "config.yaml"), "w") as f:
-        f.write("herd: yak\ndefault_type: task\ndefault_priority: 3\nvim_mode: true\n")
+        f.write("herd: yak\ndefault_type: task\ndefault_priority: 3\n")
     with open(os.path.join(out, "schema"), "w") as f:
         f.write("10\n")
     with open(os.path.join(out, ".gitignore"), "w") as f:

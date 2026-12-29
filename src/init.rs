@@ -30,7 +30,6 @@ pub struct Args {
     pub herd: Option<String>,
     pub kind: Option<String>,
     pub priority: Option<u8>,
-    pub emacs: bool,
     pub branch: Option<String>,
     /// `--farm <checkout>`: use that repository's farm instead of starting one.
     pub farm: Option<String>,
@@ -49,9 +48,6 @@ impl Args {
         }
         if let Some(p) = self.priority {
             cfg.default_priority = p;
-        }
-        if self.emacs {
-            cfg.vim_mode = false;
         }
         cfg
     }
@@ -85,9 +81,9 @@ pub fn run(args: Args) -> Result<()> {
         if args.branch.is_some() {
             bail!("--branch names this repository's own farm branch; it does not go with --farm");
         }
-        if args.kind.is_some() || args.priority.is_some() || args.emacs {
+        if args.kind.is_some() || args.priority.is_some() {
             bail!(
-                "--type, --priority and --emacs set a new farm's defaults; with --farm the farm \
+                "--type and --priority set a new farm's defaults; with --farm the farm \
                  already exists (edit its config.yaml)"
             );
         }
@@ -248,9 +244,6 @@ fn ensure_farm(root: &Path, cfg: &store::InitConfig, args: &Args, rep: &mut Repo
                     "--priority {p} (farm default is {})",
                     have.default_priority
                 ));
-            }
-            if args.emacs && have.vim_mode {
-                clashes.push("--emacs (farm uses vim keybindings)".to_string());
             }
             if !clashes.is_empty() {
                 bail!(

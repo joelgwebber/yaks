@@ -1936,10 +1936,6 @@ enum Command {
         /// Default priority for new yaks (default: 3).
         #[arg(long)]
         priority: Option<u8>,
-        /// Use the standard key family (arrows, emacs-style editors) instead of
-        /// vim in the TUI: writes `vim_mode: false`.
-        #[arg(long)]
-        emacs: bool,
         /// The farm branch's name (default: `git config yaks.branch`, else
         /// `yaks`). A non-default name is recorded in `git config yaks.branch`.
         #[arg(long, value_name = "NAME")]
@@ -2950,7 +2946,6 @@ fn main() -> Result<()> {
         prefix,
         kind,
         priority,
-        emacs,
         branch,
         farm,
         no_skills,
@@ -2960,7 +2955,6 @@ fn main() -> Result<()> {
             herd: prefix.clone(),
             kind: kind.clone(),
             priority: *priority,
-            emacs: *emacs,
             branch: branch.clone(),
             farm: farm.clone(),
             no_skills: *no_skills,

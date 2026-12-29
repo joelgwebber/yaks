@@ -660,16 +660,19 @@ mod move_tests {
     #[test]
     fn config_parses_verify_map_and_block_closes() {
         let root = temp_root();
-        // A key AFTER the nested verify block (vim_mode) must still parse — i.e.
+        // A key AFTER the nested verify block (inline_images) must still parse — i.e.
         // the non-indented line closes the block.
         fs::write(
             root.join("config.yaml"),
-            "prefix: yaks\nverify:\n  ui: cargo test docshots\n  cli: cargo test -p yaks\n  default: cargo test --workspace\nvim_mode: false\n",
+            "prefix: yaks\nverify:\n  ui: cargo test docshots\n  cli: cargo test -p yaks\n  default: cargo test --workspace\ninline_images: false\n",
         )
         .unwrap();
         let c = read_config(&root);
         assert_eq!(c.prefix, "yaks");
-        assert!(!c.vim_mode, "vim_mode after the verify block still parsed");
+        assert!(
+            !c.inline_images,
+            "inline_images after the verify block still parsed"
+        );
         assert_eq!(
             c.verify.get("ui").map(String::as_str),
             Some("cargo test docshots")
@@ -692,7 +695,7 @@ mod move_tests {
         let root = temp_root();
         fs::write(
             root.join("config.yaml"),
-            "herd: core\nverify:\n  default: cargo test\n\n# declared herds\nherds:\n  core:\n    default_priority: 1\n    verify:\n      default: make check\nvim_mode: true\n",
+            "herd: core\nverify:\n  default: cargo test\n\n# declared herds\nherds:\n  core:\n    default_priority: 1\n    verify:\n      default: make check\ninline_images: true\n",
         )
         .unwrap();
         let added = declare_herds(&root, &["web".to_string(), "core".to_string()]).unwrap();
@@ -700,11 +703,11 @@ mod move_tests {
         let text = fs::read_to_string(root.join("config.yaml")).unwrap();
         // Landed inside the block: before the next top-level key.
         let web_i = text.lines().position(|l| l.trim() == "web:").unwrap();
-        let vim_i = text
+        let next_i = text
             .lines()
-            .position(|l| l.starts_with("vim_mode"))
+            .position(|l| l.starts_with("inline_images"))
             .unwrap();
-        assert!(web_i < vim_i, "herd entry inside the block:\n{text}");
+        assert!(web_i < next_i, "herd entry inside the block:\n{text}");
         // Comments and the per-herd override survive, and both herds resolve.
         assert!(text.contains("# declared herds"));
         let c = read_config(&root);
@@ -728,7 +731,11 @@ mod move_tests {
         // current herds (its default herd + prefixes on disk), or the pickers
         // would suddenly see only the merged-in herd.
         let root = temp_root();
-        fs::write(root.join("config.yaml"), "herd: core\nvim_mode: true\n").unwrap();
+        fs::write(
+            root.join("config.yaml"),
+            "herd: core\ninline_images: true\n",
+        )
+        .unwrap();
         write::save(
             &root,
             &crate::model::Task {

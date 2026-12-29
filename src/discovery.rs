@@ -1105,7 +1105,6 @@ mod discover_tests {
             prefix: "acme".into(),
             default_type: "chore".into(),
             default_priority: 1,
-            vim_mode: false,
         };
         // The directory exists already (a worktree): the markers decide.
         assert!(matches!(init(&base, &cfg).unwrap(), InitOutcome::Created));
