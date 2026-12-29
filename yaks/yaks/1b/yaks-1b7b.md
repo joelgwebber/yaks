@@ -7,7 +7,7 @@ priority: 2
 created: '2026-12-29T18:50:43Z'
 tags:
 - tui
-needs: human
+needs: agent
 ---
 
 Seems to affect any ssh session, whether via Rex or Terminal. Many other keys as well.
@@ -146,3 +146,9 @@ moved: shaving -> shorn
 *pi-ssh-keys · kind: change*
 
 The TUI's key family is yours alone: only `keys: vim|standard` in `~/.config/yaks/config.yaml` picks it, and `vim_mode:` (yours, or a farm's) is no longer read, so an old `vim_mode: false` no longer turns `j`/`k` off; `yaks init --emacs` is gone, and `yaks init` no longer writes `vim_mode:` into a new farm.
+
+#### 2026-12-29T22:16:31Z
+
+*Joel Webber · kind: answer · needs: agent*
+
+All fixed now.
