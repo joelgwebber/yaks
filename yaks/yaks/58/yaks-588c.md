@@ -1,7 +1,7 @@
 ---
 id: yaks-588c
 title: 'Pi extension: a `/yaks` picker (next, inbox, shaving) and yak-id autocomplete'
-status: shaving
+status: shorn
 type: feature
 priority: 3
 created: '2026-12-26T19:47:27Z'
@@ -72,3 +72,15 @@ Done in fa65c4c3 (pushed, installed, CI running). `/yaks [yak | dok | view] [--i
 **Two flaws that real use found**, both fixed and tested: the session-start digest names yaks of its own and Pi stores it after the first prompt, so it outranked the yaks you had typed in the completion menu (it no longer counts as a mention); and titles loaded on first use, so the first menu had none (they load at startup, in the background: 0.3 s and 5 MB once).
 
 **One finding for later:** completion matches a title word by prefix from three letters, one word only (a second word would be a second target on the line). An id prefix and a view name match from one letter.
+
+#### 2026-12-29T19:20:28Z
+
+*pi-yaks · kind: move · from: shaving · to: shorn*
+
+moved: shaving -> shorn
+
+#### 2026-12-29T19:20:28Z
+
+*pi-yaks · kind: change*
+
+In Pi, `/yaks [yak | dok | view] [--in pane|overlay|fullscreen]` opens the yaks TUI on what you name, and `/yaks ` completes from the yaks and documents the conversation mentions (newest first, with titles), then views, then any yak by id or a title word. It replaces the link picker (`/yaks-links`, `ctrl+shift+y`).
