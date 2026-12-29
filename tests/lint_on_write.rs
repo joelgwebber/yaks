@@ -33,7 +33,22 @@ impl Farm {
         };
         git(&["add", "-A"]);
         git(&["commit", "-q", "-m", "code"]);
-        let sha = git(&["rev-parse", "HEAD"]).trim().to_string();
+        let mut sha = git(&["rev-parse", "HEAD"]).trim().to_string();
+        // The lint links a commit only when its abbreviation has a digit and a letter (a bare
+        // number is not a commit). A sha whose first nine digits are all decimal, about one in
+        // seventy, is never linked, and two tests that commit in the same second get the same
+        // sha and fail together: commit again until the abbreviation has a letter.
+        for n in 1..=200 {
+            if sha[..9].bytes().any(|b| (b'a'..=b'f').contains(&b)) {
+                break;
+            }
+            git(&["commit", "-q", "--allow-empty", "-m", &format!("code {n}")]);
+            sha = git(&["rev-parse", "HEAD"]).trim().to_string();
+        }
+        assert!(
+            sha[..9].bytes().any(|b| (b'a'..=b'f').contains(&b)),
+            "no sha with a letter: {sha}"
+        );
         let f = Farm { dir, sha };
         f.run(&["init", "--no-skills"]);
         f
