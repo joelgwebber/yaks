@@ -23,6 +23,7 @@ import { join } from "node:path";
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
 import { alreadySent, buildDigest, DIGEST_CONTRACT, DIGEST_TYPE, display, type Digest } from "./digest.ts";
 import { buildIndex, extractRefs, linkify, shouldLinkify, type YakIndex } from "./links.ts";
+import { claimLines, parseClaims } from "./claims.ts";
 import { choose, classify, complete, paneCommand, parseOrder, parseRequest, parseViews, tuiArgv, type Placement, type ViewInfo } from "./open.ts";
 import {
   formatStatus,
@@ -47,6 +48,9 @@ const LINKS = process.env.YAKS_PI_LINKS !== "0";
  * (`YAKS_PI_CONTEXT=0` turns it off): a digest of the farm, who it is, what it holds, what waits.
  */
 const CONTEXT = process.env.YAKS_PI_CONTEXT !== "0";
+/** The few lines above the editor naming the yaks this session holds (none held: no rows); `YAKS_PI_WIDGET=0` turns it off. */
+const WIDGET = process.env.YAKS_PI_WIDGET !== "0";
+const WIDGET_KEY = "yaks";
 /** The first prompt waits at most this long for the digest; past it, the session goes on without. */
 const DIGEST_WAIT_MS = 4_000;
 /** The key for the embedded yaks view (`YAKS_PI_KEY_VIEW`, `none` for no key); `/yaks-view` always works. */
@@ -181,6 +185,7 @@ export default function (pi: ExtensionAPI) {
         if (mine !== generation) return;
         ctx.ui.setStatus(STATUS_KEY, formatStatus(summarize(shaving, inbox, due), paintWith(ctx)));
         await loadIndex(ctx);
+        await refreshWidget(ctx, mine);
       } while (again && mine === generation);
     } catch {
       // A read failed (farm mid-sync, schema newer than this yaks): keep the old line, dimmed.
@@ -193,6 +198,22 @@ export default function (pi: ExtensionAPI) {
       }
     } finally {
       running = false;
+    }
+  }
+
+  /**
+   * What this session holds, above the editor. Read as the agent (its actor is `pi:<id>`), from
+   * `yaks context --json` (0.0.52). A failed read keeps what is there.
+   */
+  async function refreshWidget(ctx: ExtensionContext, mine: number): Promise<void> {
+    if (!WIDGET || !probe || probe.state !== "ok" || probe.contract < DIGEST_CONTRACT || mine !== generation) return;
+    const r = await runAsAgent(ctx, ["context", "--json", "--limit", "0"]);
+    if (!r || r.code !== 0 || mine !== generation) return;
+    const lines = claimLines(parseClaims(r.stdout), Date.now(), (c, t) => ctx.ui.theme.fg(c, t));
+    try {
+      ctx.ui.setWidget(WIDGET_KEY, lines.length ? lines : undefined);
+    } catch {
+      // no widget surface (RPC mode)
     }
   }
 
@@ -222,6 +243,7 @@ export default function (pi: ExtensionAPI) {
     index = undefined;
     try {
       ctx?.ui.setStatus(STATUS_KEY, undefined);
+      ctx?.ui.setWidget(WIDGET_KEY, undefined);
     } catch {
       // nothing to clear in a session that is gone
     }

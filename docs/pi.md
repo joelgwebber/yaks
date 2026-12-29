@@ -49,6 +49,22 @@ agent runs a `yaks` command in the bash tool, when you come back from
 `/yaks`, and every 60 seconds, so other actors' work shows up. Set
 `YAKS_PI_POLL_MS` to change the interval (`0` turns the timer off).
 
+## What this session is working on
+
+When the session holds a yak, a line per yak appears above the editor, and goes when it does:
+
+```text
+ yaks-d7be  Pi extension: inject the `yaks context` digest once per session  · note 2m ago
+```
+
+"Holds" is what `yaks context` calls its `claims`: the yaks in `shaving` that this session's actor
+moved there, which is `pi:<id>` unless the agent names itself otherwise (`--as`, `yaks whoami --set`:
+then they are held under that name and this shows none). The newest note first, three at most and a
+count for the rest. It is a widget, so it takes no room when empty and the conversation reflows
+around it when not. It is read with the footer, when the agent finishes a run and every minute, so a
+yak the agent claims from the bash tool shows up by the end of the run. `YAKS_PI_WIDGET=0` turns it
+off. Needs yaks 0.0.52 (`context`).
+
 ## `/yaks`: open the TUI on something, somewhere
 
 ```text

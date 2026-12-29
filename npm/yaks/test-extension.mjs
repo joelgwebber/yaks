@@ -156,6 +156,31 @@ const digest = await import("./extensions/digest.ts");
   assert.match(digest.display({ content: "x" }, false, paint, ""), /the farm at session start/, "a message without a summary still renders");
 }
 
+// ---- what this session holds: the widget's pure parts -----------------------------------------
+const claims = await import("./extensions/claims.ts");
+{
+  const now = Date.parse("2026-12-29T12:00:00Z");
+  assert.equal(claims.ago("2026-12-29T11:59:50Z", now), "just now");
+  assert.equal(claims.ago("2026-12-29T11:55:00Z", now), "5m ago");
+  assert.equal(claims.ago("2026-12-29T09:00:00Z", now), "3h ago");
+  assert.equal(claims.ago("2026-12-26T12:00:00Z", now), "3d ago");
+  assert.equal(claims.ago(undefined, now), "");
+  assert.equal(claims.ago("not a date", now), "");
+  const json = JSON.stringify({ claims: [{ id: "a-1", title: "older", last_note: "2026-12-29T10:00:00Z" }, { id: "a-2", title: "newer", last_note: "2026-12-29T11:50:00Z" }, { nope: 1 }] });
+  const parsed = claims.parseClaims(json);
+  assert.deepEqual(parsed.map((c) => c.id), ["a-2", "a-1"], "the most recently noted first; rows without an id are dropped");
+  assert.deepEqual(claims.parseClaims("not json"), []);
+  assert.deepEqual(claims.parseClaims("{}"), []);
+  const paint = (c, s) => `<${c}>${s}</>`;
+  assert.deepEqual(claims.claimLines([], now, paint), [], "nothing held: no lines, no rows");
+  assert.deepEqual(claims.claimLines(parsed, now, paint), [" <accent>a-2</>  newer<dim>  · note 10m ago</>", " <accent>a-1</>  older<dim>  · note 2h ago</>"]);
+  const many = ["a", "b", "c", "d", "e"].map((x, i) => ({ id: `y-${x}`, title: x, last: `2026-12-29T11:0${i}:00Z` }));
+  const lines = claims.claimLines(many, now, paint, 3);
+  assert.equal(lines.length, 4, "three, and the count of the rest");
+  assert.match(lines[3], /\+2 more/);
+  assert.match(claims.claimLines([{ id: "y-1", title: "x".repeat(200) }], now, paint, 3, 20)[0], /x{19}…$/, "a long title is cut");
+}
+
 // ---- the extension, against a stub pi -------------------------------------------------
 function load(answers, { delay = {}, ext = extension } = {}) {
   const handlers = {};
@@ -353,6 +378,10 @@ echo "$@" >> "${ctxLog}"
 if [ "$1" = context ]; then
   [ -n "$FAKE_CONTEXT_EXIT" ] && exit "$FAKE_CONTEXT_EXIT"
   if [ "$2" = --json ]; then
+    if [ -n "$FAKE_CLAIMS" ]; then
+      echo '{"actor":{"name":"pi:test"},"claims":'"$FAKE_CLAIMS"',"inbox":{"awaiting_human":{"count":0},"awaiting_agent":{"count":0}},"next":{"count":0},"overdue":{"count":0}}'
+      exit 0
+    fi
     echo '{"actor":{"name":"pi:test"},"claims":[],"inbox":{"awaiting_human":{"count":0},"awaiting_agent":{"count":1}},"next":{"count":3},"overdue":{"count":0}}'
     exit 0
   fi
@@ -399,7 +428,7 @@ await withPath(async () => {
     assert.match(r.message.content, /yaks 0\.0\.52\nyou    session=0192abcd-1234$/, "run with the agent's PI_SESSION_ID, so yaks names the right actor");
     assert.match(r.message.content, /^The yaks farm as it stood when this session started/);
     assert.equal(r.message.details.summary, "you are pi:test · 0 held · 1 for agents · 3 ready");
-    assert.deepEqual(ctxCalls().sort(), ["context", "context --json"], "two reads, nothing else");
+    assert.deepEqual(ctxCalls().sort(), ["context", "context --json", "context --json --limit 0"], "the digest's two reads, and the widget's one");
     assert.equal(await firstPrompt(x, ctx), undefined, "once per session, not per prompt");
     assert.equal(await firstPrompt(x, ctx), undefined);
   }
@@ -433,7 +462,7 @@ await withPath(async () => {
     await x.emit("session_start", { reason: "resume" }, resumed);
     await settle(300);
     assert.equal(await firstPrompt(x, resumed), undefined);
-    assert.deepEqual(ctxCalls(), [], "not even fetched");
+    assert.deepEqual(ctxCalls(), ["context --json --limit 0"], "the digest is not fetched (the widget's read is all there is)");
     const fresh = digestCtx();
     await x.emit("session_start", { reason: "new" }, fresh);
     await settle(300);
@@ -477,7 +506,7 @@ await withPath(async () => {
     await x.emit("session_start", { reason: "startup" }, ctx);
     await settle(300);
     assert.equal(await firstPrompt(x, ctx), undefined);
-    assert.deepEqual(ctxCalls(), []);
+    assert.deepEqual(ctxCalls(), ["context --json --limit 0"], "no digest: only the widget's own read");
     assert.equal(lastText(ctx), LINE, "the footer is not affected");
   }
 
@@ -738,6 +767,48 @@ await withMux({}, async () => {
   await off.emit("session_start", { reason: "startup" }, muxCtx());
   await settle(60);
   assert.equal(await off.commands.yaks.getArgumentCompletions(""), null);
+});
+
+// the widget: the yaks this session holds, above the editor; none held, nothing there
+await withPath(async () => {
+  const widgets = [];
+  const mk = () => {
+    const ctx = digestCtx();
+    ctx.ui.setWidget = (key, lines) => widgets.push([key, lines]);
+    return ctx;
+  };
+  const lastWidget = () => widgets.filter(([k]) => k === "yaks").at(-1)?.[1];
+  const recent = new Date(Date.now() - 5 * 60_000).toISOString();
+  process.env.FAKE_CLAIMS = JSON.stringify([{ id: "yaks-aaaa", title: "Held by this session", last_note: recent }]);
+  const x = load(farm7);
+  const ctx = mk();
+  await x.emit("session_start", { reason: "startup" }, ctx);
+  await settle(500);
+  const lines = lastWidget();
+  assert.equal(lines.length, 1, JSON.stringify(widgets));
+  assert.match(lines[0], /yaks-aaaa {2}Held by this session {2}· note 5m ago/);
+  // it clears when the last claim goes (the agent sheared it), at the next read
+  process.env.FAKE_CLAIMS = "[]";
+  await x.emit("agent_settled", { aborted: false }, ctx);
+  await settle(500);
+  assert.equal(lastWidget(), undefined, "nothing held: the widget is cleared");
+  // and the session's end clears it
+  process.env.FAKE_CLAIMS = JSON.stringify([{ id: "yaks-aaaa", title: "again", last_note: recent }]);
+  await x.emit("agent_settled", { aborted: false }, ctx);
+  await settle(500);
+  assert.equal(lastWidget().length, 1);
+  await x.emit("session_shutdown", { reason: "quit" }, ctx);
+  assert.equal(lastWidget(), undefined, "shut down: cleared");
+  // an old yaks (JSON contract 6) has no `context`: no read, no widget
+  await settle(400); // whatever the ended session had in flight
+  widgets.length = 0;
+  resetCtxCalls();
+  const old = load(farm);
+  const octx = mk();
+  await old.emit("session_start", { reason: "startup" }, octx);
+  await settle(300);
+  assert.deepEqual(ctxCalls(), [], "no context read on a yaks without it");
+  delete process.env.FAKE_CLAIMS;
 });
 
 // the session-start digest names yaks of its own: it does not count as a mention

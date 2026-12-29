@@ -282,8 +282,8 @@ npx openskills install joelgwebber/yaks
 `pi install npm:@j15r/yaks` adds an extension to [Pi](https://pi.dev): the farm's counts in Pi's
 footer, a digest of the farm (`yaks context`) in the first prompt of a session, `/yaks <yak | dok | view>`
 to open the yaks TUI on what you name (in a tmux or Rex split beside Pi, over the conversation, or
-full-screen, in the order you choose, with completion from what the conversation mentions), and
-clickable yak links. It runs the `yaks` on your `PATH`, so install the command too. See [docs/pi.md](docs/pi.md).
+full-screen, in the order you choose, with completion from what the conversation mentions), the
+yaks the session holds above the editor, and clickable yak links. It runs the `yaks` on your `PATH`, so install the command too. See [docs/pi.md](docs/pi.md).
 
 ## Where the farm lives
 
