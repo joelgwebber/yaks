@@ -47,6 +47,59 @@ pub(crate) struct Marks {
 /// The widest a meta column grows (a long document kind is cut).
 const META_W: usize = 16;
 
+/// A list narrower than this (a pane beside something else, or the list of a split terminal)
+/// spends its width on the title: see [`Frame::fitted`].
+pub(crate) const NARROW: usize = 72;
+/// Narrower than this the key column goes too: an id says less than a title does.
+const NO_KEY: usize = 46;
+/// The meta column of a narrow list: `p2 🦬`, the priority and the status.
+const NARROW_META_W: usize = 6;
+/// A document's kind in a narrow list of documents (`session` is 7).
+const NARROW_DOC_KIND_W: usize = 8;
+/// The narrowest a narrow list's key column gets (a yak's id is about 9 cells).
+const NARROW_KEY_MIN: usize = 10;
+
+impl Frame {
+    /// The frame a list of this width can afford. Wide lists are as measured. A narrow one has
+    /// the chrome before the title cut down (it was `key 24 + meta 14 + gaps` = about 43 cells,
+    /// which left 15 for the title in a 60-wide pane): the key capped to a fifth of the width,
+    /// the meta without the type, and below [`NO_KEY`] no key at all.
+    pub(crate) fn fitted(self) -> Frame {
+        if self.width >= NARROW {
+            return self;
+        }
+        // A list with a yak in it measured its meta for `p2 task 🦬` (14); one of documents only is
+        // narrower. Yak rows are drawn without the type; a document's kind keeps what room is left.
+        let has_yaks = self.meta_w >= NARROW_META_W + 4;
+        let key_w = if self.width < NO_KEY {
+            0
+        } else {
+            // A yak's id is about 9 cells; a document's file name is what names it.
+            let share = if has_yaks {
+                self.width / 5
+            } else {
+                self.width / 3
+            };
+            self.key_w.min(share.max(NARROW_KEY_MIN))
+        };
+        let meta_w = if has_yaks {
+            NARROW_META_W
+        } else {
+            self.meta_w.min(NARROW_DOC_KIND_W)
+        };
+        Frame {
+            key_w,
+            meta_w,
+            ..self
+        }
+    }
+
+    /// Whether this frame drops the type from a yak's meta.
+    fn narrow(&self) -> bool {
+        self.width < NARROW
+    }
+}
+
 /// How the view writes a document's key: its file name in a tree, else
 /// its path minus its kind's root.
 pub(crate) fn key_form(tree: bool) -> KeyForm {
@@ -179,11 +232,18 @@ pub(crate) fn line(c: &Columns, f: Frame, m: Marks) -> Line<'static> {
     } else {
         (" ", Style::new())
     };
+    let f = f.fitted();
     let mut spans = vec![Span::styled(lead, lead_style)];
-    spans.extend(key_spans(c, f, dim));
+    if f.key_w > 0 {
+        spans.extend(key_spans(c, f, dim));
+        spans.push(Span::raw("  "));
+    }
+    spans.extend(meta_spans(&c.meta, f.meta_w, f.narrow(), dim));
     spans.push(Span::raw("  "));
-    spans.extend(meta_spans(&c.meta, f.meta_w, dim));
-    spans.push(Span::raw("  "));
+    if f.key_w == 0 {
+        // With no key column the indent that shows the tree is the title's.
+        spans.push(Span::raw("  ".repeat(c.depth as usize)));
+    }
     let left: usize = spans.iter().map(|s| width(&s.content)).sum();
 
     let collapse = if m.hidden > 0 {
@@ -265,8 +325,27 @@ fn key_spans(c: &Columns, f: Frame, dim: impl Fn(Style) -> Style) -> Vec<Span<'s
 
 /// The meta column, `w` cells: a yak's priority (its colour), type (cyan)
 /// and status emoji; a document's kind, coloured by kind.
-fn meta_spans(m: &Meta, w: usize, dim: impl Fn(Style) -> Style) -> Vec<Span<'static>> {
+fn meta_spans(
+    m: &Meta,
+    w: usize,
+    narrow: bool,
+    dim: impl Fn(Style) -> Style,
+) -> Vec<Span<'static>> {
     match m {
+        // A narrow list: the priority and the status, no type.
+        Meta::Yak {
+            priority, status, ..
+        } if narrow => {
+            let mut spans = vec![
+                Span::styled(format!("p{priority} "), dim(priority_style(*priority))),
+                Span::styled(status.emoji().to_string(), dim(Style::new())),
+            ];
+            let used = 3 + 2;
+            if w > used {
+                spans.push(Span::raw(" ".repeat(w - used)));
+            }
+            spans
+        }
         Meta::Yak {
             priority,
             kind,
@@ -352,4 +431,121 @@ fn right_spans(
         out.push(s);
     }
     out
+}
+
+#[cfg(test)]
+mod narrow_tests {
+    use super::*;
+    use crate::model::Status;
+    use crate::tui::test_support::{draw, task};
+
+    fn frame(width: usize) -> Frame {
+        // What a list with a yak in it measures: a 24-wide key, the 14-wide `p2 task 🦬`.
+        Frame {
+            key_w: 24,
+            meta_w: 14,
+            width,
+            multi_herd: false,
+        }
+    }
+
+    #[test]
+    fn a_wide_list_is_as_measured_and_a_narrow_one_gives_its_width_to_the_title() {
+        let wide = frame(NARROW).fitted();
+        assert_eq!((wide.key_w, wide.meta_w), (24, 14), "72 and up: untouched");
+        let pane = frame(60).fitted();
+        assert_eq!(pane.key_w, 12, "a fifth of the width");
+        assert_eq!(pane.meta_w, NARROW_META_W);
+        let tight = frame(46).fitted();
+        assert_eq!(
+            tight.key_w, NARROW_KEY_MIN,
+            "never under 10 while there is a key"
+        );
+        let tiny = frame(45).fitted();
+        assert_eq!(
+            tiny.key_w, 0,
+            "an id says less than a title: no key under 46"
+        );
+    }
+
+    #[test]
+    fn a_list_of_documents_keeps_more_of_its_file_names() {
+        // No yak in it: the meta is the kind's width (7, `session`).
+        let docs = Frame {
+            key_w: 24,
+            meta_w: 7,
+            width: 51,
+            multi_herd: false,
+        }
+        .fitted();
+        assert_eq!(docs.key_w, 17, "a third: `full-text-search` is 16");
+        assert_eq!(docs.meta_w, 7, "the kind is not cut");
+    }
+
+    fn narrow_app() -> crate::tui::App {
+        crate::tui::App::new(vec![
+            task(
+                "a0",
+                "A title long enough to need the room the id and the type used to take",
+                Status::Hairy,
+                2,
+                None,
+            ),
+            task("a1", "A child", Status::Hairy, 3, Some("a0")),
+        ])
+    }
+
+    #[test]
+    fn a_60_column_list_shows_a_title_and_not_the_type() {
+        let app = narrow_app();
+        let out = draw(&app, 60, 6);
+        let row = out.lines().nth(2).unwrap();
+        assert!(
+            row.contains("A title long enough to need the room"),
+            "the title has the width: {row:?}\n{out}"
+        );
+        assert!(
+            !row.contains("task"),
+            "no type column in a narrow list: {row:?}"
+        );
+        assert!(row.contains("p2"), "{row:?}");
+        // The same list at 100 columns still shows the type.
+        assert!(draw(&app, 100, 6).lines().nth(2).unwrap().contains("task"));
+    }
+
+    #[test]
+    fn with_no_key_column_a_tree_still_shows_its_depth() {
+        let app = narrow_app();
+        let out = draw(&app, 40, 6);
+        let (root, child) = (out.lines().nth(2).unwrap(), out.lines().nth(3).unwrap());
+        let indent = |s: &str| s.find(|c: char| c.is_alphabetic() && c != 'p').unwrap_or(0);
+        assert!(
+            indent(child) > indent(root),
+            "the child is indented under its parent:\n{out}"
+        );
+        assert!(!root.contains("a0"), "no key at 40: {root:?}");
+    }
+
+    #[test]
+    fn tabs_that_do_not_fit_shrink_to_icons_from_the_far_end_and_the_active_one_keeps_its_name() {
+        let app = narrow_app();
+        let tabs = |w: u16| draw(&app, w, 3).lines().next().unwrap().to_string();
+        let full = tabs(200);
+        assert!(
+            full.contains("Shaving (") && full.contains("Sheds ("),
+            "all named when they fit: {full}"
+        );
+        let mid = tabs(70);
+        assert!(
+            mid.contains("Hairy ("),
+            "the active tab keeps its name: {mid}"
+        );
+        assert!(
+            mid.contains('\u{1f6d6}'),
+            "and every tab is still there: {mid}"
+        );
+        assert!(!mid.contains("Sheds ("), "the far end shrank first: {mid}");
+        let tiny = tabs(40);
+        assert!(tiny.contains("Hairy ("), "{tiny}");
+    }
 }

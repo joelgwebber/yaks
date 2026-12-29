@@ -1,8 +1,9 @@
 ---
 source: src/tui/tests.rs
+assertion_line: 9938
 expression: "{\n    let f = draw(&app, 100, 24);\n    f.replace(&landed, \"<landed>\").replace(&worker, \"<worker>\")\n}"
 ---
- 🦬  Hairy (1)   🪒  Shaving (0)   🐑  Shorn (0)   🧺  All (1)   📌  Pinned (0)   📖  Doks (0)   🛖  Sheds
+ 🦬  Hairy (1)   🪒  Shaving (0)   🐑  Shorn (0)   🧺  All (1)   📌  Pinned (0)   📖  Doks (0)   🛖
 ← Hairy · commit:<worker>
 ◂  ◆ commit:68ca897  commit
 │ worker: add a.rs

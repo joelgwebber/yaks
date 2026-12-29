@@ -50,6 +50,17 @@ interchangeable.
   terminal narrower than ~140), the
   pane covers the whole main area and its divider is tipped with `◂` — the
   list is behind it; `h`/`Esc` returns to it.
+- **Narrow panes.** A list narrower than 72 columns (a pane beside something else, or the list of
+  a split terminal under about 190 columns) gives its width to the title: a yak's row drops the type
+  (`p2 🪒 title`) and the key column is capped to a fifth of the width (a third, for a list of
+  documents, whose file names are what name them) and goes below 46 columns, with a tree's indent
+  moving onto the title. The tab row shrinks the tabs farthest from the active one to their icon
+  until the row fits, so every tab stays one key or click away and the active one keeps its name
+  and count. Wide lists are as before. (`yaks tui --view <name>` and `--open <link>` start where a
+  narrow pane wants to be.)
+
+  ![yaks TUI at 50 columns](assets/tui-narrow.svg)
+
 - **Filter drawer** (`f`) — toggle status / type / priority chips, a tag and
   search box, a parent scope, and `ready` / `tangled` / `inbox` predicates. On a
   multi-herd farm it also grows a `herd` chip row to scope the list to one or

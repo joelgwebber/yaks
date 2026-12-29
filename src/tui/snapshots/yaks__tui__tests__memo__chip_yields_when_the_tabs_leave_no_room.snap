@@ -1,11 +1,11 @@
 ---
 source: src/tui/tests.rs
-assertion_line: 7365
+assertion_line: 7607
 expression: "draw(&with_chip(3, None), 30, 6)"
 ---
- 🦬  Hairy (2)   🪒  Shaving (1)
+ 🦬  Hairy (2)   🪒    🐑    🧺
 
- a0    p2 task     🦬   Root A
-   a1  p3 task     🦬   Child …
+ p2 🦬    Root A
+ p3 🦬      Child A1
 
 Tab:view  j/k:move  Enter:deta

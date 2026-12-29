@@ -1,26 +1,27 @@
 ---
 source: src/tui/doks_tab.rs
+assertion_line: 1419
 expression: "draw(&app, 150, 26)"
 ---
  🦬  Hairy (1)   🪒  Shaving (0)   🐑  Shorn (0)   🧺  All (7)   📌  Pinned (0)   📖  Doks (6)   🛖  Sheds (…)                                   family: ~all
 
  doks/                                             │  📖  doks/topics/vector-search.md  topic
    howto/                                          │ type:        topic
-     release               howto    Cut a release  │ title:       Vector search in Postgres
+     release        howto    Cut a release         │ title:       Vector search in Postgres
    topics/                                         │ description: pgvector, indexes and when to use them.
-     full-text-search      topic    Full-text sear…│ tags:        #databases #search
-     vector-search         topic    Vector search …│ sources:     pgvector README
+     full-t…search  topic    Full-text search      │ tags:        #databases #search
+     vector-search  topic    Vector search in Post…│ sources:     pgvector README
  yaks/                                             │
    doks/                                           │ Vector search
-     tui-layout            note     TUI layout #tui│
+     tui-layout     note     TUI layout        #tui│
  sources/                                          │ Store embeddings in a vector column and index them with HNSW.
    2026/                                           │
      10/                                           │ Indexes
-       2026-10-2…1a2b3c4d  source   pgvector README│
+       2026-…b3c4d  source   pgvector README       │
  sessions/                                         │ • HNSW: fast queries, slow builds.
    2026/                                           │ • IVFFlat: quick to build.
      10/                                           │
-       herd-2026…an-index  session  Pick an index  │ ── peek ────────────────────────────────────────────────────────────────────────────────────────
+       herd-…index  session  Pick an index         │ ── peek ────────────────────────────────────────────────────────────────────────────────────────
                                                    │
                                                    │
                                                    │

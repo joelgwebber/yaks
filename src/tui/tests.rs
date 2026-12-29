@@ -7885,7 +7885,10 @@ fn the_overdue_chip_counts_open_late_yaks_on_every_tab() {
         narrow.contains('\u{23f0}') && !narrow.contains("overdue"),
         "{narrow}"
     );
-    assert!(!chip(&app, 100).contains('\u{23f0}'), "{}", chip(&app, 100));
+    // (Narrow tabs shrink to their icons before the chip gives way, so that takes a narrower row
+    // than it once did.)
+    assert!(chip(&app, 100).contains('\u{23f0}'), "{}", chip(&app, 100));
+    assert!(!chip(&app, 44).contains('\u{23f0}'), "{}", chip(&app, 44));
     // Nothing late, no chip.
     let calm = App::new(vec![with_due(
         task("c0", "later", Status::Hairy, 3, None),

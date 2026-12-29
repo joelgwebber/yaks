@@ -3,12 +3,12 @@ source: src/tui/tests.rs
 assertion_line: 2102
 expression: "draw(&app, 72, 14)"
 ---
- 🦬  Hairy (2)   🪒  Shaving (1)   🐑  Shorn (1)   🧺  All (4)   📌  Pinned (
+ 🦬  Hairy (2)   🪒  Shaving (1)   🐑  Shorn (1)   🧺    📌    📖    🛖
 
 ◂ Reparent a1  (2 matches)
 │ (clear parent — make top-level)
-│  b0    p1 task     🪒   Root B shaving
-│  a2    p3 task     🐑   Child A2 done
+│  b0    p1 🪒    Root B shaving
+│  a2    p3 🐑    Child A2 done
 │
 │
 │

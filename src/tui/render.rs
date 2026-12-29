@@ -644,6 +644,20 @@ pub(crate) fn status_word(s: Status) -> &'static str {
     }
 }
 
+/// A tab drawn small: a built-in's icon (`\u{1f9ac} Hairy` is ` \u{1f9ac} `), else the first three
+/// letters of a view's own name.
+fn tab_icon(name: &str) -> String {
+    let icon: String = name
+        .chars()
+        .take_while(|c| !c.is_alphanumeric() && *c != ' ')
+        .collect();
+    if icon.is_empty() {
+        format!(" {} ", name.chars().take(3).collect::<String>())
+    } else {
+        format!(" {icon} ")
+    }
+}
+
 pub(crate) fn render_tabs(app: &App, frame: &mut Frame, area: Rect) {
     // ` {emoji name}{*} ({count}) ` per pinned view, active black-on-white bold,
     // others dim; a trailing filter indicator when the live filter is forked.
@@ -652,19 +666,59 @@ pub(crate) fn render_tabs(app: &App, frame: &mut Frame, area: Rect) {
     // With a pane open, `}`/`{` follow its subject: a tab that does not hold
     // it is the one they skip, so it alone stays dim (yaks-abdc).
     let subject = app.pane_key();
-    for &i in &app.pinned_indices() {
+    // The labels, and whether the strip fits: a narrow pane keeps every tab by drawing the ones
+    // it is not on as their icon alone (the active one keeps its name and count).
+    let labels: Vec<(usize, String)> = app
+        .pinned_indices()
+        .into_iter()
+        .map(|i| {
+            let v = &app.views[i];
+            let mark = if i == app.view && app.is_view_modified() {
+                "*"
+            } else {
+                ""
+            };
+            let count = if v.lens.scope == Scope::Sheds {
+                app.sheds_count_label(v)
+            } else {
+                format_count(app.view_count(v))
+            };
+            (i, format!(" {}{} ({count}) ", v.name, mark))
+        })
+        .collect();
+    // Which tabs are drawn small: as many as it takes, the ones farthest from the active tab first.
+    let mut small = vec![false; labels.len()];
+    let here = labels.iter().position(|(i, _)| *i == app.view).unwrap_or(0);
+    let strip_w = |small: &[bool]| -> usize {
+        labels
+            .iter()
+            .zip(small)
+            .map(|((i, full), s)| {
+                let text = if *s {
+                    tab_icon(&app.views[*i].name)
+                } else {
+                    full.clone()
+                };
+                disp_width(&text) + 1
+            })
+            .sum()
+    };
+    while strip_w(&small) > area.width as usize {
+        let next = (0..labels.len())
+            .filter(|&k| !small[k] && k != here)
+            .max_by_key(|&k| k.abs_diff(here));
+        match next {
+            Some(k) => small[k] = true,
+            None => break,
+        }
+    }
+    for (k, (i, full)) in labels.iter().cloned().enumerate() {
         let v = &app.views[i];
-        let mark = if i == app.view && app.is_view_modified() {
-            "*"
+        let text = if small[k] {
+            tab_icon(&app.views[i].name)
         } else {
-            ""
+            full
         };
-        let count = if v.lens.scope == Scope::Sheds {
-            app.sheds_count_label(v)
-        } else {
-            format_count(app.view_count(v))
-        };
-        let text = format!(" {}{} ({count}) ", v.name, mark);
         let style = if i == app.view {
             // The terminal's own fg/bg swapped: ANSI Black/White are remapped
             // by themes (a black slab on some light ones) (yaks-48e9).

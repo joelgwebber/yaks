@@ -209,6 +209,17 @@ fn write_svg(name: &str, app: &App, w: u16, h: u16) {
     eprintln!("wrote {path}");
 }
 
+/// The list in a narrow pane (yaks-c686): tabs that shrink to icons, rows that give their width to
+/// the title.
+#[test]
+#[ignore = "asset generator; run with --ignored to refresh docs/assets/tui-narrow.svg"]
+fn docshots_narrow() {
+    let (w, h) = (50u16, 12u16);
+    let mut app = app_at(w, h);
+    view_to(&mut app, "status:shaving");
+    write_svg("tui-narrow", &app, w, h);
+}
+
 /// The single-yak view (`yaks tui --open`, yaks-c701): at the width of a pane beside something
 /// else, then after `e` brings the tabs and the list back.
 #[test]
