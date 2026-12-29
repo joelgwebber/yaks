@@ -3,7 +3,7 @@ id: yaks-b578
 title: The TUI's background sync can make git or ssh prompt on the TUI's terminal and swallow keystrokes
 status: shaving
 type: bug
-priority: 2
+priority: 3
 created: '2026-12-29T19:03:07Z'
 tags:
 - tui
