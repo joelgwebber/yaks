@@ -1,7 +1,7 @@
 ---
 id: yaks-12ef
 title: 'Releases: a GitHub Release per tag, made by the workflow from CHANGELOG.md; backfill v0.0.48 to v0.0.51'
-status: shaving
+status: shorn
 type: task
 priority: 3
 created: '2026-12-28T19:02:48Z'
@@ -33,3 +33,15 @@ moved: hairy -> shaving
 *pi-yaks*
 
 Verified on the first real tag, v0.0.52 (run 52632923615): the `github-release` job ran after `publish` and succeeded; `gh release view v0.0.52` shows it published, not a draft, marked Latest (v0.0.51 and the backfilled 0.0.48 to 0.0.50 behind it), no assets, and its body is the changelog section byte for byte (heading line included). The release commit carried the regenerated CHANGELOG.md, which is what the workflow's new guard checks before anything is published. No manual step was needed; nothing was re-tagged.
+
+#### 2026-12-29T23:23:12Z
+
+*pi-yaks · kind: move · from: shaving · to: shorn*
+
+moved: shaving -> shorn
+
+#### 2026-12-29T23:23:12Z
+
+*pi-yaks · kind: change · section: none*
+
+No user-facing change.
