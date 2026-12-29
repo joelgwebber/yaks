@@ -1,7 +1,7 @@
 ---
 id: yaks-b578
 title: The TUI's background sync can make git or ssh prompt on the TUI's terminal and swallow keystrokes
-status: hairy
+status: shaving
 type: bug
 priority: 2
 created: '2026-12-29T19:03:07Z'
@@ -33,3 +33,9 @@ A sync the TUI starts (the interval's and `U`'s) never reads or writes the termi
 [ptyharness](yaks-b578/ptyharness.py)
 
 [frame-git-prompt](yaks-b578/frame-git-prompt.txt)
+
+#### 2026-12-29T21:04:42Z
+
+*pi-ssh-keys · kind: move · from: hairy · to: shaving*
+
+moved: hairy -> shaving
