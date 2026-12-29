@@ -5103,6 +5103,7 @@ fn main() -> Result<()> {
                 no_pull,
                 no_push,
                 message,
+                detached: false,
             };
             print!("{}", sync::run(farm.root(), &opts)?.render());
         }

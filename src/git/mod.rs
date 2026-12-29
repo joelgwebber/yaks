@@ -71,6 +71,41 @@ pub(crate) fn farm_command(env: Env) -> Command {
     c
 }
 
+/// Cut `c`'s child off from the terminal this process is on (yaks-b578), so it
+/// can neither ask for anything there nor draw on it.
+///
+/// `git` and the `ssh` under it ask for a password, a passphrase or a host-key
+/// "yes" by opening `/dev/tty`, not stdin, so a null stdin does not stop them. In
+/// the TUI that prompt is drawn over the frame and reads the person's keys. A
+/// child in a session of its own has no controlling terminal: `/dev/tty` cannot
+/// be opened, and git and ssh fail with a message instead of asking.
+/// `GIT_TERMINAL_PROMPT=0` makes git's own message say that. A credential helper
+/// or an ssh agent, which need no terminal, work as before.
+///
+/// For a child the TUI starts in the background. A command the person typed
+/// (`yaks sync`) is on their terminal on purpose and keeps asking. No effect off
+/// unix, where nothing here is run in a TUI that shares a terminal this way.
+pub(crate) fn detached(c: &mut Command) -> &mut Command {
+    c.env("GIT_TERMINAL_PROMPT", "0");
+    #[cfg(unix)]
+    {
+        use std::os::unix::process::CommandExt;
+        // SAFETY: runs in the forked child before exec; `setsid` is
+        // async-signal-safe and touches no memory. It fails only for a process
+        // group leader, which a fresh child never is; if it did, spawning fails
+        // rather than leaving the child able to prompt.
+        unsafe {
+            c.pre_exec(|| {
+                if libc::setsid() == -1 {
+                    return Err(std::io::Error::last_os_error());
+                }
+                Ok(())
+            });
+        }
+    }
+    c
+}
+
 /// The checkout's git dir: `<root>/.git` itself, or, for a linked worktree or
 /// submodule where `.git` is a file, the directory its `gitdir:` line names.
 /// Per checkout, so each Delta clone or worktree has its own. Reads two files
@@ -141,6 +176,48 @@ mod tests {
             .arg("-C")
             .arg(dir);
         c
+    }
+
+    /// yaks-b578: a detached child leads a session of its own (so it has no
+    /// controlling terminal and `/dev/tty` cannot be opened), a plain one stays
+    /// in ours. The CI has no terminal to prompt on, so the session is what is
+    /// checked.
+    #[cfg(unix)]
+    #[test]
+    fn a_detached_child_has_a_session_of_its_own_and_a_plain_one_shares_ours() {
+        fn session_of_a_sleeper(detach: bool) -> (libc::pid_t, libc::pid_t) {
+            #[allow(clippy::disallowed_methods)] // a stand-in child, not git
+            let mut c = Command::new("sleep");
+            c.arg("5");
+            if detach {
+                detached(&mut c);
+            }
+            let mut child = c.spawn().unwrap();
+            let pid = child.id() as libc::pid_t;
+            // SAFETY: plain queries of a live child's session.
+            let sid = unsafe { libc::getsid(pid) };
+            child.kill().unwrap();
+            child.wait().unwrap();
+            (pid, sid)
+        }
+        // SAFETY: a plain query of our own session.
+        let ours = unsafe { libc::getsid(0) };
+        let (pid, sid) = session_of_a_sleeper(true);
+        assert_eq!(sid, pid, "the detached child leads its own session");
+        assert_ne!(sid, ours);
+        let (_, sid) = session_of_a_sleeper(false);
+        assert_eq!(sid, ours, "a plain child stays in our session");
+    }
+
+    #[test]
+    fn a_detached_git_says_why_it_cannot_prompt() {
+        let mut c = command(Env::NoRepo);
+        detached(&mut c);
+        let prompt = c
+            .get_envs()
+            .find(|(k, _)| *k == "GIT_TERMINAL_PROMPT")
+            .and_then(|(_, v)| v);
+        assert_eq!(prompt, Some(std::ffi::OsStr::new("0")));
     }
 
     fn fsmonitor(c: Command, dir: &Path) -> String {

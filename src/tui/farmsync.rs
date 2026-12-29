@@ -227,6 +227,8 @@ impl App {
         }
         let opts = sync::Opts {
             no_push: farm.is_private(),
+            // A credential prompt would take the TUI's terminal (yaks-b578).
+            detached: true,
             ..sync::Opts::default()
         };
         let (tx, rx) = mpsc::channel();
@@ -307,14 +309,19 @@ impl App {
                     plan.message.lines().next().unwrap_or_default()
                 ),
             }),
-            FarmOp::Sync => farm.sync(&sync::Opts::default()).map(|report| {
-                report
-                    .render()
-                    .lines()
-                    .rfind(|l| !l.trim().is_empty())
-                    .unwrap_or("synced")
-                    .to_string()
-            }),
+            FarmOp::Sync => farm
+                .sync(&sync::Opts {
+                    detached: true,
+                    ..sync::Opts::default()
+                })
+                .map(|report| {
+                    report
+                        .render()
+                        .lines()
+                        .rfind(|l| !l.trim().is_empty())
+                        .unwrap_or("synced")
+                        .to_string()
+                }),
         };
         // A sync can rewrite yak files (the rebase), so re-read them too.
         self.apply_write(crate::tui::refresh::Keep::Selection);

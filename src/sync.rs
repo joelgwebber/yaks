@@ -25,6 +25,11 @@ pub struct Opts {
     pub no_push: bool,
     /// `-m`: the commit message (else the generated one).
     pub message: Option<String>,
+    /// Run the `git` that talks to the remote or rewrites the branch with no
+    /// terminal to ask on ([`crate::git::detached`]): a missing credential is an
+    /// error, not a prompt. Set by the TUI, whose terminal a prompt would take
+    /// over (yaks-b578); `yaks sync` on a command line leaves it off and prompts.
+    pub detached: bool,
 }
 
 /// One line per step, in order, and where the branch ended up.
@@ -55,16 +60,26 @@ impl Report {
 }
 
 fn git(dir: &Path, args: &[&str]) -> Result<Output> {
-    crate::git::command(crate::git::Env::NoRepoNoIndex)
-        .arg("-C")
-        .arg(dir)
-        .args(args)
-        .output()
+    git_in(dir, args, false)
+}
+
+/// [`git`], with no terminal to ask on when `detached` ([`Opts::detached`]).
+fn git_in(dir: &Path, args: &[&str], detached: bool) -> Result<Output> {
+    let mut c = crate::git::command(crate::git::Env::NoRepoNoIndex);
+    c.arg("-C").arg(dir).args(args);
+    if detached {
+        crate::git::detached(&mut c);
+    }
+    c.output()
         .with_context(|| format!("running git {}", args.join(" ")))
 }
 
 fn ok(dir: &Path, args: &[&str]) -> Result<String> {
-    let out = git(dir, args)?;
+    ok_in(dir, args, false)
+}
+
+fn ok_in(dir: &Path, args: &[&str], detached: bool) -> Result<String> {
+    let out = git_in(dir, args, detached)?;
     if !out.status.success() {
         bail!(
             "git {}: {}",
@@ -100,12 +115,12 @@ fn remote_of(top: &Path, branch: &str) -> Option<String> {
 
 /// Fetch `branch` from `remote`. `Ok(false)` when the remote has no such
 /// branch yet (a farm never published).
-fn fetch(top: &Path, remote: &str, branch: &str) -> Result<bool> {
-    let heads = ok(top, &["ls-remote", "--heads", remote, branch])?;
+fn fetch(top: &Path, remote: &str, branch: &str, detached: bool) -> Result<bool> {
+    let heads = ok_in(top, &["ls-remote", "--heads", remote, branch], detached)?;
     if heads.is_empty() {
         return Ok(false);
     }
-    ok(
+    ok_in(
         top,
         &[
             "fetch",
@@ -113,6 +128,7 @@ fn fetch(top: &Path, remote: &str, branch: &str) -> Result<bool> {
             remote,
             &format!("+refs/heads/{branch}:refs/remotes/{remote}/{branch}"),
         ],
+        detached,
     )?;
     Ok(true)
 }
@@ -127,7 +143,7 @@ fn fetch(top: &Path, remote: &str, branch: &str) -> Result<bool> {
 /// merge from such a round: a rebase replays the commit that added the clashing
 /// yak under its old id, and that is the clash again. A merge compares trees,
 /// where the renamed yak never had the old id.
-fn rebase(top: &Path, remote: &str, branch: &str, merge: bool) -> Result<usize> {
+fn rebase(top: &Path, remote: &str, branch: &str, merge: bool, detached: bool) -> Result<usize> {
     let upstream = format!("{remote}/{branch}");
     let range = format!("HEAD..{upstream}");
     let behind: usize = ok(top, &["rev-list", "--count", &range])?
@@ -160,7 +176,7 @@ fn rebase(top: &Path, remote: &str, branch: &str, merge: bool) -> Result<usize> 
         args.extend(["rebase".to_string(), "-q".to_string(), upstream.clone()]);
     }
     let args: Vec<&str> = args.iter().map(String::as_str).collect();
-    let out = git(top, &args)?;
+    let out = git_in(top, &args, detached)?;
     if !out.status.success() {
         let conflicts = line(top, &["diff", "--name-only", "--diff-filter=U"]).unwrap_or_default();
         let (verb, undo) = if merge {
@@ -168,7 +184,7 @@ fn rebase(top: &Path, remote: &str, branch: &str, merge: bool) -> Result<usize> 
         } else {
             ("rebasing", "rebase")
         };
-        let _ = git(top, &[undo, "--abort"]);
+        let _ = git_in(top, &[undo, "--abort"], detached);
         bail!(
             "{verb} the farm branch onto {upstream} stopped on a conflict the \
              yak merge driver cannot settle{}; nothing changed (the {undo} was \
@@ -303,10 +319,11 @@ fn identity_fallback(top: &Path) -> Vec<String> {
 /// Push the farm branch, creating the remote branch (same name) and setting
 /// the upstream on the first publish. `Ok(false)` when the remote rejected it
 /// as not a fast-forward (it moved since the fetch).
-fn push(top: &Path, remote: &str, branch: &str) -> Result<bool> {
-    let out = git(
+fn push(top: &Path, remote: &str, branch: &str, detached: bool) -> Result<bool> {
+    let out = git_in(
         top,
         &["push", "-q", "-u", remote, &format!("{branch}:{branch}")],
+        detached,
     )?;
     if out.status.success() {
         return Ok(true);
@@ -346,7 +363,7 @@ pub fn run(root: &Path, opts: &Opts) -> Result<Report> {
     let (top, branch) = farm_worktree(root)?;
     let mut r = Report::default();
     if let store::SchemaStatus::Older(v) = store::schema_status(root) {
-        catch_up(root, &top, &branch, v, &mut r)?;
+        catch_up(root, &top, &branch, v, opts.detached, &mut r)?;
         r.state = status::sync_state(root);
         return Ok(r);
     }
@@ -403,7 +420,7 @@ pub fn run(root: &Path, opts: &Opts) -> Result<Report> {
     } else if dirty {
         r.say("pull skipped: the farm has uncommitted changes (run without --no-commit, or `yaks commit` first)");
     } else {
-        pull(&top, &remote, &branch, root, &mut r)?;
+        pull(&top, &remote, &branch, root, opts.detached, &mut r)?;
         pulled = true;
     }
 
@@ -421,12 +438,12 @@ pub fn run(root: &Path, opts: &Opts) -> Result<Report> {
         r.say(format!("nothing to push: {remote}/{branch} has everything"));
     } else {
         let n = unpublished(&top, &remote, &branch);
-        let mut pushed = push(&top, &remote, &branch)?;
+        let mut pushed = push(&top, &remote, &branch, opts.detached)?;
         if !pushed && pulled {
             // The remote moved between our fetch and our push: one more round.
             r.say(format!("{remote}/{branch} moved meanwhile; pulling again"));
-            pull(&top, &remote, &branch, root, &mut r)?;
-            pushed = push(&top, &remote, &branch)?;
+            pull(&top, &remote, &branch, root, opts.detached, &mut r)?;
+            pushed = push(&top, &remote, &branch, opts.detached)?;
         }
         if !pushed {
             bail!(
@@ -487,7 +504,14 @@ fn upstream_schema(top: &Path, upstream: &str) -> Option<u32> {
 /// farm has uncommitted changes or commits of its own on the old schema
 /// (they cannot be replayed onto the migrated shape), and when the upstream
 /// is not newer (the farm needs `yaks migrate`, a human's call).
-fn catch_up(root: &Path, top: &Path, branch: &str, v: u32, r: &mut Report) -> Result<()> {
+fn catch_up(
+    root: &Path,
+    top: &Path,
+    branch: &str,
+    v: u32,
+    detached: bool,
+    r: &mut Report,
+) -> Result<()> {
     let migrate = format!(
         "this farm is on schema {v} and this yaks writes schema {}: it needs `yaks migrate` \
          (`--dry-run` shows what changes; a human decides when, see the yaks skill)",
@@ -496,7 +520,7 @@ fn catch_up(root: &Path, top: &Path, branch: &str, v: u32, r: &mut Report) -> Re
     let Some(remote) = remote_of(top, branch) else {
         bail!("{migrate}; there is no remote to catch up from");
     };
-    if !fetch(top, &remote, branch)? {
+    if !fetch(top, &remote, branch, detached)? {
         bail!("{migrate}; {remote} has no {branch} branch to catch up from");
     }
     let upstream = format!("{remote}/{branch}");
@@ -538,8 +562,15 @@ fn catch_up(root: &Path, top: &Path, branch: &str, v: u32, r: &mut Report) -> Re
     Ok(())
 }
 
-fn pull(top: &Path, remote: &str, branch: &str, root: &Path, r: &mut Report) -> Result<()> {
-    if !fetch(top, remote, branch)? {
+fn pull(
+    top: &Path,
+    remote: &str,
+    branch: &str,
+    root: &Path,
+    detached: bool,
+    r: &mut Report,
+) -> Result<()> {
+    if !fetch(top, remote, branch, detached)? {
         r.say(format!(
             "{remote} has no {branch} branch yet: nothing to pull"
         ));
@@ -554,7 +585,7 @@ fn pull(top: &Path, remote: &str, branch: &str, root: &Path, r: &mut Report) -> 
             "renamed {old} to {new}: {upstream} holds a different yak under that id"
         ));
     }
-    match rebase(top, remote, branch, !renamed.is_empty())? {
+    match rebase(top, remote, branch, !renamed.is_empty(), detached)? {
         0 => r.say(format!("up to date with {remote}/{branch}")),
         n => r.say(format!("pulled {n} commit(s) from {remote}/{branch}")),
     }

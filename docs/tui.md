@@ -112,7 +112,10 @@ interchangeable.
   overlay or editor is open, or a `W`/`U` is queued (it is tried again one
   interval later). A private farm only pulls, never pushes. A failure shows once
   as `auto-sync failed: …` in the notification area, not on every tick; a
-  success is silent. `YAKS_NO_AUTOSYNC=1` turns it off for a run (tests,
+  success is silent. Neither it nor `U` can ask you for anything: their `git`
+  runs with no terminal, so a credential it lacks (no helper, no key in the
+  agent, an unknown host) is that error (`could not read Username …`) and not a
+  prompt drawn over the frame. Run `yaks sync` in a shell to answer one. `YAKS_NO_AUTOSYNC=1` turns it off for a run (tests,
   headless). A value that does not parse keeps the default. It is farm-wide,
   not per herd, and only the TUI does it: the CLI still syncs only when asked.
   If a sync (interval or `U`) pulls a farm on a newer schema (another machine
@@ -235,7 +238,7 @@ a character).
 | `` ` `` / `V` | View picker / save filter as a view |
 | `*` | Pin / unpin what the pane shows (any file, image, directory or commit), else the yak or the document row under the cursor, else a Pinned place row (see [Pinned](#pinned)); a pinned subject shows 📌 at the right end of its pane header and its list row |
 | `W` | Commit the farm (`yaks commit`; also in the detail pane). The result is the notification: `committed <sha> <message>`, `nothing to commit`, or the error |
-| `U` | Sync the farm (`yaks sync`: commit, pull, push; also in the detail pane). Shows `syncing…` while it runs (it touches the network, so the TUI waits; the interval sync does the same in the background), then the sync report's last line, or the error |
+| `U` | Sync the farm (`yaks sync`: commit, pull, push; also in the detail pane). Shows `syncing…` while it runs (it touches the network, so the TUI waits; the interval sync does the same in the background), then the sync report's last line, or the error (a login git would ask for is an error here, never a prompt: run `yaks sync` in a shell) |
 
 **Detail pane** — `Esc` back to the list (it peels a selection, then the search, first; in the
 [single-yak view](#opening-on-one-thing) it leaves, and `e` brings the list back);

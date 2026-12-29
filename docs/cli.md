@@ -1507,7 +1507,7 @@ A private farm (`yaks private`) commits and pulls but is never pushed.
 
 A rebase that stops on a conflict the driver cannot settle (a non-yak file such as `config.yaml`) is aborted, leaving the branch exactly as it was, and the files are named. Refuses a `YAKS_DIR` farm that is not a farm branch.
 
-The CLI never syncs by itself (only `yaks tui` does, every `sync_interval` in `config.yaml`: seconds or `30s`/`5m`, default `5m`, `0`/`off` to disable, `YAKS_NO_AUTOSYNC=1` to skip it for a run): run it at session start, after landings and before a machine switch. Ends with the `yaks status` sync line.
+The CLI never syncs by itself (only `yaks tui` does, every `sync_interval` in `config.yaml`: seconds or `30s`/`5m`, default `5m`, `0`/`off` to disable, `YAKS_NO_AUTOSYNC=1` to skip it for a run): run it at session start, after landings and before a machine switch. The TUI's syncs run `git` with no terminal, so a login the remote asks for fails there with the error; this command, run in a shell, asks. Ends with the `yaks status` sync line.
 
 ### `undo`
 
