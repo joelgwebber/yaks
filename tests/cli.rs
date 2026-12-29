@@ -135,6 +135,35 @@ fn tui_open_starts_on_one_yak_and_e_expands() {
     }
 }
 
+/// `yaks tui --view <name>`: the first frame is on that view, by name or key in any case; an
+/// unknown name is an error that lists the views, before anything is drawn.
+#[test]
+fn tui_view_starts_on_the_named_view() {
+    for name in ["shorn", "Shorn", "status:shorn"] {
+        let out = run_headless(
+            &["tui", "--headless", "--view", name, "--size", "72x8"],
+            "quit\n",
+        );
+        let header = out.lines().next().unwrap();
+        assert!(header.contains("view=\u{1f411} Shorn"), "{name}: {header}");
+    }
+    let out = run_headless(&["tui", "--headless", "--size", "72x8"], "quit\n");
+    assert!(
+        !out.lines().next().unwrap().contains("view=\u{1f411} Shorn"),
+        "Shorn is not the first tab"
+    );
+    let bad = run_headless_raw(&["tui", "--headless", "--view", "nope"], "quit\n");
+    assert_eq!(bad.status.code(), Some(1));
+    let err = String::from_utf8_lossy(&bad.stderr);
+    assert!(
+        err.starts_with("error: no view `nope` (views: ")
+            && err.contains("inbox")
+            && err.contains("shorn"),
+        "{err}"
+    );
+    assert!(bad.stdout.is_empty(), "nothing drawn");
+}
+
 /// A yak that is not there, a URL and a path that is not there are refused in words before
 /// anything is drawn: exit 1, a line on stderr, nothing on stdout.
 #[test]

@@ -2214,6 +2214,11 @@ enum Command {
         /// yak or path is an error before the terminal is taken. `--yak` is the same flag.
         #[arg(long, value_name = "LINK", visible_alias = "yak")]
         open: Option<String>,
+        /// Start on this view instead of the first tab: a tab or view by name (`inbox`, `shaving`,
+        /// `due`, `sheds`, `all`, or one you saved), as `yaks view` names them. An unknown name is
+        /// an error before the terminal is taken. With `--open`, it is the list `e` expands into.
+        #[arg(long, value_name = "NAME")]
+        view: Option<String>,
     },
 }
 
@@ -5196,7 +5201,16 @@ fn main() -> Result<()> {
             diff,
             embed,
             open,
+            view,
         } => {
+            if let Some(name) = &view {
+                let all = views::load_views(farm.root());
+                if views::find(&all, name).is_none() {
+                    let names: Vec<String> = all.iter().map(views::plain_name_of).collect();
+                    eprintln!("error: no view `{name}` (views: {})", names.join(", "));
+                    std::process::exit(1);
+                }
+            }
             // What to open on, checked before the terminal is taken: an error is a plain line on
             // stderr, not a screen that flashes and goes.
             let open = match open {
@@ -5218,6 +5232,9 @@ fn main() -> Result<()> {
             // scripted frame should show a write's commit as it is today.
             autocommit::set_deferred(!headless);
             let mut app = tui::App::with_farm(farm)?;
+            if let Some(name) = &view {
+                app.start_in_view(name);
+            }
             if let Some(link) = open {
                 app.open_solo(link);
             }

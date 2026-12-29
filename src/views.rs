@@ -242,6 +242,11 @@ fn plain_name(name: &str) -> String {
         .to_lowercase()
 }
 
+/// A view's name as people type it (`hairy` for `\u{1f9ac} Hairy`), for listing them in a message.
+pub fn plain_name_of(v: &View) -> String {
+    plain_name(&v.name)
+}
+
 /// The view `name` names: its name or key, ignoring case and a built-in's
 /// icon (`hairy`, `Hairy` and `status:hairy` are one view); a user's own
 /// name before a built-in's.

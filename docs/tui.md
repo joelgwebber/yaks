@@ -1438,6 +1438,8 @@ The pane owns its yak, so it stays on it when the yak changes: shear it, or let 
 while you look, and it leaves the default list without the pane moving to another yak. `o` goes
 back through what you followed from the subject and stops there.
 
+`--view <name>` is the same idea for a list: `yaks tui --view inbox` starts on the Inbox tab, `--view shaving` on Shaving. It takes a view's name or key in any case, with or without its icon (`inbox`, `Hairy`, `status:hairy`, a view you saved), the names `yaks view` lists; an unknown one is an error that lists them, before the terminal is taken. With `--open` it is the list `e` brings back around the subject.
+
 It combines with `--headless` and `--embed`, so a host can paint the single-yak view: `yaks tui
 --embed --open yaks-c701 --size 60x24`.
 

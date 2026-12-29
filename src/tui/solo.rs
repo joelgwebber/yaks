@@ -48,6 +48,14 @@ impl App {
         self.notification = None;
     }
 
+    /// Start on the view `name` (`views::find`: a name, a key, any case, no icon), as if its tab had
+    /// been chosen first. The caller has checked it exists; one that does not is left alone.
+    pub(crate) fn start_in_view(&mut self, name: &str) {
+        if let Some(i) = crate::views::find(&self.views, name) {
+            self.set_view(i);
+        }
+    }
+
     /// Whether the single-subject view is up.
     pub(crate) fn is_solo(&self) -> bool {
         self.solo.is_some()
@@ -356,6 +364,35 @@ mod tests {
         let out = draw(&app, 80, 10);
         assert!(out.contains("watched") && out.contains("shorn"), "{out}");
         assert!(!out.contains("bystander"), "{out}");
+    }
+
+    #[test]
+    fn it_starts_on_the_named_view_and_expands_into_it() {
+        // The in-memory app's views are the built-ins: any case, with or without the key's prefix.
+        for name in ["shaving", "Shaving", "status:shaving"] {
+            let mut app = sample();
+            app.start_in_view(name);
+            assert_eq!(app.active_view().key, "status:shaving", "{name}");
+        }
+        let mut app = sample();
+        let first = app.active_view().key.clone();
+        app.start_in_view("no-such-view");
+        assert_eq!(
+            app.active_view().key,
+            first,
+            "an unknown name leaves the first tab"
+        );
+        // With `--open`: the subject first, and the view is the list `e` brings back.
+        let mut app = sample();
+        app.start_in_view("shaving");
+        app.open_solo(yak("b0"));
+        app.solo_expand();
+        assert_eq!(app.active_view().key, "status:shaving");
+        assert_eq!(app.selected().map(|t| t.id.as_str()), Some("b0"));
+        assert!(
+            !draw(&app, 160, 10).contains("not in this list"),
+            "b0 is listed there"
+        );
     }
 
     #[test]
