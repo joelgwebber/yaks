@@ -1,7 +1,7 @@
 ---
 id: yaks-c686
 title: 'The TUI at sidebar widths (40-60 columns): one-line list rows, tabs that do not vanish'
-status: shaving
+status: shorn
 type: feature
 priority: 3
 created: '2026-12-28T21:19:28Z'
@@ -36,3 +36,15 @@ Joel's idea was to lean on the "collapsed" view; he meant the single-pane layout
 **Review of 47 snapshot changes**, by script: every changed line classified as row, tab strip or other. "Other" was documents' key and kind cells, where my first caps were too blunt (`rel…se`, `ful…ch`, `sessi…`), so a documents-only list gets a third of the width and its kinds up to 8 cells. One existing test's premise moved: it expected the overdue chip to be gone at 100 columns because the tabs used the row; the tabs now shrink first, so it checks the chip is there at 100 and gone at 44.
 
 Not done: the tab strip is still clipped when even all-icons will not fit (under ~45 columns); a `--view` start with no tab row at all (my first idea) was not needed once the row shrinks.
+
+#### 2026-12-29T19:04:00Z
+
+*pi-yaks · kind: move · from: shaving · to: shorn*
+
+moved: shaving -> shorn
+
+#### 2026-12-29T19:04:00Z
+
+*pi-yaks · kind: change*
+
+The TUI is readable in a narrow pane: under 72 columns a yak row gives its width to the title (no type column, a capped key, none under 46 columns), and a tab row that does not fit shrinks the tabs farthest from the active one to their icon instead of clipping them. The list beside an open pane on a 140-190-column terminal is compact too.
