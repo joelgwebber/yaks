@@ -43,3 +43,11 @@ Committed ([0d525661](commit:0d525661)); it takes effect on the next publish (th
 How the gallery picks a package up (checked 2026-12-28): Pi's docs say only that the `pi-package` keyword "makes an npm package eligible for discovery" in https://pi.dev/packages. The page shows npm download counts and "3 days ago" on each entry, and npm's own keyword search (`registry.npmjs.org/-/v1/search?text=keywords:pi-package`) returns 16,122 packages and finds pi-subagents, so it is a keyword-driven index over npm metadata. Nothing to submit. The keyword is in the package.json from 0d525661 but not in any published version (0.0.51 predates it), so the package appears after the next publish.
 
 Not known: how often the gallery re-indexes. After the next release, search pi.dev/packages for `@j15r/yaks` (it will not be on the front page, which is ordered by downloads) and close this yak when it is there.
+
+#### 2026-12-29T23:23:10Z
+
+*pi-yaks*
+
+Published in v0.0.52 (run 52632923615): `@j15r/yaks@0.0.52` carries the keywords (`pi-package` first), the `pi.extensions` manifest, the author with jgw@pobox.com, `bugs` with the email, the homepage, and a provenance attestation (all read back from the registry, not from the workflow log). `npm search` returns it with `pi-package`, which is the whole eligibility rule Pi's docs give. `pi install npm:@j15r/yaks@0.0.52` into an empty agent dir installs the extension and pulls the darwin-arm64 binary package; the extension runs there (footer, `/yaks ... --in pane` opening a real split).
+
+Not yet seen: a listing on https://pi.dev/packages (a search for yaks at about 15 minutes after the publish found nothing; the page may render client-side, so a plain fetch proves little). Their indexing delay is unknown. Leave this open until the package is findable there; then close it. The two optional pieces stay unchosen: the gallery's `pi.image` preview, and a changelog for Pi's update notice (Pi parses `## [x.y.z]` headings, ours are `## [vX.Y.Z]`).
