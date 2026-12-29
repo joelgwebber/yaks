@@ -1,6 +1,6 @@
 {
   "name": "@j15r/yaks",
-  "version": "0.0.51",
+  "version": "0.0.52",
   "description": "yaks: a filesystem-native task tracker for people and coding agents. The yaks binary, plus an extension for the Pi coding agent that shows your tasks in Pi and opens the yaks TUI inside it.",
   "keywords": ["pi-package", "pi-extension", "pi-coding-agent", "yaks", "task-tracker", "tasks", "todo", "ai-agents", "coding-agents", "markdown", "git", "tui", "cli"],
   "bin": { "yaks": "bin/yaks.js" },
