@@ -39,3 +39,9 @@ A sync the TUI starts (the interval's and `U`'s) never reads or writes the termi
 *pi-ssh-keys · kind: move · from: hairy · to: shaving*
 
 moved: hairy -> shaving
+
+#### 2026-12-29T21:10:25Z
+
+*pi:69ff124f · kind: verify · result: fail*
+
+verify: `cargo test --workspace` -> FAIL (exit 101)
