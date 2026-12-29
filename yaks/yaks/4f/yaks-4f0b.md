@@ -1,7 +1,7 @@
 ---
 id: yaks-4f0b
 title: '`yaks tui` sometimes ignores a keypress sent in its first seconds (seen with `q`, under tmux)'
-status: hairy
+status: shorn
 type: bug
 priority: 3
 created: '2026-12-26T20:07:43Z'
@@ -93,3 +93,15 @@ What the first attempt taught, for whoever touches this next: (1) the pipe-on-fd
 Measured in tmux (your config: TERM=tmux-256color, allow-passthrough off at the start): installed binary 0 of 8 single `q` quit, fixed 8 of 8, first frame at 2.8 s in both. tmux answers DSR, DA1 and `CSI 16 t` itself and nothing else.
 
 Left: the proper fix is in ratatui-image (poll with the deadline); offer it upstream. Also noted: with a terminal that answers nothing, `yaks tui` shows its first frame after 5.3 s (2 s crossterm's keyboard-enhancement probe, 1 s the colour query, 2 s the image query). The last is now the probe's wait; the other two are unchanged.
+
+#### 2026-12-29T18:46:52Z
+
+*pi-yaks · kind: move · from: hairy · to: shorn*
+
+moved: hairy -> shorn
+
+#### 2026-12-29T18:46:52Z
+
+*pi-yaks · kind: change*
+
+The first key you press after `yaks tui` starts is no longer ignored: in tmux, and in any terminal that does not answer the image query, the first `q` used to do nothing and the second quit.
