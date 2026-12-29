@@ -1,7 +1,7 @@
 ---
 id: yaks-c686
 title: 'The TUI at sidebar widths (40-60 columns): one-line list rows, tabs that do not vanish'
-status: hairy
+status: shaving
 type: feature
 priority: 3
 created: '2026-12-28T21:19:28Z'
@@ -16,3 +16,9 @@ The TUI as a sidebar or a narrow pane (40 to 60 columns), the way Pi will show i
 - The tab row silently drops tabs when it does not fit (Inbox is gone at 44 columns). In a narrow pane it should fold to the current view's name with a way to change it (`Tab` already cycles), or open on a view with no row at all (the `--view` yak).
 
 Joel's idea is to lean on the existing "collapsed" view for this. What exists today is the single-pane layout above, and tree-row collapsing (`Space`); if he means another mode, this yak should name it. Family: [yaks-f43a](/yaks/yaks/f4/yaks-f43a.md); needs nothing from Pi, and benefits the Zellij and Rex embeds as well.
+
+#### 2026-12-29T18:48:49Z
+
+*pi-yaks · kind: move · from: hairy · to: shaving*
+
+moved: hairy -> shaving
