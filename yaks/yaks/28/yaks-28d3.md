@@ -1,7 +1,7 @@
 ---
 id: yaks-28d3
 title: 'Pi extension: open a yak beside Pi in a multiplexer pane, and over Pi when there is none'
-status: shaving
+status: shorn
 type: feature
 priority: 3
 created: '2026-12-27T18:15:35Z'
@@ -58,3 +58,15 @@ Done in fa65c4c3 (pushed, installed, CI running). `/yaks [yak | dok | view] [--i
 **One finding for later:** completion matches a title word by prefix from three letters, one word only (a second word would be a second target on the line). An id prefix and a view name match from one letter.
 
 [side-overlay-frame](yaks-28d3/side-overlay-frame.txt)
+
+#### 2026-12-29T19:20:28Z
+
+*pi-yaks · kind: move · from: shaving · to: shorn*
+
+moved: shaving -> shorn
+
+#### 2026-12-29T19:20:28Z
+
+*pi-yaks · kind: change*
+
+Pi can open the yaks TUI in a split beside it (tmux, Rex, or your own command), over the conversation, or full-screen, in the order you set with `YAKS_PI_PLACEMENT` (default pane, overlay, fullscreen); a split reflows the conversation and the overlay is now a side panel by default (`YAKS_PI_OVERLAY=center` for the old shape).
