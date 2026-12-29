@@ -1,7 +1,7 @@
 ---
 id: yaks-28d3
 title: 'Pi extension: open a yak beside Pi in a multiplexer pane, and over Pi when there is none'
-status: hairy
+status: shaving
 type: feature
 priority: 3
 created: '2026-12-27T18:15:35Z'
@@ -34,3 +34,9 @@ Rex: `rex split --split=right --ratio 40 --focus=false -b "$REX_BLOCK" -- yaks t
 *pi-yaks*
 
 Joel (2026-12-28): worth exploring, and the choice must be configurable, "so users aren't stuck with just our fallback order". Design for it now rather than hard-code the order: a user setting, an ordered list of placements the extension tries, the first that applies winning: `pane` (a multiplexer split, when `$REX_BLOCK` or `$TMUX` is set), `overlay` (the in-Pi view, centred or side), `fullscreen` (the terminal handoff, as `/yaks-tui` is), plus `off`. Default `pane, overlay, fullscreen`. Where it lives: Pi's own settings are not ours to extend, so an env var as the other `YAKS_PI_*` are (`YAKS_PI_PLACEMENT=overlay,fullscreen`), and a per-call override on the command (`/yaks <id> --in pane`). The multiplexer command itself should be overridable too (a template such as `rex split --split=right --ratio 40 -- {cmd}`), since people run zellij, wezterm, kitty, or their own. The single-yak view this needs exists now: `yaks tui --open <link>` (yaks-c701).
+
+#### 2026-12-29T19:04:10Z
+
+*pi-yaks · kind: move · from: hairy · to: shaving*
+
+moved: hairy -> shaving
