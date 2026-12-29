@@ -61,3 +61,25 @@ verify: `cargo test --workspace` -> PASS (exit 0)
 *pi-ssh-keys · kind: landed · commit: 82913840a84f078b6afb99f57e3a12b1626fdba1 · source: cce138877048b06f1836ac1336c1553f7357d5fc · branch: main*
 
 landed: [82913840](https://github.com/joelgwebber/yaks/commit/82913840a84f078b6afb99f57e3a12b1626fdba1) yaks-b578: the TUI's syncs run git with no terminal, so a login it lacks is an error, not a prompt
+
+#### 2026-12-29T21:20:18Z
+
+*pi-ssh-keys*
+
+Landed as `82913840` (squashed from `cce13887`) on `main`, pushed.
+
+The shape of the fix:
+
+- `git::detached(cmd)` (`src/git/mod.rs`): `setsid()` in `pre_exec` (so the child has no controlling terminal and `/dev/tty` cannot be opened) and `GIT_TERMINAL_PROMPT=0` (so git's message says why). If `setsid` fails, the spawn fails rather than leaving the child able to prompt.
+- `sync::Opts::detached`, read by the git calls that talk to the remote or rewrite the branch: `ls-remote`, `fetch`, `push`, and the rebase or merge in `pull` (so a `commit.gpgsign` pinentry cannot take the terminal either). Local reads and the commit step are untouched. The TUI sets it for the interval sync and for `U`; the `yaks sync` command line leaves it off and still asks.
+- `docs/tui.md` (the interval sync and the `U` row) and `docs/cli.md` (`sync`) say so.
+
+Evidence: the same pty scenario as the report (https origin that needs a login, no credential helper, `sync_interval: 3s`), before and after, with `j j k j` then `j j` typed after the sync fired.
+
+- Before (the build without the fix): `Username for 'https://github.com':` at the bottom, the tab row gone, rows drawn twice, the last keys lost.
+- After: the frame is whole, the selection ends on the right row, and the notification reads `auto-sync failed: git ls-remote --heads origin yaks: fatal: could not read Username for 'https://github.com': t…` (attached: `frame-after-fix.txt`, `frame-after-fix-notification.txt`). `U` shows the same text as `error: …`. `yaks sync` in a terminal still stops at `Username for …`.
+- `cargo test --locked` (2096 passed, 0 failed, including the architecture ratchet and the two new `git::tests`), `cargo fmt --check`, the CI clippy lint, and `yaks verify yaks-b578`: PASS.
+
+An earlier `verify` FAIL on this yak is my own mistake: I piped it into `head`, which killed it (exit 101). The PASS above supersedes it.
+
+Not done: ssh itself can still draw its own banner on a tty it does not have (it cannot now). Nothing else in the TUI starts a network `git`; `branchfarm` fetches only at bootstrap, before the TUI.
