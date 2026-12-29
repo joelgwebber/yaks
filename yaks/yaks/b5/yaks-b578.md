@@ -13,7 +13,7 @@ The TUI's background sync can make `git` (or `ssh` under it) prompt on the termi
 
 ## Cause
 
-`tick_auto_sync` (src/tui/farmsync.rs) runs `Farm::sync` on a thread every `sync_interval` (default 5 m) when the farm has a remote. `sync.rs` runs `git ls-remote`, `fetch` and `push` with `.output()`: stdin is null, but git's credential prompt and ssh's passphrase / host-key prompt open `/dev/tty`, not stdin. A machine with no credential helper or no loaded key (a fresh ssh target is the common case) prompts. The TUI's `U` key runs the same sync in the foreground, so it has the same hole. Only `branchlog.rs` sets `GIT_TERMINAL_PROMPT=0`, and that does not cover ssh.
+`tick_auto_sync` ([src/tui/farmsync.rs](code:src/tui/farmsync.rs)) runs `Farm::sync` on a thread every `sync_interval` (default 5 m) when the farm has a remote. `sync.rs` runs `git ls-remote`, `fetch` and `push` with `.output()`: stdin is null, but git's credential prompt and ssh's passphrase / host-key prompt open `/dev/tty`, not stdin. A machine with no credential helper or no loaded key (a fresh ssh target is the common case) prompts. The TUI's `U` key runs the same sync in the foreground, so it has the same hole. Only `branchlog.rs` sets `GIT_TERMINAL_PROMPT=0`, and that does not cover ssh.
 
 ## Repro
 
