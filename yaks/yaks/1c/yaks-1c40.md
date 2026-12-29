@@ -1,7 +1,7 @@
 ---
 id: yaks-1c40
 title: 'Pi extension: do not rewrite yak ids into file: links where Pi will not draw them'
-status: hairy
+status: shorn
 type: bug
 priority: 3
 created: '2026-12-28T21:19:28Z'
@@ -19,3 +19,15 @@ Do: rewrite only when Pi will draw the link (find out how Pi decides, and whethe
 *pi-yaks*
 
 Done in fa65c4c3. The extension asks Pi (`getCapabilities().hyperlinks`, pi-tui's own terminal detection, the flag it uses to decide whether to draw OSC 8 links) and leaves ids plain when the answer is no; unknown (not read yet, or not readable) still rewrites. Verified in real Pi in tmux: `what about yaks-b836?` shows as typed, no `(file:///...)`. The yes-branch (a terminal that does draw links) is unchanged and not re-run in a real terminal here.
+
+#### 2026-12-29T19:20:28Z
+
+*pi-yaks · kind: move · from: hairy · to: shorn*
+
+moved: hairy -> shorn
+
+#### 2026-12-29T19:20:28Z
+
+*pi-yaks · kind: change*
+
+The Pi extension no longer appends a long `(file:///...)` to every yak id in terminals where Pi cannot draw hyperlinks (tmux without OSC 8 forwarding): ids stay plain there.
