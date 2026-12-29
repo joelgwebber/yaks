@@ -1,7 +1,7 @@
 ---
 id: yaks-b578
 title: The TUI's background sync can make git or ssh prompt on the TUI's terminal and swallow keystrokes
-status: shaving
+status: shorn
 type: bug
 priority: 3
 created: '2026-12-29T19:03:07Z'
@@ -83,3 +83,15 @@ Evidence: the same pty scenario as the report (https origin that needs a login, 
 An earlier `verify` FAIL on this yak is my own mistake: I piped it into `head`, which killed it (exit 101). The PASS above supersedes it.
 
 Not done: ssh itself can still draw its own banner on a tty it does not have (it cannot now). Nothing else in the TUI starts a network `git`; `branchfarm` fetches only at bootstrap, before the TUI.
+
+#### 2026-12-29T21:20:18Z
+
+*pi-ssh-keys · kind: move · from: shaving · to: shorn*
+
+moved: shaving -> shorn
+
+#### 2026-12-29T21:20:18Z
+
+*pi-ssh-keys · kind: change*
+
+The TUI's background sync and `U` can no longer put a git or ssh login prompt over the screen and swallow your keys: a login git lacks is now an `auto-sync failed: …` or `error: …` message; `yaks sync` in a shell still asks.
