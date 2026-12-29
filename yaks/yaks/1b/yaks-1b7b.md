@@ -73,3 +73,28 @@ Options:
 3. Stop reading `vim_mode` as a key-family alias (only `keys: standard|vim` picks the family; `vim_mode` stays editor-only). Cleanest, but changes the behaviour of anyone whose `vim_mode: false` means "arrows".
 
 My lean is 2, then 3 if it is the only way the trap gets avoided. Not started. [yaks-b578](/yaks/yaks/b5/yaks-b578.md) stays a real, separate bug.
+
+#### 2026-12-29T19:35:36Z
+
+*pi-ssh-keys*
+
+**Precedence, checked (the two `config.yaml` files).**
+
+The code, `docs/tui.md` ("Key families and rules"), `README.md` and the `?` text all say the same, and a run of every combination agrees (the hint bar names the family; `XDG_CONFIG_HOME` pointed at a scratch dir, a scratch farm):
+
+| user `~/.config/yaks/config.yaml` | farm `vim_mode: true` | farm `vim_mode: false` |
+|---|---|---|
+| no file | vim | standard |
+| `vim_mode: true` | vim | vim |
+| `vim_mode: false` | standard | standard |
+| `keys: vim` | vim | vim |
+| `keys: standard` | standard | standard |
+
+So **the user's file wins over the farm's, and its `keys:` family wins over its `vim_mode`**. The intended and the actual behaviour are the same. What is stale is the user file on the two machines:
+
+- Its header says "Per-project .yaks/config.yaml keys override anything set here". That is the opposite of today's rule, and it names `.yaks/`, which farms left in schema 9.
+- Both files are older than this repository (mtimes Apr 16 on the Mac, Apr 24 on hearth; first commit Aug 19), so an earlier implementation wrote them, with `vim_mode` described as editor-only line editing.
+- Until [yaks-7c6e](/yaks/yaks/7c/yaks-7c6e.md) (v0.0.35, 2026-11-07) the Rust `yaks` read `vim_mode` from the farm's `config.yaml` only (`editor_vim`, editors only) and read only `keys:` from the user file. The user file's `vim_mode: false` was inert. 7c6e made it a key-family alias that beats the farm, so a file nobody had looked at since April started turning off `j`/`k` on the machines that had `false` in it.
+- The farm's `vim_mode: true` is just what `yaks init` writes (`farmconfig.rs`), committed and shared by every machine, so it was never a choice. A key family is a per-person setting, which is an argument for it not living in the farm file at all.
+
+This sharpens option 3 above: reading `vim_mode` out of the user file is what turned a dead setting live. Still a decision for a human; nothing changed.
