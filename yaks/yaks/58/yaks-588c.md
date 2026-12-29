@@ -1,7 +1,7 @@
 ---
 id: yaks-588c
 title: 'Pi extension: a `/yaks` picker (next, inbox, shaving) and yak-id autocomplete'
-status: hairy
+status: shaving
 type: feature
 priority: 3
 created: '2026-12-26T19:47:27Z'
@@ -50,3 +50,9 @@ Direction from Joel's use of the link picker: no TypeScript rendering of yaks. S
 *pi-yaks*
 
 Joel (2026-12-28): placement must be configurable, not only our fallback order (see yaks-28d3, same note). For this command: `/yaks <id|view>` takes an optional `--in pane|overlay|fullscreen`, and the default comes from the same ordered setting. `yaks tui --open <link>` (yaks-c701) is the target the command launches for an id; a view name needs `--view` (yaks-4fd5).
+
+#### 2026-12-29T19:04:10Z
+
+*pi-yaks · kind: move · from: hairy · to: shaving*
+
+moved: hairy -> shaving
