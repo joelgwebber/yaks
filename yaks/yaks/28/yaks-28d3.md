@@ -56,3 +56,5 @@ Done in fa65c4c3 (pushed, installed, CI running). `/yaks [yak | dok | view] [--i
 **Two flaws that real use found**, both fixed and tested: the session-start digest names yaks of its own and Pi stores it after the first prompt, so it outranked the yaks you had typed in the completion menu (it no longer counts as a mention); and titles loaded on first use, so the first menu had none (they load at startup, in the background: 0.3 s and 5 MB once).
 
 **One finding for later:** completion matches a title word by prefix from three letters, one word only (a second word would be a second target on the line). An id prefix and a view name match from one letter.
+
+[side-overlay-frame](yaks-28d3/side-overlay-frame.txt)
