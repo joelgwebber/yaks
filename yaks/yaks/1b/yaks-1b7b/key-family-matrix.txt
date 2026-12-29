@@ -1,0 +1,12 @@
+no user file                       farm vim_mode: true -> j/k:move   j j k j lands on: gamma
+hearth's file (vim_mode: false)    farm vim_mode: true -> j/k:move   j j k j lands on: gamma
+keys: standard                     farm vim_mode: true -> ↑/↓:move   j j k j lands on: alpha
+keys: vim                          farm vim_mode: true -> j/k:move   j j k j lands on: gamma
+no user file                       farm vim_mode: false -> j/k:move   j j k j lands on: gamma
+hearth's file (vim_mode: false)    farm vim_mode: false -> j/k:move   j j k j lands on: gamma
+keys: standard                     farm vim_mode: false -> ↑/↓:move   j j k j lands on: alpha
+keys: vim                          farm vim_mode: false -> j/k:move   j j k j lands on: gamma
+no user file                       farm vim_mode: (none) -> j/k:move   j j k j lands on: gamma
+hearth's file (vim_mode: false)    farm vim_mode: (none) -> j/k:move   j j k j lands on: gamma
+keys: standard                     farm vim_mode: (none) -> ↑/↓:move   j j k j lands on: alpha
+keys: vim                          farm vim_mode: (none) -> j/k:move   j j k j lands on: gamma

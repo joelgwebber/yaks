@@ -98,3 +98,5 @@ So **the user's file wins over the farm's, and its `keys:` family wins over its 
 - The farm's `vim_mode: true` is just what `yaks init` writes (`farmconfig.rs`), committed and shared by every machine, so it was never a choice. A key family is a per-person setting, which is an argument for it not living in the farm file at all.
 
 This sharpens option 3 above: reading `vim_mode` out of the user file is what turned a dead setting live. Still a decision for a human; nothing changed.
+
+[key-family-matrix](yaks-1b7b/key-family-matrix.txt)
