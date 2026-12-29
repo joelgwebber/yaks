@@ -81,3 +81,15 @@ My lean is 1, then offer 2 upstream.
 *pi-yaks*
 
 Correction to the timeline above (my phrasing was loose). What the pty harness observed against a terminal that answers nothing: queries written at 0.23 s, 2.24 s and 3.24 s, first frame at 5.3 s, so the waits are about 2.0 s (crossterm's keyboard-enhancement probe, made in setup), 1.0 s (the colour queries) and 2.0 s (the image query, whose thread is the one that leaves the lost key behind).
+
+#### 2026-12-29T18:46:51Z
+
+*pi-yaks*
+
+Fixed (the probe, option 1, with the route correction below). Details in the commit.
+
+What the first attempt taught, for whoever touches this next: (1) the pipe-on-fd-0 gate fails, because the library takes termios from fd 0 (so its query fails at once) and crossterm's event reader, made by the keyboard-enhancement probe in `setup()`, has already registered fd 0. (2) In tmux the status report is answered by tmux itself, so a bare probe would have passed and the library's passthrough-wrapped query would still have stranded its thread. The probe is wrapped when the library's own tmux detection says it will be (`Picker::halfblocks().tmux_detected()`, which also sets `allow-passthrough on`).
+
+Measured in tmux (your config: TERM=tmux-256color, allow-passthrough off at the start): installed binary 0 of 8 single `q` quit, fixed 8 of 8, first frame at 2.8 s in both. tmux answers DSR, DA1 and `CSI 16 t` itself and nothing else.
+
+Left: the proper fix is in ratatui-image (poll with the deadline); offer it upstream. Also noted: with a terminal that answers nothing, `yaks tui` shows its first frame after 5.3 s (2 s crossterm's keyboard-enhancement probe, 1 s the colour query, 2 s the image query). The last is now the probe's wait; the other two are unchanged.
