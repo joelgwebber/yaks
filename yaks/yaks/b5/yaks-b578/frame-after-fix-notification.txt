@@ -1,0 +1,52 @@
+  0.21s QUERY  'kbd'
+  0.21s QUERY  'da1'
+  0.21s REPLY  b'\x1b[?0u'
+  0.21s REPLY  b'\x1b[?62;4;22c'
+  0.21s QUERY  'osc'
+  0.21s QUERY  'osc'
+  0.21s QUERY  'da1'
+  0.21s REPLY  b'\x1b]10;rgb:cccc/cccc/cccc\x1b\\'
+  0.21s REPLY  b'\x1b]11;rgb:1111/1111/1111\x1b\\'
+  0.21s REPLY  b'\x1b[?62;4;22c'
+  0.21s QUERY  'dsr'
+  0.21s REPLY  b'\x1b[0n'
+  0.21s QUERY  'kgfx'
+  0.21s QUERY  'da1'
+  0.21s QUERY  'cell'
+  0.21s QUERY  'dsr'
+  0.22s REPLY  b'\x1b_Gi=31;OK\x1b\\'
+  0.22s REPLY  b'\x1b[?62;4;22c'
+  0.22s REPLY  b'\x1b[6;20;10t'
+  0.22s REPLY  b'\x1b[0n'
+still running
+----------------------------------------------------------------------------------------------------
+> 🦬 Hairy (5) a 🪒 Shaving (0)   🐑 Shorn (0)   🧺 All (5)   📌 Pinned (0)   📖 Doks (0)   🛖
+ auto-sync failed: git ls-remote --heads origin yaks: fatal: could not read Username for 'https://git
+> yak-4c15  p3 task     🦬  beta yak
+  yak-8eae  p3 task     🦬  alpha yak
+  yak-5d86  p3 task     🦬  epsilon yak
+  yak-0746  p3 task     🦬  gamma yak
+  yak-c53c  p3 task     🦬  delta yak
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ Tab:view  j/k:move  Enter:detail  F:family  `:views  c/C:new  E:edit  X:del  S:state  D:dep  f:filte

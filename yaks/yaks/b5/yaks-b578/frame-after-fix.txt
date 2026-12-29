@@ -1,0 +1,58 @@
+  1.06s QUERY  'kbd'
+  1.06s QUERY  'da1'
+  1.06s REPLY  b'\x1b[?0u'
+  1.06s REPLY  b'\x1b[?62;4;22c'
+  1.06s QUERY  'osc'
+  1.06s QUERY  'osc'
+  1.06s QUERY  'da1'
+  1.06s REPLY  b'\x1b]10;rgb:cccc/cccc/cccc\x1b\\'
+  1.06s REPLY  b'\x1b]11;rgb:1111/1111/1111\x1b\\'
+  1.06s REPLY  b'\x1b[?62;4;22c'
+  1.06s QUERY  'dsr'
+  1.06s REPLY  b'\x1b[0n'
+  1.06s QUERY  'kgfx'
+  1.06s QUERY  'da1'
+  1.06s QUERY  'cell'
+  1.06s QUERY  'dsr'
+  1.06s REPLY  b'\x1b_Gi=31;OK\x1b\\'
+  1.06s REPLY  b'\x1b[?62;4;22c'
+  1.06s REPLY  b'\x1b[6;20;10t'
+  1.06s REPLY  b'\x1b[0n'
+  8.01s KEY    'j'
+  8.51s KEY    'j'
+  9.00s KEY    'k'
+  9.50s KEY    'j'
+ 13.00s KEY    'j'
+ 13.50s KEY    'j'
+still running
+----------------------------------------------------------------------------------------------------
+> 🦬 Hairy (5) a 🪒 Shaving (0)   🐑 Shorn (0)   🧺 All (5)   📌 Pinned (0)   📖 Doks (0)   🛖
+ 
+  yak-4c15  p3 task     🦬  beta yak
+  yak-8eae  p3 task     🦬  alpha yak
+  yak-5d86  p3 task     🦬  epsilon yak
+  yak-0746  p3 task     🦬  gamma yak
+> yak-c53c  p3 task     🦬  delta yak
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ Tab:view  j/k:move  Enter:detail  F:family  `:views  c/C:new  E:edit  X:del  S:state  D:dep  f:filte

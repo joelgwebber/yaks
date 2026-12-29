@@ -51,3 +51,7 @@ verify: `cargo test --workspace` -> FAIL (exit 101)
 *pi-ssh-keys · kind: verify · result: pass*
 
 verify: `cargo test --workspace` -> PASS (exit 0)
+
+[frame-after-fix](yaks-b578/frame-after-fix.txt)
+
+[frame-after-fix-notification](yaks-b578/frame-after-fix-notification.txt)
