@@ -1,0 +1,56 @@
+  0.07s QUERY  'kbd'
+  0.07s QUERY  'da1'
+  0.08s REPLY  b'\x1b[?0u'
+  0.08s REPLY  b'\x1b[?62;4;22c'
+  0.08s QUERY  'osc'
+  0.08s QUERY  'osc'
+  0.08s QUERY  'da1'
+  0.08s REPLY  b'\x1b]10;rgb:cccc/cccc/cccc\x1b\\'
+  0.08s REPLY  b'\x1b]11;rgb:1111/1111/1111\x1b\\'
+  0.08s REPLY  b'\x1b[?62;4;22c'
+  0.08s QUERY  'kgfx'
+  0.08s QUERY  'da1'
+  0.08s QUERY  'cell'
+  0.08s QUERY  'dsr'
+  0.08s REPLY  b'\x1b_Gi=31;OK\x1b\\'
+  0.08s REPLY  b'\x1b[?62;4;22c'
+  0.08s REPLY  b'\x1b[6;20;10t'
+  0.08s REPLY  b'\x1b[0n'
+  8.00s KEY    'j'
+  8.51s KEY    'j'
+  9.01s KEY    'k'
+  9.50s KEY    'j'
+ 12.00s KEY    'j'
+ 12.50s KEY    'j'
+still running
+----------------------------------------------------------------------------------------------------
+ 
+> yak-4bd7  p3 task     🦬  alpha yak
+  yak-4bd7  p3 task     🦬  alpha yak
+  yak-3b0c  p3 task     🦬  epsilon yak
+> yak-23df  p3 task     🦬  delta yak
+  yak-e72c  p3 task     🦬  beta yak
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ Tab:view  j/k:move  Enter:detail  F:family  `:views  c/C:new  E:edit  X:del  S:state  D:dep  f:filte
+ Username for 'https://github.com':

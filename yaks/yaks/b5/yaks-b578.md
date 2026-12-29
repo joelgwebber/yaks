@@ -29,3 +29,7 @@ The last frame has `Username for 'https://github.com':` at the bottom, the tab r
 ## Done when
 
 A sync the TUI starts (the interval's and `U`'s) never reads or writes the terminal: a missing credential is a one-line failure in the notification, as an unreachable remote is today. Lean: run these `git` calls in a new session (`setsid` in `git::command`'s policy, so `/dev/tty` cannot be opened and git and ssh both fail instead of asking), rather than `GIT_TERMINAL_PROMPT=0` plus `BatchMode`, which covers git's own prompt but needs a `GIT_SSH_COMMAND` that overrides the person's `core.sshCommand`. A test that a prompting child cannot reach the tty.
+
+[ptyharness](yaks-b578/ptyharness.py)
+
+[frame-git-prompt](yaks-b578/frame-git-prompt.txt)
