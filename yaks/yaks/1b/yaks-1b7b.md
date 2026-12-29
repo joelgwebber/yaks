@@ -100,3 +100,31 @@ So **the user's file wins over the farm's, and its `keys:` family wins over its 
 This sharpens option 3 above: reading `vim_mode` out of the user file is what turned a dead setting live. Still a decision for a human; nothing changed.
 
 [key-family-matrix](yaks-1b7b/key-family-matrix.txt)
+
+#### 2026-12-29T20:04:59Z
+
+*pi-ssh-keys*
+
+Decision: Joel, in chat, 2026-12-29: take option 3 and simplify. The key family is per-user, never per-farm.
+
+Done, on branches that are not landed (landing is Joel's):
+
+- toque `yaks-1b7b-drop-vim-mode` at `f172e02` (worktree `~/src/toque-1b7b`): `keys:` is the only thing that picks the family; the `vim_mode:` alias and `Family::from_vim_mode` are gone. Only yaks used them (canon does not read a keys config).
+- yaks `yaks-1b7b-key-family` at `27c6970c` (worktree `~/src/yaks-1b7b`): the farm's `vim_mode` is gone from `farmconfig` (a leftover line in an old farm's `config.yaml` parses as nothing), `yaks init` no longer writes it, `yaks init --emacs` is removed, `load_user()` takes no default, and `README.md`, `docs/tui.md` and the `?` text say the family is yours alone. Tests moved with it, and the family tests now assert that `vim_mode` is ignored.
+
+Evidence:
+
+- toque `cargo test --all-features` passes. yaks `cargo test` passes (1705 unit tests and every integration test), `cargo fmt --check` is clean and the CI clippy lint is clean, all run against the toque branch through `--config 'patch."https://github.com/joelgwebber/toque".toque.path=...'`, so `Cargo.lock` is untouched.
+- The real binary, in a pty, with hearth's actual `~/.config/yaks/config.yaml` (`vim_mode: false`): the hint bar says `j/k:move` and `j j k j` lands on the right row, for a farm with `vim_mode: true`, `false` or nothing. `keys: standard` still gives `↑/↓:move`. The whole matrix is attached (`key-family-matrix.txt`).
+
+To land, in this order:
+
+1. Land toque `f172e02` on main by fast-forward (so the SHA stays).
+2. In yaks, `cargo update -p toque`, then merge `yaks-1b7b-key-family`. Until step 2 the branch builds but its family tests fail, because the pinned toque still reads `vim_mode`.
+3. `cargo install --path .`, then restart any running `yaks tui`.
+
+Not done, and not mine to do: the user files themselves. `~/.config/yaks/config.yaml` on the Mac and hearth still has the April template, whose header says the opposite of today's rule. With this change its `vim_mode` line is inert, so it can stay or go.
+
+Suggested change line for `yaks shorn`: "The TUI's key family is yours alone: only `keys: vim|standard` in `~/.config/yaks/config.yaml` picks it, and `vim_mode:` (yours, or a farm's) is no longer read, so an old `vim_mode: false` no longer turns `j`/`k` off; `yaks init --emacs` is gone."
+
+[yaks-b578](/yaks/yaks/b5/yaks-b578.md) (the sync prompt that eats keys) is separate and untouched.
