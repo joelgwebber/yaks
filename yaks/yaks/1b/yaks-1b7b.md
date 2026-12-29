@@ -1,7 +1,7 @@
 ---
 id: yaks-1b7b
 title: Many common keys (eg, j/k) not working over ssh
-status: shaving
+status: shorn
 type: bug
 priority: 2
 created: '2026-12-29T18:50:43Z'
@@ -134,3 +134,15 @@ Suggested change line for `yaks shorn`: "The TUI's key family is yours alone: on
 *pi-ssh-keys · kind: landed · commit: 36a389d7fffefd35f439dac68d825381aac2033f · source: f0b3e452e072a150ed6a66120bb70b0687278c0e · branch: main*
 
 landed: [36a389d7](https://github.com/joelgwebber/yaks/commit/36a389d7fffefd35f439dac68d825381aac2033f) yaks-1b7b: the key family is the user's alone; vim_mode is read nowhere
+
+#### 2026-12-29T20:45:08Z
+
+*pi-ssh-keys · kind: move · from: shaving · to: shorn*
+
+moved: shaving -> shorn
+
+#### 2026-12-29T20:45:08Z
+
+*pi-ssh-keys · kind: change*
+
+The TUI's key family is yours alone: only `keys: vim|standard` in `~/.config/yaks/config.yaml` picks it, and `vim_mode:` (yours, or a farm's) is no longer read, so an old `vim_mode: false` no longer turns `j`/`k` off; `yaks init --emacs` is gone, and `yaks init` no longer writes `vim_mode:` into a new farm.
