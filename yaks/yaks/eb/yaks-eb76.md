@@ -48,3 +48,9 @@ Measured, for the sidebar idea (target/pi-research/sidebar/, text frames; the mo
 *pi-yaks*
 
 Unblocked: `yaks tui --open <link>` exists (yaks-c701, committed locally, not yet landed), so `/yaks-view <id>` can pass it. Note the option for the overlay (`--embed --open`) and for a pane beside Pi (`--open`), both from the same flag.
+
+#### 2026-12-29T19:34:01Z
+
+*pi-yaks*
+
+Closed from this list since the note above: "a yak to open on" (`/yaks <id>` passes `--open`, in a pane, overlay or full-screen) and the picker question (the picker is gone; completion plus the native TUI replace it). Still open here: the mouse in the overlay, a fallback for non-terminal Pi frontends (RPC mode: `/yaks` says it needs the TUI, except a pane, which needs no Pi UI at all), writes being slow in an embedded TUI, an external editor asking the host for the terminal, and the cursor.
