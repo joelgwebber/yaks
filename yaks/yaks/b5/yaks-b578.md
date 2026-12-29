@@ -95,3 +95,9 @@ moved: shaving -> shorn
 *pi-ssh-keys · kind: change*
 
 The TUI's background sync and `U` can no longer put a git or ssh login prompt over the screen and swallow your keys: a login git lacks is now an `auto-sync failed: …` or `error: …` message; `yaks sync` in a shell still asks.
+
+#### 2026-12-29T21:20:30Z
+
+*pi-ssh-keys*
+
+Correction to the last paragraph of the note above, which was garbled: nothing else in the TUI starts a network `git`. `branchfarm` fetches only at bootstrap, before the TUI takes the terminal, and an `ssh` under a detached `git` has no terminal to draw or ask on.
