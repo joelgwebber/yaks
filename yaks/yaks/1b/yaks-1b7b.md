@@ -128,3 +128,9 @@ Not done, and not mine to do: the user files themselves. `~/.config/yaks/config.
 Suggested change line for `yaks shorn`: "The TUI's key family is yours alone: only `keys: vim|standard` in `~/.config/yaks/config.yaml` picks it, and `vim_mode:` (yours, or a farm's) is no longer read, so an old `vim_mode: false` no longer turns `j`/`k` off; `yaks init --emacs` is gone."
 
 [yaks-b578](/yaks/yaks/b5/yaks-b578.md) (the sync prompt that eats keys) is separate and untouched.
+
+#### 2026-12-29T20:44:49Z
+
+*pi-ssh-keys · kind: landed · commit: 36a389d7fffefd35f439dac68d825381aac2033f · source: f0b3e452e072a150ed6a66120bb70b0687278c0e · branch: main*
+
+landed: [36a389d7](https://github.com/joelgwebber/yaks/commit/36a389d7fffefd35f439dac68d825381aac2033f) yaks-1b7b: the key family is the user's alone; vim_mode is read nowhere
