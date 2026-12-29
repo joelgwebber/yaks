@@ -46,6 +46,7 @@ mod solo;
 mod source;
 mod syntax;
 mod takeout;
+mod termquery;
 #[cfg(test)]
 mod test_support;
 #[cfg(test)]

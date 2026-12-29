@@ -4128,6 +4128,7 @@ dependencies = [
  "flate2",
  "image",
  "insta",
+ "libc",
  "notify",
  "png 0.17.16",
  "pulldown-cmark",

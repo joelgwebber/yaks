@@ -53,6 +53,10 @@ flate2 = "1"
 # no zstd-sys, no stemmer.
 tantivy = { version = "0.27", default-features = false, features = ["mmap", "lz4-compression"] }
 
+# fd 0 juggling around the terminal's capability query (yaks-4f0b): see src/tui/termquery.rs.
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
 [profile.release]
 opt-level = 3
 lto = "thin"
@@ -68,3 +72,5 @@ debug = "line-tables-only"
 [dev-dependencies]
 assert_cmd = "2"
 insta = "1"
+[target.'cfg(unix)'.dev-dependencies]
+libc = "0.2"
