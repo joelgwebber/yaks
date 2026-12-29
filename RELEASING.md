@@ -69,6 +69,17 @@ publish the registry takes a few minutes to show the new version everywhere, and
 `npm view` can serve a stale answer from the local cache: check with
 `--prefer-online`, and do not trust a stale `npm view` as a failed release.
 
+The six packages do not appear together: for v0.0.52 the launcher and four platform
+packages were visible within a minute, and `@j15r/yaks-linux-arm64` about eight minutes
+after the publish job's `+ @j15r/yaks-linux-arm64@X` line said it was published. Until they
+all are, `npx @j15r/yaks@X` fails, with `ETARGET` or with `platform package
+"@j15r/yaks-<os>-<arch>" is not installed` (npm resolved the launcher before the platform
+package could be found), and npm caches that. So verify the release from outside: for each of
+the six, `curl -s https://registry.npmjs.org/@j15r%2f<name>/<version>` must return the
+version's document (not `version not found`); then install into a clean place, not through a
+cached `npx` (`pi install npm:@j15r/yaks@X` into a scratch `--agent-dir`, or `npm i` in an
+empty directory), and run `yaks --version`.
+
 ### Auth: npm Trusted Publishing (OIDC), no stored token
 
 The publish job requests an OIDC token (`permissions: id-token: write`) and lets
