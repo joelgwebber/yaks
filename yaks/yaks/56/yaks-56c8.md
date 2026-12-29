@@ -1,7 +1,7 @@
 ---
 id: yaks-56c8
 title: 'tests/lint_on_write: fails about one run in seventy when the scratch commit''s sha starts with nine decimal digits'
-status: shaving
+status: shorn
 type: bug
 priority: 3
 created: '2026-12-29T22:59:37Z'
@@ -20,3 +20,15 @@ Fix: the fixture commits again, with a different message, until the abbreviation
 *pi-yaks · kind: move · from: hairy · to: shaving*
 
 moved: hairy -> shaving
+
+#### 2026-12-29T22:59:41Z
+
+*pi-yaks · kind: move · from: shaving · to: shorn*
+
+moved: shaving -> shorn
+
+#### 2026-12-29T22:59:41Z
+
+*pi-yaks · kind: change · section: none*
+
+No user-facing change.
