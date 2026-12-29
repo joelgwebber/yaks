@@ -22,3 +22,17 @@ Joel's idea is to lean on the existing "collapsed" view for this. What exists to
 *pi-yaks · kind: move · from: hairy · to: shaving*
 
 moved: hairy -> shaving
+
+#### 2026-12-29T19:03:59Z
+
+*pi-yaks*
+
+Done in 7d1c2623 (pushed). Two changes, both found by measuring `yaks tui --headless --size 60x30`: rows under 72 columns drop the type and cap the key (title: 15 → ~37 columns at 60, "…" → ~24 at 44; under 46 columns no key, the tree's indent moves onto the title); the tab row shrinks the tabs farthest from the active one to their icon until it fits (it used to clip: Inbox was just gone at 44).
+
+Joel's idea was to lean on the "collapsed" view; he meant the single-pane layout the TUI already has under ~140 columns, which this builds on.
+
+**It is not only for panes.** The split terminal's list is narrower than 72 columns up to a 191-column terminal (list = w − the pane's 48..120), so people with a pane open in a 140–190-column terminal see compact rows too. That is a visible change for them (the type column is gone from the list beside an open pane). I think the titles are worth it; flagging it for Joel.
+
+**Review of 47 snapshot changes**, by script: every changed line classified as row, tab strip or other. "Other" was documents' key and kind cells, where my first caps were too blunt (`rel…se`, `ful…ch`, `sessi…`), so a documents-only list gets a third of the width and its kinds up to 8 cells. One existing test's premise moved: it expected the overdue chip to be gone at 100 columns because the tabs used the row; the tabs now shrink first, so it checks the chip is there at 100 and gone at 44.
+
+Not done: the tab strip is still clipped when even all-icons will not fit (under ~45 columns); a `--view` start with no tab row at all (my first idea) was not needed once the row shrinks.
