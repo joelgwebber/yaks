@@ -1,7 +1,7 @@
 ---
 id: yaks-02cb
 title: 'Pi extension: a passive widget for the yaks this thread is working on'
-status: shaving
+status: shorn
 type: idea
 priority: 3
 created: '2026-12-28T21:19:28Z'
@@ -29,3 +29,15 @@ Done in the commit above (pushed). The passive display Joel asked for, as a widg
 Verified in real Pi in a scratch farm: claimed as the session's actor, the line appeared within the poll; sheared, it went. Limits, documented: a session that writes as another name (`--as`) holds yaks under that name and shows none, so for this repo's own agents (who use `--as pi-yaks`) the widget stays empty; the polling is the footer's (a yak the agent claims shows by the end of its run, or within a minute).
 
 yaks-5d41 (a reverse-chronological feed of changes per shed) would let this show what changed, not only that a yak is held; it is the natural next step and is still open.
+
+#### 2026-12-29T19:30:37Z
+
+*pi-yaks · kind: move · from: shaving · to: shorn*
+
+moved: shaving -> shorn
+
+#### 2026-12-29T19:30:37Z
+
+*pi-yaks · kind: change*
+
+In Pi, a few lines above the editor name the yaks this session is working on (the ones its actor holds, with the time of the newest note), and go when it sheers them; `YAKS_PI_WIDGET=0` turns it off.
