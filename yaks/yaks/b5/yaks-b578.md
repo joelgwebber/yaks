@@ -55,3 +55,9 @@ verify: `cargo test --workspace` -> PASS (exit 0)
 [frame-after-fix](yaks-b578/frame-after-fix.txt)
 
 [frame-after-fix-notification](yaks-b578/frame-after-fix-notification.txt)
+
+#### 2026-12-29T21:19:56Z
+
+*pi-ssh-keys · kind: landed · commit: 82913840a84f078b6afb99f57e3a12b1626fdba1 · source: cce138877048b06f1836ac1336c1553f7357d5fc · branch: main*
+
+landed: [82913840](https://github.com/joelgwebber/yaks/commit/82913840a84f078b6afb99f57e3a12b1626fdba1) yaks-b578: the TUI's syncs run git with no terminal, so a login it lacks is an error, not a prompt
