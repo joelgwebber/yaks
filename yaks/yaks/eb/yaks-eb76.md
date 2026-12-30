@@ -54,3 +54,9 @@ Unblocked: `yaks tui --open <link>` exists (yaks-c701, committed locally, not ye
 *pi-yaks*
 
 Closed from this list since the note above: "a yak to open on" (`/yaks <id>` passes `--open`, in a pane, overlay or full-screen) and the picker question (the picker is gone; completion plus the native TUI replace it). Still open here: the mouse in the overlay, a fallback for non-terminal Pi frontends (RPC mode: `/yaks` says it needs the TUI, except a pane, which needs no Pi UI at all), writes being slow in an embedded TUI, an external editor asking the host for the terminal, and the cursor.
+
+#### 2026-12-30T16:08:19Z
+
+*pi-yaks*
+
+Joel (2026-12-30): the overlay stays, as an experiment, not the default: lean on the person's own multiplexer first (split or full terminal). The toque embed code (`tui --embed`, EmbedView) is kept on purpose: he wants to explore other uses of it, in Pi and in Rex blocks. So nothing here is removed; the overlay becomes opt-in and its remaining gaps (list above) wait.
