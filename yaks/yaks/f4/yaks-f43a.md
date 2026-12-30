@@ -8,6 +8,7 @@ created: '2026-12-26T19:45:36Z'
 tags:
 - agent
 - design
+- pi
 ---
 
 Explore a deeper integration between yaks and the Pi coding agent (`@earendil-works/pi-coding-agent`). Pi already runs the yaks skills and CLI through its bash tool, but shows nothing of the farm in its own UI and enforces none of what the skills only ask. Started from a conversation with Joel on 2026-12-26.
