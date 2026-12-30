@@ -5,7 +5,6 @@ status: hairy
 type: task
 priority: 3
 created: '2026-12-26T22:21:17Z'
-parent: yaks-f43a
 tags:
 - cli
 - agent
