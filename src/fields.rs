@@ -542,15 +542,28 @@ fn logical(text: &str) -> Vec<Line<'_>> {
         .collect()
 }
 
-/// Drop a ` #` comment that is outside quotes and brackets' quoted strings.
+/// Drop a ` #` comment that is outside quotes and brackets' quoted strings. Inside quotes an
+/// escape does not close them: `''` in a single-quoted scalar, a backslash and the next character
+/// in a double-quoted one (as [`quoted`] reads them), so `'it''s # here'` is one value.
 fn strip_comment(s: &str) -> &str {
     if !s.contains('#') {
         return s;
     }
     let mut quote: Option<char> = None;
     let mut prev = ' ';
-    for (i, c) in s.char_indices() {
+    let mut chars = s.char_indices().peekable();
+    while let Some((i, c)) = chars.next() {
         match quote {
+            Some('\'') if c == '\'' => {
+                if chars.peek().is_some_and(|&(_, n)| n == '\'') {
+                    chars.next(); // `''`: an apostrophe, the quote goes on
+                } else {
+                    quote = None;
+                }
+            }
+            Some('"') if c == '\\' => {
+                chars.next(); // the escaped character, whatever it is
+            }
             Some(q) if c == q => quote = None,
             Some(_) => {}
             None if (c == '\'' || c == '"') && (prev == ' ' || "[{,:".contains(prev) || i == 0) => {
@@ -1237,6 +1250,40 @@ mod tests {
 
     fn p(s: &str) -> String {
         s.to_string()
+    }
+
+    #[test]
+    fn an_escaped_quote_does_not_end_a_quoted_scalar_before_its_hash() {
+        // yaks-66a8: `''` is an apostrophe, so the ` #` after it is still inside the quotes.
+        for title in [
+            "the TUI's # lookup",
+            "'quoted' # x",
+            "it's #1, isn't it # really",
+            "say \"hi\" # now",
+            "a \\ # b",
+            "x: y # z",
+            "''' #",
+        ] {
+            let written = format!("title: {}\n", quote_str(title));
+            let f = Fields::parse(&written);
+            assert_eq!(f.get("title"), Some(Value::Str(p(title))), "{written}");
+        }
+        // a real comment after a quoted value that holds an escape is still a comment
+        let f = Fields::parse("a: 'it''s' # the comment\nb: \"x \\\" y\" # the comment\n");
+        assert_eq!(f.get("a"), Some(Value::Str(p("it's"))));
+        assert_eq!(f.get("b"), Some(Value::Str(p("x \" y"))));
+        // a hand-written double-quoted title: `\"` is a quote, so its ` #` is inside
+        let f = Fields::parse("t: \"a \\\" # b\" # c\n");
+        assert_eq!(f.get("t"), Some(Value::Str(p("a \" # b"))));
+        // and in a flow list
+        let f = Fields::parse("tags: ['it''s # a', b] # c\n");
+        assert_eq!(
+            f.get("tags"),
+            Some(Value::List(vec![
+                Value::Str(p("it's # a")),
+                Value::Plain(p("b"))
+            ]))
+        );
     }
 
     #[test]

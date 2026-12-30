@@ -464,6 +464,25 @@ fn open_shape() {
     assert_eq!(json(&f.r, &["open", "--dry-run"])["target"]["kind"], "tui");
 }
 
+/// yaks-66a8: a title with an escaped apostrophe and a ` #` was written correctly and read back
+/// empty, by every command.
+#[test]
+fn a_title_with_an_apostrophe_and_a_hash_reads_back() {
+    let r = Repo::new("jc-title-hash");
+    let title = "the TUI's # lookup, isn't it #1";
+    let id = r.create(title, "task", None);
+    let rows = json(&r, &["list", "--all"]);
+    let row = rows
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|y| y["id"] == id.as_str())
+        .unwrap();
+    assert_eq!(row["title"], title, "{row}");
+    assert_eq!(json(&r, &["show", &id])["title"], title);
+    assert_eq!(json(&r, &["goto", "lookup"])[0]["title"], title);
+}
+
 /// `goto` (contract 8): ranked answers with the link `open` takes.
 #[test]
 fn goto_shape() {
