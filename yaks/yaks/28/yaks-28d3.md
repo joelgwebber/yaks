@@ -70,3 +70,13 @@ moved: shaving -> shorn
 *pi-yaks · kind: change*
 
 Pi can open the yaks TUI in a split beside it (tmux, Rex, or your own command), over the conversation, or full-screen, in the order you set with `YAKS_PI_PLACEMENT` (default pane, overlay, fullscreen); a split reflows the conversation and the overlay is now a side panel by default (`YAKS_PI_OVERLAY=center` for the old shape).
+
+#### 2026-12-30T16:08:18Z
+
+*pi-yaks*
+
+Rex confirmed by Joel (2026-12-30): `/yaks ... --in pane` splits beside Pi in Rex and works; he is using it. The unverified item in the earlier note is closed. Still true: a Rex open splits again each time (tmux reuses its pane), and zellij or wezterm via `YAKS_PI_PANE_CMD` is untested ("good enough for now").
+
+What a Rex reuse would take, from the CLI's own help (nothing run): `rex split --label TEXT` names the block, `--json` prints the creation result, `rex block ls --json` lists blocks with `block_id`, `label`, `window_id` and `placement`, and `rex block close` closes one. So the same behaviour as tmux's respawn is: find our labelled block in Pi's window and close it, then split again (or send the new command to it).
+
+Edge cases found while auditing the extension (also in the umbrella Pi simplification yak): a target that does not exist opens a split that is gone in under 1.5 s with the error unseen (checked in tmux); the pane runs whichever `yaks` is first on the multiplexer's PATH, which may not be the one Pi probed; Rex gets no `--cwd`.
