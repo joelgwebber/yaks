@@ -9,6 +9,7 @@ depends_on:
 - yaks-3217
 tags:
 - agent
+- pi
 ---
 
 The `yaks` skill's first hard rule, "never write code without a shaving yak", is prose. A `tool_call` hook can check it. Family: [yaks-f43a](/yaks/yaks/f4/yaks-f43a.md); needs a session identity from [yaks-3217](/yaks/yaks/32/yaks-3217.md).
