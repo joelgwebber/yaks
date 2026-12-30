@@ -135,6 +135,17 @@ The ladder, from the least to the most room, each with the same `<id|view>` argu
 
 Order of work: `yaks tui --yak <id>` first, since the pane, the overlay and the link path all need it; then `--view` and the narrow layout; then `/yaks` with completions and the placement choice; the widget after [yaks-5d41](/yaks/yaks/5d/yaks-5d41.md) gives it a feed of recent changes. Not verified: `rex split` and tmux from inside an extension (read from `--help`, not run: a split would have changed the live Rex), the footer as a click target, and a light theme.
 
+## State after v0.0.52 (2026-12-30), and the next pass
+
+Shipped and in use: the footer; the async full-screen handoff; session identity (`pi:<id>`); the embedded overlay; clickable links; `yaks context` and its once-per-session digest; `/yaks` with its placements and completion; the held-yaks widget; and, on the yaks side, `tui --open`, `tui --view`, the narrow-pane layout and the dropped-first-key fix. Joel has used the split, single yaks, doks and completion ("works a charm"), and confirmed the Rex split works.
+
+Next is a simplification pass, not more features: [yaks-89b3](/yaks/yaks/89/yaks-89b3.md) holds the proposal (split or full-terminal by default, the overlay opt-in and kept, one command, one settings key, one lookup) and the open questions. What it rests on, measured:
+
+- **Pi settings carry our configuration**: `pi.getSettings().yaks` returns an unknown key, deep-merged across user and project settings, and Pi preserves it. No new mechanism is needed, and a per-project placement is free.
+- **The npm launcher costs about 100 ms per call** (a `node` process before the real binary), and the footer makes four calls a refresh. Native `yaks` is 10 ms for a trivial command and 60 to 280 ms once it loads the farm, so a per-keystroke lookup needs a long-lived process or a cache.
+- **Rex mirrors tmux** for reusing a pane: a labelled block (`rex split --label --json`), `rex block ls --json`, `rex block close`.
+- **Edge cases the code has today**: a target that does not exist opens a split that vanishes in under 1.5 s with the error unseen; the pane runs the multiplexer's first `yaks` on its PATH, not the one Pi probed; Rex gets no `--cwd` and no reuse; a pane's edits are attributed to the person, since it has no `PI_SESSION_ID` (right, but worth saying).
+
 ## Where each idea lives
 
 | Idea | Yak |
