@@ -35,3 +35,9 @@ Pick a farm from the open tabs' farms. If a pane already runs `yaks` for that fa
 - **Where commands run.** On Mac and Windows the action runs on the client machine, even for a remote session, so `rex.exec{"yaks", ...}` only resolves local panes' cwds. Opening a pane still works for a remote session (a new pane runs on its session's server). Remote farms need an extra step; leave them out at first.
 - **The picker.** `rex.ui.pick` filters a flat list of at most 2,000 items: fine for farms and an inbox, not for picking from a whole farm.
 - **Driving an open TUI** (push the yak into the TUI you already have instead of opening a split) is [yaks-2c16](/yaks/yaks/2c/yaks-2c16.md) / [yaks-5ac3](/yaks/yaks/5a/yaks-5ac3.md). The TUIs aren't needed for listing: running `yaks` per farm reads the same files.
+
+#### 2026-12-30T16:08:19Z
+
+*pi-yaks*
+
+Unblocked by the v0.0.52 work: `yaks tui --open <link>` (a yak, dok, note, commit) and `yaks tui --view <name>` exist, so a Rex palette action can open a project's TUI on one thing or on a list. Joel runs Pi in Rex and the Pi side (`/yaks --in pane`) already uses `rex split --split=right ... -- yaks tui --open ...`, which works.
