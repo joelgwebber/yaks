@@ -9,6 +9,7 @@ depends_on:
 - yaks-b836
 tags:
 - agent
+- pi
 ---
 
 The inbox is the human-agent handoff, and Pi is where the human often is. Two directions. Family: [yaks-f43a](/yaks/yaks/f4/yaks-f43a.md); builds on [yaks-b836](/yaks/yaks/b8/yaks-b836.md).
