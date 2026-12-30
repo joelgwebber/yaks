@@ -51,3 +51,9 @@ Not known: how often the gallery re-indexes. After the next release, search pi.d
 Published in v0.0.52 (run 52632923615): `@j15r/yaks@0.0.52` carries the keywords (`pi-package` first), the `pi.extensions` manifest, the author with jgw@pobox.com, `bugs` with the email, the homepage, and a provenance attestation (all read back from the registry, not from the workflow log). `npm search` returns it with `pi-package`, which is the whole eligibility rule Pi's docs give. `pi install npm:@j15r/yaks@0.0.52` into an empty agent dir installs the extension and pulls the darwin-arm64 binary package; the extension runs there (footer, `/yaks ... --in pane` opening a real split).
 
 Not yet seen: a listing on https://pi.dev/packages (a search for yaks at about 15 minutes after the publish found nothing; the page may render client-side, so a plain fetch proves little). Their indexing delay is unknown. Leave this open until the package is findable there; then close it. The two optional pieces stay unchosen: the gallery's `pi.image` preview, and a changelog for Pi's update notice (Pi parses `## [x.y.z]` headings, ours are `## [vX.Y.Z]`).
+
+#### 2026-12-30T16:08:19Z
+
+*pi-yaks*
+
+2026-12-30: still no listing found. pi.dev/packages has no API we can query (`/api/packages` answers 'reserved for future features') and the page is 60 KB of markup; npm search returns @j15r/yaks 0.0.52 with pi-package. Unchanged: leave open until it is findable there.
