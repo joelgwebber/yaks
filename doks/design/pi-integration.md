@@ -146,6 +146,33 @@ Next is a simplification pass, not more features: [yaks-89b3](/yaks/yaks/89/yaks
 - **Rex mirrors tmux** for reusing a pane: a labelled block (`rex split --label --json`), `rex block ls --json`, `rex block close`.
 - **Edge cases the code has today**: a target that does not exist opens a split that vanishes in under 1.5 s with the error unseen; the pane runs the multiplexer's first `yaks` on its PATH, not the one Pi probed; Rex gets no `--cwd` and no reuse; a pane's edits are attributed to the person, since it has no `PI_SESSION_ID` (right, but worth saying).
 
+## State after the simplification (the family `yaks-f43a`, `yaks-89b3`)
+
+Joel's answers shaped it: one command, one setting home each, no compatibility shims (two users), a
+fast one-shot lookup before any server.
+
+- **`yaks open <target> [--in split|full] [--dir ..] [--size ..] [--json]`** (`yaks-60d4`) decides where the
+  TUI goes: a split of tmux or Rex that the next open replaces (a marked pane, or a labelled Rex block),
+  your own command, or this terminal. Its settings are the `open:` section of
+  `~/.config/yaks/config.yaml`, so a shell, Pi and later Rex blocks behave the same. `--in full --json`
+  never takes the terminal: it hands the caller `argv` and `exe`, which is how Pi steps aside.
+- **The Pi extension** (`yaks-7088`) is a caller of that: one `/yaks [target] [--in split|full|overlay]
+  [--dir ..]`, settings as a `yaks` key in Pi's own `settings.json` (`poll`, `digest`, `widget`, `links`,
+  `key`), and the footer and the widget from one `context --json --limit 0` read (four calls became one).
+  The overlay stays, opt-in. A target `yaks open` rejects is a notice in Pi in yaks' words.
+- **`yaks goto`** (`yaks-95e2`) is `#` as a command: `src/goto.rs` holds the matcher and the order the TUI's
+  picker used, so completion in Pi ranks as the TUI does. `/yaks ` is two calls (mentions by `--ids`, the rest
+  by one lookup) and the extension no longer keeps a copy of every title and view.
+- **Speed.** A lookup over this farm (about 1,100 yaks, 250 documents) is 107-122 ms in a release build, so no
+  `--serve` mode (`yaks-d219` stays an idea). It is not goto's own cost: `--kind view` loads almost nothing and takes
+  96 ms, `yaks list --json --all` 117 ms, `yaks api --json` 8 ms. The rest is farm discovery, six `git`
+  processes at about 8 ms each, paid by every command and the TUI's start (`yaks-2328`).
+- **Found on the way:** a yak title with an escaped apostrophe and a ` #` read back empty
+  (`yaks-66a8`, fixed in `fields::strip_comment`).
+- **Not verified:** Rex reuse of the pane (label, find, close, split) on a live Rex; `yaks open` with the zellij or
+  wezterm `command`; the overlay end to end after the rework (its dry-run check is tested, the embed view is
+  unchanged since 0.0.52); completion latency through the npm launcher.
+
 ## Where each idea lives
 
 | Idea | Yak |
@@ -174,3 +201,5 @@ Next is a simplification pass, not more features: [yaks-89b3](/yaks/yaks/89/yaks
 | The yaks TUI in a Pi overlay, over that stream | [yaks-c82a](/yaks/yaks/c8/yaks-c82a.md) |
 | The embedded view's gaps: mouse, a yak to open on, a non-terminal fallback | [yaks-eb76](/yaks/yaks/eb/yaks-eb76.md) |
 | Rex 1.1 blocks: a sheds and inbox board (spike) | [yaks-be9f](/yaks/yaks/be/yaks-be9f.md) |
+| Simplification: `yaks open`, the extension on it, `yaks goto` | [yaks-89b3](/yaks/yaks/89/yaks-89b3.md), [yaks-60d4](/yaks/yaks/60/yaks-60d4.md), [yaks-7088](/yaks/yaks/70/yaks-7088.md), [yaks-95e2](/yaks/yaks/95/yaks-95e2.md) |
+| Farm discovery's six git processes; a title that read back empty | [yaks-2328](/yaks/yaks/23/yaks-2328.md), [yaks-66a8](/yaks/yaks/66/yaks-66a8.md) |
