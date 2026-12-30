@@ -52,3 +52,14 @@ A simpler core for the Pi extension: a few affordances that behave the same in t
 4. Lookup: `yaks goto`, one-shot first and `--serve` only if needed?
 5. Should a new split take focus (today it does) or leave it in Pi?
 6. Reuse the pane by default?
+
+#### 2026-12-30T16:28:28Z
+
+*pi-yaks*
+
+**Decided (Joel, 2026-12-30).** (1) Names as proposed: placements `split | full | overlay`, `--in`, `--dir`, one command `/yaks`. (2) General settings go in **yaks' own user config** (`~/.config/yaks/config.yaml`), anything not specifically Pi's; Pi-only ones (footer poll, digest, widget, links, the overlay) stay in Pi's `settings.json` under a `yaks` key. (3) No version compatibility: require the current yaks, force-update. (4) `yaks goto` as a one-shot first and make it fast (Rust startup is the point); a persistent `--serve` only if it really is needed, and then one protocol shared by every feature that needs one. (5) A new split takes focus. A "reasonable direction" option, as the default where possible. (6) Reuse the pane if the multiplexer gives us a stable handle.
+
+**What the facts changed:**
+- *The split logic moves to Rust:* with the settings in yaks' config, `yaks open` reads them, finds the multiplexer, validates the target, picks the direction, reuses the pane, and runs `current_exe` (so the pane runs the same binary, and skips the npm launcher). Pi, a shell, and later Rex blocks get identical behaviour. The extension keeps only what is Pi's: the full-terminal handoff and the overlay.
+- *Direction `auto`:* Rex's own `auto` is `pane.split direction=auto`, a client (GUI) action that opens a plain shell and needs `-C <client>`; `rex split` has only right, left, above, below. So yaks decides `auto` itself from the shape of the terminal it runs in (`ioctl TIOCGWINSZ` on `/dev/tty` is the anchor pane's own size, on every multiplexer): wide enough, right; else below.
+- *Reuse:* tmux pane ids (`%N`) are stable for the server's life, and a pane-scoped user option (`@yaks_open`) marks ours, so the multiplexer holds the state and yaks stays stateless. Rex: `rex split --label`, `rex block ls --json` (`block_id`, `label`, `window_id`), `rex block close`; the block id changes on each open but the label finds it. One yaks pane per window, then, not per Pi session.
