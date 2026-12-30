@@ -71,3 +71,9 @@ Hairy, with where each is:
 - yaks-9ad8, yaks-af65 sub-agents: a yaks-worker for pi-subagents, and how Pi's map to Delta's. yaks-f318 the session id as the harness name in session notes.
 - Upstream asks: yaks-da75 a link-click hook, yaks-6ee5 a docking overlay. Both want writing up as Pi issues.
 Not verified anywhere: Rex (the `rex split` command is built and tested but never run on a live Rex), and a zellij or wezterm `YAKS_PI_PANE_CMD`.
+
+#### 2026-12-30T16:09:29Z
+
+*pi-yaks*
+
+2026-12-30: Rex split confirmed working by Joel. Next pass is a simplification, held on yaks-89b3 (proposal and six questions for Joel); the design dok has the state and the measurements it rests on. The docs audit for the Pi family is on yaks-8697 (items 1 to 13).
