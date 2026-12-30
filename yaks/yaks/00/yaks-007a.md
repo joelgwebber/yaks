@@ -7,6 +7,7 @@ priority: 4
 created: '2026-12-26T19:47:29Z'
 tags:
 - agent
+- pi
 ---
 
 Much of the `yaks` skill's note-writing guidance is about shell quoting: stdin heredocs, and never a backtick or `$` inside a double-quoted argument. A tool `yaks_note({ id, text, meta? })` takes the text as a parameter and pipes it to `yaks update <id> --note -`, so the failure cannot happen: the model never builds the command line. Possibly the same for the `--change` line of `yaks shorn`. Family: [yaks-f43a](/yaks/yaks/f4/yaks-f43a.md).
