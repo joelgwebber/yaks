@@ -402,7 +402,7 @@ goes up whenever a contract shape gains a key or changes. Check it once at
 start:
 
 ```sh
-yaks api --json    # {"version": "0.0.52", "contract": 7}
+yaks api --json    # {"version": "0.0.53", "contract": 8}
 ```
 
 A harness written for contract `N` runs on any contract `>= N` (new keys are
@@ -453,6 +453,7 @@ this machine, that is `file` (`create`, `attachment list`). Before the contract
 | `attachment list` | `[{kind: "attachment", path, name, owner, file}]` (`path` farm-relative) |
 | `tick` | the `regrow-due` keys, then `within`, `overdue`, `due_soon`, `awaiting_human`, `awaiting_agent` (yaks), `stale`, `findings`, `unreviewed` (a count; null when unreadable), `unnoted` (`{actor, notes, last}`), `quiet` |
 | `context` | `{version, contract, limit, farm, actor, claims, inbox, next, overdue, shaving_others, read}`. `farm` is `{path, branch, herds, sync, uncommitted}` (`sync` is `{upstream, ahead, behind}` as of the last fetch, or null), `actor` is `{name, source, derived, thread, warnings}` or null, `claims` are the yaks this actor holds. `inbox` is `{awaiting_human, awaiting_agent}`, and with `next` (which also has `by_priority`) and `overdue` each is `{count, rows}`, `count` being the whole farm's and `rows` the first `limit`. A row is a **summary**, not a yak document: `{id, path, title, status, type, priority}` and, when set, `needs`, `why` and `due` (a claim adds `last_note`); `yaks show` has the rest. `read` is `[{path, why}]` |
+| `open` | `{target, placement, via, opened, reused, pane, direction, argv, exe}`. `target` is `{kind: tui}`, `{kind: view, name}` or `{kind: link, link}`; `placement` is `split` or `full`; `via` is `tmux`, `rex`, `command` or null (full); `opened` is false for `full` and for `--dry-run` (the caller runs `argv` with `exe`); `reused` says an earlier yaks pane was replaced; `pane` is the multiplexer's id for it; `direction` is the resolved side (`right`, `left`, `below`, `above`) or null |
 | `inbox`, `wait` | an array of yaks; `inbox --farm` and `--all-farms` add `farm` (name), `farm_path` and `checkout` (null when none) to each |
 | `api` | `{version, contract}` |
 | `farms` | `[{name, farm_path, checkout, origin, herds, inbox, error}]` (`farm_path` is what `yaks path` prints there, the same key the rows of `inbox --all-farms` carry); `inbox` is `{awaiting_human, awaiting_agent}`, or null when the farm cannot be read (`error` says why); `checkout` and `origin` are null when there is none |
@@ -725,6 +726,7 @@ Reading the farm: lists, queries, text search, references and the inbox.
 | `log` | Timestamped notes and status moves (`moved: <from> -> <to>` entries) across a filtered set, oldest first (`--since <2h\|3d\|date>`, `--by <actor>`; `--kind <kind>` keeps notes of that [kind](#note-metadata), `plain` for a note with none; `--grep <text>` keeps notes containing the text, ignoring case and accents; each repeatable, ORing within the flag). |
 | `refs <id>` | The yaks a task points at (parent, deps, and in its title and body every link to a yak in any form, path links included, and every bare id mention), flagging danglers. |
 | `refs <id> --incoming [--json]` | The reverse: every yak that points AT this one, one line per reference (`child`, `depends` or `mention`), then the doks and session notes that link it. Reads only the files the [index](#index) says can refer to it (the whole farm without one: same answer). `--json`. The TUI's `B` key opens the same list. [Details](#refs) |
+| `open [<target>] [--in split\|full] [--dir auto\|right\|left\|below\|above] [--size PCT] [--dry-run] [--json]` | Open a yak, note, dok, commit, code range or view where your setup says: a split beside you in tmux or Rex (or your own command), or this terminal. Checks the target first; one yaks pane per window, replaced by the next open. [Details](#open) |
 | `find <pattern> [--path P] [--kind K] [--regex] [--json]` | Full-text search over yaks, doks, sources' text and sessions. [Details](#find) |
 | `inbox [--for human\|agent] [--json]` | Every yak with a `needs` value, across all statuses: **Awaiting a human** and **Awaiting an agent** (each marked `answered` or `requested`). `--for` shows one section; `--json`. [Details](#inbox) |
 
@@ -801,6 +803,32 @@ One search over the farm's prose. It reads yak files (title, description and not
 - Exit 1 when nothing matches, like `grep`; 1 with `error: invalid pattern: ...` when a regex does not parse.
 
 `yaks search` runs the same query over yaks (or `--kind` documents) with the shared filters and lists matching yaks, best first, rather than lines.
+
+### `open`
+
+`open [<target>] [--in split|full] [--dir auto|right|left|below|above] [--size PCT] [--dry-run] [--json]`
+
+Puts what you name where you work. `<target>` is anything `yaks tui --open` takes (a yak id, `<id>#<note>`, `/doks/x.md#heading`, `commit:<sha>`, `code:path#L10-L14`) or a view by name (`inbox`, `shaving`, `hairy`, `sheds`, `overdue`, or one you saved); with none it opens the whole TUI. It is checked first: an unknown yak or path is an error on stderr, exit 1, before anything opens.
+
+Where: the first of `--in` or the `open.in` of your config that applies. **`split`** is a split of the multiplexer you are in: your own `open.split.command` if you set one, else tmux (`$TMUX`), else Rex (`$REX_BLOCK`). It runs this same `yaks`, in this directory (with `YAKS_DIR`), takes focus, and replaces the previous yaks pane of the window (tmux marks it with the pane option `@yaks_open`, Rex labels the block `yaks-open`). **`full`** runs the TUI in this terminal, in place of the command.
+
+`--dir auto` (the default) goes right when the terminal is wide (at least twice as many columns as rows, and room for a 48-column pane) and below otherwise: the shape of the terminal it runs in, which is the pane you are in. `--size` is the percent of the space the split takes (default 40).
+
+The settings are the `open:` section of `~/.config/yaks/config.yaml`; a flag overrides it:
+
+```yaml
+open:
+  in: [split, full]       # the places to try, in order
+  split:
+    direction: auto       # auto | right | left | below | above
+    size: 40              # percent
+    reuse: true           # replace the yaks pane instead of splitting again
+    focus: true           # the new split takes the keyboard
+    command: ""           # your own split, `{cmd}` where `yaks tui ...` goes:
+                          #   zellij run --direction right -- {cmd}
+```
+
+`--json` never takes the terminal: it reports what happened and, for `full`, leaves running `argv` to the caller (the Pi extension hands over its own terminal this way). `--dry-run` decides and checks and changes nothing. The [JSON contract](#json-contract) has the shape.
 
 ### `inbox`
 

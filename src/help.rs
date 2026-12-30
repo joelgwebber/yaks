@@ -35,7 +35,7 @@ pub const GROUPS: &[(&str, &[&str])] = &[
         "Find",
         &[
             "list", "next", "tangled", "search", "find", "show", "refs", "log", "inbox", "tags",
-            "view",
+            "view", "open",
         ],
     ),
     (

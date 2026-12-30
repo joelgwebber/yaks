@@ -57,6 +57,7 @@ mod migrate12;
 mod model;
 mod neighbors;
 mod notes;
+mod open;
 mod preflight;
 mod privatefarm;
 mod query;
@@ -78,6 +79,7 @@ mod sync;
 mod tick;
 mod times;
 mod tui;
+mod userconfig;
 mod views;
 mod wait;
 mod weight;
@@ -1365,6 +1367,42 @@ enum Command {
         /// How many yaks each section lists.
         #[arg(long, value_name = "N", default_value_t = context::DEFAULT_LIMIT)]
         limit: usize,
+        /// Machine output (JSON).
+        #[arg(long, help_heading = OUTPUT)]
+        json: bool,
+    },
+    /// Open a yak, note, dok, commit or view where your setup says: a split beside you, or this terminal.
+    ///
+    /// The target is anything `yaks tui --open` takes (a yak id, `<id>#<note>`, `/doks/x.md#heading`,
+    /// `commit:<sha>`, `code:path#L10-L14`) or a view by name (`inbox`, `shaving`, `overdue`, or one you
+    /// saved); none opens the whole TUI. It is checked first: an unknown yak or path is an error on
+    /// stderr (exit 1) before anything opens.
+    ///
+    /// Where: the first of `--in` or your `open: {in: [split, full]}` that applies. `split` is a
+    /// split of the multiplexer you are in (your own `open.split.command`, else tmux, else Rex), as
+    /// big as `open.split.size` percent, taking focus, and replacing the previous yaks pane (one per
+    /// window); it runs this same `yaks`, in this directory. `--dir auto` (the default) goes right in
+    /// a wide terminal and below in a tall one. `full` runs the TUI in this terminal. The settings are
+    /// the `open:` section of `~/.config/yaks/config.yaml`; a flag overrides it.
+    ///
+    /// `--json` never takes the terminal: it reports what was done (`placement`, `via`, `opened`,
+    /// `reused`, `pane`, `argv`) and, for `full`, leaves running `argv` to the caller (as Pi does
+    /// with its own terminal). `--dry-run` decides and checks, and changes nothing.
+    Open {
+        /// A yak, note, dok, commit, code range or view; none: the whole TUI.
+        target: Option<String>,
+        /// Where: `split` (a multiplexer split) or `full` (this terminal). Default: your `open.in`.
+        #[arg(long = "in", value_name = "PLACE")]
+        place: Option<String>,
+        /// Which way a split goes: auto, right, left, below, above. Default: your `open.split.direction`.
+        #[arg(long, value_name = "DIR")]
+        dir: Option<String>,
+        /// How much of the space the split takes, in percent. Default: your `open.split.size` (40).
+        #[arg(long, value_name = "PCT")]
+        size: Option<u8>,
+        /// Decide and check, and change nothing.
+        #[arg(long)]
+        dry_run: bool,
         /// Machine output (JSON).
         #[arg(long, help_heading = OUTPUT)]
         json: bool,
@@ -3516,7 +3554,7 @@ fn main() -> Result<()> {
         Command::Peek { link, context } => {
             let cwd = env::current_dir()?;
             let code = links::code_base(farm.root(), Some(&cwd));
-            let parsed = cli_link(&farm, &link);
+            let parsed = open::cli_link(&farm, &link);
             // A link into another repository: read in its checkout on this
             // machine when there is one (the listing is read only for this).
             let foreign = match &parsed {
@@ -4602,6 +4640,66 @@ fn main() -> Result<()> {
                 print!("{}", context::render(&ctx));
             }
         }
+        Command::Open {
+            target,
+            place,
+            dir,
+            size,
+            dry_run,
+            json,
+        } => {
+            let fail = |e: String| -> ! {
+                eprintln!("error: {e}");
+                std::process::exit(1);
+            };
+            let (cfg, problems) = userconfig::open();
+            for p in problems {
+                eprintln!("warning: {}: {p}", userconfig::path().display());
+            }
+            let place = place.map(|p| {
+                userconfig::Place::parse(&p)
+                    .unwrap_or_else(|| fail(format!("--in takes split or full, not `{p}`")))
+            });
+            let direction = dir.map(|d| {
+                userconfig::Direction::parse(&d).unwrap_or_else(|| {
+                    fail(format!(
+                        "--dir takes auto, right, left, below or above, not `{d}`"
+                    ))
+                })
+            });
+            if size.is_some_and(|s| !(10..=90).contains(&s)) {
+                fail("--size is a percent from 10 to 90".into());
+            }
+            let target = open::target(&farm, target.as_deref()).unwrap_or_else(|e| fail(e));
+            let env = open::Env::current();
+            let req = open::Request {
+                place,
+                direction,
+                size,
+                dry_run,
+            };
+            let out = open::open(target, &cfg, &req, &env).unwrap_or_else(|e| fail(e));
+            if json {
+                json::print(&out.json(&env.exe))?;
+            } else if out.placement == userconfig::Place::Full && !dry_run {
+                // This terminal: the TUI, in place of this process.
+                #[allow(clippy::disallowed_methods)] // this same binary, `tui`
+                let mut cmd = std::process::Command::new(&env.exe);
+                cmd.args(&out.argv);
+                #[cfg(unix)]
+                {
+                    use std::os::unix::process::CommandExt;
+                    fail(format!("could not start the TUI: {}", cmd.exec()));
+                }
+                #[cfg(not(unix))]
+                {
+                    let status = cmd.status()?;
+                    std::process::exit(status.code().unwrap_or(1));
+                }
+            } else {
+                println!("{}", out.say());
+            }
+        }
         Command::Snooze { ids, to } => {
             let due = recur::resolve_due(&to, zone.today())
                 .map_err(|why| anyhow::anyhow!("--to: {why}"))?;
@@ -5209,7 +5307,7 @@ fn main() -> Result<()> {
             // What to open on, checked before the terminal is taken: an error is a plain line on
             // stderr, not a screen that flashes and goes.
             let open = match open {
-                Some(arg) => match tui_target(&farm, &arg) {
+                Some(arg) => match open::tui_target(&farm, &arg) {
                     Ok(link) => Some(link),
                     Err(e) => {
                         eprintln!("error: {e}");
@@ -5258,48 +5356,6 @@ fn main() -> Result<()> {
         eprintln!("yaks: {e}");
     }
     Ok(())
-}
-
-/// What a link written on the command line names (`peek`, `tui --open`): a link of this farm, of
-/// a neighbour's, or the code repository's own host URL, which reads as the commit or file it
-/// names.
-fn cli_link(farm: &Farm, text: &str) -> links::Link {
-    let cwd = env::current_dir().ok();
-    let code = links::code_base(farm.root(), cwd.as_deref());
-    let ids = store::all_ids(farm.root());
-    let parsed = match neighbors::Neighbors::at(farm.root()).written(text, |s| ids.contains(s)) {
-        Some(f) => links::Link::Foreign(f),
-        None => links::parse(text, links::From::Cli, |s| ids.contains(s)),
-    };
-    locate::Space::new(farm.root(), code).read_url(parsed)
-}
-
-/// The link `yaks tui --open <arg>` opens on, or what is wrong with it. Anything the TUI's pane
-/// cannot show (a URL, a place in another repository) and anything that is not there is refused
-/// here, in words, before the terminal is taken.
-fn tui_target(farm: &Farm, arg: &str) -> Result<links::Link, String> {
-    let parsed = cli_link(farm, arg);
-    let cwd = env::current_dir().ok();
-    let code = links::code_base(farm.root(), cwd.as_deref());
-    let bases = links::Bases {
-        farm: farm.root(),
-        code: code.as_deref(),
-    };
-    // `peek` is the check: it reads what the link names, with the reasons it gives.
-    match links::peek(&parsed, &bases, 0) {
-        Ok(_) => Ok(parsed),
-        // An id-shaped word that is no yak is most likely a mistyped id; a farm path starts with `/`.
-        Err(_)
-            if !arg.contains(['/', '.', '#', ':'])
-                && arg.contains('-')
-                && matches!(&parsed, links::Link::Farm { .. }) =>
-        {
-            Err(format!(
-                "{arg}: no such yak (a farm path starts with `/`, as `/doks/x.md`)"
-            ))
-        }
-        Err(e) => Err(e.to_string()),
-    }
 }
 
 /// Parse a "WxH" size string; falls back to 80x24 on absence or bad input.

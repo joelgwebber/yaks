@@ -428,6 +428,42 @@ fn context_shape() {
     has(&v["overdue"], &["count", "rows"], "context overdue");
 }
 
+/// `open` (contract 8): what it did, or with `--dry-run` would.
+#[test]
+fn open_shape() {
+    let f = farm("open");
+    let v = json(&f.r, &["open", &f.yak, "--dry-run"]);
+    has(
+        &v,
+        &[
+            "target",
+            "placement",
+            "via",
+            "opened",
+            "reused",
+            "pane",
+            "direction",
+            "argv",
+            "exe",
+        ],
+        "open",
+    );
+    assert_eq!(v["target"]["kind"], "link");
+    // Which place depends on the multiplexer the test runs in (a developer inside tmux or Rex gets
+    // a split): tests/open.rs pins that with the environment cleared. The shape is the same.
+    assert!(
+        matches!(v["placement"].as_str(), Some("split" | "full")),
+        "{v}"
+    );
+    assert_eq!(v["argv"], serde_json::json!(["tui", "--open", f.yak]));
+    let v = json(&f.r, &["open", "inbox", "--dry-run"]);
+    assert_eq!(
+        (v["target"]["kind"].as_str(), v["target"]["name"].as_str()),
+        (Some("view"), Some("inbox"))
+    );
+    assert_eq!(json(&f.r, &["open", "--dry-run"])["target"]["kind"], "tui");
+}
+
 #[test]
 fn api_shape() {
     let r = Repo::new("jc-api");
