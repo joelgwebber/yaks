@@ -19,3 +19,9 @@ tags:
 - Then the Pi side: `/yaks` completion asks `yaks goto` (debounced, results dropped when stale) and puts the conversation's own mentions first.
 
 Tests: ranking parity with the TUI picker on the same fixture; the JSON shape in `tests/json_contract.rs`. Docs: `--help`, `docs/cli.md`. Design: [yaks-89b3](/yaks/yaks/89/yaks-89b3.md).
+
+#### 2026-12-30T17:24:21Z
+
+*pi-yaks*
+
+Done and pushed (98d685ad). `yaks goto` (src/goto.rs): Matcher and order moved out of tui/fuzzy.rs, so the TUI's `#` and the command rank by one definition (TUI tests untouched and green); --kind, --limit, --ids, --json (contract 8, with docs and a contract test); Pi completion now two goto calls and no startup copy of titles and views. Measured: 107-122 ms release for a lookup over everything, of which ~60-90 ms is farm discovery (six git processes), not goto: filed as yaks-2328. 18 + 12 mutations caught (one equivalent). Real Pi in tmux shows the ranked menu. Not done: the yaks skill does not mention goto (an agent's procedure did not change); the npm-launcher latency is unmeasured for completion.
