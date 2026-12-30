@@ -16,15 +16,20 @@ export interface Claim {
   last?: string;
 }
 
-/** The claims of `yaks context --json`, newest note first; empty when it did not parse. */
+/** The claims of a parsed `yaks context --json`, newest note first; empty when it is not that. */
+export function claimsOf(v: unknown): Claim[] {
+  const claims = (v as { claims?: unknown } | null)?.claims;
+  if (!Array.isArray(claims)) return [];
+  return (claims as Array<{ id?: unknown; title?: unknown; last_note?: unknown }>)
+    .filter((c) => c && typeof c.id === "string")
+    .map((c) => ({ id: c.id as string, title: typeof c.title === "string" ? c.title : "", last: typeof c.last_note === "string" ? c.last_note : undefined }))
+    .sort((a, b) => (b.last ?? "").localeCompare(a.last ?? ""));
+}
+
+/** The claims of the text of `yaks context --json`. */
 export function parseClaims(stdout: string): Claim[] {
   try {
-    const v = JSON.parse(stdout);
-    if (!Array.isArray(v?.claims)) return [];
-    return (v.claims as Array<{ id?: unknown; title?: unknown; last_note?: unknown }>)
-      .filter((c) => typeof c.id === "string")
-      .map((c) => ({ id: c.id as string, title: typeof c.title === "string" ? c.title : "", last: typeof c.last_note === "string" ? c.last_note : undefined }))
-      .sort((a, b) => (b.last ?? "").localeCompare(a.last ?? ""));
+    return claimsOf(JSON.parse(stdout));
   } catch {
     return [];
   }

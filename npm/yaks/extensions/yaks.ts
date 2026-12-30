@@ -1,67 +1,47 @@
 /**
- * yaks for Pi: the farm in Pi's footer, and `/yaks-tui` to open the real yaks TUI.
+ * yaks for Pi: the farm in Pi's footer, `/yaks` to open the real yaks TUI, and a digest for the agent.
  *
- * Install: `pi install npm:@j15r/yaks` (this file ships in the launcher package), or try it
- * from a checkout with `pi -e npm/yaks/extensions/yaks.ts`.
+ * Install: `pi install npm:@j15r/yaks` (this file ships in the launcher package), or try it from a
+ * checkout with `pi -e npm/yaks/extensions/yaks.ts`. It runs the `yaks` on PATH, and needs the
+ * current one (JSON contract 8): an older yaks is said to be too old, once, and the extension is off.
  *
- * It reads the farm only through `yaks ... --json` (the contract `yaks api` numbers) and
- * writes nothing. It switches itself off, quietly, when there is nothing to show: no
- * `yaks` on PATH, no farm for this directory, or no UI (print and JSON modes). A yaks
- * older than the contract it reads is the one case it says out loud, once.
+ * `/yaks [yak | dok | view] [--in split|full|overlay] [--dir ..] [--size ..]` opens the TUI on what
+ * you name. *Where* is `yaks open`'s, from your own `open:` config (a split of tmux or Rex that the
+ * next open replaces, or this terminal): the extension only hands over Pi's terminal for `full` and
+ * draws the opt-in `overlay`. `/yaks ` completes from the yaks and doks the conversation mentions.
  *
- * `/yaks [yak | dok | view] [--in pane|overlay|fullscreen]` opens the yaks TUI on what you name, where
- * your order says (`YAKS_PI_PLACEMENT`, default pane, overlay, fullscreen): the extension chooses
- * the place and the native TUI draws the content. Argument completion lists the yaks and doks the
- * conversation mentions first. Yak ids and the yaks link grammar in Pi's own text become clickable
- * `file:` links (Pi opens only http(s), mailto and file: links itself). The first prompt of a session
- * also carries `yaks context`, a digest of the farm, as a message (folded to one line in the
- * transcript). Not here yet: the inbox wake, the edit gate.
+ * The footer and the few lines above the editor naming the yaks this session holds are one read,
+ * `yaks context --json --limit 0`, made as the agent. The first prompt of a session carries `yaks
+ * context` as a message, folded to a line in the transcript. Yak ids and the yaks link forms in Pi's
+ * own text become clickable `file:` links where Pi draws links. The extension's own settings are a
+ * `yaks` key in Pi's settings (`settings.ts`); it reads the farm only through `yaks ... --json`.
  */
 import { execFile, spawn } from "node:child_process";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
-import { alreadySent, buildDigest, DIGEST_CONTRACT, DIGEST_TYPE, display, type Digest } from "./digest.ts";
+import { alreadySent, buildDigest, DIGEST_TYPE, display, type Digest } from "./digest.ts";
 import { buildIndex, extractRefs, linkify, shouldLinkify, type YakIndex } from "./links.ts";
-import { claimLines, parseClaims } from "./claims.ts";
-import { choose, classify, complete, paneCommand, parseOrder, parseRequest, parseViews, tuiArgv, type Placement, type ViewInfo } from "./open.ts";
+import { claimLines, claimsOf } from "./claims.ts";
+import { complete, parseRequest, parseViews, type Place, type ViewInfo } from "./open.ts";
+import { readSettings, type Settings } from "./settings.ts";
 import {
   formatStatus,
   interpretProbe,
   offMessage,
-  parseRows,
-  summarize,
+  parseContext,
+  summarizeContext,
   type Probe,
   type Ran,
 } from "./status.ts";
 
 const STATUS_KEY = "yaks";
 const EXEC_TIMEOUT_MS = 15_000;
-/** Re-read the farm this often, so other actors' work shows up; 0 turns it off. */
-const POLL_MS = Number(process.env.YAKS_PI_POLL_MS ?? 60_000);
 /** Wait this long after a `yaks` command ran in the bash tool, so a burst of them reads once. */
 const DEBOUNCE_MS = 250;
-/** Make yak ids and the yaks link grammar clickable in Pi's text; `YAKS_PI_LINKS=0` turns it off. */
-const LINKS = process.env.YAKS_PI_LINKS !== "0";
-/**
- * Put `yaks context` in front of the agent once per session, as its first message
- * (`YAKS_PI_CONTEXT=0` turns it off): a digest of the farm, who it is, what it holds, what waits.
- */
-const CONTEXT = process.env.YAKS_PI_CONTEXT !== "0";
-/** The few lines above the editor naming the yaks this session holds (none held: no rows); `YAKS_PI_WIDGET=0` turns it off. */
-const WIDGET = process.env.YAKS_PI_WIDGET !== "0";
 const WIDGET_KEY = "yaks";
 /** The first prompt waits at most this long for the digest; past it, the session goes on without. */
 const DIGEST_WAIT_MS = 4_000;
-/** The key for the embedded yaks view (`YAKS_PI_KEY_VIEW`, `none` for no key); `/yaks-view` always works. */
-const KEY_VIEW = process.env.YAKS_PI_KEY_VIEW ?? "ctrl+shift+e";
-/**
- * Where `/yaks` opens the TUI, in order, the first that applies winning: `pane` (a split of tmux or
- * Rex, or `YAKS_PI_PANE_CMD`), `overlay` (inside Pi), `fullscreen` (Pi steps aside). `none` opens nothing.
- */
-const ORDER = parseOrder(process.env.YAKS_PI_PLACEMENT);
-/** The overlay's shape: `side` (a panel on the right) or `center` (most of the screen). */
-const OVERLAY_LAYOUT = process.env.YAKS_PI_OVERLAY === "center" ? "center" : "side";
 
 /** Open a file or URL with the system's opener, the way Pi opens a clicked link. */
 function openPath(target: string) {
@@ -87,6 +67,15 @@ function textOf(content: unknown): string {
 }
 
 export default function (pi: ExtensionAPI) {
+  /** Pi's own `yaks` settings key (user and project, merged), whatever it holds. */
+  const settingsOf = (): unknown => {
+    try {
+      return (pi as unknown as { getSettings?: () => { yaks?: unknown } }).getSettings?.()?.yaks;
+    } catch {
+      return undefined;
+    }
+  };
+  let cfg: Settings = readSettings(settingsOf(), process.env);
   let probe: Probe | undefined;
   let enabled = false;
   // Bumped when a session starts or ends: an answer that comes back after that is dropped.
@@ -95,16 +84,14 @@ export default function (pi: ExtensionAPI) {
   let again = false;
   let debounce: ReturnType<typeof setTimeout> | undefined;
   let poll: ReturnType<typeof setInterval> | undefined;
-  let openFlag: boolean | undefined;
   // The newest context: argument completion is asked for without one.
   let current: ExtensionContext | undefined;
+  // An event that may have added yaks wants the id index read again; the minute's poll does not.
+  let wantIndex = false;
   // For completion: every yak's title (read once, in the background) and the views.
   let titles = new Map<string, { title?: string; status?: string }>();
   let titlesAt = 0;
   let views: ViewInfo[] | undefined;
-  // tmux: the pane the last open made, so the next one reuses it instead of splitting again.
-  let tmuxPane: string | undefined;
-  let embedFlag: boolean | undefined;
   // The embedded yaks view while it is open, so a shutdown can stop its child.
   let activeView: { dispose(): void } | undefined;
   // True while a child (the yaks TUI) holds the terminal: Pi is stopped, its event loop is not.
@@ -156,18 +143,18 @@ export default function (pi: ExtensionAPI) {
     return buildDigest(text, json);
   }
 
-  async function rows(ctx: ExtensionContext, args: string[]) {
-    const r = await run(ctx, args);
-    if (!r || r.code !== 0) throw new Error(`yaks ${args.join(" ")} failed`);
-    return parseRows(r.stdout);
-  }
-
   function paintWith(ctx: ExtensionContext) {
     return (colour: "accent" | "warning" | "error" | "dim", text: string) => ctx.ui.theme.fg(colour, text);
   }
 
-  async function refresh(ctx: ExtensionContext): Promise<void> {
+  /**
+   * The footer and the widget from one read: `yaks context --json --limit 0`, run as the agent (its
+   * actor is `pi:<id>`, so `claims` are what this session holds). `reindex` also re-reads the yak
+   * ids the link rewriting and completion know, which only an event that may have added yaks needs.
+   */
+  async function refresh(ctx: ExtensionContext, reindex = true): Promise<void> {
     if (!enabled) return;
+    wantIndex ||= reindex;
     if (running) {
       again = true;
       return;
@@ -177,15 +164,17 @@ export default function (pi: ExtensionAPI) {
     try {
       do {
         again = false;
-        const [shaving, inbox, due] = await Promise.all([
-          rows(ctx, ["list", "--status", "shaving", "--json"]),
-          rows(ctx, ["inbox", "--json"]),
-          rows(ctx, ["list", "--due", "--json"]),
-        ]);
+        const r = await runAsAgent(ctx, ["context", "--json", "--limit", "0"]);
         if (mine !== generation) return;
-        ctx.ui.setStatus(STATUS_KEY, formatStatus(summarize(shaving, inbox, due), paintWith(ctx)));
-        await loadIndex(ctx);
-        await refreshWidget(ctx, mine);
+        const j = r && r.code === 0 ? parseContext(r.stdout) : undefined;
+        const summary = summarizeContext(j);
+        if (!summary) throw new Error("yaks context failed");
+        ctx.ui.setStatus(STATUS_KEY, formatStatus(summary, paintWith(ctx)));
+        applyWidget(ctx, j);
+        if (wantIndex) {
+          wantIndex = false;
+          await loadIndex(ctx);
+        }
       } while (again && mine === generation);
     } catch {
       // A read failed (farm mid-sync, schema newer than this yaks): keep the old line, dimmed.
@@ -201,15 +190,10 @@ export default function (pi: ExtensionAPI) {
     }
   }
 
-  /**
-   * What this session holds, above the editor. Read as the agent (its actor is `pi:<id>`), from
-   * `yaks context --json` (0.0.52). A failed read keeps what is there.
-   */
-  async function refreshWidget(ctx: ExtensionContext, mine: number): Promise<void> {
-    if (!WIDGET || !probe || probe.state !== "ok" || probe.contract < DIGEST_CONTRACT || mine !== generation) return;
-    const r = await runAsAgent(ctx, ["context", "--json", "--limit", "0"]);
-    if (!r || r.code !== 0 || mine !== generation) return;
-    const lines = claimLines(parseClaims(r.stdout), Date.now(), (c, t) => ctx.ui.theme.fg(c, t));
+  /** What this session holds, above the editor: its `claims`, from the read the footer made. */
+  function applyWidget(ctx: ExtensionContext, j: unknown): void {
+    if (!cfg.widget) return;
+    const lines = claimLines(claimsOf(j), Date.now(), (c, t) => ctx.ui.theme.fg(c, t));
     try {
       ctx.ui.setWidget(WIDGET_KEY, lines.length ? lines : undefined);
     } catch {
@@ -263,13 +247,13 @@ export default function (pi: ExtensionAPI) {
       // For `/yaks` completion: ready before the first menu asks for them (background, not awaited).
       void loadTitles(ctx);
       void loadViews(ctx);
-      if (CONTEXT && !digestSent && probe.contract >= DIGEST_CONTRACT) {
+      if (cfg.digest && !digestSent) {
         digestPending = false; // the fetch settles it
         void fetchDigest(ctx).then((d) => settleDigest(mine === generation ? d : undefined));
       }
       await refresh(ctx);
-      if (POLL_MS > 0 && mine === generation) {
-        poll = setInterval(() => void refresh(ctx), POLL_MS);
+      if (cfg.pollMs > 0 && mine === generation) {
+        poll = setInterval(() => void refresh(ctx, false), cfg.pollMs);
         poll.unref?.();
       }
     } finally {
@@ -279,10 +263,10 @@ export default function (pi: ExtensionAPI) {
 
   pi.on("session_start", (_event, ctx) => {
     stop(ctx);
+    cfg = readSettings(settingsOf(), process.env);
     current = ctx;
     views = undefined;
     titlesAt = 0;
-    tmuxPane = undefined;
     let settleDigest: (d: Digest | undefined) => void = () => {};
     digestReady = new Promise((resolve) => (settleDigest = resolve));
     // A resumed or reloaded session already has its digest in the transcript.
@@ -349,17 +333,8 @@ export default function (pi: ExtensionAPI) {
     if (typeof command === "string" && /\byaks\b/.test(command)) schedule(ctx);
   });
 
-  /** Does this `yaks` have `tui --open` and `--view` (0.0.52)? Ask the binary rather than assume. */
-  async function supportsOpen(ctx: ExtensionContext): Promise<boolean> {
-    if (openFlag === undefined) {
-      const r = await run(ctx, ["tui", "--help"]);
-      openFlag = !!r && r.code === 0 && /--open\b/.test(r.stdout) && /--view\b/.test(r.stdout);
-    }
-    return openFlag;
-  }
-
-  /** Hand the whole terminal to `yaks <argv>` (`tui`, or `tui --open <link>`), and come back. */
-  async function runTui(ctx: ExtensionContext, argv: string[] = ["tui"]) {
+  /** Hand the whole terminal to `<exe> <argv>` (`tui`, or `tui --open <link>`), and come back. */
+  async function runTui(ctx: ExtensionContext, argv: string[], exe: string) {
     if (ctx.mode !== "tui") {
       ctx.ui.notify("The yaks TUI needs Pi's interactive TUI", "warning");
       return;
@@ -389,7 +364,7 @@ export default function (pi: ExtensionAPI) {
           tui.requestRender(true);
           finish(r);
         };
-        const child = spawn("yaks", argv, { stdio: "inherit", cwd: ctx.cwd, env: process.env });
+        const child = spawn(exe, argv, { stdio: "inherit", cwd: ctx.cwd, env: process.env });
         child.on("error", (error) => end({ status: null, error }));
         child.on("close", (status, signal) => end({ status, signal }));
         return { render: () => [], invalidate: () => {} };
@@ -405,21 +380,12 @@ export default function (pi: ExtensionAPI) {
     schedule(ctx, 0); // the person may have changed things in there
   }
 
-  /** Does this `yaks` have `tui --embed` (the stream a Pi overlay can paint)? Ask the binary. */
-  async function supportsEmbed(ctx: ExtensionContext): Promise<boolean> {
-    if (embedFlag === undefined) {
-      const r = await run(ctx, ["tui", "--help"]);
-      embedFlag = !!r && r.code === 0 && /--embed\b/.test(r.stdout);
-    }
-    return embedFlag;
-  }
-
   /**
    * The yaks TUI inside a Pi overlay: `yaks tui --embed` as a child, its styled frames drawn by
-   * Pi, Pi's keys forwarded. Pi stays on screen around it and keeps running underneath. Falls
-   * back to the full-screen handoff when this yaks has no `--embed`.
+   * Pi, Pi's keys forwarded. Pi stays on screen around it and keeps running underneath. An
+   * experiment: opt-in with `/yaks --in overlay`, as a panel on the right.
    */
-  async function runEmbed(ctx: ExtensionContext, argv: string[] = ["tui"]) {
+  async function runEmbed(ctx: ExtensionContext, argv: string[], exe: string) {
     if (ctx.mode !== "tui") {
       ctx.ui.notify("The yaks view needs Pi's interactive TUI", "warning");
       return;
@@ -428,19 +394,15 @@ export default function (pi: ExtensionAPI) {
       ctx.ui.notify(`yaks: ${offMessage(probe)}`, "warning");
       return;
     }
-    if (!(await supportsEmbed(ctx))) {
-      ctx.ui.notify("This yaks has no `tui --embed` yet: opening the full-screen TUI instead", "info");
-      return runTui(ctx, argv);
-    }
     // Pi's TUI helpers are Pi's own copy (the extension is not given them as a dependency).
     const pt = await import("@earendil-works/pi-tui");
     const { EmbedView } = await import("./embed.ts");
     const reason = await ctx.ui.custom<string>(
       (tui, theme, _kb, done) => {
         const view = new EmbedView({
-          command: "yaks",
+          command: exe,
           args: [...argv, "--embed"],
-          layout: OVERLAY_LAYOUT,
+          layout: "side",
           cwd: ctx.cwd,
           tui: tui as never,
           theme: theme as never,
@@ -451,13 +413,7 @@ export default function (pi: ExtensionAPI) {
         activeView = view;
         return view as never;
       },
-      {
-        overlay: true,
-        overlayOptions:
-          OVERLAY_LAYOUT === "side"
-            ? { anchor: "top-right", width: "42%", maxHeight: "100%" }
-            : { anchor: "center", width: "94%", maxHeight: "92%" },
-      },
+      { overlay: true, overlayOptions: { anchor: "top-right", width: "42%", maxHeight: "100%" } },
     );
     activeView = undefined;
     if (reason && reason !== "exit" && reason !== "closed") ctx.ui.notify(`yaks view: ${reason}`, "warning");
@@ -503,55 +459,39 @@ export default function (pi: ExtensionAPI) {
     }
   }
 
-  /** Put `yaks <argv>` in a split beside Pi (tmux, Rex, or the person's own command). */
-  async function runPane(ctx: ExtensionContext, argv: string[]): Promise<void> {
-    const cmd = paneCommand(process.env, ctx.cwd, argv);
-    if (!cmd) {
-      ctx.ui.notify("No multiplexer to split here (tmux, Rex, or YAKS_PI_PANE_CMD)", "warning");
-      return;
-    }
-    const exec = (program: string, args: string[]) =>
-      new Promise<{ code: number; stdout: string; stderr: string }>((resolve) => {
-        execFile(program, args, { cwd: ctx.cwd, env: process.env, timeout: EXEC_TIMEOUT_MS }, (err, stdout, stderr) => {
-          const code = (err as { code?: unknown } | null)?.code;
-          resolve({ code: err ? (typeof code === "number" ? code : 1) : 0, stdout: String(stdout), stderr: String(stderr || err?.message || "") });
-        });
-      });
-    // tmux: the pane the last open made is reused (its command replaced), not split again.
-    if (cmd.tmux && tmuxPane) {
-      const alive = await exec("tmux", ["display-message", "-p", "-t", tmuxPane, "#{pane_id}"]);
-      if (alive.code === 0 && alive.stdout.trim() === tmuxPane) {
-        const line = cmd.args[cmd.args.length - 1];
-        const r = await exec("tmux", ["respawn-pane", "-k", "-t", tmuxPane, line]);
-        if (r.code === 0) {
-          await exec("tmux", ["select-pane", "-t", tmuxPane]);
-          return;
+  /** What `yaks open --json` says it did (or, with `--dry-run`, would). */
+  interface Opened {
+    placement: "split" | "full";
+    opened: boolean;
+    /** What to run, when `yaks open` left it to us (`full`, or an overlay). */
+    argv: string[];
+    /** This yaks, by absolute path: what Pi runs, not whichever `yaks` is first on a PATH. */
+    exe: string;
+  }
+
+  /** Run `yaks open <args> --json` in Pi's directory, in Pi's own environment (it reads $TMUX, $REX_BLOCK, the terminal). */
+  function yaksOpen(ctx: ExtensionContext, args: string[]): Promise<{ ok: true; v: Opened } | { ok: false; error: string }> {
+    return new Promise((resolve) => {
+      execFile("yaks", ["open", ...args, "--json"], { cwd: ctx.cwd, env: process.env, timeout: EXEC_TIMEOUT_MS, maxBuffer: 1 << 20 }, (err, stdout, stderr) => {
+        if (err) {
+          const text = String(stderr || err.message).split("\n").find((l) => l.trim()) ?? "yaks open failed";
+          return resolve({ ok: false, error: text.replace(/^error:\s*/, "") });
         }
-      }
-      tmuxPane = undefined;
-    }
-    const r = await exec(cmd.program, cmd.args);
-    if (r.code !== 0) {
-      ctx.ui.notify(`${cmd.program} could not open the pane: ${r.stderr.trim().split("\n")[0] || `exit ${r.code}`}`, "error");
-      return;
-    }
-    if (cmd.tmux) tmuxPane = r.stdout.trim().split("\n")[0] || undefined;
+        try {
+          resolve({ ok: true, v: JSON.parse(String(stdout)) as Opened });
+        } catch {
+          resolve({ ok: false, error: "yaks open answered something that is not JSON" });
+        }
+      });
+    });
   }
 
-  /** What is available here, for `choose`. */
-  async function availability(ctx: ExtensionContext, argv: string[], asked?: Placement) {
-    const tui = ctx.mode === "tui";
-    return {
-      pane: !!paneCommand(process.env, ctx.cwd, argv),
-      // Asked for by name, an overlay is tried (and says so, then goes full-screen, on a yaks
-      // without `--embed`); in the order it is only used when this yaks has the stream.
-      overlay: tui && (asked === "overlay" || (await supportsEmbed(ctx))),
-      fullscreen: tui,
-    };
-  }
-
-  /** Open `target` (a yak, note, dok or view; none for the whole TUI) where the person's order says. */
-  async function openTarget(ctx: ExtensionContext, line: string, forced?: Placement) {
+  /**
+   * `/yaks [target] [--in split|full|overlay] [--dir ..] [--size ..]`. Where and how is `yaks open`'s
+   * (the person's `open:` config: a split in tmux or Rex, replacing its pane, or this terminal); Pi
+   * does what only Pi can: hand over its own terminal for `full`, and draw the overlay.
+   */
+  async function openTarget(ctx: ExtensionContext, line: string, forced?: Place) {
     if (!enabled) {
       ctx.ui.notify(`yaks: ${offMessage(probe)}`, "warning");
       return;
@@ -561,32 +501,33 @@ export default function (pi: ExtensionAPI) {
       ctx.ui.notify(`/yaks: ${req.error}`, "warning");
       return;
     }
-    const target = classify(req.target, await loadViews(ctx));
-    let argv = tuiArgv(target);
-    if (target.kind !== "tui" && !(await supportsOpen(ctx))) {
-      ctx.ui.notify("This yaks has no `tui --open` / `--view` yet (0.0.52): opening the full TUI instead", "info");
-      argv = ["tui"];
+    const place = req.in ?? forced;
+    const flags = [...(req.target ? [req.target] : []), ...(req.dir ? ["--dir", req.dir] : []), ...(req.size ? ["--size", req.size] : [])];
+    if (place === "overlay") {
+      // Only Pi can draw this; yaks checks the target and says what to run.
+      if (ctx.mode !== "tui") {
+        ctx.ui.notify("The overlay needs Pi's interactive TUI", "warning");
+        return;
+      }
+      const r = await yaksOpen(ctx, [...flags, "--in", "full", "--dry-run"]);
+      if (!r.ok) {
+        ctx.ui.notify(r.error, "warning");
+        return;
+      }
+      return runEmbed(ctx, r.v.argv, r.v.exe);
     }
-    const asked = req.in ?? forced;
-    const place = choose(ORDER, await availability(ctx, argv, asked), asked);
-    if (!place) {
-      ctx.ui.notify(
-        asked
-          ? `Cannot open ${asked} here (${asked === "pane" ? "no tmux, Rex or YAKS_PI_PANE_CMD" : "Pi has no interactive TUI"})`
-          : ORDER.length === 0
-            ? "YAKS_PI_PLACEMENT is none: nothing to open"
-            : `Nowhere to open it (YAKS_PI_PLACEMENT=${ORDER.join(",")})`,
-        "warning",
-      );
+    const r = await yaksOpen(ctx, [...flags, ...(place ? ["--in", place] : [])]);
+    if (!r.ok) {
+      ctx.ui.notify(r.error, "warning");
       return;
     }
-    if (place === "pane") await runPane(ctx, argv);
-    else if (place === "overlay") await runEmbed(ctx, argv);
-    else await runTui(ctx, argv);
+    if (r.v.opened) return; // a split: the multiplexer has it
+    // This terminal: Pi steps aside.
+    await runTui(ctx, r.v.argv, r.v.exe);
   }
 
   pi.registerCommand("yaks", {
-    description: "Open the yaks TUI: /yaks [yak | dok | view] [--in pane|overlay|fullscreen]",
+    description: "Open the yaks TUI: /yaks [yak | dok | view] [--in split|full] [--dir right|below|..]",
     getArgumentCompletions: async (prefix: string) => {
       const ctx = current;
       if (!ctx || !enabled) return null;
@@ -602,32 +543,22 @@ export default function (pi: ExtensionAPI) {
     },
     handler: async (args, ctx) => openTarget(ctx, args),
   });
-
-  // The older commands are the same thing with the placement named.
-  pi.registerCommand("yaks-view", {
-    description: "Open the yaks TUI in an overlay, with Pi still around it (ctrl+] closes it)",
-    handler: async (args, ctx) => openTarget(ctx, args, "overlay"),
-  });
-  if (KEY_VIEW && KEY_VIEW !== "none") {
-    pi.registerShortcut(KEY_VIEW as never, {
-      description: "Open the yaks TUI in an overlay",
-      handler: async (ctx: ExtensionContext) => openTarget(ctx, "", "overlay"),
+  if (cfg.key) {
+    pi.registerShortcut(cfg.key as never, {
+      description: "Open the yaks TUI (/yaks)",
+      handler: async (ctx: ExtensionContext) => openTarget(ctx, ""),
     });
   }
-  pi.registerCommand("yaks-tui", {
-    description: "Open the yaks TUI full-screen; Pi comes back when you quit it",
-    handler: async (args, ctx) => openTarget(ctx, args, "fullscreen"),
-  });
 
   // ---- clickable links ---------------------------------------------------------------
 
   // Pi renders only http(s), mailto, file: and existing relative paths as links, so the yaks
   // grammar (`yaks-3217`, `[x](yaks-3217)`, `[x](/doks/...)`) is plain text until rewritten.
   // Display only: the message in the session and the model's context are unchanged.
-  if (LINKS) {
+  {
     pi.registerMarkdownTransformer(
       (markdown) => {
-        if (!enabled || !index || !shouldLinkify({ hyperlinks })) return markdown;
+        if (!cfg.links || !enabled || !index || !shouldLinkify({ hyperlinks })) return markdown;
         try {
           return linkify(markdown, index, docExists);
         } catch {

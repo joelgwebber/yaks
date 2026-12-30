@@ -4,15 +4,11 @@
 // Only erasable TypeScript syntax here (no enums, no parameter properties):
 // node strips the types itself, and Pi's loader (jiti) compiles the same file.
 
-/** The lowest `yaks api --json` contract number this extension reads. */
-export const MIN_CONTRACT = 6;
-
-/** The few keys of a yak row (`--json`) the footer reads. */
-export interface Row {
-  id?: string;
-  needs?: string | null;
-  overdue?: boolean;
-}
+/**
+ * The lowest `yaks api --json` contract number this extension reads: 8 is `yaks open`, `yaks context`
+ * and `yaks goto`. An older yaks is not worked around; the message says to update it.
+ */
+export const MIN_CONTRACT = 8;
 
 export interface Summary {
   shaving: number;
@@ -21,15 +17,31 @@ export interface Summary {
   overdue: number;
 }
 
-/** What the footer shows, from three `--json` lists: `list --status shaving`, `inbox`, `list --due`. */
-export function summarize(shaving: Row[], inbox: Row[], due: Row[]): Summary {
+const count = (v: unknown): number => (typeof v === "number" && Number.isFinite(v) ? v : 0);
+
+/**
+ * What the footer shows, from the one read `yaks context --json --limit 0`: the yaks this session
+ * holds and those others hold are the shaving ones, and the inbox and overdue counts are the farm's.
+ * `undefined` when it is not the document it should be, so a caller keeps its last good footer.
+ */
+export function summarizeContext(j: unknown): Summary | undefined {
+  const c = j as { claims?: unknown; shaving_others?: unknown; inbox?: Record<string, { count?: unknown }>; overdue?: { count?: unknown } } | null;
+  if (!c || typeof c !== "object" || !Array.isArray(c.claims) || !c.inbox || !c.overdue) return undefined;
   return {
-    shaving: shaving.length,
-    awaitingHuman: inbox.filter((r) => r.needs === "human").length,
-    awaitingAgent: inbox.filter((r) => r.needs === "agent").length,
-    // `list --due` also returns shorn recurring yaks (marked `regrows`); only open yaks are `overdue`.
-    overdue: due.filter((r) => r.overdue === true).length,
+    shaving: c.claims.length + count(c.shaving_others),
+    awaitingHuman: count(c.inbox.awaiting_human?.count),
+    awaitingAgent: count(c.inbox.awaiting_agent?.count),
+    overdue: count(c.overdue.count),
   };
+}
+
+/** The JSON of `yaks context --json`, or `undefined` when it is not JSON. */
+export function parseContext(stdout: string): unknown {
+  try {
+    return JSON.parse(stdout);
+  } catch {
+    return undefined;
+  }
 }
 
 export type Colour = "accent" | "warning" | "error" | "dim";
@@ -75,13 +87,6 @@ export function interpretProbe(api: Ran | undefined, path: Ran | undefined): Pro
   if (contract < MIN_CONTRACT) return { state: "old", version, contract };
   if (!path || path.code !== 0) return { state: "nofarm" };
   return { state: "ok", version, contract };
-}
-
-/** Parse a `--json` list; throws when it is not an array, so a caller keeps its last good footer. */
-export function parseRows(stdout: string): Row[] {
-  const v = JSON.parse(stdout);
-  if (!Array.isArray(v)) throw new Error("expected a JSON array");
-  return v;
 }
 
 /** Why the extension is off, for `/yaks-tui` to say when asked. */

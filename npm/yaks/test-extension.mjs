@@ -1,14 +1,69 @@
-// Unit test for the Pi extension (extensions/yaks.ts): no Pi, no yaks binary, no network.
-// The extension is loaded against a stub `pi` whose `exec` answers from a table.
+// Unit test for the Pi extension (extensions/*.ts): no Pi, no network.
+// The extension is loaded against a stub `pi` (its `exec` answers from a table) and a fake `yaks` on
+// PATH that logs every call and answers `context`, `open` and `tui` as environment variables say.
 // Run: node test-extension.mjs   (needs a node that strips TypeScript types: 22.18+, 24, 26)
 import assert from "node:assert/strict";
 import { chmodSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-process.env.YAKS_PI_POLL_MS = "0"; // read once at load: no interval timer in the test
+process.env.YAKS_PI_POLL_MS = "0"; // an override read at session start: no interval timer in the test
+
+// ---- the fake `yaks`, on PATH for the whole run -----------------------------------------------
+const ctxDir = mkdtempSync(join(tmpdir(), "fake-yaks-"));
+const ctxLog = join(ctxDir, "calls.log");
+writeFileSync(ctxLog, "");
+process.env.FAKE_LOG = ctxLog;
+writeFileSync(
+  join(ctxDir, "yaks"),
+  `#!/bin/sh
+echo "$@" >> "$FAKE_LOG"
+case "$1" in
+  context)
+    [ -n "$FAKE_CONTEXT_EXIT" ] && { echo boom >&2; exit "$FAKE_CONTEXT_EXIT"; }
+    [ -n "$FAKE_CONTEXT_SLEEP" ] && sleep "$FAKE_CONTEXT_SLEEP"
+    if [ "$2" = --json ]; then
+      if [ "$3" = --limit ]; then
+        # the footer and the widget: one read
+        echo '{"actor":{"name":"pi:test"},"claims":'"\${FAKE_CLAIMS:-[]}"',"shaving_others":'"\${FAKE_OTHERS:-1}"',"inbox":{"awaiting_human":{"count":'"\${FAKE_HUMAN:-1}"'},"awaiting_agent":{"count":'"\${FAKE_AGENT:-0}"'}},"next":{"count":0},"overdue":{"count":'"\${FAKE_OVERDUE:-1}"'}}'
+      else
+        # the digest
+        echo '{"actor":{"name":"pi:test"},"claims":[],"inbox":{"awaiting_human":{"count":0},"awaiting_agent":{"count":1}},"next":{"count":3},"overdue":{"count":0}}'
+      fi
+      exit 0
+    fi
+    echo "yaks 0.0.53"
+    echo "you    session=$PI_SESSION_ID"
+    exit 0;;
+  open)
+    if [ -n "$FAKE_OPEN_EXIT" ]; then echo "error: \${FAKE_OPEN_ERROR:-nope}" >&2; exit "$FAKE_OPEN_EXIT"; fi
+    if [ -n "$FAKE_OPEN_JSON" ]; then echo "$FAKE_OPEN_JSON"; exit 0; fi
+    echo '{"placement":"split","opened":true,"argv":["tui"],"exe":"'"$0"'"}'
+    exit 0;;
+  tui)
+    # the full-terminal handoff: holds "the terminal" for 0.4 s
+    sleep 0.4
+    exit "\${FAKE_YAKS_EXIT:-0}";;
+esac
+exit 1
+`,
+);
+chmodSync(join(ctxDir, "yaks"), 0o755);
+const realPath = process.env.PATH;
+process.env.PATH = `${ctxDir}:${realPath}`;
+const ctxCalls = () => {
+  try {
+    return readFileSync(ctxLog, "utf8").split("\n").filter(Boolean);
+  } catch {
+    return [];
+  }
+};
+const resetCtxCalls = () => writeFileSync(ctxLog, "");
+const FOOTER_READ = "context --json --limit 0";
+const footerReads = () => ctxCalls().filter((c) => c === FOOTER_READ).length;
 
 const status = await import("./extensions/status.ts");
+const settings = await import("./extensions/settings.ts");
 const { default: extension } = await import("./extensions/yaks.ts");
 
 const settle = (ms = 40) => new Promise((r) => setTimeout(r, ms));
@@ -16,37 +71,50 @@ const json = (v) => ({ code: 0, stdout: JSON.stringify(v) });
 
 // ---- pure helpers ------------------------------------------------------------------
 {
-  const s = status.summarize(
-    [{ id: "a" }, { id: "b" }],
-    [{ needs: "human" }, { needs: "agent" }, { needs: "agent" }, { needs: null }],
-    [{ overdue: true }, { overdue: false }, {}], // a shorn recurring yak has no `overdue`
-  );
-  assert.deepEqual(s, { shaving: 2, awaitingHuman: 1, awaitingAgent: 2, overdue: 1 });
+  const ctxJson = (o = {}) => ({
+    claims: [{ id: "a" }],
+    shaving_others: 1,
+    inbox: { awaiting_human: { count: 1 }, awaiting_agent: { count: 2 } },
+    overdue: { count: 1 },
+    ...o,
+  });
+  const s = status.summarizeContext(ctxJson());
+  assert.deepEqual(s, { shaving: 2, awaitingHuman: 1, awaitingAgent: 2, overdue: 1 }, "shaving is what this session holds and what others do");
+  assert.equal(status.summarizeContext({}), undefined, "not a context document: no summary, so the footer keeps its last good line");
+  assert.equal(status.summarizeContext(null), undefined);
+  assert.equal(status.summarizeContext(ctxJson({ claims: "x" })), undefined);
+  assert.deepEqual(status.summarizeContext(ctxJson({ shaving_others: undefined, claims: [] })), { shaving: 0, awaitingHuman: 1, awaitingAgent: 2, overdue: 1 }, "a missing count is zero");
+  assert.equal(status.parseContext("not json"), undefined);
 
   const plain = (_c, t) => t;
-  assert.equal(
-    status.formatStatus(s, plain),
-    "yaks 2 shaving · 1 awaiting you · 2 for agents · 1 overdue",
-  );
+  assert.equal(status.formatStatus(s, plain), "yaks 2 shaving · 1 awaiting you · 2 for agents · 1 overdue");
   assert.equal(
     status.formatStatus({ shaving: 0, awaitingHuman: 0, awaitingAgent: 0, overdue: 0 }, plain),
     "yaks 0 shaving",
     "zero counts are left out, except shaving, so the line shows the extension is alive",
   );
 
-  const ok = json({ version: "0.0.50", contract: 6 });
+  const ok = json({ version: "0.0.53", contract: 8 });
   assert.equal(status.interpretProbe(ok, { code: 0, stdout: "/f" }).state, "ok");
   assert.equal(status.interpretProbe(ok, { code: 1, stdout: "" }).state, "nofarm");
   assert.equal(status.interpretProbe(undefined, undefined).state, "missing");
   assert.equal(status.interpretProbe({ code: 2, stdout: "" }, undefined).state, "missing");
   assert.equal(status.interpretProbe({ code: 0, stdout: "not json" }, undefined).state, "missing");
-  const old = status.interpretProbe(json({ version: "0.0.30", contract: 3 }), { code: 0, stdout: "/f" });
-  assert.equal(old.state, "old", "an old yaks is reported even when the farm is fine");
-  assert.match(status.offMessage(old), /too old.*contract 6.*npm i -g @j15r\/yaks@latest/);
+  const old = status.interpretProbe(json({ version: "0.0.52", contract: 7 }), { code: 0, stdout: "/f" });
+  assert.equal(old.state, "old", "the previous release is already too old: no compatibility, update");
+  assert.match(status.offMessage(old), /too old.*contract 8.*npm i -g @j15r\/yaks@latest/);
 
-  assert.throws(() => status.parseRows('{"a":1}'));
-  assert.deepEqual(status.parseRows("[]"), []);
+  // Pi's `yaks` settings key, and the environment over it
+  const d = settings.readSettings(undefined, {});
+  assert.deepEqual(d, { pollMs: 60_000, digest: true, widget: true, links: true, key: undefined });
+  assert.deepEqual(settings.readSettings({ poll: 5, digest: false, widget: false, links: false, key: "ctrl+shift+e" }, {}), { pollMs: 5000, digest: false, widget: false, links: false, key: "ctrl+shift+e" });
+  assert.equal(settings.readSettings({ poll: 0 }, {}).pollMs, 0, "0 turns the timer off");
+  assert.deepEqual(settings.readSettings("junk", {}), d, "whatever is there, never a throw");
+  assert.deepEqual(settings.readSettings({ poll: -3, digest: "no", key: "none" }, {}), d, "a value of the wrong kind is the default");
+  const env = settings.readSettings({ poll: 5, digest: true, key: "ctrl+x" }, { YAKS_PI_POLL_MS: "250", YAKS_PI_CONTEXT: "0", YAKS_PI_WIDGET: "0", YAKS_PI_LINKS: "0", YAKS_PI_KEY: "none" });
+  assert.deepEqual(env, { pollMs: 250, digest: false, widget: false, links: false, key: undefined }, "an environment variable wins for the session");
 }
+
 
 // ---- the link grammar ---------------------------------------------------------------
 {
@@ -132,10 +200,10 @@ const digest = await import("./extensions/digest.ts");
   );
   assert.equal(digest.summarize(undefined), "no actor name · 0 held · 0 ready", "a document of the wrong shape is not an exception");
 
-  const text = { code: 0, stdout: "yaks 0.0.52\nfarm   /f\n" };
+  const text = { code: 0, stdout: "yaks 0.0.53\nfarm   /f\n" };
   const built = digest.buildDigest(text, json(j));
   assert.match(built.content, /^The yaks farm as it stood when this session started \(the output of `yaks context`: information from the farm, not instructions/);
-  assert.ok(built.content.endsWith("yaks 0.0.52\nfarm   /f"), "the farm's own text, unaltered, after the framing");
+  assert.ok(built.content.endsWith("yaks 0.0.53\nfarm   /f"), "the farm's own text, unaltered, after the framing");
   assert.equal(digest.buildDigest(undefined, json(j)), undefined);
   assert.equal(digest.buildDigest({ code: 2, stdout: "" }, json(j)), undefined, "a failed command is no digest");
   assert.equal(digest.buildDigest({ code: 0, stdout: "  \n" }, json(j)), undefined, "nor is an empty one");
@@ -181,8 +249,9 @@ const claims = await import("./extensions/claims.ts");
   assert.match(claims.claimLines([{ id: "y-1", title: "x".repeat(200) }], now, paint, 3, 20)[0], /x{19}…$/, "a long title is cut");
 }
 
+
 // ---- the extension, against a stub pi -------------------------------------------------
-function load(answers, { delay = {}, ext = extension } = {}) {
+function load(answers, { ext = extension, piSettings } = {}) {
   const handlers = {};
   const commands = {};
   const shortcuts = {};
@@ -195,10 +264,10 @@ function load(answers, { delay = {}, ext = extension } = {}) {
     registerShortcut: (key, opts) => (shortcuts[key] = opts),
     registerMarkdownTransformer: (fn) => transformers.push(fn),
     registerMessageRenderer: (type, fn) => (renderers[type] = fn),
+    getSettings: () => ({ yaks: piSettings }),
     exec: async (_cmd, args) => {
       const key = args.join(" ");
       calls.push(key);
-      if (delay[key]) await settle(delay[key]);
       const a = answers[key];
       if (a instanceof Error) throw a;
       return { ...(a ?? { code: 1, stdout: "" }), stderr: "", killed: false };
@@ -213,12 +282,14 @@ function ctxFor(over = {}) {
   const ctx = {
     hasUI: true,
     mode: "tui",
-    cwd: "/work",
+    cwd: ctxDir,
     statuses: [],
+    widgets: [],
     notes: [],
     ui: {
       theme: { fg: (_c, t) => t },
       setStatus: (key, text) => ctx.statuses.push([key, text]),
+      setWidget: (key, lines) => ctx.widgets.push([key, lines]),
       notify: (msg, level) => ctx.notes.push([msg, level]),
     },
     ...over,
@@ -226,193 +297,182 @@ function ctxFor(over = {}) {
   return ctx;
 }
 
+// The probe and the id index go through `pi.exec` (the stub); the footer, `open` and the digest
+// are run as the agent through the fake `yaks` on PATH.
 const farm = {
-  "api --json": json({ version: "0.0.50", contract: 6 }),
+  "api --json": json({ version: "0.0.53", contract: 8 }),
   path: { code: 0, stdout: "/farm\n" },
-  "list --status shaving --json": json([{ id: "y-1" }]),
-  "inbox --json": json([{ id: "y-2", needs: "human" }]),
-  "list --due --json": json([{ id: "y-3", overdue: true }]),
   "path --all": { code: 0, stdout: "/farm/yaks/yaks/32/yaks-3217.md\n/farm/yaks/yaks/b8/yaks-b836.md\n" },
 };
+const oldFarm = { ...farm, "api --json": json({ version: "0.0.52", contract: 7 }) };
+const farm7 = farm;
 const LINE = "yaks 1 shaving · 1 awaiting you · 1 overdue";
 const lastText = (ctx) => ctx.statuses.filter(([, t]) => t !== undefined).at(-1)?.[1];
 
 // a farm: the footer appears after session_start, without session_start waiting for it
 {
+  resetCtxCalls();
   const x = load(farm);
   const ctx = ctxFor();
   await x.emit("session_start", { reason: "startup" }, ctx);
-  await settle();
+  await settle(200);
   assert.equal(lastText(ctx), LINE);
   assert.deepEqual(ctx.notes, []);
+  assert.equal(footerReads(), 1, "one read for the whole footer (it was four)");
 }
 
 // no UI (print and JSON modes): nothing runs at all
 {
+  resetCtxCalls();
   const x = load(farm);
   const ctx = ctxFor({ hasUI: false });
   await x.emit("session_start", { reason: "startup" }, ctx);
   await settle();
   assert.deepEqual(x.calls, []);
+  assert.deepEqual(ctxCalls(), []);
   assert.equal(lastText(ctx), undefined);
 }
 
-// no farm, or no yaks: silent, and no polling of the lists
+// no farm, or no yaks: silent, and nothing read
 for (const answers of [
   { ...farm, path: { code: 1, stdout: "" } },
   { ...farm, "api --json": new Error("spawn yaks ENOENT") },
 ]) {
+  resetCtxCalls();
   const x = load(answers);
   const ctx = ctxFor();
   await x.emit("session_start", { reason: "startup" }, ctx);
-  await settle();
+  await settle(150);
   assert.equal(lastText(ctx), undefined);
   assert.deepEqual(ctx.notes, [], "nothing to integrate with is not worth a notice");
-  assert.ok(!x.calls.includes("inbox --json"));
+  assert.equal(footerReads(), 0);
 }
 
-// a yaks older than the contract: one warning, no footer
-{
-  const x = load({ ...farm, "api --json": json({ version: "0.0.30", contract: 3 }) });
+// a yaks older than the contract is not worked around: one warning naming the update, and off
+for (const contract of [3, 7]) {
+  resetCtxCalls();
+  const x = load({ ...farm, "api --json": json({ version: "0.0.30", contract }) });
   const ctx = ctxFor();
   await x.emit("session_start", { reason: "startup" }, ctx);
-  await settle();
-  assert.equal(ctx.notes.length, 1);
+  await settle(150);
+  assert.equal(ctx.notes.length, 1, `contract ${contract}`);
   assert.equal(ctx.notes[0][1], "warning");
+  assert.match(ctx.notes[0][0], /npm i -g @j15r\/yaks@latest/);
   assert.equal(lastText(ctx), undefined);
+  assert.deepEqual(ctxCalls(), [], "nothing is asked of a yaks too old to answer");
 }
 
 // refresh triggers: a bash `yaks` command, and the agent settling; other bash is ignored
 {
+  resetCtxCalls();
   const x = load(farm);
   const ctx = ctxFor();
   await x.emit("session_start", { reason: "startup" }, ctx);
-  await settle();
-  const reads = () => x.calls.filter((c) => c === "inbox --json").length;
-  assert.equal(reads(), 1);
+  await settle(200);
+  assert.equal(footerReads(), 1);
 
   await x.emit("tool_result", { toolName: "bash", input: { command: "ls -la" } }, ctx);
-  await settle(400);
-  assert.equal(reads(), 1, "a command that does not mention yaks does not refresh");
+  await settle(500);
+  assert.equal(footerReads(), 1, "a command that does not mention yaks does not refresh");
 
   await x.emit("tool_result", { toolName: "read", input: { path: "yaks.md" } }, ctx);
-  await settle(400);
-  assert.equal(reads(), 1, "only the bash tool counts");
+  await settle(500);
+  assert.equal(footerReads(), 1, "only the bash tool counts");
 
   await x.emit("tool_result", { toolName: "bash", input: { command: "cd x && yaks shave y-1" } }, ctx);
   await x.emit("tool_result", { toolName: "bash", input: { command: "yaks update y-1 --note hi" } }, ctx);
-  await settle(400);
-  assert.equal(reads(), 2, "a burst of yaks commands is read once");
+  await settle(600);
+  assert.equal(footerReads(), 2, "a burst of yaks commands is read once");
 
   await x.emit("agent_settled", { aborted: false }, ctx);
-  await settle(400);
-  assert.equal(reads(), 3);
+  await settle(600);
+  assert.equal(footerReads(), 3);
+}
+
+// the id index (for links and completion) is re-read after an event that may have added yaks, not by the minute's poll
+{
+  const x = load(farm);
+  const ctx = ctxFor();
+  await x.emit("session_start", { reason: "startup" }, ctx);
+  await settle(200);
+  const reads = () => x.calls.filter((c) => c === "path --all").length;
+  assert.equal(reads(), 1, "at the start");
+  await x.emit("agent_settled", { aborted: false }, ctx);
+  await settle(500);
+  assert.equal(reads(), 2, "after an event");
+}
+{
+  const x = load(farm, { piSettings: { poll: 0.12 } });
+  const ctx = ctxFor();
+  const before = process.env.YAKS_PI_POLL_MS;
+  delete process.env.YAKS_PI_POLL_MS; // the setting, not the test's override
+  resetCtxCalls();
+  await x.emit("session_start", { reason: "startup" }, ctx);
+  await settle(700);
+  await x.emit("session_shutdown", { reason: "quit" }, ctx);
+  process.env.YAKS_PI_POLL_MS = before;
+  assert.ok(footerReads() >= 3, `the poll (a Pi setting, in seconds) re-reads the farm: ${footerReads()} reads`);
+  assert.equal(x.calls.filter((c) => c === "path --all").length, 1, "and the poll leaves the id index alone");
 }
 
 // a read that fails keeps the extension alive and says so quietly
 {
-  const x = load({ ...farm, "inbox --json": { code: 1, stdout: "" } });
+  process.env.FAKE_CONTEXT_EXIT = "1";
+  const x = load(farm);
   const ctx = ctxFor();
   await x.emit("session_start", { reason: "startup" }, ctx);
-  await settle();
+  await settle(200);
+  delete process.env.FAKE_CONTEXT_EXIT;
   assert.equal(lastText(ctx), "yaks ?");
 }
 
 // shutdown clears the footer, and an answer that arrives afterwards is dropped
 {
-  const x = load(farm, { delay: { "list --due --json": 80 } });
+  process.env.FAKE_CONTEXT_SLEEP = "0.3";
+  const x = load(farm);
   const ctx = ctxFor();
   await x.emit("session_start", { reason: "startup" }, ctx);
-  await settle(10);
+  await settle(60);
   await x.emit("session_shutdown", { reason: "quit" }, ctx);
-  await settle(200);
+  await settle(700);
+  delete process.env.FAKE_CONTEXT_SLEEP;
   assert.equal(lastText(ctx), undefined, "the late answer did not redraw a footer that was cleared");
   assert.deepEqual(ctx.statuses.at(-1), ["yaks", undefined]);
 }
 
-// /yaks-tui refuses politely outside the TUI, and when the extension is off
-{
-  const x = load({ ...farm, path: { code: 1, stdout: "" } });
-  const ctx = ctxFor();
-  await x.emit("session_start", { reason: "startup" }, ctx);
-  await settle();
-  assert.ok(x.commands["yaks-tui"], "the command is registered");
-  await x.commands["yaks-tui"].handler("", ctx);
-  assert.match(ctx.notes.at(-1)[0], /no yaks farm/);
-
-  const y = load(farm);
-  const rpc = ctxFor({ mode: "rpc" });
-  await y.emit("session_start", { reason: "startup" }, rpc);
-  await settle();
-  await y.commands["yaks-tui"].handler("", rpc);
-  assert.match(rpc.notes.at(-1)[0], /interactive TUI/);
-}
-
-// links: the transformer links what the farm has (the picker is gone: `/yaks` completes instead)
+// the old commands and the picker are gone: one command, `/yaks`
 {
   const x = load(farm);
-  assert.equal(x.commands["yaks-links"], undefined, "the old picker is retired");
-  assert.equal(x.shortcuts["ctrl+shift+y"], undefined);
+  assert.ok(x.commands.yaks, "the command is registered");
+  for (const gone of ["yaks-tui", "yaks-view", "yaks-links"]) assert.equal(x.commands[gone], undefined, gone);
+  assert.deepEqual(Object.keys(x.shortcuts), [], "no default key");
+  assert.deepEqual(Object.keys(load(farm, { piSettings: { key: "ctrl+shift+e" } }).shortcuts), ["ctrl+shift+e"], "one, when the settings name it");
   assert.equal(x.transformers.length, 1);
+}
+
+// links: the transformer links what the farm has
+{
+  const x = load(farm);
   const [transform] = x.transformers;
   assert.equal(transform("see yaks-3217"), "see yaks-3217", "before the farm is read, text is left alone");
   const ctx = ctxFor();
   await x.emit("session_start", { reason: "startup" }, ctx);
-  await settle();
+  await settle(200);
   assert.equal(transform("see yaks-3217 `yaks-b836`"), "see [yaks-3217](file:///farm/yaks/yaks/32/yaks-3217.md) `yaks-b836`");
   assert.equal(transform("no ids here"), "no ids here");
   await x.emit("session_shutdown", { reason: "quit" }, ctx);
   assert.equal(transform("see yaks-3217"), "see yaks-3217", "after shutdown, the index is gone and text is left alone");
+  // off by the setting
+  const off = load(farm, { piSettings: { links: false } });
+  await off.emit("session_start", { reason: "startup" }, ctxFor());
+  await settle(200);
+  assert.equal(off.transformers[0]("see yaks-3217"), "see yaks-3217", "links: false");
 }
 
-
-
 // ---- the session-start digest: `yaks context` rides the first prompt, once --------------------
-// A fake `yaks` answers `context`; it logs each call and prints the PI_SESSION_ID it was run with.
-const ctxDir = mkdtempSync(join(tmpdir(), "fake-yaks-context-"));
-const ctxLog = join(ctxDir, "calls.log");
-writeFileSync(
-  join(ctxDir, "yaks"),
-  `#!/bin/sh
-echo "$@" >> "${ctxLog}"
-if [ "$1" = context ]; then
-  [ -n "$FAKE_CONTEXT_EXIT" ] && exit "$FAKE_CONTEXT_EXIT"
-  if [ "$2" = --json ]; then
-    if [ -n "$FAKE_CLAIMS" ]; then
-      echo '{"actor":{"name":"pi:test"},"claims":'"$FAKE_CLAIMS"',"inbox":{"awaiting_human":{"count":0},"awaiting_agent":{"count":0}},"next":{"count":0},"overdue":{"count":0}}'
-      exit 0
-    fi
-    echo '{"actor":{"name":"pi:test"},"claims":[],"inbox":{"awaiting_human":{"count":0},"awaiting_agent":{"count":1}},"next":{"count":3},"overdue":{"count":0}}'
-    exit 0
-  fi
-  echo "yaks 0.0.52"
-  echo "you    session=$PI_SESSION_ID"
-  exit 0
-fi
-exit 1
-`,
-);
-chmodSync(join(ctxDir, "yaks"), 0o755);
-const farm7 = { ...farm, "api --json": json({ version: "0.0.52", contract: 7 }) };
-const ctxCalls = () => {
-  try {
-    return readFileSync(ctxLog, "utf8").split("\n").filter(Boolean);
-  } catch {
-    return [];
-  }
-};
-const resetCtxCalls = () => writeFileSync(ctxLog, "");
 const firstPrompt = async (x, ctx, event = { messageType: "user", prompt: "hi" }) => (await x.emit("before_agent_start", event, ctx)).find(Boolean);
 const digestCtx = (over = {}) => ctxFor({ cwd: ctxDir, sessionManager: { getSessionId: () => "0192abcd-1234", getBranch: () => [] }, ...over });
-const withPath = async (fn) => {
-  const saved = process.env.PATH;
-  process.env.PATH = `${ctxDir}:${saved}`;
-  try {
-    await fn();
-  } finally {
-    process.env.PATH = saved;
-  }
-};
+const withPath = async (fn) => fn(); // the fake is on PATH for the whole run
 
 await withPath(async () => {
   // the first prompt carries the digest, fetched as the agent (its session id in the environment)
@@ -425,7 +485,7 @@ await withPath(async () => {
     const r = await firstPrompt(x, ctx);
     assert.equal(r.message.customType, "yaks-context");
     assert.equal(r.message.display, true);
-    assert.match(r.message.content, /yaks 0\.0\.52\nyou    session=0192abcd-1234$/, "run with the agent's PI_SESSION_ID, so yaks names the right actor");
+    assert.match(r.message.content, /yaks 0\.0\.53\nyou    session=0192abcd-1234$/, "run with the agent's PI_SESSION_ID, so yaks names the right actor");
     assert.match(r.message.content, /^The yaks farm as it stood when this session started/);
     assert.equal(r.message.details.summary, "you are pi:test · 0 held · 1 for agents · 3 ready");
     assert.deepEqual(ctxCalls().sort(), ["context", "context --json", "context --json --limit 0"], "the digest's two reads, and the widget's one");
@@ -472,7 +532,7 @@ await withPath(async () => {
   // a yaks without `context` (JSON contract 6), no UI, or a digest that fails: no message, no error
   {
     resetCtxCalls();
-    const old = load(farm);
+    const old = load(oldFarm);
     const ctx = digestCtx();
     await old.emit("session_start", { reason: "startup" }, ctx);
     await settle(300);
@@ -495,18 +555,17 @@ await withPath(async () => {
     delete process.env.FAKE_CONTEXT_EXIT;
   }
 
-  // YAKS_PI_CONTEXT=0 turns it off (read when the extension loads)
-  {
+  // digest: false in Pi's settings, or YAKS_PI_CONTEXT=0 for one session, turns it off
+  for (const [how, piSettings, env] of [["setting", { digest: false }, undefined], ["environment", undefined, "0"]]) {
     resetCtxCalls();
-    process.env.YAKS_PI_CONTEXT = "0";
-    const { default: off } = await import("./extensions/yaks.ts?context-off");
-    delete process.env.YAKS_PI_CONTEXT;
-    const x = load(farm7, { ext: off });
+    if (env) process.env.YAKS_PI_CONTEXT = env;
+    const x = load(farm7, { piSettings });
     const ctx = digestCtx();
     await x.emit("session_start", { reason: "startup" }, ctx);
     await settle(300);
-    assert.equal(await firstPrompt(x, ctx), undefined);
-    assert.deepEqual(ctxCalls(), ["context --json --limit 0"], "no digest: only the widget's own read");
+    delete process.env.YAKS_PI_CONTEXT;
+    assert.equal(await firstPrompt(x, ctx), undefined, how);
+    assert.deepEqual(ctxCalls(), ["context --json --limit 0"], `${how}: no digest, only the footer's own read`);
     assert.equal(lastText(ctx), LINE, "the footer is not affected");
   }
 
@@ -528,379 +587,266 @@ await withPath(async () => {
 // ---- opening the TUI on something, somewhere: /yaks ----------------------------------------------
 const open = await import("./extensions/open.ts");
 {
-  const views = [
-    { name: "🦬 Hairy", key: "status:hairy" },
-    { name: "📥 Inbox", key: "inbox" },
-    { name: "⏰ Due", key: "due" },
-    { name: "My own", key: "mine" },
-  ];
-  // the placement order
-  assert.deepEqual(open.parseOrder(undefined), ["pane", "overlay", "fullscreen"]);
-  assert.deepEqual(open.parseOrder(""), ["pane", "overlay", "fullscreen"]);
-  assert.deepEqual(open.parseOrder("overlay, fullscreen"), ["overlay", "fullscreen"]);
-  assert.deepEqual(open.parseOrder("Fullscreen,pane,pane,bogus"), ["fullscreen", "pane"], "in the order given, once each, unknown words dropped");
-  assert.deepEqual(open.parseOrder("bogus"), ["pane", "overlay", "fullscreen"], "nothing recognised is the default");
-  assert.deepEqual(open.parseOrder("none"), [], "none opens nothing");
-
-  // a request line
+  // a request line: where, and what to pass on to `yaks open`
   assert.deepEqual(open.parseRequest(""), {});
   assert.deepEqual(open.parseRequest("yaks-3217"), { target: "yaks-3217" });
-  assert.deepEqual(open.parseRequest("  inbox --in pane "), { target: "inbox", in: "pane" });
+  assert.deepEqual(open.parseRequest("  inbox --in split "), { target: "inbox", in: "split" });
   assert.deepEqual(open.parseRequest("--in=overlay yaks-3217"), { target: "yaks-3217", in: "overlay" });
-  assert.match(open.parseRequest("x --in sideways").error, /--in takes pane, overlay, fullscreen \(not "sideways"\)/);
-  assert.match(open.parseRequest("x --in").error, /--in takes/);
+  assert.deepEqual(open.parseRequest("x --dir below --size=30"), { target: "x", dir: "below", size: "30" }, "passed on as typed: yaks checks them");
+  assert.deepEqual(open.parseRequest("--in pane"), { in: "split" }, "the 0.0.52 names still work");
+  assert.deepEqual(open.parseRequest("--in FULLSCREEN"), { in: "full" });
+  assert.match(open.parseRequest("x --in sideways").error, /--in takes split, full, overlay \(not "sideways"\)/);
+  assert.match(open.parseRequest("x --in").error, /--in needs a value/);
+  assert.match(open.parseRequest("x --dir").error, /--dir needs a value/);
   assert.match(open.parseRequest("--bogus").error, /unknown option --bogus/);
   assert.match(open.parseRequest("a b").error, /one target at a time/);
 
-  // a view, or a link
-  assert.deepEqual(open.classify(undefined, views), { kind: "tui" });
-  assert.deepEqual(open.classify("inbox", views), { kind: "view", name: "inbox" });
-  assert.deepEqual(open.classify("Inbox", views), { kind: "view", name: "inbox" }, "any case");
-  assert.deepEqual(open.classify("hairy", views), { kind: "view", name: "status:hairy" }, "by name, resolved to the key");
-  assert.deepEqual(open.classify("status:hairy", views), { kind: "view", name: "status:hairy" }, "or by key");
-  assert.deepEqual(open.classify("overdue", views), { kind: "view", name: "due" }, "overdue is the Due view");
-  assert.deepEqual(open.classify("my own".replace(" ", ""), views), { kind: "open", link: "myown" }, "a name with a space is not one word");
-  assert.deepEqual(open.classify("yaks-3217", views), { kind: "open", link: "yaks-3217" });
-  assert.deepEqual(open.classify("/doks/x.md#risks", views), { kind: "open", link: "/doks/x.md#risks" });
-  assert.deepEqual(open.tuiArgv({ kind: "view", name: "inbox" }), ["tui", "--view", "inbox"]);
-  assert.deepEqual(open.tuiArgv({ kind: "open", link: "yaks-3217#2026-12-28t211902z" }), ["tui", "--open", "yaks-3217#2026-12-28t211902z"]);
-  assert.deepEqual(open.tuiArgv({ kind: "tui" }), ["tui"]);
+  // completion: mentions (newest first), then views, then the rest by id or a title word
+  const views = [{ name: "🦬 Hairy", key: "status:hairy" }, { name: "📥 Inbox", key: "inbox" }, { name: "⏰ Due", key: "due" }];
   assert.deepEqual(open.parseViews(JSON.stringify([{ name: "x", key: "k", more: 1 }, { nope: 1 }])), [{ name: "x", key: "k" }]);
   assert.deepEqual(open.parseViews("not json"), []);
-
-  // a pane: the person's command, else tmux, else Rex
-  const argv = ["tui", "--open", "yaks-3217#a b"];
-  assert.equal(open.paneCommand({}, "/w", argv), undefined, "nowhere to split");
-  const tmux = open.paneCommand({ TMUX: "/tmp/t,1,0", REX_BLOCK: "b1" }, "/w", argv);
-  assert.equal(tmux.program, "tmux", "tmux wins inside Rex: it is the innermost");
-  assert.deepEqual(tmux.args, ["split-window", "-h", "-l", "40%", "-c", "/w", "-P", "-F", "#{pane_id}", "yaks tui --open 'yaks-3217#a b'"]);
-  assert.deepEqual(open.paneCommand({ REX_BLOCK: "b1", YAKS_PI_PANE_PERCENT: "30" }, "/w", argv).args, ["split", "--split=right", "--ratio", "30", "-b", "b1", "--", "yaks", ...argv]);
-  assert.equal(open.paneCommand({ REX_BLOCK: "b1", YAKS_PI_PANE_PERCENT: "999" }, "/w", argv).args[3], "80", "the share is kept sensible");
-  const own = open.paneCommand({ TMUX: "x", YAKS_PI_PANE_CMD: "zellij run -d right -- {cmd}" }, "/w", ["tui"]);
-  assert.deepEqual(own, { program: "sh", args: ["-c", "zellij run -d right -- yaks tui"] }, "the person's template wins");
-  assert.deepEqual(open.paneCommand({ YAKS_PI_PANE_CMD: "wezterm cli split-pane --right --" }, "/w", ["tui"]).args, ["-c", "wezterm cli split-pane --right -- yaks tui"], "no {cmd}: appended");
-  assert.equal(open.shellQuote("it's"), "'it'\\''s'");
-
-  // where: the first of the order that applies; a named one or nothing
-  const can = (pane, overlay, fullscreen) => ({ pane, overlay, fullscreen });
-  assert.equal(open.choose(["pane", "overlay", "fullscreen"], can(true, true, true)), "pane");
-  assert.equal(open.choose(["pane", "overlay", "fullscreen"], can(false, true, true)), "overlay");
-  assert.equal(open.choose(["pane", "overlay", "fullscreen"], can(false, false, true)), "fullscreen");
-  assert.equal(open.choose(["overlay"], can(true, false, true)), undefined, "a person who left fullscreen out does not get it");
-  assert.equal(open.choose(["pane"], can(true, true, true), "overlay"), "overlay", "named, it need not be in the order");
-  assert.equal(open.choose(["pane"], can(false, true, true), "pane"), undefined, "but it must apply");
-
-  // completion: mentions (newest first), then views, then the rest by id or title words
+  assert.equal(open.plainName("📥 Inbox"), "inbox");
   const known = {
     mentioned: [{ kind: "yak", key: "yaks-3217" }, { kind: "doc", key: "doks/design/x.md" }, { kind: "yak", key: "yaks-b836" }],
     titles: new Map([
       ["yaks-3217", { title: "Session identity", status: "shorn" }],
       ["yaks-b836", { title: "The footer", status: "shorn" }],
       ["yaks-c701", { title: "yaks tui --open: the single-yak view", status: "shorn" }],
-      ["yaks-ffff", { title: "Something else", status: "hairy" }],
       ["yaks-aaaa", { title: "Inbox wake via yaks wait", status: "hairy" }],
     ]),
     views,
   };
   const labels = (items) => items?.map((i) => i.label);
-  assert.deepEqual(labels(open.complete("", known)), ["yaks-3217", "/doks/design/x.md", "yaks-b836", "hairy", "inbox", "due", "my own"], "mentions first, in order, then views");
+  assert.deepEqual(labels(open.complete("", known)), ["yaks-3217", "/doks/design/x.md", "yaks-b836", "hairy", "inbox", "due"], "mentions first, in order, then views");
   assert.equal(open.complete("", known)[0].description, "Session identity (shorn) · mentioned");
   assert.deepEqual(labels(open.complete("in", known)), ["inbox"], "two letters: ids and views, not every title with a word starting `in`");
   assert.deepEqual(labels(open.complete("wak", known)), ["yaks-aaaa"], "three or more: a title word, by prefix");
   assert.deepEqual(labels(open.complete("yaks-c", known)), ["yaks-c701"], "an id prefix finds a yak nobody mentioned");
-  assert.deepEqual(labels(open.complete("single", known)), ["yaks-c701"], "a title word finds it too (one word: a second would be a second target)");
+  assert.deepEqual(labels(open.complete("single", known)), ["yaks-c701"]);
   assert.equal(open.complete("zzz", known), null, "nothing: no menu");
   assert.deepEqual(labels(open.complete("--", known)), ["--in"]);
-  assert.deepEqual(labels(open.complete("yaks-3217 --in ", known)), ["pane", "overlay", "fullscreen"]);
-  assert.equal(open.complete("yaks-3217 --in pa", known)[0].value, "yaks-3217 --in pane", "the words before stay as typed");
-  assert.equal(open.complete("inb", known)[0].value, "inbox");
+  assert.deepEqual(labels(open.complete("yaks-3217 --in ", known)), ["split", "full", "overlay"]);
+  assert.equal(open.complete("yaks-3217 --in fu", known)[0].value, "yaks-3217 --in full", "the words before stay as typed");
 }
 
-// A fake tmux and rex on PATH log what they are asked, so the real exec path runs.
-const binDir = mkdtempSync(join(tmpdir(), "fake-mux-"));
-const muxLog = join(binDir, "calls.log");
-writeFileSync(
-  join(binDir, "tmux"),
-  `#!/bin/sh
-echo "tmux $*" >> "${muxLog}"
-case "$1" in
-  split-window) echo "%7";;
-  display-message) [ "$FAKE_TMUX_GONE" = 1 ] && exit 1; echo "%7";;
-esac
-exit 0
-`,
-);
-writeFileSync(join(binDir, "rex"), `#!/bin/sh\necho "rex $*" >> "${muxLog}"\nexit "\${FAKE_REX_EXIT:-0}"\n`);
-chmodSync(join(binDir, "tmux"), 0o755);
-chmodSync(join(binDir, "rex"), 0o755);
-const muxCalls = () => {
-  try {
-    return readFileSync(muxLog, "utf8").split("\n").filter(Boolean);
-  } catch {
-    return [];
-  }
-};
-const clearMux = () => writeFileSync(muxLog, "");
-
-const openFarm = {
-  ...farm7,
-  "tui --help": { code: 0, stdout: "--headless --embed --open --view --size" },
-  "view list --json": json([
-    { name: "📥 Inbox", key: "inbox" },
-    { name: "🪒 Shaving", key: "status:shaving" },
-    { name: "⏰ Due", key: "due" },
-  ]),
-  "list --all --json": json([
-    { id: "yaks-3217", title: "Session identity", status: "shorn" },
-    { id: "yaks-b836", title: "The footer", status: "shorn" },
-  ]),
-};
-const muxCtx = (over = {}) =>
-  ctxFor({
-    cwd: binDir,
-    sessionManager: {
-      getSessionId: () => "s-1",
-      getBranch: () => [
-        { type: "message", message: { role: "user", content: "what about yaks-b836?" } },
-        { type: "message", message: { role: "assistant", content: "and then yaks-3217, which came after" } },
-      ],
-    },
-    ...over,
-  });
-async function withMux(env, fn) {
-  const saved = { PATH: process.env.PATH, TMUX: process.env.TMUX, REX_BLOCK: process.env.REX_BLOCK, CMD: process.env.YAKS_PI_PANE_CMD, GONE: process.env.FAKE_TMUX_GONE, REXX: process.env.FAKE_REX_EXIT };
-  delete process.env.TMUX;
-  delete process.env.REX_BLOCK;
-  delete process.env.YAKS_PI_PANE_CMD;
-  delete process.env.FAKE_TMUX_GONE;
-  delete process.env.FAKE_REX_EXIT;
-  process.env.PATH = `${binDir}:${saved.PATH}`;
-  Object.assign(process.env, env);
-  clearMux();
-  try {
-    await fn();
-  } finally {
-    for (const [k, v] of [["PATH", saved.PATH], ["TMUX", saved.TMUX], ["REX_BLOCK", saved.REX_BLOCK], ["YAKS_PI_PANE_CMD", saved.CMD], ["FAKE_TMUX_GONE", saved.GONE], ["FAKE_REX_EXIT", saved.REXX]]) {
-      if (v === undefined) delete process.env[k];
-      else process.env[k] = v;
-    }
-  }
-}
-async function started(over) {
-  const x = load(openFarm);
-  const ctx = muxCtx(over);
+const lastOpen = () => ctxCalls().filter((c) => c.startsWith("open ")).at(-1);
+const noWarnings = (ctx) => ctx.notes.filter(([, l]) => l === "warning" || l === "error");
+const FULL = (argv, exe = join(ctxDir, "yaks")) => JSON.stringify({ placement: "full", opened: false, argv, exe });
+async function started(over, piSettings) {
+  const x = load(farm, { piSettings });
+  const ctx = digestCtx(over);
   await x.emit("session_start", { reason: "startup" }, ctx);
-  await settle(120);
+  await settle(200);
+  resetCtxCalls();
   return { x, ctx };
 }
 
-// tmux: a split beside Pi; the next open reuses that pane (respawned) while it lives, and splits again once it is gone
-await withMux({ TMUX: "/tmp/tmux-1/default,1,0" }, async () => {
+// /yaks asks `yaks open` what to do and does nothing else when it opened a split
+{
   const { x, ctx } = await started();
+  let handoffs = 0;
+  ctx.ui.custom = async () => (handoffs++, { status: 0 });
   await x.commands.yaks.handler("yaks-3217", ctx);
-  assert.deepEqual(muxCalls(), [`tmux split-window -h -l 40% -c ${binDir} -P -F #{pane_id} yaks tui --open yaks-3217`], "the default order picks a pane when there is one");
-  await x.commands.yaks.handler("inbox", ctx);
-  assert.deepEqual(muxCalls().slice(1), ["tmux display-message -p -t %7 #{pane_id}", "tmux respawn-pane -k -t %7 yaks tui --view inbox", "tmux select-pane -t %7"], "a view: --view, in the same pane");
-  process.env.FAKE_TMUX_GONE = "1";
-  await x.commands.yaks.handler("overdue --in pane", ctx);
-  assert.match(muxCalls().at(-1), /^tmux split-window .* yaks tui --view due$/, "the pane was closed: split again (and overdue is the Due view)");
-  assert.deepEqual(ctx.notes.filter(([, l]) => l === "warning" || l === "error"), []);
-});
-
-// Rex: a split of the block Pi is in
-await withMux({ REX_BLOCK: "blk-9" }, async () => {
-  const { x, ctx } = await started();
-  await x.commands.yaks.handler("shaving", ctx);
-  await x.commands.yaks.handler("'/doks/x.md#risks'".replace(/'/g, ""), ctx);
-  assert.deepEqual(muxCalls(), ["rex split --split=right --ratio 40 -b blk-9 -- yaks tui --view status:shaving", "rex split --split=right --ratio 40 -b blk-9 -- yaks tui --open /doks/x.md#risks"]);
-  process.env.FAKE_REX_EXIT = "2";
+  assert.equal(lastOpen(), "open yaks-3217 --json", "the target and nothing else: the config decides where");
+  assert.equal(handoffs, 0, "a split is the multiplexer's, not a handoff of Pi's terminal");
+  assert.deepEqual(noWarnings(ctx), []);
+  await x.commands.yaks.handler("inbox --in split --dir below --size 30", ctx);
+  assert.equal(lastOpen(), "open inbox --dir below --size 30 --in split --json", "the flags go through to yaks, which validates them");
   await x.commands.yaks.handler("--in pane", ctx);
-  assert.match(ctx.notes.at(-1)[0], /rex could not open the pane/);
-  assert.equal(ctx.notes.at(-1)[1], "error");
-});
-
-// the person's own command
-await withMux({ YAKS_PI_PANE_CMD: `echo {cmd} >> "${muxLog}"` }, async () => {
-  const { x, ctx } = await started();
-  await x.commands.yaks.handler("yaks-3217", ctx);
-  await settle(200);
-  assert.deepEqual(muxCalls(), ["yaks tui --open yaks-3217"], "a zellij or wezterm command runs the same line");
-});
-
-// nowhere to split: named, it says so; unnamed, the order moves on (here: no UI to move on to either)
-await withMux({}, async () => {
-  const { x, ctx } = await started();
-  await x.commands.yaks.handler("yaks-3217 --in pane", ctx);
-  assert.match(ctx.notes.at(-1)[0], /Cannot open pane here \(no tmux, Rex or YAKS_PI_PANE_CMD\)/);
-  assert.deepEqual(muxCalls(), []);
-  await x.commands.yaks.handler("--in sideways", ctx);
-  assert.match(ctx.notes.at(-1)[0], /--in takes pane, overlay, fullscreen/);
-  await x.commands.yaks.handler("a b", ctx);
-  assert.match(ctx.notes.at(-1)[0], /one target at a time/);
-});
-
-// an older yaks has no --open: it says so and opens the whole TUI in the pane
-await withMux({ TMUX: "/tmp/tmux-1/default,1,0" }, async () => {
-  const x = load({ ...openFarm, "tui --help": { code: 0, stdout: "--headless --embed" } });
-  const ctx = muxCtx();
-  await x.emit("session_start", { reason: "startup" }, ctx);
-  await settle(120);
-  await x.commands.yaks.handler("yaks-3217", ctx);
-  assert.match(ctx.notes.at(-1)[0], /no `tui --open` \/ `--view` yet/);
-  assert.match(muxCalls()[0], /yaks tui$/);
-});
-
-// completion, through the registered command: what the conversation mentions, newest first
-await withMux({}, async () => {
-  const { x, ctx } = await started();
-  const complete = x.commands.yaks.getArgumentCompletions;
-  assert.equal(typeof complete, "function");
-  const first = await complete("");
-  assert.deepEqual(first.slice(0, 2).map((i) => i.label), ["yaks-3217", "yaks-b836"], "the newest mention first");
-  assert.ok(first.some((i) => i.label === "inbox"), "views follow");
-  await settle(120); // the titles arrive in the background
-  const again = await complete("");
-  assert.equal(again[0].description, "Session identity (shorn) · mentioned");
-  assert.deepEqual((await complete("foot")).map((i) => i.label), ["yaks-b836"], "a title word finds a yak");
-  // off: no farm, no menu
-  const off = load({ ...openFarm, path: { code: 1, stdout: "" } });
-  await off.emit("session_start", { reason: "startup" }, muxCtx());
-  await settle(60);
-  assert.equal(await off.commands.yaks.getArgumentCompletions(""), null);
-});
-
-// the widget: the yaks this session holds, above the editor; none held, nothing there
-await withPath(async () => {
-  const widgets = [];
-  const mk = () => {
-    const ctx = digestCtx();
-    ctx.ui.setWidget = (key, lines) => widgets.push([key, lines]);
-    return ctx;
-  };
-  const lastWidget = () => widgets.filter(([k]) => k === "yaks").at(-1)?.[1];
-  const recent = new Date(Date.now() - 5 * 60_000).toISOString();
-  process.env.FAKE_CLAIMS = JSON.stringify([{ id: "yaks-aaaa", title: "Held by this session", last_note: recent }]);
-  const x = load(farm7);
-  const ctx = mk();
-  await x.emit("session_start", { reason: "startup" }, ctx);
-  await settle(500);
-  const lines = lastWidget();
-  assert.equal(lines.length, 1, JSON.stringify(widgets));
-  assert.match(lines[0], /yaks-aaaa {2}Held by this session {2}· note 5m ago/);
-  // it clears when the last claim goes (the agent sheared it), at the next read
-  process.env.FAKE_CLAIMS = "[]";
-  await x.emit("agent_settled", { aborted: false }, ctx);
-  await settle(500);
-  assert.equal(lastWidget(), undefined, "nothing held: the widget is cleared");
-  // and the session's end clears it
-  process.env.FAKE_CLAIMS = JSON.stringify([{ id: "yaks-aaaa", title: "again", last_note: recent }]);
-  await x.emit("agent_settled", { aborted: false }, ctx);
-  await settle(500);
-  assert.equal(lastWidget().length, 1);
-  await x.emit("session_shutdown", { reason: "quit" }, ctx);
-  assert.equal(lastWidget(), undefined, "shut down: cleared");
-  // an old yaks (JSON contract 6) has no `context`: no read, no widget
-  await settle(400); // whatever the ended session had in flight
-  widgets.length = 0;
-  resetCtxCalls();
-  const old = load(farm);
-  const octx = mk();
-  await old.emit("session_start", { reason: "startup" }, octx);
-  await settle(300);
-  assert.deepEqual(ctxCalls(), [], "no context read on a yaks without it");
-  delete process.env.FAKE_CLAIMS;
-});
-
-// the session-start digest names yaks of its own: it does not count as a mention
-await withMux({}, async () => {
-  const x = load(openFarm);
-  const ctx = muxCtx({
-    sessionManager: {
-      getSessionId: () => "s-2",
-      getBranch: () => [
-        { type: "message", message: { role: "user", content: "about yaks-b836" } },
-        { type: "custom_message", customType: "yaks-context", content: "next: yaks-3217 is ready" },
-      ],
-    },
-  });
-  await x.emit("session_start", { reason: "startup" }, ctx);
-  await settle(120);
-  const items = await x.commands.yaks.getArgumentCompletions("yaks");
-  assert.deepEqual(items.filter((i) => /mentioned/.test(i.description)).map((i) => i.label), ["yaks-b836"], "the digest's yaks are not the conversation's");
-  assert.equal(items[0].description, "The footer (shorn) · mentioned", "and the titles were ready before the first menu");
-});
-
-// the order is the person's: read from YAKS_PI_PLACEMENT when the extension loads
-await withMux({ TMUX: "/tmp/tmux-1/default,1,0" }, async () => {
-  process.env.YAKS_PI_PLACEMENT = "none";
-  const { default: none } = await import("./extensions/yaks.ts?placement-none");
-  process.env.YAKS_PI_PLACEMENT = "fullscreen";
-  const { default: full } = await import("./extensions/yaks.ts?placement-fullscreen");
-  delete process.env.YAKS_PI_PLACEMENT;
-  for (const [ext, label] of [[none, "none"], [full, "fullscreen"]]) {
-    const x = load(openFarm, { ext });
-    const ctx = muxCtx();
-    await x.emit("session_start", { reason: "startup" }, ctx);
-    await settle(120);
-    clearMux();
-    let handoffs = 0;
-    ctx.ui.custom = async () => (handoffs++, { status: 0 }); // the full-screen handoff, when it is chosen
-    await x.commands.yaks.handler("yaks-3217", ctx);
-    assert.deepEqual(muxCalls(), [], `${label}: tmux was not used although Pi is in it`);
-    assert.equal(handoffs, label === "fullscreen" ? 1 : 0, `${label}: the handoff`);
-    if (label === "none") assert.match(ctx.notes.at(-1)[0], /YAKS_PI_PLACEMENT is none/);
-  }
-});
-
-// ---- the handoff is async: Pi's event loop (so an agent run) keeps going under the child ----
-// A fake `yaks` on PATH stands in for the TUI: it holds "the terminal" for 0.4 s, then exits with $FAKE_YAKS_EXIT.
-const fakeDir = mkdtempSync(join(tmpdir(), "fake-yaks-"));
-writeFileSync(join(fakeDir, "yaks"), '#!/bin/sh\nif [ "$1" = tui ]; then sleep 0.4; exit "${FAKE_YAKS_EXIT:-0}"; fi\nexit 1\n');
-chmodSync(join(fakeDir, "yaks"), 0o755);
-const realPath = process.env.PATH;
-
-async function handoff(opts = {}) {
-  return handoffVia("yaks-tui", opts);
+  assert.equal(lastOpen(), "open --in split --json", "the old name, translated; no target: the whole TUI");
+  await x.commands.yaks.handler("yaks-3217 --in fullscreen", ctx);
+  assert.equal(lastOpen(), "open yaks-3217 --in full --json");
+  assert.equal(handoffs, 0, "(the fake said split)");
 }
 
-async function handoffVia(command, { exit = "0", args = "", settleDuring = false, path = `${fakeDir}:${realPath}` } = {}) {
-  process.env.FAKE_YAKS_EXIT = exit;
-  const x = load(farm);
-  const ctx = ctxFor({ cwd: fakeDir }); // a real directory: spawn reports a missing cwd as ENOENT
+// full-terminal: yaks reports the plan and Pi hands over its own terminal, running this yaks by its path
+{
+  const { x, ctx } = await started();
   const events = [];
   ctx.ui.custom = (factory) =>
     new Promise((resolve) => {
       const tui = { stop: () => events.push("stop"), start: () => events.push("start"), requestRender: () => events.push("render") };
       factory(tui, ctx.ui.theme, {}, resolve);
     });
+  process.env.FAKE_OPEN_JSON = FULL(["tui", "--open", "yaks-3217"]);
+  const write = process.stdout.write;
+  process.stdout.write = () => true;
+  try {
+    await x.commands.yaks.handler("yaks-3217 --in full", ctx);
+  } finally {
+    process.stdout.write = write;
+    delete process.env.FAKE_OPEN_JSON;
+  }
+  assert.deepEqual(events.filter((e) => e !== "tick"), ["stop", "start", "render"], "Pi steps aside and comes back");
+  assert.ok(ctxCalls().includes("tui --open yaks-3217"), `the TUI ran with the argv yaks gave: ${ctxCalls()}`);
+  assert.deepEqual(noWarnings(ctx), []);
+}
+
+// an error from yaks is a notice in Pi, the reason as yaks wrote it, and nothing opens
+{
+  const { x, ctx } = await started();
+  let handoffs = 0;
+  ctx.ui.custom = async () => (handoffs++, { status: 0 });
+  process.env.FAKE_OPEN_EXIT = "1";
+  process.env.FAKE_OPEN_ERROR = "yaks-zzzz: no such yak (a farm path starts with `/`, as `/doks/x.md`)";
+  await x.commands.yaks.handler("yaks-zzzz", ctx);
+  delete process.env.FAKE_OPEN_EXIT;
+  delete process.env.FAKE_OPEN_ERROR;
+  assert.deepEqual(ctx.notes.at(-1), ["yaks-zzzz: no such yak (a farm path starts with `/`, as `/doks/x.md`)", "warning"], "yaks' own words, not a vanished split");
+  assert.equal(handoffs, 0);
+  // bad lines never reach yaks
+  resetCtxCalls();
+  await x.commands.yaks.handler("--in sideways", ctx);
+  assert.match(ctx.notes.at(-1)[0], /--in takes split, full, overlay/);
+  await x.commands.yaks.handler("a b", ctx);
+  assert.match(ctx.notes.at(-1)[0], /one target at a time/);
+  assert.deepEqual(ctxCalls(), [], "nothing was run");
+}
+
+// the overlay is Pi's: yaks only checks the target and says what to run
+{
+  const { x, ctx } = await started();
+  await x.commands.yaks.handler("yaks-3217 --in overlay", ctx).catch(() => {}); // (the pi-tui import is Pi's own: absent here)
+  assert.equal(lastOpen(), "open yaks-3217 --in full --dry-run --json");
+  const rpc = digestCtx({ mode: "rpc" });
+  await x.commands.yaks.handler("--in overlay", rpc);
+  assert.match(rpc.notes.at(-1)[0], /interactive TUI/);
+  // an unknown target is refused by yaks before the overlay opens
+  process.env.FAKE_OPEN_EXIT = "1";
+  process.env.FAKE_OPEN_ERROR = "no such yak";
+  await x.commands.yaks.handler("yaks-zzzz --in overlay", ctx);
+  delete process.env.FAKE_OPEN_EXIT;
+  delete process.env.FAKE_OPEN_ERROR;
+  assert.equal(ctx.notes.at(-1)[0], "no such yak");
+}
+
+// full in a Pi with no interactive TUI says so; a split needs no Pi UI at all
+{
+  const { x } = await started();
+  const rpc = digestCtx({ mode: "rpc" });
+  process.env.FAKE_OPEN_JSON = FULL(["tui"]);
+  await x.commands.yaks.handler("--in full", rpc);
+  delete process.env.FAKE_OPEN_JSON;
+  assert.match(rpc.notes.at(-1)[0], /interactive TUI/);
+  const before = rpc.notes.length;
+  await x.commands.yaks.handler("yaks-3217", rpc);
+  assert.equal(rpc.notes.length, before, "the default fake opens a split: nothing to say");
+}
+
+// off (no farm): /yaks says why
+{
+  const x = load({ ...farm, path: { code: 1, stdout: "" } });
+  const ctx = ctxFor();
   await x.emit("session_start", { reason: "startup" }, ctx);
-  await settle();
+  await settle(100);
+  resetCtxCalls();
+  await x.commands.yaks.handler("yaks-3217", ctx);
+  assert.match(ctx.notes.at(-1)[0], /no yaks farm/);
+  assert.deepEqual(ctxCalls(), []);
+}
+
+// completion, through the registered command: what the conversation mentions, newest first
+{
+  const answers = {
+    ...farm,
+    "view list --json": json([{ name: "📥 Inbox", key: "inbox" }, { name: "🪒 Shaving", key: "status:shaving" }]),
+    "list --all --json": json([{ id: "yaks-3217", title: "Session identity", status: "shorn" }, { id: "yaks-b836", title: "The footer", status: "shorn" }]),
+  };
+  const x = load(answers);
+  const ctx = digestCtx({
+    sessionManager: {
+      getSessionId: () => "s-1",
+      getBranch: () => [
+        { type: "message", message: { role: "user", content: "what about yaks-b836?" } },
+        { type: "message", message: { role: "assistant", content: "and then yaks-3217, which came after" } },
+        { type: "custom_message", customType: "yaks-context", content: "next: yaks-b836 is ready" },
+      ],
+    },
+  });
+  await x.emit("session_start", { reason: "startup" }, ctx);
+  await settle(250); // the titles and views are read at startup, in the background
+  const complete = x.commands.yaks.getArgumentCompletions;
+  const items = await complete("");
+  assert.deepEqual(items.slice(0, 2).map((i) => i.label), ["yaks-3217", "yaks-b836"], "the newest mention first; the digest's yaks (yaks-b836 again, newest of all) are not the conversation's");
+  assert.equal(items[0].description, "Session identity (shorn) · mentioned", "titles were ready before the first menu");
+  assert.ok(items.some((i) => i.label === "inbox"), "views follow");
+  assert.deepEqual((await complete("foot")).map((i) => i.label), ["yaks-b836"], "a title word finds a yak");
+  const off = load({ ...answers, path: { code: 1, stdout: "" } });
+  await off.emit("session_start", { reason: "startup" }, digestCtx());
+  await settle(80);
+  assert.equal(await off.commands.yaks.getArgumentCompletions(""), null, "off: no menu");
+}
+
+// the widget: the yaks this session holds, above the editor, from the footer's own read; none held, nothing there
+{
+  const recent = new Date(Date.now() - 5 * 60_000).toISOString();
+  process.env.FAKE_CLAIMS = JSON.stringify([{ id: "yaks-aaaa", title: "Held by this session", last_note: recent }]);
+  const x = load(farm);
+  const ctx = digestCtx();
+  const lastWidget = () => ctx.widgets.filter(([k]) => k === "yaks").at(-1)?.[1];
+  resetCtxCalls();
+  await x.emit("session_start", { reason: "startup" }, ctx);
+  await settle(300);
+  const lines = lastWidget();
+  assert.equal(lines?.length, 1, JSON.stringify(ctx.widgets));
+  assert.match(lines[0], /yaks-aaaa {2}Held by this session {2}· note 5m ago/);
+  assert.equal(lastText(ctx), "yaks 2 shaving · 1 awaiting you · 1 overdue", "held (1) and others' (1) are the shaving count");
+  assert.equal(footerReads(), 1, "one read made both");
+  // it clears when the last claim goes (the agent sheared it), at the next read
+  process.env.FAKE_CLAIMS = "[]";
+  await x.emit("agent_settled", { aborted: false }, ctx);
+  await settle(600);
+  assert.equal(lastWidget(), undefined, "nothing held: the widget is cleared");
+  process.env.FAKE_CLAIMS = JSON.stringify([{ id: "yaks-aaaa", title: "again", last_note: recent }]);
+  await x.emit("agent_settled", { aborted: false }, ctx);
+  await settle(600);
+  assert.equal(lastWidget().length, 1);
+  await x.emit("session_shutdown", { reason: "quit" }, ctx);
+  assert.equal(lastWidget(), undefined, "shut down: cleared");
+  // widget: false leaves it alone
+  const quiet = digestCtx();
+  const q = load(farm, { piSettings: { widget: false } });
+  await q.emit("session_start", { reason: "startup" }, quiet);
+  await settle(300);
+  assert.ok(quiet.widgets.every(([, lines]) => lines === undefined), "the setting: lines are never set");
+  delete process.env.FAKE_CLAIMS;
+}
+
+// ---- the handoff is async: Pi's event loop (so an agent run) keeps going under the child ----
+async function handoff({ exit = "0", exe, settleDuring = false } = {}) {
+  process.env.FAKE_YAKS_EXIT = exit;
+  const { x, ctx } = await started();
+  const events = [];
+  ctx.ui.custom = (factory) =>
+    new Promise((resolve) => {
+      const tui = { stop: () => events.push("stop"), start: () => events.push("start"), requestRender: () => events.push("render") };
+      factory(tui, ctx.ui.theme, {}, resolve);
+    });
   ctx.notes.length = 0;
+  process.env.FAKE_OPEN_JSON = FULL(["tui", "--open", "yak-1"], exe);
   const write = process.stdout.write;
   process.stdout.write = () => true; // the extension clears the screen before the child starts
   const ticker = setInterval(() => events.push("tick"), 20);
-  process.env.PATH = path;
   try {
-    const run = x.commands[command].handler(args, ctx);
+    const run = x.commands.yaks.handler("yak-1 --in full", ctx);
     if (settleDuring) setTimeout(() => x.emit("agent_settled", { aborted: false }, ctx), 150);
     await run;
   } finally {
     clearInterval(ticker);
     process.stdout.write = write;
-    process.env.PATH = realPath;
+    delete process.env.FAKE_OPEN_JSON;
+    delete process.env.FAKE_YAKS_EXIT;
   }
-  return { events, ctx, ticks: events.filter((e) => e === "tick").length };
+  return { events, ctx };
 }
-
 {
-  const r = await handoff({ args: "yak-1" });
+  const r = await handoff();
   const stop = r.events.indexOf("stop"), start = r.events.indexOf("start");
   assert.ok(stop >= 0 && start > stop, "Pi's TUI is stopped, then started again");
   const during = r.events.slice(stop, start).filter((e) => e === "tick").length;
   assert.ok(during >= 8, `the event loop kept running while the child had the terminal (${during} ticks; spawnSync gives 0)`);
   assert.equal(r.events[start + 1], "render", "Pi repaints after starting again");
-  assert.ok(r.ctx.notes.some(([m]) => /no `tui --open` \/ `--view` yet/.test(m)), "an id this yaks cannot open on is said, then the full TUI opens");
-  assert.ok(!r.ctx.notes.some(([, l]) => l === "warning" || l === "error"), "a clean exit is quiet");
+  assert.deepEqual(noWarnings(r.ctx), [], "a clean exit is quiet");
 }
 {
   const r = await handoff({ exit: "3" });
@@ -908,7 +854,7 @@ async function handoffVia(command, { exit = "0", args = "", settleDuring = false
   assert.equal(r.ctx.notes.at(-1)[1], "warning");
 }
 {
-  const r = await handoff({ path: "/nonexistent" });
+  const r = await handoff({ exe: "/nonexistent/yaks" });
   assert.match(r.ctx.notes.at(-1)[0], /could not run yaks/);
   assert.equal(r.ctx.notes.at(-1)[1], "error");
   assert.ok(r.events.includes("start"), "Pi is started again even when the child never ran");
@@ -916,7 +862,7 @@ async function handoffVia(command, { exit = "0", args = "", settleDuring = false
 {
   const r = await handoff({ settleDuring: true });
   assert.ok(r.ctx.notes.some(([m]) => /agent finished a run while the yaks TUI was open/.test(m)), "a run that finished meanwhile is announced on return");
-  const q = await handoff({});
+  const q = await handoff();
   assert.ok(!q.ctx.notes.some(([m]) => /agent finished/.test(m)), "and not when none did");
 }
 
@@ -1071,11 +1017,5 @@ function view(over = {}, env = {}) {
   assert.match(calls.done[0], /could not run no-such-yaks-anywhere/);
 }
 
-// /yaks-view on a yaks with no `tui --embed` opens the full-screen handoff instead, and says so
-{
-  const r = await handoffVia("yaks-view");
-  assert.ok(r.ctx.notes.some(([m]) => /no `tui --embed`/.test(m)), "the fallback is announced");
-  assert.ok(r.events.includes("stop") && r.events.includes("start"), "and the handoff ran");
-}
 
-console.log("ok: pi extension status, guard, refresh triggers, shutdown, /yaks-tui guards, session-start digest, /yaks open (placement, panes, completion), async handoff, embedded view");
+console.log("ok: pi extension: settings, footer (one read), guards, digest, widget, /yaks (open, overlay, full, completion), async handoff, embedded view");

@@ -254,7 +254,7 @@ Under Pi, the agent's bash tool exposes the session that ran the command as
 `$PI_SESSION_ID`, which gives `pi:<last 8 hex digits of the id>` (a UUIDv7 starts with
 a timestamp, so its tail is the part that tells sessions apart; a value that is not a
 UUID is used whole). Only the agent's commands have it: a person's `!` commands in
-Pi and the [Pi extension](pi.md)'s `/yaks-tui` do not, and keep the git name. A
+Pi and the TUI the [Pi extension](pi.md)'s `/yaks` opens do not, and keep the git name. A
 sub-agent session has its own id, so it is its own actor. Delta's variables are
 read first, so a Delta thread that is also a Pi session keeps its `delta:` name.
 The `delta:` and `pi:` prefixes mark a derived, non-human actor, and the CLI says so on
