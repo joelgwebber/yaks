@@ -1,7 +1,7 @@
 ---
 id: yaks-60d4
 title: 'yaks open: put a yak, dok or view in a split beside you, or full-terminal, as your config says'
-status: hairy
+status: shaving
 type: feature
 priority: 2
 created: '2026-12-30T16:28:29Z'
@@ -19,3 +19,9 @@ tags:
 - A view name is recognised as `/yaks` does (`views::find`, `overdue` for Due).
 
 Tests against fake `tmux` and `rex` on PATH (calls logged), as the extension's are today. Docs: `--help`, `docs/cli.md`. Design: [yaks-89b3](/yaks/yaks/89/yaks-89b3.md), decisions in its notes.
+
+#### 2026-12-30T16:28:38Z
+
+*pi-yaks · kind: move · from: hairy · to: shaving*
+
+moved: hairy -> shaving

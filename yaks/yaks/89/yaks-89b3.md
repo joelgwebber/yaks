@@ -1,7 +1,7 @@
 ---
 id: yaks-89b3
 title: 'Pi extension: a simpler core: split or full-terminal by default, one command, one settings key, one lookup'
-status: hairy
+status: shaving
 type: feature
 priority: 2
 created: '2026-12-30T16:09:17Z'
@@ -63,3 +63,9 @@ A simpler core for the Pi extension: a few affordances that behave the same in t
 - *The split logic moves to Rust:* with the settings in yaks' config, `yaks open` reads them, finds the multiplexer, validates the target, picks the direction, reuses the pane, and runs `current_exe` (so the pane runs the same binary, and skips the npm launcher). Pi, a shell, and later Rex blocks get identical behaviour. The extension keeps only what is Pi's: the full-terminal handoff and the overlay.
 - *Direction `auto`:* Rex's own `auto` is `pane.split direction=auto`, a client (GUI) action that opens a plain shell and needs `-C <client>`; `rex split` has only right, left, above, below. So yaks decides `auto` itself from the shape of the terminal it runs in (`ioctl TIOCGWINSZ` on `/dev/tty` is the anchor pane's own size, on every multiplexer): wide enough, right; else below.
 - *Reuse:* tmux pane ids (`%N`) are stable for the server's life, and a pane-scoped user option (`@yaks_open`) marks ours, so the multiplexer holds the state and yaks stays stateless. Rex: `rex split --label`, `rex block ls --json` (`block_id`, `label`, `window_id`), `rex block close`; the block id changes on each open but the label finds it. One yaks pane per window, then, not per Pi session.
+
+#### 2026-12-30T16:28:38Z
+
+*pi-yaks · kind: move · from: hairy · to: shaving · child: yaks-60d4*
+
+moved: hairy -> shaving
