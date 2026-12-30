@@ -5,7 +5,6 @@ status: hairy
 type: idea
 priority: 3
 created: '2026-12-26T22:58:53Z'
-parent: yaks-f43a
 tags:
 - agent
 - skills
