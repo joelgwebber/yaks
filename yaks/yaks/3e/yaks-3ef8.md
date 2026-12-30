@@ -9,6 +9,7 @@ parent: yaks-f43a
 tags:
 - agent
 - release
+- pi
 ---
 
 The Pi extension ships inside `@j15r/yaks` as of 0.0.51 ([yaks-5af4](/yaks/yaks/5a/yaks-5af4.md)), installed with `pi install npm:@j15r/yaks`. Two things the packaging decision left open:
