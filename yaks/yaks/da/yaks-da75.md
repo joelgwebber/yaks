@@ -7,6 +7,7 @@ priority: 4
 created: '2026-12-26T22:58:52Z'
 tags:
 - agent
+- pi
 ---
 
 Pi's links are the one place the extension API stops short. Found 2026-12-26 in Pi 1.12.0:
