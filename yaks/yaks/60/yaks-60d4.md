@@ -25,3 +25,9 @@ Tests against fake `tmux` and `rex` on PATH (calls logged), as the extension's a
 *pi-yaks · kind: move · from: hairy · to: shaving*
 
 moved: hairy -> shaving
+
+#### 2026-12-30T16:41:55Z
+
+*pi-yaks*
+
+Committed and pushed (the commit above). Verified in a real tmux (auto right/below, mark, focus, replace-on-reopen) and with fake tmux/rex shims for every branch; 14 mutations caught. Rex's reuse path (rex block ls --json, close the labelled block in the anchor's window, then split) is unverified on a live Rex: Joel, please try `yaks open yaks-c701` twice from a Pi or shell inside Rex and watch that the second open replaces the first. Also needs a look: what `rex split --json` prints (the pane field is read from `block_id` and may be null).
