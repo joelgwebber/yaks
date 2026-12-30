@@ -8,6 +8,7 @@ created: '2026-12-26T22:58:53Z'
 tags:
 - agent
 - skills
+- pi
 ---
 
 `pi-subagents` agents are markdown files with YAML frontmatter (`~/.pi/agent/agents/*.md`, builtin ones `scout`, `worker`, `reviewer`, ...). The package could ship a `yaks-worker` agent: the `worker` shape with the `yaks-working` skill preloaded and a short prompt that says claim the yak (`yaks shave`), keep notes, ask with `yaks ask` rather than guessing, shear against evidence, and name itself (`YAKS_ACTOR`) as the brief says. A coordinator session could then say "use yaks-worker on yaks-1234" and get the claim, brief, work, shear loop of the `yaks-coordinating` skill without writing the brief by hand.
