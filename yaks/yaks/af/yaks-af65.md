@@ -9,6 +9,7 @@ tags:
 - research
 - agent
 - delta
+- pi
 ---
 
 Joel (2026-12-26): he has used Delta sub-agents heavily and Pi's `pi-subagents` not at all, and assumed `/tree` was a sub-agent tree. Explore how the two execution models work, what Pi's UI shows for sub-agents, whether Pi and Delta sub-agents map onto each other, and where our own affordances (actor, `yaks ask`, the inbox wake, a brief) fit. Family: [yaks-f43a](/yaks/yaks/f4/yaks-f43a.md).
