@@ -5,7 +5,6 @@ status: hairy
 type: feature
 priority: 3
 created: '2026-12-28T02:29:10Z'
-parent: yaks-f43a
 depends_on:
 - yaks-c82a
 tags:
