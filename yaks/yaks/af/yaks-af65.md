@@ -5,7 +5,6 @@ status: hairy
 type: spike
 priority: 2
 created: '2026-12-26T22:58:51Z'
-parent: yaks-f43a
 tags:
 - research
 - agent
