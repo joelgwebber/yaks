@@ -20,3 +20,9 @@ Fix: in `strip_comment`, `''` inside single quotes is an escaped quote and a bac
 *pi-yaks · kind: move · from: hairy · to: shaving*
 
 moved: hairy -> shaving
+
+#### 2026-12-30T17:32:10Z
+
+*pi-yaks*
+
+Fixed and pushed (09d65b88). Cause: fields::strip_comment ended a single-quoted scalar at the first of '' (and a double-quoted one at \"), so a ' #' after the escape was cut as a comment. Two yaks in this farm were blank (yaks-95e2 and this one); none now. Unit test fails against the old function and each half of the fix is pinned (mutations); a CLI test creates, lists, shows and goto-finds the title. Not checked: other parsers of YAML in the repo (the merge driver, the index) — they share fields.rs, but I did not read them for the same shape of bug.
