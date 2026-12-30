@@ -8,6 +8,7 @@ created: '2026-12-26T22:21:17Z'
 tags:
 - cli
 - agent
+- pi
 ---
 
 Follow-up to [yaks-3217](/yaks/yaks/32/yaks-3217.md). Two more places a harness is recognised, both Delta-and-Claude-Code only today:
