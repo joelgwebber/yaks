@@ -78,3 +78,9 @@ Not verified anywhere: Rex (the `rex split` command is built and tested but neve
 *pi-yaks*
 
 2026-12-30: Rex split confirmed working by Joel. Next pass is a simplification, held on yaks-89b3 (proposal and six questions for Joel); the design dok has the state and the measurements it rests on. The docs audit for the Pi family is on yaks-8697 (items 1 to 13).
+
+#### 2026-12-30T16:28:38Z
+
+*pi-yaks*
+
+Reorganised 2026-12-30 with Joel. This family is now only the simplification arc: yaks-89b3 (design, decisions in its notes) with its tasks yaks-60d4 (yaks open), yaks-7088 (Pi on yaks open), yaks-95e2 (yaks goto), yaks-d219 (only if needed), plus yaks-3ef8 (the gallery listing). Every other open Pi yak is now solo and tagged pi (`yaks list --tag pi`): 007a, 20d4, 6ee5, 703c, 9ad8, af65, da75, eb76, f318, 5c24.
