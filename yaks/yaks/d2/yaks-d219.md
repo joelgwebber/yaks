@@ -6,6 +6,8 @@ type: idea
 priority: 4
 created: '2026-12-30T16:28:30Z'
 parent: yaks-89b3
+depends_on:
+- yaks-95e2
 tags:
 - pi
 ---
