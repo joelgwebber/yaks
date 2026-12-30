@@ -10,6 +10,7 @@ depends_on:
 tags:
 - agent
 - tui
+- pi
 ---
 
 What the first embedded view ([yaks-c82a](/yaks/yaks/c8/yaks-c82a.md)) does not do yet. Family: [yaks-f43a](/yaks/yaks/f4/yaks-f43a.md).
