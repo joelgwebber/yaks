@@ -100,6 +100,31 @@ table only to exclude the local `.edtui` clone.
   whole-frame integration tests + their insta snapshots are central in
   `src/tui/tests.rs` + `src/tui/snapshots/`; shared test helpers live in
   `src/tui/test_support.rs`.
+- `src/context.rs` — `yaks context` (yaks-c720): `build` is pure over loaded yaks (so it is tested with
+  a fixed clock), `render` the text, `to_json` the contract-7 shape. It reuses the definitions of
+  what it summarises (`tick`'s overdue, `sheds`' claims, `status`' sync state, `inbox`, `next`); a
+  row is a summary, never a yak document. A command-layer module in `tests/architecture.rs`.
+- `src/tui/solo.rs` — the single-yak view (`yaks tui --open <link>`, yaks-c701): `App.solo`
+  (`Option<Solo>`), `open_solo`, `solo_expand` (`e`, `Cmd::SoloExpand`), `close_doc_by_key`,
+  `solo_refuses` (the list-only commands say so). It is the ordinary app with its list out of
+  sight: `render` drops the tab row and forces the pane over the whole area, and the pane *owns*
+  its yak (`show_yak_at`), so a yak that changes does not slide the view to another. `--view`
+  (`App::start_in_view`) resolves through `views::find`.
+- `src/tui/termquery.rs` — the terminal's image capabilities (yaks-4f0b). `Picker::from_query_stdio`
+  strands a thread blocked on stdin when the terminal does not answer, which ate the next key; the
+  query is made only after a status report (`CSI 5 n`, wrapped for tmux as the library wraps its
+  own) is answered. Fd 0 cannot be swapped under it (the library takes termios from fd 0;
+  crossterm's reader has registered it). `tests/tty.rs` drives the real binary on a pty.
+- `src/tui/row.rs` `Frame::fitted` and `render_tabs` — the narrow-pane layout (yaks-c686): under 72
+  columns a yak row drops the type and caps the key, under 46 no key; tabs that do not fit shrink to
+  icons, farthest from the active one first.
+- `npm/yaks/extensions/` — the Pi extension, TypeScript, shipped in the launcher package with no
+  build step (Pi loads `.ts` with jiti). `yaks.ts` wires Pi (footer, `/yaks`, digest, widget, link
+  rewriting); the rest is pure so `node npm/yaks/test-extension.mjs` loads it without Pi: `open.ts`
+  (request line, view-or-link, placement order, pane commands, completion), `digest.ts`, `claims.ts`,
+  `links.ts`, `status.ts`, and `embed.ts` (the toque embed stream painted by Pi, kept for
+  experiments). It reads the farm only through `yaks ... --json`. There is no typecheck in CI
+  (yaks-5c24): `tsc` against Pi's own `.d.ts` is clean today. Design: `/doks/design/pi-integration.md`.
 - `toque` — library to drive any ratatui app headlessly (inject keys, capture
   LLM-/test-legible plain-text snapshots, and render frames to SVG for visual
   inspection). Extracted from yaks; now lives at
