@@ -464,6 +464,45 @@ fn open_shape() {
     assert_eq!(json(&f.r, &["open", "--dry-run"])["target"]["kind"], "tui");
 }
 
+/// `goto` (contract 8): ranked answers with the link `open` takes.
+#[test]
+fn goto_shape() {
+    let f = farm("goto");
+    let v = json(&f.r, &["goto", "contract", "--limit", "5"]);
+    let rows = v.as_array().expect("an array");
+    let hit = rows
+        .iter()
+        .find(|r| r["key"] == f.yak.as_str())
+        .unwrap_or_else(|| panic!("the yak is found by its title: {v}"));
+    has(
+        hit,
+        &["kind", "key", "title", "status", "priority", "tags", "link"],
+        "goto",
+    );
+    assert_eq!(hit["kind"], "yak");
+    assert_eq!(hit["link"], f.yak.as_str());
+    // A document answers with the path `open` takes; a view by name.
+    let v = json(&f.r, &["goto", "D", "one", "--kind", "dok"]);
+    assert_eq!(v[0]["link"], "/doks/d1.md", "{v}");
+    assert_eq!(v[0]["kind"], "dok");
+    let v = json(&f.r, &["goto", "inb", "--kind", "view"]);
+    assert_eq!(
+        (v[0]["kind"].as_str(), v[0]["link"].as_str()),
+        (Some("view"), Some("inbox"))
+    );
+    // Exactly the ids given, in that order; the unknown one is left out.
+    let ids = format!("/doks/d1.md,nope-0000,{}", f.yak);
+    let v = json(&f.r, &["goto", "--ids", &ids]);
+    let keys: Vec<_> = v
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|r| r["key"].as_str().unwrap().to_string())
+        .collect();
+    assert_eq!(keys, ["doks/d1.md".to_string(), f.yak.clone()]);
+    assert_eq!(json(&f.r, &["goto", "zzzzqqq"]), serde_json::json!([]));
+}
+
 #[test]
 fn api_shape() {
     let r = Repo::new("jc-api");

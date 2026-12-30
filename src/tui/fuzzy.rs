@@ -504,45 +504,19 @@ fn rank(app: &App, fp: &FuzzyPick) -> Vec<Row> {
     #[cfg(test)]
     RANKINGS.with(|c| c.set(c.get() + 1));
     use super::tree::Item;
-    use crate::matcher::Field;
-    use crate::query::{self, Ctx, Kind, Loose, Rank};
-    let node = query::text(&fp.query_text(), true);
-    let cx = Ctx::empty();
+    use crate::goto::{Matcher, Order};
+    use crate::query::Kind;
+    // The matching and the order are `goto`'s: `yaks goto` ranks exactly as this does.
+    let m = Matcher::new(&fp.query_text());
     let score = |kind: Kind,
                  key: &str,
                  title: &str,
                  tags: &[String],
-                 extra: Vec<(&'static str, Vec<String>)>|
-     -> Option<Rank> {
-        if node.is_all() {
-            return Some(Rank::default());
-        }
-        let key_name = if kind == Kind::Yak { "id" } else { "path" };
-        let mut fields = vec![
-            Field::id(key_name, key.to_string()),
-            Field::new("title", title.to_string()),
-        ];
-        fields.extend(tags.iter().map(|t| Field::new("tags", t.clone())));
-        let mut values = vec![
-            (key_name, vec![key.to_string()]),
-            ("title", vec![title.to_string()]),
-            ("tags", tags.to_vec()),
-        ];
-        values.extend(extra);
-        let subject = Loose {
-            kind,
-            values,
-            fields,
-        };
-        node.eval(&subject, &cx)
-            .then(|| query::rank(&node, &subject))
+                 extra: Vec<(&'static str, Vec<String>)>| {
+        m.score(kind, key, title, tags, extra)
     };
     struct Scored<'a> {
-        rank: Rank,
-        /// A yak's priority; everything else sorts after the yaks of its tier.
-        priority: u8,
-        at: Option<i64>,
-        key: &'a str,
+        order: Order<'a>,
         row: Row,
     }
     let mut scored: Vec<Scored> = Vec::new();
@@ -563,10 +537,12 @@ fn rank(app: &App, fp: &FuzzyPick) -> Vec<Row> {
             continue;
         };
         scored.push(Scored {
-            rank,
-            priority: t.priority,
-            at: app.modified_at(Item::Yak(t)),
-            key: &t.id,
+            order: Order {
+                rank,
+                priority: t.priority,
+                at: app.modified_at(Item::Yak(t)),
+                key: &t.id,
+            },
             row: Row::Yak(i),
         });
     }
@@ -585,10 +561,12 @@ fn rank(app: &App, fp: &FuzzyPick) -> Vec<Row> {
                 continue;
             };
             scored.push(Scored {
-                rank,
-                priority: u8::MAX,
-                at: app.modified_at(Item::Doc(e)),
-                key: &e.path,
+                order: Order {
+                    rank,
+                    priority: u8::MAX,
+                    at: app.modified_at(Item::Doc(e)),
+                    key: &e.path,
+                },
                 row: Row::Doc(i),
             });
         }
@@ -598,20 +576,16 @@ fn rank(app: &App, fp: &FuzzyPick) -> Vec<Row> {
             continue;
         };
         scored.push(Scored {
-            rank,
-            priority: u8::MAX,
-            at: f.at.or_else(|| app.modified_at_path(f.owner.as_deref()?)),
-            key: &f.key,
+            order: Order {
+                rank,
+                priority: u8::MAX,
+                at: f.at.or_else(|| app.modified_at_path(f.owner.as_deref()?)),
+                key: &f.key,
+            },
             row: Row::File(i),
         });
     }
-    scored.sort_by(|a, b| {
-        b.rank
-            .cmp(&a.rank)
-            .then(a.priority.cmp(&b.priority))
-            .then(b.at.cmp(&a.at))
-            .then_with(|| a.key.cmp(b.key))
-    });
+    scored.sort_by(|a, b| crate::goto::order(&a.order, &b.order));
     // A restricted universe (find-references) is shown whole; the open
     // pickers stay capped.
     let cap = if fp.only.is_some() { usize::MAX } else { 20 };

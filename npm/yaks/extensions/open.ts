@@ -59,25 +59,26 @@ export function parseRequest(args: string): Request | { error: string } {
   return req;
 }
 
-/** A view as `yaks view list --json` gives it. */
-export interface ViewInfo {
-  name: string;
+/** An answer of `yaks goto --json`: what a completion offers. */
+export interface GotoHit {
+  kind: string;
+  /** A yak's id, a document's farm path, a view's key. */
   key: string;
+  title?: string;
+  /** A yak's status, a document's type; none for a view. */
+  status?: string | null;
+  /** What `yaks open` takes: the id, `/path`, a view's name. */
+  link: string;
 }
 
-/** A view's name as people type it: lowercase, without the built-ins' leading icon. */
-export function plainName(name: string): string {
-  return name.replace(/^[^\p{L}\p{N}]+/u, "").trim().toLowerCase();
-}
-
-/** The views `yaks view list --json` printed; an empty list when it did not parse. */
-export function parseViews(stdout: string): ViewInfo[] {
+/** The rows `yaks goto --json` printed; an empty list when it did not parse. */
+export function parseHits(stdout: string): GotoHit[] {
   try {
     const v = JSON.parse(stdout);
     if (!Array.isArray(v)) return [];
     return v
-      .filter((x) => x && typeof x.name === "string" && typeof x.key === "string")
-      .map((x) => ({ name: x.name as string, key: x.key as string }));
+      .filter((x) => x && typeof x.link === "string" && typeof x.key === "string" && typeof x.kind === "string")
+      .map((x) => ({ kind: x.kind, key: x.key, title: typeof x.title === "string" ? x.title : undefined, status: typeof x.status === "string" ? x.status : null, link: x.link }));
   } catch {
     return [];
   }
@@ -90,13 +91,14 @@ export interface Item {
   description?: string;
 }
 
-/** What completing a target knows. */
+/** What completing a target asks. Both are `yaks goto`: the lookup is yaks', and so is its ranking. */
 export interface Known {
   /** The yaks and documents the conversation mentions, newest mention first. */
   mentioned: ReadonlyArray<{ kind: "yak" | "doc"; key: string }>;
-  /** Every yak: id to title and status, once read (empty until then). */
-  titles: ReadonlyMap<string, { title?: string; status?: string }>;
-  views: readonly ViewInfo[];
+  /** The best answers to `text` (`yaks goto <text>`), views whose name starts with it first. */
+  find(text: string, limit: number, kinds?: readonly string[]): Promise<GotoHit[]>;
+  /** These links, with their titles, in this order (`yaks goto --ids`). */
+  describe(links: readonly string[]): Promise<GotoHit[]>;
 }
 
 const MAX_ITEMS = 14;
@@ -109,10 +111,11 @@ const PLACE_HELP: Readonly<Record<Place, string>> = {
 
 /**
  * The completions of what has been typed after `/yaks `: the yaks and documents the conversation
- * mentions first (newest first), then the views, then other yaks whose id starts with it or whose
- * title has all its words. Earlier words of the line stay as typed.
+ * mentions first (newest first), then what `yaks goto` ranks best for it: views whose name starts
+ * with it, then yaks and documents by id or path, title and tags. Earlier words of the line stay as
+ * typed.
  */
-export function complete(prefix: string, known: Known): Item[] | null {
+export async function complete(prefix: string, known: Known): Promise<Item[] | null> {
   const words = prefix.split(/\s+/);
   const current = words[words.length - 1] ?? "";
   const fixed = words.slice(0, -1).join(" ");
@@ -134,40 +137,38 @@ export function complete(prefix: string, known: Known): Item[] | null {
   }
 
   const q = current.toLowerCase();
+  const links = known.mentioned.map((m) => (m.kind === "doc" ? `/${m.key}` : m.key));
+  // Under three letters: the views, not "the best yaks" (`goto` matches a title word from one
+  // letter, and "in" would offer fourteen arbitrary yaks). From three: whatever `goto` ranks first.
+  const [described, found] = await Promise.all([
+    links.length ? known.describe(links) : Promise.resolve([] as GotoHit[]),
+    known.find(q, MAX_ITEMS, q.length >= 3 ? undefined : ["view"]),
+  ]);
+  const byLink = new Map(described.map((h) => [h.link, h] as const));
+
   const out: Item[] = [];
   const seen = new Set<string>();
-  const push = (key: string, label: string, description: string | undefined) => {
-    if (seen.has(key) || out.length >= MAX_ITEMS) return;
-    seen.add(key);
-    out.push({ value: join(key), label, description });
+  const push = (link: string, label: string, description: string | undefined) => {
+    if (seen.has(link) || out.length >= MAX_ITEMS) return;
+    seen.add(link);
+    out.push({ value: join(link), label, description });
   };
-  // Title words by prefix, from three letters: "in" is an id or a view, not every title with "in" in it.
+  const describeHit = (h: GotoHit) =>
+    h.kind === "view" ? `the ${h.link} view` : `${h.title ?? h.kind}${h.status ? ` (${h.status})` : ""}`;
+  // A mention needs its words: from three letters, a title word by prefix ("in" is an id or a view).
   const queryWords = q.split(/\s+/).filter(Boolean);
   const titleHas = (title: string | undefined) => {
     if (!title || q.length < 3) return false;
     const have = title.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
     return queryWords.every((w) => have.some((h) => h.startsWith(w)));
   };
-  const titleOf = (id: string) => {
-    const t = known.titles.get(id);
-    return t?.title ? `${t.title}${t.status ? ` (${t.status})` : ""}` : undefined;
-  };
 
-  for (const m of known.mentioned) {
-    const key = m.kind === "doc" ? `/${m.key}` : m.key;
-    if (!q || key.toLowerCase().includes(q) || (m.kind === "yak" && titleHas(known.titles.get(m.key)?.title))) {
-      push(key, key, m.kind === "yak" ? `${titleOf(m.key) ?? "yak"} · mentioned` : "dok · mentioned");
+  for (const link of links) {
+    const h = byLink.get(link);
+    if (!q || link.toLowerCase().includes(q) || titleHas(h?.title)) {
+      push(link, link, h ? `${describeHit(h)} · mentioned` : "mentioned");
     }
   }
-  for (const v of known.views) {
-    const name = plainName(v.name);
-    if (!q || name.startsWith(q)) push(name, name, `the ${name} view`);
-  }
-  if (q) {
-    for (const [id, t] of known.titles) {
-      if (out.length >= MAX_ITEMS) break;
-      if (id.startsWith(q) || titleHas(t.title)) push(id, id, titleOf(id));
-    }
-  }
+  for (const h of found) push(h.link, h.link, describeHit(h));
   return out.length ? out : null;
 }

@@ -601,32 +601,59 @@ const open = await import("./extensions/open.ts");
   assert.match(open.parseRequest("--bogus").error, /unknown option --bogus/);
   assert.match(open.parseRequest("a b").error, /one target at a time/);
 
-  // completion: mentions (newest first), then views, then the rest by id or a title word
-  const views = [{ name: "🦬 Hairy", key: "status:hairy" }, { name: "📥 Inbox", key: "inbox" }, { name: "⏰ Due", key: "due" }];
-  assert.deepEqual(open.parseViews(JSON.stringify([{ name: "x", key: "k", more: 1 }, { nope: 1 }])), [{ name: "x", key: "k" }]);
-  assert.deepEqual(open.parseViews("not json"), []);
-  assert.equal(open.plainName("📥 Inbox"), "inbox");
+  // completion: mentions (newest first, titled by `goto --ids`), then what `goto` ranks best
+  const row = (kind, key, title, status, link = key) => ({ kind, key, title, status, link });
+  const rows = [
+    row("view", "status:hairy", "🦬 Hairy", null, "hairy"),
+    row("view", "inbox", "📥 Inbox", null, "inbox"),
+    row("view", "due", "⏰ Due", null, "due"),
+    row("yak", "yaks-3217", "Session identity", "shorn"),
+    row("dok", "doks/design/x.md", "The design", "topic", "/doks/design/x.md"),
+    row("yak", "yaks-b836", "The footer", "shorn"),
+    row("yak", "yaks-c701", "yaks tui --open: the single-yak view", "shorn"),
+    row("yak", "yaks-aaaa", "Inbox wake via yaks wait", "hairy"),
+  ];
+  assert.deepEqual(open.parseHits(JSON.stringify([...rows, { nope: 1 }, { kind: "yak", key: "k" }])).length, rows.length, "a row without a link is dropped");
+  assert.deepEqual(open.parseHits("not json"), []);
+  assert.deepEqual(open.parseHits(JSON.stringify([{ kind: "view", key: "inbox", link: "inbox", status: null }])), [{ kind: "view", key: "inbox", title: undefined, status: null, link: "inbox" }]);
+  const asked = [];
   const known = {
     mentioned: [{ kind: "yak", key: "yaks-3217" }, { kind: "doc", key: "doks/design/x.md" }, { kind: "yak", key: "yaks-b836" }],
-    titles: new Map([
-      ["yaks-3217", { title: "Session identity", status: "shorn" }],
-      ["yaks-b836", { title: "The footer", status: "shorn" }],
-      ["yaks-c701", { title: "yaks tui --open: the single-yak view", status: "shorn" }],
-      ["yaks-aaaa", { title: "Inbox wake via yaks wait", status: "hairy" }],
-    ]),
-    views,
+    describe: async (links) => {
+      asked.push(["describe", ...links]);
+      return links.flatMap((l) => rows.filter((r) => r.link === l));
+    },
+    // Stands in for `yaks goto`, whose ranking is the Rust side's to test: views by prefix, then yaks by id prefix or title word.
+    find: async (text, limit, kinds) => {
+      asked.push(["find", text, limit, kinds ? kinds.join(",") : null]);
+      const hits = rows.filter((r) => (!kinds || kinds.includes(r.kind)) && (r.kind === "view" ? r.link.startsWith(text) : text && (r.key.startsWith(text) || r.title.toLowerCase().split(/\W+/).some((w) => w.startsWith(text)))));
+      return hits.slice(0, limit);
+    },
   };
   const labels = (items) => items?.map((i) => i.label);
-  assert.deepEqual(labels(open.complete("", known)), ["yaks-3217", "/doks/design/x.md", "yaks-b836", "hairy", "inbox", "due"], "mentions first, in order, then views");
-  assert.equal(open.complete("", known)[0].description, "Session identity (shorn) · mentioned");
-  assert.deepEqual(labels(open.complete("in", known)), ["inbox"], "two letters: ids and views, not every title with a word starting `in`");
-  assert.deepEqual(labels(open.complete("wak", known)), ["yaks-aaaa"], "three or more: a title word, by prefix");
-  assert.deepEqual(labels(open.complete("yaks-c", known)), ["yaks-c701"], "an id prefix finds a yak nobody mentioned");
-  assert.deepEqual(labels(open.complete("single", known)), ["yaks-c701"]);
-  assert.equal(open.complete("zzz", known), null, "nothing: no menu");
-  assert.deepEqual(labels(open.complete("--", known)), ["--in"]);
-  assert.deepEqual(labels(open.complete("yaks-3217 --in ", known)), ["split", "full", "overlay"]);
-  assert.equal(open.complete("yaks-3217 --in fu", known)[0].value, "yaks-3217 --in full", "the words before stay as typed");
+  assert.deepEqual(labels(await open.complete("", known)), ["yaks-3217", "/doks/design/x.md", "yaks-b836", "hairy", "inbox", "due"], "mentions first, in order, then views");
+  assert.deepEqual(asked.slice(0, 2), [["describe", "yaks-3217", "/doks/design/x.md", "yaks-b836"], ["find", "", 14, "view"]], "nothing typed asks for the views, not for the best yaks");
+  assert.equal((await open.complete("", known))[0].description, "Session identity (shorn) · mentioned");
+  assert.equal((await open.complete("", known))[1].description, "The design (topic) · mentioned", "a dok is described by its type");
+  assert.equal((await open.complete("", known))[3].description, "the hairy view");
+  asked.length = 0;
+  assert.deepEqual(labels(await open.complete("in", known)), ["inbox"], "two letters: the views, not every title with a word starting `in`");
+  assert.deepEqual(asked.at(-1), ["find", "in", 14, "view"]);
+  assert.deepEqual(labels(await open.complete("inb", known)), ["inbox", "yaks-aaaa"], "from three: what goto ranks, all kinds");
+  assert.deepEqual(asked.at(-1), ["find", "inb", 14, null]);
+  assert.equal(await open.complete("se", known), null, "two letters match no mention by its title (and no view)");
+  assert.deepEqual(labels(await open.complete("ses", known)), ["yaks-3217"], "three letters: a mention by a title word");
+  assert.deepEqual(labels(await open.complete("yaks-c", known)), ["yaks-c701"], "an id prefix finds a yak nobody mentioned");
+  assert.deepEqual(labels(await open.complete("yaks-3", known)), ["yaks-3217"], "a mention that goto also found is listed once");
+  assert.equal((await open.complete("yaks-3", known))[0].description, "Session identity (shorn) · mentioned", "…as the mention");
+  assert.equal(await open.complete("zzz", known), null, "nothing: no menu");
+  assert.deepEqual(labels(await open.complete("--", known)), ["--in"]);
+  assert.deepEqual(labels(await open.complete("yaks-3217 --in ", known)), ["split", "full", "overlay"]);
+  assert.equal((await open.complete("yaks-3217 --in fu", known))[0].value, "yaks-3217 --in full", "the words before stay as typed");
+  // a conversation that mentions nothing does not ask to describe anything
+  asked.length = 0;
+  await open.complete("inbo", { ...known, mentioned: [] });
+  assert.deepEqual(asked, [["find", "inbo", 14, null]]);
 }
 
 const lastOpen = () => ctxCalls().filter((c) => c.startsWith("open ")).at(-1);
@@ -745,12 +772,17 @@ async function started(over, piSettings) {
   assert.deepEqual(ctxCalls(), []);
 }
 
-// completion, through the registered command: what the conversation mentions, newest first
+// completion, through the registered command: what the conversation mentions, newest first, then `yaks goto`
 {
   const answers = {
     ...farm,
-    "view list --json": json([{ name: "📥 Inbox", key: "inbox" }, { name: "🪒 Shaving", key: "status:shaving" }]),
-    "list --all --json": json([{ id: "yaks-3217", title: "Session identity", status: "shorn" }, { id: "yaks-b836", title: "The footer", status: "shorn" }]),
+    "goto --json --ids yaks-3217,yaks-b836": json([
+      { kind: "yak", key: "yaks-3217", title: "Session identity", status: "shorn", link: "yaks-3217" },
+      { kind: "yak", key: "yaks-b836", title: "The footer", status: "shorn", link: "yaks-b836" },
+    ]),
+    "goto --json --limit 14 --kind view --": json([{ kind: "view", key: "inbox", title: "📥 Inbox", status: null, link: "inbox" }]),
+    "goto --json --limit 14 -- foot": json([{ kind: "yak", key: "yaks-b836", title: "The footer", status: "shorn", link: "yaks-b836" }, { kind: "yak", key: "yaks-0a87", title: "Checkpoint footgun", status: "shorn", link: "yaks-0a87" }]),
+    "goto --json --limit 14 -- yaks-c7": json([{ kind: "yak", key: "yaks-c701", title: "single yak", status: "shorn", link: "yaks-c701" }]),
   };
   const x = load(answers);
   const ctx = digestCtx({
@@ -764,13 +796,27 @@ async function started(over, piSettings) {
     },
   });
   await x.emit("session_start", { reason: "startup" }, ctx);
-  await settle(250); // the titles and views are read at startup, in the background
+  await settle(250);
   const complete = x.commands.yaks.getArgumentCompletions;
+  const before = x.calls.length;
   const items = await complete("");
   assert.deepEqual(items.slice(0, 2).map((i) => i.label), ["yaks-3217", "yaks-b836"], "the newest mention first; the digest's yaks (yaks-b836 again, newest of all) are not the conversation's");
-  assert.equal(items[0].description, "Session identity (shorn) · mentioned", "titles were ready before the first menu");
+  assert.equal(items[0].description, "Session identity (shorn) · mentioned", "titled by one `goto --ids`");
   assert.ok(items.some((i) => i.label === "inbox"), "views follow");
-  assert.deepEqual((await complete("foot")).map((i) => i.label), ["yaks-b836"], "a title word finds a yak");
+  assert.deepEqual(x.calls.slice(before).sort(), ["goto --json --ids yaks-3217,yaks-b836", "goto --json --limit 14 --kind view --"], "two lookups, nothing else");
+  // typed: the same mentions are not described again, and one `goto` finds the rest
+  const mark = x.calls.length;
+  const typed = await complete("foot");
+  assert.deepEqual(typed.map((i) => i.label), ["yaks-b836", "yaks-0a87"], "the mention (by a title word) first, then what goto found");
+  assert.deepEqual(x.calls.slice(mark), ["goto --json --limit 14 -- foot"], "descriptions are remembered");
+  assert.deepEqual((await complete("yaks-c7")).map((i) => i.label), ["yaks-c701"]);
+  assert.equal(await complete("nothing-here"), null, "goto found nothing: no menu");
+  // a new session in the same process forgets what it learned: titles may have changed since
+  await x.emit("session_start", { reason: "new" }, ctx);
+  await settle(250);
+  const again = x.calls.length;
+  await complete("");
+  assert.ok(x.calls.slice(again).includes("goto --json --ids yaks-3217,yaks-b836"), "described again in the new session");
   const off = load({ ...answers, path: { code: 1, stdout: "" } });
   await off.emit("session_start", { reason: "startup" }, digestCtx());
   await settle(80);

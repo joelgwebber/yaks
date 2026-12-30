@@ -23,7 +23,7 @@ import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-a
 import { alreadySent, buildDigest, DIGEST_TYPE, display, type Digest } from "./digest.ts";
 import { buildIndex, extractRefs, linkify, shouldLinkify, type YakIndex } from "./links.ts";
 import { claimLines, claimsOf } from "./claims.ts";
-import { complete, parseRequest, parseViews, type Place, type ViewInfo } from "./open.ts";
+import { complete, type GotoHit, parseHits, parseRequest, type Place } from "./open.ts";
 import { readSettings, type Settings } from "./settings.ts";
 import {
   formatStatus,
@@ -88,10 +88,8 @@ export default function (pi: ExtensionAPI) {
   let current: ExtensionContext | undefined;
   // An event that may have added yaks wants the id index read again; the minute's poll does not.
   let wantIndex = false;
-  // For completion: every yak's title (read once, in the background) and the views.
-  let titles = new Map<string, { title?: string; status?: string }>();
-  let titlesAt = 0;
-  let views: ViewInfo[] | undefined;
+  // For completion: what `yaks goto --ids` said of each mentioned link, so a link is described once.
+  const described = new Map<string, { at: number; hit: GotoHit | undefined }>();
   // The embedded yaks view while it is open, so a shutdown can stop its child.
   let activeView: { dispose(): void } | undefined;
   // True while a child (the yaks TUI) holds the terminal: Pi is stopped, its event loop is not.
@@ -244,9 +242,6 @@ export default function (pi: ExtensionAPI) {
       if (probe.state === "old") ctx.ui.notify(offMessage(probe), "warning");
       if (probe.state !== "ok") return;
       enabled = true;
-      // For `/yaks` completion: ready before the first menu asks for them (background, not awaited).
-      void loadTitles(ctx);
-      void loadViews(ctx);
       if (cfg.digest && !digestSent) {
         digestPending = false; // the fetch settles it
         void fetchDigest(ctx).then((d) => settleDigest(mine === generation ? d : undefined));
@@ -265,8 +260,7 @@ export default function (pi: ExtensionAPI) {
     stop(ctx);
     cfg = readSettings(settingsOf(), process.env);
     current = ctx;
-    views = undefined;
-    titlesAt = 0;
+    described.clear();
     let settleDigest: (d: Digest | undefined) => void = () => {};
     digestReady = new Promise((resolve) => (settleDigest = resolve));
     // A resumed or reloaded session already has its digest in the transcript.
@@ -435,28 +429,21 @@ export default function (pi: ExtensionAPI) {
     return out.filter(Boolean);
   }
 
-  /** The views of the farm, read once. */
-  async function loadViews(ctx: ExtensionContext): Promise<ViewInfo[]> {
-    if (!views) {
-      const r = await run(ctx, ["view", "list", "--json"]);
-      views = r && r.code === 0 ? parseViews(r.stdout) : [];
-    }
-    return views;
+  /** `yaks goto --json <args>`: the lookup `/yaks` completion uses; none when it fails. */
+  async function goto(ctx: ExtensionContext, args: string[]): Promise<GotoHit[]> {
+    const r = await run(ctx, ["goto", "--json", ...args]);
+    return r && r.code === 0 ? parseHits(r.stdout) : [];
   }
 
-  /** Every yak's title and status, for completion: one read of the farm, at most a minute old. */
-  async function loadTitles(ctx: ExtensionContext): Promise<void> {
-    if (Date.now() - titlesAt < 60_000) return;
-    titlesAt = Date.now();
-    const r = await run(ctx, ["list", "--all", "--json"]);
-    if (!r || r.code !== 0) return;
-    try {
-      const next = new Map<string, { title?: string; status?: string }>();
-      for (const y of JSON.parse(r.stdout) as Array<{ id: string; title?: string; status?: string }>) next.set(y.id, { title: y.title, status: y.status });
-      titles = next;
-    } catch {
-      // keep the old ones
+  /** These links with their titles, asking `yaks goto --ids` only about the ones not asked in the last five minutes. */
+  async function describeLinks(ctx: ExtensionContext, links: readonly string[]): Promise<GotoHit[]> {
+    const now = Date.now();
+    const unknown = links.filter((l) => !((described.get(l)?.at ?? 0) > now - 300_000));
+    if (unknown.length) {
+      const hits = await goto(ctx, ["--ids", unknown.join(",")]);
+      for (const l of unknown) described.set(l, { at: now, hit: hits.find((h) => h.link === l) });
     }
+    return links.flatMap((l) => described.get(l)?.hit ?? []);
   }
 
   /** What `yaks open --json` says it did (or, with `--dry-run`, would). */
@@ -537,9 +524,12 @@ export default function (pi: ExtensionAPI) {
       } catch {
         // no transcript yet
       }
-      // Titles and views arrive the first time and stay: this first menu has the mentions only.
-      void loadTitles(ctx);
-      return complete(prefix, { mentioned, titles, views: await loadViews(ctx) });
+      return complete(prefix, {
+        mentioned,
+        find: (text, limit, kinds) =>
+          goto(ctx, ["--limit", String(limit), ...(kinds?.length ? ["--kind", kinds.join(",")] : []), "--", ...text.split(/\s+/).filter(Boolean)]),
+        describe: (links) => describeLinks(ctx, links),
+      });
     },
     handler: async (args, ctx) => openTarget(ctx, args),
   });

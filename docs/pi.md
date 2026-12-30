@@ -97,9 +97,12 @@ drawn (Pi cannot reflow around it); your keys go to the TUI (`q` quits it, which
 `ctrl+]` closes it without asking yaks).
 
 **Completion.** Type `/yaks ` and the menu lists the yaks and doks this conversation mentions,
-newest first, with their titles; then the views; then, as you type, any yak by id prefix or by a
-word of its title (`/yaks foot`). The session-start digest names yaks of its own; they are not
-counted as mentions.
+newest first, with their titles; then what [`yaks goto`](cli.md#goto) finds for what you have typed,
+ranked as the TUI's `#` ranks: the views whose name starts with it, then yaks and doks by id or path, title
+and tags (`/yaks foot`, `/yaks yaks-c7`, `/yaks tag:pi`). Under three letters you get the views only,
+and the mentions that fit. The session-start digest names yaks of its own; they are not counted as mentions.
+Each menu is one or two `yaks goto` calls, about a tenth of a second each (a little more through the npm
+launcher), so the menu appears a moment after you stop typing.
 
 The footer's segments are the views: `/yaks inbox` is what `1 awaiting you` and `7 for agents` count,
 `/yaks shaving`, `/yaks overdue`.

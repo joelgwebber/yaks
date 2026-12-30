@@ -453,6 +453,7 @@ this machine, that is `file` (`create`, `attachment list`). Before the contract
 | `attachment list` | `[{kind: "attachment", path, name, owner, file}]` (`path` farm-relative) |
 | `tick` | the `regrow-due` keys, then `within`, `overdue`, `due_soon`, `awaiting_human`, `awaiting_agent` (yaks), `stale`, `findings`, `unreviewed` (a count; null when unreadable), `unnoted` (`{actor, notes, last}`), `quiet` |
 | `context` | `{version, contract, limit, farm, actor, claims, inbox, next, overdue, shaving_others, read}`. `farm` is `{path, branch, herds, sync, uncommitted}` (`sync` is `{upstream, ahead, behind}` as of the last fetch, or null), `actor` is `{name, source, derived, thread, warnings}` or null, `claims` are the yaks this actor holds. `inbox` is `{awaiting_human, awaiting_agent}`, and with `next` (which also has `by_priority`) and `overdue` each is `{count, rows}`, `count` being the whole farm's and `rows` the first `limit`. A row is a **summary**, not a yak document: `{id, path, title, status, type, priority}` and, when set, `needs`, `why` and `due` (a claim adds `last_note`); `yaks show` has the rest. `read` is `[{path, why}]` |
+| `goto` | `[{kind, key, title, status, priority, tags, link}]`: `kind` is `yak`, `dok`, `source`, `session` or `view`; `key` is the id, the farm path or the view's key; `status` is a yak's status or a document's type (null for a view); `priority` is null for all but yaks; `link` is what `open` takes |
 | `open` | `{target, placement, via, opened, reused, pane, direction, argv, exe}`. `target` is `{kind: tui}`, `{kind: view, name}` or `{kind: link, link}`; `placement` is `split` or `full`; `via` is `tmux`, `rex`, `command` or null (full); `opened` is false for `full` and for `--dry-run` (the caller runs `argv` with `exe`); `reused` says an earlier yaks pane was replaced; `pane` is the multiplexer's id for it; `direction` is the resolved side (`right`, `left`, `below`, `above`) or null |
 | `inbox`, `wait` | an array of yaks; `inbox --farm` and `--all-farms` add `farm` (name), `farm_path` and `checkout` (null when none) to each |
 | `api` | `{version, contract}` |
@@ -727,6 +728,7 @@ Reading the farm: lists, queries, text search, references and the inbox.
 | `refs <id>` | The yaks a task points at (parent, deps, and in its title and body every link to a yak in any form, path links included, and every bare id mention), flagging danglers. |
 | `refs <id> --incoming [--json]` | The reverse: every yak that points AT this one, one line per reference (`child`, `depends` or `mention`), then the doks and session notes that link it. Reads only the files the [index](#index) says can refer to it (the whole farm without one: same answer). `--json`. The TUI's `B` key opens the same list. [Details](#refs) |
 | `open [<target>] [--in split\|full] [--dir auto\|right\|left\|below\|above] [--size PCT] [--dry-run] [--json]` | Open a yak, note, dok, commit, code range or view where your setup says: a split beside you in tmux or Rex (or your own command), or this terminal. Checks the target first; one yaks pane per window, replaced by the next open. [Details](#open) |
+| `goto [<words>] [--kind yak,dok,source,session,view] [--limit N] [--ids a,b] [--json]` | Find a yak, document or view by name: the TUI's `#`, as a command (one process, about 0.1 s on a farm of a thousand yaks). Each answer has the `link` that `open` takes. [Details](#goto) |
 | `find <pattern> [--path P] [--kind K] [--regex] [--json]` | Full-text search over yaks, doks, sources' text and sessions. [Details](#find) |
 | `inbox [--for human\|agent] [--json]` | Every yak with a `needs` value, across all statuses: **Awaiting a human** and **Awaiting an agent** (each marked `answered` or `requested`). `--for` shows one section; `--json`. [Details](#inbox) |
 
@@ -803,6 +805,18 @@ One search over the farm's prose. It reads yak files (title, description and not
 - Exit 1 when nothing matches, like `grep`; 1 with `error: invalid pattern: ...` when a regex does not parse.
 
 `yaks search` runs the same query over yaks (or `--kind` documents) with the shared filters and lists matching yaks, best first, rather than lines.
+
+### `goto`
+
+`goto [<words>] [--kind yak,dok,source,session,view] [--limit N] [--ids a,b,...] [--json]`
+
+Finds a thing by its name, as the TUI's `#` picker does, and says what to open it with. It is for programs that complete a name as you type (the Pi extension's `/yaks ` menu), and for a person who wants the id of a yak they half remember.
+
+What you type is read as `#` reads it: whole words, the last one a prefix, case and accents ignored; `tag:x` and `status:done`-style scopes work. It matches an id or path, a title and tags, not bodies (that is [`find`](#find)). The answers are ranked as `#` ranks them, because they are the same code: an id or path prefix first, then a title, then a tag; among equals the yaks come first by priority, then the most recently changed. Views whose name starts with what you typed come first; with nothing typed you get the views, then the top yaks. `--limit` (default 14) caps the answers; `--kind` narrows what is searched. Each answer has a `link`: the id for a yak, `/<path>` for a document, the name for a view, all of which [`open`](#open) and `yaks tui --open` take.
+
+`--ids` answers for exactly the ids, farm paths or view names you give, in that order, and leaves out what it does not find: a caller that has some ids (the ones a conversation mentioned) and wants their titles. It does not search.
+
+It reads the farm once and writes nothing; it does not fetch. Nothing is cached or kept running: on this farm (about 1,100 yaks and 250 documents) a call takes about 0.1 s, of which more than half is the git processes every command starts to find the farm (the same on `yaks list`). The [JSON contract](#json-contract) has the shape.
 
 ### `open`
 

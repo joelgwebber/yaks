@@ -36,6 +36,7 @@ mod filter;
 mod find;
 mod git;
 mod gitrepo;
+mod goto;
 mod hosting;
 mod index;
 mod init;
@@ -1403,6 +1404,31 @@ enum Command {
         /// Decide and check, and change nothing.
         #[arg(long)]
         dry_run: bool,
+        /// Machine output (JSON).
+        #[arg(long, help_heading = OUTPUT)]
+        json: bool,
+    },
+    /// Find a yak, dok, source, session note or view by name: the TUI's `#`, as a command.
+    ///
+    /// What you type is read as `#` reads it: whole words, the last one a prefix, case and accents
+    /// ignored, with `tag:x` and `status:y` scopes. It matches an id or path, a title and tags (not
+    /// bodies: `yaks find` does that), and ranks as `#` does: an id or path prefix first, then a
+    /// title, then yaks by priority before everything else, then the most recently changed. Views
+    /// whose name starts with what you typed come first. Each answer carries a `link` that `yaks
+    /// open` and `yaks tui --open` take. `--ids` answers for exactly those ids or paths, in that order
+    /// (a caller that has them and wants titles); `--kind` narrows what is searched.
+    Goto {
+        /// What to find; several words are one query.
+        query: Vec<String>,
+        /// What to search: yak, dok, source, session, view (comma-separated). Default: all.
+        #[arg(long, value_name = "KINDS", value_delimiter = ',')]
+        kind: Vec<String>,
+        /// The most answers.
+        #[arg(long, value_name = "N", default_value_t = 14)]
+        limit: usize,
+        /// Answer for exactly these ids or farm paths, in this order, instead of searching.
+        #[arg(long, value_name = "IDS", value_delimiter = ',')]
+        ids: Vec<String>,
         /// Machine output (JSON).
         #[arg(long, help_heading = OUTPUT)]
         json: bool,
@@ -4698,6 +4724,43 @@ fn main() -> Result<()> {
                 }
             } else {
                 println!("{}", out.say());
+            }
+        }
+        Command::Goto {
+            query,
+            kind,
+            limit,
+            ids,
+            json,
+        } => {
+            let want: Vec<goto::What> = if kind.is_empty() || !ids.is_empty() {
+                goto::What::ALL.to_vec()
+            } else {
+                kind.iter()
+                    .map(|k| {
+                        goto::What::parse(k).unwrap_or_else(|| {
+                            eprintln!(
+                                "error: --kind takes yak, dok, source, session or view, not `{k}`"
+                            );
+                            std::process::exit(1);
+                        })
+                    })
+                    .collect()
+            };
+            let corpus = goto::Corpus::load(&farm, &want)?;
+            let hits = if ids.is_empty() {
+                corpus.lookup(&query.join(" "), limit)
+            } else {
+                corpus.exactly(&ids)
+            };
+            if json {
+                json::print(&serde_json::Value::Array(
+                    hits.iter().map(goto::Hit::json).collect(),
+                ))?;
+            } else {
+                for h in &hits {
+                    println!("{}", h.line());
+                }
             }
         }
         Command::Snooze { ids, to } => {
