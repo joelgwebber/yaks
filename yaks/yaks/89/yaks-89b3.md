@@ -8,6 +8,7 @@ created: '2026-12-30T16:09:17Z'
 parent: yaks-f43a
 tags:
 - agent
+- pi
 ---
 
 A simpler core for the Pi extension: a few affordances that behave the same in tmux, Rex and a bare terminal, with the experiments kept but off the main path. Family: [yaks-f43a](/yaks/yaks/f4/yaks-f43a.md). Written 2026-12-30 after v0.0.52, from Joel's first pass and what the work so far measured. **A proposal: nothing here is decided until Joel says.**
