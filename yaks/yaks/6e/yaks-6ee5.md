@@ -7,6 +7,7 @@ priority: 4
 created: '2026-12-28T21:19:28Z'
 tags:
 - agent
+- pi
 ---
 
 Pi's overlay covers the conversation; it cannot make room. A right-hand panel at 38% (tried, in real Pi) cuts every long assistant line off mid-sentence. A docked overlay would reserve columns (or rows) and have the conversation reflow into the rest: `overlayOptions: { dock: "right", width: "40%" }`, or a `ctx.ui.dock(...)`. Then a side view would not need a multiplexer.
