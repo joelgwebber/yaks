@@ -1,7 +1,7 @@
 ---
 id: yaks-89b3
 title: 'Pi extension: a simpler core: split or full-terminal by default, one command, one settings key, one lookup'
-status: shaving
+status: shorn
 type: feature
 priority: 2
 created: '2026-12-30T16:09:17Z'
@@ -81,3 +81,15 @@ Done in code: yaks-60d4 (yaks open), yaks-7088 (the extension on it), yaks-95e2 
 *pi-yaks*
 
 Joel tried `yaks open` twice in Rex: the reuse works, but the direction swapped on a reopen. Fixed in yaks-b2d6 (4f7bb186): the replace splits from the old block and closes it after, verified on an isolated Rex server (the new block takes the old one's slot at any --dir; the old build flipped horizontal to vertical). Remaining edge cases from this yak: a pane's edits are attributed to the person (by design: the pane has no PI_SESSION_ID); the first-open direction still uses `auto` from the pane's shape, which is right for a first open.
+
+#### 2026-12-31T01:20:38Z
+
+*pi-yaks · kind: move · from: shaving · to: shorn*
+
+moved: shaving -> shorn
+
+#### 2026-12-31T01:20:38Z
+
+*pi-yaks · kind: change*
+
+Pi extension simplified: yaks open (one placement home), one /yaks command, Pi settings key, one-read footer, yaks goto lookup; no serve mode needed
