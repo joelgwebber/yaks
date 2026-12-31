@@ -21,6 +21,6 @@ Has access to
 Render like this:
 ```
 ▎ Has access to • Download, modify, and permanently delete your mail. (IMAP/POP) • Send mail from you.
-│ ▎ (SMTP) • Download, modify, and permanently delete your contacts and contact groups. (CardDAV) •
-│ ▎ Download, modify, and permanently delete your calendars and events. (CalDAV)
+▎ (SMTP) • Download, modify, and permanently delete your contacts and contact groups. (CardDAV) •
+▎ Download, modify, and permanently delete your calendars and events. (CalDAV)
 ```
