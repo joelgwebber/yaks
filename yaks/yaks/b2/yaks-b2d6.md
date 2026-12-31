@@ -16,3 +16,9 @@ Reported by Joel: in Rex, opening the yaks pane a second time can flip it from b
 *pi-yaks · kind: move · from: hairy · to: shaving*
 
 moved: hairy -> shaving
+
+#### 2026-12-31T01:20:15Z
+
+*pi-yaks*
+
+Fixed (see the commit). Verified on an isolated Rex server (new block takes the old one's slot at any --dir), 5 mutations caught. To try: yaks open <yak> in Rex twice, then once with --dir below: it stays put.
