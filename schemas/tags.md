@@ -11,6 +11,7 @@ tags:
   design: A design pass or decision record, usually with an ask
   git: The farm branch, sync, merges, landing and commits
   delta: Running yaks inside Delta threads and clones
+  pi: The Pi coding-agent integration (npm/yaks/extensions/, docs/pi.md)
   sheds: Sheds, actors and seeing other checkouts' work
   agent: How agents work with yaks (briefs, workers, attribution)
   markdown: Markdown rendering and link grammar in the TUI
