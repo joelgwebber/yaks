@@ -1,7 +1,7 @@
 ---
 id: yaks-3ef8
 title: 'Pi extension: the gallery keyword, a changelog for Pi''s update notice, and a check of the published package'
-status: shaving
+status: shorn
 type: task
 priority: 3
 created: '2026-12-28T16:42:56Z'
@@ -58,3 +58,15 @@ Not yet seen: a listing on https://pi.dev/packages (a search for yaks at about 1
 *pi-yaks*
 
 2026-12-30: still no listing found. pi.dev/packages has no API we can query (`/api/packages` answers 'reserved for future features') and the page is 60 KB of markup; npm search returns @j15r/yaks 0.0.52 with pi-package. Unchanged: leave open until it is findable there.
+
+#### 2026-12-31T02:49:47Z
+
+*Joel Webber · kind: move · from: shaving · to: shorn*
+
+moved: shaving -> shorn
+
+#### 2026-12-31T02:49:47Z
+
+*Joel Webber · kind: change*
+
+Finished: Pi extension: the gallery keyword, a changelog for Pi's update notice, and a check of the published package
