@@ -1,7 +1,7 @@
 ---
 id: yaks-b2d6
 title: 'yaks open in Rex: a reopen swapped the split''s direction because it closed the pane and re-resolved the side from Pi''s narrower pane'
-status: hairy
+status: shaving
 type: bug
 priority: 2
 created: '2026-12-31T01:19:42Z'
@@ -10,3 +10,9 @@ tags:
 ---
 
 Reported by Joel: in Rex, opening the yaks pane a second time can flip it from beside to below. Cause: the replace was close-then-split-Pi-again, and `--dir auto` resolves from the shape of the pane it runs in, which the first split made narrower. Fix: split from the OLD yaks block and close it afterwards (verified on an isolated Rex server that the new block takes the old one's slot: direction, ratio, place, whatever side the temporary split uses), report direction null for an in-place replace (tmux respawn too), and keep the old pane if the new split fails. Also: --dir/--size apply to the first open only, now documented.
+
+#### 2026-12-31T01:19:43Z
+
+*pi-yaks · kind: move · from: hairy · to: shaving*
+
+moved: hairy -> shaving
