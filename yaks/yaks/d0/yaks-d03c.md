@@ -29,4 +29,9 @@ moved: hairy -> shaving
 
 *pi-yaks*
 
-Research done; findings and a proposal are in /doks/design/pi-multi-farm.md. Short answers to this yak's questions: (1) the extension knows farms only through ctx.cwd and git discovery, so it is off in a workspace folder (verified in real Pi in ~/src/fs/subtext); (2) Pi has no multi-project affordance: one directory per session, never changed, plus tool_call events whose path args show which repos the agent touches; (3) /delta-attach records the repo in Delta's own state and leaves Pi's cwd alone; nothing reaches other extensions (no event, no env, only the thread URL in the transcript), and an extension command cannot be observed via the input event. Proposal: farms in play = cwd's farm + farms under a workspace cwd + farms the agent touches + an explicit list, every read as YAKS_DIR=<farm_path>; no yaks change is required for a first cut. Needs Joel's five decisions (see the dok) and, to settle Delta's joined-thread behavior, one run of the probe at target/pi-research/multi-farm/probe.ts beside delta-pi. Nothing implemented.
+Research done; findings and a proposal are in /doks/design/pi-multi-farm.md. Short answers to this yak's questions:
+1. the extension knows farms only through ctx.cwd and git discovery, so it is off in a workspace folder (verified in real Pi in ~/src/fs/subtext);
+2. Pi has no multi-project affordance: one directory per session, never changed, plus tool_call events whose path args show which repos the agent touches;
+3. /delta-attach records the repo in Delta's own state and leaves Pi's cwd alone; nothing reaches other extensions (no event, no env, only the thread URL in the transcript), and an extension command cannot be observed via the input event.
+4. 
+5. Proposal: farms in play = cwd's farm + farms under a workspace cwd + farms the agent touches + an explicit list, every read as YAKS_DIR=<farm_path>; no yaks change is required for a first cut. Needs Joel's five decisions (see the dok) and, to settle Delta's joined-thread behavior, one run of the probe at target/pi-research/multi-farm/probe.ts beside delta-pi. Nothing implemented.
