@@ -84,10 +84,10 @@ Pi, replacing the previous one, or this terminal. Your settings are the `open:` 
 
 | Flag | Meaning |
 |---|---|
-| `--in split` | a split of the multiplexer Pi runs in (the previous yaks pane is replaced) |
+| `--in split` | a split of the multiplexer Pi runs in; the previous yaks pane is replaced in place, keeping its side and share |
 | `--in full` | the whole terminal: Pi steps aside, and comes back when you quit the TUI |
 | `--in overlay` | over the conversation, inside Pi, as a panel on the right: **experimental**, off unless you ask |
-| `--dir auto\|right\|left\|below\|above`, `--size PCT` | the split's direction and share |
+| `--dir auto\|right\|left\|below\|above`, `--size PCT` | the split's direction and share, for the first open (a reopen keeps them) |
 
 With no flag, the first of your `open.in` that applies wins (by default `split`, then `full`). A
 target that does not exist is a notice in Pi, in `yaks open`'s words, and nothing opens. A full-terminal

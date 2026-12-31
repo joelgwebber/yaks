@@ -13,8 +13,10 @@
 //! - **How**: the split runs *this* binary (`current_exe`, not whatever `yaks` is first on the
 //!   multiplexer's PATH, and not the npm launcher's `node` hop), in the same directory and with
 //!   the same `YAKS_DIR`. One yaks pane per window: the next open replaces it (tmux marks the pane
-//!   with the option `@yaks_open` and respawns it; Rex labels the block and closes it). The new
-//!   split takes focus unless the config says not. `auto` picks the direction from the shape of
+//!   with the option `@yaks_open` and respawns it in place; Rex labels the block, splits the old one
+//!   and closes it afterwards, so the new block takes the old one's slot). A replaced pane keeps
+//!   its side and its share: `--dir` and `--size` only apply to the first open (and `direction`
+//!   is null). The new split takes focus unless the config says not. `auto` picks the direction from the shape of
 //!   the terminal it runs in.
 //!
 //! With `--json` it never takes the terminal: `full` is reported (`opened: false`, `argv`) for the
@@ -328,10 +330,11 @@ pub fn tmux_split(cfg: &OpenConfig, env: &Env, side: Side, size: u8, line: &str)
     a
 }
 
-/// Rex's arguments to split beside `env.rex_block`.
+/// Rex's arguments to split `anchor`: Pi's block, or the earlier yaks pane to replace.
 pub fn rex_split(
     cfg: &OpenConfig,
     env: &Env,
+    anchor: Option<&str>,
     side: Side,
     size: u8,
     exe: &Path,
@@ -356,8 +359,8 @@ pub fn rex_split(
     if env.yaks_dir.is_some() {
         a.extend(["--env".into(), "YAKS_DIR".into()]);
     }
-    if let Some(b) = &env.rex_block {
-        a.extend(["-b".into(), b.clone()]);
+    if let Some(b) = anchor {
+        a.extend(["-b".into(), b.to_string()]);
     }
     a.push("--".into());
     a.push(exe.to_string_lossy().into_owned());
@@ -571,22 +574,32 @@ pub fn open(target: Target, cfg: &OpenConfig, req: &Request, env: &Env) -> Resul
             }
         }
         Mux::Rex => {
+            let mut old: Vec<String> = Vec::new();
             if cfg.reuse {
                 if let (Some(anchor), Ok((true, ls, _))) = (
                     &env.rex_block,
                     exec("rex", &["block".into(), "ls".into(), "--json".into()]),
                 ) {
                     if let Ok(v) = serde_json::from_str::<Json>(&ls) {
-                        for id in rex_ours(&v, anchor) {
-                            if exec("rex", &["block".into(), "close".into(), id]).is_ok_and(|r| r.0)
-                            {
-                                out.reused = true;
-                            }
-                        }
+                        old = rex_ours(&v, anchor);
                     }
                 }
             }
-            let printed = must("rex", &rex_split(cfg, env, side, size, &env.exe, &argv))?;
+            // Replacing: split the old pane and close it afterwards, so the new one takes its
+            // slot, with its side and its share, whichever side the temporary split is on. (Closing
+            // first and splitting Pi again resolves `auto` from Pi's pane, which the first split
+            // made narrower: the second open went below.) If the split fails the old pane stays.
+            let from = old.first().cloned().or_else(|| env.rex_block.clone());
+            let ratio = if old.is_empty() { size } else { 50 };
+            let printed = must(
+                "rex",
+                &rex_split(cfg, env, from.as_deref(), side, ratio, &env.exe, &argv),
+            )?;
+            for id in &old {
+                if exec("rex", &["block".into(), "close".into(), id.clone()]).is_ok_and(|r| r.0) {
+                    out.reused = true;
+                }
+            }
             out.pane = serde_json::from_str::<Json>(&printed).ok().and_then(|v| {
                 v.get("block_id")
                     .or_else(|| v.get("block").and_then(|b| b.get("block_id")))
@@ -594,6 +607,10 @@ pub fn open(target: Target, cfg: &OpenConfig, req: &Request, env: &Env) -> Resul
                     .map(str::to_string)
             });
         }
+    }
+    if out.reused {
+        // A replaced pane keeps the side it had: none was chosen this time.
+        out.side = None;
     }
     out.opened = true;
     Ok(out)
@@ -745,6 +762,7 @@ mod tests {
         let a = rex_split(
             &OpenConfig::default(),
             &env(),
+            Some("block:anchor"),
             Side::Below,
             35,
             Path::new("/opt/yaks"),
@@ -763,12 +781,31 @@ mod tests {
                 yaks_dir: None,
                 ..env()
             },
+            None,
             Side::Right,
             40,
             Path::new("y"),
             &[],
         );
         assert!(b.contains(&"--focus=false".to_string()) && !b.contains(&"--env".to_string()));
+        assert!(
+            !b.contains(&"-b".to_string()),
+            "no anchor: Rex's focused block"
+        );
+        // the earlier pane as the anchor, for a replace
+        let c = rex_split(
+            &OpenConfig::default(),
+            &env(),
+            Some("block:old"),
+            Side::Right,
+            50,
+            Path::new("y"),
+            &[],
+        );
+        assert_eq!(
+            c.windows(2).find(|w| w[0] == "-b").map(|w| &w[1]),
+            Some(&"block:old".to_string())
+        );
     }
 
     #[test]

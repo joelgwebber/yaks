@@ -34,7 +34,7 @@ fn rig(tag: &str) -> Rig {
     std::fs::write(
         bin.join("rex"),
         format!(
-            "#!/bin/sh\necho \"rex $*\" >> \"{}\"\ncase \"$1 $2\" in\n  'block ls') printf '%s' \"$FAKE_REX_LS\";;\n  split*) echo '{{\"block_id\":\"block:new\"}}';;\nesac\nexit 0\n",
+            "#!/bin/sh\necho \"rex $*\" >> \"{}\"\ncase \"$1 $2\" in\n  'block ls') printf '%s' \"$FAKE_REX_LS\";;\n  split*) if [ -n \"$FAKE_REX_SPLIT_EXIT\" ]; then echo 'rex: no room' >&2; exit \"$FAKE_REX_SPLIT_EXIT\"; fi; echo '{{\"block_id\":\"block:new\"}}';;\nesac\nexit 0\n",
             log.display()
         ),
     )
@@ -173,6 +173,10 @@ fn a_second_open_replaces_the_marked_pane_and_focuses_it() {
         (v["reused"].as_bool(), v["pane"].as_str()),
         (Some(true), Some("%7"))
     );
+    assert!(
+        v["direction"].is_null(),
+        "a respawned pane keeps its side, so none is reported: {v}"
+    );
     let calls = r.calls();
     assert!(
         calls[1].starts_with("tmux respawn-pane -k -t %7 -c "),
@@ -270,9 +274,10 @@ fn split_with_nowhere_to_split_is_an_error_naming_the_fix() {
 }
 
 #[test]
-fn rex_closes_the_labelled_block_of_its_window_then_splits_the_anchor() {
+fn rex_replaces_in_place_by_splitting_the_old_pane_then_closing_it() {
     let r = rig("rex");
     let ls = r#"{"blocks":[{"block_id":"block:anchor","label":"shell","window_id":"w1"},{"block_id":"block:old","label":"yaks-open","window_id":"w1"},{"block_id":"block:other","label":"yaks-open","window_id":"w2"}]}"#;
+    // `--dir below` would be Pi's side if this were the first open; here the old pane keeps its own.
     let (code, out, err) = r.run(
         &[("REX_BLOCK", "block:anchor"), ("FAKE_REX_LS", ls)],
         &[&r.yak, "--dir", "below", "--json"],
@@ -283,23 +288,72 @@ fn rex_closes_the_labelled_block_of_its_window_then_splits_the_anchor() {
         (v["via"].as_str(), v["reused"].as_bool(), v["pane"].as_str()),
         (Some("rex"), Some(true), Some("block:new"))
     );
+    assert!(
+        v["direction"].is_null(),
+        "the old pane's side is kept, none chosen: {v}"
+    );
     let calls = r.calls();
     assert_eq!(calls[0], "rex block ls --json");
-    assert_eq!(
-        calls[1], "rex block close block:old",
-        "ours, in Pi's window, and not the other window's"
-    );
     let cwd = r.repo.dir.canonicalize().unwrap();
     assert_eq!(
-        calls[2],
+        calls[1],
         format!(
-            "rex split --split=below --ratio 40 --label yaks-open --cwd {} --json -b block:anchor -- {} tui --open {}",
+            "rex split --split=below --ratio 50 --label yaks-open --cwd {} --json -b block:old -- {} tui --open {}",
             cwd.display(),
             exe(),
             r.yak
-        )
+        ),
+        "the new pane is split from the old one, not from Pi, so it lands in the old one's slot"
+    );
+    assert_eq!(
+        calls[2], "rex block close block:old",
+        "closed after the new one exists; ours, in Pi's window, and not the other window's"
     );
     assert_eq!(calls.len(), 3);
+}
+
+#[test]
+fn rex_first_open_splits_pi_s_block_and_says_which_side() {
+    let r = rig("rex-first");
+    let ls = r#"{"blocks":[{"block_id":"block:anchor","label":"shell","window_id":"w1"}]}"#;
+    let (code, out, err) = r.run(
+        &[("REX_BLOCK", "block:anchor"), ("FAKE_REX_LS", ls)],
+        &[&r.yak, "--dir", "right", "--json"],
+    );
+    assert_eq!(code, 0, "{err}");
+    let v: Value = serde_json::from_str(&out).unwrap();
+    assert_eq!(
+        (v["reused"].as_bool(), v["direction"].as_str()),
+        (Some(false), Some("right"))
+    );
+    let calls = r.calls();
+    assert!(
+        calls[1].starts_with("rex split --split=right --ratio 40 ")
+            && calls[1].contains(" -b block:anchor -- "),
+        "{calls:?}"
+    );
+    assert_eq!(calls.len(), 2, "nothing to close: {calls:?}");
+}
+
+#[test]
+fn rex_keeps_the_old_pane_when_the_new_split_fails() {
+    let r = rig("rex-fail");
+    let ls = r#"{"blocks":[{"block_id":"block:anchor","label":"shell","window_id":"w1"},{"block_id":"block:old","label":"yaks-open","window_id":"w1"}]}"#;
+    let (code, _, err) = r.run(
+        &[
+            ("REX_BLOCK", "block:anchor"),
+            ("FAKE_REX_LS", ls),
+            ("FAKE_REX_SPLIT_EXIT", "1"),
+        ],
+        &[&r.yak, "--json"],
+    );
+    assert_eq!(code, 1);
+    assert!(err.contains("no room"), "{err}");
+    assert!(
+        !r.calls().iter().any(|c| c.contains("block close")),
+        "the pane that works is not closed for one that did not open: {:?}",
+        r.calls()
+    );
 }
 
 #[test]
