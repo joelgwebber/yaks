@@ -24,3 +24,5 @@ Render like this:
 ▎ (SMTP) • Download, modify, and permanently delete your contacts and contact groups. (CardDAV) •
 ▎ Download, modify, and permanently delete your calendars and events. (CalDAV)
 ```
+
+It would be nice if all markdown constructs rendered properly within (multiply) nested quote blocks.
