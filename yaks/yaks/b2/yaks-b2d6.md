@@ -1,7 +1,7 @@
 ---
 id: yaks-b2d6
 title: 'yaks open in Rex: a reopen swapped the split''s direction because it closed the pane and re-resolved the side from Pi''s narrower pane'
-status: shaving
+status: shorn
 type: bug
 priority: 2
 created: '2026-12-31T01:19:42Z'
@@ -22,3 +22,15 @@ moved: hairy -> shaving
 *pi-yaks*
 
 Fixed (see the commit). Verified on an isolated Rex server (new block takes the old one's slot at any --dir), 5 mutations caught. To try: yaks open <yak> in Rex twice, then once with --dir below: it stays put.
+
+#### 2026-12-31T01:20:15Z
+
+*pi-yaks · kind: move · from: shaving · to: shorn*
+
+moved: shaving -> shorn
+
+#### 2026-12-31T01:20:15Z
+
+*pi-yaks · kind: change*
+
+yaks open in Rex replaces the pane in place: a reopen keeps its side and share (direction null in --json)
