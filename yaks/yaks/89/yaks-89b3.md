@@ -75,3 +75,9 @@ moved: hairy -> shaving
 *pi-yaks*
 
 Done in code: yaks-60d4 (yaks open), yaks-7088 (the extension on it), yaks-95e2 (yaks goto) are shorn and pushed (99a5c441, fe6a6b8b, 98d685ad; the bug yaks-66a8 found on the way: 09d65b88). yaks-d219 (serve) measured and not needed; discovery's six git processes are yaks-2328. Left open here on purpose: the edge cases this yak listed that are not yet done — the pane runs the multiplexer's first `yaks` on PATH, not the one Pi probed (yaks open runs its own current_exe, so this is fixed for yaks open; checked in real tmux), a pane's edits are attributed to the person (no PI_SESSION_ID), and Rex reuse/`--cwd` is unverified on a live Rex. The state is in doks/design/pi-integration.md. This yak can be shorn once Joel has tried `yaks open yaks-c701` twice inside Rex.
+
+#### 2026-12-31T01:20:30Z
+
+*pi-yaks*
+
+Joel tried `yaks open` twice in Rex: the reuse works, but the direction swapped on a reopen. Fixed in yaks-b2d6 (4f7bb186): the replace splits from the old block and closes it after, verified on an isolated Rex server (the new block takes the old one's slot at any --dir; the old build flipped horizontal to vertical). Remaining edge cases from this yak: a pane's edits are attributed to the person (by design: the pane has no PI_SESSION_ID); the first-open direction still uses `auto` from the pane's shape, which is right for a first open.
