@@ -5,6 +5,7 @@ created: '2027-01-01T21:30:27Z'
 tags:
 - research
 - agent
+description: 'Read before choosing or switching a coding-agent harness for multi-repository work: what Gemini CLI, Qwen Code, Codex, opencode, Vibe, Goose, Cline and others actually do with several directories, with file-level evidence.'
 ---
 
 Which open-source coding-agent harnesses handle a session over several directories or repositories natively, instead of leaving it to
