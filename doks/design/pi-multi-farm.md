@@ -252,7 +252,7 @@ says about how the maintainer decides:
 | Item | What happened |
 |---|---|
 | #1265, #1266 (Feb 2026) load context files from extra directories | Closed by the maintainer the next day: "this should be done as an extension". A later comment: an extension cannot register extra context files natively |
-| #751 `skills_discover` hook | Closed unmerged; the maintainer had "a different plan" (#645), which became `resources_discover`, the hook `pi-add-dir` uses |
+| PR #751 `skills_discover` hook (Jan 2026, by @ben-vargas) | Closed unmerged; the maintainer pointed to #645 ("Extension package management and hot reload"), after which the author said its mechanisms were all static. Pi's own `resources_discover` hook (skills, prompts, themes, dynamically) arrived in 0.50.8 on 2026-02-01, which answers that objection; nothing read says it was built in response, so the link is an inference |
 | #175 ACP Support (Dec 2025) | Closed: "I currently have no need for ACP support, so that's a no"; an adapter on RPC mode is "trivial"; a non-invasive PR would be considered |
 | PR #836 native ACP mode (Jan 2026) | Closed unmerged: Zed did not yet support its own protocol fully; "should be build as a project separate from pi-mono" |
 | Discussion #4444 "Supporting ACP" (May 2026, open) | Community asks to revisit (July, Sept, Nov, Dec). A detailed `--mode acp` proposal (July) lists "Client FS + `additionalDirectories`" as its step 6 and asks the maintainers four questions. **No maintainer reply in the thread** |
