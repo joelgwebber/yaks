@@ -35,3 +35,9 @@ Research done; findings and a proposal are in /doks/design/pi-multi-farm.md. Sho
 3. /delta-attach records the repo in Delta's own state and leaves Pi's cwd alone; nothing reaches other extensions (no event, no env, only the thread URL in the transcript), and an extension command cannot be observed via the input event.
 
 Proposal: farms in play = cwd's farm + farms under a workspace cwd + farms the agent touches + an explicit list, every read as YAKS_DIR=<farm_path>; no yaks change is required for a first cut. Needs Joel's five decisions (see the dok) and, to settle Delta's joined-thread behavior, one run of the probe at target/pi-research/multi-farm/probe.ts beside delta-pi. Nothing implemented.
+
+#### 2027-01-01T18:35:06Z
+
+*Joel Webber*
+
+Related [design dok](doks/design/pi-multi-farm.md).
