@@ -41,3 +41,9 @@ Proposal: farms in play = cwd's farm + farms under a workspace cwd + farms the a
 *Joel Webber*
 
 Related [design dok](doks/design/pi-multi-farm.md).
+
+#### 2027-01-01T19:44:38Z
+
+*pi-yaks*
+
+Wider research done (Joel's four questions): answers and the restructured proposal are in /doks/design/pi-multi-farm.md, with three sources saved. Headlines: (1) nothing tells the agent attached repos exist, and Pi never loads AGENTS.md or skills from a child or sibling, so it works in them blind; (2) /delta-detach with no argument is the list command; (3) five patterns exist (add-dir, virtual cwd, session hop, repo-as-tool-argument, peer session per repo), none standard; (4) multi-agent extensions converge on worktree isolation of one repo and one session per directory, none spans several repos in one session. The standard-shaped answer is ACP's Completed RFD additionalDirectories (cwd primary + ordered list), matching Claude Code, Codex, Gemini, MCP roots; Pi and Delta use none of it. Recommendation: option B (one primary farm + an 'elsewhere' attention segment + open any farm's yak by id + name other farms to the agent) on a small roots module, plus two upstream asks. Waiting on Joel.
