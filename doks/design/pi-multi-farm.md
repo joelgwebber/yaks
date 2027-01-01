@@ -357,12 +357,16 @@ Upstream, worth asking for because the fragmentation is the root problem (each i
 
 ## What was not verified
 
-- What Pi's directory is after joining a multi-repository Delta thread, whether the joined checkouts are paths
-  outside `~/src` (they would need `farms <dir>`, not the table), and what the agent's system prompt actually says
-  about directories in a Delta session. The probe `target/pi-research/multi-farm/probe.ts` logs all of it (paths and
-  event names only) when run beside delta-pi.
-- Download counts are one month's npm numbers, a rough signal (they include CI and mirrors). The packages' behaviour
-  was read from their READMEs and source, not run, except that the probe itself was run.
-- Codex's and Gemini's `--add-dir` / `--include-directories` are from their CLI reference pages only; how they tell the
-  model about the extra directories was not checked.
-- Whether a farm resolves for a Delta-managed checkout of a repository that has no checkout elsewhere.
+- The probe ran on two throwaway repositories with a fake remote, not on real ones: what a real remote, an organization policy or a larger
+  thread (the three `subtext` repositories) changes about the mount layout was not seen. The mount root held symlinks to linked worktrees;
+  whether that holds for every thread shape is one observation.
+- Whether Delta removed the thread's *cloud* copy: `delta thread delete --force` reported the thread deleted and its Cloud Runner removed, and the
+  local record is gone; the cloud side was not inspected.
+- Whether Zed actually sends `additionalDirectories` to an agent in practice: only its `acp_thread` crate was seen to reference the field.
+- The adapters' behaviour was read from their source, not run against Zed.
+- Download counts are one month's npm numbers, a rough signal (they include CI and mirrors). The other packages' behaviour was read from their
+  READMEs and source, not run.
+- Codex's and Gemini's `--add-dir` / `--include-directories` are from their CLI reference pages only; how they tell the model about the extra
+  directories was not checked.
+- A yaks farm that exists only in a repository Delta holds as a bare clone (no checkout on this machine) was not tried; `yaks farms` reports
+  such a farm with no `checkout`, which per-directory resolution from a mount child would not depend on.
